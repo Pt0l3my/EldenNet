@@ -38,7 +38,7 @@ slug 024a612a-24db-41f3-b91d-c0b13685df61).
 
 # EldenNet's roadmap
 
-- updated: 2026-11-17
+- updated: 2026-11-28
 - refs: DESIGN§0, DESIGN§16, DESIGN§19, GraceUI:DESIGN§0, GraceUI:DESIGN§10, CLAUDE
 
 EldenNet is an LLM-driven NPC framework for Elden Ring, based on SkyrimNet with its author's
@@ -960,9 +960,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Superseded by S10.1.k and retired by the owner on 2026-11-22 (O106; WHY§363): R0 lives on as `lodestar find`, and
     R1's package, the DLL's R1 mode and the launcher's `--probe` are removed by Lodestar. What R1 found stays in the log
     and `docs/ops/probes/`.
-- g Spike S0-E's present-hook half on GraceUI's 0.1 Host, in both load orders, beside another overlay [waiting]
+- g Spike S0-E's present-hook half on GraceUI's 0.1 Host, in both load orders, beside another overlay [done]
   - needs: a, S10.4.a
-  - refs: O90, G15, GraceUI:D175
+  - refs: O90, G15, GraceUI:D175, WHY§549
   - gives: planned with the Grace session on 2026-11-20 and run beside R1, independent of our task. GraceUI's side
     built the same day (GraceUI feat/spikes 4dade85, D175): grace-spike.dll, an observer that connects as a mod and
     writes a report of numbers into the folder the launcher names; read-only counters in graceui.dll's test build;
@@ -1010,6 +1010,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     seven package cases passed. At its title the owner again read EldenNet's banner (O114's "files incomplete")
     as a GraceUI warning: since engine 961cae6 an observer run shows the test run's plain note instead (WHY§565),
     for the next package.
+    Status on 2026-11-27: done. In spikes.5, S0-E passed in all five runs (A5, A1 to A4), in both load orders, beside
+    the Steam overlay and another overlay: hooked once with 9 hooks, EldenNet connected, no allocation on the present
+    thread after warm-up (WHY§549). The fault at every quit is the game's own (WHY§550, §556). S0-E's input half is
+    S11.1.a's.
 - h O89 to O91 folded into the designs: the derivation round (ARCH §6.2, §6.10), the spikes without GraceUI and the launcher's Mark (DESIGN §14, §16.1), the third-party rows (DESIGN §16.1) [done]
   - refs: O89, O90, O91, ARCH§6.2, ARCH§4.14, DESIGN§16.1
   - gives: folded on 2026-11-17 with the first in-game build's choices (WHY§159 to §204): ARCH
@@ -1278,10 +1282,32 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     read round's report may be 1 MiB now (the owner's word, O126; WHY§632), the round says when it cannot write, and the
     case runs at the game's sizes (engine 033adec, merged at 3d90fe8; package 0.1.0-lodestar.27, README read by
     Engine). Awaiting the owner's third run.
+    The twentieth round's third run reviewed on 2026-11-27 (engine fe04479, merged at 2b93764; WHY§654 to §657):
+    position, type and block confirmed (28 fields); the sheet's level and name placed as leads from the owner's status
+    screen; the dead bit does not mark the main player's death, which is read from the health until a field is
+    confirmed; the count of deaths not found. Next: the reader on the sheet, the deaths by behaviour, the player's death,
+    the clock in a longer session.
+    The twenty-first round built on 2026-11-27 (engine 0ce2889, merged at 27c3b17; package 0.1.0-lodestar.28, README
+    read by Engine; WHY§670 to §672): a stand, the tester's death and four minutes in the world, for the clock's and the
+    play time's second reading, the count of deaths, the player's death by its health, the sheet through the reader,
+    and a character's focus and stamina (O136, O137, O138). The read-state and read-clock cases mended. Awaiting the
+    owner's run.
+    The twenty-first round ran (2026-11-28; engine a47b845, merged at 73289d5; WHY§707 to §710): the clock's minute
+    and the play time confirmed (30 fields), the save data's player data confirmed by the Engine's ruling, the focus
+    and the stamina placed as leads (O136), the sheet read through the reader; the count of deaths has a candidate,
+    and the hour, the level, the name's length and the player's own death bit wait. The tree's walk starved the watch
+    and now yields. Next: the reader on the new leads, then the menus' screen and the loading counter (WHY§460 step 3).
+    The twenty-second round is built (engine 4aab514, merged at 273e52c; package 0.1.0-lodestar.30; O151; WHY§721 to
+    §724): the reader on the focus, the stamina and the count of deaths; the near characters' focus and stamina by
+    shape; a scan by phases for the menu's state, the mount, the lock, the count of loading screens and the place's
+    id; the engine's and GraceUI's ride-alongs. A read round starts no store. Awaiting the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
-  - refs: DESIGN§3, ARCH§4, ARCH§5, O5
+  - refs: DESIGN§3, ARCH§4, ARCH§5, O5, WHY§711
+  - gives: noted on 2026-11-28 (WHY§711): S0-C proves the game offline after EldenNet's start, since the wiki says
+    anti-cheat off does not by itself keep it offline; the launcher's warning names the ban risk to the whole Steam
+    account; the save backup copies every `*.sl2`, `*.bak` and `*.co2` in the save folder and warns when it finds none.
 - b The game-access layer: discovery, layouts, guarded reads, the eleven read groups, the degradation ladder
   - refs: DESIGN§4, ARCH§6, O3, O27
 - c The reader (EldenNet's own thread since O101; the game-thread task before), the world snapshot, and Augur, the event engine, with golden files
@@ -1363,8 +1389,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 ### S11.1 The spikes for v0.2
 
 - refs: DESIGN§16.1
-- S11.1.a Spike S4, input, and S0-E's input half, in game [waiting]
-  - refs: GraceUI:D175, O94, WHY§438
+- S11.1.a Spike S4, input, and S0-E's input half, in game [active]
+  - refs: GraceUI:D175, O94, WHY§438, WHY§549, WHY§566, O101, O106, O113
   - gives: GraceUI's side built on 2026-11-20 with S10.1.g's (run B: 60 s of typing in the observer's panel, a held
     key across the menu's open, a pad's close). Until R1 gets our task running, the movement row is the owner's word
     and GraceUI's counters (messages passed while held, DirectInput and XInput states masked); EldenNet's recording
@@ -1375,10 +1401,57 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     (2026-11-22; GraceUI's D205, WHY§350). Since the first conversation (2026-11-22, WHY§438), the skip hotkey, Tab by
     default, is masked from the game whenever it is bound, since GraceUI's hotkeys have no pause: S4 also checks that
     the game does not need Tab, and if it does, the skip takes another default.
-- b Spike S3, the talk observer, and the pilot persona's S6, in game [waiting]
-- c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions
-  - refs: NPC§12.2, ARCH§12.3
-- d X3, latency in game [waiting]
+    Since O101 and O106 (2026-11-21 and 22), EldenNet's own reader measures the movement row once a ready start
+    (S10.1.m) lets it run; until then the row rests on the owner's word and GraceUI's counters.
+    In spikes.5 and spikes.6 (2026-11-23 and 24) S0-E passed in all five runs, and the typing row held 60 s twice with
+    nothing passed to the game (WHY§549, WHY§566). Left: T and Tab, movement, the Steam keyboard, Proton, and the pad
+    rows on testers' machines.
+    Since O113 (2026-11-23) the box never takes the mouse, so the camera still turns with it while the player types:
+    S4's camera drift row now means drift while the mouse is still.
+    Status on 2026-11-27: active, not waiting. Half of it has passed in the owner's runs, but no package's steps hold
+    the T press in the default layout (O94) or the Tab check (WHY§438): the next spikes package adds both, and the
+    part waits on the owner again once it has them.
+    Changed the same day: a check through EldenNet cannot show either, as EldenNet binds T and Tab on its main path
+    and GraceUI masks a bound key from the game. Guides to the default keyboard layout disagree about Tab. So the
+    owner is asked to press both in the game without mods, in its default layout, on foot and in its menus.
+    Changed on 2026-11-28 (WHY§706): the owner is not asked. The wiki lists T as Sort Items in the menus and no use of
+    Tab, and patch 1.12 changed the starting layout; the game's own key tables (`KeyAssignParam`), read by a DataPiler
+    job once DataPiler lists them, settle both keys for the field and the menus.
+    The same day the owner chose `V` as the talk key's default (O152) and a modifier beside each key (O150, asked of
+    GraceUI, then postponed by the owner), and round 22 (O151) has the owner press T, Tab, V and B on foot and in the menu, nothing masking them.
+    DataPiler 0.2.42 lists the key tables, read under its `key_layout` label (DP37; WHY§719), and job en-0045 goes to
+    the owner with it: the three typed key tables and the menu's, numbers only.
+    Read on 2026-11-28 (WHY§720): Tab, B and F5 are in no default binding; V and T are fixed menu keys in the 1.12
+    layout alone. So the talk key's default goes back to the owner (O153), who decides after round 22's presses.
+- b Spike S3, the talk observer, and the pilot persona's S6, in game [planned]
+  - needs: S10.1.m, S10.1.c
+  - gives: Status on 2026-11-27: planned, not waiting. There is no package for the owner to run: the build's layout
+    has no fields for the HUD, the talk pop-up or the talk camera, which are leads alone, and S6's core flags are
+    S10.1.c's, which waits on S10.1.b.
+- c X1, voice in a bottle: candidate models against the prompt, offline, with its test questions [active]
+  - refs: NPC§12.2, ARCH§12.3, O139, O140, O141, O142
+  - gives: Status on 2026-11-27: next. It runs offline and needs nothing but a model to call; it chooses the
+    models.toml the game lacks (S11.4.a's second slice). Built: the two personas X1 names, the pilot and the test
+    persona, and the eval with mock and recorded models (S11.3.e). Left: the eval's live models, which it refuses so
+    far; the three X1-only register fixtures (NPC §12.2); both personas' test questions as scenarios; the
+    positive-wording arm; the two 4B local models; and a cloud key, asked for through the session's credential form,
+    or a run by the owner.
+    Decided on 2026-11-27 (O139 to O142): the design's two candidates and alternates, with the 4B pair, all run on the
+    owner's own servers through LLM Jobrunner. EldenNet's eval exports X1's turns as Jobrunner jobpacks and imports
+    its results; no key here and no cloud call; a $5 cap for any cloud run; the Engine session scores the test
+    questions and presents the results. Being built on 2026-11-27 (engine wip/x1).
+    Built the same day (engine 656b17b to cc57a7a, merged into feat/engine; WHY§673 to §680): the three register
+    fixtures, both personas' test questions (six each, asked at a first meeting, three repeats), five voice sets of 50
+    turns, the positive-wording arm on the three built prompts, and the eval's Jobrunner export (three jobpacks, 536
+    runs a server) and import (per server and model: C10, the word cap, the pager's cuts, openers, tics, contract
+    breaks, the archaic share, first token and tokens a second). The package went to the owner the same day. Left:
+    the owner's run, the Engine session's scoring, then models.toml (S11.4.a).
+- d X3, latency in game [planned]
+  - needs: S10.1.m, S11.1.c
+  - refs: O128
+  - gives: Status on 2026-11-27: planned, not waiting. It needs a conversation in the real game, so S10.1.m's ready
+    start (the target rules read the HUD, teams and distances), and the models X1 picks. Its tool is ready: System ›
+    Traces at the 90th percentile (engine 1ee7d14 and 4058eb0; O128).
 
 ### S11.2 GraceUI 0.2 Foundations (0.1 before G15)
 
@@ -1843,6 +1916,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     words once a browser session, and a `ribbon` at the page's top while it is open. SP8's ribbon is read as each
     page's: every page that shows unfiltered developer content carries it (Workshop now, the Event monitor's plumbing at
     0.4), not every page of the session. For Workshop's build after the next pin.
+    Taken by Workshop's build on 2026-11-27 (engine d1a96c2).
 - bl A panel drawn in each frame by its mod's callback, on the present thread: on_present, told its time and whether the menu is open (GraceUI 0.2.52, ABI 1.8) [done]
   - refs: GraceUI:D259, GraceUI:D71, WHY§364, WHY§645, PAGES§4.6.7
   - gives: built on 2026-11-25 (GraceUI feat/foundations 832b8d9; GraceUI's docs/eldennet-changes.md §85): one of a
@@ -1858,24 +1932,170 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     per column (numbers right-aligned; a missing cell leaves its slot empty), or each value with its column's label when
     slots would be too narrow; a computed sentence and a section's description wrap to the card; a tile's unit drawn in
     the small face. Taken with 0.2.49 to 0.2.52 by EldenNet's pin of 2026-11-25 (engine 6b92444; WHY§652).
-- bn Wrapped in game: a page's description, a statement, a key-value list's value and a focused setting's help (GraceUI 0.2.54) [active]
+- bn Wrapped in game: a page's description, a statement, a key-value list's value and a focused setting's help (GraceUI 0.2.54) [done]
   - refs: GraceUI:D260, WHY§642, PAGES§4.6
-  - gives: GraceUI's D261, in its full run on 2026-11-25; in grace-view alone, with no change to EldenNet's page data.
-    EldenNet's goldens move with it at the next pin.
-- bo The points from EldenNet's 0.2.53 pin: a stream's rows in grace-dev's dump, words for an unpaged filter's values, no drawer for an empty row, a stream's bar with or without rows, a page's first focus in its body, slots by their widest values (GraceUI 0.2.55) [next]
+  - gives: GraceUI's D261, built on 2026-11-25 (GraceUI feat/foundations 806d5dd; GraceUI's docs/eldennet-changes.md
+    §87); in grace-view alone, with no change to EldenNet's page data, the protocol or the ABI. EldenNet's goldens move
+    with it at the next pin.
+- bo The points from EldenNet's 0.2.53 pin: a stream's rows in grace-dev's dump, words for an unpaged filter's values, no drawer for an empty row, a stream's bar with or without rows, a page's first focus in its body, slots by their widest values (GraceUI 0.2.55, protocol 1.18) [done]
   - refs: GraceUI:D260, WHY§648, WHY§649, WHY§650, WHY§651, WHY§652, PAGES§4.6.7
-  - gives: GraceUI's D262, agreed on 2026-11-25. An unpaged filter's `choices` (protocol 1.18) raises EldenNet's floor
+  - gives: GraceUI's D262, agreed and built on 2026-11-25 (GraceUI feat/foundations 3623304; GraceUI's
+    docs/eldennet-changes.md §88). An unpaged filter's `choices` (protocol 1.18) raises EldenNet's floor
     to 0.2.55 once Logs' Level filter takes words of its own, which go to the owner first. Home's first focus leaves the
-    Pause AI switch, so a stray Enter after F5 pauses nothing (amending D256); a cut cell ends in "…".
-- bp The Bug report's copy and save through GraceUI's share (GraceUI's proposal 0015; GraceUI 0.2.56) [planned]
+    Pause AI switch, so a stray Enter after F5 pauses nothing (amending D256); a cut cell ends in "…". With no body
+    control yet, the first focus is the first section's label. EldenNet's next pin takes 0.2.54 and 0.2.55.
+- bp The Bug report's copy and save through GraceUI's share (GraceUI's proposal 0015; GraceUI 0.2.56, protocol 1.19) [done]
   - refs: GraceUI:docs/proposals/0015-report-copy-and-save.md, WHY§653, PAGES§4.6.8
   - gives: GraceUI's D263, settled on 2026-11-25 in EldenNet's formats (WHY§653): the scanned report as the preview's
     `share`, the clipboard GraceUI's in both views, `report.save` EldenNet's in game and a download in the browser,
     neither text nor buttons on a paired device. For EldenNet's 0.6 Bug report, or sooner.
+    Built the same day (GraceUI feat/foundations e62f0ca; GraceUI's docs/eldennet-changes.md §89): `share = { copy =
+    true, save = "report.save" }` on the preview block, `report.save` sensitive and not a file command, the block's topic
+    the space's own; a device receives no `share` for any topic a report preview draws. EldenNet's floor for it is
+    0.2.56. Copy alone also serves Workshop's unknown characters' TOML.
+- bq This-PC-only pages and topics, and page data above GraceUI's minor refused at registration (GraceUI 0.2.57, protocol 1.20) [done]
+  - refs: GraceUI:D258, WHY§653, PAGES§4.6.8, O132
+  - gives: GraceUI's D264, agreed on 2026-11-25 from EldenNet's Workshop survey: a page's `pc_only` keeps it out of a
+    paired device's view and page data, a topic's `pc_only` refuses a device's watch ("Only on the PC the game runs
+    on."), checked so that such a topic is drawn on such pages alone and a setting homed there is sensitive; and
+    register_pages refuses page data whose minor its GraceUI does not have, in its log and its one notice. Workshop
+    takes both marks at the pin after it (O132: not released before).
+    Built the same day (GraceUI feat/foundations b4e10f8; GraceUI's docs/eldennet-changes.md §90): commands named only
+    on pc_only pages are sensitive, and settings homed there are left out of a device's settings topic; page data's
+    minor is the floor's (20 with pc_only).
+- br A space check of the browser view over a consumer's space folder (GraceUI 0.2.58) [done]
+  - refs: GraceUI:D258, PAGES§4.6.8
+  - gives: GraceUI's D265, planned on 2026-11-25: `npm run check:space` runs the real browser view over GraceUI's fake
+    host with a space's fixtures and prints a text dump per page and state (shown_with on and off, a gate before and
+    after its confirm), with the contrast, CSP and console checks; EldenNet keeps the dump as a golden of its own.
+    Built the same day (GraceUI feat/foundations 0c8d0fa; GraceUI's docs/eldennet-changes.md §91): the npm script
+    `check:space` in GraceUI's web, over a space folder and a golden, dumping this PC's view, a paired device's and each
+    shown_with switch turned the other way, a gated page's gate first and a page not there named absent.
+- bs A slider's typed entry in both views: Enter or a press on the value, the bounds in words, snapped to the step (GraceUI 0.2.59) [done]
+  - refs: GraceUI:D173, GraceUI:DESIGN§3.8, PAGES§4.5
+  - gives: GraceUI's D266, built on 2026-11-27 (GraceUI feat/foundations 960d428; GraceUI's docs/eldennet-changes.md
+    §92): every integer, number and duration setting may be typed (a full stop or comma for the decimal point, the unit
+    ignored, snapped to the step within the bounds; a refusal in words under the row), with no change to the protocol,
+    the page data or the ABI. EldenNet's settings hold no numbers yet; a dump with a slider focused gains "Enter  Type".
+    Taken at EldenNet's pin of GraceUI 0.2.62 on 2026-11-27 (engine b37e90b), with no golden changed.
+- bt Plain text in game: the menu's serif and display roles in Noto Sans when GraceUI's Plain text is on (GraceUI 0.2.60) [done]
+  - refs: GraceUI:D180, PAGES§4.6
+  - gives: GraceUI's D267, built on 2026-11-27 (GraceUI feat/foundations 111119f; GraceUI's docs/eldennet-changes.md
+    §93): every space's pages in game follow GraceUI › Menu's Plain text, baked at launch and applied at once from the
+    nearest sans bakes in a session; grace-dev's dumps keep the serif faces. EldenNet's own panels (subtitles, chat box,
+    F11) keep their faces until GraceUI publishes the setting to mods and the owner decides they follow it (O134).
+    Decided on 2026-11-27 (O134): the subtitles and the chat box follow it from the next launch, in Noto Sans of their
+    own; for EldenNet's pin of GraceUI 0.2.61 (D268, ABI 1.9), which publishes the value to mods.
+    Taken at EldenNet's pin of GraceUI 0.2.62 on 2026-11-27 (engine b37e90b), with grace-dev's serif dumps unchanged.
+- bu Plain text for mods: plain_text at connect and with the display event, a mod's own Noto Sans faces from GraceUI's fonts folder (GraceUI 0.2.61, ABI 1.9) [done]
+  - refs: GraceUI:D180, GraceUI:D241, O134
+  - gives: GraceUI's D268, built on 2026-11-27 (GraceUI feat/foundations bdc260b; GraceUI's docs/eldennet-changes.md
+    §94): `plain_text` (1 or 0) in GraceUiConnectAnswer (56 bytes) and in GRACEUI_EVENT_DISPLAY (168 bytes), set with
+    ui.scale and its default at once, after warm-up and on each change; has_cap("plain-text") for older hosts; the
+    faces registered from GraceUI's fonts folder in a mod's registration window. For O134's build at the next pin.
+    Taken at EldenNet's pin of GraceUI 0.2.62 on 2026-11-27 (engine b37e90b; S11.4.g; WHY§681 to §683).
+- bv The Workshop build's five points: the space check whole through a pipe and waiting for every topic, a page's presence in game by id, device search and shown_with pinned by tests (GraceUI 0.2.62) [done]
+  - refs: GraceUI:D265, WHY§663, WHY§668
+  - gives: GraceUI's D269, built on 2026-11-27 (GraceUI feat/foundations fc2205a; GraceUI's docs/eldennet-changes.md
+    §95): the space check exits once its output is handed on and waits for every topic before its stillness, so
+    EldenNet's browser golden can hold Home's and AI's text again; `GraceUI_Test_MenuPage(space, page)` answers a
+    page's presence in game by id; a device's search and a shown_with page before the settings come are pinned by
+    GraceUI's DOM tests. No change to the protocol, the page data or the ABI.
+    Taken at EldenNet's pin of GraceUI 0.2.62 on 2026-11-27 (engine b37e90b; WHY§684, WHY§685): the browser golden
+    from stdout with Home's and AI's text, and Workshop's absence in game by GraceUI_Test_MenuPage.
+- bw A held d-pad or stick repeats in the menu, and in both views a repeat only moves along or steps a number (GraceUI 0.2.63) [done]
+  - refs: GraceUI:D269, PAGES§4.6
+  - gives: GraceUI's D270, built on 2026-11-27 (GraceUI main 01d6e94; GraceUI's docs/eldennet-changes.md §96): the
+    first repeat after 400 ms, then every 80 ms; a repeat never turns a switch, follows a link or acts; a held Enter
+    no longer closes the field it opened. Nothing for EldenNet to change; its own panels still time their own repeats.
+- bx The in-game menu fades in on open and out on the player's close (GraceUI 0.2.64) [done]
+  - refs: GraceUI:D271, PAGES§4.6
+  - gives: GraceUI's D271, built on 2026-11-27 (GraceUI main 892d9f0; GraceUI's docs/eldennet-changes.md §97): 120 ms
+    in, and 200 ms out on F5, Esc, B at the top level or the close button, input back with the game at once. Danger,
+    a load, focus lost, the watchdog, a fault and the player's exit still take it away at once, cutting a fade short;
+    Reduce motion turns both fades off. EldenNet's panels and notices draw as before. Nothing for EldenNet to change;
+    a fake-game check that reads pixels just after a close waits about 250 ms first, or turns Reduce motion on.
+- by In game a page's body fades in at a change of page (GraceUI 0.2.65) [done]
+  - refs: GraceUI:D272, PAGES§4.6
+  - gives: GraceUI's D272, built on 2026-11-27 (GraceUI main 006241c; GraceUI's docs/eldennet-changes.md §98): at a
+    change of page or space (the rail, LT and RT, Page Up and Down, a link, the switcher) the new page's body fades in
+    over 120 ms, its focus ring with it; the rail, the top bar and the key hints stay still; Reduce motion turns it
+    off, and an open's own fade covers its first page. Nothing for EldenNet to change; a fake-game check that reads a
+    page's pixels just after a change waits about 150 ms, or until the test build's alpha_milli reads 1000.
+- bz GraceUI follows its own settings with the menu closed too; the test build's plain_text is right before the first open (GraceUI 0.2.66) [done]
+  - refs: GraceUI:D273, WHY§686
+  - gives: GraceUI's D273, built on 2026-11-27 (GraceUI main 68d68ea; GraceUI's docs/eldennet-changes.md §99), from
+    the question of EldenNet's 0.2.62 pin (WHY§686): GraceUI's thread reads its own settings (Menu size, the theme,
+    Plain text, Reduce motion) at its first wake and at every change, open or not, so GraceUI_Test_GetMenu's
+    plain_text reads 1 before the menu first opens and follows a browser's change at once. Nothing a mod hears
+    changes; EldenNet's Plain text case may read the field again at the next pin.
+- ca An action's confirmation that waits, for Forget, and private topics as a lint guard (GraceUI 0.2.67, protocol 1.21) [done]
+  - refs: GraceUI:D274, PAGES§4.6.5, WHY§690
+  - gives: GraceUI's D274, built on 2026-11-27 (GraceUI main; GraceUI's docs/eldennet-changes.md §100), as EldenNet
+    asked (WHY§690): `confirm_after_ms` (1 to 3000) on an action that asks first, its second press counting only after
+    the wait, greyed until then in both views, so Forget declares 1000; and `private = true` on a topic, which the lint
+    keeps out of any status, header switch, filter or setting choices, scope or quick switch. Page data using either
+    names minor 21. For v0.3's pages (S12.2.a), at the pin that takes it.
+- cb Steam's floating keyboard for the in-game menu's text fields on a pad (GraceUI 0.2.68) [done]
+  - refs: GraceUI:D275
+  - gives: GraceUI's D275, built on 2026-11-28 (GraceUI main; GraceUI's docs/eldennet-changes.md §101): an edit begun
+    from a pad's press opens Steam's floating keyboard, one line beside the field, through the flat exports of the
+    steam_api64.dll the game has loaded (never loading it, no SDK file, no game code); it closes when the field is let
+    go or the menu closes. Nothing for EldenNet to change. GraceUI's log says once whether it opened; whether it shows
+    over the game, reaches the field and keeps the window's focus is for S4's pad rows on testers' Decks or in Big
+    Picture (the owner tests with keyboard and mouse). GraceUI offers an ABI slot for EldenNet's chat box to open it
+    through GraceUI rather than call Steam itself; accepted for a later minor.
+- cc Steam's floating keyboard for EldenNet's chat box, through GraceUI (GraceUI 0.2.69, ABI 1.10) [done]
+  - refs: GraceUI:D276, DESIGN§2.6, NPC§5.6
+  - gives: GraceUI's D276, built on 2026-11-28 (GraceUI main 0f0f5da; GraceUI's docs/eldennet-changes.md §102), the
+    slot S11.2.cb offered: `pad_keyboard(consumer, &keyboard)` opens the keyboard beside a field of the caller's own
+    panel while its holder asks for the keyboard; GRACEUI_UNAVAILABLE (12, new) off a Deck or Big Picture; GraceUI
+    closes it whenever the holder ends. EldenNet's chat box opens it this way and makes no Steam call of its own, so
+    DESIGN R2's one third-party call goes, at the pin that takes 0.2.69 and the build of the chat box's keyboard.
+    In-game check with Deck testers, as 0.2.68's.
+    Pinned on 2026-11-28 with 0.2.70 (engine eceed40, merged at 2411339; WHY§712); unused until the chat box's
+    keyboard is built for S4.
+- cd A line icon per rail category, from GraceUI's own set (GraceUI 0.2.70, protocol 1.22) [done]
+  - refs: GraceUI:D277, O149
+  - gives: GraceUI's D277, built on 2026-11-28 (GraceUI main 5702fae; GraceUI's docs/eldennet-changes.md §103): a
+    category may name an icon from GraceUI's tokens/icons.toml, drawn before its name in both views and alone in the
+    browser's collapsed rail; all of a space's categories or none, page data minor 22. Optional for EldenNet; Grace
+    suggests an icon for each of the ten. It changes what players see, so it is put to the owner with v0.3's words
+    and taken at the pin after the answer. The owner chose Grace's ten (O149), for the pin of 0.2.70.
+    Taken on 2026-11-28 in v0.3's fourth slice (engine 176cdc1, merged at 2411339; WHY§712), with the floor at 0.2.70
+    and page data minor 22.
+- ce First light as a flow page, and check:space at an increment (GraceUI 0.2.71, protocol 1.23) [done]
+  - refs: GraceUI:D278, PAGES§4.6.10, WHY§705
+  - gives: GraceUI's D278, built on 2026-11-28 (GraceUI main 6406c36; GraceUI's docs/eldennet-changes.md §104): a page
+    with `flow` is a setup flow outside the rail, drawn in both views, its tabs its steps, its state topic and step
+    command EldenNet's, `start` landing the next menu opening and the dashboard's first load on it once a session, and an
+    action's `opens` for Run setup again (PAGES §4.6.10's dated note). Page data minor 23. And WHY§705's point:
+    `check:space --increment 0.3` welcomes EldenNet's space at its own increment, so the browser check's 0.2 stand-in
+    goes at the next pin. For EldenNet's First light when it is built.
+- cf Talk key paused while a game menu is open (GraceUI 0.2.72, ABI 1.11) [done]
+  - refs: GraceUI:D280, WHY§706, O152
+  - gives: GraceUI's D280, built on 2026-11-28 (GraceUI main 322dffa; GraceUI's docs/eldennet-changes.md §105), as
+    EldenNet asked (WHY§706): `set_hotkey_enabled` on menu open and close, after each connect; a press under way
+    stays whole. A paused hotkey neither fires nor keeps its key from the game, so V reaches the game's menus as
+    typed; GraceUI reads no menu state, so EldenNet pins it once the layout confirms one (Lodestar's menu_open scan
+    in the twenty-second round). The Modifier drop-down (D279) stays postponed on its own branch (O150).
+- cg The controls notice names the menu's own key (GraceUI 0.2.73) [done]
+  - refs: GraceUI:D281
+  - gives: GraceUI's D281, built on 2026-11-28 (GraceUI main dc81f03): the notice at the menu key's first press while
+    a mod holds input names the key the player chose, as the Hotkeys page shows it, not F5 always. EldenNet's chat
+    box, as a holder, gains it at the next pin; nothing to change. GraceUI's modders' guide is complete the same day.
+- ch GraceUI's scrubbed log in a file (GraceUI 0.2.74) [done]
+  - refs: GraceUI:D282, GraceUI:D84
+  - gives: GraceUI's D282, built on 2026-11-28 (GraceUI main 2b57391): GraceUI's own lines, as the debugger gets them,
+    in `user\graceui.log` (this session's) and `graceui-previous.log` (the one before), at most 1 MiB a session, a
+    line that seems to name a place on the PC left out (PV3), and no session's log lost when the previous file is held
+    open. Mods' ids only, never their text. EldenNet's crash watcher (O71) and Bug report may point players at the two
+    files for GraceUI's part, at the next pin.
 
 ### S11.3 EldenNet v0.2
 
-- S11.3.a The LLM client in the DLL (built in S8.1.a and g; config file only), the chat box, input capture and gating, the talk observer
+- S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
+    until v0.6), the chat box, input capture and gating, the talk observer [done]
   - refs: DESIGN§8, DESIGN§11, WHY§364, WHY§399, WHY§400, WHY§404, WHY§418, WHY§419, WHY§420, WHY§421, WHY§442
   - gives: built offline on 2026-11-22 (WHY§364; engine b045026 to b4451c8), on the fake game and a scripted model:
     the core's chat requests sent through en-llm's handle in the DLL with their stop sequences, its cancels, and the
@@ -1890,7 +2110,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     The polish on 2026-11-23 (engine merge 5ec1555; WHY§493 to §495, §497): the second Esc's rule removed (G39 (c));
     the refusal's toast names the holder by GraceUI's id, and not-now by its reason (its words approved, O110);
     `features` and `range` reach the core from settings.toml and the pages.
-- b The prompt, the sanitizer and lint, pages, and commit on display
+    Title changed on 2026-11-27 from "config file only": since S11.4.a's second to fifth slices (G34, approved as O95;
+    O98, O99, O104), a v0.2 player sets providers, keys and models on AI › Providers and AI › Models.
+    Left on 2026-11-27, overtaking the list above: none of its own. The refused toast is built (the polish, engine
+    5ec1555; O110); the second Escape was dropped (G39 (c)); the mute state's sources go with S13.2.b (`types.toml`)
+    and S1 (`speech.toml`, S10.1.c). In game it waits for S10.1.m's HUD, menus and talk camera; teams and position
+    are confirmed already (WHY§614, WHY§654).
+    Status on 2026-11-27: done. Built and polished offline (engine b045026 to b4451c8, a7f8509 for O108, then 5ec1555;
+    WHY§364, WHY§418 to §422, WHY§493 to §497). What is left belongs to other parts: target rules 1 and 2 (f), 0
+    (S12.1.c) and 6 (S15.1.a); S10.1.m's fields in game; S4 and S3 (S11.1.a, b).
+- b The prompt, the sanitizer and lint, pages, and commit on display [done]
   - refs: DESIGN§8.3, DESIGN§8.4, DESIGN§8.5, WHY§402, WHY§403, WHY§409, WHY§412, WHY§414, WHY§415, WHY§427, WHY§432
   - gives: built offline on 2026-11-22 (WHY§364): the prompt's blocks in en-prompt's syntax, rendered from the
     persona's record within their caps and trim (WHY§403, §414, §428 to §430); the sanitizer (WHY§409 to §411); the
@@ -1902,7 +2131,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     (WHY§432); a narrower "Name:" rule, judged once the eval counts its removals (WHY§410); each page written to the
     store with v0.3's log (S12.1.a).
     The queued line goes once the stream ends with the last page up (2026-11-23, WHY§494).
-- c One pilot persona, in memory only, with the world view, what it knows and its road; news raised as O28 sets
+    Status on 2026-11-27: done. Built offline (WHY§364, WHY§403, WHY§409 to §415), the queued line's hold closed
+    (WHY§494). Left to other parts: the safety list's entries (h); the count of the sanitizer's "Name:" removals, which
+    goes with e's eval, before the narrower rule is judged (WHY§410); the pages written to the store (S12.1.a); block
+    9's time of day in game, once the clock field is confirmed (a lead so far, WHY§657).
+- c One pilot persona, in memory only, with the world view, what it knows and its road; news raised as O28
+    sets [waiting]
   - refs: DESIGN§10.6, O10, O28, WHY§418, WHY§424
   - gives: on 2026-11-22 the test persona was built: invented, `test_only`, built into the core's content and bound to
     the fake game's invented character through the tests' overrides, in the tests' realm alone (WHY§418, §423). The
@@ -1912,7 +2146,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     aliases as unverified leads; `known(P)` passes the truth tables for both personas at the eight states. Waits for
     the owner: the review, field by field (O43, O45, O46; its three questions answered as O109). Waits for the game: S1 for his row, S6
     for his flag block, his talk's flag and the world's flags; until then, in game, he knows only his road.
-- d Positive grounding, the "you, now" line, and settings with the range and the feature switches
+    Status on 2026-11-27: waiting. It is built: the pilot, `known(P)` and the truth tables at the eight states (engine
+    5d6577e; WHY§471 to §477), the eval at two states (engine 02c3856), and news raised by the world frame's item 9.
+    The next step is the owner's alone: the pilot's review, field by field, still pending in his file (O43, O45,
+    O46). O109 answered three questions from that review but is not the review. After it, S1 for his row and S6 for
+    his flags in game (S11.1.b).
+- d Positive grounding, the "you, now" line, and settings with the range and the feature switches [done]
   - refs: O36, DESIGN§11.4, WHY§424
   - gives: on 2026-11-22 the fixture states were built, the eight and `ashen`, as catalogue aliases, block offsets and
     track steps with no flag id and no text (WHY§424). The pilot persona and `known(P)` are not (c); the "you, now"
@@ -1922,7 +2161,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     for word), the "you, now" line, and `features` and `range` with ARCH §11.5's bounds in the core, `features.chat`
     and `features.self_awareness` read. Left: the DLL's settings reader handing them to the core (with the polish).
     The settings reader hands them to the core since 2026-11-23 (WHY§497); no page offers the keys yet.
-- e The eval tool and its CI stage, the fixture states and the pilot's truth tables
+    Status on 2026-11-27: done. Block 5b by `known(P)`, the "you, now" line, `features` and `range` are built (WHY§471,
+    §473, §476), and the DLL's settings reader hands them to the core (WHY§497; engine 5ec1555). That no page offers
+    the keys is by design: the F10 Ranges page is v0.6's (DESIGN §16.2), and the features' switches are not settings
+    of v0.2's pages.
+- e The eval tool and its CI stage, the fixture states and the pilot's truth tables [active]
+  - needs: S10.3.c
   - refs: DESIGN§14, WHY§424, WHY§425, WHY§426, WHY§431
   - gives: built offline on 2026-11-22 (WHY§364 (10)): `eldennet-engine eval` with `--llm mock` and `recorded`, four
     scenarios on the test persona (first words, no answer, a regeneration then a deflection, the word cap cutting the
@@ -1933,17 +2177,26 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     (WHY§425); counting the sanitizer's "Name:" removals (WHY§410).
     On 2026-11-23 the pilot's truth tables run with `known(P)` (c), and the eval takes fixture states and checks what
     the prompt holds: the pilot speaks at two states, his knowledge differing as it should (WHY§477).
+    Status on 2026-11-27: active. Built: the eval with mock and recorded models, five scenarios and mockllm (engine
+    26b8551 and d2cb93d); the fixture states and both personas' truth tables, which the eval takes (engine 02c3856;
+    WHY§424 to §426, §431, §477); the eval's CTest label, run on demand. Left: the CI stage, which needs S10.3.c, since
+    there is no CI service yet; the live and judged sets, which need a key and the judge's check (O29), work shared
+    with X1 (S11.1.c); mockllm as a local SSE server (WHY§425); the "Name:" removal count (WHY§410).
+    On 2026-11-27 the speech tap counts the "Name:" prefixes by class, the other removals, the lint's hits, the pager's
+    cuts and the archaic share (engine 656b17b; WHY§677). The live path and mockllm's SSE server wait (O140).
 - f Target rules 1 and 2: the talk key arming chat on the game's own talk, once spike S3 has checked the talk observer
   - needs: S11.1.b
   - refs: NPC§5.2, WHY§420
   - gives: left out of the first conversation, which takes targets by rules 3 to 5 alone (2026-11-22).
-- g The overrides' `disable.toml`: shipped personas and cards turned off by id, shown on Content packs
-  - refs: ARCH§11.6, DESIGN§11.4, PAGES§4.6
+- g The overrides' `disable.toml`: shipped personas and cards turned off by id, shown on Content packs [done]
+  - refs: ARCH§11.6, DESIGN§11.4, PAGES§4.6, O119, WHY§499
   - gives: not built with the first conversation's content loading (2026-11-22), which reads the overrides folder's
     whole files alone.
     Built on 2026-11-23 (WHY§499): `disable.toml` turns shipped personas off by id, checked strictly, warnings never
     naming an id; cards and the other lists warn (none shipped in v0.2). Left: the Content packs page, which the
     engine's pages do not have yet.
+    Built on 2026-11-24 (engine 7bfe283, merged at 86d3991; O119): Content packs shows what disable.toml turns off,
+    and the fake game's pages case reads it turning the test persona off. Status on 2026-11-27: done.
 - h The shipped safety list's fingerprints, made by the owner with `lexicon fingerprint` [waiting]
   - refs: O107, NPC§8.3, WHY§412
   - gives: `safety.toml` ships with its header and no entries (2026-11-22). The owner fingerprints the words on their
@@ -1952,9 +2205,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 
 ### S11.4 GraceUI 0.2
 
-- S11.4.a The GraceUI folder in EldenNet's release, and the first pages in the browser: Home, AI, System, Tools, Content packs, Docs [active]
+- S11.4.a The GraceUI folder in EldenNet's release, and the first pages in the browser: Home, AI, System, Tools, Content packs, Docs [done]
   - needs: S11.2.h
-  - refs: G2, G20, PAGES§4.6, GraceUI:D163, GraceUI:D190, O95, O98, O99, O104, O119, O120, O125, O127, O128, G34, G36
+  - refs: G2, G20, PAGES§4.6, GraceUI:D163, GraceUI:D190, O95, O98, O99, O104, O119, O120, O125, O127, O128, O129, O130, O131, O132, O133, O135, G34, G36
   - gives: since G20 these are EldenNet's pages, built from EldenNet's page descriptions in S11.2.h's format. The
     allowances' and reactions' inherit tri-states (PAGES) use GraceUI's third = "inherit" and the settings topic's
     `inherited` list, added on 2026-11-20 at EldenNet's request (GraceUI feat/foundations ac4bc39). Since GraceUI
@@ -2013,6 +2266,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     review with the level the pages give them.
     L3 and L4 are speaking levels on the pages since 2026-11-23 (WHY§496), their words approved (O110). Left:
     L2's words still say NPCs speak from a later version, which a v0.2 build makes untrue (fixtures and goldens).
+    Overtaken by O120 (2026-11-24; engine 425a72d), as noted on 2026-11-27: L2's words say "NPCs speak once a model
+    answers Conversation".
     Content packs on 2026-11-24 (engine 7bfe283, merged at 86d3991), at GraceUI 0.2.39 (S11.2.bb): a category of its own
     after Settings, both views, read-only, as PAGES §4.6.9 has it: the shipped content (fixed words for its name and
     credit, since the pack has no manifest yet; the personas counted, knowledge and event rules as Included), the
@@ -2058,11 +2313,30 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     row keyed by its call's id; Home's Pause AI header switch beside the quick switch; Logs' filter bar on each row's
     own level, and Logs in game; in-game tables with a header line and slots; Traces at its 90th percentile from 10
     lines on. EldenNet's GraceUI floor is 0.2.50, page data minor 16. The fake game's suite under Wine: 145 of 145.
-- b The browser dashboard, always on, on loopback only: EldenNet's space served whenever its gate and safety steps pass
+    Tools › Workshop planned the same day (a survey of the seven parts PAGES gives it, each on T6), and its words and
+    readings decided by the owner (O129 to O133): the full gate sentence, Developer views turning it on at once, a
+    "Record this session" header switch, this PC alone (not released until GraceUI gives a this-PC-only mark, asked of
+    Grace), and Logs' level words. Being built on GraceUI 0.2.55, EldenNet's floor rising to 0.2.55 with Logs' words.
+    Tools › Workshop built on 2026-11-27 (engine wip/workW, merged at d1a96c2; WHY§658 to §668), with GraceUI pinned at
+    0.2.58 (0c8d0fa) and EldenNet's floor at 0.2.57, page data minor 20: in the browser alone behind its gate and ribbon,
+    on this PC alone by `pc_only`, its seven sections and Record this session; Logs' level words (O133); GraceUI's space
+    check over EldenNet's pages as en_pages_browser. The fake game's suite under Wine: 144 of 147, the pause case fixed
+    after, and the read-state and read-clock cases failing alike at the base in this container (for Lodestar). Left for
+    v0.2's pages: none; the Bug report's Copy and Save stay 0.6's (S11.2.bp).
+    Done on 2026-11-27: every page this part names is built, and the GraceUI folder ships in EldenNet's packages.
+- b The browser dashboard, always on, on loopback only: EldenNet's space served whenever its gate and safety steps
+    pass [done]
   - needs: S11.2.i
   - refs: G4, GraceUI:DESIGN§7.2
   - gives: the server's security suite moved to S11.2.i on 2026-11-20 (the Grace session's plan).
-- c EldenNet's subtitles, chat box and call-out box as panels taking input through request_input, with the input-leak tests across holders
+    Status on 2026-11-27: done. EldenNet registers its space for both views on the main path, and on the banner path
+    (a refused gate or anti-cheat) for the game's view alone, so the browser never gets it there. GraceUI's server
+    and its security suite are S11.2.i, done. In the fake game's pages case a browser reads every topic and sends
+    commands, its banner case checks the game's view alone, and the anti-cheat case puts GraceUI in its notice-only
+    mode. In the real game the start still stops at discovery, so the browser has not served EldenNet's space there:
+    G4's rule working as designed, and the check in game is S11.5's.
+- c EldenNet's subtitles and chat box as panels taking input through request_input, with the input-leak tests across
+    holders (the call-out box moved to S15.1.a) [done]
   - refs: G17, GraceUI:DESIGN§10, GraceUI:D176, GraceUI:D139, WHY§364, WHY§434, WHY§435, WHY§436, WHY§437, WHY§439, WHY§441
   - gives: the server with two spaces and per-space routing moved to S11.2.i on 2026-11-20. The chat box needs typed
     characters, which ABI 1 does not yet give a mod's panel (WHY§241): GraceUI's input event comes first. Agreed on
@@ -2109,7 +2383,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     frame as presented, driven by tools/preview/shoot.py (engine a44d9f4 and 2311c1d, merged at de94506; WHY§595,
     §596): the box, the answer, the hint, the menu and F11's view, on a test backdrop, are in the showcase's In game
     section. The caret, seen touching the last letter, now stands a pixel clear (engine 52e6d72).
-- d A second Escape while a reply paces (NPC §5.7): a way for it to reach EldenNet once the box has closed, asked of GraceUI [done]
+    Title changed on 2026-11-27 from "subtitles, chat box and call-out box": the call-out box went to v0.6 on
+    2026-11-22 (WHY§364 (5); S15.1.a). O113 (2026-11-23) overtook the pointer in the box of the Left list above.
+    Status on 2026-11-27: done. The lower third, the speaker card, the chat box and the hint are built as panels
+    (engine b4451c8); the pad chord and the danger close are tested against GraceUI's real test build (engine
+    08fef7a); the italic lines, the rounded corners and the kept draft are done (engine 6930988; WHY§588 to §594), and
+    the caret is fixed (engine 52e6d72); the box no longer takes the mouse (O113, engine 8424f15); on the fake game no
+    input leaks across the menu, F11 and the box. Left to other parts: S4 and S0-E's input half in game (S11.1.a).
+    Plain text for the subtitles and the chat box (O134, 2026-11-27) is g.
+- d A second Escape while a reply paces (NPC §5.7): dropped by the owner's G39 (c) on 2026-11-23 [done]
   - needs: c
   - refs: NPC§5.7, WHY§437, WHY§461, G39
   - gives: the core's rule is built, but with the box closed nothing holds input and GraceUI takes no hotkey on Escape,
@@ -2117,7 +2399,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     proposal 0011): Esc and the pad act on the box only while it is open, Enter sending and Esc cancelling and
     closing; once the box has closed or the reply is out, they are the game's again, and a reply still pacing
     finishes (WHY§461). The core's unreachable rule is removed with the conversation's polish.
-
+    Title changed on 2026-11-27 to say the part was dropped (G39 (c)), as the header asks of a dropped part. It read
+    "a way for it to reach EldenNet once the box has closed, asked of GraceUI" after the colon.
 - e EldenNet's sensitive commands and settings marked for paired devices (GraceUI 0.2.25's protocol 1.8) [done]
   - needs: S11.2.al
   - refs: G9, GraceUI:D224, WHY§490, WHY§523
@@ -2138,11 +2421,27 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     build X yet. Look for an update of EldenNet."; the row "X, recognised, not readable yet" until the game is read.
     Built the same day (engine d37d35a): the banner by the stop's detail, the Home and System › Status rows by whether
     the reader runs (the Status check waiting while the start is under way, failing once it stopped).
+- g EldenNet's subtitles and chat box follow GraceUI's Plain text from the next launch (O134) [done]
+  - needs: S11.2.bu
+  - refs: O134, WHY§681, WHY§682, WHY§683
+  - gives: with Plain text on at launch, the subtitles and the chat box in Noto Sans of their own, F11 keeping its
+    faces; at EldenNet's pin of GraceUI 0.2.61 (GraceUI's D268), where the engine pins 0.2.58.
+    Built on 2026-11-27 with GraceUI pinned at 0.2.62 (fc2205a), taking 0.2.59 to 0.2.62 together (engine wip/pinH,
+    merged at b37e90b; WHY§681 to §687). The type is chosen at connect behind the plain-text cap, and only its files
+    are read. With Plain text on, Noto Sans Regular takes the text and the ui, and Noto Sans SemiBold the name line;
+    the Tarnished's lines keep their colour. A change in the session is logged for the next launch. EldenNet's floor
+    stays 0.2.57. The browser golden holds Home's and AI's text again, and Workshop's absence in game is checked by
+    id. The fake game's suite under Wine: 150 of 150.
+
 ### S11.5 v0.2's exit checks
 
 - needs: S11.1, S11.3, S11.4
-- S11.5.a Latency, no multiplayer requests, output hygiene, silence, spoilers, voice, the config-file install and world awareness, on the pilot
+- S11.5.a Latency, no multiplayer requests, output hygiene, silence, spoilers, voice, the install (C13: the README,
+    then AI › Providers or the config files) and world awareness, on the pilot
   - refs: DESIGN§16.3
+  - gives: title changed on 2026-11-27 from "the config-file install": C13's v0.2 path is the README with AI ›
+    Providers and Models, or the config files, since S11.4.a's second to fifth slices (G34, approved as O95; O98,
+    O99, O104).
 - b The pilot's eval report and release checklist; no input leaks; the test questions per character (O86); no secret in any log
   - refs: NPC§12
 
@@ -2153,32 +2452,86 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 
 ### S12.1 EldenNet v0.3
 
-- S12.1.a SQLite: the event log, facts, journal, claims, rollback, NG+ and crash recovery
-  - refs: DESIGN§10, MEM§8, MEM§9
-- b What each persona has seen of the world, the since-line, and reaction cues
+- S12.1.a SQLite: the event log, facts, journal, claims, rollback, NG+ and crash recovery [done]
+  - refs: DESIGN§10, MEM§8, MEM§9, WHY§688, WHY§689, O144, O146
+  - gives: planned on 2026-11-27 (engine wip/v03): v0.3's offline parts in 21 commits and three slices, built back to
+    back as the owner chose: the store and personas' audiences in Augur; memory in the core; speaking up, the DLL and
+    the pages' data. Personas first get an audience (WHY§688). SQLite 3.54.1 is pinned (O146). The rollback choice
+    is asked only when what would be forgotten matters, in a centred panel (O144). The speaking-up settings wait on
+    O145.
+    Slice 1 built on 2026-11-28 (engine wip/v03, merged at c64ae54; WHY§691 to §696): personas perceive in Augur with
+    frozen audiences; BLAKE3's keyed modes in en-proto; SQLite 3.54.1; en-store's files, backups, requests, open,
+    rollback by O144's rule with its summary, crash recovery, forgetting, NG+, its thread, queues and breaker, and the
+    fault tests. The fake game's suite under Wine: 150 of 150. Left: memory in the core (slice 2), then the DLL and
+    the pages' data (slice 3).
+    Slice 2 built on 2026-11-28 (merged at a004576; WHY§697 to §700): the store in the core (the key, the open with
+    Busy retried, the choice holding named chat, ordered writes, the facts' fold), the eval runner on the store with
+    `wren_and_kale`, `older_save` and `kale_news`, block 8 and 6 (a) from memory, the memory job and the lived layer.
+    The fake game's suite under Wine: 150 of 150. Left: the DLL with the store, the rollback panel and the pages' data
+    (slice 3), and the owner's review of v0.3's words.
+    Slice 3 built on 2026-11-28 (merged at 264572a; WHY§702 to §705): GraceUI pinned at 0.2.68; the store in the DLL
+    (T9, the account folder, the spill ring, the toasts) and the rollback panel (O144). The floor became GraceUI 0.2.67
+    and page data minor 21. The fake game's suite under Wine: 152 of 154, the two menu walks then fixed and passing.
+    The core-level oracle and the crash tests go to S12.3.a, and the words to the owner.
+    Slice 4 built on 2026-11-28 (merged at 2411339; WHY§712 to §718): GraceUI pinned at 0.2.70 with the rail's icons
+    (O149) and the floor at 0.2.70 and minor 22; the owner's words (O148) and the talk key V (O152); MinGW Release with
+    no warning; the trim oracle at the core's level, whose four faults were fixed. At review the tail header's rule
+    was completed (WHY§717) and the SteamID left out of the file's meta (WHY§718). The fake game's suite under Wine:
+    154 of 154 at the slice's head; the two review fixes checked by GCC, the eval and MinGW's ten test programs under
+    Wine, and the fake game's store case at the next clang-cl run.
+- b What each persona has seen of the world, the since-line, and reaction cues [done]
   - refs: MEM§12.13, O28
-- c The pacing core and the autonomous class; the pilot's own-initiative lines, once S3 and S6 allow them
-  - refs: DESIGN§9.4, DESIGN§8.9, O31, NPC§5.2, WHY§420
+  - gives: built in v0.3's second slice on 2026-11-28 (engine a004576; WHY§698): `world_seen`, the since-line, the
+    reaction cue in conversation, `shown_context` and the 60-second news cooldown, offline; in game with slice 3's DLL.
+    In the DLL since slice 3 (engine 264572a), on the fake game; the game itself at S12.3.
+- c The pacing core and the autonomous class; the pilot's own-initiative lines, once S3 and S6 allow them [done]
+  - refs: DESIGN§9.4, DESIGN§8.9, O31, NPC§5.2, WHY§420, O147
   - gives: with them target rule 0, the talk key answering a line a persona has just addressed to the Tarnished
     (NPC §5.2), which the first conversation left out (2026-11-22).
+    Moved to S13.2.j on 2026-11-27 by O147: own lines cannot run in game before S3 and S6, so they and the pacing
+    core ship whole in v0.4, with the speaking-up settings (O145).
 - d The 60-second news cooldown, subjects, persona instructions and the player's profile layers, by file
   - refs: O30, DESIGN§7.7
-- e One memory per witness, and the lived layer's update at quiet moments
+  - gives: noted on 2026-11-27: persona instructions and the player's profile layers are built already (the v0.3
+    survey); the subjects and autonomy's subject line move with autonomy to S13.2.j (O147).
+- e One memory per witness, and the lived layer's update at quiet moments [done]
   - refs: O46, DESIGN§10.3, MEM§13
+  - gives: built in v0.3's first and second slices (engine c64ae54, a004576; WHY§691, §699, §700): every event's
+    audience frozen, the memory job per witness, and the lived layer's update at quiet moments, offline; in the DLL
+    since slice 3 (engine 264572a), the game itself at S12.3.
 
 ### S12.2 GraceUI 0.3
 
-- S12.2.a Named NPCs (the pilot) and Playthrough; Conversations and Memories, with Forget
-  - refs: PAGES§4.6
-- b Home's Nearby; Speaking up for named NPCs; the top bar's Journey
+- S12.2.a Named NPCs (the pilot) and Playthrough; Conversations and Memories, with Forget [done]
+  - refs: PAGES§4.6, WHY§705, O148, WHY§713
+  - gives: built in v0.3's third slice on 2026-11-28 (engine 889f763, merged at 264572a; WHY§705): Characters ›
+    Playthrough, History › Conversations and History › Memories with Forget (`confirm_after_ms = 1000`, private
+    topics), beside v0.2's Named NPCs. Memories' tiles and its `features.memory` switch wait for the behaviour pages.
+    Done once the owner has approved the words. Approved with four changes on 2026-11-28 (O148), applied in v0.3's
+    fourth slice (engine 30f63ea, merged at 2411339; WHY§713). Checked in game at S12.3.
+- b Home's Nearby; Speaking up for named NPCs; the top bar's Journey [done]
+  - gives: noted on 2026-11-27: Speaking up moves to S13.3.a, with the own lines (O145, O147).
+    Home's Nearby and the top bar's Journey built on 2026-11-28 (engine 889f763; WHY§705); done once the owner has
+    approved the words. Approved on 2026-11-28 (O148) and applied in the fourth slice (WHY§713).
 
 ### S12.3 v0.3's exit checks
 
 - needs: S12.1, S12.2
-- S12.3.a Memory; the trim, world trim, NG+ and cue tests; the since-line, claim and cue probes
-  - refs: DESIGN§16.3, MEM§12
+- S12.3.a Memory; the trim, world trim, NG+ and cue tests; the since-line, claim and cue probes [active]
+  - refs: DESIGN§16.3, MEM§12, WHY§715, WHY§716
+  - gives: begun on 2026-11-28 (engine 4f31229): the trim oracle at the store's level, by the silent path and by
+    Forget, with en-store's crash child and the DLL's store-crash case. Next: the oracle at the core's level (T1 to T3
+    on `wren_and_kale`, Keep, New character, the world, the lived layer, `star_falls`), the eval's crash mid-reply at
+    random page boundaries and the scan of the fixtures' files for text. The probes need an export of their own (a
+    reload with a journal, as Jobrunner jobpacks; C11), larger than slice 3 could take.
+    Built offline on 2026-11-28 in v0.3's fourth slice (merged at 2411339; WHY§715, §716): the oracle at the core's
+    level (T1 to T3 by three paths, Keep, New character), `star_falls` with the world trims and NG+, the crash
+    mid-reply at page boundaries and seeded moments, and the scan of the eval's files. Left: the probes' export (a
+    slice of its own), a test of a Keep epoch's proofs under a later crash trim (WHY§715), and the checks in game.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
+  - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
+    spoiler goldens over two journeys after NG+; checked in game at the exit.
 
 ## S13 v0.4 War cries [planned]
 
@@ -2217,12 +2570,20 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     owner's key. Folded into the design the same day (S10.1.j).
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
+- j The pacing core and the Autonomous class; the pilot's own-initiative lines, his autonomy and subjects, and target rule 0
+  - needs: S11.1.b
+  - refs: DESIGN§9.4, DESIGN§8.9, O31, O145, O147, NPC§5.2, WHY§420
+  - gives: moved from S12.1.c on 2026-11-27 by O147, so that they ship whole: with the speaking-up settings, and
+    working in game only once spike S3 and the pilot's S6 have passed.
 
 ### S13.3 GraceUI 0.4
 
 - S13.3.a NPC types; Pacing, Reactions, Speaking up, Combat and Awareness; Events; the event monitor
   - refs: G5, PAGES§4.6
 - b Home's Happening now and Recent events; settings writable in the browser
+  - gives: noted on 2026-11-27: settings writable in the browser are built already, in v0.2. In the fake game's
+    pages case a browser changes a setting and settings.toml keeps it (S11.4.a). Left for v0.4: Home's Happening now
+    and Recent events.
 
 ### S13.4 v0.4's exit checks
 
@@ -2291,7 +2652,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 ### S15.2 GraceUI 0.6
 
 - S15.2.a The menu's fonts; the menu in game on F5, every page but Workshop; the space switcher and GraceUI's own space
-  - refs: G1, G15
+  - refs: G1, G15, GraceUI:DESIGN§10
+  - gives: noted on 2026-11-27: much of this is built in GraceUI 0.2. F5's menu shows EldenNet's space since GraceUI
+    0.2.0, GraceUI's own space last and a switcher once two mods have spaces (GraceUI's D171), and Workshop is in
+    the browser alone (PAGES §4.6.8; GraceUI's D258). Left for 0.6: the menu's fonts and the menu in game for the
+    pages v0.6 adds, as GraceUI's DESIGN §10 gives its 0.6 row.
 - b Settings, First light, the home-network switch and pairing, the call-out page, and the WIP pages
   - refs: G9, G7
 
@@ -2319,6 +2684,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 - c A bio for every named NPC and named boss of the base game, every binding verified or the bio held with its reason
   - needs: S15.1.d
   - refs: DESIGN§7.8, O43
+  - gives: noted on 2026-11-28 (WHY§711): the Tarnished Pack's two invaders are owed bios too, marked as the pack's.
+- d Names in a right-to-left language: Arabic installs (a game language since patch 1.12), supported or with a stated fallback
+  - refs: WHY§711
 
 ### S16.2 GraceUI 1.0
 

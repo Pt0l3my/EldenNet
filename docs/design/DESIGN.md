@@ -298,6 +298,8 @@ Dormant is drawn here as a state for brevity. It is implemented as a flag orthog
   into a heap object. This is the one documented exception to "game memory only on the game thread", and it ends when
   the task is registered.
 - **R2 No writes, no calls.** No game memory is written and no game function is called after `register_task`. Before it, the only game-code calls are `register_task` itself and the init-only singleton-name getter fallback (§4.2). Text, params and flags are read from memory (§4.5). The one call into third-party code is the S4-gated Steam floating keyboard (`steam_api64.dll`, never game code; §8.1).
+  *2026-11-28 (GraceUI D276):* GraceUI 0.2.69 opens that keyboard for the input holder's field (`pad_keyboard`), so the
+  chat box asks GraceUI and EldenNet makes no call into third-party code of its own, from the pin that takes it.
 - **R3 Guard foreign entries.** No exception crosses into foreign code. Every entry from it (`DllMain`, the C ABI
   exports, the game's task callback, GraceUI's callbacks, and the callbacks Windows or a library calls, such as
   WinHTTP's status callback and libcurl's write callback) is `noexcept` and starts with `ffi_guard`: a catch-all
@@ -1306,6 +1308,11 @@ Every NPC with a profile converses (O45). Where this section says *persona*, rea
   *Since 2026-11-22 (WHY§364 (6), WHY§437; built with the first conversation, S11.4.c):* the chord is GraceUI's D204,
   D-pad Up then View, registered on the talk hotkey behind `has_cap("pad-chords")`; the Steam floating keyboard stays
   unbuilt in v0.2. Where this bullet and NPC §5.6 write "View + D-pad Up", the order is GraceUI's.
+  *2026-11-28, O152:* the default talk key is `V`, not `T`, which sorts items in the game's menus (WHY§706);
+  provisional until the twenty-second read round and the game's own key tables confirm it. A player may add a modifier
+  (O150).
+  *2026-11-28 (GraceUI D276):* the keyboard opens through GraceUI's `pad_keyboard`, never `ISteamUtils` from EldenNet
+  (R2's dated note).
 - **Talk hint and header:** "[T] Speak — Kalé" plus a target marker whenever chat is possible. The box header reads "Speak to Kalé — heard by: Kalé" (P2 §5.1, P3 §5.1).
   *2026-11-21, O97:* the header names the conversation's partner, the target the order below chose, and that target is
   the rules' pick for each line the player sends. When a sent line is heard by two or more profiled NPCs that may answer
@@ -2243,6 +2250,16 @@ spike passes when every measured rule passes, is incomplete when one is not meas
 | **v1.1** (planned) | The DLC's roster (O46; §7.8); the gamepad intent list (O11); English names from a non-English install's own English text, if S2 found it (O26); the map of the journey (GraceUI G21–G27, its §4.13; roadmap S7.9.d), on groundwork v1.0 builds anyway: the sightings record and the world stages; content plugins, from the Plugins folder and the dashboard (O66, O67) | Each profile's release checklist (NPC §12.4), its bindings verified by S1 and S2 |
 | Later | The director (§13): after a stretch of silence, one NPC within range is handed a subject through the autonomy path; followers on the companion layer, when actions open (O85); the recall gate (§10.1); the freeze after S5; code plugins through EldenNet's published interface, a preview first (O68), in the plugin cluster outside the game (O70); a sandbox for plugin hosts, as an option after a spike (O72) | Designed and scheduled when taken up |
 
+*Since 2026-11-27 (O147):* a feature ships in a version only when it works there whole; what cannot is postponed. So
+v0.3 leaves to v0.4 the pacing core, the `Autonomous` class, Kalé's own-initiative lines (`greet_player`, the news
+cue on it, `saw_kill`, `autonomy`, `stage_talk`), his `subjects` and autonomy's subject line, target rule 0, the
+`pacing` and `reactions` keys (O145), and with them `speak_up.scn`, T14, `autonomy_subjects.scn`'s persona case and
+C8's own-line rows; they also wait for S3 and S6. World topic offers in block 7 wait for the knowledge base in v0.5.
+
+*2026-11-27 (roadmap S11.3.a):* v0.2's "LLM client (config file only)" is overtaken: since the AI pages (G34, O95,
+O98, O99, O104) a v0.2 player sets providers, keys and models on F5 › AI or in the config files; the wizard stays
+v0.6's.
+
 ### 16.3 Test schedule (O29)
 
 Each check runs and gates from the first increment in which the thing it checks ships, on the content that exists then (§14, Schedule). "Was" is the schedule before O29; §16.2's exit column is the roll-up. Targets are unchanged.
@@ -2589,7 +2606,7 @@ plugins) and O73–O79 (in-game data, the devkit, EldenNet off game; proposal 00
 0003) put and withdrawn, and O84 (our own engine) decided, on 2026-11-15; O86 (spoilers by grounding alone) decided the
 same day; O46 (proposal 0004), O85, O87 and O88 on 2026-11-16, and O25 changed that day (the overlay, for
 C++), and O89–O91 (the plan for the first in-game build) the same day, and O92 (R1's naming route) on 2026-11-17, and O93 (EldenNet's text at GraceUI's larger default size) on 2026-11-20, and O94 (the talk key, one key) and O95 (the first pages' choices), O96 (System One for decisions) and O97 (decisions choose the addressee) on
-2026-11-21, and O98 (a home-network model server) and O99 (the fifth pages slice's readings) the same day. O100 (EldenNet's own address library, built by the Lodestar session) the same day. O101 to O103 (Lodestar's proposal 0005) the same day, as recommended, and O104 (the fourth pages slice's readings). O105 (the fourth read-only round's wide search) on 2026-11-22, as recommended, and O106 (retire R1), O107 (the lint's slurs kept hashed) and O108 (a banner and the open chat box) the same day. O109 (three questions on the pilot Kalé) on 2026-11-23, as recommended, and O110 (the chat toast's and the speaking levels' words) the same day, and O111 (the owner's game files as research inputs). O112 (the profile editor's words as written, its save on the PC only, its release in v0.2), O113 (the chat box takes the keyboard, never the mouse) and O114 (plain words for a known build EldenNet cannot read) the same day, and O115 (errors after the game's window has closed recorded quietly). O116 (the seventeenth read-only round writes three numbers of the character) on 2026-11-24, as recommended, and O117 and O118 (the eighteenth round's reading of the near characters and its tasks) the same day. O119 (the Content packs page's readings and words) the same day, as written, and O120 (two built texts that mislead, and Writing content's own-profile section). O121 to O123 (the twentieth read-only round's reading, its level found by the numbers it writes, its tasks) and O124 (the level of the player, NPCs and enemies, a wish) the same day, and O125 (the Docs and Bug report pages' words) as built, and O126 (the read round's report up to 1 MiB, the owner's word), and O127 (AI › Requests, the Model calls card and Pause AI's words) as built. O128 (System › Performance's and Traces' words as built, and Traces' 90th percentile) on 2026-11-25, as recommended. None is Open.**
+2026-11-21, and O98 (a home-network model server) and O99 (the fifth pages slice's readings) the same day. O100 (EldenNet's own address library, built by the Lodestar session) the same day. O101 to O103 (Lodestar's proposal 0005) the same day, as recommended, and O104 (the fourth pages slice's readings). O105 (the fourth read-only round's wide search) on 2026-11-22, as recommended, and O106 (retire R1), O107 (the lint's slurs kept hashed) and O108 (a banner and the open chat box) the same day. O109 (three questions on the pilot Kalé) on 2026-11-23, as recommended, and O110 (the chat toast's and the speaking levels' words) the same day, and O111 (the owner's game files as research inputs). O112 (the profile editor's words as written, its save on the PC only, its release in v0.2), O113 (the chat box takes the keyboard, never the mouse) and O114 (plain words for a known build EldenNet cannot read) the same day, and O115 (errors after the game's window has closed recorded quietly). O116 (the seventeenth read-only round writes three numbers of the character) on 2026-11-24, as recommended, and O117 and O118 (the eighteenth round's reading of the near characters and its tasks) the same day. O119 (the Content packs page's readings and words) the same day, as written, and O120 (two built texts that mislead, and Writing content's own-profile section). O121 to O123 (the twentieth read-only round's reading, its level found by the numbers it writes, its tasks) and O124 (the level of the player, NPCs and enemies, a wish) the same day, and O125 (the Docs and Bug report pages' words) as built, and O126 (the read round's report up to 1 MiB, the owner's word), and O127 (AI › Requests, the Model calls card and Pause AI's words) as built. O128 (System › Performance's and Traces' words as built, and Traces' 90th percentile) on 2026-11-25, as recommended, and O129 to O133 (Workshop's words, its switch at once, its recording switch, this PC alone, and Logs' level words) the same day. O134 (EldenNet's subtitles and chat box follow GraceUI's Plain text from the next launch) and O135 (Workshop's drafted words, as built) the same day, as recommended, and O136 (a character's focus and stamina, a wish), O137 and O138 (the twenty-first round's tasks and reading), and O139 to O142 (X1's candidates, its runs on the owner's PC through LLM Jobrunner, its cap and its scoring), and O143 (runs of different risk kept apart, a read round carrying casual read-only measurements). O146 (SQLite's source: www.sqlite.org allowed, 3.54.1 pinned) and O144 (the rollback choice, asked only when what would be forgotten matters) the same day, and O145 (no speaking-up settings in v0.3) and O147 (a feature ships only in a version where it works, whole). O148 (v0.3's words, with four changes) and O149 (Grace's ten rail icons) on 2026-11-28, as recommended, and O150 (a modifier beside each key, the owner's own, postponed the same day), and O151 (the twenty-second read round, every option), and O152 (the talk key's default `V`, provisional). O153 (the talk key's default after the game's key tables) is Open until round 22, by the owner's choice.**
 Every decision is recorded in full in
 [docs/DECISIONS.md](../DECISIONS.md), the one record: the question as it was put, the options, what was decided, the
 owner's words and what each amends or supersedes. This section is its index; each O-number the design cites is a row
@@ -2728,3 +2745,28 @@ and a later decision amends an earlier one by a note, never by rewriting it.
 | [O126](../DECISIONS.md#o126) | (The owner's word) May the read round's report be larger than 256 KiB? | Yes: 1 MiB for that kind | Decided 2026-11-24 |
 | [O127](../DECISIONS.md#o127) | Are AI › Requests', the Model calls card's and Pause AI's words and readings acceptable as built? | Accept as built | Decided 2026-11-24 |
 | [O128](../DECISIONS.md#o128) | Should Traces hold its p90 or its p95 to C5's target, and are System › Performance's and Traces' words and readings acceptable as built? | p90; accept as built | Decided 2026-11-25 |
+| [O129](../DECISIONS.md#o129) | Which words does Tools › Workshop's gate use? | The full sentence | Decided 2026-11-25 |
+| [O130](../DECISIONS.md#o130) | Does Developer views turn Workshop on at once, or from the next start? | At once; F11 from the next start | Decided 2026-11-25 |
+| [O131](../DECISIONS.md#o131) | Which recording controls does Workshop have? | A "Record this session" header switch | Decided 2026-11-25 |
+| [O132](../DECISIONS.md#o132) | May Workshop show on a paired device? | No: this PC alone, released only with GraceUI's mark | Decided 2026-11-25 |
+| [O133](../DECISIONS.md#o133) | Which words does Logs' level filter offer? | Errors, Warnings, Information, Details | Decided 2026-11-25 |
+| [O134](../DECISIONS.md#o134) | Do EldenNet's own panels follow GraceUI's Plain text? | The subtitles and the chat box, from the next launch; F11 keeps its own | Decided 2026-11-27 |
+| [O135](../DECISIONS.md#o135) | Are Tools › Workshop's drafted words acceptable as built? | Accept as built | Decided 2026-11-27 |
+| [O136](../DECISIONS.md#o136) | (A wish) Should a character's focus and stamina be read? | Yes: wanted, DATA D-17 | Decided 2026-11-27 |
+| [O137](../DECISIONS.md#o137) | Which tasks does the twenty-first read round ask? | Quiet, a stand, one death, four minutes of play | Decided 2026-11-27 |
+| [O138](../DECISIONS.md#o138) | Does the twenty-first round read the health part against the sheet? | Yes, places and counts only | Decided 2026-11-27 |
+| [O139](../DECISIONS.md#o139) | Which candidate models does X1 try? | The design's two and alternates | Decided 2026-11-27 |
+| [O140](../DECISIONS.md#o140) | Where do X1's runs spend their tokens? | The owner's PC, through LLM Jobrunner, locally | Decided 2026-11-27 |
+| [O141](../DECISIONS.md#o141) | What caps X1's cloud spending? | $5 | Decided 2026-11-27 |
+| [O142](../DECISIONS.md#o142) | Who scores X1's test questions until the judge passes? | The Engine session, presented to the owner | Decided 2026-11-27 |
+| [O143](../DECISIONS.md#o143) | Should the sessions test in each other's runs on the owner's PC? | Runs of different risk stay apart; a read round carries casual read-only measurements | Decided 2026-11-27 |
+| [O144](../DECISIONS.md#o144) | When is the rollback choice needed, and how is it shown? | A centred panel with the save's details, only when what would be forgotten matters (talk, a witnessed event, a memory, a stage, a journey) | Decided 2026-11-27 |
+| [O145](../DECISIONS.md#o145) | Which speaking-up settings does v0.3 read? | None: they come with NPCs' own lines in v0.4 (O147) | Decided 2026-11-27 |
+| [O147](../DECISIONS.md#o147) | Ship a feature in part, or move it to the version where it works? | Move it, whole | Decided 2026-11-27 |
+| [O148](../DECISIONS.md#o148) | v0.3's words, as built? | As built, with four changes | Decided 2026-11-28 |
+| [O149](../DECISIONS.md#o149) | Icons on the rail's categories? | Grace's ten | Decided 2026-11-28 |
+| [O150](../DECISIONS.md#o150) | A modifier beside each key? | A drop-down: Shift, Ctrl, Alt or None; postponed the same day | Decided 2026-11-28 |
+| [O151](../DECISIONS.md#o151) | The twenty-second read round's tasks, readings and extras? | All as recommended, every option | Decided 2026-11-28 |
+| [O152](../DECISIONS.md#o152) | The talk key's default? | `V`, provisional until round 22 and the game's key tables | Decided 2026-11-28 |
+| [O153](../DECISIONS.md#o153) | The talk key's default, after the game's key tables? | After round 22's presses, by the owner's choice; `V` until then | Open |
+| [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

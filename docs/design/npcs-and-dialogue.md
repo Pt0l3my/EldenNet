@@ -1534,6 +1534,10 @@ Since O45 every NPC with a profile converses. In this section *persona* reads *p
 
 ### 5.1 Hotkey, hint and marker
 
+*2026-11-28, O152:* the default talk key is `V` (WHY§706: `T` sorts items in the game's menus), provisional until the
+twenty-second read round and the game's key tables confirm it; the hint and the header name the key as bound, so
+"[T] Speak" below reads "[V] Speak" by default.
+
 - **Talk key:** rebindable. The default is chosen in S4 from keys the default ER layout leaves free (candidate `T`). *2026-11-21, O94:* one key with no modifier, `T` by default (no published default layout binds it, WHY§277); S4 checks it in game, and if the game uses `T`, the default becomes another single key S4 finds free. Our hotkeys (talk, F10, F11, Tab while a page shows) are **always masked** from the game's DirectInput reads: since GraceUI's G15 they are actions EldenNet registers with GraceUI, which masks them and keeps the player's bindings (GraceUI D77).
 - The box **opens on key-down** within ≤ 50 ms (DESIGN §1.4). The first `WM_CHAR` matching the hotkey within 100 ms of opening is swallowed, so the box never starts with a stray "t" (GraceUI pairs the characters and hands them over; the swallow rule stays EldenNet's).
 - **Talk hint:** "[T] Speak — Kalé" (or "[T] Call out — Godrick Soldier") under a small diamond marker above the target's head, shown whenever the key would open chat or a call-out. The core computes the target per snapshot. It changes target only after the new best has led for 500 ms, so the hint does not flicker between two NPCs. After a persona's line addressed to the Tarnished, the hint reads "[T] Answer — Kalé" for 10 s (§5.9).
@@ -1652,6 +1656,11 @@ banner, its pages held, as §10.2's banner row says; danger still closes it at o
 Up held first, then View, registered on the talk hotkey behind `has_cap("pad-chords")`, with GraceUI's masking and
 replay; the order above is GraceUI's. The Steam floating keyboard is not built in v0.2. The talk hotkey cannot say
 whether the key or the chord fired it, so the opening's swallowed character is armed either way, harmless after a chord.
+
+*2026-11-28 (GraceUI D276, DESIGN R2's dated note):* the box opens the keyboard through GraceUI's `pad_keyboard` with
+mode GRACEUI_PAD_KEYBOARD_LINE, from EldenNet's own thread when the field begins editing from the pad, its holder
+asking for the keyboard; EldenNet calls no Steam function itself. GRACEUI_UNAVAILABLE (off a Deck or Big Picture)
+leaves the box as it is, and GraceUI closes the keyboard whenever the holder ends.
 
 ### 5.7 Ending a conversation (DESIGN §8.6)
 
@@ -2830,6 +2839,14 @@ Sans files registered as EldenNet's two scaled faces (30 and 18 px, the other si
 GraceUI allows more faces); EldenNet ships no font file. With no italic face the Tarnished's history lines are coloured
 only, and the box's 4 px radius is not drawn. The fades step at T6's pace, at most ten submits a second (120 ms in, a
 120 ms cross-fade, 350 ms out). The hint stands at (0.50 W, 0.68 H) until a render feed places the marker.
+
+*Since 2026-11-27 (O134; WHY§681 to §683; built at the pin of GraceUI 0.2.62, S11.4.g):* the type is chosen once, at
+connect. With GraceUI's Plain text off, or a GraceUI older than 0.2.61, the table's faces stand, the Tarnished's
+history lines in EB Garamond Italic where GraceUI's folder has it. With Plain text on as the game starts, the name line
+is Noto Sans SemiBold 20 px, the page's text, the history and the input are Noto Sans Regular, and the Tarnished's
+lines keep their colour with no italic (GraceUI ships no sans italic). The header and the hint stay Noto Sans 18 px. A
+change of Plain text in the session takes effect at the next launch; F11 keeps its own face. Every face is GraceUI's,
+read from its folder.
 
 ### 10.2 Visibility rules
 

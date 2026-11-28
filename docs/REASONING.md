@@ -676,6 +676,77 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 651 | 2026-11-25 | Each log row's level is the logger's | DECIDED | #pages #privacy |
 | 652 | 2026-11-25 | At GraceUI 0.2.52 and 0.2.53 EldenNet's goldens move only as D256, D257 and D260 explain | FACT | #pages #goldens #graceui |
 | 653 | 2026-11-25 | The Bug report's copy and save go through GraceUI's share, and report.copy is dropped | DECIDED | #pages #privacy #graceui |
+| 654 | 2026-11-27 | The twentieth round's third run confirms the position, its part, chr_type and block_id: 28 fields | FACT | #lodestar #l6 #gal |
+| 655 | 2026-11-27 | The dead bit marks a dead character of the world, not the main player's death | FACT | #lodestar #l6 |
+| 656 | 2026-11-27 | The sheet is one object, reached from the save data and from the main player | LIKELY | #lodestar #l6 #gal |
+| 657 | 2026-11-27 | The clock waits for one run with its watch; the player's own death is read from the health | DECIDED | #lodestar #gal #augur |
+| 658 | 2026-11-25 | GraceUI 0.2.50 drops a page's unknown fields, and no GraceUI compares a page data's minor | FACT | #graceui #pages #engine |
+| 659 | 2026-11-25 | GraceUI's server keeps a watched topic's body and a stream's rows: a switch going off must clear them | FACT | #graceui #pages #privacy |
+| 660 | 2026-11-25 | A watch carries no view: Workshop is on this PC alone by pc_only, not by anything of EldenNet's | DECIDED | #graceui #privacy #pages |
+| 661 | 2026-11-25 | GraceUI 0.2.55's first focus moves the fake game's walks | METHOD | #graceui #tests |
+| 662 | 2026-11-25 | The goldens of a pin are checked by what moved, not by eye | METHOD | #pages #tests |
+| 663 | 2026-11-25 | MenuShows matches words, so absence is proved by a page's own words, not its name | METHOD | #tests #graceui |
+| 664 | 2026-11-25 | Workshop's texts: keys by value, then by shape; the name whole; the stream scrubbed whole each time | DECIDED | #privacy #engine #pages |
+| 665 | 2026-11-25 | Record this session opens a new file of the session, and Status follows the recorder, not the setting | DECIDED | #engine #pages |
+| 666 | 2026-11-25 | Workshop's prompt part is the newest chat request of the conversation or the profile editor | DECIDED | #pages #engine |
+| 667 | 2026-11-27 | The floor follows the newest page field the space uses, and the page data's minor is the floor's | DECIDED | #graceui #pages |
+| 668 | 2026-11-27 | GraceUI's space check at 0.2.58: the dump from its file, and only what settles held to a golden | FACT | #graceui #tests #pages |
+| 669 | 2026-11-27 | Why the twentieth round gave the clock and the play time no second reading | FACT | #lodestar #l6 |
+| 670 | 2026-11-27 | A clock's hours are told by when they step: at the readings at which its minutes go round | METHOD | #lodestar #watch |
+| 671 | 2026-11-27 | A fake-game case wants seconds, not tenths, between a look and the state it is to see | METHOD | #lodestar #tests #fakegame |
+| 672 | 2026-11-27 | A search that can come back empty for two reasons needs a case on each path | FACT | #lodestar #l6 |
+| 673 | 2026-11-27 | X1 runs through LLM Jobrunner as independent turns, each the prompt the core renders after our own history | METHOD | #engine #eval #x1 |
+| 674 | 2026-11-27 | Jobrunner's first-token times are an upper bound for the game's on llama.cpp | LIKELY | #engine #eval #x1 |
+| 675 | 2026-11-27 | A scripted history in the persona's voice may flatter a model | SPECULATION | #eval #x1 |
+| 676 | 2026-11-27 | The pager's three-sentence cap cuts the broken register's fragments | FACT | #engine #speech #x1 |
+| 677 | 2026-11-27 | The speech tap counts what the speech did, with en-core unchanged | DECIDED | #engine #eval |
+| 678 | 2026-11-27 | The test questions are each asked at a first meeting | METHOD | #eval #x1 |
+| 679 | 2026-11-27 | The positive-wording arm compares the shipped wording with the design's former wording | METHOD | #eval #x1 |
+| 680 | 2026-11-27 | Jobrunner's validator is mirrored, not run | DECIDED | #engine #x1 |
+| 681 | 2026-11-27 | graceui-sys zeroes the answer and the event, so an older GraceUI leaves plain_text 0 | FACT | #graceui #overlay |
+| 682 | 2026-11-27 | The faces are chosen at connect, and the DLL reads only the chosen type's files | DECIDED | #overlay #graceui |
+| 683 | 2026-11-27 | Plain text's roles: SemiBold for the name line alone, the Tarnished's lines by colour | DECIDED | #overlay #design |
+| 684 | 2026-11-27 | The space check reads stdout again, and Home's and AI's text holds at 0.2.62 | FACT | #graceui #tests #pages |
+| 685 | 2026-11-27 | MenuPage answers by id from the last layout; 2 until the menu is laid out | METHOD | #tests #graceui |
+| 686 | 2026-11-27 | Plain text changed in the session reaches mods while the menu is closed; the test export's menu flag does not | FACT | #graceui #tests |
+| 687 | 2026-11-27 | read-graceui's check rests on the state search, so it takes read-state's margins | METHOD | #tests #lodestar |
+| 688 | 2026-11-27 | v0.2 never gave personas an audience, so every memory item of v0.3 needs Augur's personas first | FACT | #engine #memory #augur |
+| 689 | 2026-11-27 | v0.3's plan: the readings the Engine settles | DECIDED | #engine #memory #eval |
+| 690 | 2026-11-27 | GraceUI's answers for v0.3's pages: Forget's arm, the rollback panel, chat text, 64-bit keys | FACT | #graceui #pages #memory |
+| 691 | 2026-11-28 | Personas perceive in Augur, with frozen audiences; what O147 left for v0.4 | DECIDED | #engine #augur #memory |
+| 692 | 2026-11-28 | BLAKE3 is our own, in en-proto, with its keyed modes | DECIDED | #engine |
+| 693 | 2026-11-28 | The store's messages carry no JSON form | DECIDED | #engine #privacy |
+| 694 | 2026-11-28 | The store's open and the rollback, as built | DECIDED | #engine #memory |
+| 695 | 2026-11-28 | The store's thread, its breaker and faults; reused event ids found and closed | DECIDED | #engine #memory |
+| 696 | 2026-11-28 | No clock_cast, zoned_time or current_zone in the DLL's modules | FACT | #engine #toolchain |
+| 697 | 2026-11-28 | The store in the core: no store, no wait; Busy retried, then memory off | DECIDED | #engine #memory |
+| 698 | 2026-11-28 | Block 8, the since-line and the cue, as built; the attacked fact's subject | DECIDED | #engine #memory #eval |
+| 699 | 2026-11-28 | The memory job, as built | DECIDED | #engine #memory |
+| 700 | 2026-11-28 | The lived layer, as built, with what it holds back | DECIDED | #engine #memory |
+| 701 | 2026-11-28 | Steam's floating keyboard through the loaded steam_api64.dll's flat exports | FACT | #graceui |
+| 702 | 2026-11-28 | GraceUI pinned at 0.2.68, and why no fade needed a wait | FACT | #engine #graceui |
+| 703 | 2026-11-28 | The store in the DLL: T9, the account folder, the spill ring | DECIDED | #engine #dll #memory |
+| 704 | 2026-11-28 | The rollback panel, as built | DECIDED | #engine #overlay #memory |
+| 705 | 2026-11-28 | The memory pages, as built | DECIDED | #engine #pages #memory |
+| 706 | 2026-11-28 | The default keyboard layout: what the wiki says, and where the game keeps it | LIKELY | #input #hotkeys #research |
+| 707 | 2026-11-28 | The focus and the stamina beside the health | FACT | #lodestar #l6 |
+| 708 | 2026-11-28 | The clock's minute and the play time confirmed; the hour waits for both readings | FACT | #lodestar #l6 #gal |
+| 709 | 2026-11-28 | A long exclusive scan starved the shared searches | METHOD | #lodestar #tests |
+| 710 | 2026-11-28 | "Rose by one, once" needs the thing done once | METHOD | #lodestar |
+| 711 | 2026-11-28 | The basics checked against the wiki: what was stale, disputed or missing | METHOD | #research #launcher #memory #input |
+| 712 | 2026-11-28 | GraceUI pinned at 0.2.70, the rail's ten icons and the floor | FACT | #engine #graceui |
+| 713 | 2026-11-28 | The owner's words and the talk key, as built | DECIDED | #engine #overlay #memory #input |
+| 714 | 2026-11-28 | MinGW is built as Release, with no warning | METHOD | #engine #build |
+| 715 | 2026-11-28 | The trim oracle at the core's level, and the four faults it found | FACT | #engine #memory #store |
+| 716 | 2026-11-28 | star_falls, the world trims, the crash mid-reply and the files' scan | FACT | #engine #memory #knowledge |
+| 717 | 2026-11-28 | The tail header's "moved on" missed the since-line half of its rule | FACT | #engine #memory #prompt |
+| 718 | 2026-11-28 | The account's pick in meta, and no SteamID in the file | DECIDED | #engine #memory #store #privacy |
+| 719 | 2026-11-28 | The game's key tables made readable for research: DataPiler 0.2.42 and its `key_layout` label | DECIDED | #datapiler #input #hotkeys #research |
+| 720 | 2026-11-28 | The game's default key tables, read: Tab, B and F5 are free; V and T are fixed menu keys in the 1.12 layout | LIKELY | #input #hotkeys #research #datapiler |
+| 721 | 2026-11-28 | A state of the game found by the tester's phases | METHOD | #lodestar #l6 |
+| 722 | 2026-11-28 | A verdict on a state given at the next mark | METHOD | #lodestar #tests |
+| 723 | 2026-11-28 | Ask Windows from outside the game | METHOD | #lodestar #build |
+| 724 | 2026-11-28 | A read round's package carries whatever the engine starts at boot | METHOD | #lodestar #build |
 
 ## Entries
 
@@ -5118,6 +5189,8 @@ invariant 10, EldenNet ARCH (T3)
   list is from the search results (Shacknews' "Elden Ring controls and PC keybindings", PC Gamer's "Elden Ring's
   half-assed mouse and keyboard controls", keymap.io's Elden Ring page). Not a FACT until S4 presses `T` in game in
   the default layout and the game does nothing.
+- *Later (2026-11-28, WHY§706):* stale and incomplete. Patch 1.12 changed the starting layout on Steam, and the
+  Fextralife wiki's Controls page lists T as Sort Items in the menus. Not settled until the game's own tables are read.
 
 ### 278. GraceUI's browser rail kept categories with no page, which the game's rail leaves out: compare both views on a real mod's pages
 
@@ -7162,6 +7235,8 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
 - NPC §5.1 masks "Tab while a page shows", but GraceUI's hotkeys have no unregister or pause: registered, Tab is never
   the game's while it is bound. S4 is to check that the game does not need Tab; if it does, the skip hotkey takes
   another default.
+- *Later (2026-11-28, WHY§706):* the Fextralife wiki lists no default use of Tab, in the field or in the menus; the
+  game's own key tables are to settle it.
 
 ### 439. T6 waits on GraceUI's handle, and the talk key's latency is measured from its SendInput
 
@@ -9557,3 +9632,1005 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
   path relative to the game's folder; in the browser Save is a download alone. The file is
   eldennet-report-<YYYY-MM-DD>.txt, with -2 and on in game rather than overwrite. Asked of Grace whether a paired
   device receives `share` in the topic's body; the final words go to the owner with the build.
+
+### 654. The twentieth round's third run confirms the position, its part, chr_type and block_id: 28 fields
+
+`2026-11-27` · FACT · `#lodestar` `#l6` `#gal` · refs: docs/ops/probes/2026-11-22-l5.md ("The twentieth round's third run"), gal/layouts/2.7.2.0-ww.toml, engine fe04479 (merged at 2b93764), WHY§614
+
+- Confirmed by WHY§614's rule in one run: motion.pos and character_parts.motion (the reader's position moved in all 58
+  seconds of a ride and in none of the stands', the parts watch beside it listing part 13, 0x70 and 0x78 in, moving in
+  all 28 of its riding passes and none of the 11 standing), chr_type and block_id (the reader beside the survey's
+  checks, a crossing). 28 fields are confirmed. The clock's fields and the play time were read rightly by the reader,
+  but the watch's own invariants were not in this run's report, the session being too short for a clock to go round.
+- Later (2026-11-27): not the session's length, but the scans that keep a reader's step to themselves and the watch's
+  lack of a way to the clock and the save data (WHY§669).
+
+### 655. The dead bit marks a dead character of the world, not the main player's death
+
+`2026-11-27` · FACT · `#lodestar` `#l6` · refs: docs/ops/probes/2026-11-22-l5.md, src/en-gal/src/backend.cpp (read_player), en-augur world.cpp
+
+- At the owner's death the main player's health read nothing for eleven frames of the death's task, and the dead bit
+  (0x1C6, bit 0) was clear in every frame that read the fields, and in all 91 of the run. No bit of a character's first
+  2 KiB flipped at both of the survey's two deaths. A lead for the player's own: bit 4 of 0x53B, which read otherwise
+  than the dead bit in 2 of the main player's 27 passes and in none of the others' 984 sightings.
+
+### 656. The sheet is one object, reached from the save data and from the main player
+
+`2026-11-27` · LIKELY · `#lodestar` `#l6` `#gal` · refs: docs/ops/probes/2026-11-22-l5.md, gal/layouts/2.7.2.0-ww.toml ([class.player_data]), O122, O124
+
+- The save data's word 0x8 in and the main player's object's 0x580 in lead to the same object in every pass. Named from
+  the owner's status screen: the level 0x68 in (the one field of its 64 KiB that read it); the eight attributes from
+  0x3C in as they are without what the character wears and from 0x288 in as the screen shows them; the health and its
+  maximum 0x10 and 0x14 in, the focus from 0x1C, the stamina from 0x2C; the resistances from 0x78; the name a run of
+  text 0x9C in, told by place and length alone. Leads until the reader reads them through the layout. The count of
+  deaths was not found: most likely dropped by the text rule beside a larger number. No number of the owner's
+  character is in any file.
+
+### 657. The clock waits for one run with its watch; the player's own death is read from the health
+
+`2026-11-27` · DECIDED · `#lodestar` `#gal` `#augur` · refs: WHY§614, §654, §655, src/en-gal/src/backend.cpp (read_player), src/en-augur/src/augur.cpp, world.cpp
+
+- The clock's fields and the play time stay leads until one run has the reader, a second reading and the watch's own
+  invariants together, as WHY§614 asks; the watch's thirteen earlier sessions do not stand beside this run's reader.
+  The next round's session is long enough for it.
+- Until a field is confirmed for it, the main player's death is what the health says: no health read, or none left,
+  with the main player's object present. `read_player` sets `pl.dead` so, and the dead bit stays the world's
+  characters' alone; Augur's player rules read `p.dead` unchanged. A second field (bit 4 of 0x53B) joins the layout
+  only once a round confirms it by WHY§614. Lodestar builds this with its next round, with a fake-game case.
+- Later (2026-11-27): `read_player` sets `dead` from the health only where the health was read; where it was not (the
+  object absent, or the way to its part not bound), `dead` stays false. Accepted: an unread health is no death.
+
+### 658. GraceUI 0.2.50 drops a page's unknown fields, and no GraceUI compares a page data's minor
+
+`2026-11-25` · FACT · `#graceui` `#pages` `#engine` · refs: GraceUI D258, D262, D264; codec.cpp `field`, PAGES§4.6.8
+
+- grace-protocol's decoder reads a page's fields by name and never looks at the others, so 0.2.50 (330342d) registers
+  a page with browser_only, shown_with, gate and ribbon as a plain page; neither its page check nor the web knows the
+  four. `minor` is decoded and compared with nothing (`kProtocolMinor` is defined, never used, at 0.2.50 and 0.2.53).
+  So Workshop on an older GraceUI would be drawn in game, ungated: the floor must cover every page field the space
+  uses. Since O133's Logs choices need 0.2.55 (an older registration refuses choices on a bar it filters itself), the
+  floor is 0.2.55, and no second page data was made (the Engine's reading). Later: Grace's G-6 answer, from 0.2.57
+  register_pages refuses page data whose minor is above the host's.
+
+### 659. GraceUI's server keeps a watched topic's body and a stream's rows: a switch going off must clear them
+
+`2026-11-25` · FACT · `#graceui` `#pages` `#privacy` · refs: grace-serve bridge.cpp, protocol 1.1, GraceUI D258
+
+- A state topic's newest body and a stream's rows (up to its ring) stay in GraceUI's server while any view watches,
+  for later watchers; the space cannot refuse a watch and never learns who watches. So when Developer views go off,
+  publishing nothing would leave Workshop's last bodies for a new watcher. The space publishes `{}` once on each watched
+  Workshop state topic and an empty batch past a gap on its stream (protocol 1.1 clears a stream so), then nothing; the
+  DLL empties its keeping at the same wake. Grace's G-5 answer: as planned; the server drops a topic's cache when its
+  last watcher leaves.
+
+### 660. A watch carries no view: Workshop is on this PC alone by pc_only, not by anything of EldenNet's
+
+`2026-11-25` · DECIDED · `#graceui` `#privacy` `#pages` · refs: GraceUI D221, D224, D264 (0.2.57), O132, engine 6281190
+
+- D221 refuses a paired device the commands a space marks sensitive, never a sub; a `browser_only` page is present in
+  a device's view, and the space never learns who watches. So EldenNet cannot keep Workshop off a device itself, and
+  built nothing to (O132). Workshop is on this PC alone, by pc_only (GraceUI 0.2.57, D264, protocol 1.20) on the
+  page and each of its seven topics: a device's page data leaves the page out, with its Related links, and its watch
+  of a Workshop topic is refused not_now, "Only on the PC the game runs on." (the editor case's device). Every
+  workshop.* topic is drawn on Workshop alone and no setting is homed there (tests check both), as the lint wants.
+
+### 661. GraceUI 0.2.55's first focus moves the fake game's walks
+
+`2026-11-25` · METHOD · `#graceui` `#tests` · refs: GraceUI D262 (4), (5); tests/fakegame/harness.py
+
+- A page's first focus is its body's first control, never a header action, and a stream's bar comes before its rows.
+  Four walks moved: Logs' first focus is the Level filter, three ↓ (the bar's search, Log detail's section label) reach
+  Log detail's shortcut; Providers' is the preset's shortcut, one ↑ reaches the own server's Remove (the row's stop
+  before it); Self-test's is Now's label, one ↑ reaches Run; GraceUI's Browser view's is its first switch, three ↓
+  reach Pair a device. A section's own actions come right after its label in the stop order (page_view.cpp).
+
+### 662. The goldens of a pin are checked by what moved, not by eye
+
+`2026-11-25` · METHOD · `#pages` `#tests` · refs: tests/pages/golden, GraceUI D261, D262
+
+- A script of ours compared each regenerated dump with the committed one and took a change only as D261's (a text cut
+  at one line now in pieces whose words join to it) or D262's (the focus ring moved, the help line and the foot's key
+  hints following it; Logs' rows and bar; a cell's x by its slot; a drawer mark gone), anything else a failure.
+  Nineteen moved, none unexplained. Kept in the session's scratchpad, not the repository.
+
+### 663. MenuShows matches words, so absence is proved by a page's own words, not its name
+
+`2026-11-25` · METHOD · `#tests` `#graceui` · refs: GraceUI_Test_MenuShows (D184), harness.py's workshop case
+
+- GraceUI_Test_MenuShows answers whether the menu draws a text anywhere: "Workshop" is drawn on Settings › Developer
+  in debug.panel's help, so it cannot prove the page absent there. The Workshop case looks for Workshop's name only on
+  Tools › Bug report (Tools' rail) and, on every report, for two of Workshop's own words (its description's "raw
+  workings" and its section's "Every event"), which nothing but the page draws. Also: --type-at's list is split at
+  commas, so a typed line takes none.
+
+### 664. Workshop's texts: keys by value, then by shape; the name whole; the stream scrubbed whole each time
+
+`2026-11-25` · DECIDED · `#privacy` `#engine` `#pages` · refs: PV2, PV5, en-llm secret.hpp, O132
+
+- ai_redact replaces each configured key's value (a provider's key, a secret header's value, four characters or
+  more) and then en-llm's credential shapes; mask_name replaces the playthrough's name matched whole, ASCII case
+  folded, never inside a word ("[the Tarnished's name]"); en-overlay scrubs the prompt's and the reply's path- and
+  address-shaped words and a SteamID's shape again as it publishes. A streamed reply is kept raw beside the shown text
+  and scrubbed whole at each piece, since a key or the name can fall across two pieces (and a mask must never be
+  masked again). en-llm's old scrub made a text one line; redact_credentials keeps line breaks, and the server's
+  message's scrub calls it after making the text one line, as before. A server's message is never kept.
+
+### 665. Record this session opens a new file of the session, and Status follows the recorder, not the setting
+
+`2026-11-25` · DECIDED · `#engine` `#pages` · refs: O131 (b), ARCH§7.5, PV8, D221
+
+- recording.set {on} (sensitive) opens a new file of the session's stem, its header first, or flushes and closes the
+  one written, in the wake after the overlay's tick; a press for what is so changes nothing; settings.toml is not
+  written. `recording_asked` now means "meant to be writing": the setting at the start, an S0 run, started on Workshop,
+  or a file that could not be opened (then System › Status's check fails in words); stopped on Workshop is not asked.
+
+### 666. Workshop's prompt part is the newest chat request of the conversation or the profile editor
+
+`2026-11-25` · DECIDED · `#pages` `#engine` · refs: ai.cpp `ai_submit`, PAGES§4.6.8
+
+- Every request of the core's and the profile editor's passes ai_submit, and the self-test's and the model lists'
+  never do, so one seam gives the Engine's reading (the newest call of the conversation or the profile editor) with
+  nothing to exclude. A decision call is no chat and is not kept (the core
+  makes none in v0.2; its built-in layout is rendered inside en-llm). The exchange is replaced by the next request.
+
+### 667. The floor follows the newest page field the space uses, and the page data's minor is the floor's
+
+`2026-11-27` · DECIDED · `#graceui` `#pages` · refs: GraceUI D263, D264; graceui_pin.hpp, tools/pages/build.py
+
+- From 0.2.57 register_pages refuses page data whose minor is above the host's (G-6), and an older one drops what it
+  does not know (WHY§658), so the page data says the floor's minor (20) and the floor is the oldest GraceUI that
+  reads every field used: 0.2.57 for pc_only, holding 0.2.56's share. The pin may run ahead of the floor for a tool of
+  the tests alone: at 0.2.58 (D265's space check) the floor stays 0.2.57 and the minor 20.
+
+### 668. GraceUI's space check at 0.2.58: the dump from its file, and only what settles held to a golden
+
+`2026-11-27` · FACT · `#graceui` `#tests` `#pages` · refs: GraceUI D265, web/tools/check-space.ts; tests/pages/browser_check.py
+
+- check-space.ts writes its dump with `process.stdout.write` and ends with `process.exit`, so through a pipe its output
+  stops at 65,536 bytes; EldenNet's dump is about 85 KB, so browser_check.py passes `--golden <work file> --update` and
+  reads the file. A page is dumped once its text has held still for 400 ms: Home's and AI's pages, of many topics,
+  differ between runs (a later topic's rows or "Nothing to show."), while the rails, presence and Tools' and Settings'
+  pages do not. EldenNet's golden holds each view's rail, every page's presence, and the text of Workshop and of
+  Settings › Developer whole; the tool's own checks (console, CSP, off-origin, contrast) still fail the test. Both
+  asked of Grace.
+
+### 669. Why the twentieth round gave the clock and the play time no second reading
+
+`2026-11-27` · FACT · `#lodestar` `#l6` · refs: WHY§654, §657, docs/ops/probes/2026-11-22-l5.md
+
+- Not the session's length. The scans that take a reader's step to themselves (the parts watch, the survey and the
+  sheet scan) were due nearly always between them, so the watch made 21 passes in the session and the rising search
+  none; and the watch had no way to `world_clock` or `save_data`, which no accessor names. The twenty-first round
+  gives the shared searches every other step and the watch a way to each by the build's statics, once a second.
+
+### 670. A clock's hours are told by when they step: at the readings at which its minutes go round
+
+`2026-11-27` · METHOD · `#lodestar` `#watch` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-first round"), src/en-gal/src/lodestar_trial.cpp (Run::with_minutes), engine 0ce2889 (merged at 27c3b17)
+
+- Counting a run's steps alone ties with the top bits of any slow count read at a resonant pace, and the scan's order
+  decides: the fake game's clock word holds a count of seconds below its minutes, whose top bits stepped by one about
+  as often as the minutes went round, and the lower run won (read-clock's "hour_bit=4, wanted 32"). The watch now asks
+  what a clock does: in the same word, every step of the hours comes at a reading at which those minutes went round or
+  jumped. A unit case shows the tie and fails without the rule.
+
+### 671. A fake-game case wants seconds, not tenths, between a look and the state it is to see
+
+`2026-11-27` · METHOD · `#lodestar` `#tests` `#fakegame` · refs: docs/ops/probes/2026-11-22-l5.md, tests/fakegame/harness.py, engine 0ce2889
+
+- read-state passed with 0.2 s to spare in a Release build and failed in a Debug one, where the round is ready a third
+  of a second later: its state search's first look met a world where it meant the title. The fake game's states now
+  leave two seconds or more either side of each of the four looks, stated beside the case; a case is run in a Debug
+  tree before it is called sound. read-survey's and read-state's checks allow one frame's list read while the fake
+  world is taken down.
+
+### 672. A search that can come back empty for two reasons needs a case on each path
+
+`2026-11-27` · FACT · `#lodestar` `#l6` · refs: docs/ops/probes/2026-11-22-l5.md, src/en-gal/src/lodestar_sheet.cpp, engine f390682
+
+- SheetScan read the main player's part of health only on the path where the round names the sheet by the main
+  player's word; on the layout's path (save_data.player_data, bound since the twentieth round) it was never read, and
+  the search would have come back empty from the game. Found by reading the steps, not by a test, since the unit case
+  used the other path. It is read now before the sheet's first piece whichever way the sheet was found, with a case on
+  each path.
+
+### 673. X1 runs through LLM Jobrunner as independent turns, each the prompt the core renders after our own history
+
+`2026-11-27` · METHOD · `#engine` `#eval` `#x1` · refs: NPC§12.2, O139, O140, O142, engine wip/x1 (merged into feat/engine)
+
+- Jobrunner runs a jobpack's items one by one and cannot chain turns. So each scenario of X1's set runs once through
+  the real core with its scripted model, whose replies are our own lines in the persona's voice. Each line's first
+  request is captured with en-llm's `render_messages(…, CacheMarks::None)`, which is what a local server is sent, and
+  becomes one item.
+- Sampling is the dialogue slot's: `default_budget(kDialogue)` gives 140 tokens and temperature 0.8; the stops are
+  en-core's `kDialogueStops`; thinking is off.
+- A scripted reply that does not show whole, as written, refuses the export: a regeneration, a deflection, a failure,
+  a cut-off, or the lint or the pager changing it. Otherwise the later turns would not hold our history.
+- The import runs each reply through `run_speech`: the sanitizer, then the lint with the turn's recorded context
+  (its tally after our history), then the pager, as the conversation's `take()` does on a first try.
+
+### 674. Jobrunner's first-token times are an upper bound for the game's on llama.cpp
+
+`2026-11-27` · LIKELY · `#engine` `#eval` `#x1` · refs: ARCH§11.1, engine wip/x1 (merged into feat/engine)
+
+- Jobrunner sends jobs with `cache_prompt: false`, so that its timings stay honest (llm_jobrunner.py's `body_for`).
+- The game sends `cache_prompt` to a llama.cpp provider (en-llm's default cache marks for that flavour), so the
+  system prefix is reused there: about 900 to 1,200 tokens by NPC §7.1's estimate, of whole prompts of about 1,000
+  to 1,700.
+- X1's time to first token through Jobrunner therefore counts a full prompt fill on every turn. X3, in game,
+  measures the real figure.
+
+### 675. A scripted history in the persona's voice may flatter a model
+
+`2026-11-27` · SPECULATION · `#eval` `#x1` · refs: NPC§12.2, engine wip/x1 (merged into feat/engine)
+
+- In the game, the history a model sees is its own earlier replies; in X1 it is ours, clean and in voice.
+- A model that drifts over a long conversation drifts less here. Conversations are kept to five turns, and the 50
+  turns' first lines carry only the earlier conversations' last six lines.
+- The voice measures are therefore per turn, not of a model's drift over a conversation.
+
+### 676. The pager's three-sentence cap cuts the broken register's fragments
+
+`2026-11-27` · FACT · `#engine` `#speech` `#x1` · refs: NPC§8.5, NPC§3.3, engine wip/x1 (merged into feat/engine)
+
+- The `broken` register asks for "fragments of one to six words", and each fragment ending in a full stop is a
+  sentence. The pager keeps at most three sentences (NPC §8.5), so "Barn. Dry hay. Dogs watch. You sleep." showed as
+  its first three.
+- The scripted history of `x1_broken` hit this twelve times. Those lines were rewritten into three sentences with
+  commas ("Barn. Dry hay. Dogs watch, you sleep.").
+- For models, X1's `cut_by_pager` will run high on `x1_broken`. That is a design question, not a model fault: should
+  the cap count fragments, or the broken register be told three at most?
+
+### 677. The speech tap counts what the speech did, with en-core unchanged
+
+`2026-11-27` · DECIDED · `#engine` `#eval` · refs: WHY§410, NPC§8.2, engine wip/x1 (merged into feat/engine)
+
+- The eval hands the core its own speech parts (`Core(SpeechParts)`), loaded from the same pack and wrapped. Each
+  reply attempt the conversation opens is recorded with its context and counted:
+  - the sanitizer's removals by step;
+  - the "Name:" prefix by class: `name`, `short` (at most two words) or `long` (what a narrower rule would keep);
+  - the lint's soft and hard hits;
+  - the archaic sentences, by a shadow lint with `archaic = false`;
+  - the pager's Full and Over;
+  - a trailer or a run-on, from the stream's flow, since their text counts with no sentence.
+- The scenario `lantern-name-prefix` covers the three classes. WHY§410's data comes from X1's imports.
+
+### 678. The test questions are each asked at a first meeting
+
+`2026-11-27` · METHOD · `#eval` `#x1` · refs: NPC§12.1, MEM§7.8, C9, engine wip/x1 (merged into feat/engine)
+
+- A `restart` step boots a fresh core with the same content and flag state, so no earlier line (a scripted reply of
+  ours) is in a test question's prompt. Each question's prompt is the system block and the question alone.
+- `prompt_lacks` holds the stage's `forbid` topic, which is never rendered.
+- The Lantern-Keeper's prompt is the same at all three states (one stage, no awareness ties); kept for uniformity
+  (E3).
+
+### 679. The positive-wording arm compares the shipped wording with the design's former wording
+
+`2026-11-27` · METHOD · `#eval` `#x1` · refs: NPC§12.2, O36, engine wip/x1 (merged into feat/engine)
+
+- The former wording is the design's before commit 81395d3 (2026-11-07), put into today's three templates:
+  - the world frame's nine items, item 9 pointed at today's heading "As things stand now";
+  - the contract ("No name prefix, quotation marks, …");
+  - the promise reminder ("You can only speak. Offer, give, lead or promise nothing.").
+- The banned and safety reminders did not change.
+- The shipped files were reworded when written, so each arm's sentences differ from the design's in phrasing too. The
+  arm compares what ships with what the design had.
+- §7.4 and §7.5 (barks, v0.4) and MEM §3.4 (memory, v0.3) have no prompt yet, so their arms wait. §3.4's only change
+  was the forbid line, which the test questions replace.
+- The arm's measures are in the summary side by side. The pairwise reading in both orders is the Engine session's,
+  from the local report, whose rows are sorted so that the two arms' replies to a turn sit together.
+
+### 680. Jobrunner's validator is mirrored, not run
+
+`2026-11-27` · DECIDED · `#engine` `#x1` · refs: CLAUDE.md (untrusted copies), src/en-tools/tests/x1_cli_test.py, engine wip/x1 (merged into feat/engine)
+
+- `src/en-tools/tests/x1_cli_test.py` holds our own copy of Jobrunner 1.4's jobpack/1 checks, read from
+  llm_jobrunner.py: `parse_jobpack`, `_items_of`, `_params`, `_text_ok`, ID_RX, the caps and the key sets. It checks
+  every exported jobpack and tests itself on eight faulty files.
+- Jobrunner's own code was not imported or run. Importing it runs its module code, and CLAUDE.md never runs an
+  outside copy.
+
+### 681. graceui-sys zeroes the answer and the event, so an older GraceUI leaves plain_text 0
+
+`2026-11-27` · FACT · `#graceui` `#overlay` · refs: GraceUI D268, engine b37e90b (wip/pinH af5a016, 89f01be)
+
+- graceui-sys's `Api::connect` sets `answer = GraceUiConnectAnswer{}`, and both `poll`s set `event = GraceUiEvent{}`,
+  before every call (unchanged since beca859). An older GraceUI writes only the fields it knows, so before 0.2.61
+  `plain_text` stays 0 in both.
+- EldenNet reads it only behind `has_cap("plain-text")` all the same: Plain text needs the cap and a 1
+  (surfaces.hpp's `type_at_connect`).
+- EldenNet asks for the cap among its own, so GraceUI's Installed mods page names "Plain text".
+- So the floor stays 0.2.57: an older GraceUI gets the serif faces.
+
+### 682. The faces are chosen at connect, and the DLL reads only the chosen type's files
+
+`2026-11-27` · DECIDED · `#overlay` `#graceui` · refs: O134, GraceUI D267, D268, engine b37e90b (wip/pinH 89f01be)
+
+- connect answers `plain_text` after the point where the DLL used to read its three font files. So the DLL now hands
+  en-overlay a reader (`Surfaces::Fonts`: a file's bytes, by its name in GraceUI's folder), and `Surfaces::make` asks
+  it only for the files of the type chosen. Plain text's Noto Sans Regular is read once for its two roles.
+- Serif: EB Garamond Regular 30 px for the text, Noto Sans Regular 18 px for the ui, EB Garamond Italic 30 px for the
+  Tarnished's lines.
+- Plain text: Noto Sans Regular 30 px for the text, Noto Sans Regular 18 px for the ui (unchanged), Noto Sans SemiBold
+  20 px for the page's name line.
+- Three faces either way, of EldenNet's eight (D139), so nobody bakes both sets; F11 keeps its own face.
+- A display event's change of Plain text is counted and logged (`plain_text on=… faces=… effect=next_launch`), and
+  nothing is read or registered for it (GraceUI's invariant 11). At connect the DLL logs one `faces` line naming the
+  files chosen, with no path.
+
+### 683. Plain text's roles: SemiBold for the name line alone, the Tarnished's lines by colour
+
+`2026-11-27` · DECIDED · `#overlay` `#design` · refs: O134, GraceUI D267, NPC§10.1, engine b37e90b (wip/pinH 89f01be)
+
+- GraceUI's menu takes Noto Sans SemiBold for its display and title roles (Cinzel's, and weight 600 and up) and
+  Regular for prose (D267). O134 says "Noto Sans" and leaves the weights' roles open.
+- The surfaces' one title-like role is the page's name line (the speaker, upper case, tracked, gold). So SemiBold
+  takes it, at its own 20 px.
+- The page's text, the history and the input take Regular at 30 px, as EB Garamond Regular did. The header and the
+  hint were Noto Sans Regular 18 px before and stay so.
+- GraceUI ships no sans italic. SemiBold for the Tarnished's lines would make the player's muted voice the louder one,
+  so they take the text's face and keep their colour, as NPC §10.1 has it with no italic.
+- Each face is baked only at a size it draws: SemiBold at 20 px, Regular at 30 px as EB Garamond was. D267 notes that
+  the shared atlas grows with Plain text on.
+- No word tells the player that a change waits for the next launch: O134 chose the next launch knowingly, and the
+  change is in the log.
+
+### 684. The space check reads stdout again, and Home's and AI's text holds at 0.2.62
+
+`2026-11-27` · FACT · `#graceui` `#tests` `#pages` · refs: GraceUI D269, WHY§668, engine b37e90b (wip/pinH 1409631)
+
+- At GraceUI 0.2.62, `check:space` exits only once its streams have handed on what was written. It also waits until
+  a page has sent nothing for 1.2 s before its 400 ms of stillness.
+- tests/pages/browser_check.py reads the dump from stdout again. The goldens hold Home's and the four AI pages' text
+  whole: 400 lines more in each of the six views.
+- Three runs in a row passed unchanged, about 331 s each, where WHY§668's runs differed on Home and AI.
+- A classification script compared the goldens written anew with the base, accepting only changes D266 to D269
+  explain: 6 changes, 0 unexplained. The in-game goldens did not change: EldenNet has no number slider, and grace-dev
+  keeps the serif faces.
+
+### 685. MenuPage answers by id from the last layout; 2 until the menu is laid out
+
+`2026-11-27` · METHOD · `#tests` `#graceui` · refs: GraceUI D269, WHY§663, engine b37e90b (wip/pinH 1409631)
+
+- The fake game's GraceUI report gives `pages=` for FAKEGAME_PAGES: "space/page" items, '|' between, at most four.
+- GraceUI records every space's pages at each layout of the menu. Before the menu's first opening the answer is 2 (no
+  such page). After F5 closes the menu, its last layout's answer stands.
+- The Workshop case wants "011" (Workshop absent; Bug report and Settings › Developer present) from its first report
+  with the menu open, beside WHY§663's word match.
+
+### 686. Plain text changed in the session reaches mods while the menu is closed; the test export's menu flag does not
+
+`2026-11-27` · FACT · `#graceui` `#tests` · refs: GraceUI D268, engine b37e90b (wip/pinH 89f01be)
+
+- A browser's change of a GraceUI setting reaches mods at the spaces' service's next wake (`publish_ui_scale`, with
+  Plain text since D268), whether the menu is open or not. EldenNet's `plain_text on=0` came 8.6 s into the Plain text
+  case, with the menu never opened.
+- GraceUiTestMenu's `plain_text` is the menu's own reading. It is -1 until the menu first takes its settings, which it
+  does only while it holds input, and is answered as 0. So the case read `menu_plain=0` at every report though Plain
+  text was on.
+- `menu_plain_baked=1` (the bake at warm-up) and GraceUI's settings topic are what show it, and the case reads those.
+  Put to Grace, with nothing for EldenNet to change.
+- GraceUI rewrote its `user\settings.json` with no values after the change.
+- *Later (2026-11-27):* GraceUI 0.2.66 (D273) answers it: GraceUI's thread now reads its own settings with the menu
+  closed too, so the test export's plain_text is right before the first open (roadmap S11.2.bz).
+
+### 687. read-graceui's check rests on the state search, so it takes read-state's margins
+
+`2026-11-27` · METHOD · `#tests` `#lodestar` · refs: WHY§614, engine b37e90b (wip/pinH c63d608; Lodestar 0ce2889)
+
+- launcher-eldennet-read-graceui ran the fake game with read-state's old states: title 720 frames, back to the title
+  at 15 s for 16 s, 3,900 frames.
+- It wants `state_done title_clean=1 overrun=0` and the tasks' Marks by time (tasks 3 and 7), so its check rests on
+  the state search's four looks.
+- It now has read-state's states as Lodestar's 0ce2889 set them: 840 frames, 16 s, 18 s, 4,020 frames, two seconds or
+  more either side of each look.
+- It passed with the old ones too, in this container's full run before the merge (70.1 s), with the same thin margin
+  at the first look that Lodestar found.
+- The fake-game suite over feat/engine 2c333c9 and the pin together: 150 of 150 (3,123 s), read-state and read-clock
+  among them.
+
+### 688. v0.2 never gave personas an audience, so every memory item of v0.3 needs Augur's personas first
+
+`2026-11-27` · FACT · `#engine` `#memory` `#augur` · refs: MEM§1.2, MEM§1.3, ARCH§6.8, engine b37e90b
+
+- In en-core at b37e90b, `AugurView::classify` makes every character Mute and `persona_may_perceive` answers false
+  (src/en-core/src/core.cpp, near line 176). No persona perceives anything: no P event has an audience, and speech
+  commits reach `MemoryLog` with none.
+- v0.2 did not need it: its conversations read the world view and `known(P)`, not memories.
+- So v0.3's first core commit gives personas their rules in Augur (PersonaSeen, Approached, Attacked, Died,
+  FoughtBeside, CameNear, KilledNear, NativeTalk with a persona; the AutonomyTick, staggered) and freezes each
+  event's audience as MEM §1.3 has it, before the store or the memory job can mean anything.
+- Found by the v0.3 survey (2026-11-27), which planned 21 commits in three slices: the store, memory in the core, then
+  speaking up, the DLL and the pages.
+
+### 689. v0.3's plan: the readings the Engine settles
+
+`2026-11-27` · DECIDED · `#engine` `#memory` `#eval` · refs: MEM§8.1, MEM§9.2, MEM§12, DESIGN§8.9, DESIGN§16.2, O140
+
+- **Files.** v0.3 creates only the playthrough files. `pools.sqlite` comes with barks in v0.4, and `diag.sqlite` when
+  a page needs history beyond a session; no v0.3 exit check needs either.
+- **"S3 passed"** is a content record per game build, verified as the catalogue's aliases are (`ci:` verifies it in
+  the eval's realm alone), read by the own-line gates. It is not a setting the player can change.
+- **Scenarios** are TOML on the eval runner, under the design's names (`wren_and_kale`, `speak_up`, `star_falls`); a
+  dated note goes into MEM §2.8 and ARCH §12.2.
+- **World topic offers** in block 7 come in v0.3, scored by MEM §5.4's rule with no knowledge-base entries, since the
+  cue's line shares their slot. The knowledge base stays in v0.5, as DESIGN §16.2 has it; en-core's comments that say
+  v0.3 are corrected.
+- **C11's memory probes**: 20 on Kalé after `wren_and_kale`'s journey and a reload, 6 seeds each, exported as
+  Jobrunner jobpacks and run on the owner's servers as X1 is (O140); the judge is checked against hand labels first.
+  C14's since-line, claim and cue probes go the same way.
+- **v0.3 exits with Kalé's own lines dark** (DESIGN §8.9): its own-line checks pass on the test personas offline, and
+  his lines switch on later, as data, once S3 and his S6 pass.
+- **Facts after a trim**: the trim sets `meta.facts_stale` in its one transaction (MEM §9.2); the core refolds and
+  writes the facts back, which clears it, and every open with it set refolds.
+- **One row per decision**: its test lands with the first decision call, in v0.4.
+- **The deflection order per journey** is folded from each deflection's payload into a fact, so that it is right after
+  a rollback.
+- **Until SQLite's pinned source is here** (O146), the store is written and tested on Linux against the system's
+  SQLite, as a development path only; the MinGW, clang-cl and Wine runs wait for the pinned amalgamation.
+- *Later (2026-11-27):* O146 was decided the same day, as recommended: the owner allowed www.sqlite.org, and SQLite
+  3.54.1's amalgamation is pinned by its published SHA3-256. The development path on the system's SQLite is dropped.
+- *Later (2026-11-27):* by O147 the world topic offers wait for the knowledge base in v0.5, and v0.3's own-line
+  checks move to v0.4 with the own lines themselves (S13.2.j); the other readings stand.
+
+### 690. GraceUI's answers for v0.3's pages: Forget's arm, the rollback panel, chat text, 64-bit keys
+
+`2026-11-27` · FACT · `#graceui` `#pages` `#memory` · refs: PAGES§4.6.5, O144, PV4, GraceUI D77, D264
+
+- **Forget's 1 s arm** (PAGES §4.6.5): GraceUI has none today. In game a destructive action's second A sends it at
+  once; in the browser the confirmation is live at once, with Cancel focused. EldenNet asked for GraceUI's offered
+  `confirm_after_ms` on a header or row action (protocol 1.21, at most 3000), so that Forget declares 1000.
+- **O144's panel** is EldenNet's own: a panel on GRACEUI_LAYER_MODAL that takes input, and `request_input` as
+  GRACEUI_HOLDER_MODAL with keyboard and pad and the input-events flag. `poll` then gives keys with repeats, pad
+  presses and releases, pointer events, and the holder's end with its reason; EldenNet moves the focus itself.
+  - The player's exit (D77), danger and a load end the holder whatever it shows. So "closed without an answer" asks
+    again at the next safe moment, and chat stays refused meanwhile.
+  - While the panel holds input, F5 says "EldenNet has the controls"; the closing press never reaches the game.
+- **Chat and model text in topics** (PV4) never reaches GraceUI's search (pages and settings only), the browser's
+  title ("page name · space"), its URL (no route kept) or any cache (no browser storage; `Cache-Control: no-store`;
+  topics over the WebSocket). EldenNet also asked for GraceUI's offered `private` mark on a topic, which a lint keeps
+  out of any later search or title, as a guard.
+- **Row keys** may be a 64-bit id as a string of digits, never a JSON number (the browser loses integers above 2^53):
+  `conversation/18446744073709551615` fits GraceUI's 64-byte member id.
+
+### 691. Personas perceive in Augur, with frozen audiences; what O147 left for v0.4
+
+`2026-11-28` · DECIDED · `#engine` `#augur` `#memory` · refs: MEM§1.1, MEM§1.2, MEM§1.3, O147, WHY§688, engine c64ae54
+
+- en-core's `AugurView` classes a character bound to a loaded persona (its NpcParam row, then its entity id) as that
+  persona, at the stage its knowledge view gives; a persona perceives while conscious and not muted by its stage, and a
+  dead persona is in no audience (MEM §1.2's "alive").
+- The rule file `content/eldenring/augur/persona.toml`: PersonaSeen (P, the persona only), PersonaApproached (T),
+  PersonaAttacked (P, witnesses at 20 m), PersonaDied (P, 30 m), FoughtBeside (P, on a Victory), NativeTalkStarted and
+  Ended with a persona (P, the persona only) and KilledNear (K, 120 s, witnesses). A new audience radius, `subject`, is
+  MEM §1.1's "the persona only".
+- Left for v0.4 by O147: CameNear and the Timer's AutonomyTick, which only arm own-initiative lines; the rule loader
+  refuses them, naming the pacing core. Kept with a half that waits: PersonaApproached (the memory bundle's prefetch
+  now, the pre-S3 rule and own lines later) and KilledNear (its witnesses' "just now" lines now, `saw_kill` later).
+- Readings: the native talk's persona is the nearest living persona within 3 m while the talk pop-up, the talk camera
+  or the HUD's pop-up menu is up (a new chr signal, `talking_with`); FoughtBeside counts a persona present, alive, not
+  hostile and within 40 m at a Victory (whether as a summon needs S7); PersonaAttacked folds 2 s of play per persona
+  into one attack.
+- The conversation's commits become events (ConversationStarted T; PlayerSaid and NpcSaid P; ConversationEnded P),
+  each with Augur's audience: speech heard 16 m from the speaker, direct for the addressee, overheard by others.
+  MEM §1.3's `visible_to` is in `en-augur/audience.hpp`, and its two greps run in CTest (`en_augur_audience_grep`).
+- The three routes' goldens changed only their `rules_hash`; none holds a persona.
+
+### 692. BLAKE3 is our own, in en-proto, with its keyed modes
+
+`2026-11-28` · DECIDED · `#engine` · refs: WHY§174, MEM§8.3, ARCH§2.3, engine c64ae54
+
+- The launcher's BLAKE3 moved into en-proto and gained the keyed and derive-key modes, so the playthrough's fingerprint
+  (en-core) and the backups (en-launcher) share one implementation, written from the specification.
+- It is checked against 16 of BLAKE3's published cases in each mode; only those numbers were copied, from its tag
+  1.8.2 (CC0 1.0 or Apache 2.0), and named in THIRD_PARTY.md.
+
+### 693. The store's messages carry no JSON form
+
+`2026-11-28` · DECIDED · `#engine` `#privacy` · refs: ARCH§2.2, PV rules, engine c64ae54
+
+- ARCH §2.2 gives every message that crosses a thread a JSON form. C8's `DbRequest` and `DbResult` have none: they
+  carry chat and model text and the player's file keys, and are never logged, recorded or reported. Their tests use
+  the structs. ARCH §2.2 has a dated note.
+
+### 694. The store's open and the rollback, as built
+
+`2026-11-28` · DECIDED · `#engine` `#memory` · refs: MEM§8.3, MEM§9.1, MEM§9.2, MEM§9.5, O144, WHY§689, engine c64ae54
+
+- O144: with Δ over 5 minutes, or a save from an earlier journey, the store asks only if what the trim removes holds a
+  conversation's turn, an `NpcSaid` to the Tarnished, an event with an audience row (only profiled NPCs get rows), a
+  journal, lived or recall version written after the cut, a `StageChanged`, or a later journey's epoch. Otherwise the
+  trim is silent.
+- The summary (`RollbackSummary`) holds the save's play time and journey against the file's, counts per kind (claims
+  counted apart), the newest 8 items (kind, who as a profile id, place id, play time) and up to 16 stages undone
+  (persona, from, to, play time, from `StageChanged`'s payload, which slice 2's knowledge subscriber writes). No text.
+- Readings: H counts a reply's last page and a conversation's start, so a page shown after the save counts; a save
+  from an earlier journey is cut at the first later-journey epoch's start at the latest; a newer file is refused
+  before its start backup, so that good backups are not rotated out; the pre-forget backup goes in as the newest of the
+  three rotating ones; after Keep the result reads Clean; conversations take their ids from `meta.next_conv_id`.
+
+### 695. The store's thread, its breaker and faults; reused event ids found and closed
+
+`2026-11-28` · DECIDED · `#engine` `#memory` · refs: MEM§8.6, ARCH§1.3, C11, WHY§689, engine c64ae54
+
+- T9's C8 is two bounded queues of our own, 1,024 each way. `send` never blocks and answers `Full`. Each request runs
+  in its own transaction; a run of more than 16 appends shares one and falls back to one by one on a failure.
+- Found while testing: a failed transaction left the open file's counters in RAM ahead of the file, so a split burst
+  never wrote `next_event_id`, and a later session could hand out an id again (MEM's "ids are never reused"). Every
+  write now puts the counters back on a failure; the burst test checks the counter.
+- Found too: after a file was set aside as corrupt mid-session, the next session made a new, empty file. It now
+  restores the newest backup and says so (`restored_backup`, for the toast), as MEM §8.6 asks.
+- Readings: a passive checkpoint on the first quiet 250 ms after writes, at most once in 10 s, its result dropped
+  unless it trips the breaker (then a result with sequence 0 says so); a failed `Checkpoint` is a fault; an `Open`
+  that fails is not counted by the breaker, and a lock held at open answers `Busy` (whether the core retries is slice
+  2's).
+- The hard-kill test runs the test program as its own child (`posix_spawn` and SIGKILL, `CreateProcessW` and
+  `TerminateProcess`), not `fork`, which is unsafe in a process holding threads. The tests' fault VFS (FULL, IOERR, a
+  failed sync, CORRUPT reads) is registered by the tests alone and is never in `en_store`.
+
+### 696. No clock_cast, zoned_time or current_zone in the DLL's modules
+
+`2026-11-28` · FACT · `#engine` `#toolchain` · refs: ARCH§2.3, engine c64ae54
+
+- Found on clang-cl: `std::chrono::clock_cast` from the file clock (the backups' times) pulls MSVC's time-zone
+  database object (`tzdb.obj` in libcpmt), which links `Advapi32` and reads the leap-second table from the registry.
+  The link failed on Linux, and in the game it would be a registry read for nothing.
+- The file time is now converted by the two clocks' distance at that moment (no leap seconds, the same in every
+  library). The rule for every later module the DLL links is in ARCH §2.3's dated note.
+
+### 697. The store in the core: no store, no wait; Busy retried, then memory off
+
+`2026-11-28` · DECIDED · `#engine` `#memory` · refs: ARCH§9, MEM§1.5, MEM§2.2, MEM§8.3, MEM§9.1, WHY§695, engine a004576
+
+- The core speaks to en-store in C8's messages alone and never links it; only en-core's tests run StoreCore on a
+  temporary folder. en-augur's `freeze_into` and `perceivers` keep the audience field out of en-core (MEM §1.3).
+- Without the shell's account discovery, or with `features.memory` off, a playthrough enters the world at once, as in
+  v0.2, so the DLL and the fake game keep their behaviour until the DLL attaches the store (slice 3).
+- Facts are refolded from the journey's events at every open and after a rollback, and written back when the file
+  says they are stale; writes wait for that refold. Speech goes out in its own step and takes everything queued before
+  it, so a conversation's row always precedes its lines.
+- An open that answers Busy is retried 3 times, 1 s apart, while the lifecycle waits; then memory is off for the
+  session with one toast, and the world goes on. A file locked that long is held by another program.
+- The world goes on at Opened, whatever its kind; a pending rollback choice holds named chat (a status toast) and the
+  writes, as MEM §9.1 has it; a silent trim counts as resolved.
+- `StageChanged` comes from the knowledge subscriber when a persona's stage moves between two flag frames of one
+  playthrough, never at a load; its payload is `{from, to}`. Meetings within 10 minutes of the last are one meeting.
+
+### 698. Block 8, the since-line and the cue, as built; the attacked fact's subject
+
+`2026-11-28` · DECIDED · `#engine` `#memory` `#eval` · refs: MEM§2.8, MEM§4, MEM§12.6, MEM§12.13, O30, O147, a004576
+
+- The eval runs a talk scenario on the store with `store = true`; `wren_and_kale`, `older_save` and `kale_news` sit in
+  `tests/scenarios/talk/` beside the pilot's, under the design's names (WHY§689).
+- Found while testing: the attacked fact folded on the event's object, but Augur's PersonaAttacked names the victim as
+  its subject. The fold reads the subject.
+- Block 8 composes in code from MEM §2.2's and §2.4's words, its headers in `08_tarnished.j2`; MEM §4.3's example
+  renders word for word. Blocks 1 to 5 and the prompt goldens are byte for byte as before (T5).
+- Readings: the core never waits for the bundle (asked for at PersonaApproached and a conversation's start; a turn
+  goes without one not back yet); block 6 (a) quotes the Tarnished's own words, so a name the player said shows there
+  before any journal holds it ("until told" read as "until said to the persona"); the first meeting's place and a
+  boss's name in "You fought beside…" wait for names by id; the cue's strings live in `07_knowledge.j2`, held to
+  `kCueStrings` by a test; `shown_context` is a JSON array within 4,096 bytes.
+- No world topic offers (v0.5) and nothing own-initiative (v0.4), by O147.
+
+### 699. The memory job, as built
+
+`2026-11-28` · DECIDED · `#engine` `#memory` · refs: MEM§2.5, MEM§2.6, MEM§3, DESIGN§10.3, O147, engine a004576
+
+- The plan's two commits landed as one: the job's life, input and prompt, and its reply's validation in code (MEM §3.6
+  steps 1 to 10), retries with reminders, deferral and commit.
+- Found while building: the core overwrote a step's model requests with the conversation's, so a memory request made
+  on a store answer was lost; they are appended now.
+- Readings: a cloud provider's rules hold (10 s of calm, a running job let finish) until the provider's kind reaches
+  the core; a newer end merging into a running job becomes the next job from its `upto`; other personas' and bosses'
+  runtime names read "someone you know" and "a mighty foe" until names by id reach the core; `great_runes>=n` is
+  offered but never holds in v0.3 (no count is read); claims are promoted at render and at each commit.
+- Our words: the relative times ("a moment ago", "a little while ago", "earlier today", "some time ago"), the
+  certainty words, the checks' meanings and the three retry reminders, in `memory_job.cpp` and `validate.cpp`.
+- C11's judged probes need an export of their own (a reload with a journal), not X1's dialogue arms: left for slice 3.
+
+### 700. The lived layer, as built, with what it holds back
+
+`2026-11-28` · DECIDED · `#engine` `#memory` · refs: MEM§13, proposal 0004, O86, engine a004576
+
+- A due update is held in RAM, not as a stored job: a reload forgets it until the journal moves again.
+- The rare and sustained tiers count scenes by the cited keepsakes' `since_pt`, since keepsakes keep no event ids.
+- The memory lines carry weight, basis, "proved", "with P1" for a keepsake about the Tarnished, and the keep mark;
+  keepsakes have no type, emotion or actors yet, and the Tarnished alone is P1 until keepsakes name other NPCs (O45).
+- Block 3's supersession is not rendered yet: block 3 stays the first-meeting self, and block 8 carries the layer.
+- A due update waits for no journal job and 30 s of calm, at most once per NPC per 2 h of play; a failure is retried
+  twice, then waits 10 minutes of play, and after 4 attempts waits for the journal.
+
+### 701. Steam's floating keyboard through the loaded steam_api64.dll's flat exports
+
+`2026-11-28` · FACT · `#graceui` · refs: GraceUI D275, S4
+
+- GraceUI 0.2.68 opens Steam's floating keyboard for its menu's text fields when an edit begins from a pad, through the
+  flat C exports of the steam_api64.dll the game has loaded: the newest `SteamAPI_SteamUtils_v0NN` accessor (versioned:
+  v010, v011, so GraceUI probes for the newest), `SteamAPI_ISteamUtils_ShowFloatingGamepadTextInput(utils, mode, x, y,
+  w, h)` and `…DismissFloatingGamepadTextInput(utils)`; modes 0 one line, 1 several, 2 e-mail, 3 numeric.
+- Source: the export names and C signatures as the MIT npm package steamworks-ffi-node 0.11.3 binds them, read with
+  grep in an untrusted folder, never run; Steam's own pages were not reachable from GraceUI's session.
+- Whether it shows over the game, reaches the field and keeps the window's focus is for S4's pad rows on testers'
+  machines. EldenNet's chat box will open it through a GraceUI ABI slot, not by calling Steam itself.
+
+### 702. GraceUI pinned at 0.2.68, and why no fade needed a wait
+
+`2026-11-28` · FACT · `#engine` `#graceui` · refs: GraceUI D270, D271, D272, D273, D274, D275, WHY§681, engine eb24874
+
+- Pinned at GraceUI main 7c26477 (0.2.68; protocol 1.21; ABI 1.9), taking 0.2.63 to 0.2.68 together. Of the vendored
+  headers only `graceui_test.h` changed; of the lint's pinned files `build.py`, `protocol.toml` and the demo space.
+- D271 and D272 fade GraceUI's menu and its page body only. Every pixel probe of the fake game reads EldenNet's own
+  panels (F11's view, the lower third, the box), which GraceUI does not fade, so no case needed a wait or Reduce motion.
+- D273 lets the Plain text case read `plain_text` before the menu first opens. D270 and D275 change nothing for
+  EldenNet. No golden changed.
+- The pin commit uses nothing of protocol 1.21, so its floor stayed 0.2.57; the pages commit raised it (WHY§705).
+
+### 703. The store in the DLL: T9, the account folder, the spill ring
+
+`2026-11-28` · DECIDED · `#engine` `#dll` `#memory` · refs: MEM§1.1, MEM§8.2, MEM§8.6, ARCH§1.2, WHY§195, engine 2fafe96
+
+- T6 starts T9 at its own start (`Store::spawn` on EldenNet's saves folder, kept for the process, R14) and drains C8's
+  answers each wake, before the tick.
+- MEM §8.2 runs over a listing (en_shell's `steamid.hpp`, tested on Linux): 17-digit folders; one is taken; of several,
+  the one with the newest save file; a save changed since the game's process started wins; none, or several with no
+  save, is no account, and memory is off for the session with one toast. It runs at T6's start and at each
+  PlaythroughReady. The SteamID is never logged (`account why=… folders=N`). The tests name a folder of their own
+  through a switch that only a probe build reads; the release DLL refuses it in its log.
+- MEM §8.2's "recorded in meta and in diag" is the log line alone for now: v0.3 has no diag file, and a meta row waits.
+- The spill ring: 4,096 requests, 256 of them for speech; only an event's append may go unsaved, since dropping one of
+  the store's own requests (open, rows, jobs, queries) would undo what follows. Behind, the core toasts once and holds
+  the reply's pages as a hidden overlay does (30 s, then dropped unshown), so a line shown is never lost.
+- `imports.allow` gains SQLite's Windows VFS and std::filesystem's imports, each reviewed: EldenNet's own files and this
+  process only, no network, hook or other process.
+- **Found by the fake game:** the Tarnished's lines were stored with no audience row when the Tarnished's block did not
+  match the partner's, so the next conversation's prompt lost them. The addressee of speech now always hears it
+  directly (MEM §1.1), whatever the blocks read.
+
+### 704. The rollback panel, as built
+
+`2026-11-28` · DECIDED · `#engine` `#overlay` `#memory` · refs: MEM§9.1, O144, WHY§690, GraceUI D77, engine 2fafe96
+
+- The core makes the panel from the store's summary: the save's play time and journey against the file's, up to eight
+  items after the cut (who by the content's name, else "someone you know"; when, in play time), the quest stages
+  undone (whose story, never a stage id), the counts, and the three answers explained; "Forget what came after" is
+  focused, and nothing answers by itself.
+- "Where" waits for runtime place names (S7's catalogue): the summary carries place ids, and the bullets say who and
+  when.
+- It comes up only while the moment is calm (a world, not loading, the safe context's clauses without the ladder's).
+  Closed with no answer (danger, a load, the player's exit, refused input), it comes back 10 s later at a calm moment,
+  or at once at the talk key. Each showing has a new id, and an answer naming a stale one is no answer.
+- en-overlay draws it centred on GraceUI's modal layer, its panel made at first use, holding input as
+  GRACEUI_HOLDER_MODAL; EldenNet moves its own focus (arrows, Tab, the D-pad), Enter or A answers, Esc and B do nothing.
+  The log says `choice what=shown|focus|answer|closed`, never its words.
+
+### 705. The memory pages, as built
+
+`2026-11-28` · DECIDED · `#engine` `#pages` `#memory` · refs: PAGES§4.6.1, PAGES§4.6.4, PAGES§4.6.5, PAGES§4.8,
+GraceUI D254, D274, engine 889f763
+
+- Increment 0.3: Characters › Playthrough, History › Conversations and History › Memories, Home's Nearby, and the top
+  bar's Journey as the space's scope. Conversation and journal topics are private (D274). Row keys: a conversation's id
+  as digits; a member as `<journey>.<persona>`.
+- The data come from the store's page queries, sent by the DLL under sequence numbers of its own and routed aside from
+  the core's answers; read at open, after each forget, at a conversation's end and every 5 s. A transcript is read only
+  while a view watches it.
+- Forget (`memory.forget_npc`, `memory.forget_journey`) waits 1 s before its second press counts
+  (`confirm_after_ms = 1000`), is sensitive (this PC alone), and is refused unless the journey is the open one and no
+  conversation is open. The core alone writes the store: a backup first (MEM §9.5), then the forget, then it drops what
+  it held of it.
+- Left out: Memories' tiles and its `features.memory` switch, since a page with a master list has no page-level blocks
+  and the behaviour pages are not in v0.3. "Fell" needs the Tarnished to have perceived the body; a death not seen reads
+  "Alive when last met" (SP7). Story lines, Related, Has heard of, Since you last spoke and World now wait for 0.5.
+- The floor rises to GraceUI 0.2.67 and page data minor 21 (`confirm_after_ms`, private topics).
+- GraceUI 0.2.68's `check:space` welcomes every space at increment 0.2, so the browser check marks EldenNet's 0.3 pages
+  as 0.2 in its copy of `pages.json`; a flag there would remove the stand-in (sent to Grace).
+
+### 706. The default keyboard layout: what the wiki says, and where the game keeps it
+
+`2026-11-28` · LIKELY · `#input` `#hotkeys` `#research` · refs: WHY§277, WHY§438, O94, NPC§5.1, S11.1.a
+
+- (METHOD) The owner asked why the default layout was never settled. WHY§277 rested on search snippets alone, the guide
+  pages being outside the network then; the owner named the Fextralife wiki, and its hosts (the wiki and its image
+  host) were allowed on 2026-11-28.
+- (LIKELY) The wiki's Controls page: in the menus on PC, T (or the right button) sorts items, Q goes back, F switches
+  the view, Z and X step through equipment slots, R removes an item, G opens help or the map. No default use of Tab is
+  listed anywhere on the wiki. Its four screenshots of the Key Settings screen (the field's actions) bind neither T nor
+  Tab, but they predate patch 1.12.
+- (FACT, the wiki's patch notes) Patch 1.12 (Steam only) changed the starting layout of Key Settings; saves made
+  before it keep theirs. The wiki adds that Jump moved from F to Space and the dodge from Space to Shift. So two
+  players can have different defaults, and our list in WHY§277 is the older one.
+- (LIKELY) The game keeps its key assignments in its own tables: the public paramdefs (Paramdex, read as a pointer,
+  never as fact, O48) define `KeyAssignParam` (per row a pad key, a keyboard key with a modifier, a mouse key) and
+  `KeyAssignMenuItemParam` for Elden Ring. DataPiler reads only the params it lists, and these are not among them yet.
+- Consequence for EldenNet: T, masked whenever it is bound (WHY§438's rule holds for the talk key too), would take
+  keyboard sorting away from the inventory (the right button still sorts). The default stays until the game's tables
+  are read; then the talk and skip keys are chosen from keys free in the field and the menus alike.
+- *Later (2026-11-28):* the owner never noticed the change: their save predates patch 1.12 and kept the old
+  layout. So players have either layout, and the talk and skip keys must be free in both.
+- *Later (2026-11-28):* the plan, put to the owner (who asked about Z, which steps through equipment slots in the
+  menus as T sorts): EldenNet hands its talk and skip keys back to the game while a game menu is open, since nobody
+  talks then, so a key is chosen by the field alone, in both layouts. Asked of GraceUI: suspending a consumer's own
+  hotkey (its mask following); EldenNet's side waits on reading the game's menu screen (Lodestar's next target).
+
+### 707. The focus and the stamina beside the health
+
+`2026-11-28` · FACT · `#lodestar` `#l6` · refs: docs/ops/probes/2026-11-22-l5.md, O136
+
+- The focus and the stamina lie in a character's part of health as the health does: now, at most, and a third number
+  that reads as the most, 12 bytes a group from 0x138 (health), 0x148 (focus) and 0x154 (stamina). Found by holding
+  the main player's part against its sheet's numbers in 104 passes; the known health fields came out of the same
+  search, which is the search's own check. Leads in the layout on 2.7.2.0 WW, the main player's only.
+
+### 708. The clock's minute and the play time confirmed; the hour waits for both readings
+
+`2026-11-28` · FACT · `#lodestar` `#l6` `#gal` · refs: docs/ops/probes/2026-11-22-l5.md, WHY§614
+
+- `world_clock.minute` and `save_data.play_time` are confirmed (WHY§614): EldenNet's reader and the watch read the same
+  places in one run and agree, and both moved as a clock and a play time do. Thirty fields are confirmed.
+- **Ruling (Engine, 2026-11-28): `world_clock.hour` stays a lead.** The reader read it with the minute, but the hour's
+  rise across each hour's end is the reader's own consistency, not a second reading, and the watch saw no hour in this
+  run; readings in other runs (the seventh and eighth rounds') do not meet WHY§614's "in the same run". It is confirmed
+  by the first run in which the watch reads the hour beside the reader across an hour's end.
+- **Ruling: `save_data.player_data` is confirmed.** The reader went through it in 364 of 364 frames, and the sheet it
+  reached read the same as the main player's own part found through the characters' manager, a path that owes nothing
+  to the save data's word, in 99 to 104 of 104 passes, changing with it: an independent reading, and the behaviour
+  (the health moving) seen.
+- **Ruling: `player_data.level` stays a lead.** Its meaning rests on a status screen read in another run and a number
+  that never changed. It is confirmed in a run where the tester notes the level on the status screen and levels up
+  once at a Site of Grace, and the reader's number matches both.
+- **Ruling: `player_data.name`'s length stays a lead; the rule for a text's length.** The letters are the reader's and
+  the scan's alike; the bound (sixteen units) is the design's guess. A text field's length is confirmed when the field
+  after its bound is confirmed and every unit from the text's end to the bound reads as the end of a text in every
+  frame of a run, or when a text of the game's longest allowed length is read whole. Until then the reader stops at the
+  first end within the bound, so a shorter name reads right.
+
+### 709. A long exclusive scan starved the shared searches
+
+`2026-11-28` · METHOD · `#lodestar` `#tests` · refs: docs/ops/probes/2026-11-22-l5.md
+
+- Every step the exclusive scans yield goes to the next exclusive branch in the chain, not to the shared searches,
+  unless that branch yields too: the flags' tree's walk took every yielded step from the 27th second to the 333rd, the
+  watch made no pass, and the stay's verdict ("not gathered", then "got it" ten seconds after the timer) followed the
+  report as it was written. The tree's walk now yields as well (engine a47b845).
+- A fake-game case must hold each long-running part at a length that outlasts the round, or the sharing is never tried:
+  the fake game's tree had four records. The next round's case has one that outlasts it.
+
+### 710. "Rose by one, once" needs the thing done once
+
+`2026-11-28` · METHOD · `#lodestar` · refs: docs/ops/probes/2026-11-22-l5.md
+
+- A count is named by "rose by one, once" only if the tester does the thing once; the tester died more than once, so
+  no field qualified. The rule that survives a repeat is "every change a rise by one". A round's tasks must not say a
+  repeat does no harm unless its rules bear it. `save_data.death_count` at 0x94 is entered as a lead: the scan dropped
+  it as text beside its neighbour, and the watch saw it change once, a rise.
+
+### 711. The basics checked against the wiki: what was stale, disputed or missing
+
+`2026-11-28` · METHOD · `#research` `#launcher` `#memory` `#input` · refs: WHY§277, WHY§706, ER01, ER04, MEM§9, O144
+
+- (METHOD) The owner asked which basic facts of the game we had never checked. 62 that the design leans on were held
+  against the Fextralife wiki (its pages named in the audit; our own words), each marked confirmed, wrong, stale,
+  disputed, unverified in our documents or missing.
+- **Stale:** patch 1.12 (Steam) made the map's key rebindable, so WHY§277's "G and Esc cannot be rebound" no longer
+  holds for G; no key of the game's may be assumed fixed, and the talk and skip keys are checked against the player's
+  bindings (WHY§706).
+- **Disputed, and a safety matter:** our sources say anti-cheat off keeps the game offline (ER01's table, item 30); the
+  wiki says it does not by itself, and that playing online with modified files risks a ban of the whole Steam account.
+  S0-C is to prove the game offline after EldenNet's start, and the launcher's warning is to name the account.
+- **The save's name:** the wiki writes `ERS0000.sl2`, we `ER0000.sl2` (FACT, SaveForge); the wiki is likely wrong, but a
+  backup that copies one exact name would copy nothing silently. The launcher's backup is to copy every `*.sl2`, `*.bak`
+  and `*.co2` in the save folder and warn when it finds none. The folder, the `.bak`, Proton's path and the Steam Cloud
+  caveat are confirmed. O144's premise (autosave, one save a character) rests on the owner's word; the ten slots on
+  SaveForge alone.
+- **Confirmed:** a new journey resets questlines, story progress and found Sites of Grace (MEM§9.4's and ER04§4.3's
+  SPECULATION lifted), keeps the map, is offered after the credits or later at the Table of Lost Grace, and scaling
+  stops at journey 8; Shadow of the Erdtree adds a one-time "DLC+" step after its last boss.
+- **Missing:** Arabic, a right-to-left language, is a game language since 1.12, and Dear ImGui does no right-to-left
+  shaping, so names read from an Arabic install would show broken (support, or a stated fallback, before v1.0); patch
+  1.17 lets the mouse turn the camera during the game's own talk and makes the key settings' reset restore the post-1.12
+  defaults; after a death the player may revive at a Stake of Marika rather than a grace; some quests end when Rykard or
+  Radahn is killed, and quest steps advance at a rest or a reload of the area. The Tarnished Pack's two invaders (the
+  Noble Broken Mask in Leyndell before it turns to ash, Knight Leontiel after Radahn) are owed bios under O43, marked
+  as the pack's.
+- *Correction (Engine, 2026-11-28):* the Engine told the owner the same day that our documents never mention the
+  Tarnished Pack; ER01 and others do. The search that said so had cut its own output short.
+
+### 712. GraceUI pinned at 0.2.70, the rail's ten icons and the floor (v0.3 slice 4)
+
+`2026-11-28` · FACT · `#engine` `#graceui` · refs: D276, D277, O149, WHY§702
+
+- The engine is pinned at GraceUI 0.2.70 (protocol 1.22, ABI 1.10), taking 0.2.69 and 0.2.70 together. Of the vendored
+  files only `graceui.h` changed (D276's `pad_keyboard`, the function table now 216 bytes); of the page lint's pinned
+  files, `protocol.toml` and both spaces' `space.toml`. The pin moved four in-game goldens by vertex counts alone
+  (D277's ring outline on the rail).
+- `pad_keyboard` is not used in v0.3: the chat box's pad keyboard waits for S4 and its build (NPC §5.6's dated note).
+  A 1.9 table is still accepted wherever the floor allows it.
+- O149's icons have a commit of their own: `icon = "…"` on each of the ten categories (Docs and Content packs have
+  none), page data minor 22, and **the floor GraceUI 0.2.70, minor 22**. Every in-game golden now draws the icons and
+  the rail's names sit 38 px further in. The browser goldens did not change, because check:space's dump is text alone;
+  the check that both views draw the icons rests on the in-game goldens for now (told to Grace).
+
+### 713. The owner's words and the talk key, as built (v0.3 slice 4)
+
+`2026-11-28` · DECIDED · `#engine` `#overlay` `#memory` `#input` · refs: O148, O152, WHY§696, WHY§706
+
+- O148's four changes are in the core's and en-overlay's sources, the goldens, the fixtures and the player docs'
+  drafts: the panel's title "An older save"; Playthrough's "Fallen"; the bullet "A memory {who} wrote, at {h:mm} of
+  play."; and backups' times in the PC's own time zone, "27 November 2026, 14:05".
+- The DLL converts the time with `FileTimeToSystemTime` and then `SystemTimeToTzSpecificLocalTime` for the current
+  zone, both reviewed into the DLL's import list, so WHY§696's rule holds (no `zoned_time` in DLL modules). en-overlay
+  takes one `LocalTime` per backup, the seam the Linux tests feed, and words it.
+- O152: the talk key's default is V (virtual key 0x56, scan code 0x2F in the fake game's key table); the skip key stays
+  Tab. Two Windows-only chat tests still typed T; only the MinGW run under Wine reaches them, and it found them.
+
+### 714. MinGW is built as Release, with no warning (v0.3 slice 4)
+
+`2026-11-28` · METHOD · `#engine` `#build` · refs: O60, WHY§702
+
+- GCC 13's warnings at -O2 show only with the optimiser on, which is why slices 1 and 2 never saw MinGW's twelve.
+  BUILD.md now builds MinGW as Release.
+- No pragma and no weakened check: the fake game's deliberate null reads take their address through a volatile
+  object, and chat.cpp's UI events are built in place in their vector, which removes the variant move GCC misread (a
+  maybe-uninitialised false positive).
+- A member with a default member initialiser draws no missing-field-initialisers warning on GCC, MinGW or clang-cl, so
+  a field added to an aggregate that the code brace-initialises should get one.
+- MinGW's ctest runs its test programs directly, so on Linux they fail at once, the shell reading a Windows program.
+  Its ten programs are run by hand under Wine, each from its own build folder, with TMPDIR unset: Wine 9.0 aborts at
+  start ("free(): invalid pointer") when TMPDIR is set (WHY§210). The Engine met both again at this slice's review.
+
+### 715. The trim oracle at the core's level, and the four faults it found (v0.3 slice 4)
+
+`2026-11-28` · FACT · `#engine` `#memory` `#store` · refs: MEM§9.6, MEM§3.1, MEM§3.7, MEM§8.3, MEM§9.3, MEM§2.8
+
+- `src/en-tools/tests/test_oracle.cpp` runs wren_and_kale through the eval with its store kept and trims it at T1
+  (conversation C between its second reply's pages), T2 (before the strike) and T3 (the last of journey 1), each by
+  three paths: the silent trim, Forget, and a save of the earlier journey. Every trimmed file equals a replay up to the
+  cut in every table but the wall times. Keep and New character have their own cases.
+- The core opens the file at its first snapshot in the world (500 ms after the save's play time in the eval), so a
+  load meant to trim at a cut is made that much before it.
+- What it found, each fixed with a unit test that fails without the fix:
+  1. A reply's first page was stored with an end of 0, so a trim between its first and second page kept an empty
+     line. Every page end now counts code points, as SQLite's `length()` and `substr()` do.
+  2. A done job kept its state when the trim took its version back, so the lines before the cut were never journaled
+     again; the watermark kept the removed version's time; and a claim's proof made before the cut was lost. Now a job
+     the trim took work from keeps the persona's evidence after the watermark (for a conversation's job, only
+     conversations that still have 2 of the Tarnished's lines and 4 committed, MEM §3.1), is queued again or goes, and
+     two left over the same evidence become one. The watermark takes the current version's time, and goes with none.
+  3. After Keep, a later crash trim deleted the old timeline's journal and lived versions, which are timed after the
+     cut. A version now goes only when its evidence lies in the epoch cut into, or a later one.
+  4. Of a character archived twice in one second, the older file came back ("-2" sorts before ".sqlite").
+  A fifth was the second fix's own: its query sat outside en-store's events file, where MEM §1.3's grep keeps every
+  SQL naming `event_audience`; the final ctest caught it.
+- Where the scenario differs from MEM's table, MEM is not wrong: T1's `met_count` is 1, not 2, because our scenario
+  folds conversation C into A's meeting while §2.8 has B before C; at T2 the `slew:godrick` proof was written with
+  version 3, after the cut, so it goes, and the claim proves from the flags at render (§2.8's step D), as in the
+  replay.
+- New character: MEM §9.6's "a later load of the old character restores it" cannot happen as written. The new
+  character has the old one's fingerprint (same name, origin and gift), so §8.3's lookup finds the live file first and
+  no load can tell the two apart. What §8.3 gives, and what the test checks: the old file stays in `archive/`, never
+  deleted. MEM §9.6 has a dated note.
+- At review (LIKELY, untested): the trim's delete of facts no event gives (`src_event` NULL) is by `updated_pt` alone,
+  so a crash trim in the epoch after a Keep would also take a proof the old timeline wrote, while its journal version
+  stays (fault 3's rule). The claim would then prove from the flags at render or not at all: a loss, not a leak. Its
+  test goes in the next memory slice.
+
+### 716. star_falls, the world trims, the crash mid-reply and the files' scan (v0.3 slice 4)
+
+`2026-11-28` · FACT · `#engine` `#memory` `#knowledge` · refs: MEM§12.11, MEM§12.12, MEM§4.3, MEM§9.6, C11
+
+- `tests/scenarios/talk/star_falls.toml` plays Kalé's steps A to G (Blaidd's wait for v0.5), with a flag state of its
+  own (`general_fell`: the general down without the star) and `boss.radahn`'s match words in the pilot catalogue
+  (`radahn`, `general`; a match word is one word). The eval's `load` step takes the save's flag state.
+- MEM §12.11's T7 world trims and T3's fold property run through the same oracle, on star_falls up to its older save,
+  then NG+.
+- C11 in the eval: a kill at each page's boundary and at seeded moments; the file holds exactly the acknowledged
+  pages. A page is timed by the snapshot before the frame that shows it, so "acknowledged at the kill" is bounded by a
+  frame (250 ms in the eval).
+- The eval's database files are scanned for what must not be in them (MEM §9.6): a canary name in UTF-8 and UTF-16,
+  paths, the prompts' system lines, the memory job's JSON keys, and a reply past the pager's cap.
+- Step D's header: see WHY§717. The slice wrote D to expect the plain header, and the fix put MEM's expectation back.
+
+### 717. The tail header's "moved on" missed the since-line half of its rule (v0.3 slice 4, at review)
+
+`2026-11-28` · FACT · `#engine` `#memory` `#prompt` · refs: MEM§4.3, MEM§12.6, MEM§12.11, WHY§716
+
+- MEM §4.3 gives block 6 (a)'s header its "(things have moved on since)" form when the persona's stage at that
+  conversation differs from now, or when the since-line names something (§12.6, and §12's own note on block 6 (a)).
+  The core set it on the stage alone, so a persona whose stage stays (Kalé at star_falls's D) and who has learned of
+  the star and the general's fall still read the plain header.
+- The slice took the code for the rule and wrote star_falls's D to expect the plain header. At review the Engine
+  read §4.3 again: the code was short, not MEM. The core now sets the header after block 7's since-line is made, from
+  either half, and D expects MEM's header again.
+- Lesson: when a scenario's expectation and the design disagree, read the design's rule whole before trusting the code
+  that implements half of it.
+
+### 718. The account's pick in meta, and no SteamID in the file (v0.3 slice 4)
+
+`2026-11-28` · DECIDED · `#engine` `#memory` `#store` `#privacy` · refs: MEM§8.2, MEM§8.7, WHY§703
+
+- `meta.account_pick` holds `one`, `newest` or `changed`: the reason the shell picked the account's folder (MEM
+  §8.2), carried through the core to the store and written at each open that gives one. Never the SteamID. No
+  migration was needed, since meta is keys and values.
+- MEM §8.7's meta keys include `steamid64`, and the store wrote it from slice 1, while the shell's own rule says the
+  SteamID "is never logged or recorded" (it names the player's account). The stricter rule wins: the store no longer
+  writes it, and a later open deletes it from a file an earlier build wrote. The account's folder is named by the
+  SteamID already, as the game's own is, so nothing is lost; a playthrough file copied out for a report no longer
+  carries the account. MEM §8.7 has a dated note.
+
+### 719. The game's key tables made readable for research: DataPiler 0.2.42 and its `key_layout` label
+
+`2026-11-28` · DECIDED · `#datapiler` `#input` `#hotkeys` `#research` · refs: WHY§706, O152, O111, O48, DP21, DP24, DP37
+
+- (DECIDED) DataPiler 0.2.42 (branch feat/v0.2.42) reads the key-assignment tables by row id alone, their fields only
+  after a check in the same job (DP24); no field is listed from Smithbox's definitions (O48). A share file labelled
+  `key_layout` (DP37, decided under DP21 and O111) may hold their rows whole and is never committed. One table of
+  labels and params serves both the job check and the runner, so `key_layout` lets no map table through and
+  `map_coords` no key table.
+- (LIKELY) In Elden Ring the key table is not called `KeyAssignParam`: that is the definition's name. A published list
+  of the game's params, read as a pointer only, names three tables of that definition, `KeyAssignParam_TypeA`,
+  `_TypeB` and `_TypeC`, beside `KeyAssignMenuItemParam`; its other names match those the owner's Smithbox has shown.
+  0.2.42 lists all four names for the key table, and job en-0045 reads the three typed tables and the menu table.
+- (METHOD) en-0045 checks 5 fields on each key table and 9 on the menu table, reads every row with them and writes
+  `key-layout.json`: numbers only. If a table or field name is wrong, or the guard finds a column's name inside a
+  game name, it stops with nothing shared, and a new job fixes it, not a new release.
+- The tables hold the defaults since patch 1.12 only; the older layout, which the owner's save keeps, stays
+  WHY§706's list. Next: hold O152's V and Tab against what en-0045 returns, in the field and in the menus.
+
+### 720. The game's default key tables, read: Tab, B and F5 are free; V and T are fixed menu keys in the 1.12 layout
+
+`2026-11-28` · LIKELY · `#input` `#hotkeys` `#research` `#datapiler` · refs: WHY§706, WHY§719, WHY§438, O152, O94, DP37
+
+- (FACT) Job en-0045 ran on the owner's PC (game 2.7.2.0, DataPiler 0.2.42): every field it checked was there, and it
+  read 54 rows from each of `KeyAssignParam_TypeA`, `_TypeB` and `_TypeC` and 33 from `KeyAssignMenuItemParam`. The
+  typed names are right. TypeB and TypeC are identical row for row.
+- (LIKELY) `keyboardKeyId` is the DirectInput scan code plus 69 in the main block, and a running index past it for
+  the arrows and their neighbours (Home 189, Up 190, Left 192, Right 193, Down 195). Every one of the 162 rows then
+  names a real key: W, S, A and D on the left stick's rows, the arrows on the pad's, Esc on the menu's, Enter and
+  Backspace together. It also reproduces patch 1.12's change: in TypeA dodge is LShift, jump Space, walk X, crouch C
+  and the map M; in TypeB dodge is Space, jump F, walk LAlt, crouch X and the map G. So TypeA is the 1.12 starting
+  layout and TypeB the older one, which the owner's save keeps.
+- (LIKELY) Rows 0 to 25 are the field's (the key-configuration menu lists 0 to 22, 24 and 25 as rebindable, and 41
+  and 42); rows 26 to 53 are the menus' navigation, which the player cannot rebind. TypeA's menu rows match the wiki's
+  menu list (Z and X, F, R, T, Y), so that list is the 1.12 layout's.
+- (LIKELY) **Tab, B and F5 are in no row of any table**, field or menu. **V and T are in TypeA alone, both fixed menu
+  keys**: T on row 46 (beside Y on 47; the wiki's Sort and its view switch) and V on row 49 (beside C on 48, on the
+  pad codes that carry the right stick, by our reading of the codes). Neither is used in the field in any layout, nor
+  anywhere in the older layout.
+- So O152's condition is met: V is not free in every layout. In the field it is; in the 1.12 layout's menus it is a
+  fixed key, which EldenNet would mask until GraceUI's pause (D280) can be driven by a menu state the layout knows.
+  The question goes back to the owner (O153). The skip key Tab is confirmed free.
+- (METHOD) What would refute this: round 22's presses in the owner's older layout should show T, Tab, V and B doing
+  nothing, in the field and in the menus. If T sorts there, the reading of TypeA and TypeB is wrong.
+- The share file is never committed (DP37); this entry holds our reading and the rows' numbers only.
+
+### 721. A state of the game found by the tester's phases
+
+`2026-11-28` · METHOD · `#lodestar` `#l6` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-second round")
+
+- A state of the game is found by the tester's phases: copy the objects in the seconds after each mark, keep for each
+  field and phase the bits that never changed, and ask which fields hold one value in the state's phase and another in
+  the quiet phases. One mechanism serves a flag, a count and a place, and tells places only.
+
+### 722. A verdict on a state given at the next mark
+
+`2026-11-28` · METHOD · `#lodestar` `#tests` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-second round")
+
+- A verdict on a state is given when the next mark has come, not when its own has: what the task was for is read after
+  its mark. A verdict that can only turn good later is better not shown until it is known.
+
+### 723. Ask Windows from outside the game
+
+`2026-11-28` · METHOD · `#lodestar` `#build` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-second round")
+
+- What a round wants to know of Windows need not be asked from inside the game: the launcher stands outside and
+  already looks at the game's window, and the reader has its own clock. The DLL's imports stayed as reviewed.
+
+### 724. A read round's package carries whatever the engine starts at boot
+
+`2026-11-28` · METHOD · `#lodestar` `#build` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-second round")
+
+- A package built on the engine's head carries whatever the engine starts at boot. Before a read round's package goes
+  out, read the fake game's DLL log of a read case for every line that is not the round's own, and ask of each whether
+  the README lists it: the store's start was seen that way, and not by any test. A read round now starts no store, as
+  it connects to no GraceUI.

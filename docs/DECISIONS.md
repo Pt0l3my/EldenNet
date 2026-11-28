@@ -1734,6 +1734,8 @@ default Elden Ring key map is left free) for PC (keyboard and mouse)."
 EldenNet's Settings › Hotkeys: `hotkeys.talk` stops being an EldenNet setting and becomes the default EldenNet
 registers, `T` as before. The call-out names the key as the player bound it (GraceUI's ABI 1.4).
 
+*Note, 2026-11-28 (O152).* The default talk key becomes `V`: `T` sorts items in the game's menus (WHY§706).
+
 ## O95
 
 **EldenNet's first pages: the lamp, the version labels, the greyed words and the wording** · *2026-11-21 · Decided by
@@ -2592,3 +2594,546 @@ built, as PAGES §4.6.7's dated notes of 2026-11-24 hold them, with the 95th rea
 **Owner's words.** "p90, matching C5 (Recommended)" and "Accept as built (Recommended)" (question dialog, 2026-11-25).
 
 **Follows from.** D15, D18; C3, C5; O101, O127; PAGES §4.6.7; S11.4.a.
+
+## O129
+
+**Tools › Workshop's words** · *2026-11-25 · Decided by the owner, as recommended*
+
+**Question.** Tools › Workshop (PAGES §4.6.8; S11.4.a) is planned on GraceUI D258's fields: in the browser alone, shown
+with `debug.panel`, behind a gate once a session, with a ribbon while open. Its words: the description ("EldenNet's raw
+workings, for testers: the last prompt and reply, every event, the world view and more."), help ("See EldenNet's
+workings unfiltered, to find out why a character said what it said, or nothing.", with four steps), the gate's sentence,
+its button "Open Workshop", the ribbon "Spoilers", and the sections (The last prompt and reply · Every event · World view
+· What each character knows · Unknown characters · Recording · Event kinds). **Options:** (a) the gate's full sentence,
+"Workshop shows EldenNet's raw workings: the text sent to the model and its replies, every event, and what each
+character knows. It contains spoilers. Open it for this session?"; (b) a shorter one, "Workshop contains spoilers and
+the text sent to the model. Open it for this session?"; the other words as drafted either way.
+
+**Recommendation.** (a).
+
+**Decision.** (a): the full sentence, and the other words as drafted.
+
+**Owner's words.** "Full sentence (Recommended)" (question dialog, 2026-11-25).
+
+**Follows from.** D5, D10; SP8, SP9; PAGES §4.6.8; GraceUI D258; S11.4.a.
+
+## O130
+
+**Developer views turns Workshop on at once** · *2026-11-25 · Decided by the owner, as recommended*
+
+**Question.** `debug.panel` takes effect at the next start, for the in-game F11 view, which is made at the connect.
+Workshop needs nothing of that. **Options:** (a) Workshop follows the switch at once and F11 at the next start, the
+setting's help saying both: "Turns on the F11 debug view in game from the next start, and Tools › Workshop in the
+browser at once. Both are for testers; Workshop shows spoilers and the text sent to the model."; (b) Workshop's keeping
+starts at the next start too, the page saying so meanwhile.
+
+**Recommendation.** (a).
+
+**Decision.** (a), with the help as drafted (its present "never story or chat" would be untrue).
+
+**Owner's words.** "Workshop at once (Recommended)" (question dialog, 2026-11-25).
+
+**Follows from.** D14; O129; PAGES §4.5, §4.6.8.
+
+## O131
+
+**Workshop's recording controls** · *2026-11-25 · Decided by the owner, as recommended*
+
+**Question.** `debug.record_sessions` opens the recorder at the start alone (numbers only, PV8). **Options:** (a)
+Workshop shows the recorder's state and the setting's shortcut alone; (b) also a "Record this session" header switch,
+a new sensitive command `recording.set` that starts a new file now or stops it, forgotten at the next start; (c) as (b),
+as two section actions.
+
+**Recommendation.** (b).
+
+**Decision.** (b).
+
+**Owner's words.** "Header switch (Recommended)" (question dialog, 2026-11-25).
+
+**Follows from.** D221; PV8; GraceUI D256; PAGES §4.6.8.
+
+## O132
+
+**Workshop stays on this PC** · *2026-11-25 · Decided by the owner, as recommended*
+
+**Question.** A paired device's view holds every browser page today, a `browser_only` one too, and GraceUI does not
+refuse a topic by view: once `debug.panel` is on at the PC, a device could watch Workshop's prompts and events.
+**Options:** (a) Workshop on this PC alone: built now, and not shipped in a release until GraceUI gives a this-PC-only
+mark (asked of Grace as G-1 on 2026-11-25); (b) Workshop ships as built, shown on a paired device while the switch is
+on, the mark taken later.
+
+**Recommendation.** (a).
+
+**Decision.** (a).
+
+**Owner's words.** "This PC only (Recommended)" (question dialog, 2026-11-25).
+
+**Follows from.** G9; D221, D224; SP8; PV1, PV6; PAGES §4.6.8.
+
+## O133
+
+**System › Logs' level words** · *2026-11-25 · Decided by the owner, as recommended*
+
+**Question.** GraceUI 0.2.55 (D262) lets an unpaged filter give its values words of the space's own. Logs' Level
+filter offers the rows' raw values (error, warning, info, debug). **Options:** (a) Errors, Warnings, Information,
+Details; (b) Error, Warning, Info, Debug; (c) the raw words.
+
+**Recommendation.** (a).
+
+**Decision.** (a). EldenNet's GraceUI floor becomes 0.2.55 with it.
+
+**Owner's words.** "Errors, Warnings, Information, Details (Recommended)" (question dialog, 2026-11-25).
+
+**Follows from.** O128; GraceUI D257, D262; PAGES §4.6.7.
+
+## O134
+
+**Do EldenNet's own panels follow GraceUI's Plain text?** · *2026-11-27 · Decided by the owner, as recommended*
+
+**Question.** Since GraceUI 0.2.60 (D267), GraceUI › Menu's Plain text draws every space's pages in game in Noto Sans in
+place of the serif and display faces. EldenNet's own panels (the subtitles, the chat box, the F11 debug view) draw with
+EldenNet's own faces and do not change. GraceUI offers to publish the setting to mods, as it publishes `ui.scale`
+(D180). **Options:** (a) the subtitles and the chat box follow Plain text (its sans faces baked beside EldenNet's), the
+F11 view keeping its own; (b) all three follow it; (c) none: EldenNet's panels keep their faces whatever the setting.
+
+**Recommendation.** (a): a player who asks for plain text in the menu reads the lines in it too; F11 is for testers.
+
+**Decision.** (a), from the next launch: the subtitles and the chat box use Noto Sans (GraceUI's fonts folder, OFL,
+registered as EldenNet's own faces in its registration window) when Plain text is on at launch, and a change in a
+session takes effect at the next launch, so no player carries both sets of faces; F11 keeps its own. Asked with the
+choice of following at once (both sets baked for every player) or not at all; Grace recommended the next launch
+(GraceUI 0.2.61, D268, publishes the value to mods).
+
+**Owner's words.** "Yes, from next launch (Recommended)" (question dialog, 2026-11-27).
+
+**Follows from.** GraceUI D180, D267; O93; NPC §5 (the subtitles and the chat box).
+
+## O135
+
+**Tools › Workshop's drafted words** · *2026-11-27 · Decided by the owner, as recommended*
+
+**Question.** Workshop was built on 2026-11-27 (engine d1a96c2) with the owner's words of O129 to O133 and words drafted
+in the build: its section descriptions, empty words, filters and searches, the exchange's, the world's, the known
+sets', the unknown characters' and the recording's labels and lines, `recording.set`'s refusal, the name's mask
+"[the Tarnished's name]", Settings › Developer's first help step, and a sentence each in Docs › Spoilers and Docs ›
+Privacy (the list sent to the owner the same day). **Options:** accept them as built, or change any of them.
+
+**Recommendation.** Accept as built.
+
+**Decision.** The words as built, as PAGES §4.6.8's dated note of 2026-11-27 holds them.
+
+**Owner's words.** "Accept as built (Recommended)" (question dialog, 2026-11-27).
+
+**Follows from.** O129 to O133; PAGES §4.6.8; S11.4.a.
+
+## O136
+
+**A character's focus and stamina are wanted, now and at their most** · *2026-11-27 · Decided by the owner: a wish for the design*
+
+**Question.** None was put: the owner said it on seeing the catalogue's rows `vitals.fp`, `vitals.max_fp`,
+`vitals.stamina` and `vitals.max_stamina` marked optional and open in Lodestar's document.
+
+**Decision.** A wish for the design: a character's focus and stamina, each as it is and at its most, are wanted, so
+that the character a model plays knows when it is out of focus for a spell or a skill. Placed as DATA §2.5's D-17.
+The catalogue keeps them optional (a missing one never stops a read group), the rounds seek them, and their use in a
+prompt is designed with the character's condition (D-13 gives the Tarnished's bands).
+
+**Owner's words.** "I would like to include these, it would be a good data for AI to know how much focus the
+character it roleplays, so it knows when it's out of focus to cast spells or skills." (to Lodestar, 2026-11-27.)
+
+**Follows from.** O124; DATA §2.5 (D-13).
+
+## O137
+
+**The twenty-first round's tasks: quiet, a stand, one death, four minutes of play** · *2026-11-27 · Decided by the owner, as recommended*
+
+**Question.** Asked by Lodestar: load the usual character somewhere quiet, stand still 20 seconds, let an enemy kill
+you once, then play freely in the world for 4 minutes, now and then sprinting or rolling and using a spell or a weapon
+skill, so that focus and stamina change. **Options:** those tasks; or others.
+
+**Recommendation.** Those tasks.
+
+**Decision.** Those tasks.
+
+**Owner's words.** "Yes, as described (Recommended)" (Lodestar's question dialog, 2026-11-27).
+
+**Follows from.** O123, O136; WHY§657.
+
+## O138
+
+**The twenty-first round reads the health part's first 512 bytes against the sheet** · *2026-11-27 · Decided by the owner, as recommended*
+
+**Question.** Asked by Lodestar: at each pass of the sheet scan, read the first 512 bytes of the part of the owner's
+own character that holds its health, and hold them against the sheet's health, focus and stamina, writing only which
+places matched and how often, never a value; and have EldenNet's reader check that a level and a name are there,
+writing neither. **Options:** read it; or not.
+
+**Recommendation.** Read it.
+
+**Decision.** Read it, as described.
+
+**Owner's words.** "Yes, read it (Recommended)" (Lodestar's question dialog, 2026-11-27).
+
+**Follows from.** O111, O121, O136; WHY§656.
+
+## O139
+
+**X1's candidate models** · *2026-11-27 · Decided by the owner, as recommended*
+
+**Question.** X1 (NPC §12.2; S11.1.c) tries candidate models against EldenNet's prompt for the pilot and the test
+persona. **Options:** (a) the design's two, `gemma-4-26b-a4b-it` and its fallback `gemma-4-31b-it`; (b) (a) and one or
+two alternates of another family picked at run time, so that a fail has a replacement in the same run; (c) (a) and
+NanoGPT's candidates, folding in S8.1.h.
+
+**Recommendation.** (b).
+
+**Decision.** (b), run on the owner's own servers (O140), the 4B pair (Gemma 4 E4B, Qwen3.5-4B) with them.
+
+**Owner's words.** "Design's two + alternates (Recommended)" (question dialog, 2026-11-27).
+
+**Follows from.** NPC §12.2; ARCH §12.3; S11.1.c.
+
+## O140
+
+**X1 runs on the owner's PC through LLM Jobrunner, the models run locally** · *2026-11-27 · Decided by the owner*
+
+**Question.** Where X1's runs spend their tokens. **Options:** (a) here, with an OpenRouter key through the session's
+credential form; (b) on the owner's PC, with their key; (c) smoke runs here, the full set on the PC. The owner first
+chose (a), then, in the same turn, said otherwise.
+
+**Decision.** On the owner's PC, through LLM Jobrunner, with the models run on the owner's own servers. EldenNet's eval
+exports X1's turns as a Jobrunner jobpack (format 1: messages and parameters, data only), the owner runs it, and the
+eval imports Jobrunner's `results.jsonl` (replies, timings, the model's file name; no address, path or key) to measure
+and score. No key enters this session, and no cloud call is made for X1. The eval's live path and mockllm's local SSE
+server wait for a later need.
+
+**Owner's words.** "Here, key via secure form (Recommended)" (question dialog), then "also, we should use jobrunner for
+these jobs, locally run those models" (2026-11-27).
+
+**Follows from.** O139; S8.1.h; S11.1.c, S11.3.e.
+
+## O141
+
+**X1's spending cap** · *2026-11-27 · Decided by the owner*
+
+**Question.** A cap on X1's cloud spending, estimated at $0.20 to $0.60. **Options:** $1, $3 (recommended) or $10.
+
+**Decision.** $5, for any cloud model X1 is ever run on (through Jobrunner's cloud cards or otherwise); a local run
+spends nothing.
+
+**Owner's words.** "$5" (question dialog, 2026-11-27).
+
+**Follows from.** O140.
+
+## O142
+
+**The Engine session scores X1's test questions and presents the results** · *2026-11-27 · Decided by the owner*
+
+**Question.** Until a judge model passes the judge's check (O29), who scores the test questions' replies. **Options:**
+(a) the owner reads them all; (b) the Engine session pre-sorts them and the owner confirms the leaks and a sample; (c)
+wait for the judge.
+
+**Decision.** The Engine session judges and sorts the replies, evaluates the results and presents them to the owner.
+The replies stay local (the session's scratchpad), never in a commit.
+
+**Owner's words.** "You judge and sort them, and them you evaluate results and present to me." (question dialog,
+2026-11-27).
+
+**Follows from.** O29; NPC §12.1; C9.
+
+## O143
+
+**Runs of different risk stay apart; a read round may carry casual read-only measurements for the other sessions** ·
+*2026-11-27 · Decided by the owner*
+
+**Question.** What the runs on the owner's PC cover, and whether the Engine and GraceUI sessions should test in the
+Lodestar session's runs. **Options:** (a) every run tests every part together; (b) each session runs its own runs
+alone; (c) runs of different risk stay apart (a round that only reads; a run that hooks the renderer), so that a
+crash or a stutter has one cause, and a read round carries, at no cost to the owner's time and no new risk, the
+read-only measurements another session asks for, with one stage named at which all parts run together on purpose.
+
+**Decision.** (c), as the Lodestar session recommended. The automated suites stay shared: each runs once per merge,
+in the session that merges. A read round leaves GraceUI unloaded and may add read-only steps or numbers the Engine or
+GraceUI session asks for; any new kind of reading or of number in its report is asked of the owner first. The first
+run with the launcher, the reader, GraceUI and the engine together is the first spikes package after S10.1.m's ready
+start (S11.1.a and b, then X3); S10.3.a's ten hours without a crash is the long soak at v0.1's exit.
+
+**Owner's words.** The question: "What do your tests/runs cover? Id it only your groundwork? I was wondering if it
+would be worth testing things for engine and grace? They develop their own things, but perhaps we could ask at which
+stage you test certain things, could grace and engine also test or at least ? Or would that be waste of tokens? Is it
+better if they test their own runs separately?" The answer, to the Lodestar session's recommendation: "I agree, then
+perhaps ask engine and grace what casual things you could read for them, that would be worth it." (relayed by the
+Lodestar session, 2026-11-27).
+
+**Follows from.** O100; O101 to O103 (proposal 0005); S10.3; S11.1.
+
+## O144
+
+**When the rollback choice is needed, and how it is shown** · *2026-11-27 · Decided by the owner*
+
+**Question.** MEM §9.1 asks the player what EldenNet's memories should do when a save loads that is older than what
+EldenNet remembers for that character: "Forget what came after" (focused), "Keep everything" or "This is a new
+character", in a panel that F10 reopened; F10 has since folded into F5's menu (GraceUI D6). When is the choice needed
+at all, and what does it look like?
+
+**When it is needed (the design as it stands).** EldenNet keeps one memory file per character (its save slot and
+character), holding every journey of that playthrough, NG+ cycles included (MEM §8.1). It never writes the game's
+save and cannot refuse a load; the choice is only about what EldenNet's NPCs remember. It compares the play time of
+the save just loaded with the latest play time it remembers for that character (MEM §9.1):
+- the save is not behind: nothing to do;
+- behind by 5 minutes of play or less, the usual crash or forced quit before the game's last autosave: EldenNet
+  silently forgets what came after the save, with no question;
+- behind by more than 5 minutes, or from an earlier journey than the file's (a restored copy of an older save, a
+  backup brought back after corruption, an older copy from cloud sync, or a pre-NG+ backup): the choice is asked.
+Elden Ring autosaves constantly and has one save per character, so the choice comes only when a save file has been
+put back by hand or by a tool.
+
+**Options.**
+- (a) A panel in the centre of the screen, as the owner describes: in bullet points and colour-coded text, the save's
+  play time and journey against what EldenNet remembers, the last few remembered events after the save's point (who,
+  where, when) and the quest stages that would be undone; at the bottom, the three answers about EldenNet's memories,
+  with "Forget what came after" focused and no automatic answer. Chat waits until the player answers; if the game
+  closes first, the next session asks again. **Recommended.**
+- (b) A short notice in game, and the three answers on a Home card and in History › Memories.
+- (c) The design's panel as written: one sentence and three buttons.
+
+**Decision.** (a), narrowed by the owner the same day: the choice is asked only when what would be forgotten matters
+for context and coherence. A save more than 5 minutes behind, or from an earlier journey, asks only if after the
+save's point there is at least one of:
+- a conversation, or a line an NPC addressed to the Tarnished;
+- an event witnessed by a character that keeps memories (its frozen audience, MEM §1.3; cards remember nothing,
+  MEM §2.7);
+- a memory, journal entry, lived-layer update or claim the memory job wrote;
+- a quest or world stage change;
+- the start of a later journey (NG+).
+Anything else (an enemy killed with no such witness, runes or items picked up, travel) is forgotten silently,
+whatever the gap. A save 5 minutes behind or less is trimmed silently as before (a crash before the last autosave).
+The centred panel lists exactly the things that matter, colour-coded, with the save's play time and journey against
+EldenNet's, and the three answers about EldenNet's memories at the bottom.
+
+**Owner's words.** "A notice UI pop up in the centre of screen which shows details of loaded save in neat bulletpoints
+and color coded text (so the user can see recent few events, latest quest progression, etc. Then at the bottom to
+confirm to load this save or not. However we need to discuss this further since Elden Ring only has auto save and one
+save slot for each character so we need to discuss when this confirmation pop up would be needed in the first place,
+since EldenNet will keep separate save file for each chatacter/playthrough (including NG+)." (question dialog,
+2026-11-27). Then, after the Engine session explained when the choice comes: "That's a good idea about when the
+load save being out of sync pop up come up for player to confirm, we only want things being confirmed that matted by
+context and coherence. If the player killed a random enemy that wasn't witnessed by anyone, or picked up a golden rune
+(it's just somw currency to spend), these things aren't really importent to matter. I doubt it needs to be as strict
+SkyrimNet's that needs to handle limitless older saves per character that can be loaded, and even asks this pop up
+when any trivial event happens." (2026-11-27).
+
+**Follows from.** MEM §8.1, §9.1, §9.2; GraceUI D6; PAGES §4.10.
+
+## O145
+
+**Which speaking-up settings v0.3 reads** · *2026-11-27 · Decided by the owner*
+
+**Question.** Pacing (O31, in the owner's words: time between lines, lines within a time window, and a cooldown per
+event type) is the only limit on how often NPCs start lines themselves; it is separate from spoilers, which the
+playthrough state keeps by grounding (O86). DESIGN §16.2 ships the `pacing` and `reactions` settings in v0.4, but
+GraceUI 0.3's Speaking up page (PAGES §4.6.6) shows some of them for the pilot's own lines in v0.3. **Options:**
+- (a) v0.3 reads the keys its lines use: `pacing.gap_s`, `window_s` and `talk_max`; the reactions `greet_player`,
+  `stage_talk`, `news`, `saw_kill` and `saw_victory`; `autonomy.enabled` and `period_s`. The rest come with v0.4.
+  **Recommended.**
+- (b) Every pacing and reaction key in v0.3.
+- (c) Defaults only in v0.3; the Speaking up page waits for v0.4.
+
+**Owner's words.** "What is the current dssign for this? What are the limitations? As far I as remember I only asked for
+a spoiler filter so that NPCs don't talk about things that haven't happened yet or mention spoilers that could be active
+or current but the player shouldn't know about yet." (question dialog, 2026-11-27; the Engine session answers with the
+design, O31 and O86, and asks again). Then, as a rule for every version (O147): "Anything that can't be fully done in a
+version (some parts come later to work fully, etc.) Should just be postponed until it can be implemented as fully
+functional (or at least considered ready to test as) feature." (2026-11-27).
+
+**Decision.** None in v0.3, by O147: NPCs' own lines cannot run in game in v0.3 (they need spikes S3 and S6), so the
+`pacing` and `reactions` keys and the Speaking up page come together in v0.4, with the own lines, the pacing core and
+the `Autonomous` class (roadmap S13.2.b, S13.2.j and S13.3.a), as DESIGN §16.2 had the keys.
+
+**Follows from.** O30; O31; O86; O147; DESIGN §9.4; PAGES §4.6.6.
+
+## O146
+
+**Where SQLite's source comes from** · *2026-11-27 · Decided by the owner*
+
+**Question.** v0.3's store builds SQLite from its amalgamation, pinned at adoption (ARCH's `en-store` row). This
+session's network refuses www.sqlite.org. **Options:**
+- (a) The owner allows www.sqlite.org in the cloud environment (approved on a computer, or added under Allowed
+  domains), and the build fetches the official file and checks its published hash. **Recommended.**
+- (b) The owner downloads the amalgamation zip and attaches it, with the SHA3-256 shown beside it on sqlite.org.
+- (c) The amalgamation is made here from the GitHub mirror's release tag, with Tcl installed.
+**Decision.** (a). The owner added www.sqlite.org to the cloud environment's allowed domains the same day. SQLite is
+pinned at 3.54.1, its amalgamation `2026/sqlite-amalgamation-3540100.zip`, checked by the SHA3-256 that sqlite.org's
+download page publishes (`92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30`). Its licence, read on
+sqlite.org's copyright page on 2026-11-27: public domain, every contributor's affidavit on file, free for any purpose;
+no clause about AI. No development path on the system's SQLite is needed.
+
+**Owner's words.** "New environment (Recommended)" (question dialog, 2026-11-27); then "Claude didn't let me approve
+that environment." (the approval could not be given from the phone); then "I've added www.sqlite.org to allowed domains,
+try again." (2026-11-27).
+
+**Follows from.** ARCH §2.3 (`en-store`); CLAUDE.md (a dependency's licence read before adoption).
+
+## O147
+
+**A feature ships in a version only when it works there** · *2026-11-27 · Decided by the owner*
+
+**Question.** Some features of a version can be built but not work fully until a later version or a spike supplies what
+they need (NPCs' own lines before spikes S3 and S6; topic offers before the knowledge base). Ship them in part, or move
+them?
+
+**Decision.** A feature goes into a version only when it works fully there, or at least is ready to test as a whole.
+Whatever cannot is postponed, whole, to the version where it can. Applied on 2026-11-27 to v0.3:
+- the pacing core, the `Autonomous` class, Kalé's own-initiative lines, his autonomy and its subjects, and target
+  rule 0 move to v0.4 (roadmap S13.2.j, from S12.1.c), where they also wait for S3 and S6;
+- the speaking-up settings and the Speaking up page move with them (O145; S13.3.a);
+- world topic offers in block 7 wait for the knowledge base in v0.5 (WHY§689's reading reversed);
+- v0.3 keeps what works whole: the store, memories with their audiences, the memory job, the lived layer, rollback,
+  NG+, crash recovery, the since-line and the reaction cue in conversation, and the 60-second news cooldown.
+Each later version's plan is read against this rule when it is made.
+
+**Owner's words.** "Anything that can't be fully done in a version (some parts come later to work fully, etc.) Should
+just be postponed until it can be implemented as fully functional (or at least considered ready to test as) feature."
+(2026-11-27).
+
+**Follows from.** DESIGN §16.2; O145.
+
+## O148
+
+**v0.3's words, as built** · *2026-11-28 · Decided by the owner*
+
+**Question.** v0.3 adds words a player reads: the memory messages, the panel shown when an older save is loaded
+(O144), the pages Characters › Playthrough, History › Conversations and History › Memories with Forget, Home's
+Nearby, the top bar's Journey, and the bundled Docs' sections on memory (WHY§703 to §705). Approve them as built, or
+change them? **Options:**
+- (a) As built, with four changes: the panel's title "An older save"; the status word "Fallen" for "Fell"; the bullet
+  "A memory {who} wrote, at {h:mm} of play."; and the backups' times in the PC's own time ("27 November 2026, 14:05")
+  rather than UTC. **Recommended.**
+- (b) As built, without the changes.
+- (c) The owner's own changes.
+**Decision.** (a), the same day: the words as built (the review file put to the owner, listed by where they show), with
+the four changes. The panel's "where" waits for runtime place names, as the review said.
+
+**Owner's words.** "With my 4 changes (Recommended)" (question dialog, 2026-11-28).
+
+**Follows from.** O144; O147; PAGES §4.6; MEM §9.1.
+
+## O149
+
+**Icons on the rail's categories** · *2026-11-28 · Decided by the owner*
+
+**Question.** GraceUI 0.2.70 lets a space name a line icon from GraceUI's own set for each category of the rail, drawn
+before its name in both views (GraceUI D277); all of a space's categories or none. **Options:**
+- (a) Grace's ten: Home home, AI spark, Voice voice, Characters people, Map map, History history, Behaviour sliders,
+  System pulse, Tools tools, Settings gear. **Recommended.**
+- (b) No icons: the rail stays as it is.
+- (c) Other icons from the set (grace, lamp, book, chat, cube, shield besides).
+**Decision.** (a), the same day: Grace's ten, taken at the pin of GraceUI 0.2.70, with page data minor 22.
+
+**Owner's words.** "Grace's ten (Recommended)" (question dialog, 2026-11-28).
+
+**Follows from.** GraceUI D277; roadmap S11.2.cd.
+
+## O150
+
+**A modifier beside each key** · *2026-11-28 · Decided by the owner*
+
+**Question.** Raised by the owner after the keyboard research (WHY§706): should a player be able to put a modifier on
+EldenNet's keys?
+
+**Decision.** Yes. Next to each key there is a drop-down to choose its modifier: Shift, Ctrl, Alt or None. Keys are
+rebound on GraceUI's Hotkeys page for every mod (GraceUI's G37, D208), and GraceUI's hotkeys already carry modifiers
+(Ctrl, Shift and Alt), a key bound with one hiding only that combination from the game, so the key alone still reaches
+it (T still sorts in the menus with Ctrl+T as the talk key). The drop-down is GraceUI's to build on that page, asked of
+it the same day; EldenNet's defaults stay as they are until the game's own key tables are read (WHY§706). Each
+modifier also reaches the game as it is pressed (Alt walks, and Shift is part of the strong attack and, in the layout
+since patch 1.12, the dodge), which the page's help is to say.
+
+**Owner's words.** "well either way, we should add modifier key to EldenNet's keymap. so users should have a drop down
+menu next to each key to select a modifier: Shift, Ctrl, Alt, None." (2026-11-28).
+
+**Follows from.** O94; WHY§706; GraceUI G37, D208.
+
+*Note, 2026-11-28 (the owner, later the same day).* Postponed: after hearing that a modifier still reaches the game
+when pressed (Alt walks, Shift attacks or dodges) and that holding modifiers back until release would break the
+game's held actions, the owner said: "just leave out modifiers for now then." No modifier drop-down for now; EldenNet's
+keys stay single keys (O152). GraceUI was asked to hold its 0.2.72 drop-down; suspending a mod's own hotkey while a
+game menu is open (ABI 1.11) goes on, as it does not depend on modifiers.
+
+## O151
+
+**The twenty-second read round: its tasks, readings and extras** · *2026-11-28 · Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-second read-only round (relayed in its message
+104): the round's tasks; a new reading of the near characters' part of health; which ride-along measurements to take;
+whether to add T and Tab; and three extras of Lodestar's own.
+
+**Decision.** All as recommended, and every option offered:
+- **The tasks** (about 8 minutes): the usual character loaded somewhere quiet, standing 20 s; the game's own menu open
+  10 s and closed; sprinting, rolling and a spell or skill for 30 s; one travel to a Site of Grace from the map; killed
+  by an enemy exactly once; then 2 minutes of free play without dying if possible.
+- **The near characters' part of health:** the first 352 bytes of it, for up to 48 characters near the player, every
+  few seconds; the report holds counts only (for how many the numbers look like a focus and a stamina), never a value.
+- **The ride-alongs:** EldenNet's own cost (the MB its memory grew over the run and its reader thread's processor time a
+  minute) and the window's set-up as flags (fullscreen, borderless or windowed, and whether display scaling is above
+  100%), no size or resolution written.
+- **T and Tab:** one step, on foot and with the game's menu open, and the owner's word in chat on whether anything
+  happened (WHY§706). The owner's save keeps the layout from before patch 1.12, so this answers for that layout.
+- **Lodestar's three extras:** riding (mount, 15 s, dismount: where the game keeps "is riding", the owner's own
+  character's data only); lock-on (locked on to an enemy 10 s, released); and the place's id (one more loading screen,
+  back to where the round began; the first 8 KiB of each of the game's ~217 main objects read at four moments, as rounds
+  12 to 14 did, for a number that changes with the place and returns with it; written: where such numbers lie, never
+  which places were visited).
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read it (Recommended)" (the near characters'
+part of health); both ride-alongs, adding "anything else that could be added for you, engine or grace?"; "Add it to
+round 22 (Recommended)" (T and Tab); all three of Lodestar's extras (question dialogs, 2026-11-28). On the twenty-first
+round: "yeah I also died another time during the Stay in the world" task." (two deaths in all; WHY§710).
+
+**Follows from.** O111; O143; WHY§614; WHY§706; WHY§708 to §710.
+
+## O152
+
+**The talk key's default: V** · *2026-11-28 · Decided by the owner*
+
+**Question.** The keyboard research (WHY§706) found that `T`, O94's default talk key, sorts items in the game's menus
+on PC, and that Z and X step through equipment slots there. The owner asked about Z, then about V or B. **Options:**
+- (a) `V`: in no binding known to us, in the field or the menus; under the left hand beside C and X, reachable without
+  leaving W, A, S and D. **Recommended.**
+- (b) `B`: in no binding known to us either; further from the movement keys, a stretch while moving.
+- (c) Keep `T`, relying on the keys handed back to the game while its menus are open.
+**Decision.** (a), the same day, amending O94: the talk key's default is `V`, with no modifier (O150 lets a player add
+one). Provisional until the twenty-second read round (the owner presses T, Tab, V and B on foot and in the menu, with
+nothing of EldenNet's masking them) and the game's own key tables (the layout since patch 1.12, which the owner's save
+does not use) confirm that `V` is free; if either shows it is not, the question comes back. The skip key stays `Tab`
+until the same checks.
+
+**Owner's words.** "how about v or b?" (2026-11-28); then "V (Recommended)" (question dialog, the same day).
+
+**Follows from.** O94; O150; O151; WHY§277; WHY§706.
+
+*2026-11-28 (WHY§720):* the game's key tables, read the same day, meet this entry's condition: `V` is a fixed menu key
+in the 1.12 layout, though free in the field in every layout; `Tab` is free everywhere. The question goes back to the
+owner as O153.
+
+## O153
+
+**The talk key's default, after the game's key tables** · *2026-11-28 · Open, until round 22 (the owner's choice)*
+
+**Question.** O152 chose `V`, provisional until the game's own key tables confirmed it free. They do not, quite
+(WHY§720): `V` is in no field binding of any layout, but in the 1.12 starting layout it is a fixed menu key (beside
+`C`, likely the right stick's job in menus), which players cannot rebind. EldenNet would mask it there until GraceUI's
+pause (D280) can follow a menu state the layout knows, which round 22 is looking for. `B`, `Tab` and `F5` are in no
+binding of any layout. **Options:**
+- (a) `B`: free in the field and in the menus of every layout the game ships, so it needs no pause and no menu state;
+  one key right of `V`, still under the left hand. **Recommended.**
+- (b) Keep `V`, and pin GraceUI's pause once a menu state is confirmed; until then, players on the 1.12 layout lose
+  `V`'s menu job while EldenNet runs.
+- (c) Decide after round 22's presses.
+
+**Decision so far.** (c), the same day: the owner decides after round 22's presses, which also test the reading of the
+tables (WHY§720). Until then `V` stays the built default (O152), and the question stays open.
+
+**Owner's words.** "Decide after round 22" (question dialog, 2026-11-28).
+
+**Follows from.** O152; O94; WHY§706; WHY§720; GraceUI D280.

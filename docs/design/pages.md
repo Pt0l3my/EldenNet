@@ -782,6 +782,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   tail, in both views: a Level filter on each row's own level and "Find in the log" on its line. Logs shows in game
   too, the newest 200 rows, scrubbed as the browser's 500 are, so a search in the browser may find a line the game no
   longer holds.
+- *Since 2026-11-27 (engine d1a96c2; GraceUI D262; O133):* the Level filter offers Errors, Warnings, Information and
+  Details, in that order.
 
 #### 4.6.8 Tools
 
@@ -819,6 +821,15 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   controls, Augur's event kinds and schemas.
 - A "contains spoilers" confirmation once a session, and the red Spoilers ribbon on every page while it is open
   (SP8).
+- *Since 2026-11-27, as built (engine d1a96c2; GraceUI D258, D263, D264; O129 to O132; WHY§658 to §668):* in the
+  browser alone, shown with Developer views at once (F11 still from the next start), behind the owner's gate sentence
+  once a page load, with the Spoilers ribbon, and on this PC alone by `pc_only` on the page and its seven topics. Its
+  sections: the last prompt and reply (the newest call of the conversation or the profile editor, keys and the
+  character's name left out), every event (Augur's golden form, the newest 500), the world view (stages, flags with
+  their raw bits and verification, tracks), what each character knows (the known set at its active stage; the cue
+  that would fire now is absent until v0.3), unknown characters (each with a row of TOML, and GraceUI's Copy), the
+  recording (a "Record this session" header switch, `recording.set`, sensitive) and Augur's event kinds and rules.
+  Nothing is kept while Developer views are off; turning them off clears what GraceUI holds.
 
 #### 4.6.9 The foot
 
@@ -903,6 +914,13 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   optional prepared lines → text size (G6) and the browser view (its address, and the switch to turn it off; G4) →
   done, with a checklist and "Open Docs › Getting started". It opens at the title screen on first run (in the browser
   too, if the player opens the dashboard first), and again from Home › Setup and Settings.
+  *2026-11-28 (GraceUI D278, 0.2.71):* First light is a flow page outside the rail: its steps are the flow's tabs, its
+  state topic EldenNet's ({step, done, blocked, start}), each step's Back, Skip, Next and Done EldenNet's step command.
+  GraceUI never opens the menu by itself, so on first run the menu opens on it at its next opening (and the
+  dashboard at its first load), once a session, with `start` set; EldenNet invites the player with a notice of its own
+  (words for the owner when built) and clears `start` at Done. "Run setup again" is EldenNet's reset action whose
+  `opens` names the flow. The flow homes no setting: its steps show EldenNet's settings as shortcut rows, and GraceUI's
+  own text size and browser view by Related links.
 - **Modals**: the Forget confirmations, Reset page or Reset all, key capture, the Workshop spoiler confirmation, and
   from 1.1 the plugins-stopped pop-up (D105).
 - **Search** (GraceUI §4.3) is a modal scope over the page.
