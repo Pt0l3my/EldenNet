@@ -750,6 +750,13 @@ struct SurveyFound {
   std::uint32_t sheet_same = 0;
   std::uint32_t sheet_other = 0;
   std::uint32_t sheet_none = 0;
+  // The focus and the stamina of the characters near (the twenty-second round), where the round gives their places
+  // in the part of health: sightings of the others in which the part was read, and of those the ones in which a
+  // pair read as one (nothing or more, and no more than its most), had a most of nothing, or was another than at
+  // the character's sighting before. Counts only.
+  std::uint32_t vitals_seen = 0;
+  std::uint32_t fp_ok = 0, fp_none = 0, fp_changed = 0;
+  std::uint32_t stamina_ok = 0, stamina_none = 0, stamina_changed = 0;
 };
 
 // The sheet scan (in game; the twentieth round, the owner's O121 and O122): the save data's object and the main
@@ -776,8 +783,9 @@ struct SheetText {
 // count of deaths so); it is found here.
 struct SheetRise {
   std::uint32_t offset = 0;
-  std::uint32_t phases = 0;      // bit n: the rise fell in the tester's phase n
+  std::uint32_t phases = 0;      // bit n: a rise fell in the tester's phase n
   bool from_nothing = false;     // it read nothing before (a flag set, more likely than a count)
+  std::uint32_t times = 1;       // how many times it rose (each by one, and it changed in no other way)
 };
 struct SheetObject {
   std::uint32_t which = 0;           // 0: the save data's object; 1: the sheet
@@ -835,7 +843,7 @@ struct WorldAt {
   std::uint32_t near_all = 0; // the near list's elements
 };
 struct WorldRead {
-  static constexpr std::size_t kSpans = 12;  // before the first mark, then after each of eleven
+  static constexpr std::size_t kSpans = 16;  // before the first mark, then after each of fifteen
   std::uint32_t lacks = 0;          // the parts the layout does not bind (ErBackend::WorldAlone's bits); 0: none
   std::uint64_t calls = 0;          // frames asked for
   std::uint64_t state_frames = 0;   // in which the game's state's object was there
@@ -910,6 +918,18 @@ struct WorldRead {
   std::uint64_t level_changes = 0;         //   another than in the frame before
   std::uint64_t name_frames = 0;           // a name of one to sixteen letters
   std::uint64_t name_changes = 0;          //   of another length than in the frame before
+  // The main player's focus and stamina through the layout (the twenty-second round): no value is written.
+  std::uint64_t fp_frames = 0;             // frames with the focus and its most
+  std::uint64_t fp_over = 0;               //   of them: the most nothing, or the focus above it
+  std::vector<std::uint32_t> fp_changes_by;       // by the marks: the focus another than in the frame before
+  std::uint64_t stamina_frames = 0;
+  std::uint64_t stamina_over = 0;
+  std::vector<std::uint32_t> stamina_changes_by;
+  // The save data's count of deaths through the layout, against the reader's own count of the health's falls.
+  std::uint64_t deaths_frames = 0;         // frames with the count
+  std::uint64_t deaths_rose = 0;           //   one more than in the frame before
+  std::uint64_t deaths_other = 0;          //   changed otherwise
+  std::uint64_t hp_falls = 0;              // frames in which the health read nothing and had not the frame before
 };
 
 struct PairHit {
@@ -1017,6 +1037,65 @@ struct InvariantFound {
   std::vector<std::uint32_t> witnesses;
 };
 
+
+// The scan by phases (in game; the twenty-second read-only round). A set of objects is copied in each of the
+// tester's phases, and for every 32-bit field it is kept, a phase at a time, which bits never changed in it. A
+// pattern of the round's names phases in which a field is to hold one value and phases in which it is to hold
+// another (the game's menu open against closed; mounted against on foot), or phases across which a count is to
+// have gone up by so many (the loading screens so far). What is told is where a field or a bit fits: never a
+// value of it.
+struct PhaseHit {
+  std::uint32_t target = 0;   // which of `targets`
+  std::uint32_t offset = 0;   // the 32-bit field, from the object's start
+  bool whole = false;         // the whole field fits; else one bit of it does
+  std::uint32_t bit = 0;      // that bit; with `whole`, the one bit the two values differ in, where `one_bit`
+  bool one_bit = false;       // whole: the two values differ in one bit only
+  bool off_zero = false;      // whole: the value outside the pattern's phases is nothing
+  bool on_small = false;      // whole: the value inside them is 1 to 255
+};
+struct PhasePatternFound {
+  std::uint32_t pattern = 0;      // which of the round's patterns (its word)
+  std::uint32_t targets = 0;      // targets it could be tried on: of its group, copied in every phase it names
+  std::uint32_t wholes = 0;       // fields that fit as a whole, in all
+  std::uint32_t bits = 0;         // bits that fit where the whole field does not
+  bool cut = false;               // not all of them are in `hits`: more fitted than are listed, or the round
+                                  // shortened the list to keep the report within its limit
+  std::vector<PhaseHit> hits;     // the first of them, by target and offset
+};
+struct PhaseTarget {
+  std::uint32_t kind = 0;         // 0 a static's object, 1 the main player's object, 2 one of its parts
+  std::uint32_t id = 0;           // the catalogue's number, where the static has one
+  std::uint32_t rva = 0;          // the static
+  std::uint32_t part = 0;         // the part's place in the holder, in words
+  std::uint32_t group = 0;        // the round's: which patterns are tried on it
+  std::uint32_t bytes = 0;        // the least a copy held
+  std::uint32_t copies = 0;
+  std::uint32_t phases_seen = 0;  // a bit a phase in which it was copied
+};
+struct PhaseFound {
+  std::uint32_t passes = 0;
+  std::uint32_t absent = 0;       // passes with no main player
+  std::uint32_t phase = 0;
+  std::uint32_t targets_total = 0;
+  std::uint32_t targets_copied = 0;
+  std::vector<std::uint32_t> copies_by;  // by phase: copies folded in, of the targets copied at every pass
+  std::vector<std::uint32_t> once_by;    //   and of those copied once a phase
+  std::vector<PhaseTarget> targets;  // those copied once at least and named by the round (a static with a number,
+                                     // the player, its parts), and any target with a hit
+  std::vector<PhasePatternFound> patterns;
+};
+
+// What the round itself cost (the twenty-second round; the engine's question, with the owner's word, O151):
+// EldenNet's own megabytes on its heap, and the time its reader thread spent at work in its steps, by EldenNet's
+// own clock (no thread time is asked of Windows).
+struct CostFound {
+  std::uint32_t own_mb_start = 0;    // the DLL's own heap, in MB, when the round began
+  std::uint32_t own_mb_most = 0;
+  std::uint32_t own_mb_end = 0;      // at this report
+  std::uint64_t reader_busy_ms = 0;  // the reader thread's steps, begin to end, summed
+  std::uint64_t session_s = 0;       // since the round began
+};
+
 struct Found {
   ImageFound image;
   AccessorFound accessor;
@@ -1041,6 +1120,8 @@ struct Found {
   std::optional<WorldRead> world;
   std::optional<SurveyFound> survey;
   std::optional<SheetFound> sheet;
+  std::optional<PhaseFound> phases;
+  std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
 };
 

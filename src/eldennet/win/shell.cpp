@@ -240,7 +240,19 @@ DWORD WINAPI core_main(void* param) noexcept {
     // The store (store.cpp): T9 started, and the account the core opens each playthrough's file under.
     std::vector<en::core::CoreInput> store_in;
     std::vector<en::proto::DbResult> db_in;
+#if EN_PROBE
+    // A read round (not an observer's run) starts no store, as it connects to no GraceUI (boot.cpp): on the tester's
+    // PC the core would open a playthrough's file and take a backup under EldenNet's saves folder at the first load,
+    // which a read round's README never lists (Engine's ruling, 2026-11-28). The core then runs with no account, as
+    // it does where no account folder is found.
+    if (s.settings.probe.round == en::shell::ProbeRound::Read && !w::observer_run(block::spike())) {
+      log(Line("store").word("state", "off").word("why", "read_round"));
+    } else {
+      store_start(s, store_in);
+    }
+#else
     store_start(s, store_in);
+#endif
     for (en::core::CoreInput& i : store_in) step(std::move(i), mono_ms());
     // Pause AI (D15): the pages' ask (ai_pause) or the tests' switch, taken by the core at once: the ladder to L2, or
     // back to what the rest of the state gives.
