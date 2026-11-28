@@ -394,9 +394,10 @@ What it does
     (your first stand, after the menu is closed, at the other grace, back at the first): the first 8 KiB of each of
     the game's main objects (some 220). For every 32-bit field it keeps, a phase at a time, which bits never changed.
     It writes, for each of its patterns (the menu open; mounted; locked on; the loading screens so far; the place),
-    where a field or a single bit fits: the object by EldenNet's own number or its place in the game's data, the
-    offset, the bit, and three yes-or-no notes (the two values differ in one bit; the value outside is nothing; the
-    value inside is small). Never a value. 256 fits a pattern at most.
+    where a field or a single bit fits: one number a fit, which packs the object (by EldenNet's own number or its
+    place in the game's data), the offset, the bit, and three yes-or-no notes (the two values differ in one bit; the
+    value outside is nothing; the value inside is small). Never a value. Up to 4,096 fits a pattern, so that the
+    place's number is not lost among everything else that differs from one place to another.
   - The background watch on the clock's object and the save data's object, once a second, 512 bytes each, from the
     round's start: which run of bits stepped as minutes and as hours do and how often, and which 32-bit number kept
     rising and at what pace: the second reading of the time of day and of the play time. Of the save data's first 512
@@ -418,9 +419,11 @@ What it does
     last written holds the background watch's own reading of the clock's minutes and of the play time's rise. The
     launcher shows it under the task, and writes it into its log.
   - Every two seconds it writes lodestar-found.json into %APPDATA%\EldenNet\probe, and lodestar-table.toml when
-    another manager is named. This round's report may be up to 1 MiB. If it ever grows past that, it is written
-    without the detail of the watched object that has the most, then of the next, and at the last with half of the
-    longer list of the sheet's numbers, and says what was left out. If it cannot be written at all, the round says so
+    another manager is named. This round's report may be up to 1 MiB, and what the round is after is kept to the
+    last: if the report ever grows past that, the sheet's numbers go first (down to 64 an object: they are not
+    this round's aim), then the detail of the watched objects, the one with the most first and the clock's, the
+    save data's and the flags' last; and only when nothing else is left, half of the longest list of the scan by
+    phases' fits. Each cut is said in the report and in the log. If it cannot be written at all, the round says so
     in its log and on the panel. The files hold only numbers (offsets, sizes, counts, the jumps' numbers named above,
     your character's health, maximum health and save slot, and in this round the numbers of the sheet scan: your
     level, attributes, runes and count of deaths among them) and EldenNet's own labels: no names of the game's or of

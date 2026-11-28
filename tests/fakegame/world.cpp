@@ -745,13 +745,25 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       }
       auto* plot = static_cast<FG::FieldPlotImp*>(fg_static_field_plot);
       auto* veil = static_cast<FG::VeilKeeperImp*>(fg_get_veil());
+      // --tour-noise: the wide zone's fields from 0x400 to 0x2000 after the save ledger read 100 more at the
+      // other place.
+      const auto noise = [&](bool there) {
+        auto* zone = static_cast<std::uint8_t*>(fg_static_save_ledger);
+        if (!t.tour_noise || !t.wide_sheet || zone == nullptr) return;
+        for (std::size_t at = 0x400; at + 4 <= 0x2000; at += 4) {
+          const std::uint32_t v = static_cast<std::uint32_t>(at / 4 % 5000 + 1) + (there ? 100u : 0u);
+          std::memcpy(zone + at, &v, 4);
+        }
+      };
       if (crossed(t.travel_at_s)) {
         if (plot != nullptr) plot->f.place_id = 6100200;
         if (veil != nullptr) ++veil->load_counter;
+        noise(true);
       }
       if (crossed(t.travel_back_at_s)) {
         if (plot != nullptr) plot->f.place_id = 6100100;
         if (veil != nullptr) ++veil->load_counter;
+        noise(false);
       }
     }
     // --die-at-s: the player dies. Its health goes to nothing and its dead bit stays clear: the bit is the

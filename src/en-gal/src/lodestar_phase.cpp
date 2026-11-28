@@ -429,6 +429,7 @@ PhaseFound PhaseScan::found() const {
     p.targets = told.targets;
     p.wholes = told.wholes;
     p.bits = told.bits;
+    p.cut = std::uint64_t{told.wholes} + told.bits > told.hit_count;
     for (std::size_t h = 0; h < told.hit_count; ++h) {
       PhaseHit hit = told.hits[h];
       hit.target = tell(hit.target);

@@ -991,8 +991,10 @@ constexpr auto kKeys = std::to_array<Key>({
     O("phase_scan"), U("targets_total"), U("targets_copied"), AU("phase_copies"), AU("phase_once"),
     AO("phase_targets"), W("target_is", kPhaseTarget),
     U("part_word"), U("group"), U("copied_times"), U("phases_seen"), AO("patterns"), W("phase_pattern", kPhasePattern),
-    U("tried_on"), U("whole_fits"), U("bit_fits"), AO("fits"), U("target_at"), B("whole_field"), B("one_bit"),
-    B("off_zero"), B("on_small"),
+    // `fit_rows`: one number a fit, so that thousands fit the report: from its lowest bits up, the notes (4 bits:
+    // 1 the whole field fits, 2 the two values differ in one bit, 4 the value outside is nothing, 8 the value
+    // inside is 1 to 255), the bit (5 bits), the offset (17 bits), and which of `phase_targets` (the rest).
+    U("tried_on"), U("whole_fits"), U("bit_fits"), B("fits_cut"), AU("fit_rows"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
@@ -2125,17 +2127,13 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("tried_on", p.targets);
       w.number("whole_fits", p.wholes);
       w.number("bit_fits", p.bits);
-      w.begin_array("fits");
+      w.boolean("fits_cut", p.cut);
+      w.begin_array("fit_rows");
       for (const PhaseHit& h : p.hits) {
-        w.begin_object();
-        w.number("target_at", h.target);
-        w.number("offset", h.offset);
-        w.boolean("whole_field", h.whole);
-        w.number("bit", h.bit);
-        w.boolean("one_bit", h.one_bit);
-        w.boolean("off_zero", h.off_zero);
-        w.boolean("on_small", h.on_small);
-        w.end_object();
+        const std::uint64_t notes =
+            (h.whole ? 1u : 0u) | (h.one_bit ? 2u : 0u) | (h.off_zero ? 4u : 0u) | (h.on_small ? 8u : 0u);
+        w.number((std::uint64_t{h.target} << 26) | (std::uint64_t{h.offset & 0x1FFFFu} << 9) |
+                 (std::uint64_t{h.bit & 31u} << 4) | notes);
       }
       w.end_array();
       w.end_object();

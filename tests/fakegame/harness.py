@@ -5746,30 +5746,41 @@ def check_read_tour(result):
     targets = scan["phase_targets"]
     patterns = {p["phase_pattern"]: p for p in scan["patterns"]}
 
-    def fits(word, **want):
+    def rows(word):
+        # A fit is one number: the notes (4 bits), the bit (5), the offset (17), and which target (the rest).
         out = []
-        for h in (patterns.get(word) or {}).get("fits", []):
-            t = targets[h["target_at"]] if h["target_at"] < len(targets) else {}
-            row = dict(h, target_is=t.get("target_is"), id=t.get("id"))
-            if all(row.get(k) == v for k, v in want.items()):
-                out.append(row)
+        for r in (patterns.get(word) or {}).get("fit_rows", []):
+            t = targets[r >> 26] if (r >> 26) < len(targets) else {}
+            out.append({"target_is": t.get("target_is"), "id": t.get("id"), "offset": (r >> 9) & 0x1FFFF,
+                        "bit": (r >> 4) & 31, "whole_field": bool(r & 1), "one_bit": bool(r & 2),
+                        "off_zero": bool(r & 4), "on_small": bool(r & 8)})
         return out
+
+    def fits(word, **want):
+        return [row for row in rows(word) if all(row.get(k) == v for k, v in want.items())]
     copies, once = scan.get("phase_copies") or [0] * 16, scan.get("phase_once") or [0] * 16
     need(all(copies[p] >= 10 for p in (0, 1, 2, 4, 6, 7, 8)) and all(once[p] >= 1 for p in (0, 2, 6, 7)) and
          once[1] + once[4] + once[8] == 0,
          "the scan's copies by phase: %s once %s" % (copies, once), failures)
     need(fits("menu_open", id=1010, offset=0xC, whole_field=True),
-         "the menu's state: %s" % (patterns.get("menu_open") or {}).get("fits", [])[:8], failures)
+         "the menu's state: %s" % rows("menu_open")[:8], failures)
     need(fits("mounted", target_is="player", offset=0x68, whole_field=True, off_zero=True, on_small=True),
-         "the mount's state: %s" % (patterns.get("mounted") or {}).get("fits", [])[:8], failures)
+         "the mount's state: %s" % rows("mounted")[:8], failures)
     need(fits("locked_on", target_is="player", offset=0x60, whole_field=True, off_zero=True) and
          fits("locked_on", target_is="player", offset=0x64, whole_field=True, off_zero=True),
-         "the lock: %s" % (patterns.get("locked_on") or {}).get("fits", [])[:8], failures)
+         "the lock: %s" % rows("locked_on")[:8], failures)
     need(fits("loadings", id=1011, offset=0x8, whole_field=True),
-         "the count of loading screens: %s" % (patterns.get("loadings") or {}).get("fits", [])[:8], failures)
+         "the count of loading screens: %s" % rows("loadings")[:8], failures)
+    # The place among all that differs with the place (--tour-noise: 1,792 fields behind the save ledger's static
+    # read another number at the other place): every fit is told, and the list is not cut. In the game such fits
+    # will be many; a list of 256 would have dropped the place's own.
+    place = patterns.get("place") or {}
     need(fits("place", target_is="static", offset=0x1C, whole_field=True, off_zero=False) and
-         (patterns.get("place") or {}).get("bit_fits") == 0,
-         "the place: %s" % (patterns.get("place") or {}).get("fits", [])[:8], failures)
+         place.get("bit_fits") == 0 and place.get("whole_fits", 0) >= 1793 and
+         len(place.get("fit_rows", [])) == place.get("whole_fits") and place.get("fits_cut") is False and
+         len(fits("place", id=1002)) >= 1792,
+         "the place: %s fits, %s rows, cut %s, first %s" %
+         (place.get("whole_fits"), len(place.get("fit_rows", [])), place.get("fits_cut"), rows("place")[:4]), failures)
     text = open(report).read()
     need("6100100" not in text and "6100200" not in text, "a place's id is written in the report", failures)
     # EldenNet's own reader: the focus and the stamina through the layout, changed in the sprints' span (3) and
@@ -5824,7 +5835,7 @@ def check_read_tour(result):
 
 case("launcher-eldennet-read-tour", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
                                              "--read", "--read-plan", "4", "--read-pace-s", "8"] +
-     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--menu-from-s", "27", "--menu-to-s", "43",
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--tour-noise", "--menu-from-s", "27", "--menu-to-s", "43",
           "--exert-from-s", "46", "--exert-to-s", "53", "--mount-from-s", "59", "--mount-to-s", "75",
           "--travel-at-s", "83", "--travel-back-at-s", "99", "--lock-from-s", "115", "--lock-to-s", "131",
           "--die-at-s", "136", "--retitle-at-s", "165", "--retitle-for-s", "100", frames=11400),

@@ -64,6 +64,10 @@ struct Options {
   // big_tree: so many more records in the flags' tree (groups 4322 on, each naming the holder's second block), so
   // that the walk of the tree takes as long as the game's does and outlasts a round's tasks.
   std::uint32_t big_tree = 0;
+  // tour_noise (with wide_sheet): the 1,792 fields from 0x400 to 0x2000 after the save ledger's start read another
+  // number while the player is at the other place, as much of the game's memory does: so many fits of the place's
+  // pattern that are not the place.
+  bool tour_noise = false;
   std::uint32_t menu_from_s = 0, menu_to_s = 0, exert_from_s = 0, exert_to_s = 0, mount_from_s = 0, mount_to_s = 0,
                 lock_from_s = 0, lock_to_s = 0, travel_at_s = 0, travel_back_at_s = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory

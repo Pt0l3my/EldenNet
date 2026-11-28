@@ -3617,7 +3617,34 @@ TEST_CASE("in game: the scan by phases tells where a field or a bit fits the tes
   REQUIRE(text.has_value());
   CHECK(text->find("\"phase_scan\": {") != std::string::npos);
   CHECK(text->find("\"phase_pattern\": \"menu_open\"") != std::string::npos);
+  CHECK(text->find("\"fits_cut\": false") != std::string::npos);
+  CHECK(text->find("\"fit_rows\": [") != std::string::npos);
   CHECK(text->find("6102000") == std::string::npos);
   CHECK(text->find("6100004") == std::string::npos);
+  // The section at its most: seven patterns with every fit the scan lists, every number at its longest, and every
+  // target told. It is written, it lints, and it leaves room for the rest of a round in the kind's megabyte.
+  lodestar::Found most;
+  lodestar::PhaseFound big;
+  for (std::size_t i = 0; i < Scan::kMaxTargets; ++i) {
+    big.targets.push_back({Scan::kStatic, 0, 0x7FFF'FFF0u, 31, 3, 0x2000, 255, 0xFFFF});
+  }
+  for (std::uint32_t pi = 0; pi < 7; ++pi) {
+    lodestar::PhasePatternFound p;
+    p.pattern = pi;
+    p.targets = Scan::kMaxTargets;
+    p.wholes = p.bits = 1'000'000;
+    p.cut = true;
+    p.hits.assign(Scan::kListed, lodestar::PhaseHit{Scan::kMaxTargets - 1, 0x1FFC, true, 31, true, true, true});
+    big.patterns.push_back(std::move(p));
+  }
+  most.phases = std::move(big);
+  const auto full = lodestar::write_report(most);
+  REQUIRE(full.has_value());
+  CHECK(full->size() < 768 * 1024);
+  CHECK(full->size() > 256 * 1024);  // (a fit is one number: target, offset, bit and notes packed)
+  MESSAGE("the scan by phases at its most: " << full->size() << " bytes");
+  const en::gal::report::Vocabulary* vocabularies[] = {&lodestar::vocabulary()};
+  CHECK(en::gal::report::lint(*full, vocabularies).has_value());
+  CHECK(en::gal::report::lint(*text, vocabularies).has_value());
 }
 
