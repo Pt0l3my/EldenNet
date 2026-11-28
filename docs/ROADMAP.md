@@ -2097,6 +2097,17 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     space after the page lint (pages.json, settings.json, a C header if asked), and `examples/hello-space` is built
     that way. No change to the protocol or the ABI. EldenNet's own page build keeps working; it may call the pinned
     GraceUI's tool at its own minor when that suits. Taken with the pin of 0.2.75 (v0.3's fifth slice).
+- cj A C mock of GraceUI's ABI for a mod's own tests (GraceUI main, no version) [done]
+  - refs: GraceUI:D285
+  - gives: GraceUI's D285, on main 2026-11-28: `src/graceui-mock/`, a pure C99 table of ABI 1 that answers as GraceUI
+    does, records every call and hands poll the events a test queues; it can be cut to an older minor or put in the
+    notice-only mode. Optional for EldenNet: its Linux tests could take their table from it where the DLL takes its
+    table from one place.
+- ck Publishing before a space is registered answers not yet (GraceUI 0.2.76) [done]
+  - refs: GraceUI:D286
+  - gives: GraceUI's D286, on main 2026-11-28 (GraceUI's docs/eldennet-changes.md §108): `publish` from a mod that has
+    not registered its space answers GRACEUI_NOT_YET, as graceui.h always said, not GRACEUI_REFUSED. Nothing to do if
+    eldennet.dll registers before it publishes; checked at the pin after 0.2.75's.
 
 ### S11.3 EldenNet v0.2
 
