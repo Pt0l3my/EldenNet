@@ -2064,6 +2064,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     action's `opens` for Run setup again (PAGES §4.6.10's dated note). Page data minor 23. And WHY§705's point:
     `check:space --increment 0.3` welcomes EldenNet's space at its own increment, so the browser check's 0.2 stand-in
     goes at the next pin. For EldenNet's First light when it is built.
+- cf Talk key paused while a game menu is open (GraceUI 0.2.72, ABI 1.11) [done]
+  - refs: GraceUI:D280, WHY§706, O152
+  - gives: GraceUI's D280, built on 2026-11-28 (GraceUI main 322dffa; GraceUI's docs/eldennet-changes.md §105), as
+    EldenNet asked (WHY§706): `set_hotkey_enabled` on menu open and close, after each connect; a press under way
+    stays whole. A paused hotkey neither fires nor keeps its key from the game, so V reaches the game's menus as
+    typed; GraceUI reads no menu state, so EldenNet pins it once the layout confirms one (Lodestar's menu_open scan
+    in the twenty-second round). The Modifier drop-down (D279) stays postponed on its own branch (O150).
 
 ### S11.3 EldenNet v0.2
 
