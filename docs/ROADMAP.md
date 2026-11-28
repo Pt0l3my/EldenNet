@@ -2084,6 +2084,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: GraceUI's D281, built on 2026-11-28 (GraceUI main dc81f03): the notice at the menu key's first press while
     a mod holds input names the key the player chose, as the Hotkeys page shows it, not F5 always. EldenNet's chat
     box, as a holder, gains it at the next pin; nothing to change. GraceUI's modders' guide is complete the same day.
+- ch GraceUI's scrubbed log in a file (GraceUI 0.2.74) [done]
+  - refs: GraceUI:D282, GraceUI:D84
+  - gives: GraceUI's D282, built on 2026-11-28 (GraceUI main 2b57391): GraceUI's own lines, as the debugger gets them,
+    in `user\graceui.log` (this session's) and `graceui-previous.log` (the one before), at most 1 MiB a session, a
+    line that seems to name a place on the PC left out (PV3), and no session's log lost when the previous file is held
+    open. Mods' ids only, never their text. EldenNet's crash watcher (O71) and Bug report may point players at the two
+    files for GraceUI's part, at the next pin.
 
 ### S11.3 EldenNet v0.2
 
