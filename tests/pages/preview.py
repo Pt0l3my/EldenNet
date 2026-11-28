@@ -35,12 +35,36 @@ import browser  # noqa: E402
 # cards' status on a provider cooling down, GraceUI 0.2.12's D202).
 # Characters › Named NPCs over the title (the first row chosen: a character with no notes of the player's), over the world
 # (the draft blocked) and over the starting state (no content loaded yet: the list's own words, GraceUI D215).
+# Content packs (PAGES §4.6.9) over the title (the start's load: a layer of the player's refused alone, a persona and a
+# card turned off), over the world (a reload refused at a line, the other files waiting, one left out) and over the
+# starting state (nothing loaded yet: each section's own words).
+# Docs (PAGES §4.6.9) over the title (its list and the first document, Getting started, chosen: GraceUI D251's reader);
+# Tools › Bug report (PAGES §4.6.8) over the title (nothing typed: the five parts) and over the world (the player's
+# words of the fixture's own, and the content left out: drawn in the muted ink, its fields hidden).
+# AI › Requests (PAGES §4.6.2) over the title (the self-test's run and a model list: no cost reported) and over the
+# world (a conversation's replies before AI was paused: shown, by the fallback, not shown, timed out, failed, waiting,
+# a cost reported); Home over the world too (its Model calls card with the replies' text, and Pause AI on).
+# System › Performance (PAGES §4.6.7) over the title (every kind of step within C3's limits, the log empty) and over the
+# world (the reader's p99 over its limit: a warning; the log's entries); System › Traces over the title (no line yet:
+# the lines' tile alone and each section's own words) and over the world (a conversation's lines, the 90th percentile
+# over its target, a line waiting, two with no page).
+# Tools › Workshop has no golden: it is in the browser alone (GraceUI D258), so its dump is refused in every state.
+# The memory pages (PAGES §4.6.4, §4.6.5; S12.2): Characters › Playthrough, History › Conversations and History ›
+# Memories over the title (greyed: "Load a character to see this.") and over the world, where the file holds two
+# journeys after NG+ (the spoiler goldens: the current, second journey in view, the first read only, and a person met
+# only on the first absent from the second's pages; the first row chosen: a conversation still open, its transcript).
 PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title"), ("settings.developer", "title"),
          ("ai.providers", "title"), ("ai.models", "title"), ("ai.selftest", "title"), ("ai.selftest", "banner"),
          ("ai.providers", "starting"), ("home", "banner"), ("ai.providers", "world"), ("ai.models", "world"),
-         ("characters.named", "title"), ("characters.named", "world"), ("characters.named", "starting"))
+         ("characters.named", "title"), ("characters.named", "world"), ("characters.named", "starting"),
+         ("content", "title"), ("content", "world"), ("content", "starting"), ("docs", "title"),
+         ("tools.report", "title"), ("tools.report", "world"), ("ai.requests", "title"), ("ai.requests", "world"),
+         ("home", "world"), ("system.performance", "title"), ("system.performance", "world"),
+         ("system.traces", "title"), ("system.traces", "world"), ("characters.playthrough", "title"),
+         ("characters.playthrough", "world"), ("history.conversations", "title"), ("history.conversations", "world"),
+         ("history.memories", "title"), ("history.memories", "world"))
 SIZE = "1920x1080"
-INCREMENT = "0.2"  # en-overlay's kIncrement: the AI pages'
+INCREMENT = "0.3"  # en-overlay's kIncrement: the memory pages'
 
 
 def free_port():
@@ -78,8 +102,10 @@ def serve(grace_dev, folder, state, topics, failures):
             failures.append("%s: the welcome names no eldennet space at %s: %s" % (state, INCREMENT, sorted(spaces)))
         for topic, want in topics.items():
             # GraceUI's server counts every message of a connection, a sub too, against 20 a second (its §6.8) and drops
-            # the rest unread: with the AI pages' topics there are more than 20, so they go no faster than 16 a second.
-            time.sleep(1 / 16)
+            # the rest unread: with the AI pages' topics there are more than 20, so a sub and its unsub go no faster
+            # than 16 messages a second. Each topic is let go once read: a connection watches 32 at most (its limits'
+            # `subscriptions`), and the fixtures hold more since Docs and Bug report.
+            time.sleep(1 / 8)
             view.sub("eldennet", topic)
             got = view.state("eldennet", topic)
             have = got.get("body") if got["t"] == "state" else [
@@ -88,6 +114,7 @@ def serve(grace_dev, folder, state, topics, failures):
                 want = [{k: v for k, v in row.items() if k != "seq"} for row in want]
             if have != want:
                 failures.append("%s: %s came back otherwise than its fixture" % (state, topic))
+            view.unsub("eldennet", topic)
         view.sub("eldennet", "settings")
         settings = view.state("eldennet", "settings")["body"]
         if settings.get("values", {}).get("debug.log_level") != "info":
@@ -144,6 +171,8 @@ def main(argv):
             continue
         done = subprocess.run([args.grace_dev, "--dump", "eldennet", page, "--size", SIZE, "--space-dir",
                                str(args.work / state)], capture_output=True, text=True, encoding="utf-8")
+        # Every dump within a mod's draw-list limits, Docs' too: since GraceUI 0.2.49 what is out of view costs nothing
+        # (D256 1), so its document drawn whole (D253) no longer exits 1, and no page's exit is taken.
         if done.returncode != 0:
             failures.append("--dump %s: exit %d: %s" % (page, done.returncode, done.stderr.strip()))
             continue
@@ -154,6 +183,14 @@ def main(argv):
         if not golden.is_file() or golden.read_text(encoding="utf-8") != done.stdout:
             failures.append("--dump %s differs from tests/pages/golden/%s (EN_UPDATE_GOLDENS=1 writes it)" %
                             (page, golden.name))
+    # Tools › Workshop is in the browser alone (GraceUI D258's browser_only): the menu in game has no such page, in
+    # every state, whatever Developer views say, so its dump is refused and it has no golden.
+    for state in states:
+        done = subprocess.run([args.grace_dev, "--dump", "eldennet", "tools.workshop", "--size", SIZE, "--space-dir",
+                               str(args.work / state)], capture_output=True, text=True, encoding="utf-8")
+        if done.returncode == 0 or "it has no page tools.workshop" not in done.stderr:
+            failures.append("--dump tools.workshop over %s: exit %d, %r: it is in game" %
+                            (state, done.returncode, done.stderr.strip()[:200]))
     for f in failures:
         print("preview: " + f, file=sys.stderr)
     if not failures:

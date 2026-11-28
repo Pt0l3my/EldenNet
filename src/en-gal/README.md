@@ -77,7 +77,7 @@ value read from an image, no lock, and no raw address, `reinterpret_cast` or poi
   every copy size within 0x4000; every `to` and `elem` naming a class of the file; each enum table total over the
   range of the fields that use it; what the read groups need (`LayoutNeeds`: fields with their types, enum tables with
   the snapshot enum's names, params) present; and, in a release build, no entry left a `lead` (an entry with no
-  `status` is a lead). `max_copy_size()` sizes the scratch buffers (ARCH §6.5). A field may be `far = true` (WHY§506): its `off` may then lie past the class's `copy_size`, up to 0x100000 into its object, and the reader fetches it at the object's address plus `off` by a copy of its own size (at most 32 bytes: the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, dlvector), kept past the class's copy in the object's buffer (`FieldLayout::at()`, `ClassLayout::buffer_size()`); a class whose fields are all far, and that has no rtti, may have `copy_size = 0`. 2.7.2.0's characters manager is such a class: its object is over 127 KiB. A `[task]` that is a lead may hold
+  `status` is a lead). `max_copy_size()` sizes the scratch buffers (ARCH §6.5). A field may state its own `status` (WHY§614): `confirmed` in a class that is still a lead, for a field the rounds have confirmed for the build, or `lead` in a confirmed class; where it states none the class's is its own, a lead class is refused whole by a release build, and in a confirmed class each field that says `lead` is refused by name. A field may be `far = true` (WHY§506): its `off` may then lie past the class's `copy_size`, up to 0x100000 into its object, and the reader fetches it at the object's address plus `off` by a copy of its own size (at most 32 bytes: the whole numbers, f32, bool8, bit, bits, ptr, handle, vec3f, dlvector), kept past the class's copy in the object's buffer (`FieldLayout::at()`, `ClassLayout::buffer_size()`); a class whose fields are all far, and that has no rtti, may have `copy_size = 0`. 2.7.2.0's characters manager is such a class: its object is over 127 KiB. A `[task]` that is a lead may hold
   only its `group` (the derivation's offline round gives the group's index; `register_abi`, `vtable_slots`,
   `run_slot` and `object_size` are the in-game round's to find, left out rather than guessed): it is `partial`, and
   discovery is never ready with it, `install_task` refuses it and the first tick reads nothing (the real game's draft
@@ -245,7 +245,7 @@ of any game is in it, and every name it looks for comes from a leads file.
   those the accessor's own sites reach too (`known`) and with the same class object (`agreeing`), and the statics
   that are new, each with its class object, count of sites and witnesses; `all_statics` is the accessor's own and
   then the variants' new ones, which the naming goes through. A variant never changes the accessor's own counts or
-  `complete`. `write_report` writes kind `lodestar`, schema 15, through the numbers-only writer: whole
+  `complete`. `write_report` writes kind `lodestar`, schema 18, through the numbers-only writer: whole
   numbers, booleans, fixed words and the leads' labels. Its vocabulary holds no key of the pattern type and no
   fraction, which a test pins, so a report cannot carry a byte, a pattern, text, a name or an instruction.
   **The in-game round (step L5; proposal 0005 §6.1's `instance_class`, O92)** adds, all read-only:
@@ -348,21 +348,83 @@ of any game is in it, and every name it looks for comes from a leads file.
   addresses the target begins with (a holder of parts: at least 8 of its first 16 words are addresses; how many of
   those objects have a class is counted). It names nothing; no value of any object is reported, and nothing is
   allocated on the stepping thread. The fourteenth round asks for its look only once the tester says the game is in
-  the world (a look asked for as the manager was first named saw it being filled). `PairSearch` (lodestar_parts.cpp,
+  the world (a look asked for as the manager was first named saw it being filled). Since the sixteenth round the
+  run at the place the build's layout gives for a list (`set_list_word`) is judged first and listed as `expected`,
+  and a word inside a run of rising addresses is tried last (the fifteenth round's 64 candidates went to such
+  runs). `PairSearch` (lodestar_parts.cpp,
   `PairFound`) finds a field by two numbers it must read: the owner's save file gave the characters' slots, so the
   save's slot is the 32-bit field (or the byte) that reads the first loaded character's slot in the first world and
   the second's in the second, over the data's slots in use in the world, with no rule about the title and none about
-  the object staying; the round names the game's state where one 32-bit field alone did. `PartsWatch` (`PartsFound`)
+  the object staying; the round names the game's state where one 32-bit field alone did, or where one such field
+  alone lies in an object of the class the leads' `[statics]` give for it (`Namer::static_lead_class`: the class's
+  innermost name against the image's type information; the fifteenth round had 17 fields). `PartsWatch` (`PartsFound`)
   is the third step, the moving numbers by invariant: once a second it reads the main player's address from the
   manager, the holder's from the player's object, the holder's 32 words and 0x1000 bytes behind each, compares
   every 32-bit field with the pass before and counts the changes by the phase the tester is in (standing, walking,
   standing, a hit, a heal: the launcher's marks, the waits' ends among them). It reports the parts (each one's
   table of methods), the fields that changed in at least half of the walk's passes and never while the tester stood
-  (a position), and the fields that fell in the hit's phase having never changed before, with how often they rose
-  in the heal's and whether a field beside them never changed and is at least as large (health and its maximum).
+  (a position; with the class of how far each ranged in the walk read as a fraction, those that ranged like a
+  place listed first), and the fields that fell in the hit's phase having never changed before, with how often they rose
+  in the heal's and whether a field beside them never changed and is at least as large (health and its maximum;
+  the one that fell once and rose once under such a bound is listed first, across the parts).
   What a field held is never reported. `ErBackend::flags_alone`
   and `DiscoveryOptions::partial` (backend.hpp, discovery.hpp) let one group of EldenNet's own reader be read before
-  the others' fields are placed.
+  the others' fields are placed. `ErBackend::world_alone` (the seventeenth round) does the same for the world's
+  leads: the game's state's slot, the main player's class, its health and position through the holder of its
+  parts, and the near list, each read only where the layout binds everything it needs (`lacks` says which part it
+  does not), with no group's fault counted. The list's length is told whole and 48 elements at most are read
+  (the game's held 119 in the sixteenth round, where `snapshot()` takes a list over 48 for a fault), and an
+  element's distance is judged by itself. The round calls it once a second and reports counts, whether the
+  position moved from one frame to the next by the tester's marks, and, as the first frame after each mark read
+  them, the slot, the health and its maximum (`WorldRead`; numbers of the tester's character, written with the
+  owner's word of 2026-11-24; the position never is). With `fields` (the nineteenth round; every other call in the
+  survey's plan) it also copies each near character that is not the main player at the layout's size and reads the
+  seven other fields the layout may bind (handle, npc_param_id, model, entity_id, team, dead, on_screen), each
+  only where it is bound (`fields_bound`; `lacks` has `kFields` where none is): it counts how many have a handle
+  and how many different ones, kinds of an id's size and how many different, kinds whose number over 10,000 is
+  the model's, entity ids, teams and the largest group of one, the dead and the on-screen, and says of the main
+  player whether it has a handle, a kind, the dead bit, and a team of its own. `WorldRead` sums them over the
+  frames, keeps the most a frame had, and counts objects, dead and on-screen by the tester's marks, so that they
+  can be held against the survey of the same run; no value is kept. Since the twentieth round it reads the type
+  and the block the same way (how many types and the largest group; a block that reads as a block's id, and how
+  many are in the main player's own; the main player's block is handed to the caller, who tells only whether it
+  changed), and in every call the world's clock and the play time where the layout binds them (`lacks` has
+  `kClock`, `kPlay` otherwise). `WorldRead` counts by the tester's marks the frames with the main player, with
+  its health at nothing, with its dead bit set and with its block changed, and over the run the clock's minute
+  stepping on, standing or jumping and the play time rising. `SheetScan` (lodestar_sheet.cpp, `SheetFound`; the
+  twentieth round, the owner's O121 and O122) reads up to 64 KiB from where the save data's object begins and from
+  where the main player's sheet begins (by the layout's `save_data.player_data`, else by the round's lead in the
+  main player's object), every two seconds in pieces of 16 KiB, and tells every 32-bit number from 1 to
+  99,999,999 that changed in eight passes at most: its place, as first and as last read, its changes and the
+  tester's phases they fell in. Half of an address is left out (two small numbers side by side are none), and
+  so is whatever reads as text, two 16-bit units or more in a row from U+0020 up, in any script (a list of
+  scripts let two Hebrew letters, or the last letter of an odd-length Arabic text, through as numbers): only
+  where such a run lies is told, for a name lies in the sheet and is never written. The price is a number right
+  after a fraction, an id or a text, and numbers of two million or more; a text of one letter cannot be told
+  from a small number, which the round's README says. A pass that reads less than an earlier one changes nothing of
+  what was told. The read round's report may be up to 1 MiB for these numbers (a kind of report may say a limit
+  of its own, `Vocabulary::max_bytes`, 256 KiB where it says none; the twentieth round's first two runs in the game
+  lost their report to the smaller limit, which the scan passed with some 1,500 numbers an object), and the round
+  shortens the longer list from its far end as a last resort (`numbers_cut`) rather than write nothing. The numbers are the tester's own character's, written with the owner's word and kept between
+  the owner and the reviewer. The parts watch now starts at the second world's mark from
+  the layout's `character.parts`, and runs before the character search's look. `CharSurvey`
+  (lodestar_survey.cpp, `SurveyFound`; the eighteenth round, the owner's O117) is the search for a character's other
+  fields: every two seconds it reads the main player and the near list's first 48 characters for the first 0x800
+  bytes of their objects and, through `character.parts`, their health; follows each by its address (128 at
+  most); and counts how every 32-bit field stands among the characters and over the session. It reports the
+  fields that keep still in four characters of five (how many values, the largest group sharing one, zeros, small
+  numbers, addresses, numbers shaped as a block's id or as large as an id, and whether the player's stands
+  alone), the eight-byte fields that differ in every character and are no addresses (a handle), the pairs in
+  which one field is another divided by 10,000, the bits that flipped as a character's health went to nothing
+  (each checked against every later sighting of a living or a dead character), and the bits that flipped while
+  the tester looked around and not while they stood. The round may give it checks of its own
+  (`Options::checks`, `SurveyCheck`, 32 at most; the nineteenth round's twenty are the eighteenth's open
+  candidates): a number that is a given one, two numbers the same, a number the same as the main player's in the
+  pass, a number shaped as a block's id, two bits alike, a number changed since the sighting before; each counted
+  over the sightings, for the main player and the others apart. No value is reported. An eight-byte word counts as an
+  address only if it lies in the image or near where the game's objects were met: two neighbouring numbers read
+  as one word often look like one by their size. The round runs it under plan 1 (the watch block's `probe_plan`,
+  the launcher's `--read-plan`), which has none of the searches of the rounds up to the seventeenth.
   The round watches each named manager, the objects the event flags' store's first addresses lead to and the
   objects those lead to (and sweeps the stretches all of them start), each place the member search found a
   pointer to an unnamed lead's object at with the object that holds it (0x4000 bytes of both for the world's
@@ -490,7 +552,9 @@ pointer, a bit, ...), so a layout says what the game holds and the reader widens
   and widened.
 - **`health.hpp`: breakers and C13.** A breaker trips on the third hard fault within 60 s, for the session (R8); the
   group book holds each group's state (Untested, Ok, Tripped and why); `Histogram` is C13's 64 buckets of µs, four
-  an octave, with percentiles as bucket bounds.
+  an octave, with percentiles as bucket bounds; `step_times` gives one's figures as System › Performance shows them
+  (en-proto's `StepTimes`: its count, sum, p99 and longest), which the DLL reads for the task's histograms and its own
+  of the core's steps.
 - **`discovery.hpp`: discovery in process** (ARCH §3.2, §6.2). `gate_image` reads the mapped headers and gates them on
   builds.toml; `discover` runs one pass: the AOB items of patterns.toml by item label, one multi-pattern pass; a static
   the probe round gives by its slot (`DiscoveryOptions::static_slots`, the derivation's `--static label=rva`) needs no

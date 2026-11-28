@@ -23,6 +23,7 @@
 #include <string_view>
 #include <vector>
 
+#include "en/core/calls.hpp"
 #include "en/core/core.hpp"
 #include "en/llm/edit.hpp"
 #include "en/llm/secret.hpp"
@@ -31,10 +32,12 @@
 #include "en/gal/native_sys.hpp"
 #include "en/gal/task.hpp"
 #include "en/proto/command.hpp"
+#include "en/proto/content_view.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/ui.hpp"
 #include "en/proto/watch.hpp"
+#include "en/proto/workshop.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/rings.hpp"
 #include "en/shell/settings.hpp"
@@ -57,6 +60,7 @@ inline constexpr bool kProbeBuild = false;
 // ---- Time: QPC, the snapshots' own clock ----
 [[nodiscard]] std::uint64_t mono_ms() noexcept;   // since the machine's start, as the snapshots and the Marks
 [[nodiscard]] std::uint64_t since_ms() noexcept;  // since T1's start (the log's t=)
+[[nodiscard]] std::uint64_t mono_us() noexcept;   // the same clock in µs: a step's time (System › Performance)
 void set_start() noexcept;
 
 // ---- The log (logger.cpp): any thread pushes, T11 writes. Lines before Safety are kept and written once the
@@ -154,6 +158,10 @@ void init_thread(std::uint32_t tid) noexcept;
 // The launcher's --read: what it asked (before it loaded us), and EldenNet's answer in the same field.
 [[nodiscard]] en::proto::watch::ProbeRequest probe_request() noexcept;
 void probe_answer(en::proto::watch::ProbeRequest answer) noexcept;
+// The read round's plan as the launcher wrote it (watch.hpp's kPlan*); 0 with no block. The round reads it once.
+[[nodiscard]] std::uint32_t probe_plan() noexcept;
+// What the round gathered, task by task, for the launcher's panel (watch.hpp's kGather*); nothing with no block.
+void probe_gathered(std::uint32_t word) noexcept;
 // The Marks: the block's ring, or EldenNet's own with no block. The launcher's Pause stamps them until EldenNet's own
 // Mark, a GraceUI hotkey on the same key, takes the ring over (watch.hpp's MarkSource).
 [[nodiscard]] std::uint32_t marks() noexcept;
@@ -201,13 +209,28 @@ struct Shell {
   std::atomic<bool> watcher_started{false};  // T10, set by T1 once it is made
   std::atomic<bool> recording{false};          // T6's recorder writes (debug.record_sessions)
   std::atomic<std::uint64_t> recorded{0};      // its lines
+  // T6's: the recorder's state for Tools › Workshop (why it is on or off, its file, lines and bytes), kept by core_main
+  // each wake; and Workshop's Record this session (recording.set), asked by the space for core_main's next look.
+  en::proto::WorkshopRecording record;
+  std::optional<bool> record_asked;
   std::atomic<OverlayLink*> overlay{nullptr};  // T1 publishes it once connected; T6 alone uses it after
   std::atomic<AiFilesRead*> ai_files{nullptr};  // T1 publishes it on the main path; T6 alone uses it after
   std::atomic<ContentRead*> content{nullptr};   // T1 publishes it on the main path; T6 takes it once
   std::string content_notice;                    // T6's: the content's first problem in words, for one notice
+  en::proto::ContentView content_view;           // T6's: Content packs' projection, each load recorded (en-core's)
   std::atomic<SpikeState*> spike{nullptr};       // an S0 run's (spike.cpp); null in every other start
   // T6's: the pages' changes of a behaviour key (features.*, range.*; WHY§476), for the core after overlay_tick.
   std::vector<en::shell::SettingsEdit> behaviour_edits;
+  // T6's: the model calls' record (en-core's calls.hpp; PAGES §4.6.2's Requests, Home's Model calls), 20 rows kept or
+  // 200 with debug.panel; and Pause AI for this session (D15): what was asked, for the core's next step, and what the
+  // core holds, for the DLL's own refusals. Never stored: every start has it off.
+  en::core::CallRecord calls;
+  std::optional<bool> pause_asked;
+  bool ai_paused = false;
+  // T6's: each step of the core, timed in µs (System › Performance's; en-gal's C13 histogram), T6 alone writing it.
+  en::gal::Histogram core_us;
+  // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.
+  std::vector<en::core::CoreInput::Forget> forgets_asked;
 };
 // The one Shell, made on T1 (never destroyed), or null before.
 [[nodiscard]] Shell* shell() noexcept;
@@ -241,6 +264,19 @@ void overlay_event(const en::augur::Event& ev) noexcept;
 // T6: how many of Augur's events the view's list has taken, for the status line.
 std::uint64_t overlay_events_seen() noexcept;
 
+// ---- Tools › Workshop (workshop.cpp; PAGES §4.6.8, SP8): T6's keeping while Developer views are on ----
+// T6, from ai_submit: a chat request about to be sent (the conversation's or the profile editor's).
+void workshop_sent(Shell& s, const en::proto::LlmRequest& request, en::proto::CallPurpose purpose) noexcept;
+// T6, from ai_pump: an event of the model client's for one of those requests.
+void workshop_llm(Shell& s, const en::proto::LlmEvent& event) noexcept;
+// T6, after each step of the core: its events, for Workshop's stream.
+void workshop_events(Shell& s, const std::vector<en::augur::Event>& events) noexcept;
+// T6, each wake before the space's step: Workshop's facts, or null while Developer views are off (the keeping emptied
+// the moment they go off); the world view, the known sets and the kinds built while watched, at most once a second.
+const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& core,
+                                             const en::proto::WorldSnapshot* latest, en::overlay::Space& space,
+                                             std::uint64_t now) noexcept;
+
 // ---- The AI pages (ai.cpp; PAGES §4.6.2) ----
 // T1, on the main path after Safety: providers.toml and secrets.toml from the config folder, models.toml from the
 // DLL's content\eldenring, settings.toml's text (its budget), and the WinHTTP transport, handed to T6.
@@ -262,9 +298,33 @@ void ai_cancel(Shell& s, en::proto::RequestId id) noexcept;
 [[nodiscard]] en::proto::NetHealth ai_health(Shell& s) noexcept;
 // T6: a change of the space's `ai.preset` or a job's model (`slots.<slot>.model`), made and written to providers.toml.
 void ai_change(Shell& s, en::overlay::Space& space, en::overlay::Space::Change& change) noexcept;
-// T6: a request the space took (selftest.run, models.list, providers.add, providers.remove, providers.key); a key's
-// value is taken out of the request and the request's copy overwritten.
+// T6: a request the space took (selftest.run, models.list, providers.add, providers.remove, providers.key, and
+// ai.pause, handed to ai_pause); a key's value is taken out of the request and the request's copy overwritten. While AI
+// is paused the self-test and the model list are refused (logged; the space refuses them first, in en-proto's
+// kAiPausedSelfTest and kAiPausedModelList).
 void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& request) noexcept;
+// T6: a text for Tools › Workshop with each configured key's value (a provider's key, a secret header's value) and
+// anything shaped like a key (en-llm's redact_credentials) replaced; its spaces and line breaks kept.
+[[nodiscard]] std::string ai_redact(Shell& s, std::string_view text) noexcept;
+
+// ---- Pause AI and the model calls' record (ai.cpp; PAGES §4.6.1, §4.6.2; D15, D18): what the pages bind ----
+// T6: Pause AI for this session, as the space's `ai.pause` with {"on": bool} asks: the core takes it in the same wake
+// (shell.cpp, after overlay_tick): on, the ladder stands at L2 for the reason "AI paused", every model call EldenNet
+// would start is refused before it leaves (the core's requests, a draft, the self-test, the model list), and a
+// self-test or model list running is stopped; off, the ladder climbs back to what the rest of the state gives.
+void ai_pause(Shell& s, bool on) noexcept;
+// T6: whether AI is paused now, as the core holds it (State::ai_paused): the space's `status.ai_paused`.
+[[nodiscard]] bool ai_paused(const Shell& s) noexcept;
+// T6: the model calls' record and the session's usage (en-proto's calls.hpp): the space's `calls` and `usage`.
+[[nodiscard]] const en::proto::CallsView& ai_calls(const Shell& s) noexcept;
+// T6: the lines among the record's rows and the session's lines summed up (en-proto's traces.hpp): `traces`.
+[[nodiscard]] const en::proto::TracesView& ai_traces(const Shell& s) noexcept;
+// T6, once the core took a pause: the flag kept for the refusals, the self-test and the model list stopped when it
+// turned on, one log line (`ai_pause on=… changed=… selftest_stopped=… list_stopped=…`).
+void ai_pause_taken(Shell& s, bool on) noexcept;
+// T6 at its start: the tests' switch, ELDENNET_TEST_PAUSE=on in the environment, which a probe build alone takes (the
+// release DLL logs that it was asked and refuses): AI paused from the start.
+void ai_test_pause(Shell& s) noexcept;
 
 // ---- The conversation (conversation.cpp; WHY§364, part C) ----
 // T1, on the main path: the overrides folder (%APPDATA%\EldenNet\overrides\) and the realm (the game's, or the
@@ -275,6 +335,30 @@ bool content_tick(Shell& s, en::core::Core& core) noexcept;
 // T6, after each step of the core: its requests submitted, its cancels made, its commits and its ending logged as
 // words and numbers.
 void conversation_out(Shell& s, en::core::Outputs& out) noexcept;
+
+// ---- The store (store.cpp; ARCH §1.2's T9, §1.3's C8; MEM §8.2, §8.6) ----
+// T6 at its start: T9 started on <data>\saves (kept for the process, R14), and the account looked for (store_account).
+void store_start(Shell& s, std::vector<en::core::CoreInput>& to_core) noexcept;
+// T6, at its start and at each PlaythroughReady: MEM §8.2's account, for the core when it changed (never logged).
+void store_account(Shell& s, std::vector<en::core::CoreInput>& to_core) noexcept;
+// T6, each wake: T9's answers in order, each logged by its kind and numbers, for the core.
+void store_poll(Shell& s, std::vector<en::proto::DbResult>& out) noexcept;
+// T6, after each step: the core's requests (Outputs::db) through the spill ring; `requests` is emptied.
+void store_send(Shell& s, std::vector<en::proto::DbRequest>& requests) noexcept;
+// T6, each wake: the spill ring drained into C8, and its state for the core when it changed.
+[[nodiscard]] std::optional<en::core::CoreInput::StoreBacklog> store_backlog(Shell& s) noexcept;
+// T6, every 10 s: the store's counts in one log line.
+void store_status() noexcept;
+
+// ---- The memory pages (memory.cpp; S12.2.a, S12.2.b; PAGES §4.6.1, §4.6.4, §4.6.5) ----
+// T6, each wake before the space's step: the pages' facts from the core, and the store read again when due.
+void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexcept;
+// T6: one of T9's answers to the pages' own queries (kPageSeq up), taken into the facts; false for the core's.
+bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept;
+// T6, after the space's step: its forgets for the core (Shell::forgets_asked) and its transcripts for T9.
+void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
+// T6: the pages' facts, or null before the first tick.
+[[nodiscard]] const en::overlay::MemoryFacts* memory_facts() noexcept;
 
 // ---- The profile editor (profiles.cpp; S7.2.b, NPC §4.7) ----
 // The draft helper's request ids, below the conversation's (en-core's kConversationRequests): ai_pump hands their

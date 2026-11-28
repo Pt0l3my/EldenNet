@@ -33,6 +33,8 @@ inline constexpr std::uint32_t kFlagKnownSet = 100;  // phase B: this flag is se
 inline constexpr std::uint32_t kFlagTreeDepth = 64;
 inline constexpr std::uint32_t kMinTextTables = 20;
 inline constexpr std::uint32_t kWalkEntries = 48;
+// The near list's bounds that make sense: no more than a megabyte of elements (ARCH §6.6 #4; WHY§572).
+inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;
 inline constexpr std::uint32_t kPhaseATicks = 8;
 
 struct BackendOptions {
@@ -110,6 +112,85 @@ class ErBackend final : public proto::GameBackend {
     std::optional<bool> known;  // the known flag: set, not set, or not read (no store yet, or a read refused)
   };
   FlagsAlone flags_alone(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  // The world's leads alone, in a tick of its own (the seventeenth read-only round; WHY§567 to §569): for a build
+  // whose layout places the game's state's slot, the main player's word, a character's parts with the health and the
+  // position, and the near list, and not yet the rest of the world's and the player's groups, so that snapshot()
+  // never reaches them. Each part is read only where the layout binds everything it needs; `lacks` names the parts
+  // it does not, and nothing is read for those. The statics are re-read; the objects are copied as snapshot() copies
+  // them, with the class's check where the build's table gives the class. A read that fails is no group's fault here
+  // (in such a build the groups are not live) and leaves its part empty. The near list may be longer than snapshot()
+  // allows (119 elements in the sixteenth round): its length is told, kWalkEntries elements at most are read, and
+  // the distance is judged element by element, never for the list (WHY§569). Nothing of a snapshot is touched, and
+  // the book's phase B is not set.
+  struct WorldAlone {
+    static constexpr std::uint32_t kSlot = 1, kPlayer = 2, kParts = 4, kNear = 8, kFields = 16, kClock = 32,
+                                   kPlay = 64, kSheet = 128;
+    std::uint32_t lacks = 0;                  // the parts the layout does not bind (the bits above)
+    bool state = false;                       // the game's state's object was there
+    std::optional<std::int32_t> save_slot;    // as read: -1 where no save is loaded
+    bool characters = false;                  // the characters manager's object was there
+    bool player = false;                      // an object of the player's class behind the main player's word
+    std::optional<proto::Meter> hp;           // the main player's health and its maximum
+    // Its focus and its stamina, each with its most, where the layout binds both of a pair (the twenty-second
+    // round) and neither reads below nothing.
+    std::optional<proto::Meter> fp, stamina;
+    std::optional<std::array<float, 3>> pos;  // and its position
+    bool list = false;                        // the near list's bounds made sense
+    std::uint32_t near_all = 0;               // its elements, by its bounds
+    std::uint32_t near_read = 0;              // of them, looked at (kWalkEntries at most)
+    std::uint32_t near_chr = 0;               // of those, an object of a character's class behind the address
+    std::uint32_t near_distance = 0;          // of those, a plain fraction beside it (finite, 0 to 1e6)
+    std::uint32_t near_rising = 0;            // of those, one not below the element's before it
+    // A character's other fields (the nineteenth round), each through the layout's own field and none kept: only
+    // counted, over the list's characters that are not the main player, and told of the main player apart. Read
+    // where `fields` asks for them; `lacks` has kFields where the layout binds none of them.
+    static constexpr std::uint32_t kHandle = 1, kParam = 2, kModel = 4, kEntity = 8, kTeam = 16, kDead = 32,
+                                   kOnScreen = 64, kType = 128, kBlock = 256;
+    std::uint32_t fields_bound = 0;           // which of them the layout binds (the bits above)
+    bool fields = false;                      // they were asked for, and the layout binds one at least
+    std::uint32_t near_self = 0;              // of near_chr, the main player itself
+    std::uint32_t near_object = 0;            // of the others, the object copied at the layout's size
+    std::uint32_t near_handle = 0;            // of those: a handle that is not nothing
+    std::uint32_t near_handles = 0;           //   how many different ones
+    std::uint32_t near_param = 0;             // a kind's number of an id's size (ten million and up)
+    std::uint32_t near_kinds = 0;             //   how many different ones
+    std::uint32_t near_kin = 0;               // the kind's number over 10,000 is the model's number
+    std::uint32_t near_entity = 0;            // an entity's id that is not nothing
+    std::uint32_t near_entities = 0;          //   how many different ones
+    std::uint32_t near_teams = 0;             // how many different teams
+    std::uint32_t near_team_most = 0;         // the largest group of one team
+    std::uint32_t near_dead = 0;              // the dead bit set
+    std::uint32_t near_on_screen = 0;         // the on-screen bit set
+    bool self_object = false;                 // the main player's object copied for its fields
+    bool self_handle = false;                 // its handle is not nothing
+    bool self_param = false;                  // its kind's number is not nothing (a player has none)
+    bool self_dead = false;                   // its dead bit set
+    bool self_team_alone = false;             // its team is no other's in the list
+    // The type and the block (the twentieth round), with the fields above and counted the same way.
+    std::uint32_t near_types = 0;             // how many different types among the others
+    std::uint32_t near_type_most = 0;         // the largest group of one type
+    std::uint32_t near_block = 0;             // a block that reads as a block's id (the round's shape for one)
+    std::uint32_t near_block_self = 0;        // of those, the block the main player is in
+    bool self_type_none = false;              // the main player's type reads nothing
+    std::optional<std::uint32_t> self_block;  // its block, where it reads as one: for the caller to see it change
+    // The world's clock and the play time, each read where the layout binds it (`lacks` has kClock, kPlay
+    // otherwise), in every call: the clock where its hour is below 24 and its minute below 60.
+    std::optional<proto::Clock> clock;
+    std::optional<std::uint64_t> play_time;
+    // The main player's sheet through the save data's own word (the twenty-first round), in every call where the
+    // layout binds the word, the sheet's size and its level (`lacks` has kSheet otherwise): the level where it is
+    // in the layout's range; and, where the layout binds the name, how many letters lie there before the first
+    // nothing (1 to 16, each one a letter). The letters are looked at here and nowhere kept; the caller is to
+    // tell no more of the two numbers than that they were there and whether they changed.
+    bool sheet = false;                        // the sheet's object was there
+    std::optional<std::uint32_t> level;
+    std::optional<std::uint32_t> name_units;
+    // The save data's count of deaths, where the layout binds it, in every call that reads the save data's object.
+    // The caller is to tell no more of it than whether it was there and how it changed.
+    std::optional<std::uint32_t> deaths;
+  };
+  // `fields`: the list's characters' other fields too (one copy of a character each; the round asks every other call).
+  WorldAlone world_alone(const proto::GameThread& gt, bool fields = false);
   // Whether a structural group tripped: the task goes inert and reads nothing more (L1).
   [[nodiscard]] bool inert() const noexcept { return inert_; }
   void make_inert() noexcept { inert_ = true; }
@@ -126,6 +207,8 @@ class ErBackend final : public proto::GameBackend {
   std::shared_ptr<const std::vector<std::uint32_t>> take_retired() noexcept;
   // Soft skips (list entries dropped) since the start, by group.
   [[nodiscard]] std::uint64_t soft_skips(proto::Group g) const noexcept { return soft_[static_cast<std::size_t>(g)]; }
+  // The near list's elements at the last snapshot, by its bounds; at most kWalkEntries of them are walked.
+  [[nodiscard]] std::uint32_t near_all() const noexcept { return near_all_; }
   [[nodiscard]] std::uint64_t vtable_skips() const noexcept { return vtable_skips_; }
   // The characters the core tracks (SetTracked), for the render feed.
   [[nodiscard]] std::span<const proto::ChrHandle> tracked() const noexcept { return {tracked_.data(), tracked_count_}; }
@@ -231,6 +314,7 @@ class ErBackend final : public proto::GameBackend {
   };
   std::array<Seen, proto::kMaxSnapshotChars + 1> seen_{};
   std::size_t seen_count_ = 0;
+  std::uint32_t near_all_ = 0;
   // The watch list and its order by group (preallocated), the retired lists, the pending look-ups.
   std::shared_ptr<const std::vector<std::uint32_t>> watch_;
   std::uint32_t watch_version_ = 0;

@@ -10,7 +10,9 @@ names.
 - **Configuration** (`config.hpp`): `providers.toml`, the presets of `models.toml`, the `budget` table of
   `settings.toml` and the keys of `secrets.toml`, each read strictly (an unknown key or a newer schema is an error
   naming the file and line). Keys stay in memory as `Secret`, which prints `<redacted>`; no error, log line or report
-  carries one. Every slot names its own provider, model and fallback, and a preset may name several providers, so
+  carries one. `redact_credentials` (`secret.hpp`) replaces anything shaped like a key in a text, its spaces and line
+  breaks kept: a server's message goes through it, one line, and so do Tools › Workshop's prompt and reply in the DLL,
+  after the configured keys' own values. Every slot names its own provider, model and fallback, and a preset may name several providers, so
   that each use can have a provider of its own (O88); `actions` and `vision` are reserved.
 - **Shared types** (en-proto's `llm.hpp`): the requests, decision calls, results and events the core and en-llm
   share are en-proto's plain data, with their JSON forms; en-llm's headers keep their names (`en::llm::ChatRequest`,
@@ -39,7 +41,9 @@ names.
   not connect, timed out, TLS, reset), never with the address, a header or a key. A scripted fake serves the other
   tests.
 - **Streaming** (`sse.hpp`, `stream.hpp`): our own SSE parser, the reply assembled from its deltas, `<think>` stripped
-  (split tags and a lone closing tag too), usage, the finish reason and logprobs recorded.
+  (split tags and a lone closing tag too), usage, the finish reason and logprobs recorded. A cost the usage reports
+  (`usage.cost`, as OpenRouter sends it, in the provider's own unit) is kept where it is a finite number from 0 on;
+  no cost is ever worked out from a price table (D18).
 - **Errors and health** (`errors.hpp`, `health.hpp`): ARCH §11.2's classes and the client's part of their actions.
   A rejected request is retried once without the optional fields, never without the reasoning switch or the floor; a
   model that refuses reasoning off is retried once at the lowest effort and starts there for the rest of the session.

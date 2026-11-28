@@ -15,7 +15,6 @@
 //   quiet (D14). The space holds the log's lines from T1's first, through T11's tail, whether GraceUI answered or not.
 #include <map>
 #include <optional>
-#include <span>
 #include <string>
 #include <vector>
 
@@ -48,6 +47,9 @@ struct OverlayLink {
   bool lost = false;
   GraceUiStatus refused = GRACEUI_OK;
   GraceUiStatus page_refused = GRACEUI_OK;
+  std::uint32_t plain_changes = 0;  // the surfaces' changes of Plain text logged (D268)
+  std::uint32_t choice_shown = 0;   // the rollback choice's panel last logged as shown, by its id
+  std::size_t choice_focus = 0;     // and its focus as last logged
 };
 
 namespace {
@@ -265,11 +267,24 @@ en::overlay::Reading reading_of(en::gal::TaskState t) noexcept {
   return R::None;
 }
 
+// A line's level, as the logger kept it, for its row in System › Logs (its Level filter, GraceUI D257).
+en::overlay::LogLevel log_level_of(en::shell::LogLevel l) noexcept {
+  using L = en::overlay::LogLevel;
+  switch (l) {
+    case en::shell::LogLevel::Error: return L::Error;
+    case en::shell::LogLevel::Warn: return L::Warning;
+    case en::shell::LogLevel::Info: return L::Info;
+    case en::shell::LogLevel::Debug: return L::Debug;
+  }
+  return L::Info;
+}
+
 // What the space shows, from the core, the task, the block and the shell; `banner` keeps the banner's words alive.
 void fill_space(const Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* latest,
                 std::uint64_t tripped, std::uint32_t graceui, std::string& banner, en::overlay::SpaceFacts& f) {
   const en::core::State& cs = core.state();
   f.version = kVersion;
+  f.label = kVersionLabel;  // the build's label (EN_VERSION_LABEL): Docs' About, the bug report
   f.graceui = graceui;
   f.floor = en::proto::graceui_pin::kFloor;
   f.init = block::init_state();
@@ -297,12 +312,30 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   f.watcher = s.watcher_started.load(std::memory_order_relaxed);
   f.logger = s.logger_started;
   f.log_dropped = log_dropped();
-  f.recording_asked = s.settings.record_sessions;
+  // Asked to write now: by the setting at the start, an S0 session, or Workshop's Record this session (stopped there:
+  // not asked; a file that could not be opened: asked, and not writing).
+  using Why = en::proto::RecordingWhy;
+  f.recording_asked = s.record.why == Why::AtStart || s.record.why == Why::TestRun || s.record.why == Why::StartedHere ||
+                      s.record.why == Why::Failed;
   f.recording = s.recording.load(std::memory_order_relaxed);
   f.recorded = s.recorded.load(std::memory_order_relaxed);
   f.launcher = block::attached();
   f.settings_refused = s.settings_refused;
   f.session_ms = since_ms();
+}
+
+// System › Performance's figures (en-proto's perf.hpp): the reader's steps and its readings (the task's histograms, on
+// T2), the core's steps (shell.cpp's, on T6), and the conversations' log the core keeps in memory: EldenNet's own.
+void fill_perf(const Shell& s, const en::core::Core& core, en::proto::PerfView& p) {
+  if (const en::gal::GalTask* task = s.task_set.load(std::memory_order_acquire) ? s.task : nullptr) {
+    p.reader = en::gal::step_times(task->status().task_us);
+    p.reading = en::gal::step_times(task->status().build_us);
+  }
+  p.core = en::gal::step_times(s.core_us);
+  p.log_known = true;
+  p.log_entries = core.log().events().size();
+  p.log_dropped = core.log().dropped();
+  p.log_capacity = en::core::MemoryLog::kCapacity;
 }
 
 const char* note_word(en::overlay::SpaceNote::What w) noexcept {
@@ -372,30 +405,24 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
 }
 
 // GraceUI's own font files, from the folder its graceui.dll was loaded from (Game\GraceUI\fonts\): the surfaces'
-// faces are GraceUI's (WHY§364 (2)), registered by EldenNet as its scaled faces. Empty where GraceUI ships none.
-struct GraceFonts {
-  std::string serif;
-  std::string sans;
-};
-GraceFonts grace_fonts() {
-  GraceFonts f;
+// faces are GraceUI's (WHY§364 (2)), registered by EldenNet as its scaled faces, of the type connect chooses (O134:
+// EB Garamond Regular and Italic with Noto Sans Regular, or, with GraceUI's Plain text on, Noto Sans Regular and
+// SemiBold), each read only when that type names it. Empty where GraceUI ships none: the italic below GraceUI 0.2.36
+// (D241), when the Tarnished's lines are drawn upright. No reader without GraceUI's folder.
+en::overlay::Surfaces::Fonts grace_fonts() {
   HMODULE grace = GetModuleHandleW(L"graceui.dll");
-  if (grace == nullptr) return f;
+  if (grace == nullptr) return {};
   wchar_t path[MAX_PATH];
   const DWORD n = GetModuleFileNameW(grace, path, MAX_PATH);
-  if (n == 0 || n >= MAX_PATH) return f;
+  if (n == 0 || n >= MAX_PATH) return {};
   std::wstring folder(path, n);
   const std::size_t at = folder.find_last_of(L"\\/");
-  if (at == std::wstring::npos) return f;
+  if (at == std::wstring::npos) return {};
   folder.resize(at);
-  f.serif = read_text(folder + L"\\fonts\\EBGaramond-Regular.ttf", GRACEUI_FACE_BYTES_MAX).value_or(std::string());
-  f.sans = read_text(folder + L"\\fonts\\NotoSans-Regular.ttf", GRACEUI_FACE_BYTES_MAX).value_or(std::string());
-  return f;
-}
-
-std::span<const unsigned char> bytes_of(const std::string& s) noexcept {
-  const void* data = s.data();
-  return std::span<const unsigned char>(static_cast<const unsigned char*>(data), s.size());
+  return [folder](std::string_view file) {
+    std::wstring wide(file.begin(), file.end());  // faces_of's names: ASCII, under GraceUI's folder
+    return read_text(folder + L"\\" + wide, GRACEUI_FACE_BYTES_MAX).value_or(std::string());
+  };
 }
 
 const char* close_word(en::proto::CloseReason r) noexcept { return en::proto::to_string(r); }
@@ -415,6 +442,11 @@ void log_ui(const en::proto::UiEvent& e) {
             .word("detail", c->detail.empty() ? std::string("none") : c->detail));
   } else if (const auto* k = std::get_if<p::UiEvent::Skip>(&e.event)) {
     log(Line("chat").word("what", "skip").num("index", k->page.index));
+  } else if (const auto* a = std::get_if<p::UiEvent::Choose>(&e.event)) {
+    log(Line("choice").word("what", "answer").num("panel", a->panel).word("answer", p::to_string(a->answer)));
+  } else if (const auto* x = std::get_if<p::UiEvent::ChoiceClosed>(&e.event)) {
+    log(Line("choice").word("what", "closed").num("panel", x->panel).word("reason", close_word(x->reason))
+            .word("detail", x->detail.empty() ? std::string("none") : x->detail));
   }
 }
 
@@ -437,11 +469,9 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     // alone, so that the browser never gets it there (PAGES §4.4, GraceUI §7.2 item 1).
     options.space_views = banner_path ? GRACEUI_VIEW_GAME : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
-    GraceFonts fonts;
     if (!banner_path && found.api) {
       options.surfaces = true;
-      fonts = grace_fonts();
-      options.fonts = en::overlay::Surfaces::Fonts{bytes_of(fonts.serif), bytes_of(fonts.sans)};
+      options.fonts = grace_fonts();
     }
     en::overlay::Report r;
     en::overlay::Overlay* o = en::overlay::Overlay::connect(found.api, options, r);
@@ -456,8 +486,16 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     if (options.surfaces) {
       const en::overlay::SurfacesReport& sr = r.surfaces;
       log(Line("surfaces").word("state", sr.state).num("faces", sr.faces).num("face_status", sr.face_status)
-              .flag("fonts", !fonts.serif.empty()).word("talk", sr.talk).word("chord", sr.chord).flag("wake", sr.wake),
+              .flag("fonts", sr.files != 0).flag("italic", sr.italic).word("talk", sr.talk)
+              .word("chord", sr.chord).flag("wake", sr.wake),
           std::string_view(sr.state) == "ready" ? LogLevel::Info : LogLevel::Warn);
+      // The faces chosen for the session (O134), by their files' names: the serif's, or Plain text's with GraceUI's
+      // Plain text on at connect; "graceui" where GraceUI's notices' face stands in.
+      if (std::string_view(sr.state) == "ready") {
+        log(Line("faces").word("type", en::overlay::surfaces::to_string(sr.type)).flag("plain_cap", sr.plain_cap)
+                .num("files", sr.files).word("text", sr.text).word("name", sr.name).word("tarnished", sr.tarnished)
+                .word("ui", sr.ui));
+      }
     }
     // F11 taken first (D164): the view is made, but nothing opens it until the player binds its hotkey in GraceUI.
     if (o->view_ready() && !o->view_bound()) log(Line("view").word("hotkey", "unbound"), LogLevel::Warn);
@@ -483,7 +521,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     space = &space_state(s);
     en::shell::LogEntry e;
-    while (take_log_tail(e)) space->space.log_line(std::string_view(e.text.data(), e.len), e.at_ms);
+    while (take_log_tail(e)) {
+      space->space.log_line(std::string_view(e.text.data(), e.len), e.at_ms, log_level_of(e.level));
+    }
   });
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);
   if (link == nullptr || link->lost) return;
@@ -495,7 +535,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (!link->banner_known || cs.banner != link->banner) {
       const std::string text =
           cs.banner ? en::core::banner_text(*cs.banner, build_word(s), core.banner_detail()) : std::string();
-      const GraceUiStatus st = o.banner(text, GRACEUI_TONE_WARNING);
+      // A test run's banner is a plain note; every other is a warning (boot.cpp's show_banner).
+      const bool test_run = cs.banner && *cs.banner == en::core::BannerReason::SpikeRun;
+      const GraceUiStatus st = o.banner(text, test_run ? GRACEUI_TONE_NORMAL : GRACEUI_TONE_WARNING);
       if (cs.banner || link->banner_known) {
         log(Line("notice").word("what", "banner").word("reason", cs.banner ? en::core::to_string(*cs.banner) : "none")
                 .num("status", st),
@@ -558,12 +600,25 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     en::overlay::ViewStatus view;
     if (o.view_ready()) fill_view(s, core, latest, tripped, o, view);
     en::overlay::SpaceFacts facts;
+    en::proto::PerfView perf;
     std::string banner_words;
     const bool pages = o.pages() && space != nullptr;
     if (pages) {
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
       facts.ai = ai_tick(s, cs.gate_open, space->space);
       facts.characters = profiles_facts(s, core, cs.gate_open);  // Characters › Named NPCs (profiles.cpp)
+      facts.memory = memory_facts();  // the memory pages (memory.cpp), from the store and the core
+      // Content packs (PAGES §4.6.9): the loads recorded so far (conversation.cpp, profiles.cpp); none before one.
+      facts.content = s.content_view.revision != 0 ? &s.content_view : nullptr;
+      // AI › Requests and Home's Model calls (the record, ai.cpp), and Pause AI's state as the core holds it (D15).
+      facts.calls = &ai_calls(s);
+      facts.ai_paused = ai_paused(s);
+      // System › Traces (the same record's lines) and System › Performance (EldenNet's own steps and its log).
+      facts.traces = &ai_traces(s);
+      fill_perf(s, core, perf);
+      facts.perf = &perf;
+      // Tools › Workshop (workshop.cpp): null while Developer views are off.
+      facts.workshop = workshop_tick(s, core, latest, space->space, now);
     }
     en::overlay::Overlay::Step step =
         pages ? o.step(view, &space->space, &facts, now) : o.step(view, nullptr, nullptr, now);
@@ -582,10 +637,13 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       }
       apply_changes(s, *space, now);
       for (en::overlay::AiRequest& r : space->space.take_requests()) ai_request(s, space->space, r);
+      // Workshop's Record this session: for core_main, after this tick (shell.cpp), the newest press winning.
+      for (const en::overlay::RecordingRequest& r : space->space.take_recording_requests()) s.record_asked = r.on;
       // The profile editor's commands (profiles.cpp): a check answered now, a write or a draft once made.
       for (en::overlay::ProfileRequest& r : space->space.take_profile_requests()) {
         profiles_request(s, core, space->space, std::move(r));
       }
+      memory_requests(s, space->space);  // the memory pages' forgets, for the core, and their transcripts (memory.cpp)
       (void)o.answer_later(space->space);
       if (step.page_refused != GRACEUI_OK && step.page_refused != link->page_refused) {
         log(Line("page").word("refused", "publish_or_answer").num("status", step.page_refused), LogLevel::Warn);
@@ -602,6 +660,16 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       log(Line("view").word("refused", "submit_or_panel").num("status", step.refused), LogLevel::Warn);
     }
     link->refused = step.refused;
+    // GraceUI's Plain text changed in the session (D268): the faces stay the type chosen at connect until the next
+    // launch (O134), so nothing is registered or uploaded for it (GraceUI's invariant 11).
+    const en::overlay::Surfaces* sf = o.surfaces();
+    if (sf != nullptr && sf->plain_text_changes() != link->plain_changes) {
+      link->plain_changes = sf->plain_text_changes();
+      const bool same = sf->plain_text_now() == (sf->type() == en::overlay::surfaces::Type::Plain);
+      log(Line("plain_text").flag("on", sf->plain_text_now())
+              .word("faces", en::overlay::surfaces::to_string(sf->type()))
+              .word("effect", same ? "none" : "next_launch"));
+    }
     if (step.lost) {
       link->lost = true;
       log(Line("overlay").flag("lost", true), LogLevel::Warn);
@@ -623,6 +691,19 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
     en::overlay::Overlay& o = *link->overlay;
     out = o.show(model, now);
     for (const en::proto::UiEvent& e : out) log_ui(e);
+    // The rollback choice's panel, once per time it is asked (MEM §9.1): its id, its bullets' count, and whether its
+    // panel holds input; never its words.
+    if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.choice && sf->choice_holding()) {
+      if (model.choice->id != link->choice_shown) {
+        link->choice_shown = model.choice->id;
+        link->choice_focus = sf->choice_focus();
+        log(Line("choice").word("what", "shown").num("panel", model.choice->id)
+                .num("bullets", model.choice->bullets.size()).num("answers", model.choice->answers.size()));
+      } else if (sf->choice_focus() != link->choice_focus) {
+        link->choice_focus = sf->choice_focus();  // EldenNet's own focus, moved by the player's keys or pad
+        log(Line("choice").word("what", "focus").num("panel", model.choice->id).num("focus", link->choice_focus));
+      }
+    }
     if (en::overlay::Surfaces* sf = o.surfaces()) {
       // The talk key to the box's first submitted frame (NPC §5.1's 50 ms): T6's part, from the hotkey's poll.
       if (const auto opened = sf->take_opened()) {

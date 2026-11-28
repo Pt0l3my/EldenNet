@@ -49,10 +49,13 @@ extern "C" {
 
 /* The ABI major this header describes, and its minor: the number of the newest appends (0: the first table). */
 #define GRACEUI_ABI_MAJOR 1u
-#define GRACEUI_ABI1_MINOR 5u /* 1: a holder's events and set_caret (GraceUI 0.2.1, D176); 2: the display and scaled
+#define GRACEUI_ABI1_MINOR 9u /* 1: a holder's events and set_caret (GraceUI 0.2.1, D176); 2: the display and scaled
                                  faces (GraceUI 0.2.2, D180); 3: pad chords (GraceUI 0.2.14, D204); 4: a hotkey's
                                  binding as the player set it (GraceUI 0.2.16, D210); 5: a wait handle for the mod's
-                                 events (GraceUI 0.2.17, D212) */
+                                 events (GraceUI 0.2.17, D212); 6: an uploaded file with its command (GraceUI 0.2.26,
+                                 D226); 7: what pressed a hotkey, its key or its pad chord (GraceUI 0.2.38, D243); 8: a
+                                 panel's drawing each frame, on the present thread (GraceUI 0.2.52, D259); 9: Plain
+                                 text, at connect and with the display (GraceUI 0.2.61, D268) */
 
 /*
  * GraceUI's own version (GRACEUI_VERSION_PACK). Needs no start: callable from any thread, at any time after the DLL is
@@ -122,7 +125,9 @@ typedef uint32_t GraceUiStatus;
 #define GRACEUI_TEXTURES_PER_MOD 8u    /* a mod's textures (EST) */
 #define GRACEUI_TEXTURE_BYTES_PER_MOD 8388608u /* a mod's textures' pixels, 4 bytes each (EST: 8 MiB) */
 #define GRACEUI_TEXTURE_SIDE_MAX 4096u /* a texture's width and height */
-#define GRACEUI_FACES_PER_MOD 2u       /* a mod's faces in the shared atlas (EST; EldenNet's surfaces more, D80) */
+#define GRACEUI_FACES_PER_MOD 2u       /* a mod's faces in the shared atlas (EST), but EldenNet's: */
+#define GRACEUI_FACES_ELDENNET 8u      /* the mod whose id is "eldennet": its surfaces' faces (EST; D80, D139) */
+#define GRACEUI_FACES_ALL_MODS 24u     /* every mod's faces together, after which register_face answers full (EST) */
 #define GRACEUI_FACE_BYTES_MAX 4194304u /* a face's font file (EST: 4 MiB) */
 #define GRACEUI_FACE_RANGES_MAX 64u    /* a face's code-point ranges */
 #define GRACEUI_DRAW_VERTEX_BYTES_MAX 262144u /* a submission's vertices (D76, EST: 256 KiB, 13,107 vertices) */
@@ -131,6 +136,10 @@ typedef uint32_t GraceUiStatus;
 #define GRACEUI_DRAW_COMMAND_SIZE_MAX 256u /* a submission's command stride, in bytes (EST): a larger one is refused */
 #define GRACEUI_HOTKEYS_PER_MOD 8u     /* a mod's hotkeys (EST) */
 #define GRACEUI_HOTKEYS_MAX 64u        /* hotkeys in the session (EST) */
+#define GRACEUI_PRESENT_HOOKS_PER_MOD 4u /* a mod's panels drawn each frame by set_on_present (ABI 1.8, D259; EST) */
+#define GRACEUI_PRESENT_HOOKS_MAX 8u     /* ... and in the session (EST) */
+#define GRACEUI_PRESENT_BUDGET_US 500u   /* a mod's on_present callbacks together, each frame (D71, EST: 0.5 ms) */
+#define GRACEUI_PRESENT_OVER_FRAMES 120u /* frames running over that budget before they are suspended (D71) */
 
 /* ---- Capabilities: the features has_cap names. */
 
@@ -150,6 +159,10 @@ typedef uint32_t GraceUiStatus;
 #define GRACEUI_CAP_HOTKEY_BINDINGS "hotkey-bindings" /* describe_hotkey, GRACEUI_EVENT_HOTKEY_CHANGED: since 0.2.16, ABI
                                                         1.4 (D210) */
 #define GRACEUI_CAP_WAKE "wake" /* wake_event: since 0.2.17, ABI 1.5 (D212) */
+#define GRACEUI_CAP_HOTKEY_BY "hotkey-by" /* GraceUiEvent.hotkey_by: since 0.2.38, ABI 1.7 (D243) */
+#define GRACEUI_CAP_ON_PRESENT "on-present" /* set_on_present: since 0.2.52, ABI 1.8 (D259) */
+#define GRACEUI_CAP_PLAIN_TEXT "plain-text" /* connect's and GRACEUI_EVENT_DISPLAY's plain_text: since 0.2.61, ABI 1.9
+                                               (D268) */
 
 /* A connected mod's handle, which every slot after connect takes; 0 is none. */
 typedef uint64_t GraceUiConsumer;
@@ -182,6 +195,12 @@ typedef struct GraceUiConnectAnswer {
   float ui_scale_default;    /* its default: a mod's content scale is (H / 1080) x ui_scale / ui_scale_default */
   uint32_t display_width;    /* the back buffer's size; 0 until the game's swap chain is bound (often so at connect) */
   uint32_t display_height;
+  /* From ABI 1.9 (D268): GraceUI's Plain text (ui.menu.plain_text), as ui_scale is: the player's, kept from the last
+   * session, or its default. 1: the player wants prose and titles in a plain sans face (GraceUI's own fonts\
+   * NotoSans-Regular.ttf and NotoSans-SemiBold.ttf, which a mod may register as faces of its own); 0: not. A GraceUI
+   * without has_cap("plain-text") leaves it as the mod set it: zero it before connect, or check the cap. */
+  uint32_t plain_text;
+  uint32_t reserved19;       /* 0 */
 } GraceUiConnectAnswer;
 
 /* ---- notice: a short text GraceUI shows above everything else (the notice layer, D76), in game. */
@@ -335,6 +354,67 @@ typedef struct GraceUiDrawList {
   const GraceUiDrawCommand* commands;
 } GraceUiDrawList;
 
+/* ---- A panel's drawing each frame (ABI 1.8, D259; D71): an opt-in callback on the present thread.
+ *
+ * A panel is drawn from the newest list its mod submitted, one frame or more after the mod built it. A mod that must
+ * change a panel in every frame (a fade, a label that follows the camera) asks set_on_present for a callback on the
+ * game's present thread instead. In each frame the panel is shown, GraceUI calls it with the frame's time and the
+ * panel's place, and it answers:
+ *  - GRACEUI_PRESENT_KEEP: draw the panel's newest submitted list, as without a callback;
+ *  - GRACEUI_PRESENT_DRAW: draw the list it wrote into `list`, from arrays of its own that hold until it returns.
+ *    GraceUI copies that list into the room it reserved when the callback was set (the capacities below), checks the
+ *    copy as submit checks a list, and draws it in this frame alone, in place of the submitted one; a list that does
+ *    not fit or fails the check is not drawn (the submitted one is), and is logged once.
+ * Any other answer is KEEP. A callback binds invariant 10 as GraceUI's own drawing does: it never waits, takes no lock,
+ * allocates nothing per frame after its first frames, and never lets an exception leave it. It calls no slot of this
+ * table: from inside it each answers GRACEUI_REFUSED, has_cap alone excepted. A mod's callbacks together have
+ * GRACEUI_PRESENT_BUDGET_US in each frame (EST, measured on GraceUI's clock around each call): over it in
+ * GRACEUI_PRESENT_OVER_FRAMES frames running, or an exception out of one, and every callback of the mod is suspended
+ * for the session, with one notice naming the mod and a log line; its panels then draw their submitted lists, and
+ * set_on_present answers GRACEUI_REFUSED for a callback (clearing one is taken). set_on_present that replaces or clears
+ * a callback, and disconnect, return only once the old callback is not running, and it is never called again: a mod may
+ * then free what `user` points to, or unload. Each waits for the frame being drawn to end, for as long as that takes;
+ * never call either from DllMain, nor from a thread the present thread may be waiting for. */
+
+#define GRACEUI_PRESENT_KEEP 0u /* the callback's answers */
+#define GRACEUI_PRESENT_DRAW 1u
+
+#define GRACEUI_PRESENT_MENU_OPEN 1u /* GraceUiPresentFrame.flags: GraceUI's menu is open in this frame */
+
+typedef struct GraceUiPresentFrame {
+  uint32_t size;            /* sizeof(GraceUiPresentFrame) in this GraceUI: a field exists only if it ends within it */
+  uint32_t reserved;        /* 0 */
+  uint64_t panel;           /* the panel (create_panel's id) */
+  uint64_t frame;           /* GraceUI's frames this session in which it drew shown panels, counting this one: it rises by
+                               one in each frame a callback can be called in, not in frames GraceUI passed by */
+  int64_t time_us;          /* this frame's time: microseconds of a steady clock (on Windows, QueryPerformanceCounter's) */
+  float delta_seconds;      /* since the frame before it in that count (1/60 for the first, and at most 0.25 after a
+                               pause: time_us gives the clock itself) */
+  float x;                  /* the panel's place on the display now (its anchor applied), in the display's pixels: the */
+  float y;                  /*   list stays in the panel's own pixels, as submit's do, and GraceUI moves it there */
+  float width;
+  float height;
+  uint32_t display_width;   /* the back buffer's size */
+  uint32_t display_height;
+  uint32_t flags;           /* GRACEUI_PRESENT_MENU_OPEN, or 0 */
+  float spent_us;           /* the mod's callbacks together in the frame before it in that count, in microseconds on
+                               GraceUI's clock: what its budget weighs (0 if none of them ran then) */
+  uint32_t reserved2;       /* 0 */
+} GraceUiPresentFrame;
+
+/* `list` comes zeroed but for its size and command_size (sizeof(GraceUiDrawCommand)), which the callback may set to its
+ * own stride; it writes the counts, the generation and the array pointers, as for submit. */
+typedef uint32_t (*GraceUiPresentCallback)(void* user, const GraceUiPresentFrame* frame, GraceUiDrawList* list);
+
+typedef struct GraceUiPresentHook {
+  uint32_t size;
+  uint32_t vertex_capacity;   /* the most vertices a list it draws holds: 1 to GRACEUI_DRAW_VERTEX_BYTES_MAX's 13,107 */
+  uint32_t index_capacity;    /* ... indices: 1 to GRACEUI_DRAW_INDEX_BYTES_MAX's 131,072 */
+  uint32_t command_capacity;  /* ... commands: 1 to GRACEUI_DRAW_COMMANDS_MAX */
+  GraceUiPresentCallback callback; /* null: the panel's callback cleared (the capacities are then not read) */
+  void* user;                 /* given back to it as is */
+} GraceUiPresentHook;
+
 /* ---- Input (D77): one holder in the process at a time, answered at once. */
 
 #define GRACEUI_HOLDER_MENU 1u  /* GraceUI's menu (never a mod's request) */
@@ -466,7 +546,8 @@ typedef struct GraceUiHotkeyDesc {
 #define GRACEUI_EVENT_INPUT_ENDED 8u /* the mod's holder ended: why; once, after its other events */
 #define GRACEUI_EVENT_PAD 9u         /* with GRACEUI_WANT_PAD: a pad button's press or release (button, pressed, pad) */
 /* From ABI 1.2 (D180), to every mod that polls with an event of 1.2's size: */
-#define GRACEUI_EVENT_DISPLAY 10u    /* the display: once after warm-up, then after each change of its size or ui.scale */
+#define GRACEUI_EVENT_DISPLAY 10u    /* the display: once after warm-up, then after each change of its size or ui.scale,
+                                        and from ABI 1.9 (D268) of Plain text */
 /* From ABI 1.4 (D210), to a mod connected with ABI minor 4 or more: */
 #define GRACEUI_EVENT_HOTKEY_CHANGED 11u /* the player changed a hotkey's key or pad chord (hotkey_id): describe_hotkey
                                             gives it as it is now */
@@ -487,6 +568,10 @@ typedef struct GraceUiHotkeyDesc {
 #define GRACEUI_BUTTON_MIDDLE 2u
 #define GRACEUI_BUTTON_X1 3u
 #define GRACEUI_BUTTON_X2 4u
+
+/* What pressed a hotkey (GraceUiEvent.hotkey_by, ABI 1.7, D243). */
+#define GRACEUI_HOTKEY_BY_KEY 1u   /* its key */
+#define GRACEUI_HOTKEY_BY_CHORD 2u /* its pad chord (D204) */
 
 typedef struct GraceUiEvent {
   uint32_t size;       /* set by the caller to sizeof(GraceUiEvent) */
@@ -521,7 +606,22 @@ typedef struct GraceUiEvent {
   float scale;             /* the effective scale, (display_height / 1080) x ui_scale, GraceUI's own text's (§3.13) */
   float content_scale;     /* scale / ui_scale_default: a mod's design size at 1080 lines and the default Menu size */
   float faces_scale;       /* the content scale the mod's GRACEUI_FACE_SCALED faces were baked at (0 if it has none) */
-  uint32_t reserved3;
+  /* From ABI 1.7 (D243), in a word that was reserved, so an event of 1.2's size holds it: with GRACEUI_EVENT_HOTKEY,
+   * what made the presses `count` counts, GRACEUI_HOTKEY_BY_KEY and GRACEUI_HOTKEY_BY_CHORD (both, when both did).
+   * 0 from a GraceUI without has_cap("hotkey-by"), which wrote 0 here. */
+  uint32_t hotkey_by;
+  /* From ABI 1.6 (D226): a file command's file, uploaded in the browser view on this PC (§7.2 item 18). With
+   * GRACEUI_EVENT_COMMAND, GraceUI writes the file's bytes into the mod's buffer beside the frame; a buffer too small
+   * answers GRACEUI_FULL with both lengths set, and the event waits for the next poll. GraceUI keeps no copy once it is
+   * written. A mod whose event is smaller than this never gets a file command: GraceUI answers it not_now itself. */
+  uint8_t* file;           /* the mod's buffer for the file, or null */
+  uint64_t file_capacity;  /* its size in bytes: GRACEUI_UPLOAD_MAX always suffices */
+  uint64_t file_length;    /* the file's length, 0 when the command has none; with GRACEUI_FULL, the size needed */
+  /* From ABI 1.9 (D268): with GRACEUI_EVENT_DISPLAY, GraceUI's Plain text, as connect's plain_text. A mod whose event is
+   * smaller than this still gets the display event, without it, and one more when only Plain text changed. A GraceUI
+   * without has_cap("plain-text") leaves it as the mod set it. */
+  uint32_t plain_text;
+  uint32_t reserved19;  /* 0 */
 } GraceUiEvent;
 
 /* ---- A space (D75, D81, D169): the mod's pages, topics and commands, as the bridge protocol's frames (§6). The same
@@ -531,6 +631,7 @@ typedef struct GraceUiEvent {
 #define GRACEUI_VIEW_GAME 1u    /* the in-game menu shows the space */
 #define GRACEUI_VIEW_BROWSER 2u /* the browser view serves it: GraceUI's server runs while a space asks (§7.2 item 1) */
 #define GRACEUI_FRAME_FROM_PAGE_MAX 16384u /* a frame from a view: a sub, an unsub or a cmd, at most this many bytes */
+#define GRACEUI_UPLOAD_MAX 33554432u       /* an uploaded file, at most 32 MiB (ABI 1.6, D226) */
 #define GRACEUI_FRAME_TO_PAGE_MAX 262144u  /* a frame to a view: a state, rows or a result, at most this many bytes */
 #define GRACEUI_ANSWER_DEADLINE_MS 10000u  /* a command unanswered this long is answered internal by GraceUI */
 #define GRACEUI_SLOW_ANSWER_DEADLINE_MS 90000u  /* one the space's page data names in slow_commands (protocol 1.6,
@@ -685,6 +786,15 @@ typedef struct GraceUiApi1 {
    * GRACEUI_EVENT_NONE, then waits again; a wake with nothing to poll can happen and costs one poll. GraceUI never calls
    * the mod's code to wake it. One event for the connection's life; since GraceUI 0.2.17 (GRACEUI_CAP_WAKE). */
   GraceUiStatus (*wake_event)(GraceUiConsumer consumer, void** event);
+
+  /* ---- ABI 1.8 (GraceUI 0.2.52, D259). */
+
+  /* Sets, replaces or clears (a null callback) the callback that draws one of the mod's panels each frame (above):
+   * GRACEUI_OK; _REFUSED (a panel not the mod's, a hook null or below its size, capacities outside their bounds, a
+   * callback set while the mod's are suspended (clearing one is taken), or called from inside a callback); _FULL (GRACEUI_PRESENT_HOOKS_PER_MOD, or the
+   * session's). Setting one closes the mod's registration window, as its first submit does. It may wait for the frame
+   * being drawn to end; GraceUI's present thread never waits for it. Since GraceUI 0.2.52 (GRACEUI_CAP_ON_PRESENT). */
+  GraceUiStatus (*set_on_present)(GraceUiConsumer consumer, uint64_t panel_id, const GraceUiPresentHook* hook);
 } GraceUiApi1;
 
 /* Whether `api`'s size covers `slot` (a member of GraceUiApi1): call a slot only then. */

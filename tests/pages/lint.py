@@ -6,7 +6,7 @@ eldennet-changes §19 item 2).
     python3 -I tests/pages/lint.py --graceui <a GraceUI checkout> src/en-overlay/pages/space.toml
 
 It runs `tools/pages/build.py --lint` of the GraceUI checkout given, once every file that lint reads is the pinned
-commit's, by its SHA-256 (the pins below, GraceUI 92fc19c, the commit third_party/graceui-sys comes from). A checkout at
+commit's, by its SHA-256 (the pins below, GraceUI 7c26477, the commit third_party/graceui-sys comes from). A checkout at
 another commit fails with the file that differs: move the pins with the vendored headers. Standard library only.
 """
 import argparse
@@ -15,14 +15,14 @@ import pathlib
 import subprocess
 import sys
 
-COMMIT = "92fc19c"
+COMMIT = "7c26477"
 PINS = {
-    "tools/pages/build.py": "724a8bbf0c5d4d77b6681098deb9a9a6ea44229b7399c89005388a63bf6f81a9",
+    "tools/pages/build.py": "74ab82c029d8ee852b53a271c1be30032f6e51388c7435fc397a45442a26f7fc",
     "tools/protocol/generate.py": "d5bd23b02647a25e0196a42aa94f7912bbcdabf24ad40aa17c8247d3f88c2607",
-    "src/grace-protocol/protocol.toml": "23ef2cb84f7a00f93f63b85019fefddcd3e5294ab071f5b205237b7d92fae370",
+    "src/grace-protocol/protocol.toml": "38923fadfc21f0b5ad09b48fccef7f83baaaf011fe0a2e6b7026c45392efb1a8",
     # The built-in spaces, which the lint reads for the pages other spaces may link to ("graceui/<page>").
     "src/grace-pages/spaces/graceui/space.toml": "b5b18b65bb41dbfd22f4078bce44095e7108e0d93c23427b8f2248cc5d9847bf",
-    "src/grace-pages/spaces/demo/space.toml": "7f0d328bf62a712e0a8454a177e3d573fa49791baf0751c1897841f365773190",
+    "src/grace-pages/spaces/demo/space.toml": "49a65f2476abd7270013a1f223c78ce6abcc8f91b8f4cefe78f8fa32a2d243eb",
 }
 
 

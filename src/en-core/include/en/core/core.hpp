@@ -21,8 +21,10 @@
 // Augur (en-augur, ARCH §8; part 11) runs in every step, before anything that consumes the step's events: the slice
 // judges the input first (the gate, the phases, the ladder), because Augur's Lifecycle source reads what it changed on
 // the same step, and then Augur takes the same input and answers the step's events, which the bus dispatches (none of
-// v0.1's subsystems subscribes yet) into Outputs::events. AugurView is what en-core supplies Augur at v0.1.
+// v0.1's subsystems subscribes yet) into Outputs::events. AugurView is what en-core supplies Augur.
+#include <array>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <optional>
 #include <span>
@@ -40,7 +42,10 @@
 #include "en/core/gate.hpp"
 #include "en/core/identity.hpp"
 #include "en/core/knowledge.hpp"
+#include "en/core/lived.hpp"
+#include "en/core/memory_job.hpp"
 #include "en/core/predicates.hpp"
+#include "en/core/store_path.hpp"
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/llm.hpp"
@@ -113,10 +118,40 @@ struct PlaythroughId {
 
 struct CoreInput {
   struct Tick {};  // C16: the 100 ms tick, for time that passes with no snapshot
+  // Pause AI for this session (D15; PAGES §4.6.1): on, the ladder stands at L2 with the reason "AI paused" and no model
+  // request goes out (ARCH §1.5, §6.8); off, it climbs back to what the rest of the state gives. Never stored: every
+  // core starts with it off.
+  struct Pause {
+    bool on = false;
+  };
+  // The account the shell found under the saves folder (MEM §8.2): with it, each playthrough opens its file. It names
+  // the player's account, so it is never recorded or logged. 0: the shell looked and found none (MEM §8.2 step 4):
+  // memory is off for the session, with a toast at the first playthrough.
+  struct Account {
+    std::uint64_t steamid64 = 0;
+  };
+  // History › Memories' Forget (MEM §9.5; PAGES §4.6.5), through the space's one command path: one persona of the
+  // journey, or the whole journey when `persona` is empty. Refused while a conversation is open (Core::can_forget).
+  struct Forget {
+    std::uint16_t journey = 1;
+    std::string persona;
+  };
+  // The shell's spill ring (MEM §8.6) when it changes: `behind`, events not being saved (a toast as it turns on);
+  // `pages_held`, the ring full, so the chat shows no new page until it drains (they wait, as for a hidden overlay).
+  struct StoreBacklog {
+    bool behind = false;
+    bool pages_held = false;
+  };
+  // The player's answer to the rollback choice (MEM §9.1); the panel that asks is slice 3's.
+  struct MemoryChoice {
+    proto::db::Choice choice = proto::db::Choice::Forget;
+  };
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
-  // event (C10) and the model client's health, which the shell passes when it changes.
+  // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
+  // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
-               proto::LlmEvent, proto::NetHealth>
+               proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
+               Forget>
       payload;
 };
 
@@ -128,6 +163,7 @@ struct State {
   Unclean gate_why = Unclean::Loading;  // the last snapshot's verdict
   bool dormant = true;                  // speech off: the gate is closed, or not in a world (§6.8)
   bool badge = false;                   // "EldenNet paused (multiplayer)" is up
+  bool ai_paused = false;               // Pause AI is on (D15): L2 at most, for the reason "AI paused"
   std::optional<BannerReason> banner;   // the L1 banner, once shown (it stays)
   std::uint64_t snapshots = 0;          // processed
   std::uint64_t playthroughs = 0;       // entered (a new identity each)
@@ -154,19 +190,27 @@ struct Outputs {
   bool ai_allowed = false;               // C15: network calls allowed (the gate open, and L2 or above)
   State state;
   std::vector<Change> changes;
-  std::vector<augur::Event> events;  // Augur's events of the step, in dispatch order (ARCH §8.9)
+  // Augur's events of the step, in dispatch order (ARCH §8.9), then the conversation's commits as events, each with its
+  // audience frozen (MEM §1.1): ConversationStarted, PlayerSaid, NpcSaid (at a reply's first page), ConversationEnded.
+  std::vector<augur::Event> events;
   proto::UiModel ui;                 // C6: what the surfaces show after this step, whole (the newest wins)
-  std::vector<proto::LlmRequest> requests;  // C9: to submit, in order (Service::submit); none while !ai_allowed (C4)
+  // C9: to submit, in order (Service::submit); none while !ai_allowed (C4) or while AI is paused (D15).
+  std::vector<proto::LlmRequest> requests;
+  std::vector<CallNote> calls;              // the conversation's notes of `requests`, for the calls' record (calls.hpp)
   std::vector<proto::RequestId> cancels;    // C9: live requests to cancel (Service::cancel)
   // The step's commits, already applied to the core's event log (log()): chat text, so never for a log file, a
   // recording or a numbers-only report (PV rules).
   std::vector<Commit> commits;
   std::optional<EndReason> ended;  // a conversation ended on this step
+  // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
+  std::vector<proto::DbRequest> db;
 };
 
-// What en-core supplies Augur (ARCH §8.1), for what v0.1 knows. There are no personas and no cards until content
-// exists (v0.2, v0.4): every character classifies as Mute, and the Tarnished as Player. The predicates are v0.1's
-// (predicates.hpp); no persona perceives yet; the seed root is 0 until the store's playthrough key exists.
+// What en-core supplies Augur (ARCH §8.1). The Tarnished classifies as Player; a character bound to a persona of the
+// loaded content (identity.hpp) as that persona, at the stage the knowledge's view gives it; every other character as
+// Mute until cards and character profiles exist (v0.4). A persona may perceive while it is conscious at its active
+// stage and that stage does not mute it (MEM §1.2; Augur checks it is alive). The predicates are v0.1's
+// (predicates.hpp); the seed root is 0 until the store's playthrough key exists.
 class AugurView final : public augur::AugurCtx {
  public:
   explicit AugurView(const Predicates& predicates) : predicates_(predicates) {}
@@ -180,8 +224,11 @@ class AugurView final : public augur::AugurCtx {
   std::optional<proto::ChrHandle> player;  // the Tarnished's handle at the last snapshot
   PredicateFacts facts;
   std::uint64_t seed_root = 0;
+  const Directory* directory = nullptr;  // the loaded content's personas; none before a load
+  const KnowledgeView* known = nullptr;  // each persona's active stage
 
  private:
+  [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
   const Predicates& predicates_;
 };
 
@@ -243,6 +290,21 @@ class Core {
   // for the profile editor's states (S7.2.b).
   [[nodiscard]] const std::vector<LayerFinding>& layer_findings() const noexcept { return layer_findings_; }
   [[nodiscard]] const MemoryLog& log() const noexcept { return log_; }
+  // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
+  [[nodiscard]] const StorePath& store() const noexcept { return store_; }
+  // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
+  [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
+  // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
+  // now"; and whether a perceived one lies dead (Playthrough's "Fell").
+  [[nodiscard]] std::vector<std::pair<std::string, bool>> present() const;
+  // How many forgets the core has sent the store (the shell reads the pages' data again after each).
+  [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
+  // Whether a memory job is in flight (its input asked for, or its request out).
+  [[nodiscard]] bool memory_busy() const noexcept { return memory_run_.has_value(); }
+  // Whether a lived update is due and waits for its quiet moment (MEM §13.2).
+  [[nodiscard]] bool lived_waiting() const noexcept {
+    return std::any_of(lived_due_.begin(), lived_due_.end(), [](const auto& d) { return d.second.due(); });
+  }
   [[nodiscard]] const Conversation& conversation() const noexcept { return conversation_; }
   [[nodiscard]] proto::NetHealth net() const noexcept { return net_; }
 
@@ -277,6 +339,16 @@ class Core {
   void run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, Mono now, Outputs& out);
   void climb(Mono at, Outputs& out);
   void run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
+  void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
+  void on_store(const proto::DbResult& r, Mono now, Outputs& out);
+  void choice_model(Mono now, Outputs& out);
+  void run_memory(Mono at, Outputs& out);
+  void on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& out);
+  void send_memory(Mono at, Outputs& out);
+  void on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out);
+  void on_lived_input(const proto::db::LivedInputResult& r, const std::string& persona, Mono at, Outputs& out);
+  void on_lived_reply(const proto::ChatResult& result, Mono at, Outputs& out);
+  [[nodiscard]] bool claim_holds(std::size_t persona, std::string_view key) const;
   void init();
 
   State state_;
@@ -305,9 +377,42 @@ class Core {
   Conversation conversation_;
   Directory directory_;
   bool content_loaded_ = false;
+  bool no_account_ = false;        // the shell found no account (MEM §8.2): toasted once, at the first playthrough
+  bool no_account_told_ = false;
+  CoreInput::StoreBacklog backlog_;  // the shell's spill ring
+  // The rollback choice's panel (choice.hpp): up in the model now, its id, when it closed with no answer, and the talk
+  // key pressed while it waits.
+  bool choice_up_ = false;
+  std::uint32_t choice_id_ = 0;
+  std::optional<Mono> choice_closed_at_;
+  bool choice_wanted_ = false;
+  std::uint64_t forgets_ = 0;
   std::vector<LayerFinding> layer_findings_;
   std::vector<ContentError> content_warnings_;
   MemoryLog log_;
+  StorePath store_;
+  // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
+  std::vector<std::array<std::uint32_t, 3>> stage_moves_;
+  bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play
+  // The memory job in flight (MEM §3.2): one at a time, its input, its tries and its request.
+  struct MemoryRun {
+    proto::MemoryJob job;
+    std::optional<JobInput> input;
+    std::optional<proto::RequestId> request;
+    int tries = 0;  // retries spent in this run (at most 2)
+    std::optional<Mono> retry_at;
+    JobFailure failure = JobFailure::None;
+    bool lived = false;  // a lived job (MEM §13): its input instead of the journal's
+    std::optional<LivedJobInput> lived_input;
+  };
+  // The lived layer's due counts, last updates and failed attempts, per persona (MEM §13.2), in RAM.
+  std::map<std::string, LivedDue> lived_due_;
+  std::map<std::string, proto::Pt> lived_next_;  // the earliest play time of its next update
+  std::map<std::string, int> lived_attempts_;
+  std::optional<MemoryRun> memory_run_;
+  std::optional<Mono> calm_since_;
+  proto::RequestId next_memory_id_ = kMemoryRequests;
+  std::vector<ContentFile> memory_prompts_;  // the pack's prompts/memory/
   proto::NetHealth net_;
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation

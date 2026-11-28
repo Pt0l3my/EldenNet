@@ -220,7 +220,7 @@ void check_read_reports(const Paths& p) {
   const gal::report::Vocabulary* kinds[] = {&gal::lodestar::vocabulary()};
   bool missing = false;
   bool refused = false;
-  if (const auto text = read_text(folder / "lodestar-found.json", gal::report::kMaxReportBytes)) {
+  if (const auto text = read_text(folder / "lodestar-found.json", gal::lodestar::vocabulary().max_bytes)) {
     const auto result = gal::report::lint(*text, kinds);
     refused = refused || !result;
     say("read report=lodestar-found.json lint=%s problems=%zu bytes=%zu", result ? "clean" : "refused",
@@ -343,6 +343,8 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
     // it answers.
     wb->block().control.spike.store(static_cast<std::uint32_t>(c.o.spike), std::memory_order_release);
     if (c.o.read) {
+      // The round's plan first: the round reads it once, after it has seen the request.
+      wb->block().probe_plan.store(c.o.read_plan, std::memory_order_release);
       wb->block().control.probe.store(static_cast<std::uint32_t>(w::ProbeRequest::Read), std::memory_order_release);
     }
   }
@@ -411,6 +413,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.console = c.o.console;
   plan.read = c.o.read && inject_dll;
   plan.read_pace_s = c.o.read_pace_s;
+  plan.read_plan = c.o.read_plan;
   plan.spike = c.o.spike;
   if (c.o.spike == w::Spike::S0a || c.o.spike == w::Spike::S0dCrash) plan.run_timeout_s = c.o.run_timeout_s;
   plan.crash_when_ready = c.o.spike == w::Spike::S0dCrash;
@@ -526,6 +529,14 @@ int do_start(Ctx& c) {
         gr.version[1], gr.version[2], gr.abi_major, gr.abi_minor, gr.files, gr.checked);
     if (gr.result != GraceCheck::Ok && !c.o.read && c.o.spike == proto::watch::Spike::None) {
       tell_error(ErrorCode::E12, error_text(ErrorCode::E12, graceui_problem(gr)));
+    }
+    // A read round does not use GraceUI, installed or not: say so on the console (no dialogue to click away), so
+    // that nobody waits for its notices or its keys.
+    if (c.o.read && gr.result != GraceCheck::NoFolder) {
+      say("read graceui=installed used=0");
+      console_line("GraceUI is installed, but the read-only round does not load it: the round's panel and the Pause "
+                   "key are the launcher's.",
+                   "EldenNet read: ");
     }
   }
   // A test package's run (--expect-graceui, the package's own graceui.toml): the game's GraceUI folder must hold the

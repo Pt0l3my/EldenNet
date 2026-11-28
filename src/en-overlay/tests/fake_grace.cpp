@@ -92,6 +92,9 @@ uint32_t has_cap(const char* name, uint64_t length) {
   return 0;
 }
 
+// Whether this GraceUI has 0.2.61's Plain text for mods (D268).
+bool plain_cap() { return has_cap(GRACEUI_CAP_PLAIN_TEXT, std::strlen(GRACEUI_CAP_PLAIN_TEXT)) != 0; }
+
 GraceUiStatus connect(const GraceUiConnectRequest* request, GraceUiConnectAnswer* answer) {
   Grace& g = *g_fake;
   if (request == nullptr || answer == nullptr || request->size < sizeof(GraceUiConnectRequest)) return GRACEUI_REFUSED;
@@ -107,11 +110,15 @@ GraceUiStatus connect(const GraceUiConnectRequest* request, GraceUiConnectAnswer
   answer->abi_minor = GRACEUI_ABI1_MINOR;
   answer->floor = g.connect_status == GRACEUI_TOO_OLD ? request->floor : 0;
   answer->consumer = g.connect_status == GRACEUI_OK || g.connect_status == GRACEUI_INACTIVE ? kMe : 0;
-  if (answer->size >= sizeof(GraceUiConnectAnswer)) {
+  if (answer->size >= offsetof(GraceUiConnectAnswer, display_height) + sizeof answer->display_height) {  // ABI 1.2's
     answer->ui_scale = 1.25f;
     answer->ui_scale_default = 1.25f;
     answer->display_width = g.display_width;
     answer->display_height = g.display_height;
+  }
+  // ABI 1.9's (D268), with the cap: the player's Plain text; without it the mod's bytes are left as the mod set them.
+  if (answer->size >= sizeof(GraceUiConnectAnswer) && plain_cap()) {
+    answer->plain_text = g.plain_text;
   }
   return g.connect_status;
 }
@@ -157,9 +164,11 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
     if (size >= sizeof(GraceUiEvent)) {
       char* frame = event->frame;
       const std::uint64_t capacity = event->frame_capacity;
+      const std::uint32_t mods_plain = event->plain_text;
       *event = e;
       event->frame = frame;
       event->frame_capacity = capacity;
+      if (!plain_cap()) event->plain_text = mods_plain;  // a GraceUI before 0.2.61's bytes
     } else {
       std::memcpy(static_cast<void*>(event), &e, 16);
     }
@@ -187,7 +196,8 @@ GraceUiStatus register_texture(GraceUiConsumer me, const GraceUiTextureDesc* t, 
   return GRACEUI_OK;
 }
 
-// A face before warm-up (D139): a file of some bytes (the fake reads no font), 6 to 128 px; too late after it.
+// A face before warm-up (D139): a file of some bytes (the fake reads no font), 6 to 128 px; too late after it. A mod
+// may register two (GRACEUI_FACES_PER_MOD), and EldenNet (the id `eldennet`) eight (GRACEUI_FACES_ELDENNET).
 GraceUiStatus register_face(GraceUiConsumer me, const GraceUiFaceDesc* face, uint32_t* id) {
   Grace& g = *g_fake;
   if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
@@ -199,7 +209,7 @@ GraceUiStatus register_face(GraceUiConsumer me, const GraceUiFaceDesc* face, uin
       face->pixel_height > 128 || (face->flags & ~GRACEUI_FACE_SCALED) != 0) {
     return GRACEUI_REFUSED;
   }
-  if (g.faces.size() >= GRACEUI_FACES_PER_MOD) return GRACEUI_FULL;
+  if (g.faces.size() >= (g.id == "eldennet" ? GRACEUI_FACES_ELDENNET : GRACEUI_FACES_PER_MOD)) return GRACEUI_FULL;
   g.faces.push_back(Face{face->pixel_height, face->flags, face->data_length});
   *id = kFirstModFace + static_cast<std::uint32_t>(g.faces.size() - 1);
   return GRACEUI_OK;
@@ -226,6 +236,7 @@ GraceUiStatus glyph_table(GraceUiConsumer me, uint32_t face, GraceUiGlyphTable* 
   table->atlas = kAtlas;
   table->glyphs = glyphs.data();
   ++g.glyph_tables;
+  ++g.glyph_tables_of[face];
   return GRACEUI_OK;
 }
 
@@ -533,6 +544,14 @@ GraceUiStatus wake_event(GraceUiConsumer me, void** event) {
   return GRACEUI_OK;
 }
 
+// ABI 1.8's (D259): EldenNet does not opt in to drawing a panel each frame, so any call is counted, and refused.
+GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t, const GraceUiPresentHook*) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  ++g.present_sets;
+  return GRACEUI_REFUSED;
+}
+
 }  // namespace
 
 Grace::Grace() {
@@ -561,6 +580,7 @@ Grace::Grace() {
   table.set_caret = &set_caret;
   table.describe_hotkey = &describe_hotkey;
   table.wake_event = &wake_event;
+  table.set_on_present = &set_on_present;
   tables().clear();
 }
 
@@ -575,13 +595,14 @@ const GraceUiApi1* Grace::api() {
   return &table;
 }
 
-void Grace::press(const std::string& action, std::uint32_t count) {
+void Grace::press(const std::string& action, std::uint32_t count, std::uint32_t by) {
   if (holding) return;  // a hotkey fires only while no holder has input (D77)
   for (std::size_t i = 0; i < hotkeys.size(); ++i) {
     if (hotkeys[i].action == action) {
       GraceUiEvent e = event_of(GRACEUI_EVENT_HOTKEY);
       e.hotkey_id = static_cast<std::uint32_t>(i + 1);
       e.count = count;
+      e.hotkey_by = std::find(caps.begin(), caps.end(), "hotkey-by") != caps.end() ? by : 0u;
       queue(*this, e);
     }
   }
@@ -696,7 +717,13 @@ void Grace::display() {
   e.scale = 1.25f;
   e.content_scale = 1.0f;
   e.faces_scale = faces.empty() ? 0.0f : 1.0f;
+  e.plain_text = plain_text;  // poll writes it only with the cap
   queue(*this, e);
+}
+
+void Grace::set_plain_text(bool on) {
+  plain_text = on ? 1u : 0u;
+  display();
 }
 
 std::uint64_t Grace::panel_of(const std::string&) const { return panels.size() == 1 ? panels.begin()->first : 0; }

@@ -68,6 +68,39 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   and 720 bytes, a page's 116 chars and 180 bytes, a name's 48 bytes and a toast's 160) are constants beside them.
 - **The model client's health** (`llm.hpp`'s `NetHealth`): whether the dialogue slot has a model it can use now, as
   the shell reads it from en-llm's handle, for the core's ladder (ARCH §6.8); it names no provider, model or key.
+- **The model calls' record and Pause AI** (`calls.hpp`; PAGES §4.6.1, §4.6.2; D15, D18): `CallsView`, the rows
+  (`CallRow`: when it was sent, the slot, the purpose, the speaker as shown, the provider and model that answered, the
+  first token, the total, tokens in and out and a cost where reported, the attempts, the outcome, the error class and
+  HTTP status, and the displayed text once shown) newest first, 20 kept or 200 in developer mode, and `CallUsage`;
+  PAGES' words for the purposes and outcomes and ours for the error classes (`words`, `error_words`), the check on a
+  model id a row may show (`shown_model`, PV5), and Pause AI's reason and refusals in words. Plain data that en-core
+  builds and en-overlay's space publishes: never a prompt, an unshown answer, a key, a base URL or a server's message.
+  `Usage` carries `cost` (-1: not reported) since the record came. A row also holds System › Traces' two times, its
+  queue and a line's first page shown, which AI › Requests does not show.
+- **System › Traces and Performance** (`traces.hpp`, `perf.hpp`; PAGES §4.6.7; DESIGN §1.3's C3 and C5): `TracesView`,
+  each line's call (`TraceRow`: its kind, slot, queue, first token, first page shown, total and verdict, every time from
+  its send, and no text) newest first, and `TraceSummary` (the session's calls for a line, the lines shown and those
+  that ended with none, the first pages' median and 90th percentile, the first tokens' median); `line_of` (which
+  purposes are lines), `verdict_of` (ARCH §11.7's one rule: quick within 1.6 s, acceptable within 3.0 s, slow beyond; a
+  call-out by DESIGN §1.4's 1.5 s and 2.5 s; none for an own-initiative line), C5's targets (cloud 1.6 s and 3.0 s,
+  local 2.5 s and 4.5 s), the nearest-rank `percentile`, and PAGES' words for the kinds and verdicts. `PerfView`:
+  EldenNet's own steps' times (`StepTimes`: steps, their sum, p99 and longest; the reader's, each reading's, the
+  core's) and the conversations' log in memory, with C3's limits for the reader's step (`kReaderMeanUs`,
+  `kReaderP99Us`).
+- **BLAKE3** (`blake3.hpp`; WHY§174, MEM §8.3): our own, from the specification, in its three modes: the hash (the
+  launcher's backup manifests, ARCH §4.4), the keyed hash and the derive-key mode (the playthrough's fingerprint, whose
+  key is derived from a context string). A 32-byte digest of a stream fed in pieces of any size, with no allocation.
+  It moved here from en-launcher with v0.3, so that en-core and the launcher share one implementation.
+- **The store's messages** (`store.hpp`; ARCH §1.3's C8, MEM §8.6): `DbRequest` (a sequence number and one of
+  `Open`, `Resolve`, `Close`, `Append`, `AppendPage`, `ConvOpen`, `ConvClose`, `UpsertJob`, `CommitJournal`,
+  `CommitLived`, `PutFacts`, `Forget`, `Checkpoint` and the queries `Bundle`, `JobInput`, `LivedInput`,
+  `EventsForFold`) and `DbResult` (the same number and one of `Done`, `Opened`, `Resolved`, `JobSaved`, `Failed`,
+  `Tripped` and the queries' rows), with the rows they carry: `StoredEvent` with its frozen `AudienceRow`s, `FactRow`,
+  `ConversationRow`, `JournalVersion`, `LivedVersion`, `MemoryJob` and `PlaythroughKey` (the fingerprint and the
+  name's hash, never the name); `Opened` with its `Rollback` (Clean, Trimmed or Choice) and, for the choice's panel
+  (O144), `RollbackSummary`: ids and numbers only (counts per kind, the newest items, the stages undone). `How` is here, and Augur's is this one. Ids are 64-bit (`EventId`, `RowId`) and play
+  time is `Pt`, in milliseconds. These messages carry chat and model text, so unlike the others they have **no JSON
+  form**: they go from T6 to T9 and back, and are never logged, recorded or reported (PV rules).
 - **The JSON caps** (`json.hpp`, ARCH §10.2): `parse_json(text)` parses a JSON text only once it is at most 256 KB
   and nested at most 32 deep, both checked before nlohmann/json sees it (`within_depth` counts brackets outside
   strings, without parsing), and never throws for what the text holds. `read_json<T>(text)` parses within the caps
@@ -131,7 +164,9 @@ another); fields left out keep their defaults; malformed JSON refused with its p
 and just over; `Expected` through copies, moves and assignments between its two states with no object leaked, and
 with a value whose constructor is private; the fixed containers at and past their capacity, UTF-8 cut at whole
 characters, the flag sets' bits; a backend of the test's own driven through the interface with a token; and the guard:
-the answer when nothing throws, the fallback with only its own component tripped when anything is thrown.
+the answer when nothing throws, the fallback with only its own component tripped when anything is thrown; BLAKE3's
+three modes against 16 of each of its published vectors, whole and in pieces of seven sizes; and the store messages'
+words and which requests take the speech reserve.
 
 CTest also runs R1's compile-fail tests (`tests/compile_fail/game_thread.cpp`, in every build, the cross builds too:
 they only compile): copying a token, copying one from a reference, assigning one and making one without `issue()`,

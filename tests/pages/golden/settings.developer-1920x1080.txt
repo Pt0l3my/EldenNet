@@ -9,55 +9,77 @@ text    ink.mute       30, 145   21x30   glyphs 2 "AI"
 line    rule           30, 185  240x1   
 text    ink.mute       30, 195  106x30   glyphs 10 "Characters"
 line    rule           30, 235  240x1   
-text    ink.mute       30, 245   64x30   glyphs 6 "System"
+text    ink.mute       30, 245   74x30   glyphs 7 "History"
 line    rule           30, 285  240x1   
-text    ink.hi         30, 295   85x30   glyphs 8 "Settings"
-fill    tint.select     0, 335  300x40  
-fill    gold            0, 335    3x40  
-text    gold.hi        50, 343   76x25   glyphs 9 "Developer"
+text    ink.mute       30, 295   64x30   glyphs 6 "System"
+line    rule           30, 335  240x1   
+text    ink.mute       30, 345   53x30   glyphs 5 "Tools"
+line    rule           30, 860  240x1   
+text    ink.hi         30, 870   85x30   glyphs 8 "Settings"
+fill    tint.select     0, 910  300x40  
+fill    gold            0, 910    3x40  
+text    gold.hi        50, 918   76x25   glyphs 9 "Developer"
+line    rule           30, 950  240x1   
+text    ink.mute       30, 960   42x30   glyphs 4 "Docs"
+line    rule           30,1000  240x1   
+text    ink.mute       30,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
 text    ink.faint     353,  15   51x25   glyphs 6 "Search"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
+fill    ground.well  1626,  10  148x35   r3
+text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  179x45   clip1 glyphs 9 "Developer"
 text    ink.mute      340, 136  472x25   clip1 glyphs 49 "Options for testing EldenNet and reporting its problems."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x275  r5 clip1
-stroke  rule          340, 201 1540x275  r5 w1 clip1
+fill    ground.2      340, 201 1540x300  r5 clip1
+stroke  rule          340, 201 1540x300  r5 w1 clip1
 text    gold          365, 221   86x20   clip1 glyphs 9 "Developer"
 text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
 line    rule          365, 256 1490x1    clip1
 text    ink.hi        365, 272  141x28   clip1 glyphs 14 "Developer views"
-text    ink.mute      365, 306 1443x25   clip1 glyphs 141 "Turns on the F11 debug view in game, for testers. It shows EldenNet's own numbers and words, never story or chat. Takes effect the next time the game starts. Default: Off."
+text    ink.mute      365, 306 1460x25   clip1 glyphs 139 "Turns on the F11 debug view in game from the next start, and Tools › Workshop in the browser at once. Both are for testers; Workshop shows spoilers and the text sent to the "
+text    ink.mute      365, 331  169x25   clip1 glyphs 18 "model. Default: Off."
 fill    ground.well  1805, 272   50x28   r14 clip1
 stroke  edge         1805, 272   50x28   r14 w1 clip1
 circle  ink.mute     1809, 276   20x20   clip1
-line    rule          365, 341 1490x1    clip1
-text    ink.hi        365, 357  141x28   clip1 glyphs 14 "Record sessions"
-fill    ground.well  1805, 357   50x28   r14 clip1
-stroke  edge         1805, 357   50x28   r14 w1 clip1
-circle  ink.mute     1809, 361   20x20   clip1
-line    rule          365, 401 1490x1    clip1
-text    ink.hi        365, 417   94x28   clip1 glyphs 9 "Log detail"
-stroke  edge         1505, 412  350x38   r3 w1 clip1
-text    ink.mute     1510, 419   76x25   clip1 glyphs 8 "Errors only"
-text    ink.mute     1603, 419   68x25   clip1 glyphs 8 "Warnings"
-fill    ground.3     1681, 413   86x36   r3 clip1
-text    gold.hi      1699, 419   51x25   clip1 glyphs 6 "Normal"
-text    ink.mute     1778, 419   68x25   clip1 glyphs 8 "Detailed"
-fill    ground.2      340, 496 1540x175  r5 clip1
-stroke  rule          340, 496 1540x175  r5 w1 clip1
-text    gold          365, 516   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 546 1490x1    clip1
-text    ink.hi        365, 551   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862, 554  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-text    gold         1835, 551    9x28   clip1 glyphs 1 "→"
-line    rule          365, 601 1490x1    clip1
-text    ink.hi        365, 606   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862, 609  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-text    gold         1835, 606    9x28   clip1 glyphs 1 "→"
+line    rule          365, 366 1490x1    clip1
+text    ink.hi        365, 382  141x28   clip1 glyphs 14 "Record sessions"
+fill    ground.well  1805, 382   50x28   r14 clip1
+stroke  edge         1805, 382   50x28   r14 w1 clip1
+circle  ink.mute     1809, 386   20x20   clip1
+line    rule          365, 426 1490x1    clip1
+text    ink.hi        365, 442   94x28   clip1 glyphs 9 "Log detail"
+stroke  edge         1505, 437  350x38   r3 w1 clip1
+text    ink.mute     1510, 444   76x25   clip1 glyphs 8 "Errors only"
+text    ink.mute     1603, 444   68x25   clip1 glyphs 8 "Warnings"
+fill    ground.3     1681, 438   86x36   r3 clip1
+text    gold.hi      1699, 444   51x25   clip1 glyphs 6 "Normal"
+text    ink.mute     1778, 444   68x25   clip1 glyphs 8 "Detailed"
+fill    ground.2      340, 521 1540x175  r5 clip1
+stroke  rule          340, 521 1540x175  r5 w1 clip1
+text    gold          365, 541   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 571 1490x1    clip1
+text    ink.hi        380, 585   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862, 586  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+text    gold         1820, 585    9x28   clip1 glyphs 1 "→"
+line    rule          365, 626 1490x1    clip1
+text    ink.hi        380, 640   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      862, 641  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+text    gold         1820, 640    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
-text    ink.faint     340,1045  321x25   glyphs 24 "Enter  Toggle    R  Reset    Esc  Back"
+fill    ground.well   340,1044   60x28   r3
+stroke  edge          340,1044   60x28   r3 w1
+text    ink.body      348,1046   44x25   glyphs 5 "Enter"
+text    ink.faint     407,1045   51x25   glyphs 6 "Toggle"
+fill    ground.well   482,1044   25x28   r3
+stroke  edge          482,1044   25x28   r3 w1
+text    ink.body      490,1046    9x25   glyphs 1 "R"
+text    ink.faint     514,1045   42x25   glyphs 5 "Reset"
+fill    ground.well   581,1044   42x28   r3
+stroke  edge          581,1044   42x28   r3 w1
+text    ink.body      589,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 61 items, 2864 vertices, 6744 indices, 4 commands; check_draw_list: passes
+# 83 items, 3348 vertices, 8166 indices, 4 commands; check_draw_list: passes

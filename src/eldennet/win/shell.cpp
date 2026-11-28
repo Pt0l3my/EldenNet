@@ -56,7 +56,9 @@ namespace {
 constinit std::atomic<Shell*> g_shell{nullptr};
 
 // The recording (ARCH §7.5; debug.record_sessions): recordings\<date>-<time>-<pid>-<n>.ensnap.jsonl, plain JSON Lines
-// of numbers-only records (record.hpp), rotated past 256 MB. Written by T6 alone.
+// of numbers-only records (record.hpp), rotated past 256 MB. Written by T6 alone. Opened at the core's start when the
+// setting (or an S0 session) asks, and, since Tools › Workshop's Record this session (recording.set), opened or closed
+// in the session too: each opening a new file of the session's stem, its header first.
 class Recorder {
  public:
   explicit Recorder(const Shell& s) : s_(s) {}
@@ -108,9 +110,19 @@ class Recorder {
   void flush() {
     if (f_ != INVALID_HANDLE_VALUE) FlushFileBuffers(f_);
   }
+  // The file being written flushed and closed (Workshop's Record this session, turned off).
+  void close() {
+    if (f_ == INVALID_HANDLE_VALUE) return;
+    FlushFileBuffers(f_);
+    CloseHandle(f_);
+    f_ = INVALID_HANDLE_VALUE;
+    log(Line("recording").flag("open", false).word("why", "stopped").num("file", file_));
+  }
   [[nodiscard]] bool on() const noexcept { return f_ != INVALID_HANDLE_VALUE; }
   [[nodiscard]] std::uint64_t lines() const noexcept { return lines_; }
   [[nodiscard]] std::uint64_t refused() const noexcept { return refused_; }
+  [[nodiscard]] std::uint64_t file() const noexcept { return file_; }
+  [[nodiscard]] std::uint64_t bytes() const noexcept { return bytes_; }
 
  private:
   const Shell& s_;
@@ -153,8 +165,37 @@ DWORD WINAPI core_main(void* param) noexcept {
     auto latest = std::make_unique<en::proto::WorldSnapshot>();
     Recorder rec(s);
     // An S0 session (s0b, s0c, s0d) records whatever settings.toml says: its rules read the recording (spike.cpp).
-    const bool record = s.settings.record_sessions || en::shell::s0_session(block::spike());
-    if (record && !rec.open()) log(Line("recording").flag("open", false), LogLevel::Warn);
+    const bool s0 = en::shell::s0_session(block::spike());
+    const bool record = s.settings.record_sessions || s0;
+    using Why = en::proto::RecordingWhy;
+    s.record.why = Why::Off;
+    if (record) {
+      if (rec.open()) {
+        s.record.why = s.settings.record_sessions ? Why::AtStart : Why::TestRun;
+      } else {
+        s.record.why = Why::Failed;
+        log(Line("recording").flag("open", false), LogLevel::Warn);
+      }
+    }
+    // Workshop's Record this session (recording.set, overlay.cpp): a recording opened now, or the one written closed;
+    // a press that asks for what is already so changes nothing.
+    const auto take_record = [&] {
+      if (!s.record_asked) return;
+      const bool on = *s.record_asked;
+      s.record_asked.reset();
+      if (on && !rec.on()) {
+        if (rec.open()) {
+          s.record.why = Why::StartedHere;
+          log(Line("recording").word("from", "workshop"));
+        } else {
+          s.record.why = Why::Failed;
+          log(Line("recording").flag("open", false).word("from", "workshop"), LogLevel::Warn);
+        }
+      } else if (!on && rec.on()) {
+        rec.close();
+        s.record.why = Why::StoppedHere;
+      }
+    };
     std::deque<en::proto::GameCommand> outbox;
     std::uint64_t last_tick = mono_ms();
     std::uint64_t last_status = 0;
@@ -172,8 +213,15 @@ DWORD WINAPI core_main(void* param) noexcept {
     bool net_told = false;
     std::vector<en::proto::UiEvent> ui_in;
     std::vector<en::proto::LlmEvent> llm_in;
+    // The model calls' record keeps 20 rows, 200 in developer mode (PAGES §4.6.2); Pause AI starts off, but for the
+    // tests' switch in a probe build (ai.cpp).
+    s.calls.set_kept(s.settings.debug_panel ? en::proto::kCallsKeptDeveloper : en::proto::kCallsKept);
+    ai_test_pause(s);
     const auto step = [&](en::core::CoreInput in, std::uint64_t now) {
+      // The core's step alone is timed (System › Performance): what the shell then does with its outputs is not.
+      const std::uint64_t began = mono_us();
       en::core::Outputs out = core->step(std::move(in), now);
+      s.core_us.record(mono_us() - began);
       for (auto& c : out.game) {
         if (rec.on()) rec.put(en::shell::command_line(c, now));
         outbox.push_back(std::move(c));
@@ -184,8 +232,36 @@ DWORD WINAPI core_main(void* param) noexcept {
         overlay_change(en::core::to_string(c.what), change_word(c), c.at);  // the F11 view's list
       }
       for (const en::augur::Event& e : out.events) overlay_event(e);  // Augur's events, for the F11 view's list
+      workshop_events(s, out.events);  // and every one of them, unfiltered, for Tools › Workshop while it is on
       conversation_out(s, out);  // its requests to the model client, its cancels, its commits logged as numbers
+      store_send(s, out.db);     // its requests to the store (T9), through the spill ring
       ui_model = std::move(out.ui);
+    };
+    // The store (store.cpp): T9 started, and the account the core opens each playthrough's file under.
+    std::vector<en::core::CoreInput> store_in;
+    std::vector<en::proto::DbResult> db_in;
+#if EN_PROBE
+    // A read round (not an observer's run) starts no store, as it connects to no GraceUI (boot.cpp): on the tester's
+    // PC the core would open a playthrough's file and take a backup under EldenNet's saves folder at the first load,
+    // which a read round's README never lists (Engine's ruling, 2026-11-28). The core then runs with no account, as
+    // it does where no account folder is found.
+    if (s.settings.probe.round == en::shell::ProbeRound::Read && !w::observer_run(block::spike())) {
+      log(Line("store").word("state", "off").word("why", "read_round"));
+    } else {
+      store_start(s, store_in);
+    }
+#else
+    store_start(s, store_in);
+#endif
+    for (en::core::CoreInput& i : store_in) step(std::move(i), mono_ms());
+    // Pause AI (D15): the pages' ask (ai_pause) or the tests' switch, taken by the core at once: the ladder to L2, or
+    // back to what the rest of the state gives.
+    const auto take_pause = [&](std::uint64_t now) {
+      if (!s.pause_asked) return;
+      const bool on = *s.pause_asked;
+      s.pause_asked.reset();
+      step(en::core::CoreInput{en::core::CoreInput::Pause{on}}, now);
+      ai_pause_taken(s, core->state().ai_paused);
     };
     for (;;) {
       // One wake signal, and GraceUI's wait handle once connected (ABI 1.5, D212): its events (the talk key, the box's
@@ -197,6 +273,7 @@ DWORD WINAPI core_main(void* param) noexcept {
         WaitForSingleObject(s.wake, 100);
       }
       const std::uint64_t now = mono_ms();
+      take_pause(now);
       (void)content_tick(s, *core);  // the conversation's content, once T1 has read it
       en::core::BootBanner banner;
       while (s.banners.try_pop(banner)) {
@@ -209,6 +286,11 @@ DWORD WINAPI core_main(void* param) noexcept {
         if (const auto* g = std::get_if<en::proto::Lifecycle::GroupTripped>(&life.payload)) {
           tripped |= 1ull << static_cast<unsigned>(g->group);
           log(Line("tripped").word("group", en::proto::to_string(g->group)), LogLevel::Warn);
+        }
+        if (std::holds_alternative<en::proto::Lifecycle::PlaythroughReady>(life.payload)) {
+          store_in.clear();
+          store_account(s, store_in);  // MEM §8.2 again: a save written since the game started names its folder
+          for (en::core::CoreInput& i : store_in) step(std::move(i), now);
         }
         step(en::core::CoreInput{life}, now);
       }
@@ -229,6 +311,13 @@ DWORD WINAPI core_main(void* param) noexcept {
       llm_in.clear();
       ai_pump(s, core->state().gate_open, llm_in);
       for (en::proto::LlmEvent& e : llm_in) step(en::core::CoreInput{std::move(e)}, now);
+      // The store's answers (C8), in order, then the spill ring drained and its state, when it changed.
+      db_in.clear();
+      store_poll(s, db_in);
+      for (en::proto::DbResult& r : db_in) {
+        if (!memory_result(s, *core, r)) step(en::core::CoreInput{std::move(r)}, now);  // the pages' own aside
+      }
+      if (const auto backlog = store_backlog(s)) step(en::core::CoreInput{*backlog}, now);
       if (now - last_tick >= 100) {
         last_tick = now;
         step(en::core::CoreInput{en::core::CoreInput::Tick{}}, now);
@@ -279,14 +368,26 @@ DWORD WINAPI core_main(void* param) noexcept {
       // EldenNet's space (its pages), which reads the recorder's state too.
       s.recording.store(rec.on(), std::memory_order_relaxed);
       s.recorded.store(rec.lines(), std::memory_order_relaxed);
+      s.record.on = rec.on();
+      s.record.file = rec.file();
+      s.record.lines = rec.lines();
+      s.record.refused = rec.refused();
+      s.record.bytes = rec.on() ? rec.bytes() : 0;
+      s.record.rotate_bytes = en::shell::kRecordingRotateBytes;
       ui_in.clear();
+      memory_tick(s, *core, now);  // the memory pages' facts, and the store read again when due (memory.cpp)
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
+      // The memory pages' forgets, through the core alone (MEM §9.5).
+      for (en::core::CoreInput::Forget& f : s.forgets_asked) step(en::core::CoreInput{std::move(f)}, now);
+      s.forgets_asked.clear();
       // The pages' behaviour changes, each on the behaviour the core holds now, from the next step (ARCH §11.6).
       for (const en::shell::SettingsEdit& e : s.behaviour_edits) {
         en::core::Behaviour b = core->behaviour();
         if (en::shell::edit_behaviour(b, e)) behaviour(b, "pages");
       }
       s.behaviour_edits.clear();
+      take_pause(now);  // asked by a command of this wake's
+      take_record();    // likewise Workshop's Record this session
       profiles_tick(s, *core);  // the profile editor's writes answered, and the content loaded again after one
       // What the player did goes to the core in the same wake, and the newest model to the surfaces; what they raise
       // (PageShown, Close) goes to the core at once, and the model is drawn again (a few rounds at most).
@@ -303,6 +404,7 @@ DWORD WINAPI core_main(void* param) noexcept {
         l.flag("badge", cs.badge).num("snapshots", snapshots).num("renders", io.renders.load());
         l.num("recorded", rec.lines()).num("refused", rec.refused()).num("log_dropped", log_dropped());
         l.num("events", overlay_events_seen());
+        l.flag("ai_paused", s.ai_paused).num("calls", s.calls.view().usage.calls);  // Pause AI, the calls' record
         log(l);
         if (task != nullptr) {
           const en::gal::GuardedReader& reader = task->backend().reader();
@@ -315,6 +417,7 @@ DWORD WINAPI core_main(void* param) noexcept {
           f.word("mode", en::gal::to_string(task->status().mode.load())).flag("throttled", task->status().throttled.load());
           log(f);
         }
+        store_status();          // the store's counts
         spike_tick(s, tripped);  // an S0 run's report, with the reader's counts (spike.cpp)
       }
       if (rec.on() && now - last_flush >= 1000) {

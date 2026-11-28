@@ -13,8 +13,8 @@
 #   with no fault. Then world_clock, also by what its object holds: the static behind which the 8-byte word 8 bytes
 #   in keeps the minute (six bits from bit 39) and the hour (five bits from bit 34); in the eighth round the minutes
 #   went round four times with the hours stepping beside them, and in the seventh the hour went to 12 and to 20 when
-#   the owner let time pass; 113 instructions refer to the static. Every entry is still a lead: nothing is confirmed
-#   before S0-A and the self-tests.
+#   the owner let time pass; 113 instructions refer to the static. Every entry of the table is still a lead; what
+#   confirms a field is the rule below (WHY§614).
 # - the event flags' fields (step L6; the ninth and tenth read-only rounds, 2026-11-23): in the store (event_flags)
 #   the divisor (1,000) 28 bytes in, the holder of the blocks 40 bytes in and the tree's head 56 bytes in; in a record
 #   of the tree (flag_node, 64 bytes) the three links, the key (the flags' group) 32 bytes in, the mode (1 in all
@@ -32,8 +32,110 @@
 #   a fraction 8 bytes in; the player set at 0x10EF8, an address of memory whose first word is the main player's
 #   address. The manager's object is over 127 KiB, so each is a far field (read by a copy of its own; WHY§506). The
 #   set's length and the element's size of the set are not known. Leads, as all of this file.
+# - the game's state (the fifteenth and sixteenth read-only rounds, 2026-11-23): the static behind which one 32-bit
+#   field, 0xAC0 into the object, read the slot of each of two saves as it was loaded (6, then 2), in an object of
+#   the class the leads' [statics] give for the game's state, told by the image's own type information; 345
+#   instructions refer to the static, eight of them its witnesses. The object is not there at the title. The field
+#   lies past any sensible copy of the object's start, so it is a far field.
+# - the player's parts (the thirteenth to the sixteenth rounds): the holder of a character's parts 0x190 into the
+#   character's object, a run of addresses; its first address is the object with the health (the 32-bit number
+#   0x138 in, which fell once at the owner's one hit and rose once at the one heal in two rounds, and its maximum
+#   0x13C in, which never changed); its fourteenth (0x68 into the holder) the object with the position (three
+#   fractions from 0x70: the first and the third ranged over metres while the owner walked, the second, the height,
+#   moved in the one round where the ground was not level). Leads from the main player alone, by behaviour: no
+#   other character was read, and several other numbers behaved as the health did.
+# - read through EldenNet's own reader (the seventeenth read-only round, 2026-11-24; ErBackend::world_alone, once a
+#   second for six minutes, no fault): the game's state's item passed the table's checks in the game; the save's
+#   slot read 6 with the one save and 2 with the other, and kept its number at the title in between; the object at
+#   the main player's word was of the player's class whenever a save was loaded; the health read below its maximum
+#   after the owner's hit and equal to it after the heal, never above it; the position moved in 26 of the walk's 29
+#   seconds and in none of the 107 standing ones; and the near list's first 48 elements held a character every
+#   time, with a distance that never fell along the list in all but 8 of 12,720 elements read. The owner checked
+#   the maximum against the game's status screen (2026-11-24). By the rule below the slot, the main player's word,
+#   the near list and its element, the holder of parts, the health's part, the health and its maximum are
+#   confirmed; the position and its part are not yet (the parts watch of that run did not list them, in the saddle).
+# - a character's other fields (the eighteenth read-only round, twice, 2026-11-24: the character survey, by how
+#   numbers stand among the 49 characters of a pass and over the session; no value was reported). The handle: the
+#   eight bytes 0x8 in, different in every character and never changing, their upper half shaped as a map's id. The
+#   kind's number 0x60 in: 26 values among 48 characters, the largest group 11, the main player's alone; and the
+#   model's 0x64 in, which is the kind's number divided by 10,000 in 47 of the 48. The entity's id 0x1E8 in: an
+#   id-sized number in 35 characters, each its own, and nothing in the other 14. The team 0x6C in: a small number, 10
+#   values among the 48, the largest group 32. The on-screen bit: bit 4 of the byte 0x1C4 in, which flipped 80 and
+#   101 times while the owner looked around and 4 and 0 times while they stood. The dead bit: bit 0 of the byte 0x1C6
+#   in, set as a character's health went to nothing, clear in every one of 328 and 290 sightings of the living and
+#   set in all 14 of the dead; bit 1 of that byte did the same in both runs, and bit 4 of 0x53B in the second, so
+#   one death in each run does not tell them apart. Left out, for two candidates each: the type (a small number the
+#   same in nearly all, 0x40 or 0x68 in) and the block (0x70 in, or the handle's upper half; 0x38 in changes as a
+#   character moves). All leads, by behaviour alone.
+# - a character's fields through EldenNet's own reader, and its type and block (the nineteenth read-only round,
+#   2026-11-24). The reader read the seven fields above through this file, every two seconds, beside the survey: of
+#   2,784 characters over 58 frames (48 a frame) each had a handle and no two in a frame shared one; 2,726 a kind's
+#   number of an id's size, of which 2,652 with the model's number its own over 10,000; 2,053 an entity's id (36
+#   different at most); 9 teams at most with 32 characters in the largest; two dead before the owner's kill and four
+#   after it; and more on screen while the owner stood facing them than while they looked around. The main player's
+#   own: a handle in every frame, a kind's number and the dead bit in none, a team no other shares in every one. The
+#   survey of the same run counts the same. The type: of the two candidates, 0x68 in reads nothing for the main player
+#   in all 24 passes and, for the others, the number the design's research gives a character of the world (5) in 1,127
+#   of 1,151 sightings; 0x40 in reads nothing for the player too, but never that number. The block: 0x38 in is shaped
+#   as a block's id for the main player in every pass and for the others in 856 of 1,151 sightings (it is not for
+#   those that have no entity's id), is the main player's own number in 218 of them, equals the map's id of the
+#   character (0x70 in, which is the handle's upper half in every character, the player included) in 796, and changed
+#   in a few characters over the minutes and never in the standing player: where a character is now, as the design
+#   means it. The dead bit's rivals: bit 1 of the byte 0x1C6 read as bit 0 in every sighting, the dead from the start
+#   included, so the two are not told apart and bit 0 stays; bit 4 of 0x53B read otherwise in 7 sightings and is no
+#   dead bit. Leads still: the player's block has not been seen to change at a crossing.
+# - the sheet, and what the twentieth round confirmed (its third run, 2026-11-25; the first two lost their report to
+#   its size). The sheet is the object the save data's word 0x8 in leads to, and the one 0x580 of the main player's
+#   object leads to: the same in every pass. The sheet scan told its numbers and the owner named them from the game's
+#   status screen: the level is the number 0x68 in (the one field of the sheet's 64 KiB that read the level the screen
+#   shows); the eight attributes lie from 0x3C in, as they are without what the character wears, and again from 0x288
+#   in as the screen shows them; the health, the focus and the stamina from 0x10, 0x1C and 0x2C in. The name: a run of
+#   text 0x9C in, told by its place and length alone and never read (its length here is the design's guess). Leads:
+#   the reader has not read them through this file. Not found: the count of deaths (no told number of either object
+#   rose by one at the owner's death; one hidden beside a larger number may have). Confirmed by the rule below, in
+#   that run: the position and its part (the reader's position moved in 58 of the ride's 58 seconds and in none of the
+#   stands'; the parts watch beside it listed part 13, 0x70 and 0x78 in, moving in all 28 of its passes of the ride
+#   and none of the stand); chr_type (nothing for the main player in 91 of 91 frames and one number for all 4,272
+#   others; the survey: nothing in 27 of 27 passes, 5 in 984 of 984 sightings); block_id (a block's id for the main
+#   player in 90 of 91 frames, changed once in the ride; the survey: a block or all ones in every sighting, 898 and 86
+#   of 984). The dead bit is the world's characters' only: the main player's health read nothing for eleven seconds
+#   with the bit clear in every frame that read it.
+# - the twenty-first read-only round (2026-11-28; one run, a stand, the tester's deaths and four minutes in the
+#   world). Confirmed by the rule below: world_clock's minute (the reader read it in 360 frames, one on in 137, the
+#   same in 218, two jumps; the watch, by the static, found the same run of bits stepping in 25 readings with no
+#   jump) and save_data's play time (the reader: risen in 347 of 364 frames, never fallen; the watch: the same
+#   32-bit number rising in 61 of 61 changes, at some 915 a second). The hour stays a lead: the reader read it with
+#   the minute, but the watch saw no minute go round in its readings and named no hour in that word. New leads:
+#   in the part of health, the focus 0x148 and its most 0x14C, the stamina 0x154 and its most 0x158 (the main
+#   player's part held against its sheet's numbers in 104 passes: each read the same as the sheet's in 99 or more,
+#   the focus changed with it 4 times and the stamina 21; the health's own two, known already, came out the same
+#   way at 0x138 and 0x13C, and after each pair lies a third number that reads as the most); and save_data's
+#   count of deaths 0x94 (the scan drops it as text beside its neighbour, which is why two rounds did not list
+#   it; the watch saw that half of its word change once, a rise, in 67 readings; the tester died more than once,
+#   so "rose by one, once" could not name it: a lead by its place and that one rise, to be proved by the reader).
+#   The sheet through the reader: a level in the layout's range in 364 of 364 frames, never changed, and a name
+#   of one to sixteen letters in 364 of 364, its length never changed. The main player's death: its health read
+#   nothing in 27 frames with its object there, and the world's characters' dead bit was clear in every one.
+#   By Engine's ruling on that round (WHY§708): save_data's word to the sheet is confirmed too (the sheet reached
+#   through it matched the main player's own part, found through the characters' manager, and changed with it);
+#   the hour waits for a run in which the watch reads it beside the reader across an hour's end; the level for a
+#   run in which the tester reads it off the status screen and gains one level; the name's length for the rule
+#   for a text's length.
+# - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
+#   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
+#   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
+#   field says status = "confirmed" itself; its class stays a lead until every field of it is. So far: from the
+#   twelfth round the event flags' nine fields (the reader went through all of them to five flags, four of which the
+#   owner had just set, and the round's own walk of the tree agreed on all five); from the seventeenth the fields
+#   named above; from the nineteenth a character's handle, npc_param_id, model, entity_id, team and on_screen; from
+#   the twentieth the position and its part, chr_type and block_id. Waiting: dead (confirmed in all but name for the
+#   world's characters; it does not mark the main player's death, which is to be read otherwise), player_set, the
+#   clock's fields and the play time (the reader read them in the twentieth round: a minute stepping on in 71 frames
+#   and standing in 110 with no jump, the time risen in 180 of 186 and never fallen; the watch's own word on them was
+#   not in that run's report, the session being too short for it), and the sheet's fields. The startup self-tests
+#   still run every session and stop a failing field whatever its status.
 # The other classes, fields, enums, params and self-test ids are later rounds' to find, and are left out. A release
-# build refuses this file (every entry a lead).
+# build refuses this file (its classes and items are leads still).
 schema = 2
 build = "2.7.2.0-ww"
 derived_from = "probe"
@@ -193,49 +295,112 @@ status = "lead"
 
 # The event flags' store and the records of its tree (the ninth and tenth read-only rounds, packages
 # 0.1.0-lodestar.12 and .13; docs/ops/probes/2026-11-22-l5.md). The store is the object behind item event_flags.
+[item.game_state]
+id = 1003
+kind = "static"
+rva = 0x3D709A8
+found_by = ["invariant"]
+witnesses = [0x52C669, 0x679226, 0x679256, 0x6792AF, 0x6792E5, 0x679311, 0x679371, 0x679398]
+checks = ["placement", "witness"]
+status = "lead"
+
+[class.game_state]
+copy_size = 0
+status = "lead"
+[class.game_state.fields]
+save_slot = { off = 0xAC0, ty = "i32", far = true, group = "player", status = "confirmed" }
+
+[class.character]
+copy_size = 0x1F0
+status = "lead"
+[class.character.fields]
+handle = { off = 0x8, ty = "handle", group = "world", status = "confirmed" }
+block_id = { off = 0x38, ty = "u32", group = "world", status = "confirmed" }
+npc_param_id = { off = 0x60, ty = "u32", group = "world", status = "confirmed" }
+model = { off = 0x64, ty = "u32", group = "world", status = "confirmed" }
+chr_type = { off = 0x68, ty = "i32", group = "world", status = "confirmed" }
+team = { off = 0x6C, ty = "u8", group = "world", status = "confirmed" }
+parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
+on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
+dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world" }
+entity_id = { off = 0x1E8, ty = "u32", group = "world", status = "confirmed" }
+
+[class.character_parts]
+copy_size = 0x70
+status = "lead"
+[class.character_parts.fields]
+vitals = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
+motion = { off = 0x68, ty = "ptr", group = "world", status = "confirmed" }
+
+[class.vitals]
+copy_size = 0x160
+status = "lead"
+[class.vitals.fields]
+hp = { off = 0x138, ty = "i32", group = "world", status = "confirmed" }
+max_hp = { off = 0x13C, ty = "i32", group = "world", status = "confirmed" }
+fp = { off = 0x148, ty = "i32", group = "world" }
+max_fp = { off = 0x14C, ty = "i32", group = "world" }
+stamina = { off = 0x154, ty = "i32", group = "world" }
+max_stamina = { off = 0x158, ty = "i32", group = "world" }
+
+[class.motion]
+copy_size = 0x80
+status = "lead"
+[class.motion.fields]
+pos = { off = 0x70, ty = "vec3f", group = "world", status = "confirmed" }
+
 [class.characters]
 copy_size = 0
 status = "lead"
 [class.characters.fields]
-main_player = { off = 0x1E508, ty = "ptr", far = true, group = "world" }
-by_distance = { off = 0x1F1E8, ty = "dlvector", far = true, group = "world" }
+main_player = { off = 0x1E508, ty = "ptr", far = true, group = "world", status = "confirmed" }
+by_distance = { off = 0x1F1E8, ty = "dlvector", far = true, group = "world", status = "confirmed" }
 player_set = { off = 0x10EF8, ty = "ptr", far = true, group = "session" }
 
 [class.near_entry]
 stride = 0x10
 status = "lead"
 [class.near_entry.fields]
-chr = { off = 0x0, ty = "ptr", group = "world" }
-distance = { off = 0x8, ty = "f32", group = "world" }
+chr = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
+distance = { off = 0x8, ty = "f32", group = "world", status = "confirmed" }
 
 [class.world_clock]
 copy_size = 0x20
 status = "lead"
 [class.world_clock.fields]
 hour = { off = 0x8, ty = "bits", word = 8, shift = 34, width = 5, group = "place" }
-minute = { off = 0x8, ty = "bits", word = 8, shift = 39, width = 6, group = "place" }
+minute = { off = 0x8, ty = "bits", word = 8, shift = 39, width = 6, group = "place", status = "confirmed" }
 
 [class.save_data]
 copy_size = 0xA8
 status = "lead"
 [class.save_data.fields]
-play_time = { off = 0xA0, ty = "u32", group = "player" }
+player_data = { off = 0x8, ty = "ptr", group = "player", status = "confirmed" }
+death_count = { off = 0x94, ty = "u32", group = "player" }
+play_time = { off = 0xA0, ty = "u32", group = "player", status = "confirmed" }
+
+[class.player_data]
+copy_size = 0xC0
+status = "lead"
+[class.player_data.fields]
+level = { off = 0x68, ty = "u32", group = "player", range = [1, 713] }
+name = { off = 0x9C, ty = "utf16[16]", group = "player" }
 
 [class.event_flags]
 copy_size = 0x48
 status = "lead"
 [class.event_flags.fields]
-divisor = { off = 0x1C, ty = "u32", group = "flags" }
-map = { off = 0x38, ty = "dlmap", group = "flags" }
-holder_base = { off = 0x28, ty = "ptr", group = "flags" }
+divisor = { off = 0x1C, ty = "u32", group = "flags", status = "confirmed" }
+map = { off = 0x38, ty = "dlmap", group = "flags", status = "confirmed" }
+holder_base = { off = 0x28, ty = "ptr", group = "flags", status = "confirmed" }
 
 [class.flag_node]
 copy_size = 0x40
 status = "lead"
 [class.flag_node.fields]
-left = { off = 0x0, ty = "ptr", group = "flags" }
-parent = { off = 0x8, ty = "ptr", group = "flags" }
-right = { off = 0x10, ty = "ptr", group = "flags" }
-key = { off = 0x20, ty = "u32", group = "flags" }
-mode = { off = 0x28, ty = "u32", group = "flags" }
-value = { off = 0x30, ty = "u64", group = "flags" }
+left = { off = 0x0, ty = "ptr", group = "flags", status = "confirmed" }
+parent = { off = 0x8, ty = "ptr", group = "flags", status = "confirmed" }
+right = { off = 0x10, ty = "ptr", group = "flags", status = "confirmed" }
+key = { off = 0x20, ty = "u32", group = "flags", status = "confirmed" }
+mode = { off = 0x28, ty = "u32", group = "flags", status = "confirmed" }
+value = { off = 0x30, ty = "u64", group = "flags", status = "confirmed" }

@@ -6,6 +6,7 @@
 // words and their change, a fault, the wait handle's wake, and no input left with the box once it has closed.
 #include <doctest.h>
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 #include <string>
@@ -21,14 +22,29 @@ namespace proto = en::proto;
 
 namespace {
 
-const std::vector<unsigned char> kSerif(64, 0x5A);  // invented bytes: the fake reads no font
-const std::vector<unsigned char> kSans(48, 0x5B);
+// Invented bytes for GraceUI's font files (the fake reads no font), each of its own length, so that a face registered
+// names its file by its size.
+const std::string kSerif(64, 'Z');
+const std::string kSans(48, '[');
+const std::string kItalic(56, '\\');
+const std::string kSansBold(40, ']');
 
-Options options(bool fonts = true) {
+// GraceUI's fonts as the DLL reads them from its folder, by name: from 0.2.36 it holds EB Garamond Italic too (D241).
+// `asked` records each file asked for, in order.
+Options options(bool fonts = true, bool italic = true, std::vector<std::string>* asked = nullptr) {
   Options o;
   o.version = {0, 2, 0};
   o.surfaces = true;
-  if (fonts) o.fonts = Surfaces::Fonts{kSerif, kSans};
+  if (fonts) {
+    o.fonts = [italic, asked](std::string_view file) {
+      if (asked != nullptr) asked->emplace_back(file);
+      if (file == "fonts\\EBGaramond-Regular.ttf") return kSerif;
+      if (file == "fonts\\NotoSans-Regular.ttf") return kSans;
+      if (file == "fonts\\EBGaramond-Italic.ttf" && italic) return kItalic;
+      if (file == "fonts\\NotoSans-SemiBold.ttf") return kSansBold;
+      return std::string();
+    };
+  }
   return o;
 }
 
@@ -98,17 +114,30 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
   CHECK(g.mod_caps == "notices world-state hotkeys panels textures faces input holder-events display pad-chords "
-                      "hotkey-bindings wake");
+                      "hotkey-bindings wake hotkey-by plain-text");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
-  // Both faces, GraceUI's own files as the DLL read them, scaled, before warm-up (eldennet-changes §33).
-  REQUIRE(g.faces.size() == 2);
-  CHECK(r.surfaces.faces == 2);
+  // The three faces, GraceUI's own files as the DLL read them, scaled, before warm-up (eldennet-changes §33, §69): the
+  // serif, the sans and the serif's italic, at the serif's size (the Tarnished's lines scale down from it). Plain text
+  // is off (the fake's default): the serif's type.
+  REQUIRE(g.faces.size() == 3);
+  CHECK(r.surfaces.faces == 3);
+  CHECK(r.surfaces.italic);
+  CHECK(r.surfaces.type == surfaces::Type::Serif);
+  CHECK(r.surfaces.plain_cap);
+  CHECK(r.surfaces.files == 3);
+  CHECK(r.surfaces.text == "EBGaramond-Regular");
+  CHECK(r.surfaces.name == "EBGaramond-Regular");
+  CHECK(r.surfaces.tarnished == "EBGaramond-Italic");
+  CHECK(r.surfaces.ui == "NotoSans-Regular");
   CHECK(g.faces[0].pixel_height == 30);
   CHECK(g.faces[0].flags == GRACEUI_FACE_SCALED);
   CHECK(g.faces[0].bytes == kSerif.size());
   CHECK(g.faces[1].pixel_height == 18);
+  CHECK(g.faces[2].pixel_height == 30);
+  CHECK(g.faces[2].flags == GRACEUI_FACE_SCALED);
+  CHECK(g.faces[2].bytes == kItalic.size());
   // The hotkeys by their stable ids and players' names (§48): talk on T with the pad chord, D-pad Up then View (§47),
   // and skip on Tab.
   REQUIRE(g.hotkeys.size() == 2);
@@ -135,8 +164,9 @@ TEST_CASE("chat: faces after warm-up are too late, and the surfaces draw GraceUI
   auto o = connect(g, options(), r);
   REQUIRE(o != nullptr);
   CHECK(r.surfaces.faces == 0);
+  CHECK_FALSE(r.surfaces.italic);
   CHECK(r.surfaces.face_status == GRACEUI_TOO_LATE);
-  CHECK(g.faces_too_late == 2);
+  CHECK(g.faces_too_late == 3);
   g.display();
   (void)o->step(status(), nullptr, nullptr, 1000);
   proto::UiModel m;
@@ -147,6 +177,151 @@ TEST_CASE("chat: faces after warm-up are too late, and the surfaces draw GraceUI
   bool shown = false;
   for (const auto& [id, p] : g.panels) shown = shown || (p.shown && p.lists == 1);
   CHECK(shown);  // the hint, drawn from face 1's glyphs
+}
+
+TEST_CASE("chat: the italic face read for each show where GraceUI's folder has it; none registered below 0.2.36") {
+  // With it (GraceUI 0.2.36, D241): its glyph table read with the serif's for each show that draws, so that the box
+  // draws the Tarnished's lines with it (surfaces.hpp's Faces::tarnished; test_surfaces.cpp checks the quads).
+  constexpr std::uint32_t kItalicFace = 18;  // the fake's ids: the mod's faces from 16, in registration order
+  {
+    Session s;
+    s.open();
+    CHECK(s.g.glyph_tables_of[kItalicFace] >= 1);
+    CHECK(s.g.refused_lists == 0);
+  }
+  // Without the file (an older GraceUI): two faces, no third asked for, and the box drawn all the same.
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, options(true, false), r);
+  REQUIRE(o != nullptr);
+  CHECK(std::string(r.surfaces.state) == "ready");
+  CHECK(g.faces.size() == 2);
+  CHECK(r.surfaces.faces == 2);
+  CHECK_FALSE(r.surfaces.italic);
+  g.warm_up();
+  (void)o->step(status(), nullptr, nullptr, 10'000);
+  proto::UiModel m = open_box();
+  m.chat.history = {{proto::HistoryLine::Who::Tarnished, "", "Good evening.", false}};
+  CHECK(o->show(m, 10'000).empty());
+  CHECK(g.holding);
+  CHECK(g.refused_lists == 0);
+  CHECK(g.glyph_tables_of.count(kItalicFace) == 0);
+}
+
+TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold, the serif files neither read nor "
+          "registered") {
+  fake::Grace g;
+  g.plain_text = 1;  // the player's kept setting (D268)
+  Report r;
+  std::vector<std::string> asked;
+  auto o = connect(g, options(true, true, &asked), r);
+  REQUIRE(o != nullptr);
+  REQUIRE(o->surfaces() != nullptr);
+  CHECK(std::string(r.surfaces.state) == "ready");
+  CHECK(r.surfaces.type == surfaces::Type::Plain);
+  CHECK(o->surfaces()->type() == surfaces::Type::Plain);
+  CHECK(o->surfaces()->plain_text_now());
+  // Each file once, Noto Sans Regular serving the text and the ui; neither EB Garamond asked for.
+  CHECK(asked == std::vector<std::string>{"fonts\\NotoSans-Regular.ttf", "fonts\\NotoSans-SemiBold.ttf"});
+  CHECK(r.surfaces.files == 2);
+  // Three faces, as many as the serif's: the text at the page's 30 px, the ui at 18, the name line at its 20.
+  REQUIRE(g.faces.size() == 3);
+  CHECK(r.surfaces.faces == 3);
+  CHECK(g.faces[0].pixel_height == 30);
+  CHECK(g.faces[0].bytes == kSans.size());
+  CHECK(g.faces[1].pixel_height == 18);
+  CHECK(g.faces[1].bytes == kSans.size());
+  CHECK(g.faces[2].pixel_height == 20);
+  CHECK(g.faces[2].bytes == kSansBold.size());
+  for (const fake::Face& f : g.faces) CHECK(f.flags == GRACEUI_FACE_SCALED);
+  CHECK_FALSE(r.surfaces.italic);  // no sans italic: the Tarnished's lines are the text's, told by their colour
+  CHECK(r.surfaces.text == "NotoSans-Regular");
+  CHECK(r.surfaces.name == "NotoSans-SemiBold");
+  CHECK(r.surfaces.tarnished == "NotoSans-Regular");
+  CHECK(r.surfaces.ui == "NotoSans-Regular");
+  // A page drawn: the name line's own table read with the text's (the fake's ids: the mod's faces from 16).
+  g.warm_up();
+  (void)o->step(status(), nullptr, nullptr, 10'000);
+  proto::UiModel m;
+  m.page = speech(0);
+  CHECK(find<proto::UiEvent::PageShown>(o->show(m, 10'000)).has_value());
+  CHECK(g.refused_lists == 0);
+  CHECK(g.glyph_tables_of[16] >= 1);
+  CHECK(g.glyph_tables_of[18] >= 1);
+}
+
+TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else the answer holds") {
+  SUBCASE("an older GraceUI (no plain-text cap): its answer's plain_text as graceui-sys zeroed it") {
+    fake::Grace g;
+    g.caps.pop_back();  // "plain-text", 0.2.61's
+    REQUIRE(std::find(g.caps.begin(), g.caps.end(), "plain-text") == g.caps.end());
+    g.plain_text = 1;  // the fake writes it only with the cap, as GraceUI does
+    Report r;
+    std::vector<std::string> asked;
+    auto o = connect(g, options(true, true, &asked), r);
+    REQUIRE(o != nullptr);
+    CHECK_FALSE(r.surfaces.plain_cap);
+    CHECK(r.surfaces.type == surfaces::Type::Serif);
+    CHECK(asked == std::vector<std::string>{"fonts\\EBGaramond-Regular.ttf", "fonts\\NotoSans-Regular.ttf",
+                                            "fonts\\EBGaramond-Italic.ttf"});
+    CHECK(g.faces.size() == 3);
+    // Its display events say nothing of Plain text either: nothing is noted.
+    g.warm_up();
+    g.set_plain_text(false);
+    g.set_plain_text(true);
+    (void)o->step(status(), nullptr, nullptr, 10'000);
+    CHECK(o->surfaces()->plain_text_changes() == 0);
+  }
+  SUBCASE("with the cap, Plain text off") {
+    fake::Grace g;
+    Report r;
+    std::vector<std::string> asked;
+    auto o = connect(g, options(true, true, &asked), r);
+    REQUIRE(o != nullptr);
+    CHECK(r.surfaces.plain_cap);
+    CHECK(r.surfaces.type == surfaces::Type::Serif);
+    CHECK(std::find(asked.begin(), asked.end(), "fonts\\NotoSans-SemiBold.ttf") == asked.end());
+    CHECK(g.faces.size() == 3);
+  }
+}
+
+TEST_CASE("chat: Plain text changed in the session: noted, and no face registered or read until the next launch") {
+  for (const bool at_launch : {false, true}) {
+    CAPTURE(at_launch);
+    fake::Grace g;
+    g.plain_text = at_launch ? 1 : 0;
+    Report r;
+    std::vector<std::string> asked;
+    auto o = connect(g, options(true, true, &asked), r);
+    REQUIRE(o != nullptr);
+    const surfaces::Type type = at_launch ? surfaces::Type::Plain : surfaces::Type::Serif;
+    REQUIRE(r.surfaces.type == type);
+    const std::size_t files = asked.size();
+    g.warm_up();  // its display event holds the same Plain text: no change
+    (void)o->step(status(), nullptr, nullptr, 10'000);
+    const Surfaces& sf = *o->surfaces();
+    CHECK(sf.plain_text_changes() == 0);
+    g.set_plain_text(!at_launch);  // the player turns it over in GraceUI › Menu
+    (void)o->step(status(), nullptr, nullptr, 10'100);
+    CHECK(sf.plain_text_changes() == 1);
+    CHECK(sf.plain_text_now() == !at_launch);
+    CHECK(sf.type() == type);  // the faces chosen at connect stay
+    CHECK(g.faces.size() == 3);
+    CHECK(g.faces_too_late == 0);  // nothing even asked for after warm-up (invariant 11)
+    CHECK(g.textures.size() == 1);
+    CHECK(asked.size() == files);
+    // Drawn as before, from the same faces.
+    proto::UiModel m;
+    m.page = speech(0);
+    CHECK(find<proto::UiEvent::PageShown>(o->show(m, 10'200)).has_value());
+    CHECK(g.refused_lists == 0);
+    CHECK(g.submits >= 1);
+    g.set_plain_text(at_launch);  // and back: one more change, the faces as they were
+    (void)o->step(status(), nullptr, nullptr, 10'300);
+    CHECK(sf.plain_text_changes() == 2);
+    CHECK(sf.plain_text_now() == at_launch);
+    CHECK(g.faces.size() == 3);
+  }
 }
 
 TEST_CASE("chat: older GraceUIs: no chord without the cap, and no surfaces without the holder's events") {
@@ -414,6 +589,58 @@ TEST_CASE("chat: toasts as notices under EldenNet's keys, withdrawn when no long
   m.toasts.clear();
   (void)s.show(m);
   CHECK(s.g.notices.empty());
+}
+
+TEST_CASE("chat: what pressed the talk hotkey (ABI 1.7): the chord alone opens by the chord, with no swallow") {
+  // GraceUI 0.2.38's hotkey_by (D243). The chord: OpenChat by the pad chord, and a T typed at once is the player's.
+  const auto typed_after = [](fake::Grace& g, std::unique_ptr<Overlay>& o, std::uint64_t& now, std::uint32_t by,
+                              proto::OpenVia& via) {
+    g.press("talk", 1, by);
+    const auto ev = o->step(status(), nullptr, nullptr, now).ui;
+    const auto open = find<proto::UiEvent::OpenChat>(ev);
+    REQUIRE(open.has_value());
+    via = open->via;
+    REQUIRE(o->show(open_box(), now).empty());
+    REQUIRE(g.holding);
+    g.type("t");  // within 100 ms of the open, as the key's own WM_CHAR would come
+    g.key(0x0D, true);
+    now += 20;
+    const auto sent = find<proto::UiEvent::Submit>(o->step(status(), nullptr, nullptr, now).ui);
+    return sent ? sent->text : std::string();
+  };
+  {
+    Session s;
+    proto::OpenVia via{};
+    CHECK(typed_after(s.g, s.o, s.now, GRACEUI_HOTKEY_BY_CHORD, via) == "t");
+    CHECK(via == proto::OpenVia::PadChord);
+    CHECK(s.o->surfaces()->counts().swallowed == 0);
+  }
+  // The key, and the key and the chord both before one poll: by the key, its character swallowed.
+  for (const std::uint32_t by : {GRACEUI_HOTKEY_BY_KEY, GRACEUI_HOTKEY_BY_KEY | GRACEUI_HOTKEY_BY_CHORD}) {
+    CAPTURE(by);
+    Session s;
+    proto::OpenVia via{};
+    CHECK(typed_after(s.g, s.o, s.now, by, via).empty());
+    CHECK(via == proto::OpenVia::TalkKey);
+    CHECK(s.o->surfaces()->counts().swallowed == 1);
+  }
+  // An older GraceUI (no "hotkey-by", nor 0.2.52's "on-present"): 0 whatever pressed it, taken as the key, as before
+  // 0.2.38.
+  fake::Grace g;
+  for (const char* later : {"hotkey-by", "on-present"}) {
+    g.caps.erase(std::remove(g.caps.begin(), g.caps.end(), std::string(later)), g.caps.end());
+  }
+  REQUIRE(std::find(g.caps.begin(), g.caps.end(), "hotkey-by") == g.caps.end());
+  Report r;
+  auto o = connect(g, options(), r);
+  REQUIRE(o != nullptr);
+  g.warm_up();
+  std::uint64_t now = 10'000;
+  (void)o->step(status(), nullptr, nullptr, now);
+  proto::OpenVia via{};
+  CHECK(typed_after(g, o, now, GRACEUI_HOTKEY_BY_CHORD, via).empty());
+  CHECK(via == proto::OpenVia::TalkKey);
+  CHECK(o->surfaces()->counts().swallowed == 1);
 }
 
 TEST_CASE("chat: the hint's key words from describe_hotkey, again on a change; the swallow follows the new key") {

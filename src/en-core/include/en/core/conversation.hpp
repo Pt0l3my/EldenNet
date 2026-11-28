@@ -33,11 +33,14 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/core/event_log.hpp"
 #include "en/core/gate.hpp"  // Mono
 #include "en/core/identity.hpp"
+#include "en/core/store_path.hpp"
+#include "en/core/toasts.hpp"
 #include "en/core/knowledge.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/prompt.hpp"
@@ -152,6 +155,16 @@ struct ConversationWorld {
   const KnowledgeView* knowledge = nullptr;
   bool chat = true;
   bool self_awareness = true;
+  // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
+  std::string_view chat_held;
+  // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).
+  bool pages_held = false;
+  // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);
+  // null keeps block 8 empty and takes block 6 (a) from `log`.
+  const StorePath* store = nullptr;
+  // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
+  const Knowledge* world_model = nullptr;
+  const FlagState* flags = nullptr;
 };
 
 struct ConversationInput {
@@ -161,9 +174,25 @@ struct ConversationInput {
   const proto::LlmEvent* llm = nullptr;  // the step's model event, if that is what it is
 };
 
+// What the model calls' record (calls.hpp) needs of the conversation's requests, which their ChatRequest does not say:
+// the reply each is for and its speaker as the Tarnished sees them (the speaker card's name, SP3); and a reply whose
+// answer a check withheld (the lint's deflection: the persona's own line shows in its place, so the model's did not).
+struct CallNote {
+  enum class What : std::uint8_t { Sent, Withheld };
+  What what = What::Sent;
+  proto::RequestId request = 0;  // Sent: the request
+  proto::ConvId conv = 0;
+  proto::ReplyId reply = 0;
+  std::string slot;              // Sent: the request's slot
+  std::string speaker;           // Sent: as shown
+
+  friend bool operator==(const CallNote&, const CallNote&) = default;
+};
+
 struct ConversationOutput {
   proto::UiModel ui;                        // what the surfaces show after the step
   std::vector<proto::LlmRequest> requests;  // to submit, in order (C9)
+  std::vector<CallNote> calls;              // for the model calls' record, in order
   std::vector<proto::RequestId> cancels;    // to cancel (a cut-off, a regeneration, an ending)
   std::vector<Commit> commits;              // for the event log, in order, in this step
   std::optional<EndReason> ended;           // the conversation ended on this step
@@ -177,6 +206,8 @@ class Conversation {
   Conversation& operator=(const Conversation&) = delete;
 
   ConversationOutput step(const ConversationInput& in);
+  // A toast of the core's own (the store's, store_path.hpp), under the same policy; shown from the next step.
+  void notice(ToastClass cls, proto::ToastLevel level, std::string text, Mono now);
 
   [[nodiscard]] const SpeechParts& parts() const noexcept { return parts_; }
   // For tests and the debug view.
@@ -187,6 +218,9 @@ class Conversation {
   [[nodiscard]] std::optional<Mono> barks_quiet_until() const noexcept;
   [[nodiscard]] std::uint64_t epoch() const noexcept;           // the input epoch: a box opening, an end
   [[nodiscard]] std::optional<proto::RequestId> live_request() const noexcept;
+  // The last step's moment was calm: in a world, not loading, and safe_context's clauses but the ladder's (no danger,
+  // no menu or banner): when the rollback choice's panel may be asked (MEM §9.1), whatever the model's health.
+  [[nodiscard]] bool calm() const noexcept;
 
   struct Impl;
 

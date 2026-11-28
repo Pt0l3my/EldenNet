@@ -17,6 +17,36 @@ namespace w = proto::watch;
 
 namespace {
 
+// How the game's window stands, as two flags (the twenty-second read-only round: GraceUI's question, with the
+// owner's word, O151). Asked of Windows from here, outside the game, by ordinary queries of the window: whether it
+// has a frame (0), fills its monitor with none (1: borderless or fullscreen, which only the swap chain could
+// tell apart) or is another kind (2); and whether a display scale above 100% is on, for that monitor or for the
+// window. No size is kept or written.
+struct GameWindow {
+  unsigned mode = 0;
+  bool scaled = false;
+};
+GameWindow game_window_flags(HWND game) noexcept {
+  GameWindow out;
+  const auto style = static_cast<DWORD>(GetWindowLongPtrW(game, GWL_STYLE));
+  RECT window{};
+  MONITORINFOEXW monitor{};
+  monitor.cbSize = sizeof monitor;
+  const bool placed = GetWindowRect(game, &window) != FALSE &&
+                      GetMonitorInfoW(MonitorFromWindow(game, MONITOR_DEFAULTTONEAREST), &monitor) != FALSE;
+  const bool fills = placed && window.left <= monitor.rcMonitor.left && window.top <= monitor.rcMonitor.top &&
+                     window.right >= monitor.rcMonitor.right && window.bottom >= monitor.rcMonitor.bottom;
+  out.mode = (style & WS_CAPTION) == WS_CAPTION ? 0u : fills ? 1u : 2u;
+  // A scale shows in one of three ways, by how this process and the game's stand to it: the window's own DPI, the
+  // system's, or a monitor that has more pixels than the width Windows tells a process that knows of no scale.
+  DEVMODEW mode{};
+  mode.dmSize = sizeof mode;
+  const bool wider = placed && EnumDisplaySettingsW(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode) != FALSE &&
+                     static_cast<long>(mode.dmPelsWidth) > monitor.rcMonitor.right - monitor.rcMonitor.left;
+  out.scaled = GetDpiForWindow(game) > 96 || GetDpiForSystem() > 96 || wider;
+  return out;
+}
+
 constexpr int kMarkHotkey = 0x454E;  // the Mark's hotkey id ("EN")
 
 std::wstring object_name(std::wstring_view prefix, DWORD pid) { return std::wstring(prefix) + std::to_wstring(pid); }
@@ -120,6 +150,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   std::uint64_t last_print = 0;
   std::uint64_t last_connections = 0;
   bool window_seen = false;
+  std::uint64_t window_last = 0;  // the last poll that found the game's window (O115)
   bool appid_done = !plan.remove_appid || *plan.remove_appid != RemoveAfter::Window || !plan.appid;
   bool crash_requested = false;
   std::uint64_t crash_deadline = 0;
@@ -148,6 +179,9 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   TaskPanel panel;
   bool panel_placed = false;
   std::string panel_footer;
+  std::string gathered_line;        // the round's own line for the run, once it has judged every marked task
+  std::uint32_t gathered_seen = 0;  // the block's probe_gathered as last read
+  bool window_said = false;         // the tour's plan: the game's window's two flags are in the log
   const auto tell_task = [&](std::uint64_t at) {
     if (tasks->finished()) return;
     const TaskRow row = tasks->rows(at)[tasks->current()];
@@ -162,11 +196,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     tell_task(at);
   };
   if (plan.read) {
-    tasks.emplace(read_tasks());
+    tasks.emplace(read_tasks(plan.read_plan));
     tasks->set_pace(plan.read_pace_s);
     tasks->start(mono_ms());
     const bool opened = panel.open(nullptr);
-    say("tasks count=%zu panel=%d pace_s=%u", tasks->size(), opened ? 1 : 0, plan.read_pace_s);
+    say("tasks count=%zu panel=%d pace_s=%u plan=%u", tasks->size(), opened ? 1 : 0, plan.read_pace_s, plan.read_plan);
   } else if (s0 || observer) {
     // The S0 kind's own list (s0.hpp), or the observer's runs' (observer_tasks.hpp); Lodestar's read round keeps its
     // list.
@@ -238,7 +272,36 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
           r.panel_shown = panel.open(game) || r.panel_shown;
         }
       }
-      panel.show(tasks->rows(now), panel_footer, hotkey);
+      if (plan.read) {
+        // What the round says it gathered, task by task (the owner's wish, 2026-11-24): the done rows carry it, and
+        // once every task with a mark is judged its line for the whole run stands under them and in the console.
+        const std::uint32_t gathered = b.probe_gathered.load(std::memory_order_acquire);
+        // The tour's plan: once the round has judged the load (the tester stands in the world), how the game's
+        // window stands, as two flags, into the log.
+        if (!window_said && gathered != 0 && b.probe_plan.load(std::memory_order_relaxed) == w::kPlanTour) {
+          if (const HWND game = main_window(pid)) {
+            window_said = true;
+            const GameWindow gw = game_window_flags(game);
+            say("window mode=%u dpi_scaled=%d", gw.mode, gw.scaled ? 1 : 0);
+          }
+        }
+        if (gathered != gathered_seen) {
+          gathered_seen = gathered;
+          tasks->set_gathered(gathered);
+          say("gathered word=%u", gathered);
+        }
+        const bool failed = (gathered & w::kGatherReportFailed) != 0;
+        std::string line = gathered_footer(tasks->rows(now), failed);
+        if (line != gathered_line) {
+          gathered_line = std::move(line);
+          if (!gathered_line.empty()) {
+            console_line(gathered_line, "EldenNet read: ");
+            say("gathered line=1 usable=%d report_failed=%d",
+                gathered_line.rfind("This run is usable", 0) == 0 ? 1 : 0, failed ? 1 : 0);
+          }
+        }
+      }
+      panel.show(tasks->rows(now), panel_footer.empty() ? gathered_line : panel_footer, hotkey);
     }
     // EldenNet's own Mark, GraceUI's hotkey on Pause (part 12), asks for the ring: the key goes, the presses already
     // queued are the launcher's last, and the ring is handed over (watch.hpp's MarkSource). From then on EldenNet alone
@@ -285,8 +348,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     }
     if (!window_seen && main_window(pid) != nullptr) {
       window_seen = true;
+      window_last = now;
       say("window after_ms=%llu", static_cast<unsigned long long>(now - t0));
       take_modules(false);
+    } else if (window_seen && main_window(pid) != nullptr) {
+      window_last = now;
     }
     if (!appid_done && (window_seen || now - t0 >= 120000)) {
       appid_done = true;
@@ -418,15 +484,17 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   r.record.kind = classify_end(code, r.crash_signalled);
   r.record.session_ms = r.ms;
   r.record.modules_age_ms = modules_at == 0 ? r.ms : end - modules_at;
+  // The game's window gone for two polls or more before the end: the player had quit and the game was closing (O115).
+  r.record.after_window = window_seen && end > window_last && end - window_last >= 400;
   if (!appid_done) say("appid removal=%s at=end", to_string(remove_if_ours(*plan.appid, plan.appid_value)));
   if (plan.remove_appid && *plan.remove_appid == RemoveAfter::Exit && plan.appid) {
     say("appid removal=%s at=exit", to_string(remove_if_ours(*plan.appid, plan.appid_value)));
   }
   say("end exit_code=0x%08X kind=%s crash_filter=%d closed=%d timed_out=%d init=%s modules=%zu at_crash=%d marks=%zu "
-      "session_ms=%llu connections_max=%u",
+      "session_ms=%llu connections_max=%u after_window=%d",
       code, to_string(r.record.kind), r.record.crash ? 1 : 0, r.closed_by_us ? 1 : 0, r.timed_out ? 1 : 0,
       w::to_string(r.last_init), r.record.modules.size(), r.record.modules_at_crash ? 1 : 0, r.record.marks.size(),
-      static_cast<unsigned long long>(r.ms), r.record.connections_max);
+      static_cast<unsigned long long>(r.ms), r.record.connections_max, r.record.after_window ? 1 : 0);
   return r;
 }
 

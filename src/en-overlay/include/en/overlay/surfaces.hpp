@@ -42,8 +42,7 @@ inline constexpr std::uint32_t kTextInk = rgba(0xE8, 0xE2, 0xD0, 0xFF);
 inline constexpr std::uint32_t kShadow = rgba(0x00, 0x00, 0x00, 0xB3);      // #000 at 0.7
 inline constexpr std::uint32_t kBoxGround = rgba(0x00, 0x00, 0x00, 0xB3);   // #000 at 0.70
 inline constexpr std::uint32_t kBoxEdge = rgba(0xC8, 0xB2, 0x7A, 0x80);     // #C8B27A at 0.5
-inline constexpr std::uint32_t kPlayerLine = rgba(0xA8, 0xA3, 0x98, 0xFF);  // the Tarnished's lines (italic in the
-                                                                            // design: GraceUI has no italic face yet)
+inline constexpr std::uint32_t kPlayerLine = rgba(0xA8, 0xA3, 0x98, 0xFF);  // the Tarnished's lines, in italic
 inline constexpr std::uint32_t kHintInk = rgba(0xE8, 0xE2, 0xD0, 0xD9);     // #E8E2D0 at 0.85
 inline constexpr std::uint32_t kMarker = rgba(0xC8, 0xB2, 0x7A, 0xD9);      // #C8B27A at 0.85
 inline constexpr std::uint32_t kSelection = rgba(0xC8, 0xB2, 0x7A, 0x59);
@@ -58,6 +57,10 @@ inline constexpr float kHistoryPx = 20.0f;  // the box's history strip
 inline constexpr float kInputPx = 24.0f;    // the box's input
 inline constexpr float kHintPx = 18.0f;     // the hint
 inline constexpr float kNameTracking = 0.08f;
+// The corners' radii, GraceUI's own (its tokens/grace.toml, [radius]), so that EldenNet's panels and GraceUI's menu
+// round alike: a card's for the box (NPC §10.1's 4 px), a control's for the hint's key box. Scaled with the content.
+inline constexpr float kCardRadius = 4.0f;
+inline constexpr float kControlRadius = 2.0f;
 
 // The fades and the pulse (NPC §8.6, §10.1), and T6's pace.
 inline constexpr std::uint64_t kFadeInMs = 120;
@@ -102,13 +105,50 @@ struct Face {
   [[nodiscard]] const GraceUiGlyph* find(char32_t cp) const noexcept;
 };
 
-// The surfaces' two faces: the serif's (the page, the history and the input) and the sans's (the box's header, the
-// hint). Either may be GraceUI's notices' face when EldenNet's own could not be registered.
+// The surfaces' faces, by role: the text's (the page, the history and the input) and the ui's (the box's header, the
+// hint), either of which may be GraceUI's notices' face when EldenNet's own could not be registered; the italic, for
+// the Tarnished's lines (NPC §10.1), where GraceUI's folder has it (GraceUI 0.2.36, D241): without it they are the
+// text's, upright; and the name line's, with Plain text on at launch: without it the name line is the text's.
 struct Faces {
-  Face serif;
-  Face sans;
-  [[nodiscard]] bool usable() const noexcept { return serif.usable() && sans.usable(); }
+  Face text;
+  Face ui;
+  Face italic;
+  Face name;
+  [[nodiscard]] bool usable() const noexcept { return text.usable() && ui.usable(); }
+  [[nodiscard]] const Face& tarnished() const noexcept { return italic.usable() ? italic : text; }
+  [[nodiscard]] const Face& name_line() const noexcept { return name.usable() ? name : text; }
 };
+
+// ---- The type: GraceUI's serif faces, or its Plain text (O134; GraceUI D267, D268) ----
+
+// What the subtitles and the chat box are set in for the session: GraceUI's serif faces, or Plain text's sans faces
+// when the player has GraceUI's Plain text on (GraceUI › Menu) and GraceUI says so at connect (ABI 1.9's plain_text,
+// behind has_cap("plain-text"), GraceUI 0.2.61). Chosen once, at connect: a change in the session takes effect at the
+// next launch, so that no face is registered after warm-up (GraceUI's invariant 11) and nobody carries both sets.
+enum class Type : std::uint8_t { Serif, Plain };
+[[nodiscard]] Type type_at_connect(bool plain_text_cap, std::uint32_t plain_text) noexcept;
+[[nodiscard]] const char* to_string(Type t) noexcept;  // "serif", "plain"
+
+// A face EldenNet registers: its role, its font file in GraceUI's folder, and the size it is baked at (at 1080 lines
+// and the default Menu size; GRACEUI_FACE_SCALED scales it with the display). EldenNet ships no font file.
+enum class Role : std::uint8_t { Text, Ui, Italic, Name };
+struct FaceFile {
+  Role role;
+  std::string_view file;  // relative to GraceUI's folder, as GraceUI names it (eldennet-changes §33, §69, §94)
+  float px;
+};
+inline constexpr float kTextFacePx = 30.0f;  // the text's, the page's size (the history's and the input's scale down)
+inline constexpr float kUiFacePx = 18.0f;    // the ui's: the box's header and the hint
+inline constexpr float kNameFacePx = 20.0f;  // Plain text's name line, at its own size
+// A type's faces, in their order of registration. The serif: EB Garamond Regular for the text, Noto Sans Regular for
+// the ui, EB Garamond Italic for the Tarnished's lines. Plain text, as GraceUI's menu takes it (D267: SemiBold for
+// its display and title roles, Regular for prose): Noto Sans Regular for the text and the ui, and Noto Sans SemiBold
+// for the name line, the speaker's name over the page; the Tarnished's lines stay the text's, told by their colour
+// alone, as with no italic (NPC §10.1), since GraceUI ships no sans italic and a heavier face would make them the
+// louder voice.
+[[nodiscard]] std::span<const FaceFile> faces_of(Type t) noexcept;
+// A font file's name for the log, without its folder or extension ("NotoSans-SemiBold").
+[[nodiscard]] std::string_view face_name(std::string_view file) noexcept;
 
 // ---- Text ----
 
@@ -135,6 +175,12 @@ class Painter {
   void reset(float width, float height, std::uint64_t white, float u, float v);
   void rect(float x0, float y0, float x1, float y1, std::uint32_t colour);
   void edge(float x0, float y0, float x1, float y1, float thickness, std::uint32_t colour);  // a frame inside the rect
+  // The same with rounded corners of `radius` (at most half the shorter side): each corner a fan of a few points (more
+  // as the radius grows), the outline smoothed by a half-pixel fringe on each side whose alpha fades to nothing, as
+  // Dear ImGui's anti-aliased shapes are, all on the white texel. Along a straight side on whole pixels they cover the
+  // pixels rect() and edge() do. A radius under half a pixel draws rect() and edge().
+  void round_rect(float x0, float y0, float x1, float y1, float radius, std::uint32_t colour);
+  void round_edge(float x0, float y0, float x1, float y1, float radius, float thickness, std::uint32_t colour);
   void diamond(float cx, float cy, float radius, std::uint32_t colour);
   // A line of text from the pen at (x, y), the line's top, as GraceUI's glyph quads are measured; answers the pen's x
   // after it. A glyph's quad is clipped by the current clip.
@@ -155,7 +201,15 @@ class Painter {
   void quad(std::uint64_t texture, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1,
             std::uint32_t colour);
   void poly(std::uint64_t texture, const GraceUiDrawVert* v, std::size_t n);  // a convex fan
+  // Triangles: `n` vertices and `m` indices into them (from 0), in one command, or none of them.
+  void mesh(std::uint64_t texture, const GraceUiDrawVert* v, std::size_t n, const std::uint16_t* idx, std::size_t m);
+  // The command the next `vertices` and `indices` go into, or null where GraceUI's bounds leave no room for them.
+  GraceUiDrawCommand* room(std::uint64_t texture, std::size_t vertices, std::size_t indices);
   GraceUiDrawCommand& command_for(std::uint64_t texture, std::size_t vertices);
+  // A rounded rectangle's outline moved `inset` pixels inwards (outwards when negative), clockwise from the top left's
+  // first point, `per_corner` points a corner, appended to `out`.
+  void outline(float x0, float y0, float x1, float y1, float radius, float inset, std::size_t per_corner,
+               std::uint32_t colour, std::vector<GraceUiDrawVert>& out) const;
 
   float width_ = 0;
   float height_ = 0;
@@ -168,6 +222,8 @@ class Painter {
   std::vector<GraceUiDrawVert> vertices_;
   std::vector<std::uint16_t> indices_;
   std::vector<GraceUiDrawCommand> commands_;
+  std::vector<GraceUiDrawVert> shape_;  // a rounded shape's vertices and indices, kept for their room
+  std::vector<std::uint16_t> shape_indices_;
 };
 
 // ---- The surfaces, laid out ----
@@ -281,5 +337,32 @@ class InputMap {
 
 // The character a talk key types, lower case: letters, digits and space; 0 for any other key.
 [[nodiscard]] char32_t key_char(std::uint32_t vk) noexcept;
+
+// ---- The rollback choice (MEM §9.1, O144; WHY§690; choice.cpp): EldenNet's own panel, centred on the modal layer ----
+//
+// Its title, its lead, the bullets in their tones' colours (each a small square of its colour and up to two lines of
+// text), and the three answers at the bottom in a row, the focused one ringed and filled. EldenNet moves the focus
+// itself: ← → ↑ ↓ (and Tab) on the keyboard, the D-pad on the pad; Enter or A answers; Esc and B do nothing, since
+// there is no answer of EldenNet's own (the player's exit, GraceUI's, still closes it).
+
+inline constexpr float kChoiceTitlePx = 26.0f;
+inline constexpr float kChoiceTextPx = 20.0f;
+inline constexpr float kChoiceAnswerPx = 20.0f;
+inline constexpr std::uint32_t kChoiceGround = rgba(0x12, 0x14, 0x18, 0xF2);
+inline constexpr std::uint32_t kChoiceFocus = rgba(0xC8, 0xB2, 0x7A, 0x40);
+[[nodiscard]] std::uint32_t tone_colour(proto::ChoiceTone t) noexcept;
+
+[[nodiscard]] GraceUiPanelDesc choice_panel(const Display& d) noexcept;  // the modal layer, centred, takes input
+void paint_choice(Painter& p, const Faces& f, const Display& d, const proto::ChoicePanel& c, std::size_t focus);
+
+class ChoiceInput {
+ public:
+  enum class Action : std::uint8_t { None, Previous, Next, Answer, Ended };
+  struct Mapped {
+    Action action = Action::None;
+    std::optional<proto::CloseReason> reason;  // Ended: why; none for the panel's own release
+  };
+  [[nodiscard]] static Mapped map(const GraceUiEvent& e) noexcept;
+};
 
 }  // namespace en::overlay::surfaces

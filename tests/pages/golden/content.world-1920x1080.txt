@@ -1,0 +1,136 @@
+# eldennet content: 1920x1080, ui.scale 1.25, scale 1.250, theme grace, the fake face, settings at their defaults
+fill    scrim           0,   0 1920x1080
+fill    ground.1        0,   0 1920x1080
+fill    ground.0        0,   0  300x1080
+text    gold           30,  30  114x35   glyphs 8 "EldenNet"
+text    ink.mute       30,  95   42x30   glyphs 4 "Home"
+line    rule           30, 135  240x1   
+text    ink.mute       30, 145   21x30   glyphs 2 "AI"
+line    rule           30, 185  240x1   
+text    ink.mute       30, 195  106x30   glyphs 10 "Characters"
+line    rule           30, 235  240x1   
+text    ink.mute       30, 245   74x30   glyphs 7 "History"
+line    rule           30, 285  240x1   
+text    ink.mute       30, 295   64x30   glyphs 6 "System"
+line    rule           30, 335  240x1   
+text    ink.mute       30, 345   53x30   glyphs 5 "Tools"
+line    rule           30, 860  240x1   
+text    ink.mute       30, 870   85x30   glyphs 8 "Settings"
+line    rule           30, 910  240x1   
+text    ink.mute       30, 920   42x30   glyphs 4 "Docs"
+line    rule           30, 960  240x1   
+text    ink.hi         30, 970  138x30   glyphs 12 "Content packs"
+fill    tint.select     0,1010  300x40  
+fill    gold            0,1010    3x40  
+text    gold.hi        50,1018  110x25   glyphs 12 "Content packs"
+fill    ground.well   340,  10  350x35   r3
+text    ink.faint     353,  15   51x25   glyphs 6 "Search"
+text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
+fill    ground.well  1626,  10  148x35   r3
+text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
+line    rule          300,  55 1620x1   
+text    ink.hi        340,  86  258x45   clip1 glyphs 12 "Content packs"
+text    ink.mute      340, 136  641x25   clip1 glyphs 64 "What content EldenNet runs: its own, and the files of your overrides folder."
+line    rule.strong   340, 176 1540x1    clip1
+diamond gold.deep     340, 171   11x11   w1 clip1
+fill    ground.2      340, 201 1540x490  r5 clip1
+stroke  rule          340, 201 1540x490  r5 w1 clip1
+text    gold          365, 221  144x20   clip1 glyphs 14 "Shipped content"
+text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+line    rule          365, 256 1490x1    clip1
+text    ink.hi        365, 272   38x28   clip1 glyphs 4 "Name"
+text    ink.body      862, 274  186x25   clip1 glyphs 20 "EldenNet's own content"
+line    rule          365, 316 1490x1    clip1
+text    ink.hi        365, 332   66x28   clip1 glyphs 7 "Version"
+text    ink.body      862, 334   42x25   clip1 glyphs 5 "0.1.0"
+line    rule          365, 376 1490x1    clip1
+text    ink.hi        365, 392   56x28   clip1 glyphs 6 "Credit"
+text    ink.body      862, 394  321x25   clip1 glyphs 32 "Written for EldenNet, in its own words"
+line    rule          365, 436 1490x1    clip1
+text    ink.hi        365, 452   75x28   clip1 glyphs 8 "Personas"
+text    ink.body      862, 454    8x25   clip1 glyphs 1 "2"
+line    rule          365, 496 1490x1    clip1
+text    ink.hi        365, 512   47x28   clip1 glyphs 5 "Cards"
+text    ink.body      862, 514    8x25   clip1 glyphs 1 "3"
+line    rule          365, 556 1490x1    clip1
+text    ink.hi        365, 572   84x28   clip1 glyphs 9 "Knowledge"
+text    ink.body      862, 574   68x25   clip1 glyphs 8 "Included"
+line    rule          365, 616 1490x1    clip1
+text    ink.hi        365, 632  103x28   clip1 glyphs 10 "Event rules"
+text    ink.body      862, 634   68x25   clip1 glyphs 8 "Included"
+fill    ground.2      340, 711 1540x433  r5 clip1
+stroke  rule          340, 711 1540x433  r5 w1 clip1
+text    gold          365, 731  134x20   clip1 glyphs 13 "Your overrides"
+text    ink.faint    1842, 731    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365, 756  810x25   clip1 glyphs 80 "Each file of your overrides folder, by its path there: it replaces EldenNet's file of that path."
+text    ink.mute      365, 799   34x25   clip1 glyphs 4 "File"
+text    ink.mute      862, 799   42x25   clip1 glyphs 5 "State"
+text    ink.mute     1238, 799   42x25   clip1 glyphs 5 "Where"
+text    ink.mute     1369, 799   59x25   clip1 glyphs 7 "Problem"
+line    rule          365, 829 1490x1    clip1
+text    ink.hi        365, 845  112x28   clip1 glyphs 12 "disable.toml"
+text    ink.body      862, 847  304x25   clip1 glyphs 31 "Not loaded: another file was refused"
+line    rule          365, 889 1490x1    clip1
+text    ink.hi        365, 905  262x28   clip1 glyphs 28 "layers/persona-ferryman.toml"
+text    ink.body      862, 907  304x25   clip1 glyphs 31 "Not loaded: another file was refused"
+line    rule          365, 949 1490x1    clip1
+text    ink.hi        365, 965  244x28   clip1 glyphs 26 "layers/persona-weaver.toml"
+text    ink.body      862, 967  304x25   clip1 glyphs 31 "Not loaded: another file was refused"
+line    rule          365,1009 1490x1    clip1
+text    ink.hi        365,1025  206x28   clip1 glyphs 22 "personas/ferryman.toml"
+text    ink.body      862,1027   59x25   clip1 glyphs 7 "Refused"
+text    ink.body     1238,1027   59x25   clip1 glyphs 6 "Line 12"
+text    ink.body     1369,1027  321x25   clip1 glyphs 33 "voice.cadence: is longer than 60 words"
+line    rule          365,1069 1490x1    clip1
+text    ink.hi        365,1085  150x28   clip1 glyphs 16 "drafts/old/a/b/c"
+text    ink.body      862,1087   68x25   clip1 glyphs 7 "Not read"
+text    ink.body     1369,1087  413x25   clip1 glyphs 40 "is a folder nested too deep: four levels are read"
+fill    ground.2      340,1164 1540x215  r5 clip1
+stroke  rule          340,1164 1540x215  r5 w1 clip1
+text    gold          365,1184   96x20   clip1 glyphs 9 "Turned off"
+text    ink.faint    1842,1184    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,1209  447x25   clip1 glyphs 46 "What disable.toml in your overrides folder turns off."
+line    rule          365,1244 1490x1    clip1
+text    ink.hi        365,1260   75x28   clip1 glyphs 8 "Personas"
+text    ink.body      862,1262  110x25   clip1 glyphs 13 "heron_watcher"
+line    rule          365,1304 1490x1    clip1
+text    ink.hi        365,1320   47x28   clip1 glyphs 5 "Cards"
+text    ink.body      862,1322   84x25   clip1 glyphs 10 "salt_crier"
+fill    ground.2      340,1399 1540x253  r5 clip1
+stroke  rule          340,1399 1540x253  r5 w1 clip1
+text    gold          365,1419   67x20   clip1 glyphs 7 "Reloads"
+text    ink.faint    1842,1419    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,1444  548x25   clip1 glyphs 56 "Each time EldenNet loaded its content this session, newest first."
+text    ink.mute      365,1487   34x25   clip1 glyphs 4 "Time"
+text    ink.mute      862,1487  101x25   clip1 glyphs 10 "What it read"
+text    ink.mute     1244,1487   51x25   clip1 glyphs 6 "Result"
+line    rule          365,1517 1490x1    clip1
+text    ink.hi        365,1533   66x28   clip1 glyphs 7 "0:21:15"
+text    ink.body      862,1535  118x25   clip1 glyphs 13 "Your overrides"
+text    ink.body     1244,1535  515x25   clip1 glyphs 51 "Refused for a problem: the content loaded before stays in use"
+line    rule          365,1577 1490x1    clip1
+text    ink.hi        365,1593   66x28   clip1 glyphs 7 "0:00:06"
+text    ink.body      862,1595  287x25   clip1 glyphs 30 "Shipped content and your overrides"
+text    ink.body     1244,1595  194x25   clip1 glyphs 20 "Loaded, with 2 warnings"
+fill    ground.2      340,1672 1540x175  r5 clip1
+stroke  rule          340,1672 1540x175  r5 w1 clip1
+text    gold          365,1692   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1722 1490x1    clip1
+text    ink.hi        380,1736   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862,1737  751x25   clip1 glyphs 74 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
+text    gold         1820,1736    9x28   clip1 glyphs 1 "→"
+line    rule          365,1777 1490x1    clip1
+text    ink.hi        380,1791   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,1792  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+text    gold         1820,1791    9x28   clip1 glyphs 1 "→"
+line    rule          300,1035 1620x1   
+fill    ground.well   340,1044   60x28   r3
+stroke  edge          340,1044   60x28   r3 w1
+text    ink.body      348,1046   44x25   glyphs 5 "Enter"
+text    ink.faint     407,1045   34x25   glyphs 4 "Open"
+fill    ground.well   466,1044   42x28   r3
+stroke  edge          466,1044   42x28   r3 w1
+text    ink.body      474,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     515,1045   34x25   glyphs 4 "Back"
+stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
+# 92 items, 3280 vertices, 6276 indices, 4 commands; check_draw_list: passes

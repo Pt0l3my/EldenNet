@@ -91,6 +91,8 @@ struct WorldState {
   float clock_s = 0.0f;
   float world_s = 0.0f;  // seconds in the world
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
+  bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
+  bool reborn = false;   // and it has
   bool online = false;
   WorldStats stats;
   FG::ClockTask clock_task;
@@ -222,8 +224,22 @@ FG::MarkLedgerImp* make_flag_store() {
   *n7 = FG::FlagNode{n0, head, n4321, 7, 1, 3};  // mode 1: the block's index in the holder (the fourth block)
   *n0 = FG::FlagNode{head, n7, head, 0, 1, 0};
   *n4321 = FG::FlagNode{head, n7, head, 4321, 2, own_at};
+  // --big-tree N: N more records, groups 4322 on, a chain down the right of the last record: each one's right is
+  // the next larger (the last one's the head), its left the head, its parent the next smaller; the head's right,
+  // the largest, is the chain's end.
+  const std::uint32_t more = std::min<std::uint32_t>(options().big_tree, 32'000);
+  if (more != 0) {
+    auto* extra = static_cast<FG::FlagNode*>(alloc_block(sizeof(FG::FlagNode) * more));
+    for (std::uint32_t i = 0; i < more; ++i) {
+      FG::FlagNode* smaller = i == 0 ? n4321 : &extra[i - 1];
+      FG::FlagNode* larger = i + 1 == more ? head : &extra[i + 1];
+      extra[i] = FG::FlagNode{head, smaller, larger, 4322 + i, 1, 1};
+    }
+    n4321->right = &extra[0];
+    head->right = &extra[more - 1];
+  }
   marks->map_head = head;
-  marks->map_count = 3;
+  marks->map_count = 3 + more;
   marks->holder = holder;
   w.flag_blocks[0] = holder;
   w.flag_blocks[1] = holder + 125 * 3;
@@ -319,13 +335,20 @@ void rebuild_near() {
   std::size_t n = 0;
   if (w.player != nullptr) {
     const float* pp = w.player->a.parts->motion->pos;
+    // --screen-from-s, --screen-to-s: while the tester looks around, a character is on screen for two seconds and
+    // off for two, each in its own turn; at any other time by its distance.
+    const bool looking = options().screen_to_s != 0 && w.world_s >= static_cast<float>(options().screen_from_s) &&
+                         w.world_s < static_cast<float>(options().screen_to_s);
+    std::uint32_t index = 0;
     for (FG::Actor* npc : w.npcs) {
       const float* p = npc->a.parts->motion->pos;
       const float dx = p[0] - pp[0], dy = p[1] - pp[1], dz = p[2] - pp[2];
       const float d = std::sqrt(dx * dx + dy * dy + dz * dz);
       begin[n++] = FG::NearEntry{npc, d, 0};
-      npc->a.flags = static_cast<std::uint8_t>(d < 30.0f ? (npc->a.flags | (1u << FG::kActorOnScreenBit))
-                                                         : (npc->a.flags & ~(1u << FG::kActorOnScreenBit)));
+      const bool on = looking ? (static_cast<std::uint32_t>(w.world_s / 2.0f) + index) % 2 == 0 : d < 30.0f;
+      npc->a.flags = static_cast<std::uint8_t>(on ? (npc->a.flags | (1u << FG::kActorOnScreenBit))
+                                                  : (npc->a.flags & ~(1u << FG::kActorOnScreenBit)));
+      ++index;
     }
   }
   std::sort(begin, begin + n, [](const FG::NearEntry& l, const FG::NearEntry& r) { return l.distance < r.distance; });
@@ -391,6 +414,11 @@ void enter(Phase phase, std::uint64_t frame) {
   if (options().slot_by_state && fg_static_run_warden != nullptr) {
     const std::int32_t slot = w.retitled ? 2 : static_cast<std::int32_t>(options().first_slot);
     static_cast<FG::RunWardenImp*>(fg_static_run_warden)->f.save_slot = phase == Phase::World ? slot : -1;
+    // --slot-copy: another object, of another class, holds the same number in the world.
+    if (options().slot_copy && fg_static_field_plot != nullptr) {
+      static_cast<FG::FieldPlotImp*>(fg_static_field_plot)->f.spare[1] =
+          phase == Phase::World ? static_cast<std::uint32_t>(slot) : 0u;
+    }
   }
   set_flag(kFlagWorld, phase == Phase::World);
   switch (phase) {
@@ -467,7 +495,18 @@ void world_create_singletons() {
   fg_static_strayling = make<FG::Prop>();
 
   // The AOB statics: the ledger (with the hero sheet and the settings), the warden and the plot.
-  auto* hero = make<FG::HeroSheet>();
+  // --wide-sheet: each of the two lies at the start of 68 KiB that is full of small numbers after it (every 32-bit
+  // field from 1 to 5,000), as the game's objects lie among others in its heap.
+  const auto wide = [](std::size_t own) {
+    constexpr std::size_t kZone = 0x11000;
+    auto* zone = static_cast<std::uint8_t*>(alloc_block(kZone));
+    for (std::size_t at = (own + 7) & ~std::size_t{7}; at + 4 <= kZone; at += 4) {
+      const std::uint32_t v = static_cast<std::uint32_t>(at / 4 % 5000 + 1);
+      std::memcpy(zone + at, &v, 4);
+    }
+    return static_cast<void*>(zone);
+  };
+  auto* hero = options().wide_sheet ? new (wide(sizeof(FG::HeroSheet))) FG::HeroSheet() : make<FG::HeroSheet>();
   hero->h.level = 12;
   hero->h.runes = 4321;
   hero->h.archetype = 3;
@@ -476,11 +515,13 @@ void world_create_singletons() {
   for (std::size_t i = 0; i + 1 < sizeof kHeroName / sizeof kHeroName[0]; ++i) hero->h.name[i] = kHeroName[i];
   const std::uint32_t gear[6] = {1100000, 2200000, 3300000, 3301000, 3302000, 3303000};
   std::copy(std::begin(gear), std::end(gear), std::begin(hero->h.gear));
-  auto* ledger = make<FG::SaveLedgerImp>();
+  auto* ledger = options().wide_sheet ? new (wide(sizeof(FG::SaveLedgerImp))) FG::SaveLedgerImp()
+                                      : make<FG::SaveLedgerImp>();
   ledger->f.hero = hero;
   ledger->f.settings = make<FG::SettingsBlock>();
   ledger->f.settings->show_subtitles = 1;
   ledger->f.ng_level = 0;
+  ledger->f.play_time_ms = options().play_time_s * 1000u;  // --play-time-s: a later session of the save
   (void)fg_save_ledger_swap(ledger);
   auto* warden = make<FG::RunWardenImp>();
   warden->f.save_slot = options().slot_by_state ? -1 : 2;
@@ -530,6 +571,9 @@ void world_frame_begin(std::uint64_t frame) {
       if (o.retitle_at_s != 0 && !w.retitled && w.world_s >= static_cast<float>(o.retitle_at_s)) {
         w.retitled = true;
         enter(Phase::Title, frame);
+      } else if (w.died && !w.reborn && w.world_s >= static_cast<float>(o.die_at_s) + 3.0f) {
+        w.reborn = true;  // the dead player's world goes, and a new one loads with a new player
+        enter(Phase::Loading, frame);
       } else if (o.reload_every != 0 && w.world_frames % o.reload_every == 0) {
         enter(Phase::Loading, frame);
       } else if (o.move_every != 0 && w.world_frames % o.move_every == 0) {
@@ -672,6 +716,67 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     };
     if (w.player != nullptr && crossed(fakegame::options().hit_at_s)) w.player->a.parts->vitals->hp -= 200;
     if (w.player != nullptr && crossed(fakegame::options().heal_at_s)) w.player->a.parts->vitals->hp += 200;
+    // --kill-at-s: the first character near dies: its health goes to nothing and its dead bit is set.
+    if (!w.npcs.empty() && crossed(fakegame::options().kill_at_s)) {
+      w.npcs[0]->a.parts->vitals->hp = 0;
+      w.npcs[0]->a.flags = static_cast<std::uint8_t>(w.npcs[0]->a.flags | (1u << FG::kActorDeadBit));
+    }
+    // --block-at-s: the player crosses into another block.
+    if (w.player != nullptr && crossed(fakegame::options().block_at_s)) w.player->a.block_id = 0x0A1C0000u;
+    // The tour's world (--menu-from-s and the rest; program.hpp).
+    {
+      const fakegame::Options& t = fakegame::options();
+      const auto within = [&](std::uint32_t from, std::uint32_t to) {
+        return to != 0 && w.world_s >= static_cast<float>(from) && w.world_s < static_cast<float>(to);
+      };
+      if (t.menu_to_s != 0) fakegame::set_screen(within(t.menu_from_s, t.menu_to_s) ? 8 : 4);
+      if (w.player != nullptr && t.mount_to_s != 0) {
+        w.player->p.mount_state = within(t.mount_from_s, t.mount_to_s) ? 3 : 0;
+      }
+      if (w.player != nullptr && t.lock_to_s != 0) {
+        w.player->p.locked_on = within(t.lock_from_s, t.lock_to_s) && !w.npcs.empty() ? w.npcs.front()->a.handle : 0;
+      }
+      if (w.player != nullptr && t.exert_to_s != 0 && w.player->a.parts->vitals->hp > 0) {
+        // Spent a little more each quarter of a second, and whole again when the tester stops.
+        FG::VitalsPart* v = w.player->a.parts->vitals;
+        const auto spent = within(t.exert_from_s, t.exert_to_s) ? static_cast<std::int32_t>(w.world_s * 4.0f) % 8 : 0;
+        v->fp = v->max_fp - spent * 3;
+        v->stamina = v->max_stamina - spent * 7;
+      }
+      auto* plot = static_cast<FG::FieldPlotImp*>(fg_static_field_plot);
+      auto* veil = static_cast<FG::VeilKeeperImp*>(fg_get_veil());
+      // --tour-noise: the wide zone's fields from 0x400 to 0x2000 after the save ledger read 100 more at the
+      // other place.
+      const auto noise = [&](bool there) {
+        auto* zone = static_cast<std::uint8_t*>(fg_static_save_ledger);
+        if (!t.tour_noise || !t.wide_sheet || zone == nullptr) return;
+        for (std::size_t at = 0x400; at + 4 <= 0x2000; at += 4) {
+          const std::uint32_t v = static_cast<std::uint32_t>(at / 4 % 5000 + 1) + (there ? 100u : 0u);
+          std::memcpy(zone + at, &v, 4);
+        }
+      };
+      if (crossed(t.travel_at_s)) {
+        if (plot != nullptr) plot->f.place_id = 6100200;
+        if (veil != nullptr) ++veil->load_counter;
+        noise(true);
+      }
+      if (crossed(t.travel_back_at_s)) {
+        if (plot != nullptr) plot->f.place_id = 6100100;
+        if (veil != nullptr) ++veil->load_counter;
+        noise(false);
+      }
+    }
+    // --die-at-s: the player dies. Its health goes to nothing and its dead bit stays clear: the bit is the
+    // world's characters' alone, as the twentieth round found in the game (WHY§656). The ledger counts the death
+    // and the sheet's runes are lost at once; the world loads again three seconds on (step_phase).
+    if (w.player != nullptr && crossed(fakegame::options().die_at_s)) {
+      w.player->a.parts->vitals->hp = 0;
+      if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger)) {
+        ++ledger->f.death_count;
+        if (ledger->f.hero != nullptr) ledger->f.hero->h.runes = 0;
+      }
+      w.died = true;
+    }
   }
   if (auto* sky = static_cast<SkyClockImp*>(fg_get_sky())) {
     const auto total = static_cast<std::uint64_t>(w.clock_s) + 9 * 3600;
@@ -705,6 +810,16 @@ void FG::MotionTask::run(const FrameInfo* frame) {
     p[0] = pp[0] + m.radius * std::cos(m.angle);
     p[1] = pp[1];
     p[2] = pp[2] + m.radius * std::sin(m.angle);
+  }
+  // --lock-on-at F[,G]: the player locked on to the first NPC from frame F, until frame G; a line at each change.
+  if (!o.lock_on_at.empty()) {
+    const bool on = !w.npcs.empty() && frame->frame >= o.lock_on_at[0] &&
+                    (o.lock_on_at.size() < 2 || frame->frame < o.lock_on_at[1]);
+    const std::uint64_t target = on ? w.npcs.front()->a.handle : 0;
+    if (w.player->p.locked_on != target) {
+      w.player->p.locked_on = target;
+      fakegame::status("lock_on frame=%llu on=%d", static_cast<unsigned long long>(frame->frame), on ? 1 : 0);
+    }
   }
   fakegame::rebuild_near();
 }

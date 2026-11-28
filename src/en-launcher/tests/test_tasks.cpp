@@ -2,6 +2,7 @@
 #include <doctest.h>
 
 #include "en/launcher/tasks.hpp"
+#include "en/proto/watch.hpp"
 
 using namespace en::launcher;
 
@@ -160,6 +161,141 @@ TEST_CASE("tasks: with a pace every wait is that long and the tester's tasks con
   CHECK(list.finished());
 }
 
+TEST_CASE("tasks: the survey's list (plan 1): one character, a stand, a look around, a kill; five marks") {
+  const std::vector<Task> tasks = read_tasks(1);
+  REQUIRE(tasks.size() == 7);
+  CHECK(tasks[0].kind == TaskKind::Round);
+  CHECK(tasks[1].kind == TaskKind::Do);    // the load: the first mark, in the world
+  CHECK(tasks[2].kind == TaskKind::Wait);  // standing: marked at its end
+  CHECK(tasks[3].kind == TaskKind::Wait);  // looking around: marked at its end
+  CHECK(tasks[4].kind == TaskKind::Do);    // the kill
+  CHECK(tasks[5].kind == TaskKind::Wait);
+  CHECK(tasks[6].kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0;
+  for (const Task& t : tasks) {
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    if (t.kind == TaskKind::Do) CHECK_FALSE(t.button.empty());
+  }
+  CHECK(marks == 5);
+  CHECK(seconds == 100);
+  // A plan the launcher does not know is the rounds' list, as its option refuses any other number first.
+  CHECK(read_tasks(0).size() == 14);
+  CHECK(read_tasks().size() == 14);
+}
+
+TEST_CASE("tasks: the sheet's list (plan 2): a stand, a ride or a run, the tester's own death; five marks") {
+  const std::vector<Task> tasks = read_tasks(2);
+  REQUIRE(tasks.size() == 7);
+  CHECK(tasks[0].kind == TaskKind::Round);
+  CHECK(tasks[1].kind == TaskKind::Do);    // the load, somewhere quiet
+  CHECK(tasks[2].kind == TaskKind::Wait);  // standing, on foot
+  CHECK(tasks[3].kind == TaskKind::Wait);  // the ride or the run
+  CHECK(tasks[4].kind == TaskKind::Do);    // the death, confirmed once the tester is back
+  CHECK(tasks[5].kind == TaskKind::Wait);
+  CHECK(tasks[6].kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0;
+  for (const Task& t : tasks) {
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    if (t.kind == TaskKind::Do) CHECK_FALSE(t.button.empty());
+  }
+  CHECK(marks == 5);
+  CHECK(seconds == 100);  // no standing within sight of enemies, and little standing at all (the nineteenth's lesson)
+  // A run in which the tester is attacked or killed early still counts, and the steps say so themselves.
+  CHECK(tasks[4].detail.find("counts too") != std::string::npos);
+  CHECK(tasks[6].detail.find("send the files") != std::string::npos);
+}
+
+TEST_CASE("tasks: the stay's list (plan 3): a stand, the tester's own death, four minutes in the world; four marks") {
+  const std::vector<Task> tasks = read_tasks(3);
+  REQUIRE(tasks.size() == 6);
+  CHECK(tasks[0].kind == TaskKind::Round);
+  CHECK(tasks[1].kind == TaskKind::Do);
+  CHECK(tasks[2].kind == TaskKind::Wait);
+  CHECK(tasks[3].kind == TaskKind::Do);    // the death, confirmed once the tester is back
+  CHECK(tasks[4].kind == TaskKind::Wait);  // the stay
+  CHECK(tasks[5].kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0;
+  for (const Task& t : tasks) {
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    if (t.kind == TaskKind::Do) CHECK_FALSE(t.button.empty());
+  }
+  CHECK(marks == 4);
+  CHECK(seconds == 260);
+  CHECK(tasks[4].seconds == 240);  // a clock's minutes go round in some 156 seconds: long enough for one round and more
+}
+
+TEST_CASE("tasks: a done task says what the round gathered, and the run's own line comes once all are judged") {
+  namespace w = en::proto::watch;
+  TaskList list(read_tasks(2));
+  list.start(0);
+  const auto rows = list.rows(0);
+  // The marks number the tasks that stamp one, in order: the load 1, the stand 2, the ride 3, the death 4, the
+  // last stand 5; the round's own task and the quit stamp none.
+  CHECK(rows[0].mark == 0);
+  CHECK(rows[1].mark == 1);
+  CHECK(rows[3].mark == 3);
+  CHECK(rows[5].mark == 5);
+  CHECK(rows[6].mark == 0);
+  CHECK(gathered_footer(rows).empty());
+  (void)list.round_step(1000);
+  (void)list.confirm(2000);     // the load is done
+  (void)list.tick(2000 + 20000);  // the stand
+  std::uint32_t word = w::with_gathered(0, 1, w::kGathered);
+  list.set_gathered(word);
+  auto now = list.rows(25000);
+  CHECK(now[1].state == TaskState::Done);
+  CHECK(now[1].gathered == w::kGathered);
+  CHECK(gathered_text(now[1]) == "Got it.");
+  CHECK(now[2].state == TaskState::Done);
+  CHECK(gathered_text(now[2]).empty());  // done, and the round has not said yet
+  CHECK(gathered_text(now[3]).empty());  // under way: nothing, whatever the word holds
+  CHECK(gathered_footer(now).empty());   // not every marked task is done and judged
+  // All done: one task missed.
+  (void)list.tick(22000 + 60000);
+  (void)list.confirm(90000);
+  (void)list.tick(90000 + 20000);
+  word = w::with_gathered(word, 2, w::kGathered);
+  word = w::with_gathered(word, 3, w::kNotGathered);
+  word = w::with_gathered(word, 4, w::kGathered);
+  list.set_gathered(word);
+  now = list.rows(110000);
+  CHECK(now[5].state == TaskState::Done);
+  CHECK(gathered_footer(now).empty());  // the last stand is not judged yet
+  word = w::with_gathered(word, 5, w::kGathered);
+  list.set_gathered(word);
+  now = list.rows(110000);
+  CHECK(gathered_text(now[3]) == "Not gathered.");
+  CHECK(gathered_footer(now) ==
+        "Task 4 was not gathered: send the files all the same; run again only if you have the time.");
+  list.set_gathered(w::with_gathered(word, 5, w::kNotGathered));
+  CHECK(gathered_footer(list.rows(110000)) ==
+        "Tasks 4 and 6 were not gathered: send the files all the same; run again only if you have the time.");
+  list.set_gathered(w::with_gathered(word, 3, w::kGathered));
+  CHECK(gathered_footer(list.rows(110000)) == "This run is usable: send it.");
+  // The round could not write its report: that line comes at once and stands above every verdict.
+  CHECK(gathered_footer(list.rows(110000), true).find("cannot write its report") != std::string::npos);
+  CHECK(gathered_footer(rows, true).find("cannot write its report") != std::string::npos);
+  // A round that judges nothing (the earlier plans) leaves the rows and the line as they were.
+  TaskList old(read_tasks(1));
+  old.start(0);
+  CHECK(gathered_footer(old.rows(0)).empty());
+}
+
 TEST_CASE("tasks: the read-only round's list starts with the round's own task and marks each change it asks for") {
   const std::vector<Task> tasks = read_tasks();
   REQUIRE(tasks.size() == 14);
@@ -221,3 +357,37 @@ TEST_CASE("tasks: a marked wait stamps its mark when its time is up") {
   CHECK(c.changed);
   CHECK_FALSE(c.mark);
 }
+
+TEST_CASE("tasks: the tour's list (plan 4): twelve marks, each a change of state the round sets against the others") {
+  const std::vector<Task> tasks = read_tasks(4);
+  REQUIRE(tasks.size() == 21);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0, dos = 0;
+  for (const Task& t : tasks) {
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    dos += t.kind == TaskKind::Do ? 1 : 0;
+    if (t.kind == TaskKind::Do) {
+      CHECK_FALSE(t.button.empty());
+      CHECK(t.mark);  // every confirmation of the tester's is a change of state, and a mark
+    }
+  }
+  CHECK(marks == 12);
+  CHECK(marks <= en::proto::watch::kGatherMarks);  // the round's word has two bits a mark
+  CHECK(dos == 10);
+  CHECK(seconds == 275);
+  // The marks in their order: the load, the menu open, the menu closed, the sprints' end, mounted, on foot, the
+  // other grace, back, locked on, released, the death, the stay's end.
+  CHECK(tasks[1].mark);
+  CHECK(tasks[4].title == "Open the game's menu");
+  CHECK(tasks[7].kind == TaskKind::Wait);
+  CHECK(tasks[7].mark);
+  CHECK(tasks[19].seconds == 120);
+  CHECK(tasks[19].mark);
+}
+

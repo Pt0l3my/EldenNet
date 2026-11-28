@@ -75,10 +75,16 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(editor["editor"]["notes_max"] == 400);
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
-  CHECK(families == 2);
+  // named and profiles; Docs' documents (docs.hpp); and the memory pages' six (memory.hpp)
+  CHECK(families == 9);
   CHECK(pages["slow_commands"] == json{"profile.draft"});
-  CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key"});
-  CHECK(pages["minor"] == 8);
+  // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
+  // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's
+  // disk, as debug.record_sessions does (D221).
+  CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
+                                            "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
+                                            "memory.forget_journey"});
+  CHECK(pages["minor"] == 21);  // the floor's (GraceUI 0.2.67, D274), on 1.20's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
@@ -139,7 +145,7 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   CHECK(doc_of(mine, "register")["value"].is_null());
   const json world = Characters::document_body(test::characters_fixture("world"), "persona.weaver");
   CHECK(world["state"]["word"] == "Updated since you wrote this");
-  CHECK(world["draft_blocked"] == "Drafts wait until EldenNet may use the network.");
+  CHECK(world["draft_blocked"] == "Drafts wait while AI is paused for this session.");  // en-proto's kAiPausedDraft
   CHECK_FALSE(world.contains("draft_help"));
   // A newer file is shown read-only, every field locked; a refused one says so.
   CharacterFacts odd = *f;
@@ -202,7 +208,7 @@ TEST_CASE("characters: the commands, checked at the one entry point, then handed
     const json r = json::parse(s.command(cmd("profile.draft", {{"target", "persona.ferryman"}, {"notes", "a ferryman"}}),
                                          blocked, 5));
     CHECK(r["error"] == "not_now");
-    CHECK(r["detail"] == "Drafts wait until EldenNet may use the network.");
+    CHECK(r["detail"] == "Drafts wait while AI is paused for this session.");
   }
   SUBCASE("taken: no answer now, a request for the DLL with its reply handle") {
     CHECK(s.command(cmd("profile.save", {{"target", "persona.ferryman"}, {"rev", 0}, {"doc", good_doc}}, 11), f, 501)

@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "dll.hpp"
+#include "en/core/content_view.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
@@ -394,6 +395,8 @@ const ov::CharacterFacts* profiles_facts(Shell& s, const ec::Core& core, bool ga
     std::string blocked;
     if (provider.empty()) {
       blocked = "Drafts need a model: set one up on AI › Models.";
+    } else if (ai_paused(s)) {
+      blocked = std::string(en::proto::kAiPausedDraft);  // Pause AI (D15): no call leaves
     } else if (!gate_open) {
       blocked = "Drafts wait until EldenNet may use the network.";
     } else if (st->drafts >= ec::kDraftsPerSession) {
@@ -494,6 +497,8 @@ void profiles_tick(Shell& s, ec::Core& core) noexcept {
     if (st->reload && core.conversation().state() == en::proto::ConvState::Closed) {
       st->reload = false;
       const std::vector<ec::ContentError> errors = core.load_content(st->files, st->realm);
+      ec::record_load(s.content_view, st->files, errors, core, st->realm, since_ms(),
+                      en::proto::ReloadLayer::Overrides);  // Content packs (PAGES §4.6.9)
       log(Line("content_load").word("why", "profile").flag("ok", errors.empty()).num("files", st->files.size())
               .num("errors", errors.size()).num("warnings", core.content_warnings().size()),
           errors.empty() ? LogLevel::Info : LogLevel::Warn);

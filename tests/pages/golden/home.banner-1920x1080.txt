@@ -12,66 +12,112 @@ text    ink.mute       30, 185   21x30   glyphs 2 "AI"
 line    rule           30, 225  240x1   
 text    ink.mute       30, 235  106x30   glyphs 10 "Characters"
 line    rule           30, 275  240x1   
-text    ink.mute       30, 285   64x30   glyphs 6 "System"
+text    ink.mute       30, 285   74x30   glyphs 7 "History"
 line    rule           30, 325  240x1   
-text    ink.mute       30, 335   85x30   glyphs 8 "Settings"
+text    ink.mute       30, 335   64x30   glyphs 6 "System"
+line    rule           30, 375  240x1   
+text    ink.mute       30, 385   53x30   glyphs 5 "Tools"
+line    rule           30, 900  240x1   
+text    ink.mute       30, 910   85x30   glyphs 8 "Settings"
+line    rule           30, 950  240x1   
+text    ink.mute       30, 960   42x30   glyphs 4 "Docs"
+line    rule           30,1000  240x1   
+text    ink.mute       30,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
 text    ink.faint     353,  15   51x25   glyphs 6 "Search"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
+fill    ground.well  1626,  10  148x35   r3
+text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
+fill    ground.well  1471,  10  140x35   r3
+text    ink.body     1486,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
-text    ink.hi        340,  50   80x45   clip1 glyphs 4 "Home"
-text    ink.mute      340, 100  591x25   clip1 glyphs 56 "Whether EldenNet is working on this game, and what to do if it is not."
-line    rule.strong   340, 140 1540x1    clip1
-diamond gold.deep     340, 135   11x11   w1 clip1
-fill    ground.3      340, 165 1540x55   r3 clip1
-fill    ember         340, 165    4x55   clip1
-text    ink.hi        360, 179  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-fill    ground.2      340, 240 1540x430  r5 clip1
-stroke  rule          340, 240 1540x430  r5 w1 clip1
-text    gold          365, 260   58x20   clip1 glyphs 6 "Status"
-text    ink.faint    1842, 260    8x25   clip1 glyphs 1 "-"
-line    rule          365, 295 1490x1    clip1
-text    ink.hi        365, 311   47x28   clip1 glyphs 5 "State"
-text    ink.body      862, 313   68x25   clip1 glyphs 8 "Inactive"
-line    rule          365, 355 1490x1    clip1
-text    ink.hi        365, 371   28x28   clip1 glyphs 3 "Why"
-text    ink.body      862, 373  481x25   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-line    rule          365, 415 1490x1    clip1
-text    ink.hi        365, 431   75x28   clip1 glyphs 8 "EldenNet"
-text    ink.body      862, 433   42x25   clip1 glyphs 5 "0.1.0"
-line    rule          365, 475 1490x1    clip1
-text    ink.hi        365, 491   66x28   clip1 glyphs 7 "GraceUI"
-text    ink.body      862, 493   51x25   clip1 glyphs 6 "0.2.12"
-line    rule          365, 535 1490x1    clip1
-text    ink.hi        365, 551   94x28   clip1 glyphs 9 "Game build"
-text    ink.body      862, 553  236x25   clip1 glyphs 25 "3.14.15.0, not supported yet"
-line    rule          365, 595 1490x1    clip1
-text    ink.hi        365, 611  112x28   clip1 glyphs 11 "This session"
-text    ink.body      862, 613  118x25   clip1 glyphs 12 "Under a minute"
-fill    ground.2      340, 690 1540x190  r5 clip1
-stroke  rule          340, 690 1540x190  r5 w1 clip1
-text    gold          365, 710   77x20   clip1 glyphs 8 "Problems"
-text    ink.faint    1842, 710    8x25   clip1 glyphs 1 "-"
-line    rule          365, 745 1490x1    clip1
-text    rot           365, 763   51x25   clip1 glyphs 6 "Failed"
-text    ink.body      503, 761  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-text    ink.mute     1057, 763  793x25   clip1 glyphs 77 "An update of EldenNet adds this build once it has been checked. The game itself runs as usual."
-line    rule          365, 805 1490x1    clip1
-text    ember         365, 823   59x25   clip1 glyphs 7 "Warning"
-text    ink.body      503, 821  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
-text    ink.mute     1123, 823  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
-fill    ground.2      340, 900 1540x175  r5 clip1
-stroke  rule          340, 900 1540x175  r5 w1 clip1
-text    gold          365, 920   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 950 1490x1    clip1
-text    ink.hi        365, 955   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862, 958  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-text    gold         1835, 955    9x28   clip1 glyphs 1 "→"
-line    rule          365,1005 1490x1    clip1
-text    ink.hi        365,1010   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,1013  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-text    gold         1835,1010    9x28   clip1 glyphs 1 "→"
+text    ink.hi        340,  86   80x45   clip1 glyphs 4 "Home"
+stroke  edge         1700,  89  180x40   r3 w1 clip1
+text    ink.hi       1720,  95   75x28   clip1 glyphs 7 "Pause AI"
+fill    ground.well  1810,  95   50x28   r14 clip1
+stroke  edge         1810,  95   50x28   r14 w1 clip1
+circle  ink.mute     1814,  99   20x20   clip1
+text    ink.mute      340, 136  810x25   clip1 glyphs 76 "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
+line    rule.strong   340, 176 1540x1    clip1
+diamond gold.deep     340, 171   11x11   w1 clip1
+fill    ground.3      340, 201 1540x55   r3 clip1
+fill    ember         340, 201    4x55   clip1
+text    ink.hi        360, 215  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
+fill    ground.2      340, 276 1540x490  r5 clip1
+stroke  rule          340, 276 1540x490  r5 w1 clip1
+text    gold          365, 296   58x20   clip1 glyphs 6 "Status"
+text    ink.faint    1842, 296    8x25   clip1 glyphs 1 "-"
+line    rule          365, 331 1490x1    clip1
+text    ink.hi        365, 347   47x28   clip1 glyphs 5 "State"
+text    ink.body      862, 349   68x25   clip1 glyphs 8 "Inactive"
+line    rule          365, 391 1490x1    clip1
+text    ink.hi        365, 407   28x28   clip1 glyphs 3 "Why"
+text    ink.body      862, 409  481x25   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
+line    rule          365, 451 1490x1    clip1
+text    ink.hi        365, 467   75x28   clip1 glyphs 8 "EldenNet"
+text    ink.body      862, 469   42x25   clip1 glyphs 5 "0.1.0"
+line    rule          365, 511 1490x1    clip1
+text    ink.hi        365, 527   66x28   clip1 glyphs 7 "GraceUI"
+text    ink.body      862, 529   51x25   clip1 glyphs 6 "0.2.12"
+line    rule          365, 571 1490x1    clip1
+text    ink.hi        365, 587   94x28   clip1 glyphs 9 "Game build"
+text    ink.body      862, 589  236x25   clip1 glyphs 25 "3.14.15.0, not supported yet"
+line    rule          365, 631 1490x1    clip1
+text    ink.hi        365, 647  112x28   clip1 glyphs 11 "This session"
+text    ink.body      862, 649  118x25   clip1 glyphs 12 "Under a minute"
+line    rule          365, 691 1490x1    clip1
+text    ink.hi        365, 707   75x28   clip1 glyphs 7 "Pause AI"
+text    ink.body      862, 709   25x25   clip1 glyphs 3 "Off"
+fill    ground.2      340, 786 1540x190  r5 clip1
+stroke  rule          340, 786 1540x190  r5 w1 clip1
+text    gold          365, 806   77x20   clip1 glyphs 8 "Problems"
+text    ink.faint    1842, 806    8x25   clip1 glyphs 1 "-"
+line    rule          365, 841 1490x1    clip1
+text    rot           365, 859   51x25   clip1 glyphs 6 "Failed"
+text    ink.body      503, 857  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
+text    ink.mute     1057, 859  793x25   clip1 glyphs 77 "An update of EldenNet adds this build once it has been checked. The game itself runs as usual."
+line    rule          365, 901 1490x1    clip1
+text    ember         365, 919   59x25   clip1 glyphs 7 "Warning"
+text    ink.body      503, 917  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
+text    ink.mute     1123, 919  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
+fill    ground.2      340, 996 1540x215  r5 clip1
+stroke  rule          340, 996 1540x215  r5 w1 clip1
+text    gold          365,1016  106x20   clip1 glyphs 10 "Model calls"
+text    ink.faint    1842,1016    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,1041  818x25   clip1 glyphs 79 "The last 20 calls to a model, newest first. A reply's text shows only once it reached the screen."
+line    rule          365,1076 1490x1    clip1
+text    ink.mute      365,1091  262x25   clip1 glyphs 26 "No model call yet this session."
+text    ink.body      365,1151  540x25   clip1 glyphs 54 "In the last hour: no own-initiative calls, and no requests sent."
+fill    ground.2      340,1231 1540x155  r5 clip1
+stroke  rule          340,1231 1540x155  r5 w1 clip1
+text    gold          365,1251   58x20   clip1 glyphs 6 "Nearby"
+text    ink.faint    1842,1251    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,1276  380x25   clip1 glyphs 36 "The people you have met who are near you now."
+line    rule          365,1311 1490x1    clip1
+text    ink.mute      365,1326  304x25   clip1 glyphs 29 "Nobody you have met is near you now."
+fill    ground.2      340,1406 1540x230  r5 clip1
+stroke  rule          340,1406 1540x230  r5 w1 clip1
+text    gold          365,1426   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1456 1490x1    clip1
+text    ink.hi        380,1470   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      862,1471  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+text    gold         1820,1470    9x28   clip1 glyphs 1 "→"
+line    rule          365,1511 1490x1    clip1
+text    ink.hi        380,1525   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute      862,1526  692x25   clip1 glyphs 69 "Every model call this session and what it cost, without the prompts EldenNet sent."
+text    gold         1820,1525    9x28   clip1 glyphs 1 "→"
+line    rule          365,1566 1490x1    clip1
+text    ink.hi        380,1580   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,1581  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+text    gold         1820,1580    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
-text    ink.faint     340,1045  202x25   glyphs 16 "Enter  Open    Esc  Back"
-stroke  gold.hi       362, 947 1496x61   r5 w3 clip1
-# 75 items, 3480 vertices, 6438 indices, 4 commands; check_draw_list: passes
+fill    ground.well   340,1044   60x28   r3
+stroke  edge          340,1044   60x28   r3 w1
+text    ink.body      348,1046   44x25   glyphs 5 "Enter"
+text    ink.faint     407,1045   34x25   glyphs 4 "Open"
+fill    ground.well   466,1044   42x28   r3
+stroke  edge          466,1044   42x28   r3 w1
+text    ink.body      474,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     515,1045   34x25   glyphs 4 "Back"
+stroke  gold.hi       362, 293 1496x26   r5 w3 clip1
+# 95 items, 3844 vertices, 8364 indices, 4 commands; check_draw_list: passes

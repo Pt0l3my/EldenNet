@@ -11,15 +11,26 @@ fill    gold            0, 185    3x40
 text    gold.hi        50, 193   76x25   glyphs 9 "Providers"
 text    ink.mute       50, 233   51x25   glyphs 6 "Models"
 text    ink.mute       50, 273   76x25   glyphs 9 "Self-test"
-line    rule           30, 305  240x1   
-text    ink.mute       30, 315  106x30   glyphs 10 "Characters"
-line    rule           30, 355  240x1   
-text    ink.mute       30, 365   64x30   glyphs 6 "System"
-line    rule           30, 405  240x1   
-text    ink.mute       30, 415   85x30   glyphs 8 "Settings"
+text    ink.mute       50, 313   68x25   glyphs 8 "Requests"
+line    rule           30, 345  240x1   
+text    ink.mute       30, 355  106x30   glyphs 10 "Characters"
+line    rule           30, 395  240x1   
+text    ink.mute       30, 405   74x30   glyphs 7 "History"
+line    rule           30, 445  240x1   
+text    ink.mute       30, 455   64x30   glyphs 6 "System"
+line    rule           30, 495  240x1   
+text    ink.mute       30, 505   53x30   glyphs 5 "Tools"
+line    rule           30, 900  240x1   
+text    ink.mute       30, 910   85x30   glyphs 8 "Settings"
+line    rule           30, 950  240x1   
+text    ink.mute       30, 960   42x30   glyphs 4 "Docs"
+line    rule           30,1000  240x1   
+text    ink.mute       30,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
 text    ink.faint     353,  15   51x25   glyphs 6 "Search"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
+fill    ground.well  1626,  10  148x35   r3
+text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  179x45   clip1 glyphs 9 "Providers"
 stroke  edge         1737,  89  143x40   r3 w1 clip1
@@ -33,81 +44,123 @@ fill    ground.2      340, 201 1540x130  r5 clip1
 stroke  rule          340, 201 1540x130  r5 w1 clip1
 text    gold          365, 221   29x20   clip1 glyphs 3 "Now"
 text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
-text    ink.body      365, 271  962x25   clip1 glyphs 97 "EldenNet only observes in this version: NPCs speak from a later one. The self-test checks your provider meanwhile."
-fill    ground.2      340, 351 1540x275  r5 clip1
-stroke  rule          340, 351 1540x275  r5 w1 clip1
+text    ink.body      365, 271  768x25   clip1 glyphs 79 "NPCs speak once a model answers Conversation. The self-test checks your provider meanwhile."
+fill    ground.2      340, 351 1540x363  r5 clip1
+stroke  rule          340, 351 1540x363  r5 w1 clip1
 text    gold          365, 371   86x20   clip1 glyphs 9 "Providers"
 text    ink.faint    1842, 371    8x25   clip1 glyphs 1 "-"
 text    ink.mute      365, 396  498x25   clip1 glyphs 48 "Each key is written to this PC only, and never shown again."
-line    rule          365, 431 1490x1    clip1
-text    ink.hi        365, 447   94x28   clip1 glyphs 10 "openrouter"
-fill    rot.fill     1774, 444   81x35   r3 clip1
-text    ink.hi       1789, 449   51x25   clip1 glyphs 6 "Remove"
-stroke  edge         1704, 444   55x35   r3 w1 clip1
-text    ink.hi       1719, 449   25x25   clip1 glyphs 3 "Set"
-text    ink.mute      862, 449  810x25   clip1 glyphs 75 "Cloud  ·  OpenAI-compatible  ·  https://router.example.invalid/api/v1  ·  Key: Set  ·  2  ·  JSON schema"
-line    rule          365, 491 1490x1    clip1
-text    ink.hi        365, 507  103x28   clip1 glyphs 11 "lantern-box"
-fill    rot.fill     1774, 504   81x35   r3 clip1
-text    ink.hi       1789, 509   51x25   clip1 glyphs 6 "Remove"
-text    ink.mute      862, 509  827x25   clip1 glyphs 75 "Local  ·  OpenAI-compatible  ·  http://127.0.0.1:1234/v1  ·  Key: Not needed  ·  1  ·  JSON schema"
-line    rule          365, 551 1490x1    clip1
-text    ink.hi        365, 567   56x28   clip1 glyphs 6 "Preset"
-text    gold         1348, 569  127x25   clip1 glyphs 13 "Lives in Models"
-stroke  edge         1505, 562  350x38   r3 w1 clip1
-fill    ground.3     1506, 563  115x36   r3 clip1
-text    gold.hi      1510, 569  101x25   clip1 glyphs 11 "Cloud budget, on OpenRouter"
-text    ink.mute     1627, 569  101x25   clip1 glyphs 10 "Cloud, on NanoGPT"
-text    ink.mute     1771, 569   51x25   clip1 glyphs 6 "Custom"
-fill    ground.2      340, 646 1540x280  r5 clip1
-stroke  rule          340, 646 1540x280  r5 w1 clip1
-text    gold          365, 666  163x20   clip1 glyphs 15 "Your own provider"
-text    ink.faint    1842, 666    8x25   clip1 glyphs 1 "-"
-text    ink.mute      365, 691 1485x25   clip1 glyphs 143 "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key."
-line    rule          365, 726 1490x1    clip1
-text    ink.hi        365, 742   38x28   clip1 glyphs 4 "Name"
-fill    ground.well  1155, 739  700x35   r3 clip1
-stroke  edge         1155, 739  700x35   r3 w1 clip1
-line    rule          365, 786 1490x1    clip1
-text    ink.hi        365, 802   75x28   clip1 glyphs 7 "Base URL"
-fill    ground.well  1155, 799  700x35   r3 clip1
-stroke  edge         1155, 799  700x35   r3 w1 clip1
-fill    gold         1787, 859   68x40   r3 clip1
-text    on.gold      1807, 865   28x28   clip1 glyphs 3 "Add"
-fill    ground.2      340, 946 1540x190  r5 clip1
-stroke  rule          340, 946 1540x190  r5 w1 clip1
-text    gold          365, 966  125x20   clip1 glyphs 12 "Models listed"
-text    ink.faint    1842, 966    8x25   clip1 glyphs 1 "-"
-line    rule          365,1001 1490x1    clip1
-text    moss          365,1019   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1017   94x28   clip1 glyphs 10 "openrouter"
-text    ink.mute      617,1019  397x25   clip1 glyphs 40 "Lists 214 models, every job's model among them."
-line    rule          365,1061 1490x1    clip1
-text    moss          365,1079   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1077  103x28   clip1 glyphs 11 "lantern-box"
-text    ink.mute      626,1079  380x25   clip1 glyphs 38 "Lists 2 models, every job's model among them."
-fill    ground.2      340,1156 1540x190  r5 clip1
-stroke  rule          340,1156 1540x190  r5 w1 clip1
-text    gold          365,1176   58x20   clip1 glyphs 6 "Health"
-text    ink.faint    1842,1176    8x25   clip1 glyphs 1 "-"
-line    rule          365,1211 1490x1    clip1
-text    ink.hi        365,1227   94x28   clip1 glyphs 10 "openrouter"
-text    ink.mute      862,1229  641x25   clip1 glyphs 63 "Healthy  ·  0:11:40  ·  Conversation, Quick lines, Prepared lines, Self-test"
-line    rule          365,1271 1490x1    clip1
-text    ink.hi        365,1287  103x28   clip1 glyphs 11 "lantern-box"
-text    ink.mute      862,1289  253x25   clip1 glyphs 22 "Healthy  ·  0:11:45  ·  Memory"
-fill    ground.2      340,1366 1540x175  r5 clip1
-stroke  rule          340,1366 1540x175  r5 w1 clip1
-text    gold          365,1386   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1416 1490x1    clip1
-text    ink.hi        365,1421   56x28   clip1 glyphs 6 "Models"
-text    ink.mute      862,1424  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-text    gold         1835,1421    9x28   clip1 glyphs 1 "→"
-line    rule          365,1471 1490x1    clip1
-text    ink.hi        365,1476   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      862,1479  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
-text    gold         1835,1476    9x28   clip1 glyphs 1 "→"
+text    ink.mute      365, 439   68x25   clip1 glyphs 8 "Provider"
+text    ink.mute      862, 439   34x25   clip1 glyphs 4 "Kind"
+text    ink.mute      919, 439   84x25   clip1 glyphs 9 "Server type"
+text    ink.mute     1025, 439   59x25   clip1 glyphs 7 "Address"
+text    ink.mute     1131, 439   25x25   clip1 glyphs 3 "Key"
+text    ink.mute     1230, 439   84x25   clip1 glyphs 9 "Requests at once"
+text    ink.mute     1336, 439   84x25   clip1 glyphs 9 "JSON answers"
+line    rule          365, 469 1490x1    clip1
+text    ink.hi        365, 485   94x28   clip1 glyphs 10 "openrouter"
+fill    rot.fill     1774, 482   81x35   r3 clip1
+text    ink.hi       1789, 487   51x25   clip1 glyphs 6 "Remove"
+stroke  edge         1704, 482   55x35   r3 w1 clip1
+text    ink.hi       1719, 487   25x25   clip1 glyphs 3 "Set"
+text    ink.body      862, 487   34x25   clip1 glyphs 4 "Cloud"
+text    ink.body      919, 487   84x25   clip1 glyphs 10 "OpenAI-compatible"
+text    ink.body     1025, 487   84x25   clip1 glyphs 10 "https://router.example.invalid/api/v1"
+text    ink.body     1131, 487   25x25   clip1 glyphs 3 "Set"
+text    ink.body     1312, 487    8x25   clip1 glyphs 1 "2"
+text    ink.body     1336, 487   84x25   clip1 glyphs 9 "JSON schema"
+line    rule          365, 529 1490x1    clip1
+text    ink.hi        365, 545  103x28   clip1 glyphs 11 "lantern-box"
+fill    rot.fill     1774, 542   81x35   r3 clip1
+text    ink.hi       1789, 547   51x25   clip1 glyphs 6 "Remove"
+text    ink.body      862, 547   34x25   clip1 glyphs 4 "Local"
+text    ink.body      919, 547   84x25   clip1 glyphs 10 "OpenAI-compatible"
+text    ink.body     1025, 547   84x25   clip1 glyphs 10 "http://127.0.0.1:1234/v1"
+text    ink.body     1131, 547   76x25   clip1 glyphs 8 "Not needed"
+text    ink.body     1312, 547    8x25   clip1 glyphs 1 "1"
+text    ink.body     1336, 547   84x25   clip1 glyphs 9 "JSON schema"
+line    rule          365, 589 1490x1    clip1
+text    ink.hi        365, 605   56x28   clip1 glyphs 6 "Preset"
+text    ink.mute      365, 639 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
+text    ink.mute      365, 664  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
+text    gold         1348, 607  127x25   clip1 glyphs 13 "Lives in Models"
+stroke  edge         1505, 600  350x38   r3 w1 clip1
+fill    ground.3     1506, 601  115x36   r3 clip1
+text    gold.hi      1510, 607  101x25   clip1 glyphs 11 "Cloud budget, on OpenRouter"
+text    ink.mute     1627, 607  101x25   clip1 glyphs 10 "Cloud, on NanoGPT"
+text    ink.mute     1771, 607   51x25   clip1 glyphs 6 "Custom"
+fill    ground.2      340, 734 1540x305  r5 clip1
+stroke  rule          340, 734 1540x305  r5 w1 clip1
+text    gold          365, 754  163x20   clip1 glyphs 15 "Your own provider"
+text    ink.faint    1842, 754    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365, 779 1485x25   clip1 glyphs 142 "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes "
+text    ink.mute      365, 804   59x25   clip1 glyphs 6 "no key."
+line    rule          365, 839 1490x1    clip1
+text    ink.hi        365, 855   38x28   clip1 glyphs 4 "Name"
+fill    ground.well  1155, 852  700x35   r3 clip1
+stroke  edge         1155, 852  700x35   r3 w1 clip1
+line    rule          365, 899 1490x1    clip1
+text    ink.hi        365, 915   75x28   clip1 glyphs 7 "Base URL"
+fill    ground.well  1155, 912  700x35   r3 clip1
+stroke  edge         1155, 912  700x35   r3 w1 clip1
+fill    gold         1787, 972   68x40   r3 clip1
+text    on.gold      1807, 978   28x28   clip1 glyphs 3 "Add"
+fill    ground.2      340,1059 1540x190  r5 clip1
+stroke  rule          340,1059 1540x190  r5 w1 clip1
+text    gold          365,1079  125x20   clip1 glyphs 12 "Models listed"
+text    ink.faint    1842,1079    8x25   clip1 glyphs 1 "-"
+line    rule          365,1114 1490x1    clip1
+text    moss          365,1132   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1130   94x28   clip1 glyphs 10 "openrouter"
+text    ink.mute      617,1132  397x25   clip1 glyphs 40 "Lists 214 models, every job's model among them."
+line    rule          365,1174 1490x1    clip1
+text    moss          365,1192   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1190  103x28   clip1 glyphs 11 "lantern-box"
+text    ink.mute      626,1192  380x25   clip1 glyphs 38 "Lists 2 models, every job's model among them."
+fill    ground.2      340,1269 1540x228  r5 clip1
+stroke  rule          340,1269 1540x228  r5 w1 clip1
+text    gold          365,1289   58x20   clip1 glyphs 6 "Health"
+text    ink.faint    1842,1289    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,1332   68x25   clip1 glyphs 8 "Provider"
+text    ink.mute      862,1332   42x25   clip1 glyphs 5 "State"
+text    ink.mute     1049,1332  110x25   clip1 glyphs 12 "Last answered"
+text    ink.mute     1287,1332   34x25   clip1 glyphs 4 "Jobs"
+line    rule          365,1362 1490x1    clip1
+text    ink.hi        365,1378   94x28   clip1 glyphs 10 "openrouter"
+text    ink.body      862,1380   59x25   clip1 glyphs 7 "Healthy"
+text    ink.body     1049,1380   59x25   clip1 glyphs 7 "0:11:40"
+text    ink.body     1287,1380  439x25   clip1 glyphs 47 "Conversation, Quick lines, Prepared lines, Self-test"
+line    rule          365,1422 1490x1    clip1
+text    ink.hi        365,1438  103x28   clip1 glyphs 11 "lantern-box"
+text    ink.body      862,1440   59x25   clip1 glyphs 7 "Healthy"
+text    ink.body     1049,1440   59x25   clip1 glyphs 7 "0:11:45"
+text    ink.body     1287,1440   51x25   clip1 glyphs 6 "Memory"
+fill    ground.2      340,1517 1540x175  r5 clip1
+stroke  rule          340,1517 1540x175  r5 w1 clip1
+text    gold          365,1537   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1567 1490x1    clip1
+text    ink.hi        380,1581   56x28   clip1 glyphs 6 "Models"
+text    ink.mute      862,1582  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
+text    gold         1820,1581    9x28   clip1 glyphs 1 "→"
+line    rule          365,1622 1490x1    clip1
+text    ink.hi        380,1636   84x28   clip1 glyphs 9 "Self-test"
+text    ink.mute      862,1637  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
+text    gold         1820,1636    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
-text    ink.faint     340,1045  202x25   glyphs 16 "Enter  Open    Esc  Back"
-stroke  gold.hi      1444,  86  280x46   r5 w3 clip1
-# 111 items, 5660 vertices, 11670 indices, 4 commands; check_draw_list: passes
+fill    ground.well   340,1044   55x28   r3
+stroke  edge          340,1044   55x28   r3 w1
+fill    ink.body      354,1057    9x2   
+tri     ink.body      348,1051    7x14   <
+fill    ink.body      372,1057    9x2   
+tri     ink.body      380,1051    7x14   >
+text    ink.faint     402,1045   51x25   glyphs 6 "Change"
+fill    ground.well   477,1044   60x28   r3
+stroke  edge          477,1044   60x28   r3 w1
+text    ink.body      485,1046   44x25   glyphs 5 "Enter"
+text    ink.faint     544,1045  118x25   glyphs 11 "Go to its page"
+fill    ground.well   687,1044   42x28   r3
+stroke  edge          687,1044   42x28   r3 w1
+text    ink.body      695,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     736,1045   34x25   glyphs 4 "Back"
+stroke  gold.hi      1502, 597  356x44   r5 w3 clip1
+# 123 items, 5032 vertices, 10602 indices, 4 commands; check_draw_list: passes

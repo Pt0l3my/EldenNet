@@ -251,6 +251,8 @@ struct Namer::State {
   std::vector<Lead> leads;
   std::map<std::uint32_t, bool> vtables;                   // every table of methods of the walk: is it a class's primary one?
   std::multimap<std::uint32_t, Accepts> accepts;           // by table of methods: the leads its class answers
+  // By a [statics] lead's label: the primary tables of methods of the classes of its name (1) or its name with Imp (2).
+  std::map<std::string, std::map<std::uint32_t, int>, std::less<>> static_leads;
   std::vector<LeadClasses> classes;
 };
 
@@ -342,9 +344,38 @@ Namer::Namer(const ImageInfo& image, const ByteSource& source, const derive::Lea
     }
     st.classes.push_back(std::move(c));
   }
+  for (const derive::StaticLead& lead : leads.statics) {
+    if (lead.rtti.empty()) continue;
+    const std::size_t cut = lead.rtti.rfind("::");
+    const std::string inner = cut == std::string::npos ? lead.rtti : lead.rtti.substr(cut + 2);
+    const std::string imp = inner + "Imp";
+    std::map<std::uint32_t, int>& tables = st.static_leads[lead.label];
+    for (const rtti::Vtable& v : walk.vtables) {
+      const rtti::Locator& loc = walk.locators[v.locator];
+      if (loc.offset != 0) continue;
+      const std::string& n = name(loc.type_descriptor);
+      if (n == inner) {
+        tables[v.rva] = 1;
+      } else if (n == imp) {
+        tables[v.rva] = 2;
+      }
+    }
+  }
 }
 
 Namer::~Namer() = default;
+
+int Namer::static_lead_class(std::string_view label, std::uint32_t vtable) const {
+  const auto lead = state_->static_leads.find(label);
+  if (lead == state_->static_leads.end()) return 0;
+  const auto table = lead->second.find(vtable);
+  return table == lead->second.end() ? 0 : table->second;
+}
+
+std::uint32_t Namer::static_lead_tables(std::string_view label) const {
+  const auto lead = state_->static_leads.find(label);
+  return lead == state_->static_leads.end() ? 0 : static_cast<std::uint32_t>(lead->second.size());
+}
 
 const std::vector<LeadClasses>& Namer::lead_classes() const noexcept { return state_->classes; }
 
@@ -812,7 +843,7 @@ bool complete(const Found& found) {
   return !a.pattern || a.only_shape == 0;
 }
 
-// ---- The report: schema 15, kind `lodestar`. No key takes a pattern, and there is no free string. ----
+// ---- The report: schema 18, kind `lodestar`. No key takes a pattern, and there is no free string. ----
 
 namespace {
 
@@ -829,6 +860,15 @@ constexpr std::array<std::string_view, 4> kHolds = {"nothing", "unread", "unclas
 constexpr std::array<std::string_view, 6> kWordKinds = {"zero", "small", "vtable", "image", "heap", "other"};
 constexpr std::array<std::string_view, 3> kJumpAs = {"fraction", "whole", "hour"};
 constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "address"};
+constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
+// The scan by phases: what a target is, and the round's patterns (the twenty-second round's, in its order).
+constexpr std::array<std::string_view, 3> kPhaseTarget = {"static", "player", "part"};
+constexpr std::array<std::string_view, 8> kPhasePattern = {"menu_open",         "mounted",
+                                                           "locked_on",         "loadings",
+                                                           "place",             "mounted_elsewhere",
+                                                           "locked_on_elsewhere", "other"};
+constexpr std::array<std::string_view, 7> kCheck = {"is",         "equal",   "with_player", "block",
+                                                    "bits_equal", "changed", "bit_at_zero"};
 constexpr std::array<std::string_view, 9> kRefusal = {"unreadable",    "static_section", "static_alignment",
                                                       "class_section", "getter_section", "getter_not_function",
                                                       "no_path",       "path_section",   "path_text"};
@@ -914,10 +954,53 @@ constexpr auto kKeys = std::to_array<Key>({
     O("parts"), U("player_word"), U("holder_at"), U("absent"), U("restarts"), U("phase"), AU("phase_passes"),
     AO("part_list"), U("part"), B("fraction"), AU("changed"), U("moves_total"), AO("moves"), U("falls_total"),
     AO("falls"), U("fell"), B("has_max"), U("max_at"),
+    // EldenNet's own reader on the world's leads (in game). hp, max_hp and slot are numbers of the tester's own
+    // character, written with the owner's word; no key holds a position.
+    O("world"), U("lacks"), U("state_frames"), U("slot_frames"), U("player_frames"), U("hp_frames"), U("hp_over"),
+    U("pos_frames"), U("list_frames"), U("near_most"), U("near_read"), U("near_chr"), U("near_distance"),
+    U("near_rising"), AU("pos_frames_by"), AU("pos_moved_by"), AO("at_marks"), B("there"), B("loaded"), B("has_hp"),
+    U("hp"), U("max_hp"), U("near"),
+    // A character's other fields through the layout: counts only.
+    U("fields_bound"), U("fields_frames"), U("chr_self"), U("chr_object"), U("chr_handle"), U("chr_param"),
+    U("chr_kin"), U("chr_entity"), U("chr_dead"), U("chr_on_screen"), U("handles_shared"), U("objects_most"),
+    U("handles_most"), U("kinds_most"), U("entities_most"), U("teams_most"), U("team_group_most"), U("self_frames"),
+    U("self_handle_frames"), U("self_param_frames"), U("self_dead_frames"), U("self_team_alone_frames"),
+    AU("chr_object_by"), AU("chr_dead_by"), AU("chr_on_screen_by"),
+    U("chr_block"), U("chr_block_self"), U("chr_type_main"), U("types_most"), U("self_type_none_frames"),
+    U("self_block_frames"), U("zero_fields_frames"), U("dead_at_zero"), AU("self_frames_by"), AU("self_dead_by"),
+    AU("self_block_changes_by"), AU("calls_by"), AU("player_by"), AU("hp_zero_by"), U("clock_frames"),
+    U("clock_steps"), U("clock_same"), U("clock_jumps"), U("play_frames"), U("play_rose"), U("play_fell"),
+    U("sheet_frames"), U("level_frames"), U("level_changes"), U("name_frames"), U("name_changes"),
+    U("fp_frames"), U("fp_over"), AU("fp_changes_by"), U("stamina_frames"), U("stamina_over"),
+    AU("stamina_changes_by"), U("deaths_frames"), U("deaths_rose"), U("deaths_other"), U("hp_falls"),
+    // The sheet scan (in game). `first` and `last` under `numbers` are numbers of the tester's own character,
+    // written with the owner's word (O122); no key holds a text, and a run that reads as one is told by its place.
+    O("sheet"), B("sheet_classed"), B("sheet_is_first"), B("sheet_is_second"), AO("sheets"), W("sheet_of", kSheetOf),
+    U("text_fields"), U("address_fields"), U("restless"), AO("numbers"), U("last"), U("changes"), U("phases"),
+    AO("text_runs"), U("run_fields"), B("numbers_cut"), U("rose_only_total"), AO("rose_only"), B("from_nothing"), U("rose_times"), U("part_passes"), AO("matches"),
+    U("anchor"), U("equal_passes"), U("changed_together"),
+    // The character survey (in game): behaviour only, no value of any character.
+    O("survey"), U("tracked"), U("most_listed"), U("deaths"), U("fields_total"), AO("survey_fields"), U("seen"),
+    U("changed_for"), U("most"), U("zeros"), U("small"), U("block_like"), U("id_like"), B("player_alone"),
+    AU("handles"), AO("pairs"), U("a"), U("b"), U("holds_for"), U("of"), U("dead_total"), AO("dead_bits"),
+    U("agree_alive"), U("agree_dead"), U("against"), U("screen_total"), AO("screen_bits"), U("look"),
+    U("flipped_in"), AO("checks"), W("check", kCheck), U("player_holds"), U("player_of"), U("sheet_same"),
+    U("sheet_other"), U("sheet_none"), U("vitals_seen"), U("fp_ok"), U("fp_none"), U("fp_changed"),
+    U("stamina_ok"), U("stamina_none"), U("stamina_changed"),
+    // The scan by phases (in game): where a field or a bit fits a pattern of the tester's phases; no value.
+    O("phase_scan"), U("targets_total"), U("targets_copied"), AU("phase_copies"), AU("phase_once"),
+    AO("phase_targets"), W("target_is", kPhaseTarget),
+    U("part_word"), U("group"), U("copied_times"), U("phases_seen"), AO("patterns"), W("phase_pattern", kPhasePattern),
+    // `fit_rows`: one number a fit, so that thousands fit the report: from its lowest bits up, the notes (4 bits:
+    // 1 the whole field fits, 2 the two values differ in one bit, 4 the value outside is nothing, 8 the value
+    // inside is 1 to 255), the bit (5 bits), the offset (17 bits), and which of `phase_targets` (the rest).
+    U("tried_on"), U("whole_fits"), U("bit_fits"), B("fits_cut"), AU("fit_rows"),
+    // What the round itself cost: EldenNet's own figures.
+    O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 15, kKeys};
+constexpr report::Vocabulary kVocabulary{"lodestar", 23, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -1615,6 +1698,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
         w.number("distance_at", c.distance_at);
         w.boolean("has_fraction", c.has_fraction);
         w.number("fraction_at", c.fraction_at);
+        w.boolean("expected", c.expected);
         w.end_object();
       }
       w.end_array();
@@ -1663,6 +1747,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("bytes_first", f.bytes_first);
     w.number("word_hits", f.word_hits);
     w.number("byte_hits", f.byte_hits);
+    w.number("leads", f.leads);
     w.begin_array("pair_hits");
     for (const PairHit& h : f.hits) {
       w.begin_object();
@@ -1670,6 +1755,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("offset", h.offset);
       w.number("width", h.width);
       w.number("sites", h.sites);
+      w.boolean("lead", h.lead);
       w.end_object();
     }
     w.end_array();
@@ -1704,6 +1790,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("part", m.part);
       w.number("offset", m.offset);
       w.boolean("fraction", m.fraction);
+      w.number("span", m.span);
       w.begin_array("changed");
       for (const std::uint32_t v : m.changed) w.number(v);
       w.end_array();
@@ -1741,6 +1828,329 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
   }
   w.end_array();
 
+  if (found.survey) {
+    const SurveyFound& f = *found.survey;
+    w.begin_object("survey");
+    w.number("passes", f.passes);
+    w.number("absent", f.absent);
+    w.number("tracked", f.tracked);
+    w.number("most_listed", f.most_listed);
+    w.number("phase", f.phase);
+    w.begin_array("phase_passes");
+    for (const std::uint32_t v : f.phase_passes) w.number(v);
+    w.end_array();
+    w.number("deaths", f.deaths);
+    w.number("fields_total", f.fields_total);
+    w.begin_array("survey_fields");
+    for (const SurveyField& r : f.fields) {
+      w.begin_object();
+      w.number("offset", r.offset);
+      w.number("seen", r.seen);
+      w.number("changed_for", r.changed_for);
+      w.number("distinct", r.distinct);
+      w.number("most", r.most);
+      w.number("zeros", r.zeros);
+      w.number("small", r.small);
+      w.number("addresses", r.addresses);
+      w.number("block_like", r.block_like);
+      w.number("id_like", r.id_like);
+      w.boolean("player_alone", r.player_alone);
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("handles");
+    for (const std::uint32_t v : f.handles) w.number(v);
+    w.end_array();
+    w.begin_array("pairs");
+    for (const SurveyPair& r : f.pairs) {
+      w.begin_object();
+      w.number("a", r.a);
+      w.number("b", r.b);
+      w.number("holds_for", r.holds);
+      w.number("of", r.of);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("dead_total", f.dead_total);
+    w.begin_array("dead_bits");
+    for (const SurveyDead& r : f.dead_bits) {
+      w.begin_object();
+      w.number("offset", r.offset);
+      w.number("bit", r.bit);
+      w.boolean("set", r.set);
+      w.number("agree_alive", r.agree_alive);
+      w.number("agree_dead", r.agree_dead);
+      w.number("against", r.against);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("screen_total", f.screen_total);
+    w.begin_array("screen_bits");
+    for (const SurveyFlip& r : f.screen_bits) {
+      w.begin_object();
+      w.number("offset", r.offset);
+      w.number("bit", r.bit);
+      w.number("look", r.look);
+      w.number("passes", r.passes);
+      w.number("still", r.still);
+      w.number("flipped_in", r.flipped_in);
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("checks");
+    for (const SurveyCheck& r : f.checks) {
+      w.begin_object();
+      w.word("check", kCheck[std::min<std::size_t>(r.kind, kCheck.size() - 1)]);
+      w.number("a", r.a);
+      w.number("b", r.b);
+      w.number("holds_for", r.holds);
+      w.number("of", r.of);
+      w.number("player_holds", r.player_holds);
+      w.number("player_of", r.player_of);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("sheet_same", f.sheet_same);
+    w.number("sheet_other", f.sheet_other);
+    w.number("sheet_none", f.sheet_none);
+    w.number("vitals_seen", f.vitals_seen);
+    w.number("fp_ok", f.fp_ok);
+    w.number("fp_none", f.fp_none);
+    w.number("fp_changed", f.fp_changed);
+    w.number("stamina_ok", f.stamina_ok);
+    w.number("stamina_none", f.stamina_none);
+    w.number("stamina_changed", f.stamina_changed);
+    w.end_object();
+  }
+
+  if (found.world) {
+    const WorldRead& f = *found.world;
+    w.begin_object("world");
+    w.number("lacks", f.lacks);
+    w.number("calls", f.calls);
+    w.number("state_frames", f.state_frames);
+    w.number("slot_frames", f.slot_frames);
+    w.number("player_frames", f.player_frames);
+    w.number("hp_frames", f.hp_frames);
+    w.number("hp_over", f.hp_over);
+    w.number("pos_frames", f.pos_frames);
+    w.number("list_frames", f.list_frames);
+    w.number("near_most", f.near_most);
+    w.number("near_read", f.near_read);
+    w.number("near_chr", f.near_chr);
+    w.number("near_distance", f.near_distance);
+    w.number("near_rising", f.near_rising);
+    w.begin_array("pos_frames_by");
+    for (const std::uint32_t v : f.pos_frames_by) w.number(v);
+    w.end_array();
+    w.begin_array("pos_moved_by");
+    for (const std::uint32_t v : f.pos_moved_by) w.number(v);
+    w.end_array();
+    w.begin_array("at_marks");
+    for (const WorldAt& a : f.at_marks) {
+      w.begin_object();
+      w.number("mark", a.mark);
+      w.boolean("there", a.there);
+      w.boolean("loaded", a.loaded);
+      w.number("slot", a.slot);
+      w.boolean("player", a.player);
+      w.boolean("has_hp", a.has_hp);
+      w.number("hp", a.hp);
+      w.number("max_hp", a.max_hp);
+      w.number("near", a.near_all);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("fields_bound", f.fields_bound);
+    w.number("fields_frames", f.fields_frames);
+    w.number("chr_self", f.chr_self);
+    w.number("chr_object", f.chr_object);
+    w.number("chr_handle", f.chr_handle);
+    w.number("chr_param", f.chr_param);
+    w.number("chr_kin", f.chr_kin);
+    w.number("chr_entity", f.chr_entity);
+    w.number("chr_dead", f.chr_dead);
+    w.number("chr_on_screen", f.chr_on_screen);
+    w.number("handles_shared", f.handles_shared);
+    w.number("objects_most", f.objects_most);
+    w.number("handles_most", f.handles_most);
+    w.number("kinds_most", f.kinds_most);
+    w.number("entities_most", f.entities_most);
+    w.number("teams_most", f.teams_most);
+    w.number("team_group_most", f.team_group_most);
+    w.number("self_frames", f.self_frames);
+    w.number("self_handle_frames", f.self_handle_frames);
+    w.number("self_param_frames", f.self_param_frames);
+    w.number("self_dead_frames", f.self_dead_frames);
+    w.number("self_team_alone_frames", f.self_team_alone_frames);
+    numbers(w, "chr_object_by", f.chr_object_by);
+    numbers(w, "chr_dead_by", f.chr_dead_by);
+    numbers(w, "chr_on_screen_by", f.chr_on_screen_by);
+    w.number("chr_block", f.chr_block);
+    w.number("chr_block_self", f.chr_block_self);
+    w.number("chr_type_main", f.chr_type_main);
+    w.number("types_most", f.types_most);
+    w.number("self_type_none_frames", f.self_type_none_frames);
+    w.number("self_block_frames", f.self_block_frames);
+    w.number("zero_fields_frames", f.zero_fields_frames);
+    w.number("dead_at_zero", f.dead_at_zero);
+    numbers(w, "self_frames_by", f.self_frames_by);
+    numbers(w, "self_dead_by", f.self_dead_by);
+    numbers(w, "self_block_changes_by", f.self_block_changes_by);
+    numbers(w, "calls_by", f.calls_by);
+    numbers(w, "player_by", f.player_by);
+    numbers(w, "hp_zero_by", f.hp_zero_by);
+    w.number("clock_frames", f.clock_frames);
+    w.number("clock_steps", f.clock_steps);
+    w.number("clock_same", f.clock_same);
+    w.number("clock_jumps", f.clock_jumps);
+    w.number("play_frames", f.play_frames);
+    w.number("play_rose", f.play_rose);
+    w.number("play_fell", f.play_fell);
+    w.number("sheet_frames", f.sheet_frames);
+    w.number("level_frames", f.level_frames);
+    w.number("level_changes", f.level_changes);
+    w.number("name_frames", f.name_frames);
+    w.number("name_changes", f.name_changes);
+    w.number("fp_frames", f.fp_frames);
+    w.number("fp_over", f.fp_over);
+    numbers(w, "fp_changes_by", f.fp_changes_by);
+    w.number("stamina_frames", f.stamina_frames);
+    w.number("stamina_over", f.stamina_over);
+    numbers(w, "stamina_changes_by", f.stamina_changes_by);
+    w.number("deaths_frames", f.deaths_frames);
+    w.number("deaths_rose", f.deaths_rose);
+    w.number("deaths_other", f.deaths_other);
+    w.number("hp_falls", f.hp_falls);
+    w.end_object();
+  }
+
+  if (found.sheet) {
+    const SheetFound& f = *found.sheet;
+    w.begin_object("sheet");
+    w.number("passes", f.passes);
+    w.number("absent", f.absent);
+    w.number("phase", f.phase);
+    numbers(w, "phase_passes", f.phase_passes);
+    w.boolean("sheet_classed", f.sheet_classed);
+    w.boolean("sheet_is_first", f.sheet_is_first);
+    w.boolean("sheet_is_second", f.sheet_is_second);
+    w.number("part_passes", f.part_passes);
+    w.begin_array("matches");
+    for (const SheetMatch& r : f.matches) {
+      w.begin_object();
+      w.number("anchor", r.anchor);
+      w.number("offset", r.offset);
+      w.number("equal_passes", r.equal);
+      w.number("of", r.of);
+      w.number("changed_together", r.together);
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("sheets");
+    for (const SheetObject& o : f.objects) {
+      w.begin_object();
+      w.word("sheet_of", kSheetOf[std::min<std::size_t>(o.which, kSheetOf.size() - 1)]);
+      w.boolean("there", o.there);
+      w.number("bytes", o.bytes);
+      w.number("passes", o.passes);
+      w.number("moved", o.moved);
+      w.number("fields_total", o.fields_total);
+      w.number("text_fields", o.text_fields);
+      w.number("address_fields", o.address_fields);
+      w.number("restless", o.restless);
+      w.boolean("numbers_cut", o.cut);
+      w.begin_array("numbers");
+      for (const SheetField& r : o.fields) {
+        w.begin_object();
+        w.number("offset", r.offset);
+        w.number("first", r.first);
+        w.number("last", r.last);
+        w.number("changes", r.changes);
+        w.number("phases", r.phases);
+        w.end_object();
+      }
+      w.end_array();
+      w.begin_array("text_runs");
+      for (const SheetText& r : o.texts) {
+        w.begin_object();
+        w.number("offset", r.offset);
+        w.number("run_fields", r.fields);
+        w.end_object();
+      }
+      w.end_array();
+      w.number("rose_only_total", o.rises_total);
+      w.begin_array("rose_only");
+      for (const SheetRise& r : o.rises) {
+        w.begin_object();
+        w.number("offset", r.offset);
+        w.number("phases", r.phases);
+        w.boolean("from_nothing", r.from_nothing);
+        w.number("rose_times", r.times);
+        w.end_object();
+      }
+      w.end_array();
+      w.end_object();
+    }
+    w.end_array();
+    w.end_object();
+  }
+
+  if (found.phases) {
+    const PhaseFound& f = *found.phases;
+    w.begin_object("phase_scan");
+    w.number("passes", f.passes);
+    w.number("absent", f.absent);
+    w.number("phase", f.phase);
+    w.number("targets_total", f.targets_total);
+    w.number("targets_copied", f.targets_copied);
+    numbers(w, "phase_copies", f.copies_by);
+    numbers(w, "phase_once", f.once_by);
+    w.begin_array("phase_targets");
+    for (const PhaseTarget& t : f.targets) {
+      w.begin_object();
+      w.word("target_is", kPhaseTarget[std::min<std::size_t>(t.kind, kPhaseTarget.size() - 1)]);
+      w.number("id", t.id);
+      w.number("rva", t.rva);
+      w.number("part_word", t.part);
+      w.number("group", t.group);
+      w.number("bytes", t.bytes);
+      w.number("copied_times", t.copies);
+      w.number("phases_seen", t.phases_seen);
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("patterns");
+    for (const PhasePatternFound& p : f.patterns) {
+      w.begin_object();
+      w.word("phase_pattern", kPhasePattern[std::min<std::size_t>(p.pattern, kPhasePattern.size() - 1)]);
+      w.number("tried_on", p.targets);
+      w.number("whole_fits", p.wholes);
+      w.number("bit_fits", p.bits);
+      w.boolean("fits_cut", p.cut);
+      w.begin_array("fit_rows");
+      for (const PhaseHit& h : p.hits) {
+        const std::uint64_t notes =
+            (h.whole ? 1u : 0u) | (h.one_bit ? 2u : 0u) | (h.off_zero ? 4u : 0u) | (h.on_small ? 8u : 0u);
+        w.number((std::uint64_t{h.target} << 26) | (std::uint64_t{h.offset & 0x1FFFFu} << 9) |
+                 (std::uint64_t{h.bit & 31u} << 4) | notes);
+      }
+      w.end_array();
+      w.end_object();
+    }
+    w.end_array();
+    w.end_object();
+  }
+
+  if (found.cost) {
+    w.begin_object("cost");
+    w.number("own_mb_start", found.cost->own_mb_start);
+    w.number("own_mb_most", found.cost->own_mb_most);
+    w.number("own_mb_end", found.cost->own_mb_end);
+    w.number("reader_busy_ms", found.cost->reader_busy_ms);
+    w.number("session_s", found.cost->session_s);
+    w.end_object();
+  }
   w.begin_object("table");
   w.word("status", status_word(found.table.status));
   w.number("rva", found.table.rva);

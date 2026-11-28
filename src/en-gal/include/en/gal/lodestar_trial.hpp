@@ -525,6 +525,8 @@ class CharSearch {
     std::uint64_t image_size = 0;
     std::uint32_t manager_slot = 0;                 // the characters manager's static
     std::uint32_t save_slot = 0;                    // the save data's static; 0 for none
+    std::uint32_t main_player_word = 0;             // in the manager's object; 0 where it is not known
+    std::uint32_t list_word = 0;                    // where the build's layout puts a list's bounds there; 0: nowhere
     std::vector<std::uint32_t> character_vtables;   // of the character's class and every class deriving from it
     std::vector<std::uint32_t> player_vtables;      // of the player's class and every class deriving from it
     const ByteSource* image = nullptr;              // the image as loaded: the slots are read from it
@@ -539,6 +541,13 @@ class CharSearch {
   void ask(std::uint32_t mark = 0) noexcept;
   // The save data's static, once the caller knows it: looks begun after this read its object too.
   void set_save_slot(std::uint32_t rva) noexcept;
+  // Where in the manager's object the main player's address stands, once the caller knows it (the build's layout):
+  // looks begun after this take the main player from there. Without it the first object of the player's class in
+  // the manager's words is taken, which is wrong where the world holds several (the fourteenth round met eight).
+  void set_main_player_word(std::uint32_t offset) noexcept;
+  // Where in the manager's object the build's layout puts a list (the first of its two addresses): looks begun
+  // after this judge the run there first, whatever else the manager's words offer, and list it as `expected`.
+  void set_list_word(std::uint32_t offset) noexcept;
   [[nodiscard]] std::uint32_t asked() const noexcept { return asked_.load(std::memory_order_acquire); }
   [[nodiscard]] std::uint32_t passes() const noexcept { return done_.load(std::memory_order_acquire); }
   [[nodiscard]] bool due() const noexcept { return done_.load(std::memory_order_relaxed) < asked(); }
@@ -556,6 +565,8 @@ class CharSearch {
   std::array<std::atomic<bool>, kPasses> overrun_{};
   std::array<std::atomic<std::uint32_t>, kPasses> mark_{};
   std::atomic<std::uint32_t> save_slot_{0};
+  std::atomic<std::uint32_t> main_player_word_{0};
+  std::atomic<std::uint32_t> list_word_{0};
 };
 
 // The pair search (lodestar.hpp's PairFound): two looks, asked for when the tester says the game is in the first
@@ -635,6 +646,177 @@ class PartsWatch {
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
   bool step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);  // whether a pass ended
   [[nodiscard]] PartsFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The character survey (lodestar.hpp's SurveyFound; the eighteenth round): every kEveryUs it reads the main player's
+// address and the near list's bounds from the characters manager, the list's first kMaxList elements, and of the
+// main player and each listed character the first kSpan bytes of the object (less where memory ends sooner) and,
+// through the holder of its parts, its health (two reads of 8 bytes). A character is followed by its address
+// (kMaxTracked at most). Per pass it compares each character's copy with the one before and counts; nothing is
+// allocated on the stepping thread, and one careful read is made a call at most.
+class CharSurvey {
+ public:
+  static constexpr std::uint32_t kSpan = 0x800;
+  static constexpr std::size_t kMaxList = 48;
+  static constexpr std::size_t kMaxTracked = 128;
+  static constexpr std::uint32_t kPhases = 4;
+  static constexpr std::uint64_t kEveryUs = 2'000'000;
+  static constexpr std::size_t kListedFields = 512, kListedHandles = 16, kListedPairs = 16, kListedBits = 32,
+                               kMaxDeadBits = 512;
+
+  struct Options {
+    std::uint64_t base = 0;
+    std::uint64_t image_size = 0;
+    std::uint32_t manager_slot = 0;       // the characters manager's static
+    std::uint32_t main_player_word = 0;   // in the manager's object
+    std::uint32_t list_word = 0;          // the near list's first address there
+    std::uint32_t stride = 0x10;          // an element's size
+    std::uint32_t chr_at = 0;             // where in an element the character's address lies
+    std::uint32_t parts_at = 0;           // where in a character the holder of its parts lies
+    std::uint32_t vitals_at = 0;          // where in the holder the health's object lies
+    std::uint32_t hp_at = 0;              // where in that object the health lies (32 bits)
+    std::vector<std::uint32_t> character_vtables;  // of the character's class and every class deriving from it
+    const ByteSource* image = nullptr;
+    std::uint32_t still = 0, look = 1;    // which phase is which
+    // The round's own checks of places an earlier survey left open (kind, a and b; the counts start at nothing).
+    // kMaxChecks at most; a check whose place lies outside a character's copy is not counted for that sighting.
+    std::vector<SurveyCheck> checks;
+    std::uint32_t sheet_at = 0;           // where in a character the sheet's address lies (0: not looked for)
+    // Where in the health's object the focus, the stamina and the most of each lie (32 bits each; `pairs` false:
+    // not looked at). The four and the health must lie within kVitalsSpan bytes of one another.
+    bool pairs = false;
+    std::uint32_t fp_at = 0, max_fp_at = 0, stamina_at = 0, max_stamina_at = 0;
+  };
+  static constexpr std::uint32_t kVitalsSpan = 0x40;
+  static constexpr std::size_t kMaxChecks = 32;
+  explicit CharSurvey(Options options);
+  ~CharSurvey();
+  CharSurvey(const CharSurvey&) = delete;
+  CharSurvey& operator=(const CharSurvey&) = delete;
+
+  void mark(std::uint64_t now_us) noexcept;  // the next phase begins; from one thread
+  // How long after a pass the next is due (kEveryUs at first): the round slows the survey once it has what it is
+  // after, so that the reader's spare time goes to the other searches. From any thread.
+  void set_every(std::uint64_t every_us) noexcept;
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  bool step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);  // whether a pass ended
+  [[nodiscard]] SurveyFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The sheet scan (lodestar.hpp's SheetFound; the twentieth read-only round, the owner's O121 and O122). Every two
+// seconds: the main player's address from the characters manager, the sheet's address from the main player, and the
+// two objects (the save data's, whose address its static holds, and the sheet) in pieces of 16 KiB, 64 KiB of each
+// at most and less where memory ends sooner. One guarded read a step. A pass that reads less than an earlier one
+// (the world going as the tester quits or dies) changes nothing of what the earlier passes told.
+class SheetScan {
+ public:
+  static constexpr std::uint32_t kSpan = 0x10000, kPiece = 0x4000;
+  static constexpr std::size_t kObjects = 2, kListed = 2048, kListedTexts = 32, kListedRises = 256;
+  static constexpr std::uint32_t kPhases = 6;
+  static constexpr std::uint32_t kMaxChanges = 8;        // a number that changed in more passes is not listed
+  static constexpr std::uint32_t kMost = 99'999'999;     // a number above it is not told (nor is nothing)
+  static constexpr std::uint64_t kEveryUs = 2'000'000;
+
+  struct Options {
+    std::uint64_t base = 0;
+    std::uint64_t image_size = 0;
+    const ByteSource* image = nullptr;
+    std::uint32_t save_slot = 0;          // the save data's static
+    std::uint32_t manager_slot = 0;       // the characters manager's static
+    std::uint32_t main_player_word = 0;   // in the manager's object
+    std::uint32_t sheet_at = 0;           // in the main player's object: the sheet's address (the round's lead)
+    std::uint32_t save_sheet_word = 0;    // or, with sheet_at 0, in the save data's object (the layout's own field)
+    std::uint32_t save_first_word = 0;    // in the save data's object: two words the sheet may be behind (leads)
+    std::uint32_t save_second_word = 0;
+    // The main player's part of health, read beside the sheet (0x200 bytes) and held against numbers of the
+    // sheet: where the holder of parts lies in a character and the part in the holder (the layout's), and up to
+    // eight places of the sheet (the round's). With `parts_at` 0, or no anchor, the part is not read.
+    std::uint32_t parts_at = 0;
+    std::uint32_t vitals_at = 0;
+    std::array<std::uint32_t, 8> anchors{};
+    std::uint32_t anchor_count = 0;
+  };
+  static constexpr std::uint32_t kPartSpan = 0x200;
+  static constexpr std::size_t kListedMatches = 8;  // an anchor
+  explicit SheetScan(Options options);
+  ~SheetScan();
+  SheetScan(const SheetScan&) = delete;
+  SheetScan& operator=(const SheetScan&) = delete;
+
+  void mark(std::uint64_t now_us) noexcept;  // the next phase begins; from one thread
+  void set_every(std::uint64_t every_us) noexcept;  // as the survey's
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  bool step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);  // whether a pass ended
+  [[nodiscard]] SheetFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The scan by phases (lodestar.hpp's PhaseFound; the twenty-second round). Its targets are a static's object, the
+// main player's object, or one of the main player's parts; each is copied only in the phases the round names for
+// it, in the seconds just after the phase's mark (the tester has then done what the task asked and not yet what
+// the next one asks), at most once every kEveryUs, or once a phase where the round says so. For each field and
+// phase it keeps the bits that were always set and the bits that were ever set: a bit kept still in a phase where
+// the two agree. The round's patterns are tried when a pass ends. Everything is allocated when it is made.
+class PhaseScan {
+ public:
+  static constexpr std::uint32_t kPhases = 16;
+  // kListed: the fits told a pattern. A place's number is one among all that differ with the place, so the list is
+  // long, and the report writes a fit as four numbers.
+  static constexpr std::size_t kMaxTargets = 512, kMaxPatterns = 8, kListed = 4096, kMaxParts = 32;
+  static constexpr std::uint32_t kMaxSpan = 0x2000;
+  static constexpr std::uint64_t kEveryUs = 2'000'000;
+  static constexpr std::uint64_t kWindowFromUs = 1'500'000, kWindowToUs = 9'000'000;  // after a phase's mark
+  enum : std::uint32_t { kStatic = 0, kPlayer = 1, kPart = 2 };
+  enum : std::uint32_t { kLevel = 0, kCount = 1 };
+
+  struct Target {
+    std::uint32_t kind = kStatic;
+    std::uint32_t id = 0;       // the catalogue's number, where the static has one
+    std::uint32_t rva = 0;      // kStatic: the static
+    std::uint32_t part = 0;     // kPart: the part's place in the holder, in words (0 to kMaxParts - 1)
+    std::uint32_t group = 0;
+    std::uint32_t span = 0x400; // bytes copied, a multiple of 4 up to kMaxSpan; shortened where memory ends sooner
+    std::uint32_t phases = 0;   // a bit a phase in which it is copied
+    bool once = false;          // one copy a phase
+  };
+  struct Pattern {
+    std::uint32_t kind = kLevel;
+    std::uint32_t group = 0;    // tried on the targets of this group
+    std::uint32_t on = 0;       // kLevel: the phases with the one value; kCount: the phases it is tried over
+    std::uint32_t off = 0;      // kLevel: the phases with the other
+    std::array<std::uint8_t, kPhases> count{};  // kCount: what the count is to have gone up by, by phase
+    bool whole_only = false;    // kLevel: no bit by itself (a number is looked for, as a place's id, not a flag)
+  };
+  struct Options {
+    std::uint64_t base = 0;
+    std::uint64_t image_size = 0;
+    const ByteSource* image = nullptr;
+    std::uint32_t manager_slot = 0;       // the characters manager's static
+    std::uint32_t main_player_word = 0;   // in the manager's object
+    std::uint32_t parts_at = 0;           // in a character: the holder of its parts (0: no part is copied)
+    std::vector<Target> targets;          // kMaxTargets at most
+    std::vector<Pattern> patterns;        // kMaxPatterns at most
+  };
+  explicit PhaseScan(Options options);
+  ~PhaseScan();
+  PhaseScan(const PhaseScan&) = delete;
+  PhaseScan& operator=(const PhaseScan&) = delete;
+
+  void mark(std::uint64_t now_us) noexcept;  // the next phase begins (the first mark begins phase 0); one thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  bool step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);  // whether a pass ended
+  [[nodiscard]] PhaseFound found() const;
 
  private:
   struct Impl;

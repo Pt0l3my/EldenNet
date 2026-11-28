@@ -188,15 +188,33 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
     report.state = "texture";
     return nullptr;
   }
-  // EldenNet's faces: GraceUI's own fonts, scaled with the display, before warm-up (§33 item 2). After warm-up they
-  // answer too_late, and the surfaces draw GraceUI's notices' face (face 1) instead.
-  const auto face = [&](std::span<const unsigned char> data, float px, std::uint32_t& id) {
-    if (data.empty()) return;
+  // EldenNet's faces: GraceUI's own fonts, scaled with the display, before warm-up (§33 item 2), of the type GraceUI's
+  // Plain text asks for at connect (O134, D268; an older GraceUI, without the cap, leaves plain_text as graceui-sys
+  // zeroed it). Only that type's files are read and registered: a change of Plain text in the session waits for the
+  // next launch. After warm-up they answer too_late, and the surfaces draw GraceUI's notices' face (face 1) instead.
+  s->plain_cap_ = api.has_cap(GRACEUI_CAP_PLAIN_TEXT);
+  s->type_ = surfaces::type_at_connect(s->plain_cap_, answer.plain_text);
+  s->plain_now_ = s->type_ == surfaces::Type::Plain;
+  report.plain_cap = s->plain_cap_;
+  report.type = s->type_;
+  std::string_view last_file;
+  std::string bytes;  // the last file read: Plain text's Noto Sans Regular serves the text and the ui
+  for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
+    if (f.file != last_file) {
+      bytes = fonts ? fonts(f.file) : std::string();
+      last_file = f.file;
+      if (!bytes.empty()) ++report.files;
+    }
+    std::uint32_t& id = f.role == surfaces::Role::Text     ? s->text_face_
+                        : f.role == surfaces::Role::Ui     ? s->ui_face_
+                        : f.role == surfaces::Role::Italic ? s->italic_face_
+                                                           : s->name_face_;
+    if (bytes.empty()) continue;
     GraceUiFaceDesc d{};
     d.size = sizeof d;
-    d.pixel_height = static_cast<std::uint32_t>(px);
-    d.data = data.data();
-    d.data_length = data.size();
+    d.pixel_height = static_cast<std::uint32_t>(f.px);
+    d.data = bytes.data();
+    d.data_length = bytes.size();
     d.flags = GRACEUI_FACE_SCALED;
     report.face_status = api.register_face(me, d, id);
     if (report.face_status == GRACEUI_OK && id != 0) {
@@ -204,9 +222,20 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
     } else {
       id = 0;
     }
+  }
+  static_assert(GRACEUI_FACES_ELDENNET >= 3, "the surfaces' three faces are within what GraceUI gives EldenNet (D139)");
+  report.italic = s->italic_face_ != 0;
+  const auto file_of = [&](surfaces::Role role) -> std::string_view {
+    for (const surfaces::FaceFile& f : surfaces::faces_of(s->type_)) {
+      if (f.role == role) return surfaces::face_name(f.file);
+    }
+    return {};
   };
-  face(fonts.serif, kSerifDesignPx, s->serif_face_);
-  face(fonts.sans, kSansDesignPx, s->sans_face_);
+  using surfaces::Role;
+  report.text = s->text_face_ != 0 ? file_of(Role::Text) : std::string_view("graceui");
+  report.ui = s->ui_face_ != 0 ? file_of(Role::Ui) : std::string_view("graceui");
+  report.name = s->name_face_ != 0 ? file_of(Role::Name) : report.text;
+  report.tarnished = s->italic_face_ != 0 ? file_of(Role::Italic) : report.text;
   // The hotkeys (§48, §49): stable action ids, players' names; the chord with the talk key where GraceUI has chords.
   const GraceUiApi1* t = api.table();
   GraceUiHotkeyDesc talk{};
@@ -240,6 +269,7 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
     if (t->wake_event(me, &event) == GRACEUI_OK && event != nullptr) s->wake_ = event;
   }
   report.wake = s->wake_ != nullptr;
+  s->hotkey_by_ = api.has_cap(GRACEUI_CAP_HOTKEY_BY);  // ABI 1.7 (D243): what pressed a hotkey
   if (answer.display_width != 0 && answer.display_height != 0 && answer.ui_scale_default > 0) {
     s->display_.width = static_cast<float>(answer.display_width);
     s->display_.height = static_cast<float>(answer.display_height);
@@ -275,8 +305,14 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
   switch (e.kind) {
     case GRACEUI_EVENT_HOTKEY:
       if (e.hotkey_id != 0 && e.hotkey_id == talk_) {
+        // What pressed it (ABI 1.7, D243): the chord alone opens by the chord, and arms no swallow (it types nothing);
+        // the key, or both, by the key. 0, as an older GraceUI writes, is taken as the key, as before.
+        const std::uint32_t by = hotkey_by_ ? e.hotkey_by : 0u;
+        const bool chord = (by & GRACEUI_HOTKEY_BY_KEY) == 0 && (by & GRACEUI_HOTKEY_BY_CHORD) != 0;
         pressed_ = now;
-        out.push_back(proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}});
+        pressed_by_key_ = by == 0 || (by & GRACEUI_HOTKEY_BY_KEY) != 0;
+        out.push_back(proto::UiEvent{proto::UiEvent::OpenChat{chord ? proto::OpenVia::PadChord
+                                                                    : proto::OpenVia::TalkKey}});
         return true;
       }
       if (e.hotkey_id != 0 && e.hotkey_id == skip_) {
@@ -295,12 +331,22 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
       display_.height = static_cast<float>(e.display_height);
       display_.content_scale = e.content_scale > 0 ? e.content_scale : 1.0f;
       display_.faces_scale = e.faces_scale;
+      // Plain text as the player has it now (D268): noted for the log, and no face registered or changed for it; the
+      // faces chosen at connect stay until the next launch (O134; GraceUI's invariant 11).
+      if (plain_cap_ && (e.plain_text == 1) != plain_now_) {
+        plain_now_ = e.plain_text == 1;
+        ++plain_changes_;
+      }
       return false;  // the overlay's other parts may read it too
     case GRACEUI_EVENT_KEY:
     case GRACEUI_EVENT_CHARACTER:
     case GRACEUI_EVENT_POINTER:
     case GRACEUI_EVENT_PAD:
     case GRACEUI_EVENT_INPUT_ENDED: {
+      if (choice_holding_) {
+        take_choice(e, out);
+        return true;
+      }
       if (!holding_) return true;  // after the box's own release: GraceUI's `released` end, or a late event
       const surfaces::InputMap::Mapped m = input_.map(e, now);
       if (m.swallowed) ++counts_.swallowed;
@@ -346,9 +392,123 @@ void Surfaces::release(std::vector<proto::UiEvent>* out, std::optional<proto::Cl
 }
 
 void Surfaces::fault() noexcept {
-  if (holding_) (void)api_.release_input(me_);  // first, then the report (NPC §5.5: ffi_guard releases input first)
+  // First, then the report (NPC §5.5: ffi_guard releases input first).
+  if (holding_ || choice_holding_) (void)api_.release_input(me_);
   holding_ = false;
+  choice_holding_ = false;
   faulted_ = true;
+}
+
+void Surfaces::release_choice() {
+  if (!choice_holding_) return;
+  (void)api_.release_input(me_);
+  choice_holding_ = false;
+}
+
+void Surfaces::take_choice(const GraceUiEvent& e, std::vector<proto::UiEvent>& out) {
+  const surfaces::ChoiceInput::Mapped m = surfaces::ChoiceInput::map(e);
+  using A = surfaces::ChoiceInput::Action;
+  const std::size_t n = last_choice_ ? last_choice_->answers.size() : 0;
+  switch (m.action) {
+    case A::None: break;
+    case A::Previous:
+      if (n != 0 && choice_focus_ > 0) {
+        --choice_focus_;
+        choice_dirty_ = true;
+      }
+      break;
+    case A::Next:
+      if (n != 0 && choice_focus_ + 1 < n) {
+        ++choice_focus_;
+        choice_dirty_ = true;
+      }
+      break;
+    case A::Answer:
+      if (last_choice_ && choice_focus_ < n) {
+        out.push_back(proto::UiEvent{proto::UiEvent::Choose{last_choice_->id,
+                                                            static_cast<proto::ChoiceAnswer>(choice_focus_)}});
+      }
+      break;
+    case A::Ended:
+      choice_holding_ = false;
+      hide(choice_);
+      if (m.reason && last_choice_) {
+        out.push_back(proto::UiEvent{proto::UiEvent::ChoiceClosed{last_choice_->id, *m.reason, {}}});
+      }
+      last_choice_.reset();
+      break;
+  }
+}
+
+void Surfaces::show_choice(const proto::UiModel& model, std::uint64_t now, std::vector<proto::UiEvent>& out) {
+  if (!model.choice) {
+    release_choice();
+    hide(choice_);
+    last_choice_.reset();
+    choice_asked_ = 0;
+    return;
+  }
+  const proto::ChoicePanel& c = *model.choice;
+  if (choice_.id == 0 || (choice_for_ != display_ && !choice_holding_)) {
+    Panel made;
+    made.desc = surfaces::choice_panel(display_);
+    if (api_.create_panel(me_, made.desc, made.id) != GRACEUI_OK) {
+      ++counts_.refused;
+      if (choice_.id == 0) {
+        if (choice_asked_ != c.id) {
+          choice_asked_ = c.id;
+          out.push_back(proto::UiEvent{proto::UiEvent::ChoiceClosed{c.id, proto::CloseReason::NotNow, "not_ready"}});
+        }
+        return;
+      }
+    } else {
+      hide(choice_);
+      choice_ = std::move(made);
+      choice_for_ = display_;
+    }
+  }
+  const bool fresh = !last_choice_ || last_choice_->id != c.id;
+  if (fresh) {
+    choice_focus_ = 0;  // "Forget what came after" has the focus as it opens
+    choice_dirty_ = true;
+  }
+  if (fresh || choice_dirty_ || *last_choice_ != c || !choice_.shown) {
+    choice_.painter.reset(choice_.desc.width, choice_.desc.height, white_, 0.5f, 0.5f);
+    surfaces::paint_choice(choice_.painter, faces_, display_, c, choice_focus_);
+    if (submit(choice_, now, true)) {
+      last_choice_ = c;
+      choice_dirty_ = false;
+    }
+  }
+  if (choice_holding_ || choice_asked_ == c.id) return;
+  choice_asked_ = c.id;
+  if (!choice_.shown) {
+    out.push_back(proto::UiEvent{proto::UiEvent::ChoiceClosed{c.id, proto::CloseReason::NotNow, "not_ready"}});
+    return;
+  }
+  // The modal layer's holder, the keyboard and the pad with the holder's events (D176): EldenNet moves its own focus.
+  GraceUiInputRequest req{};
+  req.size = sizeof req;
+  req.kind = GRACEUI_HOLDER_MODAL;
+  req.wants = GRACEUI_WANT_KEYBOARD | GRACEUI_WANT_PAD;
+  req.panel = choice_.id;
+  req.flags = GRACEUI_INPUT_EVENTS;
+  GraceUiInputAnswer a{};
+  const GraceUiStatus st = api_.request_input(me_, req, a);
+  if (st == GRACEUI_OK && a.answer == GRACEUI_INPUT_GRANTED) {
+    choice_holding_ = true;
+    return;
+  }
+  hide(choice_);
+  last_choice_.reset();
+  if (st == GRACEUI_OK && a.answer == GRACEUI_INPUT_REFUSED) {
+    a.holder[sizeof a.holder - 1] = '\0';
+    out.push_back(
+        proto::UiEvent{proto::UiEvent::ChoiceClosed{c.id, proto::CloseReason::Refused, std::string(a.holder)}});
+  } else {
+    out.push_back(proto::UiEvent{proto::UiEvent::ChoiceClosed{c.id, proto::CloseReason::NotNow,
+                                                              st == GRACEUI_OK ? not_now_word(a.why) : "not_now"}});
+  }
 }
 
 std::optional<Surfaces::Opened> Surfaces::take_opened() noexcept {
@@ -434,9 +594,18 @@ bool Surfaces::faces() {
     return false;
   };
   // Read each show: a table is GraceUI's, valid while its generation is current, and a list names the generation.
-  const bool serif = read(serif_face_, faces_.serif);
-  const bool sans = read(sans_face_, faces_.sans);
-  return serif && sans && faces_.usable();
+  const bool text = read(text_face_, faces_.text);
+  const bool ui = read(ui_face_, faces_.ui);
+  // The italic and the name line's have no stand-in: without its own table each takes the text's (Faces::tarnished,
+  // Faces::name_line).
+  const auto own = [&](std::uint32_t id) {
+    GraceUiGlyphTable t{};
+    return id != 0 && api_.glyph_table(me_, id, t) == GRACEUI_OK && t.glyph_count != 0 ? surfaces::Face::of(t)
+                                                                                       : surfaces::Face{};
+  };
+  faces_.italic = own(italic_face_);
+  faces_.name = own(name_face_);
+  return text && ui && faces_.usable();
 }
 
 void Surfaces::caret(const surfaces::Caret& c) {
@@ -470,8 +639,16 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       out.push_back(close_event(proto::CloseReason::NotNow, std::string(), "not_ready"));
     }
     if (box.view != proto::BoxView::Open) asked_ = false;
+    if (model.choice && choice_asked_ != model.choice->id) {
+      choice_asked_ = model.choice->id;
+      out.push_back(proto::UiEvent{proto::UiEvent::ChoiceClosed{model.choice->id, proto::CloseReason::NotNow,
+                                                                "not_ready"}});
+    }
     return out;
   }
+
+  // ---- The rollback choice (MEM §9.1): its panel on the modal layer while the model holds it.
+  show_choice(model, now, out);
 
   // ---- The lower third.
   std::optional<proto::PageView> lower;
@@ -519,7 +696,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
       box_conv_ = box.conv;
       scroll_ = 0;
       // The talk key's own character is swallowed if it follows the open (NPC §5.1); the chord types nothing.
-      input_.open(now, pressed_ != 0 && now <= pressed_ + 1000 ? talk_vk_ : 0u);
+      input_.open(now, pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ ? talk_vk_ : 0u);
     }
     const auto strip_frame = strip_.frame(now);
     const bool changed = opening || !last_box_ || *last_box_ != box || editor_.edits() != box_edits_ ||

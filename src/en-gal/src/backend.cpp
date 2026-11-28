@@ -505,7 +505,6 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   }
   proto::Player pl;
   pl.handle = proto::ChrHandle{p->u64(b_.field(Fld::ChrHandle)).value_or(0)};
-  pl.dead = p->bit(b_.field(Fld::ChrDead)).value_or(false);
   pl.block = proto::BlockId{static_cast<std::uint32_t>(p->integer(b_.field(Fld::ChrBlock)).value_or(0))};
   if (book_.live(Group::Combat)) {
     if (const auto h = p->u64(b_.field(Fld::PlayerLockedOn)); h && *h != 0) pl.locked_on = proto::ChrHandle{*h};
@@ -519,6 +518,10 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     fault(Group::Player);
     return false;
   }
+  // The main player's death is its health at nothing while its object is there (WHY§657). The bit that marks a dead
+  // character of the world does not mark it: in the twentieth round the health read nothing for eleven seconds with
+  // that bit clear in every frame (WHY§655). No field is confirmed for the player's own death yet.
+  pl.dead = pl.hp.cur == 0;
   const auto save = item_object(gt, Group::Player, Item::SaveData);
   const auto game = item_object(gt, Group::Player, Item::GameState);
   if (!save || !game) {
@@ -617,18 +620,24 @@ void ErBackend::read_camera(const GameThread& gt, proto::WorldSnapshot&) {
 
 void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
   seen_count_ = 0;
+  near_all_ = 0;
   const auto chars = item_object(gt, Group::World, Item::Characters);
   if (!chars) return;
   const FieldLayout* vec = b_.field(Fld::ByDistance);
   const auto begin = chars->u64(vec);
   const auto end = chars->second(vec);
   const std::uint32_t stride = b_.stride_of(Cls::NearEntry);
-  if (!begin || !end || stride == 0 || *end < *begin || (*end - *begin) % stride != 0 ||
-      (*end - *begin) / stride > kWalkEntries) {
-    fault(Group::World);  // ARCH §6.6 #4: an aligned list of at most 48 entries
+  // ARCH §6.6 #4: bounds that make sense (aligned, the end not before the start, a whole number of entries, no
+  // more than a megabyte of them; an empty list may be two nulls) or a fault. A list longer than a snapshot walks
+  // is no fault: the game's held 119 in the open world (WHY§572). It is nearest first, so its first kWalkEntries
+  // are walked and the rest are farther.
+  if (!begin || !end || stride == 0 || (*begin == 0 && *end != 0) || *begin % 8 != 0 || *end < *begin ||
+      (*end - *begin) % stride != 0 || *end - *begin > kMaxNearListBytes) {
+    fault(Group::World);
     return;
   }
-  const auto count = static_cast<std::uint32_t>((*end - *begin) / stride);
+  near_all_ = static_cast<std::uint32_t>((*end - *begin) / stride);
+  const std::uint32_t count = std::min(near_all_, kWalkEntries);
   // Steady reading: the list's two ends are still these when the snapshot is done.
   if (vec != nullptr && instance(Item::Characters) != 0) {
     remember(instance(Item::Characters) + vec->off, *begin);
@@ -951,6 +960,272 @@ ErBackend::FlagsAlone ErBackend::flags_alone(const GameThread& gt, proto::WorldS
       }
     } else if (!reader_.spent()) {
       done.known = false;  // no such group: its flags read false (ARCH §6.9)
+    }
+  }
+  return done;
+}
+
+ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) {
+  WorldAlone done;
+  // What the layout binds, part by part: a part with a lead missing is not read at all.
+  const FieldLayout* slot_field = b_.field(Fld::SaveSlot);
+  const FieldLayout* main_field = b_.field(Fld::MainPlayer);
+  const FieldLayout* list_field = b_.field(Fld::ByDistance);
+  const std::uint32_t stride = b_.stride_of(Cls::NearEntry);
+  const bool has_slot = d_.address(Item::GameState).has_value() && slot_field != nullptr;
+  const bool has_chars = d_.address(Item::Characters).has_value();
+  // The player's class where the build gives its tables of methods, a character's otherwise (the player's is one).
+  const VtableSet& player_set =
+      !d_.vtables(Cls::PlayerCharacter).empty() ? d_.vtables(Cls::PlayerCharacter) : d_.vtables(Cls::Character);
+  const bool has_player = has_chars && main_field != nullptr && !player_set.empty();
+  const bool has_parts = has_player && b_.size_of(Cls::Character) != 0 && b_.field(Fld::ChrParts) != nullptr &&
+                         b_.size_of(Cls::Parts) != 0 && b_.field(Fld::PartsVitals) != nullptr &&
+                         b_.field(Fld::PartsMotion) != nullptr && b_.size_of(Cls::Vitals) != 0 &&
+                         b_.field(Fld::Hp) != nullptr && b_.field(Fld::MaxHp) != nullptr &&
+                         b_.size_of(Cls::Motion) != 0 && b_.field(Fld::Pos) != nullptr;
+  const bool has_near = has_chars && list_field != nullptr && stride >= 8 && b_.field(Fld::NearChr) != nullptr &&
+                        b_.field(Fld::NearDistance) != nullptr && !d_.vtables(Cls::Character).empty();
+  // A character's other fields: each one the layout binds is read, and the others are left alone.
+  const FieldLayout* const handle_field = b_.field(Fld::ChrHandle);
+  const FieldLayout* const param_field = b_.field(Fld::ChrParam);
+  const FieldLayout* const model_field = b_.field(Fld::ChrModel);
+  const FieldLayout* const entity_field = b_.field(Fld::ChrEntity);
+  const FieldLayout* const team_field = b_.field(Fld::ChrTeam);
+  const FieldLayout* const dead_field = b_.field(Fld::ChrDead);
+  const FieldLayout* const screen_field = b_.field(Fld::ChrOnScreen);
+  const FieldLayout* const type_field = b_.field(Fld::ChrType);
+  const FieldLayout* const block_field = b_.field(Fld::ChrBlock);
+  // The round's shape for a block's id: its lowest byte nothing and its highest an area's number.
+  const auto block_of = [](std::optional<std::int64_t> v) -> std::optional<std::uint32_t> {
+    if (!v || *v <= 0 || *v > 0xFFFF'FFFFLL) return std::nullopt;
+    const auto u = static_cast<std::uint32_t>(*v);
+    return (u & 0xFF) == 0 && (u >> 24) >= 10 && (u >> 24) <= 61 ? std::optional<std::uint32_t>(u) : std::nullopt;
+  };
+  const bool has_clock = d_.address(Item::WorldClock).has_value() && b_.field(Fld::Hour) != nullptr &&
+                         b_.field(Fld::Minute) != nullptr;
+  const bool has_play = d_.address(Item::SaveData).has_value() && b_.field(Fld::PlayTime) != nullptr;
+  const bool has_sheet = d_.address(Item::SaveData).has_value() && b_.field(Fld::SavePlayerData) != nullptr &&
+                         b_.size_of(Cls::PlayerData) != 0 && b_.field(Fld::Level) != nullptr;
+  if (b_.size_of(Cls::Character) != 0) {
+    done.fields_bound = (handle_field != nullptr ? WorldAlone::kHandle : 0u) |
+                        (param_field != nullptr ? WorldAlone::kParam : 0u) |
+                        (model_field != nullptr ? WorldAlone::kModel : 0u) |
+                        (entity_field != nullptr ? WorldAlone::kEntity : 0u) |
+                        (team_field != nullptr ? WorldAlone::kTeam : 0u) |
+                        (dead_field != nullptr ? WorldAlone::kDead : 0u) |
+                        (screen_field != nullptr ? WorldAlone::kOnScreen : 0u) |
+                        (type_field != nullptr ? WorldAlone::kType : 0u) |
+                        (block_field != nullptr ? WorldAlone::kBlock : 0u);
+  }
+  done.fields = fields && done.fields_bound != 0;
+  done.lacks = (has_slot ? 0u : WorldAlone::kSlot) | (has_player ? 0u : WorldAlone::kPlayer) |
+               (has_parts ? 0u : WorldAlone::kParts) | (has_near ? 0u : WorldAlone::kNear) |
+               (done.fields_bound != 0 ? 0u : WorldAlone::kFields) | (has_clock ? 0u : WorldAlone::kClock) |
+               (has_play ? 0u : WorldAlone::kPlay) | (has_sheet ? 0u : WorldAlone::kSheet);
+  if (inert_ || (!has_slot && !has_player && !has_near && !has_clock && !has_play && !has_sheet)) return done;
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  // An object's first word, one read; nothing where the address is none or the read is refused.
+  const auto first_word = [&](std::uint64_t at) -> std::optional<std::uint64_t> {
+    if (at == 0 || at % 8 != 0) return std::nullopt;
+    const auto word = reader_.copy<std::uint64_t>(gt, Group::World, at);
+    return word ? std::optional<std::uint64_t>(*word) : std::nullopt;
+  };
+  if (has_slot) {
+    if (const auto game = item_object(gt, Group::Player, Item::GameState, false)) {
+      done.state = true;
+      if (const auto slot = game->integer(slot_field); slot && *slot >= -1 && *slot <= 255) {
+        done.save_slot = static_cast<std::int32_t>(*slot);
+      }
+    }
+  }
+  if (has_clock) {
+    if (const auto clock = item_object(gt, Group::Place, Item::WorldClock, false)) {
+      const auto hour = clock->integer(b_.field(Fld::Hour));
+      const auto minute = clock->integer(b_.field(Fld::Minute));
+      if (hour && minute && *hour >= 0 && *hour < 24 && *minute >= 0 && *minute < 60) {
+        done.clock = proto::Clock{static_cast<std::uint8_t>(*hour), static_cast<std::uint8_t>(*minute)};
+      }
+    }
+  }
+  const bool has_deaths = d_.address(Item::SaveData).has_value() && b_.field(Fld::Deaths) != nullptr;
+  if (has_play || has_sheet || has_deaths) {
+    if (const auto save = item_object(gt, Group::Player, Item::SaveData, false)) {
+      if (const auto play = save->integer(b_.field(Fld::PlayTime)); has_play && play && *play >= 0) {
+        done.play_time = static_cast<std::uint64_t>(*play);
+      }
+      if (const auto deaths = save->integer(b_.field(Fld::Deaths)); has_deaths && deaths && *deaths >= 0 &&
+                                                                    *deaths <= 0xFFFF'FFFF) {
+        done.deaths = static_cast<std::uint32_t>(*deaths);
+      }
+      // The sheet, by the save data's own word; read before anything else is copied (the save data's copy is the
+      // items' own, and stays).
+      const std::uint64_t sheet_at = has_sheet ? save->ptr(b_.field(Fld::SavePlayerData)).value_or(0) : 0;
+      if (sheet_at != 0 && sheet_at % 8 == 0) {
+        if (const auto sheet = object(gt, Group::Player, Cls::PlayerData, sheet_at, kPlayerData, nullptr, false)) {
+          done.sheet = true;
+          const FieldLayout* const level_field = b_.field(Fld::Level);
+          if (const auto level = sheet->integer(level_field);
+              level && *level >= 0 && *level <= 0xFFFF && ObjView::in_range(level_field, *level)) {
+            done.level = static_cast<std::uint32_t>(*level);
+          }
+          std::array<char16_t, 64> units{};
+          if (const auto len = sheet->utf16(b_.field(Fld::Name), units);
+              len && *len >= 1 && *len <= 16 &&
+              std::all_of(units.begin(), units.begin() + static_cast<std::ptrdiff_t>(*len),
+                          [](char16_t c) { return c >= 0x20 && c != 0x7F && (c < 0xD800 || c > 0xDFFF); })) {
+            done.name_units = static_cast<std::uint32_t>(*len);
+          }
+          units.fill(u'\0');  // nothing of the letters stays on this thread's stack
+        }
+      }
+    }
+  }
+  if (!has_player && !has_near) return done;
+  const auto chars = item_object(gt, Group::World, Item::Characters, false);
+  if (!chars) return done;
+  done.characters = true;
+  std::uint64_t main = 0;
+  std::optional<std::int64_t> self_team;
+  if (has_player) {
+    main = chars->ptr(main_field).value_or(0);
+    // The class by the object's first word, one read.
+    const auto first = first_word(main);
+    done.player = first && player_set.contains(*first);
+    if (done.player && (has_parts || done.fields)) {
+      const auto chr = object(gt, Group::World, Cls::Character, main, kPlayer, nullptr, false);
+      if (chr && done.fields) {
+        done.self_object = true;
+        done.self_handle = chr->u64(handle_field).value_or(0) != 0;
+        done.self_param = chr->integer(param_field).value_or(0) != 0;
+        done.self_dead = chr->bit(dead_field).value_or(false);
+        self_team = chr->integer(team_field);
+        done.self_type_none = chr->integer(type_field) == std::optional<std::int64_t>(0);
+        done.self_block = block_of(chr->integer(block_field));
+      }
+      const auto parts_addr = chr && has_parts ? chr->ptr(b_.field(Fld::ChrParts)) : std::nullopt;
+      const auto parts = parts_addr && *parts_addr != 0
+                             ? object(gt, Group::World, Cls::Parts, *parts_addr, kParts, nullptr, false)
+                             : std::nullopt;
+      const std::uint64_t vit_addr = parts ? parts->ptr(b_.field(Fld::PartsVitals)).value_or(0) : 0;
+      const std::uint64_t mot_addr = parts ? parts->ptr(b_.field(Fld::PartsMotion)).value_or(0) : 0;
+      if (vit_addr != 0) {
+        if (const auto vit = object(gt, Group::World, Cls::Vitals, vit_addr, kVitals, nullptr, false)) {
+          const auto cur = vit->integer(b_.field(Fld::Hp));
+          const auto max = vit->integer(b_.field(Fld::MaxHp));
+          if (cur && max && *cur >= 0 && *max >= 0 && *cur <= 0xFFFF'FFFF && *max <= 0xFFFF'FFFF) {
+            done.hp = proto::Meter{static_cast<std::uint32_t>(*cur), static_cast<std::uint32_t>(*max)};
+          }
+          const auto pair = [&](Fld now, Fld most) -> std::optional<proto::Meter> {
+            if (b_.field(now) == nullptr || b_.field(most) == nullptr) return std::nullopt;
+            const auto c = vit->integer(b_.field(now));
+            const auto m = vit->integer(b_.field(most));
+            if (!c || !m || *c < 0 || *m < 0 || *c > 0xFFFF'FFFF || *m > 0xFFFF'FFFF) return std::nullopt;
+            return proto::Meter{static_cast<std::uint32_t>(*c), static_cast<std::uint32_t>(*m)};
+          };
+          done.fp = pair(Fld::Fp, Fld::MaxFp);
+          done.stamina = pair(Fld::Stamina, Fld::MaxStamina);
+        }
+      }
+      if (mot_addr != 0) {
+        if (const auto mot = object(gt, Group::World, Cls::Motion, mot_addr, kMotion, nullptr, false)) {
+          std::array<float, 3> pos{};
+          for (std::size_t i = 0; i < 3; ++i) pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
+          if (finite3(pos)) done.pos = pos;
+        }
+      }
+    }
+  }
+  if (has_near) {
+    const auto begin = chars->u64(list_field);
+    const auto end = chars->second(list_field);
+    // Bounds that make sense: aligned, the end not before the start, and no more than a megabyte of elements.
+    if (begin && end && *begin != 0 && *begin % 8 == 0 && *end >= *begin && (*end - *begin) % stride == 0 &&
+        *end - *begin <= kMaxNearListBytes) {
+      done.list = true;
+      done.near_all = static_cast<std::uint32_t>((*end - *begin) / stride);
+      const std::uint32_t count = std::min<std::uint32_t>(done.near_all, kWalkEntries);
+      const std::size_t bytes = std::size_t{count} * stride;
+      if (count != 0 && bytes <= scratch_->list().size()) {
+        const std::span<std::byte> list = scratch_->list().first(bytes);
+        if (reader_.copy_into(gt, Group::World, *begin, list, 8)) {
+          float last = -1.0f;
+          // What the fields' counts need of each character, for this call only: nothing of it leaves the function.
+          std::array<std::uint64_t, kWalkEntries> handles{}, params{}, entities{}, teams{}, types{};
+          std::size_t handle_n = 0, param_n = 0, entity_n = 0, team_n = 0, type_n = 0;
+          for (std::uint32_t k = 0; k < count && !reader_.spent(); ++k) {
+            const ObjView entry(list.subspan(std::size_t{k} * stride, stride));
+            ++done.near_read;
+            const std::uint64_t chr = entry.ptr(b_.field(Fld::NearChr)).value_or(0);
+            const auto first = first_word(chr);
+            const bool is_chr = first && d_.vtables(Cls::Character).contains(*first);
+            if (is_chr) ++done.near_chr;
+            // The distance, element by element: an element that holds no plain fraction is counted out, no more.
+            const auto dist = entry.f32(b_.field(Fld::NearDistance));
+            if (dist && std::isfinite(*dist) && *dist >= 0.0f && *dist <= 1.0e6f) {
+              ++done.near_distance;
+              if (*dist >= last) ++done.near_rising;
+              last = *dist;
+            }
+            if (!is_chr || !done.fields) continue;
+            if (chr == main) {
+              ++done.near_self;
+              continue;
+            }
+            const auto c = object(gt, Group::World, Cls::Character, chr, kChr, nullptr, false);
+            if (!c) continue;
+            ++done.near_object;
+            if (const auto h = c->u64(handle_field); h && *h != 0) {
+              ++done.near_handle;
+              handles[handle_n++] = *h;
+            }
+            const auto param = c->integer(param_field);
+            if (param && *param >= 10'000'000 && *param < 0x8000'0000LL) {
+              ++done.near_param;
+              params[param_n++] = static_cast<std::uint64_t>(*param);
+              if (const auto model = c->integer(model_field); model && *model == *param / 10'000) ++done.near_kin;
+            }
+            if (const auto e = c->integer(entity_field); e && *e != 0) {
+              ++done.near_entity;
+              entities[entity_n++] = static_cast<std::uint64_t>(*e);
+            }
+            if (const auto t = c->integer(team_field)) teams[team_n++] = static_cast<std::uint64_t>(*t);
+            if (const auto t = c->integer(type_field)) types[type_n++] = static_cast<std::uint64_t>(*t);
+            if (const auto block = block_of(c->integer(block_field))) {
+              ++done.near_block;
+              done.near_block_self += done.self_block == block ? 1 : 0;
+            }
+            done.near_dead += c->bit(dead_field).value_or(false) ? 1 : 0;
+            done.near_on_screen += c->bit(screen_field).value_or(false) ? 1 : 0;
+          }
+          // How many different ones, and the largest group of one value.
+          const auto different = [](std::array<std::uint64_t, kWalkEntries>& v, std::size_t n, std::uint32_t* most) {
+            std::sort(v.begin(), v.begin() + static_cast<std::ptrdiff_t>(n));
+            std::uint32_t distinct = 0, run = 0;
+            for (std::size_t i = 0; i < n; ++i) {
+              run = i != 0 && v[i] == v[i - 1] ? run + 1 : 1;
+              distinct += run == 1 ? 1 : 0;
+              if (most != nullptr) *most = std::max(*most, run);
+            }
+            return distinct;
+          };
+          if (done.fields) {
+            if (self_team) {
+              done.self_team_alone = true;
+              for (std::size_t i = 0; i < team_n; ++i) {
+                if (teams[i] == static_cast<std::uint64_t>(*self_team)) done.self_team_alone = false;
+              }
+            }
+            done.near_handles = different(handles, handle_n, nullptr);
+            done.near_kinds = different(params, param_n, nullptr);
+            done.near_entities = different(entities, entity_n, nullptr);
+            done.near_teams = different(teams, team_n, &done.near_team_most);
+            done.near_types = different(types, type_n, &done.near_type_most);
+          }
+        }
+      }
     }
   }
   return done;

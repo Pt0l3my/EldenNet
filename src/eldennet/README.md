@@ -44,7 +44,7 @@ T1 then runs, each state logged and written to the watch block for the launcher'
 8. **Connect** (`overlay.cpp`, en-overlay): GraceUI found by graceui-sys's look (its module name, an export scan, then
    `GraceUI\graceui.dll` in the game's folder, which it loads), again every 250 ms for at most 30 s, but at once when no
    copy is installed there and none is loaded (graceui-sys's own rule, `GRACEUI_SYS_STOP_IF_ABSENT`, GraceUI D164); then
-   `connect` as `eldennet`, with its floor (GraceUI 0.2.22) and the caps it uses, and, connected, the F11 view, the
+   `connect` as `eldennet`, with its floor (GraceUI 0.2.67) and the caps it uses, and, connected, the F11 view, the
    Mark's hotkey and, on the main path, the conversation's surfaces with GraceUI's own fonts read from its folder
    (below; `surfaces state=… faces=… talk=… chord=… wake=…`). One log line, `connect ok=… outcome=… how=… looks=… installed=… graceui=… view=… mark=…
    mark_bound=… world=…` (`view=unbound` when F11 was taken first, with a line `view hotkey=unbound` beside it); a
@@ -67,7 +67,11 @@ T1 then runs, each state logged and written to the watch block for the launcher'
     `spike_run` banner (GraceUI's notice when connected) and L1. What a stopped start keeps runs on: T6 (the core,
     the status block, the status lines), T10, T11, the connect and F11's view (`debug.panel`), the recorder (its
     header carries the word). Nothing waits for the task, which T6 and the view read only once it is set, and the
-    crash filter stays in. (`s0e_alone` loads no eldennet.dll at all.)
+    crash filter stays in. (`s0e_alone` loads no eldennet.dll at all.) If such a run stops sooner, at a stop of the
+    reading's own (an unknown build, discovery, the register, inert: the owner's package carries no reader data for
+    the real game), the log line and the init keep that reason while the banner shown is `spike_run`, the test run's
+    plain note ("EldenNet test run: it makes no call into the game", normal tone, not a warning); anti-cheat, the
+    session and a game that did not start show their own (boot.cpp's `show_banner`).
 12. **FirstReading**: at most 30 s for the reader to pass phase A and build its first snapshot
     (`first_reading state=running ms=…`); else Inert and its banner (`no_reading`, or the task's own reason).
 13. **Ready**: DataReady went to the core on C2; another module exporting `eldennet_instance_marker` is logged as a
@@ -114,7 +118,8 @@ spikes.
   `ersc.dll`) join each snapshot's session before the core judges it. It sends the core's commands on C4 (an outbox
   past a full ring), frees retired watch lists (C5), keeps the status block (the core's phase, level and gate flags,
   snapshots, faults, the groups tripped, the task's p99), records the Marks, logs each change and a status line every
-  10 s (with `events=`, how many of Augur's events there have been), hands each change and each of Augur's events of
+  10 s (with `events=`, how many of Augur's events there have been, `ai_paused=`, and `calls=`, the model calls
+  recorded), hands each change and each of Augur's events of
   the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s; WHY§175). A probe build honours the launcher's
   crash request (S0-D's `s0d-crash`) on this thread.
 - **T10, the watcher**, repeats the anti-cheat module check every 60 s and notes `ersc.dll` (C14). Hot reload waits
@@ -191,7 +196,10 @@ After each wake, once T1 has published the connection:
   takes and the release DLL refuses (`realm asked=eval accepted=0`), so a test persona never resolves in a player's
   game (NPC §2.1). T6 loads them into the core after the shipped content (`content_load ok=… personas=… bound=…
   warnings=… disabled=…`, the last the personas the overrides' `disable.toml` turned off, ARCH §11.6); the first error or warning is shown once as a GraceUI notice (key 5, 15 s) naming its file, key and
-  line in fixed words, never the text (NPC §4.7). Each step's
+  line in fixed words, never the text (NPC §4.7). Each load, at the start and after a write of the profile editor's, is
+  recorded for Content packs (en-core's `record_load`, PAGES §4.6.9) in T6's `ContentView`, with the files the read left
+  out (a link, a folder nested too deep, past 256 files, or unreadable) by their paths relative to the folder (64
+  named at most, the rest counted), which en-overlay's space publishes. Each step's
   requests go to en-llm's handle (made at the first that needs one), its cancels cancel them, and the handle's events
   for the conversation's ids go back to the core; its health (the dialogue slot usable) is the core's NetHealth. After
   the step, `poll`'s events of the surfaces (the talk key, Tab, the box's typing) go to the core in the same wake and
@@ -216,6 +224,43 @@ After each wake, once T1 has published the connection:
   cancelled. A save that takes a draft's proposal marks the layer `drafted = "assisted"` (PL12). The log holds
   `profile what=check|save|reset|restore|draft target=… rev=… result=…`, `profile_file op=… ok=… bytes=…` and
   `content_load why=profile …`: never the player's text, notes or the draft.
+- **The model calls' record and Pause AI** (`ai.cpp`, `conversation.cpp`, `shell.cpp`; PAGES §4.6.1, §4.6.2; D15,
+  S11.4.a): T6 keeps en-core's `CallRecord` in the Shell (20 rows, 200 with `debug.panel`) and tells it of every call
+  v0.2 makes: the core's requests with their notes and the pages it committed (`record_step`, before the requests go),
+  a draft as it is handed over, a request the handle did not take, and each of the handle's events (`ai_pump`), the
+  self-test's and the model list's made rows at their first event; and, each wake, the client's count of the hour's
+  requests and `budget.requests_per_hour`. `ai_calls` answers it for the space's `calls` and `usage`. Pause AI for this
+  session: `ai_pause(on)` (the space's `ai.pause` with `{"on": bool}`) is taken by the core in the same wake, after
+  `overlay_tick` (`CoreInput::Pause`: L2, or back), then `ai_pause_taken` keeps the flag for the DLL's own refusals and
+  stops a running self-test or model list (`ai_pause on=… changed=… selftest_stopped=… list_stopped=…`); `ai_paused`
+  answers it for `status.ai_paused`. While it is on, `ai_submit` refuses and the record keeps no row (`llm what=submit
+  result=paused`), the self-test and the model list are refused (`selftest result=refused why=paused`, `models_list
+  result=refused why=paused`), and a draft is blocked with en-proto's `kAiPausedDraft`. Never stored: every start has it
+  off. The tests' switch, `ELDENNET_TEST_PAUSE=on` in the environment, pauses from T6's start in a probe build alone;
+  the release DLL logs `ai_pause asked=test accepted=0` and refuses. The pages bind it (`overlay.cpp`): each wake
+  `SpaceFacts::calls` is `ai_calls` and `SpaceFacts::ai_paused` is `ai_paused` (AI › Requests, Home's Model calls card
+  and the Status card's line); the space's `ai.pause`, GraceUI's quick switch, comes as an `AiRequest` of kind Pause,
+  which `ai_request` hands to `ai_pause` whether or not the AI files are read (`page what=command name=ai.pause key=on
+  result=ok`); and the space refuses `selftest.run` and `models.list` itself while paused, in en-proto's
+  `kAiPausedSelfTest` and `kAiPausedModelList`, before the DLL would.
+- **System › Traces and Performance** (`shell.cpp`, `overlay.cpp`, `platform.cpp`; PAGES §4.6.7; S11.4.a): each wake
+  `SpaceFacts::traces` is `ai_traces` (the record's lines, the first page shown from the commit of each reply's first
+  page, which `record_step` now times), and `SpaceFacts::perf` a `PerfView` that `fill_perf` makes: the reader's steps
+  and readings from the task's histograms (`step_times`), the core's steps from `Shell::core_us`, C13's histogram that
+  T6 fills around each `Core::step` alone, timed by QPC in µs (`mono_us`), and the core's log in memory (its entries,
+  those dropped, its capacity). Nothing of GraceUI's or the game's: the DLL registers no `on_present` callback, so it
+  has no frame cost to give, and it counts none of its memory.
+- **Tools › Workshop** (`workshop.cpp`, `ai.cpp`, `shell.cpp`, `overlay.cpp`; PAGES §4.6.8, SP8; S11.4.a): en_shell's
+  `Workshop` (`workshop.hpp`) kept on T6 while the space's own `debug.panel` is on, as it publishes it (the page follows
+  the switch at once, F11 waits for the next start: O130 (a)), and emptied at the wake it goes off, one log line each
+  way (`workshop on=1|0`). `ai_submit` hands it each chat request before it is sent (the conversation's, a reply or an
+  own-initiative line, and the profile editor's drafts; never the self-test's or a model list's), `ai_pump` each of the
+  model client's events for them; the step's every one of Augur's events goes to the space's stream through it, in the
+  golden form with the session's handle names; each new snapshot's characters that bind no persona are kept with their
+  TOML; and while Workshop's world, known or kinds topic is watched, they are built from the core at most once a
+  second. Every text is scrubbed first (`ai_redact`: each configured key's value and each secret header's, then
+  en-llm's `redact_credentials`; then the playthrough's name, matched whole, en_shell's `mask_name`). `SpaceFacts::
+  workshop` is `workshop_tick`'s, null while off. Nothing of it is written, logged or recorded.
 - GraceUI gone (`poll` answers not connected or inactive): `overlay lost=1`, and nothing more is called.
 
 ## The watch block and the crash filter (O71, O90)
@@ -270,6 +315,13 @@ the commands' kinds and the Marks; the rest is counted, not rebuilt. Numbers onl
 SteamID, path, game text or param value can be written. A text look-up's answer keeps its table, id and whether it was
 found; a param row its param, id and field count; PlaythroughReady its slot, class, keepsake, play time and the name's
 length. Keyed hashes and redacted text wait for S10.2.d.
+
+Tools › Workshop's Record this session (the space's `recording.set` {on}, sensitive) starts a recording now, a new file
+of the session's stem with its header first (`recording open=1 file=<n>`, `recording from=workshop`), or flushes and
+closes the one being written (`recording open=0 why=stopped file=<n>`), in the same wake, after the overlay's tick; a
+press for what is already so changes nothing, and settings.toml is not written. Workshop shows why it is on or off
+(`Shell::record`: the setting at the start, an S0 run, started or stopped there, or a file that could not be opened),
+the file's number, lines and size; System › Status's Recording check and the bug report follow it.
 
 ## The read-only round (Lodestar's step L5; a probe build with `probe = { round = "read" }`)
 
@@ -357,4 +409,6 @@ GraceUI, so EldenNet's Mark registers unbound and the launcher keeps Pause; the 
 Augur's events from the fake game's world and the lifecycle listed in F11's view, their squares counted on the frame;
 and the AI pages against a fake model server on loopback (`launcher-eldennet-graceui-ai`): a provider added, a key set,
 the self-test from the browser and from the menu, the model list, a provider removed with its key, and the key in no
-frame, log line, recording or file.
+frame, log line, recording or file. `launcher-eldennet-graceui-talk-paused` pauses AI by the tests' switch with the
+first conversation's set-up and a ready model: the ladder held at L2, the talk key opening no box, and the local model
+server asked nothing; `launcher-eldennet-realm-release` also checks that the release DLL refuses the switch.

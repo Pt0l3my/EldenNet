@@ -35,6 +35,9 @@ struct Options {
   bool field_mirror = false;           // a second word of the data holds the FieldPlot's address (a copy of one address)
   bool slot_by_state = false;          // the run warden's save slot reads -1 outside the world (as the game's does, by
                                        // our notes) and 2 in it; without this it reads 2 always
+  bool slot_copy = false;              // with slot_by_state: the field plot keeps a copy of the slot's number while in
+                                       // the world (0 outside it): a second object that reads both numbers
+  std::uint32_t play_time_s = 0;      // the save's play time at load (a later session of the save)
   std::uint32_t first_slot = 2;        // with slot_by_state: the slot it reads in the world before it goes back to its
                                        // title (another save was loaded first); after that it reads 2
   std::uint32_t retitle_at_s = 0;      // seconds into the world at which the game goes back to its title, once; 0 never
@@ -43,6 +46,33 @@ struct Options {
   // only from walk_from_s to walk_to_s (always, where both are 0), loses health at hit_at_s and has it back at
   // heal_at_s (never, where 0).
   std::uint32_t walk_from_s = 0, walk_to_s = 0, hit_at_s = 0, heal_at_s = 0;
+  // The character survey's world (the eighteenth read-only round), by the world's seconds: from screen_from_s to
+  // screen_to_s the characters near pass on and off the screen, each every two seconds (the tester looks around;
+  // outside it they are on screen by their distance, as always); at kill_at_s the first of them dies (never, where 0).
+  std::uint32_t screen_from_s = 0, screen_to_s = 0, kill_at_s = 0;
+  // The sheet's world (the twentieth read-only round), by the world's seconds: at block_at_s the player crosses into
+  // another block (its block id changes); at die_at_s it dies: its health goes to nothing (its dead bit stays clear:
+  // that bit is the world's characters' alone), the save ledger counts the death and the sheet's runes are lost, and three seconds on the world loads again,
+  // with a new player in it. Never, where 0.
+  std::uint32_t block_at_s = 0, die_at_s = 0;
+  // The tour's world (the twenty-second read-only round), by the world's seconds, each never where 0: the menu
+  // desk's screen state reads 8 (a menu of the game's open) from menu_from_s to menu_to_s; the player's focus and
+  // stamina go down and come back from exert_from_s to exert_to_s; it is mounted from mount_from_s to mount_to_s
+  // and locked on to the first character near from lock_from_s to lock_to_s; at travel_at_s it is at another
+  // place (the field plot's place id is another, the veil keeper's count of loading screens one more), and at
+  // travel_back_at_s at the first again (the count one more again).
+  // big_tree: so many more records in the flags' tree (groups 4322 on, each naming the holder's second block), so
+  // that the walk of the tree takes as long as the game's does and outlasts a round's tasks.
+  std::uint32_t big_tree = 0;
+  // tour_noise (with wide_sheet): the 1,792 fields from 0x400 to 0x2000 after the save ledger's start read another
+  // number while the player is at the other place, as much of the game's memory does: so many fits of the place's
+  // pattern that are not the place.
+  bool tour_noise = false;
+  std::uint32_t menu_from_s = 0, menu_to_s = 0, exert_from_s = 0, exert_to_s = 0, mount_from_s = 0, mount_to_s = 0,
+                lock_from_s = 0, lock_to_s = 0, travel_at_s = 0, travel_back_at_s = 0;
+  bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
+                                       // full of small numbers, as an object of the game's lies among others: the
+                                       // sheet scan then tells as many numbers as it does in the game
   std::uint32_t clock_rate = 60;       // game seconds a second of real time in the world (a game minute a second)
   bool day_book = false;               // the first decoy static holds a plain block that keeps the clock's packed word
                                        // twice (0x10 and 0x18 bytes in): a clock behind a static no lead names
@@ -111,6 +141,20 @@ struct Options {
   };
   std::vector<Typed> type_at;
   std::vector<std::uint64_t> grace_report_at;
+  // v0.1's coexistence check (S10.3.d) and the chat box against GraceUI's test build (S11.4.c):
+  // --grace-copy-at F,F... stands in for another mod that carries a private copy of GraceUI (one the launcher's --also
+  // loaded from a folder other than the game's GraceUI): at each frame listed (0: at boot, before the window) it asks
+  // that copy for ABI 1's table, as such a mod would, and connects once, to the table that answered, else to the
+  // GraceUI graceui-sys finds; one `grace_copy` line each. Each --grace-report then adds a `grace_copies` line of every
+  // copy loaded, wherever there is more than one, with where each copy's hooks lead (GraceUI_Test_GetHookLead, D240).
+  // --pad-chord-at F,F... presses the chat box's pad chord (D-pad Up, then View: GraceUI D204) from each frame listed,
+  // one read of pad 0 a frame through the test build's XInput filter (GraceUI_Test_PadRead; Wine has no pad): Up alone
+  // for 250 ms, then both for 650 ms, then neither; one `pad_chord` line of what the game read.
+  // --lock-on-at F[,G]: in the world the player locks on to the first NPC from frame F (until frame G): what EldenNet's
+  // world-state provider claims as danger in v0.1 (en-overlay's world.hpp), while its conversation's own rules do not.
+  std::vector<std::uint64_t> grace_copy_at;
+  std::vector<std::uint64_t> pad_chord_at;
+  std::vector<std::uint64_t> lock_on_at;
   struct Probe {
     std::uint32_t rect[4] = {0, 0, 0, 0};  // x0, y0, x1, y1 in the back buffer's pixels
     std::uint32_t colour[3] = {0, 0, 0};
@@ -118,6 +162,20 @@ struct Options {
   };
   static constexpr std::size_t kProbes = 3;
   std::vector<Probe> grace_probes;
+  // Preview shots (tools/preview/shoot.py), with --d3d12 alone: --backdrop draws a backdrop of our own in place of the
+  // flat clear (a dark vertical gradient with one soft warm light, computed here, no image file); --swap-size WxH and
+  // --swap-format 28|24 make the swap chain at that size and DXGI format (24 is R10G10B10A2_UNORM; unless asked, 960 by
+  // 540 and 28, R8G8B8A8_UNORM); --shot-at F,F... with --shot-dir DIR writes the frame as presented at each frame
+  // listed to DIR\frame-F.bmp (24 bits a pixel, a 10-bit format's channels taken to 8); one `shot` line each, no path.
+  bool backdrop = false;
+  std::uint32_t swap_width = 960;  // wide enough for EldenNet's F11 view at the top left (680 by 500 at 24, 24)
+  std::uint32_t swap_height = 540;
+  std::uint32_t swap_format = 28;  // DXGI_FORMAT_R8G8B8A8_UNORM; 24, DXGI_FORMAT_R10G10B10A2_UNORM, on request
+  std::vector<std::uint64_t> shot_at;
+  std::wstring shot_dir;
+  // --cursor-once: the cursor put in the window at the first key press alone (as GraceUI's harness puts it), so that
+  // the later presses move no mouse; otherwise it is put there before every press.
+  bool cursor_once = false;
   std::wstring status_file;
   std::uint32_t exit_code = 0;
   bool describe = false;
@@ -128,8 +186,11 @@ struct Options {
 // The Direct3D 12 device, queue and flip-model swap chain on the window, d3d12.dll and dxgi.dll loaded by name only
 // with --d3d12; false (with a status line) if they cannot be made.
 bool present_start(HWND window);
-// One frame: the back buffer cleared to the fake game's colour, then presented.
+// One frame: the back buffer cleared to the fake game's colour (or, with --backdrop, the backdrop copied in), then
+// presented.
 void present_frame();
+// --shot-at: the frame just presented, read back once GraceUI has drawn on it, written to --shot-dir as a BMP.
+void shot(std::uint64_t frame);
 // F11 pressed and released into the window (SendInput, the virtual key and its scan code), the window in front.
 void press_key_into(HWND window, unsigned vk, unsigned scan);
 // The keys (WM_KEYDOWN, WM_SYSKEYDOWN) and characters (WM_CHAR) that reached the game's own window procedure.
@@ -143,6 +204,10 @@ void grace_report(std::uint64_t frame);
 void grace_take_pause();
 // --grace-lan: GraceUI's network listener on 127.0.0.2 alone, with one status line.
 void grace_lan();
+// --grace-copy-at: another mod's private copy of GraceUI asked for its table, and the mod's connection, with one line.
+void grace_copy(std::uint64_t frame);
+// --pad-chord-at: called every frame; reads pad 0 through GraceUI's filter while a chord is being pressed.
+void pad_chord_frame(std::uint64_t frame);
 
 // Parses the command line. On an error, writes the reason to `error` and answers false.
 bool parse_options(int argc, wchar_t** argv, Options& out, std::string& error);

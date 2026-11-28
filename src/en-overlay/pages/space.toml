@@ -18,6 +18,18 @@
 # editor block (the family `profiles`), with its five commands, `profile.draft` a slow one (D216). And, for GraceUI
 # 0.2.25's devices at home (G9, D221; protocol 1.8, which an older GraceUI reads past): the commands and settings a
 # paired device may never send or change, marked sensitive.
+# Docs and Tools › Bug report (S11.4.a), on GraceUI 0.2.44 (D251, protocol 1.12): the bundled documents as a master
+# page whose one section holds the chosen row's document, with a search on the list's titles and headings (D250); and a
+# bug report's preview, the player's words in a prose field and the bundle's parts, the optional ones switched.
+# AI › Requests and Home's Model calls card (S11.4.a), on GraceUI 0.2.46 (D252, protocol 1.13, which an older GraceUI
+# reads past): every model call this session as a table with its filter bar (D250), the session's usage as tiles, both
+# pages live (Live updates holds them), and Pause AI for this session as a quick switch of the space's own.
+# System › Performance and System › Traces (S11.4.a), on the same: EldenNet's own steps' times this session against
+# C3's limits, and what this version keeps; and how long each line took to reach the screen against C5's targets. Both
+# live, and both with EldenNet's own figures alone.
+# On GraceUI 0.2.49 and 0.2.50 (D256, D257; protocol 1.15 and 1.16): Requests' and Home's card's Why and Text shown in
+# each row's drawer, Pause AI as Home's header switch beside its quick switch, and Logs' filter bar on its log tail (a
+# level filter and a search in the scrubbed tail, in place of PAGES' level tiles), which an older GraceUI refuses.
 # The rail holds every category of PAGES §4.2.1 in its order; a category with no page yet holds none,
 # and GraceUI shows no category that is empty (D173). Every word a player reads here is a draft for the owner's review
 # (the slice's notes list them). Names of the game's places and characters never appear here (PAGES §4.1 item 6, SP3).
@@ -27,15 +39,35 @@ id = "eldennet"
 name = "EldenNet"
 settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
-            "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"]
+            "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
+            "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
-# removal, and a key (a row secret, which GraceUI refuses from a device whether marked or not).
-sensitive_commands = ["providers.add", "providers.remove", "providers.key"]
+# removal, and a key (a row secret, which GraceUI refuses from a device whether marked or not); and, by the owner's O112
+# (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
+sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
+                      "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey"]
+# The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
+# The top bar's Journey (GraceUI D254; PAGES §4.6.4, §4.6.5): the journeys the playthrough's file holds, an earlier one
+# read only; the scoped pages show the one chosen, the current one at first.
+scope = { label = "Journey", topic = "journeys" }
+# ai.pause is not: a paired device may pause and resume as it may run the self-test, and it writes nothing. And by D221
+# as debug.record_sessions is: recording.set, Workshop's Record this session, which writes to this PC's disk (PV8).
+
+# The top bar's Quick switches (GraceUI D252; PAGES §4.5, §4.6.1): Pause AI for this session, a session switch of the
+# space's own, never a setting (D15), its state `status.ai_paused`, living on Home. The settings PAGES gives a shortcut
+# there (EldenNet on, the features' switches) are not settings of this increment yet.
+[[space.quick]]
+id = "pause"
+label = "Pause AI for this session"
+command = "ai.pause"
+state = { topic = "status", field = "ai_paused" }
+home = "home"
 
 # ---- Topics (GraceUI DESIGN §6.5's names). System › Status's tabs read one topic, `system.status`, each block its own
-# member of the body (GraceUI D185's `props.field`): the Compatibility tab its `compatibility`.
+# member of the body (GraceUI D185's `props.field`): the Compatibility tab its `compatibility`. System › Performance
+# reads `system.performance` likewise (its `budgets`, `tasks` and `storage`), and System › Traces `traces`, one body.
 
 [[topic]]
 id = "settings"
@@ -51,6 +83,14 @@ shape = "state"
 
 [[topic]]
 id = "system.status"
+shape = "state"
+
+[[topic]]
+id = "system.performance"
+shape = "state"
+
+[[topic]]
+id = "traces"
 shape = "state"
 
 [[topic]]
@@ -85,6 +125,17 @@ shape = "state"
 
 [[topic]]
 id = "selftest"
+shape = "state"
+
+# AI › Requests' and Home's Model calls card's (GraceUI DESIGN §6.5's `calls` and `usage`; GraceUI proposal 0012 §7):
+# `calls` the whole set kept, a member per table (D185's props.field), `usage` the tiles and the hour's line.
+
+[[topic]]
+id = "calls"
+shape = "state"
+
+[[topic]]
+id = "usage"
 shape = "state"
 
 # Each job's model picker's choices (GraceUI D193): what the job's provider listed last, as {"choices": [...]}; each
@@ -159,7 +210,125 @@ id = "profiles"
 shape = "state"
 family = true
 
-# ---- The rail (PAGES §4.2.1), in its order.
+# The memory pages (PAGES §4.6.1, §4.6.4, §4.6.5; S12.2.a, S12.2.b): the scope's journeys; Characters › Playthrough's
+# people met by journey and each one's status; History › Conversations' list by journey and each transcript (private:
+# the Tarnished's and the NPCs' words, PV4, GraceUI D274); History › Memories' NPCs by journey and each one's card,
+# keepsakes, memory work and Forget (private: the memory job's words); the backups and whether a forget may go now;
+# Home's Nearby. Families keyed by the journey's number, by "<journey>.<persona>", or by a conversation's id.
+
+[[topic]]
+id = "journeys"
+shape = "state"
+
+[[topic]]
+id = "playthrough"
+shape = "state"
+family = true
+
+[[topic]]
+id = "met"
+shape = "state"
+family = true
+
+[[topic]]
+id = "conversations"
+shape = "state"
+family = true
+private = true
+
+[[topic]]
+id = "conversation"
+shape = "state"
+family = true
+private = true
+
+[[topic]]
+id = "memories"
+shape = "state"
+family = true
+
+[[topic]]
+id = "journal"
+shape = "state"
+family = true
+private = true
+
+[[topic]]
+id = "memory.state"
+shape = "state"
+
+[[topic]]
+id = "nearby"
+shape = "state"
+
+# Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field).
+
+[[topic]]
+id = "content"
+shape = "state"
+
+# Docs (PAGES §4.6.9; GraceUI D251): the master list, a row a document ({id, title, headings}), and the family of the
+# documents keyed as its rows (`docs/<id>`, {title, blocks}), all of them bundled in eldennet.dll (src/en-overlay/docs,
+# tools/docs/build.py).
+
+[[topic]]
+id = "docs.list"
+shape = "state"
+
+[[topic]]
+id = "docs"
+shape = "state"
+family = true
+
+# Tools › Bug report (PAGES §4.6.8; GraceUI D251): the bundle's preview, {parts: [{id, label, optional, included,
+# fields}]}.
+
+[[topic]]
+id = "report"
+shape = "state"
+
+# Tools › Workshop (PAGES §4.6.8, SP8; GraceUI D258; en-overlay's workshop.hpp): each drawn on Workshop alone and
+# marked pc_only (GraceUI 0.2.57's D264; the owner's O132): GraceUI refuses a paired device's watch of it with not_now,
+# "Only on the PC the game runs on.". Published only while Developer views are on, and cleared the moment they go off.
+
+[[topic]]
+id = "workshop.exchange"
+shape = "state"
+pc_only = true
+
+[[topic]]
+id = "workshop.events"
+shape = "stream"
+ring = 500
+pc_only = true
+
+[[topic]]
+id = "workshop.world"
+shape = "state"
+pc_only = true
+
+[[topic]]
+id = "workshop.known"
+shape = "state"
+pc_only = true
+
+[[topic]]
+id = "workshop.unknown"
+shape = "state"
+pc_only = true
+
+[[topic]]
+id = "workshop.status"
+shape = "state"
+pc_only = true
+
+[[topic]]
+id = "workshop.kinds"
+shape = "state"
+pc_only = true
+
+# ---- The rail (PAGES §4.2.1), in its order. Settings, Docs and Content packs are its foot (protocol 1.10, GraceUI
+# D248), pinned to the rail's bottom under a rule in both views, after every other category, as the lint requires.
 
 [[category]]
 id = "home"
@@ -169,7 +338,7 @@ pages = ["home"]
 [[category]]
 id = "ai"
 name = "AI"
-pages = ["ai.providers", "ai.models", "ai.selftest"]
+pages = ["ai.providers", "ai.models", "ai.selftest", "ai.requests"]
 
 [[category]]
 id = "voice"
@@ -179,7 +348,7 @@ pages = []
 [[category]]
 id = "characters"
 name = "Characters"
-pages = ["characters.named"]
+pages = ["characters.playthrough", "characters.named"]
 
 [[category]]
 id = "map"
@@ -189,7 +358,7 @@ pages = []
 [[category]]
 id = "history"
 name = "History"
-pages = []
+pages = ["history.conversations", "history.memories"]
 
 [[category]]
 id = "behaviour"
@@ -199,17 +368,30 @@ pages = []
 [[category]]
 id = "system"
 name = "System"
-pages = ["system.status", "system.logs"]
+pages = ["system.status", "system.performance", "system.traces", "system.logs"]
 
 [[category]]
 id = "tools"
 name = "Tools"
-pages = []
+pages = ["tools.report", "tools.workshop"]
 
 [[category]]
 id = "settings"
 name = "Settings"
 pages = ["settings.developer"]
+foot = true
+
+[[category]]
+id = "docs"
+name = "Docs"
+pages = ["docs"]
+foot = true
+
+[[category]]
+id = "content"
+name = "Content packs"
+pages = ["content"]
+foot = true
 
 # ---- Settings: those v0.1 reads whose home is on these pages (PAGES §4.5's debug.*). Their effect is v0.1's own: the
 # F11 view is made at the connect and the recorder opened at the core's start, so both wait for the next launch, and
@@ -220,12 +402,14 @@ key = "debug.panel"
 type = "bool"
 default = false
 label = "Developer views"
-help = "Turns on the F11 debug view in game, for testers. It shows EldenNet's own numbers and words, never story or chat. Takes effect the next time the game starts."
+help = "Turns on the F11 debug view in game from the next start, and Tools › Workshop in the browser at once. Both are for testers; Workshop shows spoilers and the text sent to the model."
 synonyms = ["debug", "F11", "developer", "view"]
 home = "settings.developer"
 effect = "next_launch"
 availability = "live"
-sensitive = true  # SP8's developer view: switched on at this PC alone (D221)
+sensitive = true  # SP8's developer views: switched on at this PC alone (D221)
+# Its effect: F11's view, panel, atlas and hotkey are made at the connect, so F11 waits for the next start (its row's
+# `effect`); Workshop follows the value at once (GraceUI D258's shown_with; the owner's O130 (a)).
 
 [[setting]]
 key = "debug.record_sessions"
@@ -518,13 +702,30 @@ availability = "live"
 
 [[page]]
 id = "home"
+live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
 category = "home"
 name = "Home"
-description = "Whether EldenNet is working on this game, and what to do if it is not."
+description = "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
 increment = "0.1"
-related = ["system.status", "system.logs"]
-help.purpose = "See at a glance whether EldenNet is working, and what to do when something is wrong."
-help.steps = ["Read the Status card: its first line says how EldenNet stands, the next one why.", "Look at Problems: each says what went wrong and what to do about it.", "Open System for the details: the start, EldenNet's parts and its log."]
+related = ["system.status", "ai.requests", "system.logs"]
+help.purpose = "See at a glance whether EldenNet is working, what to do when something is wrong, and its model calls."
+help.steps = [
+  "Read the Status card: its first line says how EldenNet stands, the next one why.",
+  "Look at Problems: each says what went wrong and what to do about it.",
+  "Read Model calls for the last calls to a model; open a row for the text that reached the screen.",
+  "Pause AI for this session with its switch at the top or in the quick switches: no model is called until it is off.",
+  "Open System for the details: the start, EldenNet's parts and its log.",
+]
+
+# Pause AI for this session (PAGES §4.6.1's chip; GraceUI D256's header switch): the quick switch's command, with the
+# space's state shown ("Not known yet" until it comes) and sent flipped; not destructive, not confirmed. The quick
+# switch stays.
+[[page.actions]]
+id = "pause"
+label = "Pause AI"
+command = "ai.pause"
+tone = "secondary"
+state = { topic = "status", field = "ai_paused" }
 
 [[page.sections]]
 id = "status"
@@ -536,13 +737,44 @@ id = "problems"
 title = "Problems"
 blocks = [{ kind = "component", component = "check_list", topic = "errors", props = { empty = "No problems." } }]
 
+# Home's Model calls card (PAGES §4.6.1): the last 20, in AI › Requests' words, and the hour's own-initiative calls
+# against the bound; the text shown is each row's drawer (GraceUI D256), AI › Requests has every call.
+[[page.sections]]
+id = "calls"
+title = "Model calls"
+description = "The last 20 calls to a model, newest first. A reply's text shows only once it reached the screen."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "calls"
+props = { field = "home", empty = "No model call yet this session." }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "computed_sentence"
+topic = "usage"
+
+# Home's Nearby (PAGES §4.6.1; SP7): the met NPCs perceived now, "speaking" in a conversation, and the disposition word
+# once a journal holds one; no distance, no number. Characters › Playthrough lists everyone met.
+[[page.sections]]
+id = "nearby"
+title = "Nearby"
+description = "The people you have met who are near you now."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "nearby"
+props = { empty = "Nobody you have met is near you now." }
+
 [[page]]
 id = "system.status"
 category = "system"
 name = "Status"
 description = "Whether EldenNet is healthy on this PC and game build, and if not, why."
 increment = "0.1"
-related = ["system.logs", "home"]
+related = ["system.performance", "system.logs", "home"]
 help.purpose = "Check, part by part, whether EldenNet runs as it should on this game build."
 help.steps = ["On Health, read the state and its reason, then whether this game build is supported.", "Look down EldenNet's parts: each says whether it runs and what it is doing.", "On Compatibility, check the versions of EldenNet and GraceUI, and how the game was started."]
 
@@ -556,6 +788,108 @@ id = "compatibility"
 name = "Compatibility"
 sections = [{ id = "versions", title = "Versions and start", blocks = [{ kind = "component", component = "check_list", topic = "system.status", props = { field = "compatibility" } }] }]
 
+# ---- System › Performance and System › Traces (PAGES §4.6.7). Performance: EldenNet's own steps this session (the
+# reader's on T2, each reading it builds, the core's on T6) and C3's limits for the reader's; no frame cost (EldenNet
+# has no callback on GraceUI's frame in this version) and no memory (it counts none), so those tiles wait for a source;
+# and Storage in words, as this version has no database. Traces: each line's call, from its request to its first page
+# shown, against C5's targets, with no text. Both live (GraceUI D252).
+
+[[page]]
+id = "system.performance"
+live = true  # its steps' figures move by themselves: Live updates holds them (GraceUI D252)
+category = "system"
+name = "Performance"
+description = "What EldenNet's own work costs this session, beside its limits, and what it keeps."
+increment = "0.2"
+related = ["system.status", "system.traces"]
+help.purpose = "See how long EldenNet's own steps take while you play, and whether they stay within its limits."
+help.steps = [
+  "Read the tiles: the time within which 99 in 100 of the core's steps and of the reader's finish.",
+  "EldenNet reads the game on a thread of its own, and GraceUI draws its panels: none of it runs in the game's frame.",
+  "Look down Budgets: each of EldenNet's limits beside what it measured, passed or a warning.",
+  "Read Tasks for each kind of step: how many ran, their mean, their p99 and the longest.",
+  "Storage says what this version keeps, and until when.",
+]
+
+[[page.sections]]
+id = "now"
+title = "This session"
+description = "Measured on EldenNet's own threads: none of its code runs in the game's frame in this version."
+blocks = [{ kind = "component", component = "stat_tiles", topic = "system.performance" }]
+
+[[page.sections]]
+id = "budgets"
+title = "Budgets"
+description = "EldenNet's limits for its reader's steps, beside what it measured this session."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "check_list"
+topic = "system.performance"
+props = { field = "budgets", empty = "Each limit appears here once EldenNet has read the game." }
+
+[[page.sections]]
+id = "tasks"
+title = "Tasks"
+description = "p99 is the time within which 99 steps in 100 finish. The reader steps about 30 times a second."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "system.performance"
+props = { field = "tasks", empty = "Each kind of step appears here once it has run." }
+
+[[page.sections]]
+id = "storage"
+title = "Storage"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "system.performance"
+props = { field = "storage" }
+
+[[page]]
+id = "system.traces"
+live = true  # its lines come by themselves: Live updates holds them (GraceUI D252)
+category = "system"
+name = "Traces"
+description = "How long each line took, from its request to the screen."
+increment = "0.2"
+related = ["ai.requests", "ai.selftest", "settings.developer"]
+help.purpose = "See how quickly each line reached the screen this session, against EldenNet's targets."
+help.steps = [
+  "Read the tiles: the first page's median, its 90th percentile from 10 lines on, the first token's and the lines.",
+  "The sentence under them holds the first pages against the targets for where your Conversation model runs.",
+  "Read Lines: each line's wait to be sent, its first token, its first page on screen, its total and its verdict.",
+  "Quick is a first page within 1.6 s, acceptable within 3.0 s, slow beyond. AI › Requests says how each call ended.",
+]
+
+[[page.sections]]
+id = "now"
+title = "This session"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "stat_tiles"
+topic = "traces"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "computed_sentence"
+topic = "traces"
+
+[[page.sections]]
+id = "lines"
+title = "Lines"
+description = "Newest first, each time from the line's request; Queue is its wait to leave. No text is ever shown."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "traces"
+props = { empty = "No line yet this session." }
+
 [[page]]
 id = "system.logs"
 category = "system"
@@ -564,12 +898,33 @@ description = "EldenNet's own log of this session, with nothing personal in it."
 increment = "0.1"
 related = ["system.status", "settings.developer"]
 help.purpose = "Read what EldenNet has written to its log this session. It holds EldenNet's own words and numbers only."
-help.steps = ["Read the newest lines at the top of the log.", "Change how much it writes with Log detail; the change applies at once.", "Keep the page open while you play: new lines join the log as they are written."]
+help.steps = [
+  "Read the newest lines at the top of the log.",
+  "Narrow it to one level, or find a word in it.",
+  "Change how much it writes with Log detail; the change applies at once.",
+  "Keep the page open while you play: new lines join the log as they are written.",
+]
 
+# The scrubbed tail, newest first, with its filter bar (GraceUI D257; PAGES §4.6.7's level tiles and search): a filter
+# on each row's level, the logger's own, and a search in its lines; both views filter what they hold. No sort: the rows
+# come in time's order. The Level filter's own choices (GraceUI 0.2.55's D262, protocol 1.18) word the levels in the
+# owner's words (O133), in their order; no trace, which v0.2 never logs (a row whose value is not listed shows under All
+# alone).
 [[page.sections]]
 id = "log"
 title = "Log"
-blocks = [{ kind = "component", component = "log_tail", topic = "logs", props = { newest_first = true } }]
+
+[[page.sections.blocks]]
+kind = "component"
+component = "log_tail"
+topic = "logs"
+props = { newest_first = true }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "level", label = "Level", choices = [
+  { value = "error", label = "Errors" }, { value = "warning", label = "Warnings" },
+  { value = "info", label = "Information" }, { value = "debug", label = "Details" }] }]
+search = { columns = ["line"], label = "Find in the log" }
 
 [[page.sections]]
 id = "detail"
@@ -582,9 +937,9 @@ category = "settings"
 name = "Developer"
 description = "Options for testing EldenNet and reporting its problems."
 increment = "0.1"
-related = ["system.logs", "system.status"]
+related = ["system.logs", "system.status", "tools.workshop"]
 help.purpose = "Turn on what helps EldenNet's testers: the debug view, recordings of each session and a more detailed log."
-help.steps = ["Turn on Developer views for the F11 debug view, from the next start of the game.", "Turn on Record sessions to keep each session's numbers for the developers' tools.", "Choose how much the log writes; System › Logs shows it."]
+help.steps = ["Turn on Developer views for the F11 debug view, from the next start of the game, and for Tools › Workshop in the browser, at once.", "Turn on Record sessions to keep each session's numbers for the developers' tools.", "Choose how much the log writes; System › Logs shows it."]
 
 [[page.sections]]
 id = "developer"
@@ -713,7 +1068,7 @@ category = "ai"
 name = "Self-test"
 description = "Is the model fast and well-formed enough for conversation?"
 increment = "0.2"
-related = ["ai.models", "ai.providers"]
+related = ["ai.models", "ai.providers", "system.traces"]
 help.purpose = "Check that your provider answers, how quickly, and that its answers come in the form EldenNet needs."
 help.steps = ["Press Run self-test. It takes a few seconds, and works at the title screen too.", "Read the verdict: quick, acceptable or slow, for the first words of a reply.", "Look down the steps: each says what it checked, and what went wrong if it failed."]
 
@@ -748,10 +1103,96 @@ id = "earlier"
 title = "Earlier runs this session"
 blocks = [{ kind = "component", component = "table", topic = "selftest", props = { empty = "No earlier run this session." } }]
 
+# AI › Requests (PAGES §4.6.2): the session's usage as tiles, cost only where a provider reported one (D18), and the
+# hour's line; every call kept as a table with its filter bar (GraceUI D250: by job, purpose and outcome, sorted on the
+# rows' hidden keys, no search, by PV4). Why a call failed and the text shown are each row's drawer (GraceUI D256),
+# which holds only what the row holds; no prompt, unshown text or base URL is ever in a row (invariant 1).
+[[page]]
+id = "ai.requests"
+live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
+category = "ai"
+name = "Requests"
+description = "Every model call this session and what it cost, without the prompts EldenNet sent."
+increment = "0.2"
+related = ["ai.models", "system.traces", "system.logs"]
+help.purpose = "See every call EldenNet made to a model this session: what it was for, how long it took, how it ended."
+help.steps = [
+  "Read the tiles: this session's calls, the tokens they used, the failures, and the last hour's own-initiative calls.",
+  "Narrow the table to one job, purpose or outcome, and sort it by time, first token, total or tokens.",
+  "Open a row for Why, what went wrong, and Text shown: a reply's text once it reached the screen, and nothing else.",
+  "With Developer views on (Settings › Developer), the next start keeps the last 200 calls rather than 20.",
+]
+
+[[page.sections]]
+id = "now"
+title = "Now"
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.status" }]
+
+[[page.sections]]
+id = "usage"
+title = "This session"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "stat_tiles"
+topic = "usage"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "computed_sentence"
+topic = "usage"
+
+[[page.sections]]
+id = "calls"
+title = "Calls"
+description = "Newest first. No prompt is ever shown, and a reply's text only once it reached the screen."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "calls"
+props = { field = "requests", empty = "No model call yet this session." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "slot", label = "Job" }, { column = "purpose", label = "Purpose" },
+           { column = "outcome", label = "Outcome" }]
+sort = [{ key = "at_ms", label = "Time", direction = "descending" }, { key = "first_token_ms", label = "First token" },
+        { key = "total_ms", label = "Total" }, { key = "tokens", label = "Tokens", direction = "descending" }]
+
 # ---- Characters › Named NPCs (PAGES §4.6.4; NPC §4.7; S7.2.b): the roster as the master list (D215), the chosen row's
 # general profile and the player's own notes on it in an editor (D217). PAGES ships the page in 0.3 for the pilot; it
 # ships in 0.2 here, with the editor, at the owner's wish to edit profiles now. The Allowances and Reactions tabs wait
 # for the allowances (NPC §1.4), and Met and Nearby for the sightings store (MEM §8.7): absent until then (SP5).
+
+# ---- Characters › Playthrough (PAGES §4.6.4; S12.2.a), scoped by the Journey: the people met on the journey in view,
+# each by the name the game shows, their status from what the Tarnished perceived alone (SP7), and when last met; the
+# chosen one's Status card. Their story lines, Related and World now come with 0.5 (S12.4): absent until then.
+[[page]]
+id = "characters.playthrough"
+category = "characters"
+name = "Playthrough"
+description = "The people you have met on this journey, and how they are as far as you have seen."
+increment = "0.3"
+scoped = true
+live = true
+related = ["characters.named", "history.memories", "history.conversations"]
+help.purpose = "See who you have met on this journey and how they were when you last saw them."
+help.steps = [
+  "Choose a journey at the top: the current one shows first; an earlier one is read only.",
+  "Choose someone in the list.",
+  "Read their Status: whether they are here now, when you last met them and how often.",
+  "Open History › Memories to see what they remember of you.",
+]
+master = { topic = "playthrough", key = "id", detail = "met", label = "People met", empty = "You have met nobody on this journey yet.", none = "Choose someone to see how they are." }
+
+[[page.sections]]
+id = "status"
+title = "Status"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "met"
 
 [[page]]
 id = "characters.named"
@@ -768,3 +1209,431 @@ master = { topic = "named.list", key = "id", detail = "named", label = "Named NP
 id = "profile"
 name = "Profile"
 sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them, in EldenNet's own words.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }, { id = "yours", title = "Your notes", description = "Your own layer over EldenNet's profile, kept in a file of your own. Left unset, a field keeps EldenNet's.", blocks = [{ kind = "editor", topic = "profiles", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
+
+# ---- History › Conversations (PAGES §4.6.5; S12.2.b), scoped by the Journey: every conversation with a named NPC,
+# newest first, and the chosen one's lines as they were shown (SP2); chat text on screen alone (PV4: private topics).
+[[page]]
+id = "history.conversations"
+category = "history"
+name = "Conversations"
+description = "Every conversation you had with a named NPC on this journey, as it was shown."
+increment = "0.3"
+scoped = true
+live = true
+related = ["history.memories", "characters.named"]
+help.purpose = "Read again what you and a named NPC said to each other on this journey."
+help.steps = [
+  "Choose a journey at the top: the current one shows first; an earlier one is read only.",
+  "Choose a conversation in the list: who it was with, when, and how it ended.",
+  "Read its lines: yours as you typed them, and theirs as they were shown.",
+]
+master = { topic = "conversations", key = "id", detail = "conversation", label = "Conversations", empty = "No conversation on this journey yet.", none = "Choose a conversation to read it." }
+
+[[page.sections]]
+id = "lines"
+title = "What was said"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "conversation"
+props = { empty = "Reading this conversation…" }
+
+# ---- History › Memories (PAGES §4.6.5; S12.2.b), scoped by the Journey: what each NPC with a profile remembers, its
+# card, keepsakes and memory work, as the memory job wrote them (SP2; private topics, PV4), with Forget this NPC on its
+# row and Forget this journey at the top, each confirmed by a second press that counts after 1 s (GraceUI D274; a
+# danger close cancels it, invariant 9), and the backups by count. The page's own switch (features.memory, D45) waits
+# for the behaviour settings' pages; diaries are a later version.
+[[page]]
+id = "history.memories"
+category = "history"
+name = "Memories"
+description = "What each NPC with a profile remembers of this journey, and the means to make them forget."
+increment = "0.3"
+scoped = true
+live = true
+related = ["history.conversations", "characters.named", "characters.playthrough"]
+help.purpose = "See what each NPC remembers of this journey, and make one forget, or everyone, if you wish."
+help.steps = [
+  "Choose a journey at the top: the current one shows first; an earlier one is read only.",
+  "Choose an NPC: their journal, keepsakes and memory work show beside the list.",
+  "To make one NPC forget this journey, use Forget this NPC, and press again to confirm.",
+  "To make everyone forget this journey, use Forget this journey at the top, and press again to confirm.",
+  "Each forget takes a backup first; Backups says how many are kept.",
+]
+master = { topic = "memories", key = "id", detail = "journal", label = "NPCs", empty = "Nobody remembers anything of this journey yet.", none = "Choose an NPC to see what they remember." }
+
+[[page.actions]]
+id = "forget_journey"
+label = "Forget this journey"
+command = "memory.forget_journey"
+tone = "destructive"
+confirm = "Everyone forgets everything of this journey: facts, journals, keepsakes and conversations. A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
+confirm_after_ms = 1000
+
+[[page.sections]]
+id = "card"
+title = "Their journal"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "journal"
+props = { field = "card" }
+
+[[page.sections]]
+id = "keepsakes"
+title = "Keepsakes"
+description = "What they keep of this journey, at most eight; the protected one is never pushed out."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "journal"
+props = { field = "keepsakes", empty = "No keepsake yet." }
+
+[[page.sections]]
+id = "work"
+title = "Memory work"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "journal"
+props = { field = "work" }
+
+[[page.sections]]
+id = "forget"
+title = "Forget"
+description = "A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "journal"
+props = { field = "forget" }
+row_actions = [{ id = "forget", label = "Forget this NPC", command = "memory.forget_npc", key = "id", tone = "destructive", confirm = "They forget everything of this journey: their facts, journal, keepsakes and conversations. A backup is taken first.", confirm_after_ms = 1000 }]
+
+[[page.sections]]
+id = "backups"
+title = "Backups"
+description = "Diaries: later version."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "memory.state"
+
+# ---- The foot: Content packs (PAGES §4.6.9; S11.4.a), read-only: the shipped content, the player's overrides, what
+# disable.toml turns off and this session's loads, from the topic `content`, a member per section (GraceUI D185). No
+# command writes (no content editors, D2). The Plugins page and the link to it wait for 1.1 (D104): absent until then.
+# Its blocks are written as tables of their own, the same data as the inline tables above, to keep its lines short.
+
+[[page]]
+id = "content"
+category = "content"
+name = "Content packs"
+description = "What content EldenNet runs: its own, and the files of your overrides folder."
+increment = "0.2"
+related = ["characters.named", "system.logs"]
+help.purpose = "See what content EldenNet runs: its own, your files in its overrides folder, and what you turned off."
+help.steps = [
+  "Read Shipped content: EldenNet's own personas and cards, and the knowledge and rules it ships with.",
+  "Look down Your overrides: each of your files, and whether it loaded; a refused one names its line and problem.",
+  "Read Turned off for what your disable.toml turns off.",
+  "Read Reloads for each time EldenNet loaded its content this session, and how it went.",
+]
+
+[[page.sections]]
+id = "shipped"
+title = "Shipped content"
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "content"
+props = { field = "shipped", empty = "Shown once EldenNet has loaded its content." }
+
+[[page.sections]]
+id = "overrides"
+title = "Your overrides"
+description = "Each file of your overrides folder, by its path there: it replaces EldenNet's file of that path."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "content"
+props = { field = "overrides", empty = "No file of yours in the overrides folder." }
+
+[[page.sections]]
+id = "off"
+title = "Turned off"
+description = "What disable.toml in your overrides folder turns off."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "content"
+props = { field = "off", empty = "Nothing is turned off." }
+
+[[page.sections]]
+id = "reloads"
+title = "Reloads"
+description = "Each time EldenNet loaded its content this session, newest first."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "content"
+props = { field = "reloads", empty = "EldenNet has not loaded its content yet." }
+
+# ---- Tools › Bug report (PAGES §4.6.8; S11.4.a), increment 0.2: what happened in the player's own words, a form whose
+# one prose field (GraceUI D251) the space keeps in memory for the preview alone (never logged, recorded, published to
+# another topic or written to a file), and the bundle's preview (D251's report_preview), each optional part switched by
+# report.part. Copying and saving it come in 0.6, after EldenNet's scan: absent until then (PAGES §4.6.8).
+
+[[page]]
+id = "tools.report"
+category = "tools"
+name = "Bug report"
+description = "What a bug report would hold: your own words, EldenNet's versions and state, and its recent log."
+increment = "0.2"
+related = ["system.logs", "docs"]
+help.purpose = "See everything a bug report would hold before you share one."
+help.steps = [
+  "Under What happened, write what you did, what you expected and what happened instead.",
+  "Press Add to the report: your words join the preview below, kept only until the game closes.",
+  "Read the preview: it shows every field the report would hold, as it would be shared.",
+  "Switch off a part you would rather leave out.",
+  "This version shows the report only: copying or saving it comes later.",
+]
+
+[[page.sections]]
+id = "happened"
+title = "What happened"
+description = "In your own words. Leave out personal details: your name, your accounts and where you live."
+
+[[page.sections.blocks]]
+kind = "form"
+command = "report.build"
+fields = [{ id = "what", label = "What happened", max = 2000, prose = true }]
+submit = "Add to the report"
+
+[[page.sections]]
+id = "preview"
+title = "The report"
+description = "Every field the report would hold, as it would be shared. Switch off a part to leave it out."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "report_preview"
+topic = "report"
+command = "report.part"
+
+# ---- Tools › Workshop (PAGES §4.6.8, SP8; S11.4.a; GraceUI D258, protocol 1.17), increment 0.2: EldenNet's raw
+# workings for testers, SP1's one exception, in the browser alone (`browser_only`: absent in game, from its rail, search
+# and Related), present only while Developer views are on (`shown_with`), behind its gate once a page load (nothing of
+# it drawn or watched before), with the Spoilers ribbon at its top (SP8, read as this page's own: S11.2.bk). Its words
+# are the owner's (O129 (a)). Its header switch, Record this session (GraceUI D256), starts a recording now or stops
+# it (recording.set, sensitive; O131 (b)); Record sessions keeps one every session from the next start, homed on
+# Settings › Developer (a browser-only page is no setting's home), with a shortcut here. Every workshop.* topic is drawn
+# here alone, and the page and its topics are on this PC alone, by pc_only (GraceUI 0.2.57's D264; O132 (a)): a paired
+# device's page data leaves the page out, and its watch of a workshop.* topic is refused.
+
+[[page]]
+id = "tools.workshop"
+category = "tools"
+name = "Workshop"
+description = "EldenNet's raw workings, for testers: the last prompt and reply, every event, the world view and more."
+increment = "0.2"
+live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
+browser_only = true
+pc_only = true
+shown_with = "debug.panel"
+gate = { words = "Workshop shows EldenNet's raw workings: the text sent to the model and its replies, every event, and what each character knows. It contains spoilers. Open it for this session?", confirm = "Open Workshop" }
+ribbon = "Spoilers"
+related = ["settings.developer", "tools.report", "system.logs"]
+help.purpose = "See EldenNet's workings unfiltered, to find out why a character said what it said, or nothing."
+help.steps = [
+  "Turn on Developer views in Settings › Developer to find this page, in the browser alone.",
+  "Confirm once a session: it shows spoilers and the text sent to the model.",
+  "Nothing here changes the game, and nothing is kept once the game closes.",
+  "Select a character's TOML to copy it.",
+]
+
+[[page.actions]]
+id = "record"
+label = "Record this session"
+command = "recording.set"
+tone = "secondary"
+state = { topic = "workshop.status", field = "recording_on" }
+
+[[page.sections]]
+id = "exchange"
+title = "The last prompt and reply"
+description = "The newest call of a conversation or of the profile editor, as sent and as answered. Keys and your character's name are left out."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "workshop.exchange"
+props = { field = "facts", empty = "No call yet since Developer views came on." }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "report_preview"
+topic = "workshop.exchange"
+props = { field = "parts" }
+
+[[page.sections]]
+id = "events"
+title = "Every event"
+description = "Augur's events as the golden files write them, unfiltered, newest first."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "workshop.status"
+props = { field = "events" }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "live_feed"
+topic = "workshop.events"
+props = { empty = "No event yet since Developer views came on." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "kind", label = "Kind" }, { column = "class", label = "Class" },
+           { column = "source", label = "Source" }]
+search = { columns = ["line"], label = "Find in the events" }
+
+[[page.sections]]
+id = "world"
+title = "World view"
+description = "Each world stage and flag as EldenNet reads them now, with their raw bits and verification."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "workshop.world"
+props = { field = "frame" }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "workshop.world"
+props = { field = "stages", empty = "The content has no world stages." }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "workshop.world"
+props = { field = "flags", empty = "The content has no flags." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "reads", label = "Reads" }, { column = "verified_here", label = "Verified here" }]
+search = { columns = ["alias"], label = "Find a flag" }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "workshop.world"
+props = { field = "tracks", empty = "The content has no tracks." }
+
+[[page.sections]]
+id = "known"
+title = "What each character knows"
+description = "Each character's known set at its active stage, by the path it knows each item, and what its prompt shows."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "workshop.known"
+props = { empty = "No character knows anything yet." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "persona", label = "Character" }]
+
+[[page.sections]]
+id = "unknown"
+title = "Unknown characters"
+description = "Characters seen this session that EldenNet has no profile for, with a row of TOML for each."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "workshop.unknown"
+props = { field = "rows", empty = "No unknown character seen yet." }
+
+# Copy alone (GraceUI 0.2.56's D263): every row's TOML in one text, the body's `share`; the parts stay selectable.
+[[page.sections.blocks]]
+kind = "component"
+component = "report_preview"
+topic = "workshop.unknown"
+props = { field = "toml" }
+share = { copy = true }
+
+[[page.sections]]
+id = "recording"
+title = "Recording"
+description = "The recording of this session's numbers, for the developers' replay tools. It holds no text and no names."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "key_value_list"
+topic = "workshop.status"
+props = { field = "recording" }
+
+[[page.sections.blocks]]
+kind = "shortcuts"
+keys = ["debug.record_sessions"]
+
+[[page.sections]]
+id = "kinds"
+title = "Event kinds"
+description = "Every kind of event Augur knows, what builds it and its payload's fields, and the rules loaded."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "workshop.kinds"
+props = { field = "kinds" }
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "workshop.kinds"
+props = { field = "rules", empty = "No rule is loaded." }
+
+# ---- The foot: Docs (PAGES §4.6.9; S11.4.a), increment 0.2. PAGES has it in the browser at 0.2 and in game at 0.6, but
+# the page format cannot keep a page out of one view (eldennet-changes §77: Docs is drawn in game too). A master page
+# (D215): the list `docs.list`, a row a document, with a search on its rows' titles and headings alone (D250), and one
+# section holding the chosen row's document, a member of the family `docs` (D251). No command.
+
+[[page]]
+id = "docs"
+category = "docs"
+name = "Docs"
+description = """EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting \
+and more."""
+increment = "0.2"
+related = ["home", "tools.report"]
+help.purpose = "Read EldenNet's own guides here, with nothing fetched from anywhere."
+help.steps = [
+  "Choose a document in the list, or find one by its title or a heading.",
+  "Follow a link to another document, or to one of its headings.",
+  "Return to the list with Esc or the left arrow.",
+]
+
+[page.master]
+topic = "docs.list"
+key = "id"
+detail = "docs"
+label = "Documents"
+none = "Choose a document to read it."
+filter_bar = { search = { columns = ["title", "headings"], label = "Find a document" } }
+
+[[page.sections]]
+id = "document"
+title = "Document"
+blocks = [{ kind = "document", topic = "docs" }]

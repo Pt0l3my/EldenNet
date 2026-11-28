@@ -2130,6 +2130,50 @@ TEST_CASE("in game: the character search finds the player's word, the near list 
   CHECK(text->find("\"has_distance\": true") != std::string::npos);
 }
 
+TEST_CASE("in game: with several objects of the player's class, the main player is the one at the layout's word") {
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  // Another object of the player's class, at a word of the roster before the main player's.
+  const std::uint64_t other = w.mem.alloc(0x98);
+  w.set_vtable(other, "hero");
+  w.mem.put<std::uint64_t>(w.instance("characters") + 0x8, other);
+  const auto look_with = [&](std::uint32_t word) {
+    lodestar::CharSearch::Options o;
+    o.base = w.base;
+    o.image_size = w.sys->image().size();
+    o.manager_slot = rva(w.at("st_characters"));
+    o.character_vtables = {rva(w.vtable("chr")), rva(w.vtable("hero")), rva(w.vtable("npc")), rva(w.vtable("beast"))};
+    o.player_vtables = {rva(w.vtable("hero"))};
+    o.image = &w.sys->image();
+    lodestar::CharSearch search(std::move(o));
+    search.set_main_player_word(word);
+    GuardedReader reader(*w.sys);
+    const auto gt = en::proto::GameThread::issue();
+    search.ask();
+    bool through = false;
+    for (int steps = 0; steps < 2000 && !through; ++steps) {
+      reader.begin_tick();
+      through = search.step(gt, reader, static_cast<std::uint64_t>(steps) * 1000);
+    }
+    REQUIRE(through);
+    return search.found().looks.at(0);
+  };
+  // Told the main player's word, the search takes the object there: its set and its parts are the main player's.
+  const lodestar::CharLook told = look_with(0x10);
+  CHECK(told.players == 2);
+  REQUIRE(told.sets.size() == 1);
+  CHECK(told.sets[0].offset == 0x38);
+  REQUIRE(told.members.size() == 1);
+  CHECK(told.members[0].offset == 0x30);
+  // Not told, it takes the first object of the player's class, which is the other one: no set holds its address,
+  // and it points at nothing.
+  const lodestar::CharLook untold = look_with(0);
+  CHECK(untold.players == 2);
+  CHECK(untold.sets.empty());
+  CHECK(untold.members.empty());
+}
+
 TEST_CASE("in game: the character search tells a holder of parts in the player's object by what its words point at") {
   FakeWorld w;
   w.world();
@@ -2315,6 +2359,8 @@ TEST_CASE("in game: the parts watch tells a position by its moving while the tes
   w.mem.put<float>(body + 0x20, 100.0f);
   w.mem.put<float>(body + 0x24, 5.0f);
   w.mem.put<float>(body + 0x28, 200.0f);
+  w.mem.put<float>(body + 0x2C, 0.5f);          // a direction: it moves in the walk, within 2
+  w.mem.put<std::int32_t>(body + 0x50, 50);     // a number of the earlier part that falls at the hit and stays
   w.mem.put<std::int32_t>(vitals + 0x0, 1200);
   w.mem.put<std::int32_t>(vitals + 0x4, 1100);
   lodestar::PartsWatch::Options o;
@@ -2337,6 +2383,7 @@ TEST_CASE("in game: the parts watch tells a position by its moving while the tes
       x += 1.5f;
       w.mem.put<float>(body + 0x20, x);
       w.mem.put<float>(body + 0x28, 2.0f * x);
+      w.mem.put<float>(body + 0x2C, timer % 2 == 0 ? 0.5f : -0.5f);
     }
     for (int steps = 0; steps < 200; ++steps) {
       reader.begin_tick();
@@ -2355,6 +2402,7 @@ TEST_CASE("in game: the parts watch tells a position by its moving while the tes
   watch.mark(now);  // the hit's phase
   pass(false);
   w.mem.put<std::int32_t>(vitals + 0x4, 900);
+  w.mem.put<std::int32_t>(body + 0x50, 40);
   pass(false);
   pass(false);
   watch.mark(now);  // the heal's
@@ -2383,18 +2431,25 @@ TEST_CASE("in game: the parts watch tells a position by its moving while the tes
   CHECK(found.parts[1].index == 1);
   CHECK(found.parts[1].vtable == 0);
   CHECK(found.parts[1].bytes == 0x40);
-  CHECK(found.moves_total == 2);
-  REQUIRE(found.moves.size() == 2);   // the timer changed while standing too: no move; the middle fraction never moved
+  CHECK(found.moves_total == 3);
+  REQUIRE(found.moves.size() == 3);   // the timer changed while standing too: no move; the middle fraction never moved
   CHECK(found.moves[0].part == 0);
   CHECK(found.moves[0].offset == 0x20);
   CHECK(found.moves[0].fraction);
+  CHECK(found.moves[0].span == 3);    // it ranged over metres: a place
+  CHECK(found.moves[1].span == 3);
+  CHECK(found.moves[2].offset == 0x2C);
+  CHECK(found.moves[2].span == 1);    // within 2: a direction, listed after the places
   REQUIRE(found.moves[0].changed.size() == 6);
   CHECK(found.moves[0].changed[0] == 0);
   CHECK(found.moves[0].changed[1] == 7);
   CHECK(found.moves[0].changed[2] == 0);
   CHECK(found.moves[1].offset == 0x28);
-  CHECK(found.falls_total == 1);
-  REQUIRE(found.falls.size() == 1);
+  CHECK(found.falls_total == 2);
+  REQUIRE(found.falls.size() == 2);   // the one that fell once and rose once under a bound comes first, whatever its part
+  CHECK(found.falls[1].part == 0);
+  CHECK(found.falls[1].offset == 0x50);
+  CHECK(found.falls[1].rose == 0);
   CHECK(found.falls[0].part == 1);
   CHECK(found.falls[0].offset == 0x4);
   CHECK(found.falls[0].fell == 1);
@@ -2415,7 +2470,560 @@ TEST_CASE("in game: the parts watch tells a position by its moving while the tes
   CHECK(report::lint(*text, known).has_value());
   CHECK(text->find("\"moves\": [") != std::string::npos);
   CHECK(text->find("\"has_max\": true") != std::string::npos);
+  CHECK(text->find("\"span\": 3") != std::string::npos);
   CHECK(text->find("1100") == std::string::npos);  // what a number held is never written
+}
+
+TEST_CASE("in game: a lead of the leads' statics names a class by its innermost name, for an object no accessor reaches") {
+  // The game's state: no static of the accessor's holds it and the design gives only a name. The namer answers
+  // whether a table of methods is that class's, from the image's type information; the name is kept nowhere.
+  FakeWorld w;
+  auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  auto ids = parse_ids(kRepositoryIdsToml);
+  REQUIRE(ids.has_value());
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  std::string text = kLeads;
+  text += "game_state = { rtti = \"Hud\" }\nfield_area = { rtti = \"Elsewhere::Veil\" }\n"
+          "save_data = { rtti = \"W::NoSuchClass\" }\nglobal_hinstance = { module = true }\n";
+  const auto leads = derive::parse_leads(text);
+  REQUIRE(leads.has_value());
+  const lodestar::Namer namer(gated->image, w.sys->image(), *leads, *ids);
+  // By the innermost name, whatever namespace the lead or the class gives.
+  CHECK(namer.static_lead_tables("game_state") == 1);
+  CHECK(namer.static_lead_class("game_state", rva(w.vtable("hud"))) == 1);
+  CHECK(namer.static_lead_class("game_state", rva(w.vtable("veil"))) == 0);
+  CHECK(namer.static_lead_class("game_state", 0) == 0);
+  CHECK(namer.static_lead_class("field_area", rva(w.vtable("veil"))) == 1);
+  // A lead whose class the image does not hold answers for nothing; so does a label the leads do not hold, and the
+  // module's lead, which names no class.
+  CHECK(namer.static_lead_tables("save_data") == 0);
+  CHECK(namer.static_lead_class("save_data", rva(w.vtable("hud"))) == 0);
+  CHECK(namer.static_lead_tables("camera") == 0);
+  CHECK(namer.static_lead_class("camera", rva(w.vtable("eye"))) == 0);
+  CHECK(namer.static_lead_tables("global_hinstance") == 0);
+}
+
+TEST_CASE("in game: a long run of rising addresses does not use up the lists' candidates, and the layout's list comes first") {
+  // The fifteenth round's manager: runs of neighbouring addresses, each pair of which looks like a run's bounds,
+  // filled every candidate before the lists' own places were reached. Here 200 rising addresses stand before two
+  // lists; the pairs inside the run are tried last, and the list at the place the layout gives is judged first.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  std::vector<std::uint64_t> chars;
+  for (int i = 0; i < 12; ++i) {
+    chars.push_back(w.mem.alloc(0x100));
+    w.set_vtable(chars.back(), i == 0 ? "hero" : "npc");
+  }
+  const std::uint64_t manager = w.mem.alloc(0x2000);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x10, chars[0]);
+  std::uint64_t last = 0;
+  for (std::uint32_t i = 0; i < 200; ++i) {
+    const std::uint64_t block = w.mem.alloc(0x40);
+    REQUIRE(block > last);
+    REQUIRE((last == 0 || block - last <= lodestar::CharSearch::kListSpan));
+    last = block;
+    w.mem.put<std::uint64_t>(manager + 0x100 + 8 * i, block);
+  }
+  const auto list = [&](std::uint32_t at, std::uint32_t elements) {
+    const std::uint64_t run = w.mem.alloc(0x400);
+    for (std::uint32_t k = 0; k < elements; ++k) {
+      w.mem.put<std::uint64_t>(run + k * 16, chars[1 + k % 11]);
+      w.mem.put<float>(run + k * 16 + 8, 1.0f + static_cast<float>((k * 7) % 5));
+    }
+    w.mem.put<std::uint64_t>(manager + at, run);
+    w.mem.put<std::uint64_t>(manager + at + 8, run + elements * 16);
+    w.mem.put<std::uint64_t>(manager + at + 16, run + 0x400);
+  };
+  list(0x1000, 9);
+  list(0x1800, 6);
+  const auto run = [&](std::uint32_t list_word) {
+    lodestar::CharSearch::Options o;
+    o.base = w.base;
+    o.image_size = w.sys->image().size();
+    o.manager_slot = rva(w.at("st_characters"));
+    o.main_player_word = 0x10;
+    o.list_word = list_word;
+    o.character_vtables = {rva(w.vtable("chr")), rva(w.vtable("hero")), rva(w.vtable("npc")), rva(w.vtable("beast"))};
+    o.player_vtables = {rva(w.vtable("hero"))};
+    o.image = &w.sys->image();
+    lodestar::CharSearch search(std::move(o));
+    GuardedReader reader(*w.sys);
+    const auto gt = en::proto::GameThread::issue();
+    search.ask(3);
+    bool through = false;
+    for (int steps = 0; steps < 100'000 && !through; ++steps) {
+      reader.begin_tick();
+      through = search.step(gt, reader, static_cast<std::uint64_t>(steps) * 1000);
+    }
+    REQUIRE(through);
+    lodestar::CharFound found = search.found();
+    REQUIRE(found.looks.size() == 1);
+    return found.looks[0].lists;
+  };
+  // Without the layout's word: both lists are found behind the run, neither marked.
+  const std::vector<lodestar::CharList> plain = run(0);
+  REQUIRE(plain.size() == 2);
+  CHECK(plain[0].offset == 0x1000);
+  CHECK(plain[0].stride == 16);
+  CHECK(plain[0].elements == 9);
+  CHECK(plain[0].characters == 9);
+  CHECK(plain[0].has_fraction);
+  CHECK_FALSE(plain[0].expected);
+  CHECK(plain[1].offset == 0x1800);
+  // With it: that list first, and marked.
+  const std::vector<lodestar::CharList> given = run(0x1800);
+  REQUIRE(given.size() == 2);
+  CHECK(given[0].offset == 0x1800);
+  CHECK(given[0].expected);
+  CHECK(given[0].elements == 6);
+  CHECK(given[1].offset == 0x1000);
+  CHECK_FALSE(given[1].expected);
+  // A word of the layout's that holds no bounds now is no candidate.
+  w.mem.put<std::uint64_t>(manager + 0x1808, 0);
+  const std::vector<lodestar::CharList> gone = run(0x1800);
+  REQUIRE(gone.size() == 1);
+  CHECK(gone[0].offset == 0x1000);
+}
+
+TEST_CASE("in game: the character survey tells a character's fields by how they stand among them and over time") {
+  // An invented world: a manager with the main player's word and a near list; characters of 2 KiB each with a
+  // handle, a kind's number and that number divided by 10,000, an id of their own, a type, a team, a block's id, a
+  // byte of flags (on screen, dead), a counter that never keeps still, and an address of their own; each with a holder
+  // of parts and a health. The tester stands, looks around (the on-screen bit flips), and one character dies.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x100), run = w.mem.alloc(16 * 0x10);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  struct Made {
+    std::uint64_t at = 0, vitals = 0;
+  };
+  std::vector<Made> chars;
+  const auto make = [&](bool hero, std::uint32_t index) {
+    Made c;
+    c.at = w.mem.alloc(0x800);
+    w.set_vtable(c.at, hero ? "hero" : "npc");
+    const std::uint32_t kind = hero ? 0 : 43'400'000 + (index % 3) * 10'000;
+    w.mem.put<std::uint64_t>(c.at + 0x08, 0xFFF0'0015'0000'0001ull + index * 3);  // a handle: no address
+    w.mem.put<std::uint32_t>(c.at + 0x10, kind);
+    w.mem.put<std::uint32_t>(c.at + 0x14, kind / 10'000);
+    w.mem.put<std::uint32_t>(c.at + 0x18, hero ? 0 : (index % 4 == 0 ? 0 : 1'044'360'000 + index));
+    w.mem.put<std::int32_t>(c.at + 0x1C, hero ? 0 : 3);
+    w.mem.put<std::uint8_t>(c.at + 0x20, hero ? 1 : 6);
+    w.mem.put<std::uint8_t>(c.at + 0x21, 0x02);  // on screen
+    w.mem.put<std::uint32_t>(c.at + 0x24, 0x3C2C'2400u);
+    w.mem.put<std::uint32_t>(c.at + 0x28, index == 2 ? 0x3C2C'2500u : 0x3C2C'2400u);  // the map it belongs to
+    const std::uint64_t holder = w.mem.alloc(0x40);
+    c.vitals = w.mem.alloc(0x20);
+    w.mem.put<std::uint64_t>(c.at + 0x30, holder);
+    w.mem.put<std::uint64_t>(holder + 0x0, c.vitals);
+    w.mem.put<std::int32_t>(c.vitals + 0x8, 500);
+    w.mem.put<std::int32_t>(c.vitals + 0xC, 500);
+    // A focus and its most (the odd ones have none), a stamina and its most.
+    w.mem.put<std::int32_t>(c.vitals + 0x10, index % 2 == 1 ? 0 : 50);
+    w.mem.put<std::int32_t>(c.vitals + 0x14, index % 2 == 1 ? 0 : 60);
+    w.mem.put<std::int32_t>(c.vitals + 0x18, 80);
+    w.mem.put<std::int32_t>(c.vitals + 0x1C, 90);
+    w.mem.put<std::uint64_t>(c.at + 0x100, w.mem.alloc(0x10));  // an address of its own
+    // A sheet: the main player's, and behind the same place in the others an object of the same class (the odd
+    // ones), of another class (the even ones), or nothing (the ninth).
+    const std::uint64_t sheet = w.mem.alloc(0x20);
+    w.set_vtable(sheet, hero || index % 2 == 1 ? "npc" : "beast");
+    if (index != 9) w.mem.put<std::uint64_t>(c.at + 0x500, sheet);
+    w.mem.put<std::uint32_t>(c.at + 0x200, 0x3F80'0000u);       // the same in all: 1.0
+    chars.push_back(c);
+    return c.at;
+  };
+  w.mem.put<std::uint64_t>(manager + 0x10, make(true, 0));
+  for (std::uint32_t i = 1; i <= 9; ++i) w.mem.put<std::uint64_t>(run + 0x10 * (i - 1), make(false, i));
+  w.mem.put<std::uint64_t>(manager + 0x20, run);
+  w.mem.put<std::uint64_t>(manager + 0x28, run + 9 * 0x10);
+  lodestar::CharSurvey::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.main_player_word = 0x10;
+  o.list_word = 0x20;
+  o.parts_at = 0x30;
+  o.vitals_at = 0x0;
+  o.hp_at = 0x8;
+  o.pairs = true;
+  o.fp_at = 0x10;
+  o.max_fp_at = 0x14;
+  o.stamina_at = 0x18;
+  o.max_stamina_at = 0x1C;
+  o.character_vtables = {rva(w.vtable("chr")), rva(w.vtable("hero")), rva(w.vtable("npc")), rva(w.vtable("beast"))};
+  o.image = &w.sys->image();
+  // The round's own checks of places a survey left open, counted over the sightings.
+  using Check = lodestar::SurveyCheck;
+  const auto check = [&](std::uint32_t kind, std::uint32_t a, std::uint32_t b) {
+    Check c;
+    c.kind = kind;
+    c.a = a;
+    c.b = b;
+    o.checks.push_back(c);
+  };
+  check(Check::kIs, 0x1C, 0);                       // 0: the type is nothing
+  check(Check::kIs, 0x1C, 3);                       // 1: or the number of a character of the world
+  check(Check::kEqual, 0x24, 0x28);                 // 2: the block it is in is the map it belongs to
+  check(Check::kWithPlayer, 0x28, 0x24);            // 3: its map is the block the main player is in
+  check(Check::kBlock, 0x24, 0);                    // 4
+  check(Check::kBlock, 0x10, 0);                    // 5
+  check(Check::kBitsEqual, 0x21 * 8 + 5, 0x21 * 8 + 6);  // 6: the dead bit and a bit that is never set
+  check(Check::kChanged, 0x40, 0);                  // 7: the counter
+  check(Check::kChanged, 0x10, 0);                  // 8: the kind's number
+  check(Check::kIs, 0x7FE, 0);                      // 9: a place that does not lie whole in the copy
+  check(Check::kBitAtZero, 0x21 * 8 + 5, 0);        // 10: the dead bit while the health reads nothing
+  check(Check::kBitAtZero, 0x21 * 8 + 6, 0);        // 11: a bit that is never set
+  o.sheet_at = 0x500;
+  check(Check::kKinds, 0, 0);                       // no check: left out
+  lodestar::CharSurvey survey(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 10'000'000;
+  std::uint32_t tick = 0;
+  const auto pass = [&](bool looking) {
+    now += lodestar::CharSurvey::kEveryUs;
+    ++tick;
+    for (std::size_t i = 0; i < chars.size(); ++i) {
+      w.mem.put<std::uint32_t>(chars[i].at + 0x40, tick);  // a counter: some of its bits flip in one phase only
+      if (looking && i >= 1 && i <= 6) w.mem.put<std::uint8_t>(chars[i].at + 0x21, tick % 2 == 0 ? 0x02 : 0x00);
+    }
+    for (int steps = 0; steps < 2000; ++steps) {
+      reader.begin_tick();
+      if (survey.step(gt, reader, now)) return;
+    }
+    FAIL("a pass did not end");
+  };
+  CHECK(survey.due(now));
+  for (int i = 0; i < 6; ++i) pass(false);  // standing
+  CHECK_FALSE(survey.due(now));
+  survey.mark(now);
+  for (int i = 0; i < 8; ++i) pass(true);   // looking around
+  survey.mark(now);
+  for (std::size_t i = 1; i <= 6; ++i) w.mem.put<std::uint8_t>(chars[i].at + 0x21, 0x02);
+  pass(false);
+  // One dies: its health goes to nothing, its dead bit is set, and it leaves the screen's count as it was.
+  w.mem.put<std::int32_t>(chars[4].vitals + 0x8, 0);
+  w.mem.put<std::uint8_t>(chars[4].at + 0x21, 0x22);
+  pass(false);
+  survey.mark(now);
+  for (int i = 0; i < 4; ++i) pass(false);
+  const lodestar::SurveyFound f = survey.found();
+  CHECK(f.passes == 20);
+  CHECK(f.absent == 0);
+  CHECK(f.tracked == 10);
+  CHECK(f.most_listed == 10);
+  CHECK(f.phase == 3);
+  REQUIRE(f.phase_passes.size() == 4);
+  CHECK(f.phase_passes[0] == 6);
+  CHECK(f.phase_passes[1] == 8);
+  CHECK(f.phase_passes[2] == 2);
+  CHECK(f.phase_passes[3] == 4);
+  CHECK(f.deaths == 1);
+  const auto field = [&](std::uint32_t offset) -> const lodestar::SurveyField* {
+    for (const lodestar::SurveyField& r : f.fields) {
+      if (r.offset == offset) return &r;
+    }
+    return nullptr;
+  };
+  // The kind's number: three kinds among nine, numbers of an id's size, and the player's (none) stands alone.
+  REQUIRE(field(0x10) != nullptr);
+  CHECK(field(0x10)->seen == 10);
+  CHECK(field(0x10)->changed_for == 0);
+  CHECK(field(0x10)->distinct == 4);
+  CHECK(field(0x10)->most == 3);
+  CHECK(field(0x10)->id_like == 9);
+  CHECK(field(0x10)->player_alone);
+  REQUIRE(field(0x14) != nullptr);
+  CHECK(field(0x14)->distinct == 4);
+  // The type: small, the same in every other character, and the player's alone.
+  REQUIRE(field(0x1C) != nullptr);
+  CHECK(field(0x1C)->small == 9);
+  CHECK(field(0x1C)->distinct == 2);
+  CHECK(field(0x1C)->player_alone);
+  // The block's id: the same in all, and listed all the same for its shape; a plain 1.0 in all is not.
+  REQUIRE(field(0x24) != nullptr);
+  CHECK(field(0x24)->block_like == 10);
+  CHECK(field(0x24)->distinct == 1);
+  CHECK(field(0x200) == nullptr);
+  // The timer changes in every character, and an address is no field: neither is listed.
+  CHECK(field(0x40) == nullptr);
+  CHECK(field(0x100) == nullptr);
+  CHECK(field(0x30) == nullptr);
+  // The handle: eight bytes, different in every character, never changed, no address. The address of its own
+  // differs in every character too, and is left out for being one.
+  REQUIRE(f.handles.size() == 1);
+  CHECK(f.handles[0] == 0x08);
+  // The kind's number divided by 10,000 is its neighbour, for every character but the player.
+  REQUIRE_FALSE(f.pairs.empty());
+  CHECK(f.pairs[0].a == 0x10);
+  CHECK(f.pairs[0].b == 0x14);
+  CHECK(f.pairs[0].holds == 9);
+  CHECK(f.pairs[0].of == 9);
+  // The round's checks: twenty passes, nine others and the main player in each.
+  REQUIRE(f.checks.size() == 12);
+  const auto counts = [&](std::size_t i, std::uint32_t holds, std::uint32_t of, std::uint32_t player_holds,
+                          std::uint32_t player_of) {
+    CAPTURE(i);
+    CHECK(f.checks[i].holds == holds);
+    CHECK(f.checks[i].of == of);
+    CHECK(f.checks[i].player_holds == player_holds);
+    CHECK(f.checks[i].player_of == player_of);
+  };
+  CHECK(f.checks[2].kind == Check::kEqual);
+  CHECK(f.checks[2].a == 0x24);
+  CHECK(f.checks[2].b == 0x28);
+  counts(0, 0, 180, 20, 20);     // the main player's type alone reads nothing
+  counts(1, 180, 180, 0, 20);
+  counts(2, 160, 180, 20, 20);   // one of the nine belongs to another map
+  counts(3, 160, 180, 0, 0);
+  counts(4, 180, 180, 20, 20);
+  counts(5, 0, 180, 0, 20);
+  counts(6, 175, 180, 20, 20);   // they differ in the dead one's five sightings since its death
+  counts(7, 171, 171, 19, 19);   // a change needs a sighting before
+  counts(8, 0, 171, 0, 19);
+  counts(9, 0, 0, 0, 0);
+  counts(10, 5, 5, 0, 0);        // the dead one's five sightings with no health: the bit set in each
+  counts(11, 0, 5, 0, 0);
+  // Who has a sheet as the main player has: four of the nine in every pass, four an object of another class,
+  // one nothing there.
+  CHECK(f.sheet_same == 4 * 20);
+  CHECK(f.sheet_other == 4 * 20);
+  CHECK(f.sheet_none == 20);
+  // The focus and the stamina of the nine others, by their shape: each pair reads as one at every sighting; the
+  // five odd ones have no focus; nothing changed between sightings. The main player's own is not counted here.
+  CHECK(f.vitals_seen == 9 * 20);
+  CHECK(f.fp_ok == 9 * 20);
+  CHECK(f.fp_none == 5 * 20);
+  CHECK(f.fp_changed == 0);
+  CHECK(f.stamina_ok == 9 * 20);
+  CHECK(f.stamina_none == 0);
+  CHECK(f.stamina_changed == 0);
+  // The dead bit: it was set as the one died, clear in every living character at every sighting since, and set
+  // in the dead one. The on-screen bit flipped before in the looking phase, so it is no candidate.
+  REQUIRE(f.dead_bits.size() == 1);
+  CHECK(f.dead_total == 1);
+  CHECK(f.dead_bits[0].offset == 0x21);
+  CHECK(f.dead_bits[0].bit == 5);
+  CHECK(f.dead_bits[0].set);
+  CHECK(f.dead_bits[0].against == 0);
+  CHECK(f.dead_bits[0].agree_dead == 5);
+  CHECK(f.dead_bits[0].agree_alive == 9 * 5 - 4);  // the four read before it at its death's pass are not counted
+  // The on-screen bit: flipped in six characters while the tester looked around, never while they stood.
+  REQUIRE_FALSE(f.screen_bits.empty());
+  CHECK(f.screen_bits[0].offset == 0x21);
+  CHECK(f.screen_bits[0].bit == 1);
+  CHECK(f.screen_bits[0].still == 0);
+  CHECK(f.screen_bits[0].look >= 6 * 7);
+  CHECK(f.screen_bits[0].flipped_in >= 6);
+  CHECK(f.screen_bits[0].passes == 8);
+  CHECK(f.screen_total == 1);
+  // At the title: no main player and an empty list. A pass that reads no character is counted as absent.
+  w.mem.put<std::uint64_t>(manager + 0x10, 0);
+  w.mem.put<std::uint64_t>(manager + 0x28, run);
+  pass(false);
+  pass(false);
+  const lodestar::SurveyFound gone = survey.found();
+  CHECK(gone.absent == 2);
+  // What the last pass with characters told is kept: an empty pass at the end takes nothing away. (The eighteenth
+  // round's first run in the game ended with five of them, and its report held no field.)
+  CHECK(gone.fields.size() == f.fields.size());
+  CHECK(gone.fields_total == f.fields_total);
+  CHECK(gone.handles == f.handles);
+  CHECK(gone.pairs.size() == f.pairs.size());
+  CHECK(gone.dead_bits.size() == 1);
+  CHECK_FALSE(gone.screen_bits.empty());
+  // Nor does a pass with a few characters left (the world going): three of ten tell nothing new, and what the full
+  // passes told stands, the handle among it.
+  w.mem.put<std::uint64_t>(manager + 0x10, chars[0].at);
+  w.mem.put<std::uint64_t>(manager + 0x28, run + 2 * 0x10);
+  pass(false);
+  const lodestar::SurveyFound few = survey.found();
+  CHECK(few.absent == 2);
+  CHECK(few.fields.size() == f.fields.size());
+  REQUIRE(field(0x10) != nullptr);
+  bool same = false;
+  for (const lodestar::SurveyField& r : few.fields) {
+    same = same || (r.offset == 0x10 && r.seen == 10 && r.distinct == 4);
+  }
+  CHECK(same);
+  CHECK(few.handles == f.handles);
+  CHECK(few.pairs.size() == f.pairs.size());
+  // The report carries where the fields lie and how they behaved, and lints clean; no value is written.
+  lodestar::Found found = round_of(w).found;
+  found.survey = f;
+  const auto text = lodestar::write_report(found);
+  if (!text.has_value()) MESSAGE(report::describe(text.error()));
+  REQUIRE(text.has_value());
+  const report::Vocabulary* known[] = {&lodestar::vocabulary()};
+  CHECK(report::lint(*text, known).has_value());
+  CHECK(text->find("\"survey_fields\": [") != std::string::npos);
+  CHECK(text->find("43400000") == std::string::npos);
+  CHECK(text->find("1044360") == std::string::npos);
+}
+
+TEST_CASE("in game: the round's searches at the game's sizes keep within their buffers (a large manager, full parts)") {
+  // What the unit cases above do not reach: a manager of 256 KiB full of addresses (some of nothing, some of runs,
+  // many of characters), a holder with all 32 parts of 4 KiB each changing all over, and thousands of slots for the
+  // pair search. The numbers are invented; the point is that every limit is met and nothing is written past its
+  // buffer (the sanitiser build runs this case too).
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  std::uint32_t seed = 12345;
+  const auto rnd = [&] {
+    seed = seed * 1664525u + 1013904223u;
+    return seed >> 8;
+  };
+  // A pool of objects: characters, players, plain blocks, runs of elements.
+  std::vector<std::uint64_t> chars, players, plain;
+  for (int i = 0; i < 300; ++i) {
+    const std::uint64_t c = w.mem.alloc(0x200);
+    w.set_vtable(c, i % 7 == 0 ? "hero" : (i % 3 == 0 ? "npc" : "chr"));
+    (i % 7 == 0 ? players : chars).push_back(c);
+  }
+  for (int i = 0; i < 200; ++i) plain.push_back(w.mem.alloc(0x400));
+  const std::uint64_t manager = w.mem.alloc(0x40000);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  for (std::uint32_t off = 8; off + 8 <= 0x40000; off += 8) {
+    const std::uint32_t r = rnd() % 16;
+    std::uint64_t v = 0;
+    if (r < 4) v = chars[rnd() % chars.size()];
+    else if (r == 4) v = players[rnd() % players.size()];
+    else if (r < 9) v = plain[rnd() % plain.size()] + (rnd() % 8) * 8;
+    else if (r == 9) v = 0x7000'0000'0000ull + (rnd() % 4096) * 8;  // an address of nothing
+    w.mem.put<std::uint64_t>(manager + off, v);
+  }
+  // Runs: a start and an end side by side, some followed by a third, the elements holding characters.
+  for (int i = 0; i < 100; ++i) {
+    const std::uint64_t run = plain[rnd() % plain.size()];
+    const std::uint32_t n = 1 + rnd() % 60;
+    for (std::uint32_t k = 0; k < n && k * 16 + 16 <= 0x400; ++k) {
+      w.mem.put<std::uint64_t>(run + k * 16, chars[rnd() % chars.size()]);
+      w.mem.put<float>(run + k * 16 + 8, static_cast<float>(k));
+    }
+    const std::uint32_t at = 0x1000 + static_cast<std::uint32_t>(i) * 0x200;
+    w.mem.put<std::uint64_t>(manager + at, run);
+    w.mem.put<std::uint64_t>(manager + at + 8, run + std::min<std::uint32_t>(n * 16, 0x400));
+    w.mem.put<std::uint64_t>(manager + at + 16, run + 0x400);
+  }
+  // The main player, with a full holder of parts, at the word the layout would name.
+  const std::uint64_t hero = w.mem.alloc(0x4000), holder = w.mem.alloc(0x100);
+  w.set_vtable(hero, "hero");
+  std::vector<std::uint64_t> parts;
+  for (std::uint64_t i = 0; i < 32; ++i) {
+    parts.push_back(w.mem.alloc(0x1000));
+    if (i % 2 == 0) w.set_vtable(parts.back(), "hud");
+    w.mem.put<std::uint64_t>(holder + 8 * i, parts.back());
+  }
+  for (std::uint32_t off = 8; off + 8 <= 0x4000; off += 8) {
+    w.mem.put<std::uint64_t>(hero + off, rnd() % 3 == 0 ? plain[rnd() % plain.size()] : std::uint64_t{rnd()});
+  }
+  w.mem.put<std::uint64_t>(hero + 0x190, holder);
+  w.mem.put<std::uint64_t>(manager + 0x1E508, hero);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  // The character search, to its end.
+  lodestar::CharSearch::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.save_slot = rva(w.at("st_save_data"));
+  o.main_player_word = 0x1E508;
+  o.character_vtables = {rva(w.vtable("chr")), rva(w.vtable("hero")), rva(w.vtable("npc")), rva(w.vtable("beast"))};
+  o.player_vtables = {rva(w.vtable("hero"))};
+  o.image = &w.sys->image();
+  lodestar::CharSearch chars_search(std::move(o));
+  for (int look = 0; look < 4; ++look) {
+    chars_search.ask(static_cast<std::uint32_t>(look));
+    bool through = false;
+    for (int steps = 0; steps < 400'000 && !through; ++steps) {
+      reader.begin_tick();
+      through = chars_search.step(gt, reader, static_cast<std::uint64_t>(steps) * 1000);
+    }
+    REQUIRE(through);
+  }
+  const lodestar::CharFound cf = chars_search.found();
+  REQUIRE(cf.looks.size() == 4);
+  CHECK(cf.looks[0].manager_bytes == 0x40000);
+  CHECK(cf.looks[0].pointers.size() == lodestar::CharSearch::kListedPointers);
+  CHECK(cf.looks[0].lists.size() <= lodestar::CharSearch::kListedLists);
+  CHECK(cf.looks[0].members.size() <= lodestar::CharSearch::kListedMembers);
+  CHECK(cf.looks[0].player_bytes == 0x4000);
+  // The parts watch, through its phases, every field of every part changing.
+  lodestar::PartsWatch::Options po;
+  po.base = w.base;
+  po.image_size = w.sys->image().size();
+  po.manager_slot = rva(w.at("st_characters"));
+  po.player_word = 0x1E508;
+  po.holder_at = 0x190;
+  po.image = &w.sys->image();
+  lodestar::PartsWatch watch(po);
+  std::uint64_t now = 1'000'000;
+  for (int pass = 0; pass < 60; ++pass) {
+    now += 1'000'000;
+    if (pass % 8 == 7) watch.mark(now);  // more marks than phases
+    for (std::uint64_t part : parts) {
+      for (std::uint32_t off = 8; off + 4 <= 0x1000; off += 4) {
+        if ((off / 4 + static_cast<std::uint32_t>(pass)) % 3 != 0) w.mem.put<std::uint32_t>(part + off, rnd() % 1000);
+      }
+    }
+    if (pass == 40) w.mem.put<std::uint64_t>(holder + 8 * 5, plain[0]);  // a part replaced
+    if (pass == 45) w.mem.put<std::uint64_t>(holder + 8 * 6, 0);         // and one gone
+    bool ended = false;
+    for (int steps = 0; steps < 2000 && !ended; ++steps) {
+      reader.begin_tick();
+      ended = watch.step(gt, reader, now);
+    }
+    REQUIRE(ended);
+    (void)watch.found();
+  }
+  const lodestar::PartsFound pf = watch.found();
+  CHECK(pf.passes == 60);
+  CHECK(pf.parts.size() >= 30);
+  CHECK(pf.moves.size() <= lodestar::PartsWatch::kMaxMoves);
+  CHECK(pf.falls.size() <= lodestar::PartsWatch::kMaxFalls);
+  CHECK(pf.phase == lodestar::PartsWatch::kPhases - 1);
+  // The pair search over more slots than it keeps, every object full of the first number.
+  std::vector<std::uint32_t> slots;
+  std::vector<std::uint64_t> objects;
+  for (int i = 0; i < 64; ++i) {
+    objects.push_back(w.mem.alloc(i % 3 == 0 ? 0x2000 : 0x800));
+    for (std::uint32_t off = 0; off + 4 <= (i % 3 == 0 ? 0x2000u : 0x800u); off += 4) {
+      w.mem.put<std::uint32_t>(objects.back() + off, off % 16 == 0 ? 6u : 0x06060606u);
+    }
+  }
+  const std::uint64_t table = w.mem.alloc(8 * 9000);
+  for (std::uint32_t i = 0; i < 9000; ++i) {
+    w.mem.put<std::uint64_t>(table + 8ull * i, objects[i % objects.size()]);
+  }
+  // Slots must be read from the image: use the image's own statics for a few, and check the cap with many copies.
+  for (std::uint32_t i = 0; i < 9000; ++i) slots.push_back(rva(w.at(i % 2 == 0 ? "st_hud" : "st_menus")));
+  w.mem.put<std::uint64_t>(w.at("st_hud"), objects[0]);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), objects[1]);
+  lodestar::PairSearch pair(std::move(slots), 6, 2, &w.sys->image());
+  for (int look = 0; look < 2; ++look) {
+    pair.ask();
+    if (look == 1) {
+      for (std::uint64_t object : {objects[0], objects[1]}) {
+        for (std::uint32_t off = 0; off + 4 <= 0x800; off += 4) w.mem.put<std::uint32_t>(object + off, 2u);
+      }
+    }
+    bool through = false;
+    for (int steps = 0; steps < 400'000 && !through; ++steps) {
+      reader.begin_tick();
+      through = pair.step(gt, reader, static_cast<std::uint64_t>(steps) * 1000);
+    }
+    REQUIRE(through);
+  }
+  const lodestar::PairFound found = pair.found();
+  CHECK(found.candidates == lodestar::PairSearch::kMaxCandidates);
+  CHECK(found.hits.size() == lodestar::PairSearch::kMaxHits);
+  CHECK(found.word_hits > 1000);
 }
 
 TEST_CASE("in game: a pass takes over a manager the search named first, and an invariant's static enters the table") {
@@ -2494,3 +3102,549 @@ TEST_CASE("in game: a pass takes over a manager the search named first, and an i
   CHECK(lodestar::draft_table(r.found, r.ids, provenance, r.gated.image, w.sys->image()).text.find("[item.save_data]") ==
         std::string::npos);
 }
+
+TEST_CASE("in game: the sheet scan tells the numbers of the save data's object and the sheet, and never a text") {
+  // An invented save data's object and an invented sheet: a level and attributes that keep still, a count that
+  // rises by one at the tester's death, a purse that empties at it, a timer that never keeps still, a fraction,
+  // addresses, and a name. The sheet lies behind a word of the main player's object and behind one of the save
+  // data's; after the death it lies elsewhere.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x100), hero = w.mem.alloc(0x800);
+  const std::uint64_t save = w.mem.alloc(0x4000 + 0x2000);  // six KiB past the first piece: the span is cut there
+  const std::uint64_t sheet_a = w.mem.alloc(0x1000), sheet_b = w.mem.alloc(0x1000);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(w.at("st_save_data"), save);
+  w.mem.put<std::uint64_t>(manager + 0x10, hero);
+  w.set_vtable(hero, "hero");
+  const auto fill_sheet = [&](std::uint64_t at) {
+    w.set_vtable(at, "npc");  // any class of the image: an object of a class
+    w.mem.put<std::uint32_t>(at + 0x10, 40);       // attributes
+    w.mem.put<std::uint32_t>(at + 0x14, 25);
+    w.mem.put<std::uint32_t>(at + 0x18, 33);
+    w.mem.put<std::uint32_t>(at + 0x40, 150);      // the level
+    w.mem.put<std::uint32_t>(at + 0x44, 48'213);   // the purse
+    w.mem.put<std::uint32_t>(at + 0x48, 0x42C8'0000u);  // 100.0: a fraction, above what is told
+    w.mem.put<std::uint64_t>(at + 0x50, w.mem.alloc(0x10));  // an address
+    const char16_t name[] = u"Wren of Oak";
+    for (std::size_t i = 0; i < 11; ++i) w.mem.put<std::uint16_t>(at + 0x9C + i * 2, static_cast<std::uint16_t>(name[i]));
+    w.mem.put<std::uint32_t>(at + 0xB8, 77);       // a number right after the name's end: a field of its own
+    // Texts in scripts no list of ours had (Engine's review): two Hebrew letters, which as one number are small
+    // enough to be told; and three Arabic letters, whose last, with the nothing after it, reads as a small number.
+    w.mem.put<std::uint16_t>(at + 0x60, 0x05D0);
+    w.mem.put<std::uint16_t>(at + 0x62, 0x05D1);
+    w.mem.put<std::uint16_t>(at + 0x70, 0x0627);
+    w.mem.put<std::uint16_t>(at + 0x72, 0x0628);
+    w.mem.put<std::uint16_t>(at + 0x74, 0x062A);
+    // What is no text: an unset number (all bits set) with a number after it. And the price: a number right after
+    // a fraction that is not round goes with it.
+    w.mem.put<std::uint32_t>(at + 0x80, 0xFFFF'FFFFu);
+    w.mem.put<std::uint32_t>(at + 0x84, 64);
+    w.mem.put<std::uint32_t>(at + 0x88, 0x41A3'D70Au);  // 20.48
+    w.mem.put<std::uint32_t>(at + 0x8C, 50);
+    w.mem.put<std::uint32_t>(at + 0xFF0, 9);       // near the object's end
+  };
+  fill_sheet(sheet_a);
+  fill_sheet(sheet_b);
+  w.mem.put<std::uint64_t>(hero + 0x580, sheet_a);
+  w.mem.put<std::uint64_t>(save + 0x8, sheet_a);
+  w.mem.put<std::uint64_t>(save + 0x10, w.mem.alloc(0x10));
+  w.mem.put<std::uint32_t>(save + 0x94, 12);       // the deaths so far
+  // A second count, right after a larger number (as the game's lies beside its play time): the two read as text
+  // and neither is told as a number; its rise by one at the death is told all the same. And a flag that goes from
+  // nothing to one at the death, as other objects' do when a world loads again.
+  w.mem.put<std::uint32_t>(save + 0xC0, 0x0123'4567u);
+  w.mem.put<std::uint32_t>(save + 0xC4, 77);
+  w.mem.put<std::uint32_t>(save + 0xD0, 0);
+  w.mem.put<std::uint32_t>(save + 0xE0, 5);        // a count that rises twice: at the death, and once more later
+  w.mem.put<std::uint32_t>(save + 0xA0, 1000);     // the play time: never still
+  w.mem.put<std::uint32_t>(save + 0x4100, 3);      // in the second piece
+  lodestar::SheetScan::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.image = &w.sys->image();
+  o.save_slot = rva(w.at("st_save_data"));
+  o.manager_slot = rva(w.at("st_characters"));
+  o.main_player_word = 0x10;
+  o.sheet_at = 0x580;
+  o.save_first_word = 0x8;
+  o.save_second_word = 0x10;
+  // The main player's part of health, held against two numbers of the sheet: an attribute that keeps still (two
+  // fields of the part read the same) and the purse (one field follows it through the death; another holds what
+  // it was and stays behind).
+  const std::uint64_t holder = w.mem.alloc(0x40), part = w.mem.alloc(0x200);
+  w.mem.put<std::uint64_t>(hero + 0x30, holder);
+  w.mem.put<std::uint64_t>(holder + 0x0, part);
+  w.mem.put<std::uint32_t>(part + 0x8, 40);
+  w.mem.put<std::uint32_t>(part + 0x30, 40);
+  w.mem.put<std::uint32_t>(part + 0x20, 48'213);
+  w.mem.put<std::uint32_t>(part + 0x24, 48'213);
+  o.parts_at = 0x30;
+  o.vitals_at = 0x0;
+  o.anchors[0] = 0x10;
+  o.anchors[1] = 0x44;
+  o.anchor_count = 2;
+  lodestar::SheetScan scan(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 10'000'000;
+  std::uint32_t tick = 0;
+  const auto pass = [&] {
+    now += lodestar::SheetScan::kEveryUs;
+    ++tick;
+    w.mem.put<std::uint32_t>(save + 0xA0, 1000 + tick * 2000);
+    for (int steps = 0; steps < 200; ++steps) {
+      reader.begin_tick();
+      if (scan.step(gt, reader, now)) return;
+    }
+    FAIL("a pass did not end");
+  };
+  CHECK(scan.due(now));
+  for (int i = 0; i < 5; ++i) pass();  // standing
+  CHECK_FALSE(scan.due(now));
+  scan.mark(now);
+  for (int i = 0; i < 6; ++i) pass();  // the ride
+  scan.mark(now);
+  pass();
+  // The death: the count rises by one and the purse empties; then the world loads again, with no main player for
+  // two passes, and the sheet lies elsewhere after it.
+  w.mem.put<std::uint32_t>(save + 0x94, 13);
+  w.mem.put<std::uint32_t>(save + 0xC4, 78);
+  w.mem.put<std::uint32_t>(save + 0xD0, 1);
+  w.mem.put<std::uint32_t>(save + 0xE0, 6);
+  w.mem.put<std::uint32_t>(sheet_a + 0x44, 0);
+  w.mem.put<std::uint32_t>(sheet_b + 0x44, 0);
+  w.mem.put<std::uint32_t>(part + 0x20, 0);
+  pass();
+  w.mem.put<std::uint64_t>(manager + 0x10, 0);
+  pass();
+  pass();
+  w.mem.put<std::uint64_t>(hero + 0x580, sheet_b);
+  w.mem.put<std::uint64_t>(save + 0x8, sheet_b);
+  w.mem.put<std::uint64_t>(manager + 0x10, hero);
+  pass();
+  scan.mark(now);
+  w.mem.put<std::uint32_t>(save + 0xE0, 7);
+  for (int i = 0; i < 4; ++i) pass();  // standing again
+  // The tester quits: the manager and the save data's static are emptied. Nothing told so far is lost.
+  w.mem.put<std::uint64_t>(w.at("st_characters"), 0);
+  w.mem.put<std::uint64_t>(w.at("st_save_data"), 0);
+  pass();
+  pass();
+  const lodestar::SheetFound f = scan.found();
+  CHECK(f.passes == 22);
+  CHECK(f.absent == 2);
+  CHECK(f.phase == 3);
+  REQUIRE(f.phase_passes.size() == lodestar::SheetScan::kPhases);
+  CHECK(f.phase_passes[0] == 5);
+  CHECK(f.phase_passes[1] == 6);
+  CHECK(f.phase_passes[2] == 5);
+  CHECK(f.phase_passes[3] == 4);
+  // The part beside the sheet, in each of the sheet's 18 passes: the two fields that read the attribute, and the
+  // one that followed the purse through its change (the one that stayed behind fell out).
+  CHECK(f.part_passes == 18);
+  REQUIRE(f.matches.size() == 3);
+  CHECK(f.matches[0].anchor == 0x10);
+  CHECK(f.matches[0].offset == 0x8);
+  CHECK(f.matches[0].equal == 18);
+  CHECK(f.matches[0].of == 18);
+  CHECK(f.matches[0].together == 0);
+  CHECK(f.matches[1].anchor == 0x10);
+  CHECK(f.matches[1].offset == 0x30);
+  CHECK(f.matches[2].anchor == 0x44);
+  CHECK(f.matches[2].offset == 0x20);
+  CHECK(f.matches[2].equal == 18);
+  CHECK(f.matches[2].together == 1);
+  CHECK(f.sheet_classed);
+  CHECK(f.sheet_is_first);
+  CHECK_FALSE(f.sheet_is_second);
+  REQUIRE(f.objects.size() == 2);
+  const lodestar::SheetObject& sd = f.objects[0];
+  const lodestar::SheetObject& sh = f.objects[1];
+  const auto field = [](const lodestar::SheetObject& ob, std::uint32_t offset) -> const lodestar::SheetField* {
+    for (const lodestar::SheetField& r : ob.fields) {
+      if (r.offset == offset) return &r;
+    }
+    return nullptr;
+  };
+  // The save data's object: read to where its memory ends, 20 passes; the count that rose by one at the death, in
+  // the death's phase alone; the play time left out for never keeping still; its two words to objects left out
+  // as addresses.
+  CHECK(sd.there);
+  CHECK(sd.bytes == 0x6000);
+  CHECK(sd.passes == 20);
+  CHECK(sd.moved == 0);
+  REQUIRE(field(sd, 0x94) != nullptr);
+  CHECK(field(sd, 0x94)->first == 12);
+  CHECK(field(sd, 0x94)->last == 13);
+  CHECK(field(sd, 0x94)->changes == 1);
+  CHECK(field(sd, 0x94)->phases == 0b100);
+  CHECK(field(sd, 0xA0) == nullptr);
+  CHECK(sd.restless == 1);
+  // The rises by one, once: the count that is told as a number, the count hidden beside a larger number, and the
+  // flag (marked as rising from nothing). The play time rose every pass, by more: not one of them.
+  CHECK(field(sd, 0xC0) == nullptr);
+  CHECK(field(sd, 0xC4) == nullptr);
+  CHECK(sd.rises_total == 4);
+  REQUIRE(sd.rises.size() == 4);
+  CHECK(sd.rises[0].times == 1);
+  // What rose by one twice, in two phases, and did nothing else: told with its two times.
+  CHECK(sd.rises[3].offset == 0xE0);
+  CHECK(sd.rises[3].times == 2);
+  CHECK(sd.rises[3].phases == 0b1100);
+  CHECK_FALSE(sd.rises[3].from_nothing);
+  CHECK(sd.rises[0].offset == 0x94);
+  CHECK(sd.rises[0].phases == 0b100);
+  CHECK_FALSE(sd.rises[0].from_nothing);
+  CHECK(sd.rises[1].offset == 0xC4);
+  CHECK(sd.rises[1].phases == 0b100);
+  CHECK_FALSE(sd.rises[1].from_nothing);
+  CHECK(sd.rises[2].offset == 0xD0);
+  CHECK(sd.rises[2].from_nothing);
+  CHECK(field(sd, 0x8) == nullptr);
+  CHECK(field(sd, 0xC) == nullptr);
+  CHECK(sd.address_fields == 4);
+  REQUIRE(field(sd, 0x4100) != nullptr);
+  CHECK(field(sd, 0x4100)->last == 3);
+  CHECK(sd.fields_total == sd.fields.size());
+  // The sheet: 18 passes (none while the world loaded), once at another address; the level and the attributes
+  // as they stand, the purse that emptied, the number at the object's end.
+  CHECK(sh.there);
+  CHECK(sh.bytes == 0x1000);
+  CHECK(sh.passes == 18);
+  CHECK(sh.moved == 1);
+  REQUIRE(field(sh, 0x40) != nullptr);
+  CHECK(field(sh, 0x40)->first == 150);
+  CHECK(field(sh, 0x40)->last == 150);
+  CHECK(field(sh, 0x40)->changes == 0);
+  REQUIRE(field(sh, 0x10) != nullptr);
+  CHECK(field(sh, 0x10)->last == 40);
+  REQUIRE(field(sh, 0x44) != nullptr);
+  CHECK(field(sh, 0x44)->first == 48'213);
+  CHECK(field(sh, 0x44)->last == 0);
+  CHECK(field(sh, 0x44)->changes == 1);
+  CHECK(field(sh, 0x44)->phases == 0b100);
+  CHECK(field(sh, 0x48) == nullptr);   // a fraction: above what is told
+  CHECK(field(sh, 0x50) == nullptr);   // an address
+  CHECK(field(sh, 0x54) == nullptr);
+  REQUIRE(field(sh, 0xFF0) != nullptr);
+  // The name: eleven letters from 0x9C on, six fields of text. Not one of them is told, the last (one letter and
+  // nothing after it) included; where the run lies is. The number after it is a field of its own, and told.
+  for (std::uint32_t at = 0x9C; at < 0xB4; at += 4) CHECK(field(sh, at) == nullptr);
+  // The two Hebrew letters (as one number 97,584,592, which is under what is told) and the three Arabic ones
+  // (the last as a number 1,578): never told. The unset number is no text and the number after it is told. The
+  // number after the fraction is lost with it.
+  CHECK(field(sh, 0x60) == nullptr);
+  CHECK(field(sh, 0x70) == nullptr);
+  CHECK(field(sh, 0x74) == nullptr);
+  CHECK(field(sh, 0x80) == nullptr);
+  REQUIRE(field(sh, 0x84) != nullptr);
+  CHECK(field(sh, 0x84)->last == 64);
+  CHECK(field(sh, 0x88) == nullptr);
+  CHECK(field(sh, 0x8C) == nullptr);
+  CHECK(sh.text_fields == 11);
+  REQUIRE(sh.texts.size() == 4);
+  CHECK(sh.texts[0].offset == 0x60);
+  CHECK(sh.texts[0].fields == 1);
+  CHECK(sh.texts[1].offset == 0x70);
+  CHECK(sh.texts[1].fields == 2);
+  CHECK(sh.texts[2].offset == 0x88);
+  CHECK(sh.texts[2].fields == 2);
+  CHECK(sh.texts[3].offset == 0x9C);
+  CHECK(sh.texts[3].fields == 6);
+  for (const lodestar::SheetField& r : sh.fields) {
+    // No told number is made of two letters, in any script, or is a lone letter's code from the texts above.
+    const std::uint16_t low = static_cast<std::uint16_t>(r.last), high = static_cast<std::uint16_t>(r.last >> 16);
+    CHECK_FALSE((low >= 0x20 && low < 0xFFFE && high >= 0x20 && high < 0xFFFE));
+    CHECK(r.last != 0x062A);
+  }
+  REQUIRE(field(sh, 0xB8) != nullptr);
+  CHECK(field(sh, 0xB8)->last == 77);
+  for (const lodestar::SheetField& r : sh.fields) {
+    CHECK(r.first <= lodestar::SheetScan::kMost);
+    CHECK(r.last <= lodestar::SheetScan::kMost);
+  }
+}
+
+TEST_CASE("in game: the sheet scan holds the part of health against the sheet found by the save data's own word") {
+  // The build's layout binds the save data's word to the sheet (as the real game's does since the twentieth
+  // round): the round gives no word of the main player's, and the part must be read all the same.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x100), hero = w.mem.alloc(0x800), save = w.mem.alloc(0x1000);
+  const std::uint64_t sheet = w.mem.alloc(0x1000), holder = w.mem.alloc(0x40), part = w.mem.alloc(0x200);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(w.at("st_save_data"), save);
+  w.mem.put<std::uint64_t>(manager + 0x10, hero);
+  w.mem.put<std::uint64_t>(save + 0x8, sheet);
+  w.mem.put<std::uint64_t>(hero + 0x30, holder);
+  w.mem.put<std::uint64_t>(holder + 0x0, part);
+  w.mem.put<std::uint32_t>(sheet + 0x1C, 120);  // what the character has of something just now
+  w.mem.put<std::uint32_t>(sheet + 0x20, 150);  // and at most
+  w.mem.put<std::uint32_t>(part + 0x148, 120);
+  w.mem.put<std::uint32_t>(part + 0x14C, 150);
+  lodestar::SheetScan::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.image = &w.sys->image();
+  o.save_slot = rva(w.at("st_save_data"));
+  o.manager_slot = rva(w.at("st_characters"));
+  o.main_player_word = 0x10;
+  o.save_sheet_word = 0x8;
+  o.save_first_word = 0x8;
+  o.save_second_word = 0x8;
+  o.parts_at = 0x30;
+  o.vitals_at = 0x0;
+  o.anchors[0] = 0x1C;
+  o.anchors[1] = 0x20;
+  o.anchor_count = 2;
+  lodestar::SheetScan scan(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 10'000'000;
+  const auto pass = [&] {
+    now += 30'000'000;
+    for (int steps = 0; steps < 200; ++steps) {
+      reader.begin_tick();
+      if (scan.step(gt, reader, now)) return;
+    }
+    FAIL("a pass did not end");
+  };
+  // Slowed to a pass every ten seconds: it is not due again until then, and never faster than its own pace.
+  scan.set_every(10'000'000);
+  pass();
+  CHECK_FALSE(scan.due(now + 9'000'000));
+  CHECK(scan.due(now + 10'000'000));
+  scan.set_every(1);
+  pass();
+  CHECK_FALSE(scan.due(now + lodestar::SheetScan::kEveryUs - 1));
+  // It is spent to nothing and comes back: the part's field goes with the sheet's each time.
+  for (const std::uint32_t v : {60u, 0u, 0u, 45u, 120u}) {
+    w.mem.put<std::uint32_t>(sheet + 0x1C, v);
+    w.mem.put<std::uint32_t>(part + 0x148, v);
+    pass();
+  }
+  const lodestar::SheetFound f = scan.found();
+  CHECK(f.passes == 7);
+  CHECK(f.part_passes == 7);
+  // The anchor at nothing reads the same as every empty field of the part in two passes of seven: none of those
+  // comes to nine in ten, and only the field that followed it is told.
+  REQUIRE(f.matches.size() == 2);
+  CHECK(f.matches[0].anchor == 0x1C);
+  CHECK(f.matches[0].offset == 0x148);
+  CHECK(f.matches[0].equal == 7);
+  CHECK(f.matches[0].of == 7);
+  CHECK(f.matches[0].together == 4);
+  CHECK(f.matches[1].anchor == 0x20);
+  CHECK(f.matches[1].offset == 0x14C);
+  CHECK(f.matches[1].together == 0);
+}
+
+TEST_CASE("in game: the watch takes for a clock's hours only a run that steps as the minutes go round") {
+  // A clock as the fake game packs it: the hours 32 bits up, the minutes 16, a count of seconds lowest. Read at a
+  // pace that drifts slowly through the seconds, the seconds' top bits step by one now and then: as often as the
+  // minutes go round, by chance, and never otherwise. They are no hours: they step at other readings than the
+  // minutes go round at. (The two tied, and the lower run in the word won: the fake game's clock in a Debug build.)
+  FakeWorld w;
+  Round r = round_of(w);
+  const lodestar::Namer namer(r.gated.image, w.sys->image(), r.leads, r.ids);
+  lodestar::Watch watch(w.base, r.gated.image.size_of_image, namer.primary_tables(), nullptr);
+  const auto rva = [&](std::uint64_t va) { return static_cast<std::uint32_t>(va - w.base); };
+  const std::uint64_t clock = w.instance("world_clock");
+  lodestar::Watch::Way way{"world_clock", 1012, rva(w.at("st_world_clock")), 0, false, 0, true};
+  REQUIRE(watch.add(way));
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint32_t hour = 9, minute = 10, seconds = 3;
+  std::uint64_t now = 5'000'000;
+  for (int reading = 0; reading < 150; ++reading) {
+    w.mem.put<std::uint64_t>(clock + 0x10, (std::uint64_t{hour} << 32) | (std::uint64_t{minute} << 16) | seconds);
+    now += 1'000'000;
+    reader.begin_tick();
+    (void)watch.step(gt, reader, 1, now);
+    minute = (minute + 1) % 60;        // a game minute a reading: round at readings 50 and 110
+    if (minute == 0) hour = (hour + 1) % 24;
+    if (reading == 30 || reading == 85) seconds += 16;  // the seconds' top bits: 0, 1, 2
+  }
+  const lodestar::WatchFound found = watch.found();
+  REQUIRE(found.objects.size() == 1);
+  const lodestar::WatchObject& c = found.objects[0];
+  REQUIRE_FALSE(c.bits.empty());
+  CHECK(c.bits[0].offset == 0x10);
+  CHECK(c.bits[0].bit == 16);
+  CHECK(c.bits[0].wraps == 2);
+  CHECK(c.bits[0].has_hour);
+  CHECK(c.bits[0].hour_bit == 32);
+  CHECK(c.bits[0].hour_steps == 2);
+}
+
+TEST_CASE("in game: the scan by phases tells where a field or a bit fits the tester's phases, and never a value") {
+  // Invented objects. A menus' object with a field that is 1 while the menu is open, and a flags' word of which
+  // one bit is set then while its low bits never keep still. A part of the main player with a field that reads 3
+  // while it is mounted. A loading object with a count that is one more after each loading screen. And an object
+  // behind a static with no number, copied once in four phases, with a field that reads one thing at the first
+  // place and another at the second.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x100), hero = w.mem.alloc(0x800), holder = w.mem.alloc(0x100);
+  const std::uint64_t part0 = w.mem.alloc(0x400), part1 = w.mem.alloc(0x200);  // the second ends sooner
+  const std::uint64_t menus = w.mem.alloc(0x1000), loading = w.mem.alloc(0x1000), area = w.mem.alloc(0x2000);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x10, hero);
+  w.mem.put<std::uint64_t>(hero + 0x30, holder);
+  w.mem.put<std::uint64_t>(holder + 0x0, part0);
+  w.mem.put<std::uint64_t>(holder + 0x8, part1);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(w.at("st_hud"), loading);
+  w.mem.put<std::uint64_t>(w.at("st_camera"), area);
+  using Scan = lodestar::PhaseScan;
+  Scan::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.image = &w.sys->image();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.main_player_word = 0x10;
+  o.parts_at = 0x30;
+  // Phases: 0 the stand, 1 the menu open, 2 closed, 3 mounted, 4 on foot, 5 at the second place, 6 back.
+  const std::uint32_t all = 0x7F;
+  o.targets.push_back({Scan::kStatic, 1010, rva(w.at("st_menus")), 0, 1, 0x1000, all, false});
+  o.targets.push_back({Scan::kStatic, 1011, rva(w.at("st_hud")), 0, 1, 0x1000, all, false});
+  o.targets.push_back({Scan::kPlayer, 0, 0, 0, 2, 0x800, all, false});
+  o.targets.push_back({Scan::kPart, 0, 0, 0, 2, 0x400, all, false});
+  o.targets.push_back({Scan::kPart, 0, 0, 1, 2, 0x400, all, false});
+  o.targets.push_back({Scan::kPart, 0, 0, 2, 2, 0x400, all, false});  // no such part: never copied
+  o.targets.push_back({Scan::kStatic, 0, rva(w.at("st_camera")), 0, 3, 0x2000, 0b1110001, true});
+  Scan::Pattern menu{Scan::kLevel, 1, 0b0000010, 0b0000101, {}};
+  Scan::Pattern mounted{Scan::kLevel, 2, 0b0001000, 0b0010100, {}};
+  Scan::Pattern loadings{Scan::kCount, 1, 0b1110000, 0, {}};
+  loadings.count[5] = 1;
+  loadings.count[6] = 2;
+  Scan::Pattern place{Scan::kLevel, 3, 0b0100000, 0b1010001, {}, true};  // a number: no bit by itself
+  o.patterns = {menu, mounted, loadings, place};
+  Scan scan(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 10'000'000;
+  std::uint32_t churn = 0;
+  const auto state = [&](std::uint32_t phase) {
+    w.mem.put<std::uint32_t>(menus + 0x20, phase == 1 ? 1 : 0);
+    w.mem.put<std::uint32_t>(part1 + 0x18, phase == 3 ? 3 : 0);
+    w.mem.put<std::uint32_t>(loading + 0x8, 7 + (phase >= 5 ? 1 : 0) + (phase >= 6 ? 1 : 0));
+    w.mem.put<std::uint32_t>(area + 0x1F00, phase == 5 ? 6'102'000 : 6'100'004);
+    w.mem.put<std::uint32_t>(area + 0x10, 500 + phase);  // changes with every phase: fits nothing
+  };
+  // One second of the round: the low bits of the flags' word change every second, bit 5 with the menu.
+  const auto second = [&](std::uint32_t phase) {
+    now += 1'000'000;
+    churn = churn * 1'103'515'245u + 12'345u;  // (a plain count read every other second keeps its lowest bit)
+    w.mem.put<std::uint32_t>(menus + 0x40, ((churn >> 16) & 7) | (phase == 1 ? 0x20u : 0u));
+    for (int steps = 0; steps < 40 && scan.due(now); ++steps) {
+      reader.begin_tick();
+      (void)scan.step(gt, reader, now);
+    }
+  };
+  CHECK_FALSE(scan.due(now));  // no mark yet
+  for (std::uint32_t phase = 0; phase < 7; ++phase) {
+    state(phase);
+    scan.mark(now);
+    CHECK_FALSE(scan.due(now + 1'000'000));  // the first second and a half after a mark is left alone
+    for (int s = 0; s < 8; ++s) second(phase);
+    // The tester does what the next task asks before its mark: the scan's window is over by then.
+    now += 4'000'000;
+    CHECK_FALSE(scan.due(now));
+    state(phase + 1);
+    second(phase);
+  }
+  const lodestar::PhaseFound f = scan.found();
+  CHECK(f.phase == 6);
+  CHECK(f.absent == 0);
+  CHECK(f.passes >= 21);  // three passes or more in each phase's window
+  CHECK(f.targets_total == 7);
+  CHECK(f.targets_copied == 6);
+  REQUIRE(f.patterns.size() == 4);
+  const auto target = [&](const lodestar::PhaseHit& h) { return f.targets.at(h.target); };
+  // The menu: the field as a whole (nothing outside, 1 inside, one bit apart), and the one bit of the flags' word.
+  const lodestar::PhasePatternFound& m = f.patterns[0];
+  CHECK(m.targets == 2);
+  CHECK(m.wholes == 1);
+  CHECK(m.bits == 1);
+  REQUIRE(m.hits.size() == 2);
+  CHECK(target(m.hits[0]).id == 1010);
+  CHECK(m.hits[0].offset == 0x20);
+  CHECK(m.hits[0].whole);
+  CHECK(m.hits[0].one_bit);
+  CHECK(m.hits[0].bit == 0);
+  CHECK(m.hits[0].off_zero);
+  CHECK(m.hits[0].on_small);
+  CHECK(m.hits[1].offset == 0x40);
+  CHECK_FALSE(m.hits[1].whole);
+  CHECK(m.hits[1].bit == 5);
+  // Mounted: the part's field, in the part that ends sooner than was asked for.
+  const lodestar::PhasePatternFound& r = f.patterns[1];
+  CHECK(r.targets == 3);
+  REQUIRE(r.hits.size() == 1);
+  CHECK(target(r.hits[0]).kind == Scan::kPart);
+  CHECK(target(r.hits[0]).part == 1);
+  CHECK(target(r.hits[0]).bytes == 0x200);
+  CHECK(r.hits[0].offset == 0x18);
+  CHECK(r.hits[0].whole);
+  CHECK_FALSE(r.hits[0].one_bit);
+  CHECK(r.hits[0].on_small);
+  // The loading screens: the count, and nothing else.
+  const lodestar::PhasePatternFound& l = f.patterns[2];
+  REQUIRE(l.hits.size() == 1);
+  CHECK(target(l.hits[0]).id == 1011);
+  CHECK(l.hits[0].offset == 0x8);
+  // The place: one copy in each of four phases, and the one field that is the same three times and another once.
+  const lodestar::PhasePatternFound& a = f.patterns[3];
+  CHECK(a.targets == 1);
+  REQUIRE(a.hits.size() == 1);
+  CHECK(target(a.hits[0]).kind == Scan::kStatic);
+  CHECK(target(a.hits[0]).id == 0);
+  CHECK(target(a.hits[0]).copies == 4);
+  CHECK(target(a.hits[0]).phases_seen == 0b1110001);
+  CHECK(a.hits[0].offset == 0x1F00);
+  CHECK(a.hits[0].whole);
+  CHECK_FALSE(a.hits[0].off_zero);
+  CHECK_FALSE(a.hits[0].on_small);
+  // The report holds the section, and lints.
+  lodestar::Found found;
+  found.phases = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"phase_scan\": {") != std::string::npos);
+  CHECK(text->find("\"phase_pattern\": \"menu_open\"") != std::string::npos);
+  CHECK(text->find("\"fits_cut\": false") != std::string::npos);
+  CHECK(text->find("\"fit_rows\": [") != std::string::npos);
+  CHECK(text->find("6102000") == std::string::npos);
+  CHECK(text->find("6100004") == std::string::npos);
+  // The section at its most: seven patterns with every fit the scan lists, every number at its longest, and every
+  // target told. It is written, it lints, and it leaves room for the rest of a round in the kind's megabyte.
+  lodestar::Found most;
+  lodestar::PhaseFound big;
+  for (std::size_t i = 0; i < Scan::kMaxTargets; ++i) {
+    big.targets.push_back({Scan::kStatic, 0, 0x7FFF'FFF0u, 31, 3, 0x2000, 255, 0xFFFF});
+  }
+  for (std::uint32_t pi = 0; pi < 7; ++pi) {
+    lodestar::PhasePatternFound p;
+    p.pattern = pi;
+    p.targets = Scan::kMaxTargets;
+    p.wholes = p.bits = 1'000'000;
+    p.cut = true;
+    p.hits.assign(Scan::kListed, lodestar::PhaseHit{Scan::kMaxTargets - 1, 0x1FFC, true, 31, true, true, true});
+    big.patterns.push_back(std::move(p));
+  }
+  most.phases = std::move(big);
+  const auto full = lodestar::write_report(most);
+  REQUIRE(full.has_value());
+  CHECK(full->size() < 768 * 1024);
+  CHECK(full->size() > 256 * 1024);  // (a fit is one number: target, offset, bit and notes packed)
+  MESSAGE("the scan by phases at its most: " << full->size() << " bytes");
+  const en::gal::report::Vocabulary* vocabularies[] = {&lodestar::vocabulary()};
+  CHECK(en::gal::report::lint(*full, vocabularies).has_value());
+  CHECK(en::gal::report::lint(*text, vocabularies).has_value());
+}
+

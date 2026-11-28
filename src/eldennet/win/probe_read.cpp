@@ -46,6 +46,7 @@
 #include <cstdio>
 #include <cstring>
 #include <map>
+#include <mutex>
 #include <optional>
 #include <set>
 #include <span>
@@ -94,6 +95,47 @@ constexpr std::size_t kFlagHops = 8;            // objects one step on from the 
 constexpr std::size_t kFlagHopsDeeper = 4;      // objects one step more, from each of those
 constexpr std::size_t kFlagHopsDeeperAll = 32;  // and of those in all
 constexpr std::uint64_t kBackendEveryUs = 10'000'000;  // EldenNet's own reader on the flags: every ten seconds
+constexpr std::uint64_t kWorldEveryUs = 1'000'000;     // and on the world's leads: once a second
+// The survey's open candidates of the eighteenth round (a character's object; our own numbers, leads): two places
+// for the type, the block a character is in now and two places for the map it belongs to, and the dead bit with its
+// two rivals (the byte times 8, plus the bit).
+constexpr std::uint32_t kTypeAtA = 0x68, kTypeAtB = 0x40, kDesignNpcType = 5;
+constexpr std::uint32_t kBlockNowAt = 0x38, kBlockHomeAtA = 0x70, kBlockHomeAtB = 0xC;
+constexpr std::uint32_t kDeadBit = 0x1C6 * 8 + 0, kDeadRivalA = 0x1C6 * 8 + 1, kDeadRivalB = 0x53B * 8 + 4;
+// The sheet's plan (the twentieth round). The sheet's place in the main player's object and the two words of the
+// save data's object it may be behind are the fifteenth round's leads (our own numbers); where the build's layout
+// binds save_data.player_data, that field is used instead.
+constexpr std::uint32_t kSheetAt = 0x580, kSaveSheetWordA = 0x8, kSaveSheetWordB = 0x10;
+// The twenty-first round (the stay's plan). The sheet's numbers the main player's part of health is held against:
+// the twentieth round's leads for the health, the focus and the stamina, each as it is now and at its most (our
+// numbers, from the sheet scan against the owner's own screen; WHY§655). The stay's marks: 1 the load, 2 the stand,
+// 3 the death, 4 the stay. And the pace of the survey once the death is twenty seconds gone.
+constexpr std::uint32_t kSheetAnchors[] = {0x10, 0x14, 0x1C, 0x20, 0x2C, 0x30};
+constexpr std::uint32_t kStayDeathMark = 3, kStayEndMark = 4;
+constexpr std::uint64_t kStaySettleUs = 20'000'000, kStaySlowUs = 10'000'000;
+constexpr std::uint32_t kStayClockTicks = 20, kStayPlayRises = 20;
+// The twenty-second round (the tour's plan). Its marks: 1 the load, 2 the menu open, 3 the menu closed, 4 the
+// sprints' end, 5 mounted, 6 on foot, 7 the other grace, 8 back, 9 locked on, 10 released, 11 the death, 12 the
+// stay's end. The scan by phases counts from the first mark (its phase is the mark less one). Its targets' groups,
+// and the phases its patterns name: a state against the two quiet phases before it (the load's stand, and the
+// sprints after the menu is closed); the place against the three stands at the first grace. The phase after the
+// dismount is named by none: the tester opens the map in it, and the world goes soon after.
+constexpr std::uint32_t kTourDeathMark = 11, kTourEndMark = 12;
+constexpr std::uint32_t kTourManagers = 1, kTourPlayer = 2, kTourStatics = 3;
+constexpr std::uint32_t kTourStates = 0x1FF;                              // phases 0 to 8
+constexpr std::uint32_t kTourQuiet = (1u << 0) | (1u << 2);               // the stand, the sprints
+constexpr std::uint32_t kTourMenu = 1u << 1, kTourMounted = 1u << 4, kTourLocked = 1u << 8;
+constexpr std::uint32_t kTourThere = 1u << 6, kTourBack = 1u << 7;        // the other grace, the first again
+constexpr std::uint32_t kTourPlaces = kTourQuiet | kTourThere | kTourBack;
+constexpr std::size_t kTourSheetNumbers = 512;  // the sheet's numbers told an object: they are not this round's aim
+
+// The DLL's own bytes on its heap (alloc_count.cpp, the probe build's).
+}  // namespace
+std::uint64_t own_bytes() noexcept;
+namespace {
+constexpr std::uint32_t kSheetRideEndMark = 3;      // plan 2: the mark that ends the ride
+constexpr std::uint32_t kBlockNone = 0xFFFF'FFFFu;  // what a character with no block may hold there (to be seen)
+constexpr std::uint32_t kSurveyMark = 1;               // plan 1: the mark at which the tester stands in the world
 constexpr std::size_t kBackendFlags = 64;              // flags it is asked for at most
 constexpr std::uint64_t kSearchShareUs = 4'000;  // of each step of the reader's thread, for all the searches together
 
@@ -219,6 +261,7 @@ class Body final : public en::gal::TaskBody {
       block::reader_thread(GetCurrentThreadId());
       reader_.bind_thread();
     }
+    const std::uint64_t step_began = quiet_.now_us();
     trial_.run(gt, frame);
     reader_.begin_tick();
     auto* slots = slots_.load(std::memory_order_acquire);
@@ -232,6 +275,11 @@ class Body final : public en::gal::TaskBody {
     // The state search's pass, while one is asked for, has the searches' whole share to itself: the game must stay
     // in the state the tester put it in until the pass is through, so it is to be quick; the others wait.
     auto* state = state_.load(std::memory_order_acquire);
+    // In the stay's plan the passes of the parts watch, the survey and the sheet scan leave every other step to the
+    // searches that share one: in the twentieth round they took nearly every step between them, the watch made 21
+    // passes in a whole session, and the clock and the play time went without their second reading.
+    yield_turn_ = !yield_turn_;
+    const bool yield = yield_turn_ && fair_.load(std::memory_order_acquire);
     if (state != nullptr && state->due()) {
       const std::uint64_t start = quiet_.now_us();
       for (;;) {
@@ -259,6 +307,22 @@ class Body final : public en::gal::TaskBody {
       watch = nullptr;
       sweep = nullptr;
       tree = nullptr;
+    } else if (auto* parts = parts_.load(std::memory_order_acquire);
+               !yield && parts != nullptr && parts->due(quiet_.now_us())) {
+      // The parts watch's pass, once a second: some forty reads, and the tester's phases are short. It goes before
+      // the character search's look, which may take a minute (71 s in the sixteenth round) and left the watch five
+      // standing passes then.
+      const std::uint64_t start = quiet_.now_us();
+      for (;;) {
+        const bool ended = parts->step(gt, reader_, quiet_.now_us());
+        if (ended || reader_.spent() || quiet_.now_us() - start >= kSearchShareUs) break;
+      }
+      slots = nullptr;
+      members = nullptr;
+      rising = nullptr;
+      watch = nullptr;
+      sweep = nullptr;
+      tree = nullptr;
     } else if (auto* chars = chars_.load(std::memory_order_acquire); chars != nullptr && chars->due()) {
       // The character search's look, next: it too reads the game in the state the tester put it in.
       const std::uint64_t start = quiet_.now_us();
@@ -272,12 +336,12 @@ class Body final : public en::gal::TaskBody {
       watch = nullptr;
       sweep = nullptr;
       tree = nullptr;
-    } else if (auto* parts = parts_.load(std::memory_order_acquire);
-               parts != nullptr && parts->due(quiet_.now_us())) {
-      // The parts watch's pass, once a second: some forty reads, and the tester's phases are short.
+    } else if (auto* survey = survey_.load(std::memory_order_acquire);
+               !yield && survey != nullptr && survey->due(quiet_.now_us())) {
+      // The character survey's pass (plan 1), every two seconds: some hundred and fifty reads.
       const std::uint64_t start = quiet_.now_us();
       for (;;) {
-        const bool ended = parts->step(gt, reader_, quiet_.now_us());
+        const bool ended = survey->step(gt, reader_, quiet_.now_us());
         if (ended || reader_.spent() || quiet_.now_us() - start >= kSearchShareUs) break;
       }
       slots = nullptr;
@@ -286,7 +350,39 @@ class Body final : public en::gal::TaskBody {
       watch = nullptr;
       sweep = nullptr;
       tree = nullptr;
-    } else if (tree != nullptr) {
+    } else if (auto* sheet = sheet_.load(std::memory_order_acquire);
+               !yield && sheet != nullptr && sheet->due(quiet_.now_us())) {
+      // The sheet scan's pass (plan 2), every two seconds: a dozen reads, eight of them of 16 KiB.
+      const std::uint64_t start = quiet_.now_us();
+      for (;;) {
+        const bool ended = sheet->step(gt, reader_, quiet_.now_us());
+        if (ended || reader_.spent() || quiet_.now_us() - start >= kSearchShareUs) break;
+      }
+      slots = nullptr;
+      members = nullptr;
+      rising = nullptr;
+      watch = nullptr;
+      sweep = nullptr;
+      tree = nullptr;
+    } else if (auto* phases = phase_.load(std::memory_order_acquire);
+               !yield && phases != nullptr && phases->due(quiet_.now_us())) {
+      // The scan by phases' pass (plan 4), in the seconds after a mark: some sixty reads, and once a phase the
+      // statics' objects (some two hundred more).
+      const std::uint64_t start = quiet_.now_us();
+      for (;;) {
+        const bool ended = phases->step(gt, reader_, quiet_.now_us());
+        if (ended || reader_.spent() || quiet_.now_us() - start >= kSearchShareUs) break;
+      }
+      slots = nullptr;
+      members = nullptr;
+      rising = nullptr;
+      watch = nullptr;
+      sweep = nullptr;
+      tree = nullptr;
+    } else if (!yield && tree != nullptr) {
+      // (In the stay's plan the tree's walk leaves the yielded steps to the shared searches too, where it has its
+      // part among them: in the twenty-first round it took every step the scans left, for five minutes, and the
+      // watch made no pass from the 35th second to the 333rd; the stay's verdict came twenty seconds late.)
       // The tree's walk, likewise, until it is through: it is read once, and what the round compares waits for it.
       // With a share among the others it took seven minutes, and the eleventh round's session ended 47 records
       // short of it; alone it takes about one.
@@ -365,8 +461,20 @@ class Body final : public en::gal::TaskBody {
           }
           flag_version_.store(snapshot_.flags->watch_version, std::memory_order_release);
         }
+      } else if (frame.qpc_now_us - world_at_us_ >= kWorldEveryUs) {
+        // EldenNet's own reader on the world's leads (WHY§567 to §569): the game's state's slot, the main player
+        // with its health and position, and the near list, through the build's layout, once a second.
+        // In the survey's plan every other frame also reads the near list's characters' other fields, through the
+        // layout: one copy of each at the layout's size, every two seconds, as the survey's own passes.
+        world_at_us_ = frame.qpc_now_us;
+        world_fields_now_ = world_fields_.load(std::memory_order_acquire) && !world_fields_now_;
+        world_frame(backend->world_alone(gt, world_fields_now_));
+
       }
     }
+    // This step's time at work, by our own clock, added to the thread's sum.
+    busy_us_ += quiet_.now_us() - step_began;
+    busy_ms_.store(busy_us_ / 1000, std::memory_order_relaxed);
     steps_.fetch_add(1, std::memory_order_release);
   }
 
@@ -385,6 +493,13 @@ class Body final : public en::gal::TaskBody {
   void set_chars(lodestar::CharSearch* chars) noexcept { chars_.store(chars, std::memory_order_release); }
   void set_pair(lodestar::PairSearch* pair) noexcept { pair_.store(pair, std::memory_order_release); }
   void set_parts(lodestar::PartsWatch* parts) noexcept { parts_.store(parts, std::memory_order_release); }
+  void set_survey(lodestar::CharSurvey* survey) noexcept { survey_.store(survey, std::memory_order_release); }
+  void set_sheet(lodestar::SheetScan* sheet) noexcept { sheet_.store(sheet, std::memory_order_release); }
+  void set_phase(lodestar::PhaseScan* phase) noexcept { phase_.store(phase, std::memory_order_release); }
+  // The time this thread has spent at work in its steps so far, in milliseconds, by our own clock (each step from
+  // its begin to its end): for the engine's count of what the reader costs (S10.3.a). No thread time is asked of
+  // Windows: that would be one import more.
+  [[nodiscard]] std::uint64_t busy_ms() const noexcept { return busy_ms_.load(std::memory_order_relaxed); }
   // EldenNet's own reader: built by T1 over this thread's careful reads, stepped here. A list of flags is handed
   // over by its address; T1 keeps every list it ever handed over.
   struct FlagList {
@@ -398,6 +513,17 @@ class Body final : public en::gal::TaskBody {
     std::uint32_t version = 0;  // the list the states belong to
     std::array<std::uint8_t, kBackendFlags> states{};  // bit 0: valid; bit 1: set
   };
+  // The tester's next mark, from T1: the world reader's frames are counted by the marks so far.
+  void world_mark() noexcept { world_marks_.fetch_add(1, std::memory_order_release); }
+  // Whether the world reader's frames also read the list's characters' other fields (the survey's plan).
+  void set_world_fields(bool on) noexcept { world_fields_.store(on, std::memory_order_release); }
+  // Whether the scans with a step to themselves leave every other step to the searches that share one.
+  void set_fair(bool on) noexcept { fair_.store(on, std::memory_order_release); }
+  // What the world reader's frames gave so far, for T1 (a copy, under the lock T2 only ever tries).
+  [[nodiscard]] lodestar::WorldRead world_read() const {
+    const std::lock_guard<std::mutex> lock(world_mutex_);
+    return world_shared_;
+  }
   [[nodiscard]] en::gal::SysLayer& careful_sys() noexcept { return quiet_; }
   void set_backend(en::gal::ErBackend* backend) noexcept { backend_.store(backend, std::memory_order_release); }
   void set_flag_list(const FlagList* list) noexcept { flag_list_.store(list, std::memory_order_release); }
@@ -427,11 +553,285 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::CharSearch*> chars_{nullptr};
   std::atomic<lodestar::PairSearch*> pair_{nullptr};
   std::atomic<lodestar::PartsWatch*> parts_{nullptr};
+  std::atomic<lodestar::CharSurvey*> survey_{nullptr};
+  std::atomic<lodestar::SheetScan*> sheet_{nullptr};
+  std::atomic<lodestar::PhaseScan*> phase_{nullptr};
+  std::atomic<std::uint64_t> busy_ms_{0};
+  std::uint64_t busy_us_ = 0;
   std::atomic<en::gal::ErBackend*> backend_{nullptr};
   std::atomic<const FlagList*> flag_list_{nullptr};
   en::proto::WorldSnapshot snapshot_;  // the backend's, of which only the flags are filled
   bool backend_bound_ = false;
   std::uint64_t backend_at_us_ = 0;
+
+  // One frame of the world reader, counted by the marks so far. Nothing is allocated here: the lists were sized
+  // when the body was made. The position stays on this thread: only whether it moved is kept.
+  void world_frame(const en::gal::ErBackend::WorldAlone& a) {
+    lodestar::WorldRead& w = world_local_;
+    const std::size_t span =
+        std::min<std::size_t>(world_marks_.load(std::memory_order_acquire), lodestar::WorldRead::kSpans - 1);
+    w.lacks = a.lacks;
+    ++w.calls;
+    ++w.calls_by[span];
+    w.player_by[span] += a.player ? 1 : 0;
+    w.hp_zero_by[span] += a.hp && a.hp->cur == 0 ? 1 : 0;
+    // The clock and the play time against the frame's before: whether the minute stepped on, and the time rose.
+    if (a.clock) {
+      ++w.clock_frames;
+      if (world_clock_prev_) {
+        const unsigned before = world_clock_prev_->h * 60u + world_clock_prev_->m;
+        const unsigned now = a.clock->h * 60u + a.clock->m;
+        ++(now == before ? w.clock_same : now == (before + 1) % 1440 ? w.clock_steps : w.clock_jumps);
+      }
+    }
+    world_clock_prev_ = a.clock;
+    if (a.play_time) {
+      ++w.play_frames;
+      if (world_play_prev_) {
+        w.play_rose += *a.play_time > *world_play_prev_ ? 1 : 0;
+        w.play_fell += *a.play_time < *world_play_prev_ ? 1 : 0;
+      }
+    }
+    world_play_prev_ = a.play_time;
+    // The sheet through the layout: the level and the name's length stay on this thread; only that they were
+    // there, and whether they changed, is counted.
+    if (a.sheet) {
+      ++w.sheet_frames;
+      if (a.level) {
+        ++w.level_frames;
+        if (world_level_prev_ && *world_level_prev_ != *a.level) ++w.level_changes;
+        world_level_prev_ = a.level;
+      }
+      if (a.name_units) {
+        ++w.name_frames;
+        if (world_name_prev_ && *world_name_prev_ != *a.name_units) ++w.name_changes;
+        world_name_prev_ = a.name_units;
+      }
+    }
+    // The focus and the stamina through the layout: the values stay on this thread.
+    if (a.fp) {
+      ++w.fp_frames;
+      w.fp_over += a.fp->max == 0 || a.fp->cur > a.fp->max ? 1 : 0;
+      if (world_fp_prev_ && *world_fp_prev_ != a.fp->cur) ++w.fp_changes_by[span];
+      world_fp_prev_ = a.fp->cur;
+    }
+    if (a.stamina) {
+      ++w.stamina_frames;
+      w.stamina_over += a.stamina->max == 0 || a.stamina->cur > a.stamina->max ? 1 : 0;
+      if (world_stamina_prev_ && *world_stamina_prev_ != a.stamina->cur) ++w.stamina_changes_by[span];
+      world_stamina_prev_ = a.stamina->cur;
+    }
+    // The count of deaths against the health's own falls to nothing.
+    if (a.deaths) {
+      ++w.deaths_frames;
+      if (world_deaths_prev_ && *a.deaths != *world_deaths_prev_) {
+        ++(*a.deaths == *world_deaths_prev_ + 1 ? w.deaths_rose : w.deaths_other);
+      }
+      world_deaths_prev_ = a.deaths;
+    }
+    if (a.hp) {
+      if (a.hp->cur == 0 && world_hp_prev_ && *world_hp_prev_ != 0) ++w.hp_falls;
+      world_hp_prev_ = a.hp->cur;
+    }
+    w.state_frames += a.state ? 1 : 0;
+    w.slot_frames += a.save_slot && *a.save_slot >= 0 ? 1 : 0;
+    w.player_frames += a.player ? 1 : 0;
+    if (a.hp) {
+      ++w.hp_frames;
+      w.hp_over += a.hp->max == 0 || a.hp->cur > a.hp->max ? 1 : 0;
+    }
+    w.list_frames += a.list ? 1 : 0;
+    w.near_most = std::max(w.near_most, a.near_all);
+    w.near_read += a.near_read;
+    w.near_chr += a.near_chr;
+    w.near_distance += a.near_distance;
+    w.near_rising += a.near_rising;
+    if (a.pos) {
+      ++w.pos_frames;
+      if (world_prev_ok_ && world_prev_span_ == span) {
+        ++w.pos_frames_by[span];
+        const float dx = (*a.pos)[0] - world_prev_[0], dz = (*a.pos)[2] - world_prev_[2];
+        if (std::fabs(dx) > 0.01f || std::fabs(dz) > 0.01f) ++w.pos_moved_by[span];
+      }
+      world_prev_ = *a.pos;
+      world_prev_span_ = span;
+    }
+    world_prev_ok_ = a.pos.has_value();
+    w.fields_bound = a.fields_bound;
+    if (a.fields) {
+      ++w.fields_frames;
+      w.chr_self += a.near_self;
+      w.chr_object += a.near_object;
+      w.chr_handle += a.near_handle;
+      w.chr_param += a.near_param;
+      w.chr_kin += a.near_kin;
+      w.chr_entity += a.near_entity;
+      w.chr_dead += a.near_dead;
+      w.chr_on_screen += a.near_on_screen;
+      w.handles_shared += a.near_handles < a.near_handle ? 1 : 0;
+      w.objects_most = std::max(w.objects_most, a.near_object);
+      w.handles_most = std::max(w.handles_most, a.near_handles);
+      w.kinds_most = std::max(w.kinds_most, a.near_kinds);
+      w.entities_most = std::max(w.entities_most, a.near_entities);
+      w.teams_most = std::max(w.teams_most, a.near_teams);
+      w.team_group_most = std::max(w.team_group_most, a.near_team_most);
+      if (a.self_object) {
+        ++w.self_frames;
+        w.self_handle_frames += a.self_handle ? 1 : 0;
+        w.self_param_frames += a.self_param ? 1 : 0;
+        w.self_dead_frames += a.self_dead ? 1 : 0;
+        w.self_team_alone_frames += a.self_team_alone ? 1 : 0;
+        // The twentieth round: the main player's type, its block (kept on this thread: only whether it changed is
+        // told), and its dead bit by the tester's marks and against a health that reads nothing.
+        w.self_type_none_frames += a.self_type_none ? 1 : 0;
+        ++w.self_frames_by[span];
+        w.self_dead_by[span] += a.self_dead ? 1 : 0;
+        if (a.self_block) {
+          ++w.self_block_frames;
+          if (world_block_prev_ && *world_block_prev_ != *a.self_block) ++w.self_block_changes_by[span];
+          world_block_prev_ = a.self_block;
+        }
+        if (a.hp && a.hp->cur == 0) {
+          ++w.zero_fields_frames;
+          w.dead_at_zero += a.self_dead ? 1 : 0;
+        }
+      }
+      w.chr_block += a.near_block;
+      w.chr_block_self += a.near_block_self;
+      w.chr_type_main += a.near_type_most;
+      w.types_most = std::max(w.types_most, a.near_types);
+      w.chr_object_by[span] += a.near_object;
+      w.chr_dead_by[span] += a.near_dead;
+      w.chr_on_screen_by[span] += a.near_on_screen;
+    }
+    // The span's first frame: what the reader read just after the tester's mark (at the title's mark, the title).
+    if (world_at_set_[span] == 0) {
+      lodestar::WorldAt& at = w.at_marks[span];
+      at = lodestar::WorldAt{};
+      at.mark = static_cast<std::uint32_t>(span);
+      at.there = a.state;
+      at.loaded = a.save_slot && *a.save_slot >= 0;
+      at.slot = at.loaded ? static_cast<std::uint32_t>(*a.save_slot) : 0;
+      at.player = a.player;
+      at.has_hp = a.hp.has_value();
+      at.hp = a.hp ? a.hp->cur : 0;
+      at.max_hp = a.hp ? a.hp->max : 0;
+      at.near_all = a.near_all;
+      world_at_set_[span] = 1;
+    }
+    const std::unique_lock<std::mutex> lock(world_mutex_, std::try_to_lock);
+    if (!lock.owns_lock()) return;  // T1 is copying the last one: the next frame publishes
+    world_shared_.lacks = w.lacks;
+    world_shared_.calls = w.calls;
+    world_shared_.state_frames = w.state_frames;
+    world_shared_.slot_frames = w.slot_frames;
+    world_shared_.player_frames = w.player_frames;
+    world_shared_.hp_frames = w.hp_frames;
+    world_shared_.hp_over = w.hp_over;
+    world_shared_.pos_frames = w.pos_frames;
+    world_shared_.list_frames = w.list_frames;
+    world_shared_.near_most = w.near_most;
+    world_shared_.near_read = w.near_read;
+    world_shared_.near_chr = w.near_chr;
+    world_shared_.near_distance = w.near_distance;
+    world_shared_.near_rising = w.near_rising;
+    std::copy(w.pos_frames_by.begin(), w.pos_frames_by.end(), world_shared_.pos_frames_by.begin());
+    std::copy(w.pos_moved_by.begin(), w.pos_moved_by.end(), world_shared_.pos_moved_by.begin());
+    std::copy(w.at_marks.begin(), w.at_marks.end(), world_shared_.at_marks.begin());
+    world_shared_.fields_bound = w.fields_bound;
+    world_shared_.fields_frames = w.fields_frames;
+    world_shared_.chr_self = w.chr_self;
+    world_shared_.chr_object = w.chr_object;
+    world_shared_.chr_handle = w.chr_handle;
+    world_shared_.chr_param = w.chr_param;
+    world_shared_.chr_kin = w.chr_kin;
+    world_shared_.chr_entity = w.chr_entity;
+    world_shared_.chr_dead = w.chr_dead;
+    world_shared_.chr_on_screen = w.chr_on_screen;
+    world_shared_.handles_shared = w.handles_shared;
+    world_shared_.objects_most = w.objects_most;
+    world_shared_.handles_most = w.handles_most;
+    world_shared_.kinds_most = w.kinds_most;
+    world_shared_.entities_most = w.entities_most;
+    world_shared_.teams_most = w.teams_most;
+    world_shared_.team_group_most = w.team_group_most;
+    world_shared_.self_frames = w.self_frames;
+    world_shared_.self_handle_frames = w.self_handle_frames;
+    world_shared_.self_param_frames = w.self_param_frames;
+    world_shared_.self_dead_frames = w.self_dead_frames;
+    world_shared_.self_team_alone_frames = w.self_team_alone_frames;
+    std::copy(w.chr_object_by.begin(), w.chr_object_by.end(), world_shared_.chr_object_by.begin());
+    std::copy(w.chr_dead_by.begin(), w.chr_dead_by.end(), world_shared_.chr_dead_by.begin());
+    std::copy(w.chr_on_screen_by.begin(), w.chr_on_screen_by.end(), world_shared_.chr_on_screen_by.begin());
+    world_shared_.chr_block = w.chr_block;
+    world_shared_.chr_block_self = w.chr_block_self;
+    world_shared_.chr_type_main = w.chr_type_main;
+    world_shared_.types_most = w.types_most;
+    world_shared_.self_type_none_frames = w.self_type_none_frames;
+    world_shared_.self_block_frames = w.self_block_frames;
+    world_shared_.zero_fields_frames = w.zero_fields_frames;
+    world_shared_.dead_at_zero = w.dead_at_zero;
+    world_shared_.clock_frames = w.clock_frames;
+    world_shared_.clock_steps = w.clock_steps;
+    world_shared_.clock_same = w.clock_same;
+    world_shared_.clock_jumps = w.clock_jumps;
+    world_shared_.play_frames = w.play_frames;
+    world_shared_.play_rose = w.play_rose;
+    world_shared_.play_fell = w.play_fell;
+    world_shared_.sheet_frames = w.sheet_frames;
+    world_shared_.level_frames = w.level_frames;
+    world_shared_.level_changes = w.level_changes;
+    world_shared_.name_frames = w.name_frames;
+    world_shared_.name_changes = w.name_changes;
+    world_shared_.fp_frames = w.fp_frames;
+    world_shared_.fp_over = w.fp_over;
+    world_shared_.stamina_frames = w.stamina_frames;
+    world_shared_.stamina_over = w.stamina_over;
+    world_shared_.deaths_frames = w.deaths_frames;
+    world_shared_.deaths_rose = w.deaths_rose;
+    world_shared_.deaths_other = w.deaths_other;
+    world_shared_.hp_falls = w.hp_falls;
+    for (const auto by : {&lodestar::WorldRead::self_frames_by, &lodestar::WorldRead::self_dead_by,
+                          &lodestar::WorldRead::self_block_changes_by, &lodestar::WorldRead::calls_by,
+                          &lodestar::WorldRead::player_by, &lodestar::WorldRead::hp_zero_by,
+                            &lodestar::WorldRead::fp_changes_by, &lodestar::WorldRead::stamina_changes_by}) {
+      std::copy((w.*by).begin(), (w.*by).end(), (world_shared_.*by).begin());
+    }
+  }
+  static lodestar::WorldRead sized_world() {
+    lodestar::WorldRead w;
+    w.pos_frames_by.assign(lodestar::WorldRead::kSpans, 0);
+    w.pos_moved_by.assign(lodestar::WorldRead::kSpans, 0);
+    w.at_marks.assign(lodestar::WorldRead::kSpans, lodestar::WorldAt{});
+    w.chr_object_by.assign(lodestar::WorldRead::kSpans, 0);
+    w.chr_dead_by.assign(lodestar::WorldRead::kSpans, 0);
+    w.chr_on_screen_by.assign(lodestar::WorldRead::kSpans, 0);
+    for (const auto by : {&lodestar::WorldRead::self_frames_by, &lodestar::WorldRead::self_dead_by,
+                          &lodestar::WorldRead::self_block_changes_by, &lodestar::WorldRead::calls_by,
+                          &lodestar::WorldRead::player_by, &lodestar::WorldRead::hp_zero_by,
+                            &lodestar::WorldRead::fp_changes_by, &lodestar::WorldRead::stamina_changes_by}) {
+      (w.*by).assign(lodestar::WorldRead::kSpans, 0);
+    }
+    return w;
+  }
+  std::uint64_t world_at_us_ = 0;
+  std::atomic<bool> world_fields_{false};
+  std::atomic<bool> fair_{false};
+  bool yield_turn_ = false;
+  std::optional<std::uint32_t> world_level_prev_, world_name_prev_;  // this thread's alone, never told
+  std::optional<std::uint32_t> world_fp_prev_, world_stamina_prev_, world_deaths_prev_, world_hp_prev_;
+  bool world_fields_now_ = false;                     // this thread's: the last frame read the fields
+  std::optional<en::proto::Clock> world_clock_prev_;  // this thread's: the frame's before
+  std::optional<std::uint64_t> world_play_prev_;
+  std::optional<std::uint32_t> world_block_prev_;     // the main player's block as last read (never told)
+  std::atomic<std::uint32_t> world_marks_{0};
+  lodestar::WorldRead world_local_ = sized_world();   // this thread's
+  lodestar::WorldRead world_shared_ = sized_world();  // under world_mutex_
+  mutable std::mutex world_mutex_;
+  std::array<std::uint8_t, lodestar::WorldRead::kSpans> world_at_set_{};  // 1: the span's first frame is kept
+  std::array<float, 3> world_prev_{};
+  std::size_t world_prev_span_ = 0;
+  bool world_prev_ok_ = false;
   std::size_t flag_count_ = 0;
   std::atomic<std::uint64_t> backend_calls_{0};
   std::atomic<std::uint64_t> backend_reads_{0};
@@ -460,6 +860,12 @@ class Round {
   void run(const en::gal::Gated& gated) {
     gated_ = &gated;
     (void)make_dirs(folder_);
+    // The round's plan, as the launcher wrote it with its request: which tasks its panel lists, and so what the
+    // tester's marks mean. A plan this build does not know is a refusal: nothing is read.
+    plan_ = block::probe_plan();
+    log(Line("read").word("stage", "plan").num("plan", plan_).flag("known", plan_ < w::kPlanCount),
+        plan_ < w::kPlanCount ? LogLevel::Info : LogLevel::Error);
+    if (plan_ >= w::kPlanCount) return stop("plan");
     state(w::InitState::Discover);
     log(Line("read").word("stage", "settle").num("s", s_.settings.probe.settle_s));
     Sleep(s_.settings.probe.settle_s * 1000);
@@ -511,6 +917,10 @@ class Round {
     trial_->set_stage(en::gal::roles::info(en::gal::roles::Item::Characters).id);
     add_named();
     body_ = new Body(*s_.sys, *trial_);
+    body_->set_world_fields(plan_ != w::kPlanRounds);
+    body_->set_fair(watch_like());
+    began_us_ = s_.sys->now_us();
+    own_start_ = own_bytes();
     // The watch: what the named managers' objects hold, by how their first bytes behave. It asks before each read,
     // as the searches do, and asks Windows what stands behind a word that could be an address (nothing is read).
     {
@@ -549,14 +959,15 @@ class Round {
     // The state search (WHY§460: the game state's static, by a field that reads -1 at the title and the save's slot
     // in the world): over the data's slots that point at live memory now, at the title. Its first pass is asked for
     // at once; the later ones at the tester's marks (in the world, at the title again, in the world again).
-    {
+    // Both are the rounds' up to the seventeenth (plan 0); the survey's plan has neither.
+    if (plan_ == w::kPlanRounds) {
       en::gal::probe::HeapSlots slots = live_slots(kMaxSlotCandidates);
       state_ = new lodestar::StateSearch(s_.sys->module_base(), std::move(slots.slots), &s_.sys->image());
       state_->ask();
       body_->set_state(state_);
       log(Line("read").word("stage", "state").num("candidates", state_->found().candidates));
+      make_chars();
     }
-    make_chars();
     block::ready_ms(static_cast<std::uint32_t>(since_ms()));
     state(w::InitState::Ready);
     report_loop();
@@ -705,6 +1116,8 @@ class Round {
     o.manager_slot = held->rva;
     o.character_vtables = tables("character");
     o.player_vtables = tables("player_character");
+    o.main_player_word = main_player_word_;
+    o.list_word = list_word_;
     o.image = &s_.sys->image();
     if (o.character_vtables.empty() || o.player_vtables.empty()) return;
     const std::size_t classes = o.character_vtables.size(), players = o.player_vtables.size();
@@ -732,6 +1145,443 @@ class Round {
   // The parts watch, once the character search's look in the second world is through: it gives where in the manager
   // the main player's address stands, and which of the player's addresses is the holder of its parts (the one whose
   // target begins with the most addresses of classed objects).
+  // The character survey (plan 1), from the build's layout: the characters manager's item, the main player's word,
+  // the near list and its element, and the way to a character's health. Made at the tester's first mark, or as soon
+  // after it as discovery is through; whatever the layout lacks is said, and the survey is then not made.
+  void make_survey() {
+    if (survey_ != nullptr || survey_tried_ || body_ == nullptr || discovery_ == nullptr) return;
+    survey_tried_ = true;
+    namespace roles = en::gal::roles;
+    const en::gal::roles::Bound& b = discovery_->bound();
+    const std::uint32_t manager = roles::info(roles::Item::Characters).id;
+    const auto held = std::find_if(held_.managers.begin(), held_.managers.end(), [&](const lodestar::ManagerFound& m) {
+      return m.id == manager && m.status == en::gal::derive::Status::Derived;
+    });
+    lodestar::CharSurvey::Options o;
+    for (const lodestar::ClassFound& c : found_.classes) {
+      const en::gal::IdEntry* id = ids_.find(c.label, true);
+      if (id != nullptr && id->label == "character" && c.status == en::gal::derive::Status::Derived) {
+        o.character_vtables = c.vtables;
+      }
+    }
+    const en::gal::FieldLayout* main = b.field(roles::Fld::MainPlayer);
+    const en::gal::FieldLayout* list = b.field(roles::Fld::ByDistance);
+    const en::gal::FieldLayout* chr = b.field(roles::Fld::NearChr);
+    const en::gal::FieldLayout* parts = b.field(roles::Fld::ChrParts);
+    const en::gal::FieldLayout* vitals = b.field(roles::Fld::PartsVitals);
+    const en::gal::FieldLayout* hp = b.field(roles::Fld::Hp);
+    const std::uint32_t stride = b.stride_of(roles::Cls::NearEntry);
+    const bool no_list = list == nullptr || chr == nullptr || stride == 0;
+    const std::uint32_t lacks = (held == held_.managers.end() ? 1u : 0u) | (o.character_vtables.empty() ? 2u : 0u) |
+                                (main == nullptr ? 4u : 0u) | (no_list ? 8u : 0u);
+    if (lacks != 0) {
+      log(Line("read").word("stage", "survey").flag("made", false).num("lacks", lacks), LogLevel::Warn);
+      return;
+    }
+    o.base = s_.sys->module_base();
+    o.image_size = s_.sys->image().size();
+    o.manager_slot = held->rva;
+    o.main_player_word = main->off;
+    o.list_word = list->off;
+    o.stride = stride;
+    o.chr_at = chr->off;
+    // The health, where the layout has the way to it; without it the survey sees no death.
+    const bool health = parts != nullptr && vitals != nullptr && hp != nullptr;
+    o.parts_at = health ? parts->off : 0;
+    o.vitals_at = health ? vitals->off : 0;
+    o.hp_at = health ? hp->off : 0;
+    o.image = &s_.sys->image();
+    // What the eighteenth round's survey left open, as checks of its own candidates (our numbers; WHY§605). The
+    // type: the main player's reads nothing by the design, and a character of the world's the design's number for
+    // one (NPC§1.4). The block: where a character is now against the map it belongs to. The dead bit's two rivals.
+    using Check = lodestar::SurveyCheck;
+    const auto check = [&](std::uint32_t kind, std::uint32_t a, std::uint32_t b) {
+      Check c;
+      c.kind = kind;
+      c.a = a;
+      c.b = b;
+      o.checks.push_back(c);
+    };
+    for (const std::uint32_t type_at : {kTypeAtA, kTypeAtB}) {
+      check(Check::kIs, type_at, 0);
+      check(Check::kIs, type_at, kDesignNpcType);
+      check(Check::kChanged, type_at, 0);
+    }
+    check(Check::kBlock, kBlockNowAt, 0);
+    check(Check::kIs, kBlockNowAt, kBlockNone);
+    check(Check::kChanged, kBlockNowAt, 0);
+    check(Check::kWithPlayer, kBlockNowAt, kBlockNowAt);
+    for (const std::uint32_t home_at : {kBlockHomeAtA, kBlockHomeAtB}) {
+      check(Check::kBlock, home_at, 0);
+      check(Check::kChanged, home_at, 0);
+      check(Check::kEqual, kBlockNowAt, home_at);
+      check(Check::kWithPlayer, home_at, kBlockNowAt);
+    }
+    check(Check::kEqual, kBlockHomeAtA, kBlockHomeAtB);
+    check(Check::kBitsEqual, kDeadBit, kDeadRivalA);
+    check(Check::kBitsEqual, kDeadBit, kDeadRivalB);
+    if (watch_like()) {
+      // The twenty-first round: which of the three bits is set while a character's health reads nothing, for the
+      // main player and for the others apart (the twentieth round saw the world's characters' bit stay clear at
+      // the main player's own death; WHY§656). And how many characters hold a sheet as the main player does
+      // (the owner's wish for a level of every character, O124).
+      check(Check::kBitAtZero, kDeadBit, 0);
+      check(Check::kBitAtZero, kDeadRivalA, 0);
+      check(Check::kBitAtZero, kDeadRivalB, 0);
+      o.sheet_at = kSheetAt;
+    }
+    if (plan_ == w::kPlanTour) {
+      // The twenty-second round: the focus and the stamina of the characters near, by their shape, where the
+      // layout has all four places (the owner's word of 2026-11-28 for the reading, O151).
+      const en::gal::FieldLayout* fp = b.field(roles::Fld::Fp);
+      const en::gal::FieldLayout* fp_most = b.field(roles::Fld::MaxFp);
+      const en::gal::FieldLayout* st = b.field(roles::Fld::Stamina);
+      const en::gal::FieldLayout* st_most = b.field(roles::Fld::MaxStamina);
+      if (health && fp != nullptr && fp_most != nullptr && st != nullptr && st_most != nullptr) {
+        o.pairs = true;
+        o.fp_at = fp->off;
+        o.max_fp_at = fp_most->off;
+        o.stamina_at = st->off;
+        o.max_stamina_at = st_most->off;
+      }
+    }
+    const std::size_t classes = o.character_vtables.size();
+    survey_ = new lodestar::CharSurvey(std::move(o));  // lives for the process
+    // Marks that came before discovery was through are phases gone by.
+    for (std::uint32_t m = kSurveyMark; m < marks_seen_; ++m) survey_->mark(s_.sys->now_us());
+    body_->set_survey(survey_);
+    log(Line("read").word("stage", "survey").flag("made", true).num("classes", classes).flag("health", health)
+            .num("mark", marks_seen_));
+  }
+
+  // The sheet scan (plan 2), from the first mark on: the save data's object by its static, and the sheet by the
+  // layout's own field of the save data where it binds one, else by the round's lead in the main player's object.
+  void make_sheet() {
+    if (sheet_ != nullptr || sheet_tried_ || body_ == nullptr || discovery_ == nullptr) return;
+    sheet_tried_ = true;
+    namespace roles = en::gal::roles;
+    const auto save = discovery_->address(roles::Item::SaveData);
+    const auto chars = discovery_->address(roles::Item::Characters);
+    const en::gal::FieldLayout* main = discovery_->bound().field(roles::Fld::MainPlayer);
+    const en::gal::FieldLayout* own = discovery_->bound().field(roles::Fld::SavePlayerData);
+    const std::uint64_t base = s_.sys->module_base();
+    const std::uint32_t lacks = (save ? 0u : 1u) | (chars && main != nullptr ? 0u : 2u);
+    if (lacks == 3 || (!save && own != nullptr)) {
+      log(Line("read").word("stage", "sheet").flag("made", false).num("lacks", lacks), LogLevel::Warn);
+      return;
+    }
+    lodestar::SheetScan::Options o;
+    o.base = base;
+    o.image_size = s_.sys->image().size();
+    o.image = &s_.sys->image();
+    o.save_slot = save ? static_cast<std::uint32_t>(*save - base) : 0;
+    if (chars && main != nullptr) {
+      o.manager_slot = static_cast<std::uint32_t>(*chars - base);
+      o.main_player_word = main->off;
+    }
+    if (own != nullptr) {
+      o.save_sheet_word = own->off;
+      o.save_first_word = own->off;
+      o.save_second_word = own->off;
+    } else {
+      o.sheet_at = kSheetAt;
+      o.save_first_word = kSaveSheetWordA;
+      o.save_second_word = kSaveSheetWordB;
+    }
+    // The stay's plan: the main player's part of health is held against the sheet's health, focus and stamina
+    // (the owner's wish of 2026-11-27 for the focus and the stamina of a character), where the layout has the way
+    // to the part.
+    const en::gal::FieldLayout* parts = discovery_->bound().field(roles::Fld::ChrParts);
+    const en::gal::FieldLayout* vitals = discovery_->bound().field(roles::Fld::PartsVitals);
+    const bool beside = watch_like() && chars && main != nullptr && parts != nullptr && vitals != nullptr;
+    if (beside) {
+      o.parts_at = parts->off;
+      o.vitals_at = vitals->off;
+      for (const std::uint32_t anchor : kSheetAnchors) o.anchors[o.anchor_count++] = anchor;
+    }
+    sheet_ = new lodestar::SheetScan(o);  // lives for the process
+    for (std::uint32_t m = kSurveyMark; m < marks_seen_; ++m) sheet_->mark(s_.sys->now_us());
+    body_->set_sheet(sheet_);
+    log(Line("read").word("stage", "sheet").flag("made", true).num("lacks", lacks).flag("by_layout", own != nullptr)
+            .flag("part_beside", beside).num("mark", marks_seen_));
+  }
+
+  // The scan by phases (plan 4), from the first mark on. Its targets: the named managers' objects and the build's
+  // own statics' (their first 4 KiB), the main player's object (2 KiB) and each of its parts (1 KiB), in the
+  // phases the states are set in; and every static's object (8 KiB), once in each of the four phases the place is
+  // told by. Its patterns, in the order of the report's words for them.
+  void make_phase() {
+    if (phase_ != nullptr || phase_tried_ || body_ == nullptr || discovery_ == nullptr) return;
+    phase_tried_ = true;
+    namespace roles = en::gal::roles;
+    using Scan = lodestar::PhaseScan;
+    const std::uint64_t base = s_.sys->module_base();
+    const auto chars = discovery_->address(roles::Item::Characters);
+    const en::gal::FieldLayout* main = discovery_->bound().field(roles::Fld::MainPlayer);
+    const en::gal::FieldLayout* parts = discovery_->bound().field(roles::Fld::ChrParts);
+    Scan::Options o;
+    o.base = base;
+    o.image_size = s_.sys->image().size();
+    o.image = &s_.sys->image();
+    std::uint32_t managers = 0, statics = 0;
+    for (const lodestar::ManagerFound& m : held_.managers) {
+      if (m.status != en::gal::derive::Status::Derived) continue;
+      o.targets.push_back({Scan::kStatic, m.id, m.rva, 0, kTourManagers, 0x1000, kTourStates, false});
+      ++managers;
+    }
+    for (const roles::Item item : {roles::Item::WorldClock, roles::Item::SaveData, roles::Item::GameState}) {
+      const auto at = discovery_->address(item);
+      if (!at) continue;
+      const auto rva = static_cast<std::uint32_t>(*at - base);
+      if (named_at(rva)) continue;
+      o.targets.push_back({Scan::kStatic, roles::info(item).id, rva, 0, kTourManagers, 0x1000, kTourStates, false});
+      ++managers;
+    }
+    if (chars && main != nullptr) {
+      o.manager_slot = static_cast<std::uint32_t>(*chars - base);
+      o.main_player_word = main->off;
+      o.parts_at = parts != nullptr ? parts->off : 0;
+      o.targets.push_back({Scan::kPlayer, 0, 0, 0, kTourPlayer, 0x800, kTourStates, false});
+      for (std::uint32_t i = 0; parts != nullptr && i < Scan::kMaxParts; ++i) {
+        o.targets.push_back({Scan::kPart, 0, 0, i, kTourPlayer, 0x400, kTourStates, false});
+      }
+    }
+    // Every static's object for the place: the build's own statics first (the catalogue's items that the layout
+    // or a recipe places, the field area's among them where it is found), then the accessor's.
+    std::vector<std::uint32_t> placed;
+    for (std::size_t i = 0; i < roles::kItemCount; ++i) {
+      const auto item = static_cast<roles::Item>(i);
+      const roles::ItemInfo& info = roles::info(item);
+      const auto at = info.kind == roles::ItemKind::Function ? std::nullopt : discovery_->address(item);
+      if (!at || *at < base) continue;
+      const auto rva = static_cast<std::uint32_t>(*at - base);
+      if (std::find(placed.begin(), placed.end(), rva) != placed.end()) continue;
+      placed.push_back(rva);
+      o.targets.push_back({Scan::kStatic, info.id, rva, 0, kTourStatics, 0x2000, kTourPlaces, true});
+      ++statics;
+    }
+    for (const lodestar::StaticFound& st : lodestar::all_statics(found_.accessor)) {
+      if (o.targets.size() >= Scan::kMaxTargets) break;
+      if (std::find(placed.begin(), placed.end(), st.rva) != placed.end()) continue;
+      o.targets.push_back({Scan::kStatic, 0, st.rva, 0, kTourStatics, 0x2000, kTourPlaces, true});
+      ++statics;
+    }
+    Scan::Pattern menu{Scan::kLevel, kTourManagers, kTourMenu, kTourQuiet, {}};
+    Scan::Pattern mounted{Scan::kLevel, kTourPlayer, kTourMounted, kTourQuiet, {}};
+    Scan::Pattern locked{Scan::kLevel, kTourPlayer, kTourLocked, kTourQuiet | kTourBack, {}};
+    // The loading screens so far: none in the sprints, one at the other grace, two back at the first.
+    Scan::Pattern loadings{Scan::kCount, kTourManagers, (1u << 2) | kTourThere | kTourBack, 0, {}};
+    loadings.count[6] = 1;
+    loadings.count[7] = 2;
+    Scan::Pattern place{Scan::kLevel, kTourStatics, kTourThere, kTourQuiet | kTourBack, {}, true};
+    Scan::Pattern mounted_managers = mounted, locked_managers = locked;
+    mounted_managers.group = kTourManagers;
+    locked_managers.group = kTourManagers;
+    o.patterns = {menu, mounted, locked, loadings, place, mounted_managers, locked_managers};
+    const std::size_t targets = o.targets.size();
+    phase_ = new lodestar::PhaseScan(std::move(o));  // lives for the process
+    body_->set_phase(phase_);
+    log(Line("read").word("stage", "phase_scan").flag("made", true).num("targets", targets)
+            .num("managers", managers).num("statics", statics).flag("player", chars && main != nullptr)
+            .num("mark", marks_seen_));
+  }
+
+  // The parts watch in the sheet's plan, from the first mark to the third: the stand and the ride or run (its
+  // walk). It is the second reading of the position beside the reader's, in one run (WHY§614). It ends with the
+  // ride: the tester's death makes a new main player, at which the watch starts over and would forget the ride.
+  void make_parts_for_sheet() {
+    if (parts_ != nullptr || parts_tried_ || body_ == nullptr || discovery_ == nullptr) return;
+    namespace roles = en::gal::roles;
+    const auto chars = discovery_->address(roles::Item::Characters);
+    if (main_player_word_ == 0 || parts_holder_at_ == 0 || !chars) return;
+    parts_tried_ = true;
+    lodestar::PartsWatch::Options o;
+    o.player_word = main_player_word_;
+    o.holder_at = parts_holder_at_;
+    o.base = s_.sys->module_base();
+    o.image_size = s_.sys->image().size();
+    o.manager_slot = static_cast<std::uint32_t>(*chars - s_.sys->module_base());
+    o.image = &s_.sys->image();
+    o.still_a = 0;
+    o.walk = 1;
+    o.hit = 4;      // phases it never comes to
+    o.heal = 4;
+    o.still_b = 5;
+    parts_ = new lodestar::PartsWatch(o);  // lives for the process
+    for (std::uint32_t m = kSurveyMark; m < marks_seen_; ++m) parts_->mark(s_.sys->now_us());
+    body_->set_parts(parts_);
+    log(Line("read").word("stage", "parts").flag("made", true).num("player_word", o.player_word)
+            .num("holder_at", o.holder_at).flag("by_layout", true).num("mark", marks_seen_));
+  }
+
+  // What each task of the sheet's plan gathered, for the launcher's panel (the owner's wish, 2026-11-24): judged
+  // from the reader's own frames once the task's mark has come, and again at every report, so that a verdict may
+  // still mend. The spans are the marks so far: 1 the stand, 2 the ride, 3 the death, 4 the last stand.
+  void judge() {
+    std::uint32_t word = 0;
+    const auto by = [](const std::vector<std::uint32_t>& v, std::size_t span) {
+      return span < v.size() ? v[span] : 0u;
+    };
+    const auto say = [&](std::uint32_t mark, bool ok) {
+      word = w::with_gathered(word, mark, ok ? w::kGathered : w::kNotGathered);
+    };
+    if (plan_ == w::kPlanStay && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
+      // The stay's plan (the twenty-first round). Its spans are the marks so far: 1 the stand, 2 the death, 3 the
+      // stay.
+      const lodestar::WorldRead f = body_->world_read();
+      const auto at = [&](std::size_t span) { return span < f.at_marks.size() ? f.at_marks[span] : lodestar::WorldAt{}; };
+      std::array<std::uint32_t, 3> passes{};
+      if (sheet_ != nullptr) {
+        const lodestar::SheetFound sheet = sheet_->found();
+        for (std::size_t i = 0; i < passes.size() && i < sheet.phase_passes.size(); ++i) passes[i] = sheet.phase_passes[i];
+      }
+      // The load: at its mark a save was loaded and the main player was there.
+      if (marks_seen_ >= 1 && by(f.calls_by, 1) != 0) say(1, at(1).loaded && at(1).player);
+      // The stand: the main player was there and kept still, and the sheet scan made two passes or more.
+      if (marks_seen_ >= 2) {
+        say(2, by(f.player_by, 1) >= 5 && by(f.pos_frames_by, 1) >= 5 && by(f.pos_moved_by, 1) == 0 && passes[0] >= 2);
+      }
+      // The death: the main player's health read nothing in some frame up to its mark, and it is back with health.
+      if (marks_seen_ >= kStayDeathMark && by(f.calls_by, kStayDeathMark) != 0) {
+        std::uint32_t zero = 0;
+        for (std::size_t span = 0; span < kStayDeathMark; ++span) zero += by(f.hp_zero_by, span);
+        say(kStayDeathMark, zero != 0 && at(kStayDeathMark).player && at(kStayDeathMark).has_hp &&
+                                at(kStayDeathMark).hp != 0);
+      }
+      // The stay: the main player was in the world for half of it or more, the sheet scan went on, and the report
+      // as last written holds the watch's own reading of the clock's minutes and of the play time's rise.
+      if (marks_seen_ >= kStayEndMark) {
+        const std::uint32_t calls = by(f.calls_by, 3);
+        say(kStayEndMark, calls >= 8 && by(f.player_by, 3) * 2 >= calls && passes[2] >= 3 && stay_clock_ && stay_play_);
+      }
+    }
+    if (plan_ == w::kPlanTour && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
+      // The tour's plan (the twenty-second round). A state the tester confirms is read in the seconds after its
+      // mark, so its verdict is given once the next mark has come, and not before: a verdict that turned from
+      // "Not gathered" to "Got it" after its task's end confused the tester in the twenty-first round.
+      const lodestar::WorldRead f = body_->world_read();
+      const auto at = [&](std::size_t span) { return span < f.at_marks.size() ? f.at_marks[span] : lodestar::WorldAt{}; };
+      const lodestar::PhaseFound scan = phase_ != nullptr ? phase_->found() : lodestar::PhaseFound{};
+      const auto copies = [&](std::size_t phase) { return by(scan.copies_by, phase); };
+      const auto once = [&](std::size_t phase) { return by(scan.once_by, phase); };
+      const std::uint32_t m = marks_seen_;
+      if (m >= 1 && by(f.calls_by, 1) != 0) say(1, at(1).loaded && at(1).player);  // the load
+      if (m >= 3) say(2, copies(1) != 0);                                           // the menu open
+      if (m >= 4) say(3, copies(2) != 0);                                           // the menu closed
+      // The sprints and the spell: the reader's focus or stamina changed in three frames or more of the span.
+      if (m >= 4) say(4, f.fp_frames != 0 && by(f.fp_changes_by, 3) + by(f.stamina_changes_by, 3) >= 3);
+      if (m >= 6) say(5, copies(4) != 0);                                           // mounted
+      if (m >= 7) say(6, by(f.player_by, 6) != 0);                                  // on foot again
+      if (m >= 8) say(7, copies(6) != 0 && once(6) != 0);                           // the other grace
+      if (m >= 9) say(8, copies(7) != 0 && once(7) != 0);                           // back at the first
+      if (m >= 10) say(9, copies(8) != 0);                                          // locked on
+      if (m >= 11) say(10, by(f.calls_by, 10) != 0);                                // released
+      // The death: the main player's health read nothing in some frame up to its mark, and it is back with health.
+      if (m >= kTourDeathMark && by(f.calls_by, kTourDeathMark) != 0) {
+        std::uint32_t zero = 0;
+        for (std::size_t span = 0; span < kTourDeathMark; ++span) zero += by(f.hp_zero_by, span);
+        say(kTourDeathMark, zero != 0 && at(kTourDeathMark).player && at(kTourDeathMark).has_hp &&
+                                at(kTourDeathMark).hp != 0);
+      }
+      // The stay: as the stay's plan's, on what the report as last written holds of the watch's own readings.
+      if (m >= kTourEndMark) {
+        const std::uint32_t calls = by(f.calls_by, kTourEndMark - 1);
+        say(kTourEndMark, calls >= 8 && by(f.player_by, kTourEndMark - 1) * 2 >= calls && stay_clock_ && stay_play_);
+      }
+    }
+    if (plan_ == w::kPlanSheet && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
+      const lodestar::WorldRead f = body_->world_read();
+      const auto at = [&](std::size_t span) { return span < f.at_marks.size() ? f.at_marks[span] : lodestar::WorldAt{}; };
+      // The load: at its mark a save was loaded and the main player was there.
+      if (marks_seen_ >= 1 && by(f.calls_by, 1) != 0) say(1, at(1).loaded && at(1).player);
+      // The stand: the main player was there, and its position kept still.
+      if (marks_seen_ >= 2) say(2, by(f.player_by, 1) >= 5 && by(f.pos_frames_by, 1) >= 5 && by(f.pos_moved_by, 1) == 0);
+      // The ride: the position moved in a third of its seconds or more, and the block changed once at least.
+      if (marks_seen_ >= 3) {
+        const std::uint32_t moved = by(f.pos_moved_by, 2);
+        say(3, moved >= 5 && moved * 3 >= by(f.calls_by, 2) && by(f.self_block_changes_by, 2) >= 1);
+      }
+      // The death: the main player's health read nothing in some frame up to its mark, and it is back with health.
+      if (marks_seen_ >= 4 && by(f.calls_by, 4) != 0) {
+        std::uint32_t zero = 0;
+        for (std::size_t span = 0; span <= 3; ++span) zero += by(f.hp_zero_by, span);
+        say(4, zero != 0 && at(4).player && at(4).has_hp && at(4).hp != 0);
+      }
+      // The last stand: the main player was there, and the sheet scan made two passes or more in it.
+      if (marks_seen_ >= 5) {
+        std::uint32_t passes = 0;
+        if (sheet_ != nullptr) {
+          const lodestar::SheetFound sheet = sheet_->found();
+          passes = sheet.phase_passes.size() > 3 ? sheet.phase_passes[3] : 0;
+        }
+        say(5, by(f.player_by, 4) >= 5 && passes >= 2);
+      }
+    }
+    // Whatever the tasks gathered: a report the round could not write at its last try holds none of it.
+    if (report_failed_) word |= w::kGatherReportFailed;
+    if (word == gathered_said_) return;
+    gathered_said_ = word;
+    block::probe_gathered(word);
+    log(Line("read").word("stage", "gathered").num("word", word).num("mark", marks_seen_));
+  }
+
+  // The stay's plan: what the report just written holds of the watch's own readings, the second beside the
+  // reader's (WHY§614): a run of bits where the layout has the clock's minute, stepping as minutes do; and a whole
+  // number where the layout has the play time, rising at a steady pace. The verdict on the stay rests on what was
+  // written, not on what was read (the twentieth round's lesson).
+  void stay_written() {
+    if (!watch_like() || discovery_ == nullptr) return;
+    namespace roles = en::gal::roles;
+    bool clock = false, play = false;
+    std::uint32_t ticks = 0, rises = 0;
+    if (found_.watch) {
+      const en::gal::FieldLayout* minute = discovery_->bound().field(roles::Fld::Minute);
+      const en::gal::FieldLayout* time = discovery_->bound().field(roles::Fld::PlayTime);
+      const std::uint32_t clock_id = roles::info(roles::Item::WorldClock).id;
+      const std::uint32_t save_id = roles::info(roles::Item::SaveData).id;
+      for (const lodestar::WatchObject& o : found_.watch->objects) {
+        if (o.id == clock_id && minute != nullptr) {
+          const std::uint64_t bit = std::uint64_t{minute->off} * 8 + minute->shift;
+          for (const lodestar::BitHit& h : o.bits) {
+            if (std::uint64_t{h.offset} * 8 + h.bit == bit) ticks = std::max(ticks, h.ticks);
+          }
+        }
+        if (o.id == save_id && time != nullptr) {
+          for (const lodestar::RiseHit& h : o.rises) {
+            if (h.offset == time->off && h.whole) rises = std::max(rises, h.rises);
+          }
+        }
+      }
+      clock = ticks >= kStayClockTicks;
+      play = rises >= kStayPlayRises;
+    }
+    if (clock == stay_clock_ && play == stay_play_) return;
+    stay_clock_ = clock;
+    stay_play_ = play;
+    log(Line("read").word("stage", "stay_written").flag("clock", clock).num("clock_ticks", ticks).flag("play", play)
+            .num("play_rises", rises));
+    judge();
+  }
+
+  // The parts watch from the build's layout alone (the main player's word and the holder's place), at the second
+  // world's mark: the tester's standing task is then the watch's from its start.
+  void make_parts_by_layout() {
+    if (parts_ != nullptr || parts_tried_ || body_ == nullptr) return;
+    if (main_player_word_ == 0 || parts_holder_at_ == 0 || chars_manager_ == 0) return;
+    parts_tried_ = true;
+    lodestar::PartsWatch::Options o;
+    o.player_word = main_player_word_;
+    o.holder_at = parts_holder_at_;
+    o.base = s_.sys->module_base();
+    o.image_size = s_.sys->image().size();
+    o.manager_slot = chars_manager_;
+    o.image = &s_.sys->image();
+    parts_ = new lodestar::PartsWatch(o);  // lives for the process
+    body_->set_parts(parts_);
+    log(Line("read").word("stage", "parts").flag("made", true).num("player_word", o.player_word)
+            .num("holder_at", o.holder_at).flag("by_layout", true).num("mark", marks_seen_));
+  }
+
   void make_parts(const lodestar::CharFound& chars) {
     if (parts_ != nullptr || parts_tried_ || body_ == nullptr) return;
     const lodestar::CharLook* look = nullptr;
@@ -741,9 +1591,18 @@ class Round {
     if (look == nullptr) return;
     parts_tried_ = true;
     lodestar::PartsWatch::Options o;
+    // The main player's word: the layout's, where the look saw an object of the player's class there; else the one
+    // word that held such an object, where there was one object only. (A world may hold several objects of the
+    // player's class: the fourteenth round's look met eight.)
     bool player = false;
     for (const lodestar::CharPointer& c : look->pointers) {
-      if (c.player && !player) {
+      if (c.player && main_player_word_ != 0 && c.offset == main_player_word_) {
+        o.player_word = c.offset;
+        player = true;
+      }
+    }
+    for (const lodestar::CharPointer& c : look->pointers) {
+      if (c.player && !player && look->players == 1) {
         o.player_word = c.offset;
         player = true;
       }
@@ -755,7 +1614,7 @@ class Round {
         o.holder_at = m.offset;
       }
     }
-    if (!player || look->players != 1 || most < 6) {
+    if (!player || most < 6) {
       log(Line("read").word("stage", "parts").flag("made", false).num("players", look->players).num("classed", most),
           LogLevel::Warn);
       return;
@@ -819,6 +1678,22 @@ class Round {
     for (const en::gal::ItemResult& item : r.items) b.items += item.status == en::gal::ItemStatus::Resolved ? 1 : 0;
     b.table_items = r.table_items;
     b.table_refused = r.table_refused;
+    // The main player's word in the characters manager, where the build's layout has it: the character search and
+    // the parts watch take the main player from there.
+    if (const en::gal::FieldLayout* main = discovery_->bound().field(en::gal::roles::Fld::MainPlayer)) {
+      main_player_word_ = main->off;
+      if (chars_ != nullptr) chars_->set_main_player_word(main->off);
+    }
+    // And a list's place there (`characters.by_distance`): the character search judges the run at it first.
+    // And the holder of a character's parts (`character.parts`): with both, the parts watch starts at the second
+    // world's mark, without waiting for the character search's look.
+    if (const en::gal::FieldLayout* parts = discovery_->bound().field(en::gal::roles::Fld::ChrParts)) {
+      parts_holder_at_ = parts->off;
+    }
+    if (const en::gal::FieldLayout* list = discovery_->bound().field(en::gal::roles::Fld::ByDistance)) {
+      list_word_ = list->off;
+      if (chars_ != nullptr) chars_->set_list_word(list->off);
+    }
     if (const en::gal::FieldLayout* holder = discovery_->bound().field(en::gal::roles::Fld::HolderBase)) {
       holder_offset_ = holder->off;
     }
@@ -1008,6 +1883,32 @@ class Round {
       Way way{m.label, m.id, m.rva, 0, false, m.vtable, true};
       way.every_us = 2'000'000;  // every two seconds: the reads are wanted elsewhere (the sixth round)
       if (watch_->add(way)) said_ways_ = false;
+    }
+    // The stay's plan: the world's clock and the save data's object by the build's own statics, each once a
+    // second, as the second reading of the clock and of the play time beside the reader's (WHY§614, §657). The
+    // watch tells of them what it tells of any object: runs of bits that go round as minutes do, and numbers that
+    // rise at a steady pace.
+    if (watch_like() && !stay_ways_ && discovery_ != nullptr) {
+      namespace roles = en::gal::roles;
+      std::uint32_t added = 0, lacking = 0;
+      for (const roles::Item item : {roles::Item::WorldClock, roles::Item::SaveData}) {
+        const auto at = discovery_->address(item);
+        if (!at) {
+          ++lacking;
+          continue;
+        }
+        const roles::ItemInfo info = roles::info(item);
+        const auto rva = static_cast<std::uint32_t>(*at - s_.sys->module_base());
+        if (named_at(rva)) continue;  // watched already, under its manager's label
+        // (Both as a clock's way: only such a way is watched for runs of bits and for numbers that rise.)
+        Way way{std::string(info.label), info.id, rva, 0, false, 0, true};
+        if (watch_->add(way)) {
+          said_ways_ = false;
+          ++added;
+        }
+      }
+      stay_ways_ = true;
+      log(Line("read").word("stage", "stay_ways").num("added", added).num("lacking", lacking));
     }
     if (members_ != nullptr) {
       std::size_t taken = 0;
@@ -1370,7 +2271,7 @@ class Round {
       }
       found_.state = std::move(f);
     }
-    if (chars_ == nullptr) make_chars();
+    if (chars_ == nullptr && plan_ == w::kPlanRounds) make_chars();
     if (chars_ != nullptr) {
       lodestar::CharFound f = chars_->found();
       for (; chars_looks_said_ < f.looks.size(); ++chars_looks_said_) {
@@ -1402,21 +2303,44 @@ class Round {
           }
         }
         const en::gal::roles::ItemInfo game = en::gal::roles::info(en::gal::roles::Item::GameState);
-        const bool names = f.word_hits == 1 && !f.overrun && !f.hits.empty() && f.hits[0].width == 4 &&
-                           !named_at(f.hits[0].rva);
+        // Which of the hits' objects is of the class the game state's lead names (the leads' [statics]): each
+        // object's first word, one guarded read, against the image's own type information. The fifteenth round
+        // had 17 such fields behind 13 slots; the class tells the game's state among them.
+        pair_leads_ = namer_ != nullptr ? namer_->static_lead_tables(game.label) : 0;
+        std::size_t lead_hits = 0, lead_at = 0;
+        for (std::size_t i = 0; i < f.hits.size() && pair_leads_ != 0; ++i) {
+          const lodestar::PairHit& h = f.hits[i];
+          if (h.width != 4) continue;
+          std::array<std::byte, 8> slot{};
+          std::uint64_t object = 0;
+          if (s_.sys->image().read(h.rva, slot)) std::memcpy(&object, slot.data(), 8);
+          const std::optional<std::uint64_t> first = object != 0 ? read_word(object) : std::nullopt;
+          const std::uint64_t base = s_.sys->module_base();
+          if (!first || *first < base || *first - base > 0xFFFFFFFFull) continue;
+          if (namer_->static_lead_class(game.label, static_cast<std::uint32_t>(*first - base)) == 0) continue;
+          pair_lead_.insert({h.rva, h.offset});
+          if (lead_hits++ == 0) lead_at = i;
+        }
+        // One 32-bit field alone names the slot; so does the one field in an object of the lead's class.
+        const std::size_t pick = lead_hits == 1 ? lead_at : 0;
+        const bool names = (f.word_hits == 1 || lead_hits == 1) && !f.overrun && !f.hits.empty() &&
+                           f.hits[pick].width == 4 && !named_at(f.hits[pick].rva);
         if (names) {
-          lodestar::InvariantFound& v = invariant(game.id, game.label, f.hits[0].rva, f.hits[0].offset);
+          lodestar::InvariantFound& v = invariant(game.id, game.label, f.hits[pick].rva, f.hits[pick].offset);
           v.rose = 2;  // the two worlds, each read as its character's slot
           v.passes = 2;
         }
         log(Line("read").word("stage", "pair_done").num("word_hits", f.word_hits).num("byte_hits", f.byte_hits)
-                .flag("overrun", f.overrun).flag("names", names)
-                .num("offset", f.hits.empty() ? 0 : f.hits[0].offset)
-                .num("sites", f.hits.empty() ? 0 : pair_sites_[f.hits[0].rva]));
+                .flag("overrun", f.overrun).flag("names", names).num("leads", pair_leads_)
+                .num("lead_hits", lead_hits)
+                .num("offset", f.hits.empty() ? 0 : f.hits[pick].offset)
+                .num("sites", f.hits.empty() ? 0 : pair_sites_[f.hits[pick].rva]));
       }
+      f.leads = pair_leads_;
       for (lodestar::PairHit& h : f.hits) {
         const auto sites = pair_sites_.find(h.rva);
         if (sites != pair_sites_.end()) h.sites = sites->second;
+        h.lead = pair_lead_.count({h.rva, h.offset}) != 0;
       }
       found_.pair = std::move(f);
     }
@@ -1430,11 +2354,99 @@ class Round {
       }
       found_.parts = std::move(f);
     }
+    if (plan_ != w::kPlanRounds && survey_ == nullptr && marks_seen_ >= kSurveyMark) make_survey();
+    if (plan_ == w::kPlanTour && phase_ == nullptr && marks_seen_ >= kSurveyMark) {
+      // Discovery was not through at the first mark: the marks gone by are the scan's phases gone by.
+      make_phase();
+      for (std::uint32_t m = 0; phase_ != nullptr && m < marks_seen_; ++m) phase_->mark(marks_kept_[m]);
+    }
+    if (phase_ != nullptr) found_.phases = phase_->found();
+    if (sheet_like() && marks_seen_ >= kSurveyMark) {
+      if (sheet_ == nullptr) make_sheet();
+      if (plan_ == w::kPlanSheet && parts_ == nullptr && marks_seen_ < kSheetRideEndMark) make_parts_for_sheet();
+    }
+    // The stay's plan: twenty seconds after the death's mark the survey has what it is after, and is slowed, so
+    // that the reader's time goes to the sheet scan and the watch.
+    if (plan_ == w::kPlanStay && !stay_slowed_ && survey_ != nullptr && marks_kept_.size() >= kStayDeathMark &&
+        s_.sys->now_us() - marks_kept_[kStayDeathMark - 1] >= kStaySettleUs) {
+      stay_slowed_ = true;
+      survey_->set_every(kStaySlowUs);
+      log(Line("read").word("stage", "stay_slowed").num("survey_every_ms", kStaySlowUs / 1000));
+    }
+    if (sheet_ != nullptr) {
+      lodestar::SheetFound f = sheet_->found();
+      if (f.phase != sheet_phase_said_) {
+        sheet_phase_said_ = f.phase;
+        log(Line("read").word("stage", "sheet_phase").num("phase", f.phase).num("passes", f.passes)
+                .num("absent", f.absent)
+                .num("save_numbers", f.objects.empty() ? 0 : f.objects[0].fields_total)
+                .num("sheet_numbers", f.objects.size() < 2 ? 0 : f.objects[1].fields_total));
+      }
+      found_.sheet = std::move(f);
+    }
+    judge();
+    if (survey_ != nullptr) {
+      lodestar::SurveyFound f = survey_->found();
+      if (f.phase != survey_phase_said_ || (f.deaths != survey_deaths_said_)) {
+        survey_phase_said_ = f.phase;
+        survey_deaths_said_ = f.deaths;
+        log(Line("read").word("stage", "survey_phase").num("phase", f.phase).num("passes", f.passes)
+                .num("absent", f.absent).num("tracked", f.tracked).num("listed", f.most_listed)
+                .num("deaths", f.deaths).num("fields", f.fields_total).num("dead_bits", f.dead_total)
+                .num("screen_bits", f.screen_total));
+      }
+      found_.survey = std::move(f);
+    }
+    if (backend_ != nullptr && body_ != nullptr) {
+      // EldenNet's own reader on the world's leads: the spans the tester's marks have opened so far.
+      lodestar::WorldRead f = body_->world_read();
+      const std::size_t spans = std::min<std::size_t>(std::size_t{marks_seen_} + 1, lodestar::WorldRead::kSpans);
+      f.pos_frames_by.resize(spans);
+      f.pos_moved_by.resize(spans);
+      f.at_marks.resize(spans);
+      f.chr_object_by.resize(spans);
+      f.chr_dead_by.resize(spans);
+      f.chr_on_screen_by.resize(spans);
+      for (const auto by : {&lodestar::WorldRead::self_frames_by, &lodestar::WorldRead::self_dead_by,
+                            &lodestar::WorldRead::self_block_changes_by, &lodestar::WorldRead::calls_by,
+                            &lodestar::WorldRead::player_by, &lodestar::WorldRead::hp_zero_by,
+                            &lodestar::WorldRead::fp_changes_by, &lodestar::WorldRead::stamina_changes_by}) {
+        (f.*by).resize(spans);
+      }
+      if (f.calls != 0 && !world_said_) {
+        world_said_ = true;
+        log(Line("read").word("stage", "world").num("lacks", f.lacks).num("fields_bound", f.fields_bound));
+      }
+      if (f.calls != 0) found_.world = std::move(f);
+    }
     // A report the writer refuses (too large, most likely: a long round's watch) is written again smaller, a step
     // at a time: the watched object with the most words loses them (and says so), then the next, the flags' objects
     // last (theirs are what this round is after); with no words left, the sweep's flips go, the longest list
     // first; then the watch, then the sweep. The sixth round dropped every object's words at once.
     const std::uint32_t flags_id = en::gal::roles::info(en::gal::roles::Item::EventFlags).id;
+    if (plan_ == w::kPlanTour && found_.sheet) {
+      for (lodestar::SheetObject& o : found_.sheet->objects) {
+        if (o.fields.size() > kTourSheetNumbers) {
+          o.fields.resize(kTourSheetNumbers);
+          o.cut = true;
+        }
+      }
+    }
+    if (plan_ == w::kPlanTour && body_ != nullptr) {
+      // What the round itself costs (the engine's question, with the owner's word of 2026-11-28, O151): nothing of
+      // it is read from the game's memory. (GraceUI's question of the game's window is the launcher's to answer,
+      // from outside the game: its log has the line.)
+      const std::uint64_t own = own_bytes();
+      own_most_ = std::max(own_most_, own);
+      lodestar::CostFound cost;
+      const auto mb = [](std::uint64_t bytes) { return static_cast<std::uint32_t>((bytes + (1u << 19)) >> 20); };
+      cost.own_mb_start = mb(own_start_);
+      cost.own_mb_most = mb(own_most_);
+      cost.own_mb_end = mb(own);
+      cost.reader_busy_ms = body_->busy_ms();
+      cost.session_s = (s_.sys->now_us() - began_us_) / 1'000'000;
+      found_.cost = cost;
+    }
     auto text = lodestar::write_report(found_);
     for (int smaller = 0; !text && smaller < 400; ++smaller) {
       if (refusals_++ < 4) {
@@ -1442,11 +2454,56 @@ class Round {
                 .flag("too_large", text.error().problem.find("larger") != std::string::npos),
             LogLevel::Error);
       }
-      if (!found_.watch && !found_.sweep && !found_.tree && !found_.backend && !found_.state) break;
+      // The tour's plan is not after the sheet's numbers: they go first, down to 64 an object; and what it is
+      // after goes last of all, when everything else is gone: the longest list of the scan by phases' fits, half
+      // at a time (the owner, 2026-11-28: "make sure the limit is high enough to capture everything we need").
+      if (plan_ == w::kPlanTour && found_.sheet) {
+        lodestar::SheetObject* big = nullptr;
+        for (lodestar::SheetObject& o : found_.sheet->objects) {
+          if (o.fields.size() > 64 && (big == nullptr || o.fields.size() > big->fields.size())) big = &o;
+        }
+        if (big != nullptr) {
+          big->fields.resize(64);
+          big->cut = true;
+          log(Line("read").word("report", "sheet_cut").num("which", big->which).num("numbers", big->fields.size()),
+              LogLevel::Warn);
+          text = lodestar::write_report(found_);
+          continue;
+        }
+      }
+      lodestar::PhasePatternFound* fits = nullptr;
+      if (found_.phases) {
+        for (lodestar::PhasePatternFound& p : found_.phases->patterns) {
+          if (p.hits.size() > 64 && (fits == nullptr || p.hits.size() > fits->hits.size())) fits = &p;
+        }
+      }
+      // The sheet scan's numbers go last of all, half of the longer list at a time from its far end (the round is
+      // after them), and the list says that it was cut.
+      lodestar::SheetObject* cut = nullptr;
+      if (found_.sheet) {
+        for (lodestar::SheetObject& o : found_.sheet->objects) {
+          if (o.fields.size() > 64 && (cut == nullptr || o.fields.size() > cut->fields.size())) cut = &o;
+        }
+      }
+      if (!found_.watch && !found_.sweep && !found_.tree && !found_.backend && !found_.state && cut == nullptr) {
+        if (fits == nullptr) break;
+        fits->hits.resize(fits->hits.size() / 2);
+        fits->cut = true;
+        log(Line("read").word("report", "fits_cut").num("pattern", fits->pattern).num("fits", fits->hits.size()),
+            LogLevel::Warn);
+        text = lodestar::write_report(found_);
+        continue;
+      }
       lodestar::WatchObject* most = nullptr;
       if (found_.watch) {
+        // (Where the watch is a second reading, the clock's and the save data's words are kept as the flags' are.)
+        const std::uint32_t clock_id = en::gal::roles::info(en::gal::roles::Item::WorldClock).id;
+        const std::uint32_t save_id = en::gal::roles::info(en::gal::roles::Item::SaveData).id;
+        const auto kept = [&](const lodestar::WatchObject& o) {
+          return o.id == flags_id || (watch_like() && (o.id == clock_id || o.id == save_id));
+        };
         const auto ahead = [&](const lodestar::WatchObject& a, const lodestar::WatchObject& b) {
-          if ((a.id == flags_id) != (b.id == flags_id)) return b.id == flags_id;
+          if (kept(a) != kept(b)) return kept(b);
           return a.words.size() > b.words.size();
         };
         for (lodestar::WatchObject& o : found_.watch->objects) {
@@ -1488,12 +2545,33 @@ class Round {
         found_.tree.reset();
       } else if (found_.backend) {
         found_.backend.reset();
-      } else {
+      } else if (found_.state) {
         found_.state.reset();
+      } else {
+        cut->fields.resize(cut->fields.size() / 2);
+        cut->cut = true;
+        log(Line("read").word("report", "sheet_cut").num("which", cut->which).num("numbers", cut->fields.size()),
+            LogLevel::Warn);
       }
       text = lodestar::write_report(found_);
     }
-    if (text) (void)write_text(folder_ + L"\\lodestar-found.json", *text);
+    // A report that could not be written, however small it was made, or that the file refused: said in the log
+    // (every thirtieth time, a minute apart) and to the launcher's panel, for the files then stand still while the
+    // round goes on (the twentieth round's two runs).
+    const bool wrote = text.has_value() && write_text(folder_ + L"\\lodestar-found.json", *text);
+    if (!wrote) {
+      if (report_failures_++ % 30 == 0) {
+        log(Line("read").word("report", "lost").num("failures", report_failures_).flag("written", text.has_value()),
+            LogLevel::Error);
+      }
+    } else if (report_failed_) {
+      log(Line("read").word("report", "back").num("failures", report_failures_));
+    }
+    if (report_failed_ != !wrote) {
+      report_failed_ = !wrote;
+      judge();
+    }
+    if (wrote) stay_written();
     const std::uint64_t placed = held_.named + found_.invariants.size();
     if (!table && placed == tabled_) return;
     tabled_ = placed;
@@ -1525,15 +2603,48 @@ class Round {
       for (const std::uint32_t n = block::marks(); marks_seen_ < n;) {
         ++marks_seen_;
         marks_kept_.push_back(s_.sys->now_us());
-        if (state_ != nullptr) state_->ask();  // the tester says the game is in the next state
-        if (marks_seen_ == kFirstWorldMark) make_pair();
-        if (marks_seen_ == kSecondWorldMark) {
-          if (pair_ != nullptr) pair_->ask();
-          if (chars_ == nullptr) make_chars();
-          if (chars_ != nullptr) chars_->ask(marks_seen_);
+        if (plan_ == w::kPlanRounds) {
+          if (state_ != nullptr) state_->ask();  // the tester says the game is in the next state
+          if (marks_seen_ == kFirstWorldMark) make_pair();
+          if (marks_seen_ == kSecondWorldMark) {
+            if (pair_ != nullptr) pair_->ask();
+            if (chars_ == nullptr) make_chars();
+            if (chars_ != nullptr) chars_->ask(marks_seen_);
+          }
+          if (parts_ != nullptr) parts_->mark(marks_kept_.back());  // the tester's next phase
+          // The second world's mark opens the parts watch's first phase (the standing task), where the layout can
+          // start it; the marks after it move it on.
+          if (marks_seen_ == kSecondWorldMark) make_parts_by_layout();
+        } else {
+          // The survey's plan: its first mark (the tester stands in the world) starts the survey, in its standing
+          // phase; each mark after it moves the survey on. The sheet's plan has the survey too, and beside it the
+          // sheet scan and the parts watch, from the same mark.
+          if (survey_ != nullptr) survey_->mark(marks_kept_.back());
+          if (marks_seen_ == kSurveyMark) make_survey();
+          if (sheet_like()) {
+            if (sheet_ != nullptr) sheet_->mark(marks_kept_.back());
+            if (marks_seen_ == kSurveyMark) make_sheet();
+          }
+          if (plan_ == w::kPlanTour) {
+            if (marks_seen_ == kSurveyMark) make_phase();
+            if (phase_ != nullptr) phase_->mark(marks_kept_.back());
+          }
+          if (plan_ == w::kPlanSheet) {
+            // The parts watch has the stand and the ride, and is through at the ride's end (the third mark).
+            if (parts_ != nullptr && marks_seen_ < kSheetRideEndMark) parts_->mark(marks_kept_.back());
+            if (parts_ != nullptr && marks_seen_ == kSheetRideEndMark && body_ != nullptr) body_->set_parts(nullptr);
+            if (marks_seen_ == kSurveyMark) make_parts_for_sheet();
+          }
         }
-        if (parts_ != nullptr) parts_->mark(marks_kept_.back());  // the tester's next phase
+        if (body_ != nullptr) body_->world_mark();
         log(Line("read").word("stage", "mark").num("n", marks_seen_).flag("sweep", sweep_ != nullptr));
+        marks_judged_ = false;
+      }
+      // A mark's task is judged a moment after the mark (the reader's next frame opens the span), and at every
+      // report after it.
+      if (!marks_judged_ && !marks_kept_.empty() && s_.sys->now_us() - marks_kept_.back() >= 1'500'000) {
+        marks_judged_ = true;
+        judge();
       }
       for (; sweep_ != nullptr && marks_given_ < marks_kept_.size(); ++marks_given_) {
         sweep_->mark(marks_kept_[marks_given_]);
@@ -1615,12 +2726,40 @@ class Round {
   bool state_said_ = false;
   lodestar::CharSearch* chars_ = nullptr;
   std::uint32_t chars_manager_ = 0;                 // the characters manager's static
+  std::uint32_t main_player_word_ = 0;              // in the manager's object, by the build's layout; 0: not there
+  std::uint32_t list_word_ = 0;                     // a list's bounds there, by the build's layout; 0: not there
+  std::uint32_t parts_holder_at_ = 0;               // the holder of parts in a character, by the layout; 0: not there
   lodestar::PairSearch* pair_ = nullptr;
   bool pair_said_ = false;
   std::map<std::uint32_t, std::uint32_t> pair_sites_;  // by slot: the code's references to it
+  std::set<std::pair<std::uint32_t, std::uint32_t>> pair_lead_;  // slot and field: its object is of the lead's class
+  std::uint32_t pair_leads_ = 0;                    // tables of methods under the game state's lead's name
   lodestar::PartsWatch* parts_ = nullptr;
   bool parts_tried_ = false;
   std::uint32_t parts_phase_said_ = 0;
+  bool world_said_ = false;
+  std::uint32_t plan_ = 0;                          // the round's plan (watch.hpp's kPlan*), read once at its start
+  bool stay_slowed_ = false;                        // the stay's plan: the survey was slowed after the death
+  bool stay_ways_ = false;                          //   the watch has its ways to the clock and the save data
+  bool stay_clock_ = false, stay_play_ = false;     //   the report as last written holds the watch's reading of each
+  [[nodiscard]] bool sheet_like() const noexcept { return plan_ == w::kPlanSheet || watch_like(); }
+  // The plans in which the watch has its share and its ways to the clock and the save data (the stay, the tour).
+  [[nodiscard]] bool watch_like() const noexcept { return plan_ == w::kPlanStay || plan_ == w::kPlanTour; }
+  lodestar::PhaseScan* phase_ = nullptr;            // the tour's scan by phases
+  bool phase_tried_ = false;
+  std::uint64_t began_us_ = 0;                      // when the round began
+  std::uint64_t own_start_ = 0, own_most_ = 0;      // the DLL's own bytes then, and at their most at a report
+  lodestar::CharSurvey* survey_ = nullptr;          // plan 1
+  bool survey_tried_ = false;
+  lodestar::SheetScan* sheet_ = nullptr;            // plan 2
+  bool sheet_tried_ = false;
+  std::uint32_t sheet_phase_said_ = 0;
+  std::uint32_t gathered_said_ = 0;                 // the verdicts as last written for the launcher's panel
+  bool marks_judged_ = true;                        // the newest mark's task has had its first verdict
+  bool report_failed_ = false;                      // the last report could not be written
+  std::uint64_t report_failures_ = 0;
+  std::uint32_t survey_phase_said_ = 0;
+  std::uint32_t survey_deaths_said_ = 0;
   std::size_t chars_looks_said_ = 0;                // looks whose end the log has told
   std::size_t state_looks_said_ = 0;                // looks whose end the log has told
   std::map<std::uint32_t, std::uint32_t> state_sites_;  // by slot: the code's references to it
