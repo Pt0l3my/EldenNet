@@ -751,6 +751,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 726 | 2026-11-28 | A list's cap is set by what is looked for | METHOD | #lodestar #report |
 | 727 | 2026-11-28 | GraceUI pinned at 0.2.75 | FACT | #engine #graceui |
 | 728 | 2026-11-28 | A claim's proof goes with the version that promoted it | FACT | #engine #memory #store |
+| 729 | 2026-11-28 | Steam marks a Steam Deck in the environment, beside its supported call | LIKELY | #graceui #input |
 
 ## Entries
 
@@ -10687,3 +10688,13 @@ GraceUI D254, D274, engine 889f763
   that is later (a job left over from before a Keep). The trim takes a proof by the versions' rule: timed after the
   cut and written in the epoch cut into or a later one. The first promotion stands; later versions neither retime nor
   take it over. A proof is known by its `verified:` key, so a refold keeps it. MEM §2.2 and §8.7 have dated notes.
+
+### 729. Steam marks a Steam Deck in the environment, beside its supported call
+
+`2026-11-28` · LIKELY · `#graceui` `#input` · refs: GraceUI:D289
+
+- (Grace's entry) Steam sets `SteamDeck=1` in the environment of what it starts on a Steam Deck. Community tests show it
+  in both of the Deck's modes, and players turn it off with a launch option of `SteamDeck=0`. It is not in Valve's
+  Steamworks documentation, whose supported call is `ISteamUtils::IsSteamRunningOnSteamDeck`. GraceUI 0.2.79 (D289)
+  uses the call first, and the variable only where the game's steam_api64.dll lacks that export or Steam has not
+  started within two minutes.

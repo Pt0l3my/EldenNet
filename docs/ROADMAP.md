@@ -2135,6 +2135,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     EldenNet: First light shows the scale and lets the player change it (G6), when First light is built; the
     subtitles already follow the Menu size through the display event, and may see 1.25 and then 1.35 on a Deck's first
     run.
+- co Compact table rows, a setting of GraceUI's (GraceUI 0.2.80) [done]
+  - refs: GraceUI:D290
+  - gives: GraceUI's D290, on main 2026-11-28 (4ebdb8f; GraceUI's docs/eldennet-changes.md §112): GraceUI › Menu's Table
+    rows, Comfortable (the default) or Compact, which draws every space's table rows 36 px tall in the browser and in
+    game, pad mode excepted. Nothing for EldenNet to change; its goldens stay at the default.
 
 ### S11.3 EldenNet v0.2
 
