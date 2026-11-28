@@ -3111,3 +3111,29 @@ until the same checks.
 **Owner's words.** "how about v or b?" (2026-11-28); then "V (Recommended)" (question dialog, the same day).
 
 **Follows from.** O94; O150; O151; WHY§277; WHY§706.
+
+*2026-11-28 (WHY§720):* the game's key tables, read the same day, meet this entry's condition: `V` is a fixed menu key
+in the 1.12 layout, though free in the field in every layout; `Tab` is free everywhere. The question goes back to the
+owner as O153.
+
+## O153
+
+**The talk key's default, after the game's key tables** · *2026-11-28 · Open, until round 22 (the owner's choice)*
+
+**Question.** O152 chose `V`, provisional until the game's own key tables confirmed it free. They do not, quite
+(WHY§720): `V` is in no field binding of any layout, but in the 1.12 starting layout it is a fixed menu key (beside
+`C`, likely the right stick's job in menus), which players cannot rebind. EldenNet would mask it there until GraceUI's
+pause (D280) can follow a menu state the layout knows, which round 22 is looking for. `B`, `Tab` and `F5` are in no
+binding of any layout. **Options:**
+- (a) `B`: free in the field and in the menus of every layout the game ships, so it needs no pause and no menu state;
+  one key right of `V`, still under the left hand. **Recommended.**
+- (b) Keep `V`, and pin GraceUI's pause once a menu state is confirmed; until then, players on the 1.12 layout lose
+  `V`'s menu job while EldenNet runs.
+- (c) Decide after round 22's presses.
+
+**Decision so far.** (c), the same day: the owner decides after round 22's presses, which also test the reading of the
+tables (WHY§720). Until then `V` stays the built default (O152), and the question stays open.
+
+**Owner's words.** "Decide after round 22" (question dialog, 2026-11-28).
+
+**Follows from.** O152; O94; WHY§706; WHY§720; GraceUI D280.

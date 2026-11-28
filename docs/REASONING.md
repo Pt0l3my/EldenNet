@@ -742,6 +742,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 717 | 2026-11-28 | The tail header's "moved on" missed the since-line half of its rule | FACT | #engine #memory #prompt |
 | 718 | 2026-11-28 | The account's pick in meta, and no SteamID in the file | DECIDED | #engine #memory #store #privacy |
 | 719 | 2026-11-28 | The game's key tables made readable for research: DataPiler 0.2.42 and its `key_layout` label | DECIDED | #datapiler #input #hotkeys #research |
+| 720 | 2026-11-28 | The game's default key tables, read: Tab, B and F5 are free; V and T are fixed menu keys in the 1.12 layout | LIKELY | #input #hotkeys #research #datapiler |
 
 ## Entries
 
@@ -10571,3 +10572,30 @@ GraceUI D254, D274, engine 889f763
   game name, it stops with nothing shared, and a new job fixes it, not a new release.
 - The tables hold the defaults since patch 1.12 only; the older layout, which the owner's save keeps, stays
   WHY§706's list. Next: hold O152's V and Tab against what en-0045 returns, in the field and in the menus.
+
+### 720. The game's default key tables, read: Tab, B and F5 are free; V and T are fixed menu keys in the 1.12 layout
+
+`2026-11-28` · LIKELY · `#input` `#hotkeys` `#research` `#datapiler` · refs: WHY§706, WHY§719, WHY§438, O152, O94, DP37
+
+- (FACT) Job en-0045 ran on the owner's PC (game 2.7.2.0, DataPiler 0.2.42): every field it checked was there, and it
+  read 54 rows from each of `KeyAssignParam_TypeA`, `_TypeB` and `_TypeC` and 33 from `KeyAssignMenuItemParam`. The
+  typed names are right. TypeB and TypeC are identical row for row.
+- (LIKELY) `keyboardKeyId` is the DirectInput scan code plus 69 in the main block, and a running index past it for
+  the arrows and their neighbours (Home 189, Up 190, Left 192, Right 193, Down 195). Every one of the 162 rows then
+  names a real key: W, S, A and D on the left stick's rows, the arrows on the pad's, Esc on the menu's, Enter and
+  Backspace together. It also reproduces patch 1.12's change: in TypeA dodge is LShift, jump Space, walk X, crouch C
+  and the map M; in TypeB dodge is Space, jump F, walk LAlt, crouch X and the map G. So TypeA is the 1.12 starting
+  layout and TypeB the older one, which the owner's save keeps.
+- (LIKELY) Rows 0 to 25 are the field's (the key-configuration menu lists 0 to 22, 24 and 25 as rebindable, and 41
+  and 42); rows 26 to 53 are the menus' navigation, which the player cannot rebind. TypeA's menu rows match the wiki's
+  menu list (Z and X, F, R, T, Y), so that list is the 1.12 layout's.
+- (LIKELY) **Tab, B and F5 are in no row of any table**, field or menu. **V and T are in TypeA alone, both fixed menu
+  keys**: T on row 46 (beside Y on 47; the wiki's Sort and its view switch) and V on row 49 (beside C on 48, on the
+  pad codes that carry the right stick, by our reading of the codes). Neither is used in the field in any layout, nor
+  anywhere in the older layout.
+- So O152's condition is met: V is not free in every layout. In the field it is; in the 1.12 layout's menus it is a
+  fixed key, which EldenNet would mask until GraceUI's pause (D280) can be driven by a menu state the layout knows.
+  The question goes back to the owner (O153). The skip key Tab is confirmed free.
+- (METHOD) What would refute this: round 22's presses in the owner's older layout should show T, Tab, V and B doing
+  nothing, in the field and in the menus. If T sorts there, the reading of TypeA and TypeB is wrong.
+- The share file is never committed (DP37); this entry holds our reading and the rows' numbers only.
