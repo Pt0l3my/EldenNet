@@ -2075,6 +2075,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     stays whole. A paused hotkey neither fires nor keeps its key from the game, so V reaches the game's menus as
     typed; GraceUI reads no menu state, so EldenNet pins it once the layout confirms one (Lodestar's menu_open scan
     in the twenty-second round). The Modifier drop-down (D279) stays postponed on its own branch (O150).
+- cg The controls notice names the menu's own key (GraceUI 0.2.73) [done]
+  - refs: GraceUI:D281
+  - gives: GraceUI's D281, built on 2026-11-28 (GraceUI main dc81f03): the notice at the menu key's first press while
+    a mod holds input names the key the player chose, as the Hotkeys page shows it, not F5 always. EldenNet's chat
+    box, as a holder, gains it at the next pin; nothing to change. GraceUI's modders' guide is complete the same day.
 
 ### S11.3 EldenNet v0.2
 
