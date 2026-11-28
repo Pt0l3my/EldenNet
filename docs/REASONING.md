@@ -747,6 +747,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 722 | 2026-11-28 | A verdict on a state given at the next mark | METHOD | #lodestar #tests |
 | 723 | 2026-11-28 | Ask Windows from outside the game | METHOD | #lodestar #build |
 | 724 | 2026-11-28 | A read round's package carries whatever the engine starts at boot | METHOD | #lodestar #build |
+| 725 | 2026-11-28 | A full run is invalid if the tree changed while it ran | METHOD | #graceui #build #tests |
 
 ## Entries
 
@@ -10634,3 +10635,11 @@ GraceUI D254, D274, engine 889f763
   out, read the fake game's DLL log of a read case for every line that is not the round's own, and ask of each whether
   the README lists it: the store's start was seen that way, and not by any test. A read round now starts no store, as
   it connects to no GraceUI.
+
+### 725. A full run is invalid if the tree changed while it ran
+
+`2026-11-28` · METHOD · `#graceui` `#build` `#tests` · refs: GraceUI:D283
+
+- GraceUI's first full run for 0.2.75 was invalid: a harness file was edited mid-run, the clang-cl build kept the
+  stale harness, and its version checks failed against the new DLL. No edits to the tree while a full run builds;
+  side work goes in a separate worktree. The same holds for EldenNet's slices and their full fake-game runs.

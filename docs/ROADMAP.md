@@ -2091,6 +2091,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     line that seems to name a place on the PC left out (PV3), and no session's log lost when the previous file is held
     open. Mods' ids only, never their text. EldenNet's crash watcher (O71) and Bug report may point players at the two
     files for GraceUI's part, at the next pin.
+- ci Any mod's space compiled by GraceUI's page tool, and a fourth example mod (GraceUI 0.2.75) [done]
+  - refs: GraceUI:D283
+  - gives: GraceUI's D283, built on 2026-11-28 (GraceUI main b51b5e6): `tools/pages/build.py --build` compiles a mod's
+    space after the page lint (pages.json, settings.json, a C header if asked), and `examples/hello-space` is built
+    that way. No change to the protocol or the ABI. EldenNet's own page build keeps working; it may call the pinned
+    GraceUI's tool at its own minor when that suits. Taken with the pin of 0.2.75 (v0.3's fifth slice).
 
 ### S11.3 EldenNet v0.2
 
