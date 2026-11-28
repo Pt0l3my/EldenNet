@@ -743,6 +743,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 718 | 2026-11-28 | The account's pick in meta, and no SteamID in the file | DECIDED | #engine #memory #store #privacy |
 | 719 | 2026-11-28 | The game's key tables made readable for research: DataPiler 0.2.42 and its `key_layout` label | DECIDED | #datapiler #input #hotkeys #research |
 | 720 | 2026-11-28 | The game's default key tables, read: Tab, B and F5 are free; V and T are fixed menu keys in the 1.12 layout | LIKELY | #input #hotkeys #research #datapiler |
+| 721 | 2026-11-28 | A state of the game found by the tester's phases | METHOD | #lodestar #l6 |
+| 722 | 2026-11-28 | A verdict on a state given at the next mark | METHOD | #lodestar #tests |
+| 723 | 2026-11-28 | Ask Windows from outside the game | METHOD | #lodestar #build |
+| 724 | 2026-11-28 | A read round's package carries whatever the engine starts at boot | METHOD | #lodestar #build |
 
 ## Entries
 
@@ -10599,3 +10603,34 @@ GraceUI D254, D274, engine 889f763
 - (METHOD) What would refute this: round 22's presses in the owner's older layout should show T, Tab, V and B doing
   nothing, in the field and in the menus. If T sorts there, the reading of TypeA and TypeB is wrong.
 - The share file is never committed (DP37); this entry holds our reading and the rows' numbers only.
+
+### 721. A state of the game found by the tester's phases
+
+`2026-11-28` · METHOD · `#lodestar` `#l6` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-second round")
+
+- A state of the game is found by the tester's phases: copy the objects in the seconds after each mark, keep for each
+  field and phase the bits that never changed, and ask which fields hold one value in the state's phase and another in
+  the quiet phases. One mechanism serves a flag, a count and a place, and tells places only.
+
+### 722. A verdict on a state given at the next mark
+
+`2026-11-28` · METHOD · `#lodestar` `#tests` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-second round")
+
+- A verdict on a state is given when the next mark has come, not when its own has: what the task was for is read after
+  its mark. A verdict that can only turn good later is better not shown until it is known.
+
+### 723. Ask Windows from outside the game
+
+`2026-11-28` · METHOD · `#lodestar` `#build` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-second round")
+
+- What a round wants to know of Windows need not be asked from inside the game: the launcher stands outside and
+  already looks at the game's window, and the reader has its own clock. The DLL's imports stayed as reviewed.
+
+### 724. A read round's package carries whatever the engine starts at boot
+
+`2026-11-28` · METHOD · `#lodestar` `#build` · refs: docs/ops/probes/2026-11-22-l5.md ("What was changed for the twenty-second round")
+
+- A package built on the engine's head carries whatever the engine starts at boot. Before a read round's package goes
+  out, read the fake game's DLL log of a read case for every line that is not the round's own, and ask of each whether
+  the README lists it: the store's start was seen that way, and not by any test. A read round now starts no store, as
+  it connects to no GraceUI.
