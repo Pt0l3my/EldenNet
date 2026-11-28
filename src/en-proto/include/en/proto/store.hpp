@@ -209,7 +209,8 @@ struct ConvClose {
 struct UpsertJob {
   MemoryJob job;
 };
-// A new journal version, the watermark, the job done and the facts it set (`verified:*`), in one transaction.
+// A new journal version, the watermark, the job done and the facts it set (`verified:*`, a claim's proofs: the store
+// gives each where in the event log it was written as its src_event, and keeps one already there), in one transaction.
 struct CommitJournal {
   JournalVersion version;
   std::optional<RowId> job;

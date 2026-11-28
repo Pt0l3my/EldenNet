@@ -53,7 +53,9 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHYÂ
     later journey first starts that journey's epoch (MEM Â§9.4), and its event belongs to it. An NpcSaid's first page
     goes into its payload's `pages` (`end`, `pt`), and `append_page` adds each later one, the text joined by a space;
   - `conv_open` and `conv_close` (ids the core's); `upsert_job` (ids the store's); `commit_journal` writes a version,
-    its watermark (`memory_progress`, which moves only so), the job done and its `verified:*` facts; `commit_lived`;
+    its watermark (`memory_progress`, which moves only so), the job done and its `verified:*` facts, a claim's proofs,
+    each with where in the event log it was written as its `src_event` (the version's last event, or the epoch's first
+    for a version written in a later epoch than its evidence), the first promotion standing; `commit_lived`;
     `put_facts` replaces the journey's facts the events give with the core's refold, keeping a claim's proof, and clears
     `facts_stale` (WHYÂ§689);
   - the queries: `bundle` (the newest journal and lived versions, the facts, the last six direct lines of the most
@@ -113,8 +115,9 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHYÂ
     the cut, or goes with none left, and two left over the same evidence are one; a lived job of a removed version
     goes, and a running job is queued again;
   - the watermark is the current version's, timed as it is, and goes with no version left;
-  - a fact no event gives (a claim's proof, `src_event` NULL) goes when timed after the cut, and a journey with no
-    epoch left takes its facts with it;
+  - a fact no event gives (a claim's proof, `verified:*`) goes by the versions' rule: timed after the cut and written
+    in the epoch cut into or a later one, by its `src_event` (so it goes with the version that promoted it, and a proof
+    of the timeline Keep kept stays as long as its version), and a journey with no epoch left takes its facts with it;
   - `facts_stale` is set for the core's refold, and the event counter stays, so no id is reused.
 - **`0001_init.sql`**: MEM Â§8.7's schema as written, with the reserved recall tables (`memories`, `memory_actors`,
   `memories_fts` on FTS5, `embeddings`) and the seams (`npc_intents`, `decisions`). Ours on top of it: `meta` also holds
@@ -148,7 +151,9 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHYÂ
 - the store's core (`test_store.cpp`): a new file and its start backup; refusal with nothing open; a silent trim within
   5 min with the counter kept; O144's two sides (an hour holding only unwitnessed events trimmed silently, one witnessed
   event asking, with its summary); the summary's every kind and the stages undone; Keep, and a later crash trim touching
-  only its epoch, the old timeline's journal and lived versions included; a new character archived; crash recovery; a
+  only its epoch, the old timeline's journal and lived versions included, and its claim's proof kept as long as its
+  version (the first promotion standing), while a proof the new epoch's version promoted goes with it and one a job
+  left over from the old timeline made after the cut goes too; a new character archived; crash recovery; a
   reply's pages and a conversation across a cut; journal, lived, jobs and the watermark after a trim; a done job queued
   again when its version goes, and a conversation cut too short taking its job; forgetting an NPC and a journey; NG+ and
   a save from the earlier journey; a newer file refused before its backups are touched; a corrupt file restored from its

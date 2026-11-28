@@ -301,6 +301,68 @@ TEST_CASE("store: Keep keeps every row in a new epoch, and a later crash trim to
   CHECK(rig.value("SELECT watermark FROM memory_progress WHERE persona = 'kale'") == number_text(seen));
 }
 
+TEST_CASE("store: after Keep, a later crash trim keeps the old timeline's claim proofs, as long as their version") {
+  Rig rig;
+  rig.open_at(kHour);
+  const proto::EventId seen = rig.put("PersonaSeen", kHour + 30 * kMin, {{"kale", How::Direct}});
+  const proto::EventId seen2 = rig.put("PersonaSeen", kHour + 40 * kMin, {{"kale", How::Direct}});
+  // The old timeline's journal version, which promotes a claim at its commit, a minute after its evidence (MEM §3.6
+  // step 7): both timed after any later cut in the new epoch.
+  const auto version = [](std::uint32_t n, proto::Pt as_of, proto::EventId from, proto::EventId upto,
+                          std::vector<proto::FactRow> proofs) {
+    db::CommitJournal c;
+    c.version.persona = "kale";
+    c.version.version = n;
+    c.version.as_of_pt = as_of;
+    c.version.from_event_id = from;
+    c.version.upto_event_id = upto;
+    c.version.model_fp = c.version.prompt_hash = c.version.persona_hash = "x";
+    c.facts = std::move(proofs);
+    return c;
+  };
+  const auto proof = [](std::string key, proto::Pt at) {
+    return proto::FactRow{std::move(key), "1", std::nullopt, at};
+  };
+  rig.ok(rig.send(version(1, kHour + 30 * kMin, 0, seen, {proof("verified:slew:godrick", kHour + 31 * kMin)})));
+  rig.ok(rig.send(db::Close{}));
+  REQUIRE(rig.open_at(kHour).rollback.kind == db::Rollback::Kind::Choice);
+  const db::Opened kept = opened_of(rig.send(db::Resolve{db::Choice::Keep}));
+  REQUIRE(kept.rollback.kind == db::Rollback::Kind::Clean);
+  // In the kept epoch: the old timeline's job left over, written from its evidence (v2), which promotes a claim with
+  // the new epoch's flags; then an event 2 min on and a version written from it (v3), which holds the first claim
+  // proved still and promotes another.
+  rig.next = kept.next_event_id;
+  rig.ok(rig.send(version(2, kHour + 40 * kMin, seen, seen2, {proof("verified:great_runes>=1", kHour + 2 * kMin)})));
+  const proto::EventId again = rig.put("PersonaSeen", kHour + 2 * kMin, {{"kale", How::Direct}});
+  rig.ok(rig.send(version(3, kHour + 2 * kMin, seen2, again,
+                          {proof("verified:great_runes>=2", kHour + 3 * kMin),
+                           proof("verified:slew:godrick", kHour + 3 * kMin)})));
+  const std::string proofs = "SELECT group_concat(key || '@' || updated_pt, ' ') FROM (SELECT key, updated_pt FROM "
+                             "npc_facts WHERE persona = 'kale' AND key GLOB 'verified:*' ORDER BY key)";
+  // The first promotion stands: v3 does not take over v1's proof.
+  CHECK(rig.value(proofs) == "verified:great_runes>=1@" + number_text(kHour + 2 * kMin) + " verified:great_runes>=2@" +
+                                 number_text(kHour + 3 * kMin) + " verified:slew:godrick@" +
+                                 number_text(kHour + 31 * kMin));
+  rig.ok(rig.send(db::Close{}));
+  // The save loaded 1 min on: a silent trim of the new epoch alone. v3 goes, and the proof it promoted with it; v1 and
+  // v2 stay, their evidence the old timeline's. v1's proof stays, though timed after the cut; v2's was written in the
+  // new epoch after the cut, and goes.
+  const db::Opened later = rig.open_at(kHour + kMin);
+  CHECK(later.rollback.kind == db::Rollback::Kind::Trimmed);
+  CHECK(rig.value("SELECT group_concat(version) FROM (SELECT version FROM npc_journal WHERE persona = 'kale' ORDER BY "
+                  "version)") == "1,2");
+  CHECK(rig.value(proofs) == "verified:slew:godrick@" + number_text(kHour + 31 * kMin));
+  // A refold of the facts the events give leaves it too.
+  rig.ok(rig.send(db::PutFacts{1, {}}));
+  CHECK(rig.value(proofs) == "verified:slew:godrick@" + number_text(kHour + 31 * kMin));
+  // And when a trim takes v1 (a save from before the old timeline began, Forget), the proof goes with it.
+  rig.ok(rig.send(db::Close{}));
+  REQUIRE(rig.open_at(kHour - 10 * kMin).rollback.kind == db::Rollback::Kind::Choice);
+  rig.ok(rig.send(db::Resolve{db::Choice::Forget}));
+  CHECK(rig.count("npc_journal") == 0);
+  CHECK(rig.value("SELECT count(*) FROM npc_facts WHERE key GLOB 'verified:*'") == "0");
+}
+
 TEST_CASE("store: This is a new character archives the old file, never deleting it, and starts a new one") {
   Rig rig;
   rig.open_at(kHour);

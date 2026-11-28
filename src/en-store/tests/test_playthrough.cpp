@@ -207,6 +207,7 @@ TEST_CASE("playthrough: a journal version commits with its watermark, the job do
   CHECK(b->journal->upto_event_id == kFirstEvent + 3);
   REQUIRE(b->facts.size() == 1);
   CHECK(b->facts[0].key == "verified:great_runes>=1");
+  CHECK(b->facts[0].src_event == kFirstEvent + 3);  // where it was written: its version's last event
   CHECK(test::value(pt.db, "SELECT watermark FROM memory_progress WHERE persona = 'kale'") ==
         number_text(kFirstEvent + 3));
   // Version 1 again is refused, and version 2 is the current one once written.
@@ -295,7 +296,7 @@ TEST_CASE("playthrough: lived versions, the facts replaced whole by a refold, an
   CHECK(li->lived->journal_version == 3);
   CHECK_FALSE(li->journal);
   REQUIRE(meta_set(pt.db, "facts_stale", "1"));
-  // A fact an event gives, and a claim's proof, which none does (its src_event NULL).
+  // A fact an event gives, and a claim's proof, which none does (`verified:*`, whatever its src_event).
   const proto::PersonaFacts before{"kale", {proto::FactRow{"seen_count", "1", kFirstEvent, 100},
                                             proto::FactRow{"verified:slew:godrick", "1", {}, 150}}};
   REQUIRE(append(pt, proto::db::Append{event(kFirstEvent, "PersonaSeen", 100, {{"kale", How::Direct}}), {before}}));
