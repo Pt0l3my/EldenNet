@@ -741,6 +741,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 716 | 2026-11-28 | star_falls, the world trims, the crash mid-reply and the files' scan | FACT | #engine #memory #knowledge |
 | 717 | 2026-11-28 | The tail header's "moved on" missed the since-line half of its rule | FACT | #engine #memory #prompt |
 | 718 | 2026-11-28 | The account's pick in meta, and no SteamID in the file | DECIDED | #engine #memory #store #privacy |
+| 719 | 2026-11-28 | The game's key tables made readable for research: DataPiler 0.2.42 and its `key_layout` label | DECIDED | #datapiler #input #hotkeys #research |
 
 ## Entries
 
@@ -10551,3 +10552,22 @@ GraceUI D254, D274, engine 889f763
   writes it, and a later open deletes it from a file an earlier build wrote. The account's folder is named by the
   SteamID already, as the game's own is, so nothing is lost; a playthrough file copied out for a report no longer
   carries the account. MEM §8.7 has a dated note.
+
+### 719. The game's key tables made readable for research: DataPiler 0.2.42 and its `key_layout` label
+
+`2026-11-28` · DECIDED · `#datapiler` `#input` `#hotkeys` `#research` · refs: WHY§706, O152, O111, O48, DP21, DP24, DP37
+
+- (DECIDED) DataPiler 0.2.42 (branch feat/v0.2.42) reads the key-assignment tables by row id alone, their fields only
+  after a check in the same job (DP24); no field is listed from Smithbox's definitions (O48). A share file labelled
+  `key_layout` (DP37, decided under DP21 and O111) may hold their rows whole and is never committed. One table of
+  labels and params serves both the job check and the runner, so `key_layout` lets no map table through and
+  `map_coords` no key table.
+- (LIKELY) In Elden Ring the key table is not called `KeyAssignParam`: that is the definition's name. A published list
+  of the game's params, read as a pointer only, names three tables of that definition, `KeyAssignParam_TypeA`,
+  `_TypeB` and `_TypeC`, beside `KeyAssignMenuItemParam`; its other names match those the owner's Smithbox has shown.
+  0.2.42 lists all four names for the key table, and job en-0045 reads the three typed tables and the menu table.
+- (METHOD) en-0045 checks 5 fields on each key table and 9 on the menu table, reads every row with them and writes
+  `key-layout.json`: numbers only. If a table or field name is wrong, or the guard finds a column's name inside a
+  game name, it stops with nothing shared, and a new job fixes it, not a new release.
+- The tables hold the defaults since patch 1.12 only; the older layout, which the owner's save keeps, stays
+  WHY§706's list. Next: hold O152's V and Tab against what en-0045 returns, in the field and in the menus.

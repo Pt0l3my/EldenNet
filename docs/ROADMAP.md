@@ -1415,6 +1415,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     job once DataPiler lists them, settle both keys for the field and the menus.
     The same day the owner chose `V` as the talk key's default (O152) and a modifier beside each key (O150, asked of
     GraceUI, then postponed by the owner), and round 22 (O151) has the owner press T, Tab, V and B on foot and in the menu, nothing masking them.
+    DataPiler 0.2.42 lists the key tables, read under its `key_layout` label (DP37; WHY§719), and job en-0045 goes to
+    the owner with it: the three typed key tables and the menu's, numbers only.
 - b Spike S3, the talk observer, and the pilot persona's S6, in game [planned]
   - needs: S10.1.m, S10.1.c
   - gives: Status on 2026-11-27: planned, not waiting. There is no package for the owner to run: the build's layout
