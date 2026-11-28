@@ -1,15 +1,15 @@
-# eldennet: the browser view, by GraceUI's space check (D265)
+# eldennet: the browser view at increment 0.3, by GraceUI's space check (D265)
 == this PC's browser
-rail: Home: home
-rail: AI: ai.providers, ai.models, ai.selftest, ai.requests
+rail: Home (icon home): home
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
 rail: Voice: absent
-rail: Characters: characters.playthrough, characters.named
+rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
-rail: History: history.conversations, history.memories
+rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
-rail: System: system.status, system.performance, system.traces, system.logs
-rail: Tools: tools.report, tools.workshop
-rail: Settings: settings.developer
+rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
+rail: Tools (icon tools): tools.report, tools.workshop
+rail: Settings (icon gear): settings.developer
 rail: Docs: docs
 rail: Content packs: content
 page home:
@@ -690,16 +690,16 @@ page settings.developer:
 page docs: present
 page content: present
 == a paired device
-rail: Home: home
-rail: AI: ai.providers, ai.models, ai.selftest, ai.requests
+rail: Home (icon home): home
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
 rail: Voice: absent
-rail: Characters: characters.playthrough, characters.named
+rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
-rail: History: history.conversations, history.memories
+rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
-rail: System: system.status, system.performance, system.traces, system.logs
-rail: Tools: tools.report
-rail: Settings: settings.developer
+rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
+rail: Tools (icon tools): tools.report
+rail: Settings (icon gear): settings.developer
 rail: Docs: docs
 rail: Content packs: content
 page home:
@@ -1219,16 +1219,16 @@ page settings.developer:
 page docs: present
 page content: present
 == this PC's browser, debug.panel off
-rail: Home: home
-rail: AI: ai.providers, ai.models, ai.selftest, ai.requests
+rail: Home (icon home): home
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
 rail: Voice: absent
-rail: Characters: characters.playthrough, characters.named
+rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
-rail: History: history.conversations, history.memories
+rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
-rail: System: system.status, system.performance, system.traces, system.logs
-rail: Tools: tools.report
-rail: Settings: settings.developer
+rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
+rail: Tools (icon tools): tools.report
+rail: Settings (icon gear): settings.developer
 rail: Docs: docs
 rail: Content packs: content
 page home:

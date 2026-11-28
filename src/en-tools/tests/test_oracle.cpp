@@ -436,11 +436,14 @@ TEST_CASE("oracle (MEM 9.6): Keep keeps every row in a new epoch, and a later cr
       "SELECT journey, persona, version, as_of_pt, from_event_id, upto_event_id, conv_id, summary, keepsakes, "
       "disposition, told_name, job_id FROM npc_journal ORDER BY persona, version",
       "SELECT journey, persona, version, journal_version, as_of_pt, towards, aims, learned FROM npc_lived ORDER BY "
-      "persona, version"};
+      "persona, version",
+      "SELECT journey, persona, key, value, src_event, updated_pt FROM npc_facts WHERE key GLOB 'verified:*' ORDER BY "
+      "persona, key"};
   std::vector<std::vector<std::string>> before;
   for (const std::string& q : first) before.push_back(rows(file, q));
   REQUIRE(before[3].size() == 3);  // v1 to v3
   REQUIRE(before[4].size() == 1);  // lived v1
+  REQUIRE(before[5].size() == 1);  // slew:godrick's proof, which v3 promoted: kept as long as v3 is
   // An older save, after A's conversation and its job, before C's: the choice, Keep, and a new conversation.
   const std::int64_t at = full.step_pt[index_of(s, Kind::Open, index_of(s, Kind::WaitJobs))];
   EvalScenario kept = s;
