@@ -1297,10 +1297,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     and the stamina placed as leads (O136), the sheet read through the reader; the count of deaths has a candidate,
     and the hour, the level, the name's length and the player's own death bit wait. The tree's walk starved the watch
     and now yields. Next: the reader on the new leads, then the menus' screen and the loading counter (WHY§460 step 3).
-    The twenty-second round is built (engine 4aab514, merged at 273e52c; package 0.1.0-lodestar.30; O151; WHY§721 to
-    §724): the reader on the focus, the stamina and the count of deaths; the near characters' focus and stamina by
-    shape; a scan by phases for the menu's state, the mount, the lock, the count of loading screens and the place's
-    id; the engine's and GraceUI's ride-alongs. A read round starts no store. Awaiting the owner's run.
+    The twenty-second round is built (engine dca1f5e, merged at d4f7e74; package 0.1.0-lodestar.31, sent to the owner
+    on 2026-11-28; O151; WHY§721 to §724, §726): the reader on the focus, the stamina and the count of deaths; the near
+    characters' focus and stamina by shape; a scan by phases for the menu's state, the mount, the lock, the count of
+    loading screens and the place's id, keeping up to 4,096 fits a pattern; the engine's and GraceUI's ride-alongs. A
+    read round starts no store. Awaiting the owner's run, whose presses also decide the talk key (O153).
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
