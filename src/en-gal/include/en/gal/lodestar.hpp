@@ -1058,6 +1058,8 @@ struct PhasePatternFound {
   std::uint32_t targets = 0;      // targets it could be tried on: of its group, copied in every phase it names
   std::uint32_t wholes = 0;       // fields that fit as a whole, in all
   std::uint32_t bits = 0;         // bits that fit where the whole field does not
+  bool cut = false;               // not all of them are in `hits`: more fitted than are listed, or the round
+                                  // shortened the list to keep the report within its limit
   std::vector<PhaseHit> hits;     // the first of them, by target and offset
 };
 struct PhaseTarget {

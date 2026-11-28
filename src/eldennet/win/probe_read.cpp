@@ -2454,6 +2454,29 @@ class Round {
                 .flag("too_large", text.error().problem.find("larger") != std::string::npos),
             LogLevel::Error);
       }
+      // The tour's plan is not after the sheet's numbers: they go first, down to 64 an object; and what it is
+      // after goes last of all, when everything else is gone: the longest list of the scan by phases' fits, half
+      // at a time (the owner, 2026-11-28: "make sure the limit is high enough to capture everything we need").
+      if (plan_ == w::kPlanTour && found_.sheet) {
+        lodestar::SheetObject* big = nullptr;
+        for (lodestar::SheetObject& o : found_.sheet->objects) {
+          if (o.fields.size() > 64 && (big == nullptr || o.fields.size() > big->fields.size())) big = &o;
+        }
+        if (big != nullptr) {
+          big->fields.resize(64);
+          big->cut = true;
+          log(Line("read").word("report", "sheet_cut").num("which", big->which).num("numbers", big->fields.size()),
+              LogLevel::Warn);
+          text = lodestar::write_report(found_);
+          continue;
+        }
+      }
+      lodestar::PhasePatternFound* fits = nullptr;
+      if (found_.phases) {
+        for (lodestar::PhasePatternFound& p : found_.phases->patterns) {
+          if (p.hits.size() > 64 && (fits == nullptr || p.hits.size() > fits->hits.size())) fits = &p;
+        }
+      }
       // The sheet scan's numbers go last of all, half of the longer list at a time from its far end (the round is
       // after them), and the list says that it was cut.
       lodestar::SheetObject* cut = nullptr;
@@ -2462,11 +2485,25 @@ class Round {
           if (o.fields.size() > 64 && (cut == nullptr || o.fields.size() > cut->fields.size())) cut = &o;
         }
       }
-      if (!found_.watch && !found_.sweep && !found_.tree && !found_.backend && !found_.state && cut == nullptr) break;
+      if (!found_.watch && !found_.sweep && !found_.tree && !found_.backend && !found_.state && cut == nullptr) {
+        if (fits == nullptr) break;
+        fits->hits.resize(fits->hits.size() / 2);
+        fits->cut = true;
+        log(Line("read").word("report", "fits_cut").num("pattern", fits->pattern).num("fits", fits->hits.size()),
+            LogLevel::Warn);
+        text = lodestar::write_report(found_);
+        continue;
+      }
       lodestar::WatchObject* most = nullptr;
       if (found_.watch) {
+        // (Where the watch is a second reading, the clock's and the save data's words are kept as the flags' are.)
+        const std::uint32_t clock_id = en::gal::roles::info(en::gal::roles::Item::WorldClock).id;
+        const std::uint32_t save_id = en::gal::roles::info(en::gal::roles::Item::SaveData).id;
+        const auto kept = [&](const lodestar::WatchObject& o) {
+          return o.id == flags_id || (watch_like() && (o.id == clock_id || o.id == save_id));
+        };
         const auto ahead = [&](const lodestar::WatchObject& a, const lodestar::WatchObject& b) {
-          if ((a.id == flags_id) != (b.id == flags_id)) return b.id == flags_id;
+          if (kept(a) != kept(b)) return kept(b);
           return a.words.size() > b.words.size();
         };
         for (lodestar::WatchObject& o : found_.watch->objects) {
