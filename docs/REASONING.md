@@ -749,6 +749,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 724 | 2026-11-28 | A read round's package carries whatever the engine starts at boot | METHOD | #lodestar #build |
 | 725 | 2026-11-28 | A full run is invalid if the tree changed while it ran | METHOD | #graceui #build #tests |
 | 726 | 2026-11-28 | A list's cap is set by what is looked for | METHOD | #lodestar #report |
+| 727 | 2026-11-28 | GraceUI pinned at 0.2.75 | FACT | #engine #graceui |
+| 728 | 2026-11-28 | A claim's proof goes with the version that promoted it | FACT | #engine #memory #store |
 
 ## Entries
 
@@ -10654,3 +10656,34 @@ GraceUI D254, D274, engine 889f763
   enough that the cap can be high, and let the report shed what the round is not after first. Found on the owner's
   ask, before the package went: the scan by phases kept 256 fits a pattern; it keeps 4,096, one number each, within
   O126's megabyte.
+
+### 727. GraceUI pinned at 0.2.75 (v0.3 slice 5)
+
+`2026-11-28` · FACT · `#engine` `#graceui` · refs: D265, D278, D280, D281, D282, D283, WHY§705, WHY§712
+
+- The engine is pinned at GraceUI 0.2.75 (main b51b5e6; protocol 1.23, ABI 1.11), taking 0.2.71 to 0.2.75 together
+  (engine efc3c05). Of the vendored files only `graceui.h` changed (D280's `set_hotkey_enabled` and its cap). **The
+  floor stays GraceUI 0.2.70 and page data minor 22**: EldenNet uses nothing newer.
+- The browser check now welcomes EldenNet's space at its own increment (`check:space --increment 0.3`), so WHY§705's
+  0.2 stand-in is gone. Both browser goldens changed in two ways only: the header names increment 0.3, and each rail
+  line names its category's icon (O149's choice) for the seven categories present at 0.3; Voice, Map and Behaviour
+  have no page yet. Nothing else moved, so the stand-in had hidden nothing. The in-game goldens did not move.
+- Not used: flows (First light is not built), the pause (until a menu state is confirmed) and the pad keyboard; an
+  overlay test connects a table of 1.10's size, the floor's, as before. D281's notice, D282's log file and D283's page
+  tool need nothing of EldenNet's. At b51b5e6 GraceUI's own harness did not compile with clang-cl 18 (told to Grace);
+  graceui.dll and the GraceUI folder, all EldenNet needs, did.
+
+### 728. A claim's proof goes with the version that promoted it (v0.3 slice 5)
+
+`2026-11-28` · FACT · `#engine` `#memory` `#store` · refs: MEM§2.2, MEM§3.6, MEM§8.7, MEM§9.3, MEM§9.6, WHY§715
+
+- Tested as WHY§715's last bullet said: after Keep, a crash trim in the new epoch kept the old timeline's journal
+  versions but deleted every `verified:*` proof timed after the cut, so a proof that timeline wrote went while its
+  version stayed. The store's test and the oracle's Keep case both failed.
+- A second loss: each version that holds a proved claim writes its proof again (MEM §3.6 step 7 runs at every commit),
+  which retimed the row, so a proof promoted before a cut went when a later version re-asserted it after the cut.
+- The fix, in en-store alone (engine ef8dc8a; no migration, nothing in the core): a proof's `src_event` now says where
+  in the event log it was written, its version's last event or the first event of the epoch it was written in when
+  that is later (a job left over from before a Keep). The trim takes a proof by the versions' rule: timed after the
+  cut and written in the epoch cut into or a later one. The first promotion stands; later versions neither retime nor
+  take it over. A proof is known by its `verified:` key, so a refold keeps it. MEM §2.2 and §8.7 have dated notes.

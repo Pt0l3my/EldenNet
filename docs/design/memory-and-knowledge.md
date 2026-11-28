@@ -230,6 +230,10 @@ meeting.
 | `told_name` | text + verified bit + heard bit | memory job (§3.6) | stored in the journal version, so rollback restores it | verified: "They told you their name is {n}." · unverified: "They asked you to call them {n}." · heard (only overheard, verified or not): "You heard them give their name as {n}." |
 | `verified:<check_key>` | bool + pt | keepsake `check_key` + flag frame | re-evaluated on each flag-frame change and at render | moves the keepsake into the "proved true" group (§4.3) |
 
+*2026-11-28 (WHY§728):* a stored proof's pt is its first promotion's: a later version that holds the claim proved does
+not retime it. Its `src_event` says where in the event log it was written (§8.7's dated note).
+
+
 Place names render from the runtime PlaceName cache, or the region phrase of `regions.toml` when `text` is down (NPC §9.5). Disposition (§2.4) renders with the facts but lives in the journal.
 
 ### 2.3 The journal
@@ -1199,6 +1203,10 @@ WAL with `NORMAL` keeps every committed transaction through a hard kill of the g
 *2026-11-28 (WHY§718):* `meta` holds no `steamid64`. The SteamID is never recorded, and the account's folder is named
 by it already; an open deletes the key from a file an earlier build wrote. `meta` also holds `account_pick` (§8.2's
 reason word alone).
+
+*2026-11-28 (WHY§728):* for a claim's proof (`verified:*`), `npc_facts.src_event` holds where in the event log the
+proof was written (its version's last event, or the first event of the epoch it was written in if later), not an
+event that gives it; a trim takes a proof by the journal versions' rule.
 
 ```sql
 CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT NOT NULL) WITHOUT ROWID;
