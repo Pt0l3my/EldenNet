@@ -2109,6 +2109,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: GraceUI's D286, on main 2026-11-28 (GraceUI's docs/eldennet-changes.md §108): `publish` from a mod that has
     not registered its space answers GRACEUI_NOT_YET, as graceui.h always said, not GRACEUI_REFUSED. Nothing to do if
     eldennet.dll registers before it publishes; checked at the pin after 0.2.75's.
+- cl An accessibility audit of the browser view (GraceUI 0.2.77) [done]
+  - refs: GraceUI:D287
+  - gives: GraceUI's D287, on main 2026-11-28 (430699e; GraceUI's docs/eldennet-changes.md §109): check:space also
+    audits names, roles and their states, references, landmarks, headings and 32 px targets at the default Menu size,
+    in both themes; switches, sliders and some links on EldenNet's pages grow to 32 px in the browser. The dump's text
+    is unchanged. At the pin that takes it, EldenNet runs the check on its space: a finding in page data is EldenNet's
+    to fix (a heading's level, for one), one in GraceUI's drawing goes to Grace. The in-game half follows.
 
 ### S11.3 EldenNet v0.2
 
