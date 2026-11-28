@@ -2116,6 +2116,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     in both themes; switches, sliders and some links on EldenNet's pages grow to 32 px in the browser. The dump's text
     is unchanged. At the pin that takes it, EldenNet runs the check on its space: a finding in page data is EldenNet's
     to fix (a heading's level, for one), one in GraceUI's drawing goes to Grace. The in-game half follows.
+- cm The in-game menu's 32 px targets, and taller rows in pad mode (GraceUI 0.2.78) [done]
+  - refs: GraceUI:D288
+  - gives: GraceUI's D288, on main 2026-11-28 (29510b8; GraceUI's docs/eldennet-changes.md §110): each control's
+    hit area grows to 32 x 32 px without moving what is drawn, and in pad mode the rail's rows and search's results
+    are 44 px tall until a key or the mouse is used. Nothing for EldenNet to change; keyboard-mode goldens stay, a
+    pad-mode one would take the taller rows.
 
 ### S11.3 EldenNet v0.2
 
