@@ -892,6 +892,19 @@ def any_line(result, source, event, **kv):
     return ["no %s %s line with %s" % (source, event, " ".join("%s=%s" % i for i in sorted(kv.items())))]
 
 
+def no_store(result):
+    """A read round starts no store (Engine's ruling, 2026-11-28): the DLL says so once, never tells the store's
+    counts, and nothing is written under EldenNet's saves folder."""
+    failures = any_line(result, "ELDENNET", "store", state="off", why="read_round")
+    need(not [e for e in result.events("ELDENNET", "store") if e.get("state") == "started"],
+         "a read round started the store", failures)
+    need(not result.events("ELDENNET", "store_status"), "a read round told the store's counts", failures)
+    saves = os.path.join(result.paths["appdata"], "EldenNet", "saves")
+    kept = [os.path.join(d, f) for d, _, files in os.walk(saves) for f in files] if os.path.isdir(saves) else []
+    need(not kept, "files under EldenNet's saves folder after a read round: %s" % kept[:4], failures)
+    return failures
+
+
 def en_log_is_clean(result):
     """The DLL's log holds numbers and words only: no path, no user name."""
     failures = []
@@ -5078,7 +5091,7 @@ def check_read_clock(result):
          "the backend on the flags, through a layout of the flags alone: %s" % backend, failures)
     failures += want(result, "ELDENNET", "read", stage="backend", discovered=1, flags_group=1, ready=0)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
-    return failures + ready_no_call(result) + en_log_is_clean(result)
+    return failures + ready_no_call(result) + no_store(result) + en_log_is_clean(result)
 
 
 case("launcher-eldennet-read-clock", LGAME + ["--dll", "{eldennetdll}", "--console"] +
@@ -5174,7 +5187,7 @@ def check_read_state(result, first=6):
     need(at >= 0 and 'found_by = ["invariant"]' in draft[at:at + 400] and "witnesses = [" in draft[at:at + 400],
          "the draft table's game_state: %s" % draft[at:at + 300], failures)
     # A read round never connects to GraceUI and never asks for the Marks, whether GraceUI is installed or not.
-    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round")
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
     need(not result.events("ELDENNET", "marks"), "EldenNet asked for the Marks: %s" % result.events("ELDENNET", "marks"),
          failures)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
@@ -5262,7 +5275,7 @@ def check_read_chars(result):
          world.get("near_distance") == world.get("near_read"),
          "the near list, element by element: %s" % {k: v for k, v in world.items() if k.startswith("near")}, failures)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
-    return failures + ready_no_call(result) + en_log_is_clean(result)
+    return failures + ready_no_call(result) + no_store(result) + en_log_is_clean(result)
 
 
 case("launcher-eldennet-read-state", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
@@ -5398,7 +5411,7 @@ def check_read_survey(result):
          all(c["holds_for"] <= c["of"] and c["player_holds"] <= c["player_of"] for c in checks) and
          any(c["of"] > 0 and c["player_of"] > 0 for c in checks),
          "the survey's checks: %s" % checks[:4], failures)
-    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round")
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
     return failures + ready_no_call(result) + en_log_is_clean(result)
 
@@ -5536,7 +5549,7 @@ def check_read_sheet(result):
     survey = d.get("survey") or {}
     need(survey.get("passes", 0) >= 8 and len(survey.get("checks") or []) == 21,
          "the survey in the sheet's plan: %s" % {k: v for k, v in survey.items() if not isinstance(v, list)}, failures)
-    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round")
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
     return failures + ready_no_call(result) + en_log_is_clean(result)
 
@@ -5651,7 +5664,7 @@ def check_read_stay(result):
     failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
     need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
          "the round could not write its report at some time", failures)
-    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round")
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
     return failures + ready_no_call(result) + en_log_is_clean(result)
 
@@ -5803,7 +5816,7 @@ def check_read_tour(result):
     failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
     need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
          "the round could not write its report at some time", failures)
-    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round")
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
     return failures + ready_no_call(result) + en_log_is_clean(result)
 
@@ -5853,7 +5866,7 @@ def check_read_report_lost(result):
     need(not [e for e in result.events("ELDENNET", "read") if e.get("report") == "back"],
          "the round said its report was back", failures)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}))(result)
-    return failures + en_log_is_clean(result)
+    return failures + no_store(result) + en_log_is_clean(result)
 
 
 case("launcher-eldennet-read-report-lost", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
@@ -5889,7 +5902,7 @@ def check_read_graceui(result):
     failures += any_line(result, "ELDENNET", "read", stage="mark", n=3)
     failures += want(result, "ELDENNET", "read", stage="state_done", title_clean=1, overrun=0)
     failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
-    return failures + ready_no_call(result) + en_log_is_clean(result)
+    return failures + ready_no_call(result) + no_store(result) + en_log_is_clean(result)
 
 
 case("launcher-eldennet-read-graceui", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",

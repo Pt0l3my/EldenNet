@@ -45,7 +45,8 @@ far as you can and press Pause: the run still counts, and the panel will say wha
 
 NOTHING OF OURS HOLDS THE FOUR KEYS. GraceUI is not loaded in a read round, EldenNet registers no key at all, and the
 launcher holds one key only, Pause. So what T, Tab, V and B do is the game's own doing, with your key layout as it
-is.
+is. A read round starts no store either: EldenNet's memory of conversations (v0.3) stays off, and nothing is
+written under EldenNet's saves folder.
 
 AFTERWARDS, in the chat: for each of T, Tab, V and B, what the game did when you pressed it on foot, and what it did
 with the menu open. "Nothing" is an answer.
@@ -403,9 +404,11 @@ What it does
     second reading of the count of deaths.
   - What the round cost, at every report: the megabytes EldenNet's own memory holds (at the start, at its most, now),
     the time its reader thread spent at work in its steps, by EldenNet's own clock, and the seconds since the round
-    began. And once, from the launcher and not from inside the game: of the game's window, by ordinary questions to
-    Windows about that window, whether it has a frame, whether it fills its monitor with none, and whether a display
-    scale above 100% is on. That is one line of launcher.log ("window mode=... dpi_scaled=..."), with no size in it.
+    began. That time runs from each step's begin to its end, so it includes any moment Windows gave the processor to
+    something else meanwhile: it is never less than the processor time the reader used, an upper bound of its cost.
+    And once, from the launcher and not from inside the game: of the game's window, by ordinary questions to Windows
+    about that window, whether it has a frame, whether it fills its monitor with none, and whether a display scale
+    above 100% is on. That is one line of launcher.log ("window mode=... dpi_scaled=..."), with no size in it.
   - What it gathered, for the panel: the round tells the launcher one of two things for each of your twelve
     confirmations and timed ends. The load: a save was loaded and your character was there. The menu open, the menu
     closed, mounted, the other grace, back, locked on: the scan by phases made its copies in that state (told once

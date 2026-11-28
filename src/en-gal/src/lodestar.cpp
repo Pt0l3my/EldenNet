@@ -863,8 +863,10 @@ constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "addre
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
 // The scan by phases: what a target is, and the round's patterns (the twenty-second round's, in its order).
 constexpr std::array<std::string_view, 3> kPhaseTarget = {"static", "player", "part"};
-constexpr std::array<std::string_view, 8> kPhasePattern = {"menu_open", "mounted", "locked_on", "loadings",
-                                                           "place", "other_5", "other_6", "other_7"};
+constexpr std::array<std::string_view, 8> kPhasePattern = {"menu_open",         "mounted",
+                                                           "locked_on",         "loadings",
+                                                           "place",             "mounted_elsewhere",
+                                                           "locked_on_elsewhere", "other"};
 constexpr std::array<std::string_view, 7> kCheck = {"is",         "equal",   "with_player", "block",
                                                     "bits_equal", "changed", "bit_at_zero"};
 constexpr std::array<std::string_view, 9> kRefusal = {"unreadable",    "static_section", "static_alignment",
