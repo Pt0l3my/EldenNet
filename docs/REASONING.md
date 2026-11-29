@@ -775,6 +775,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 750 | 2026-11-29 | The talk key's default is B, and a player's own key stays theirs | FACT | #engine #input #overlay |
 | 751 | 2026-11-29 | GraceUI's page-data fuzzer on our space again: 13 runs a second, where it was 2 | FACT | #engine #graceui #fuzz |
 | 752 | 2026-11-29 | v0.4's offline parts surveyed: 11 slices, nothing of the pacing core built yet, ten questions | FACT | #engine #pacing #barks #plan |
+| 753 | 2026-11-29 | A paced task of N seconds takes the launcher N plus about 0.1 s, so a long paced case drifts | METHOD | #lodestar #harness |
+| 754 | 2026-11-29 | With the scan by phases first and forty characters near, the scan makes four passes in every phase | FACT | #lodestar #harness |
+| 755 | 2026-11-29 | Round 23 looks for the menu's state and the loading count in every static's object | DECIDED | #lodestar |
 
 ## Entries
 
@@ -11097,3 +11100,30 @@ GraceUI D254, D274, engine 889f763
   Lodestar's; GraceUI's page support for editable cells, filter chips and a live bar to confirm with Grace.
 - The plan: 11 slices, about 52 commits and 305 agent-hours (±35%); none waits on the owner's pending runs, and the
   two DLL slices merge after round 23's layout work. Its questions are O158 to O167.
+
+### 753. A paced task of N seconds takes the launcher N plus about 0.1 s, so a long paced case drifts
+
+`2026-11-29` · METHOD · `#lodestar` `#harness` · refs: WHY§743, O157
+
+- The launcher looks five times a second, so a paced task of N seconds ends after about N + 0.1 s, the same in the
+  Release and the Debug tree; over round 23's 34 tasks at 8 s the last mark comes 3.3 s late. A fake-game timeline for
+  a paced round is laid against the marks as they come, each state changed midway between one phase's last copy and
+  the next phase's first.
+
+### 754. With the scan by phases first and forty characters near, the scan makes four passes in every phase
+
+`2026-11-29` · FACT · `#lodestar` `#harness` · refs: WHY§743, WHY§741
+
+- The fake game's case `launcher-eldennet-read-twice` runs round 23 with forty characters near, a tree of 30,000
+  records and the wide sheet: the scan by phases, ahead of the survey and the sheet scan, makes its four passes in each
+  of the fourteen phases (120 to 188 copies a phase), and the fifteen verdicts come once and stay, in the Release and
+  the Debug tree. WHY§743's fault does not return in that order; the case gates round 23's package.
+
+### 755. Round 23 looks for the menu's state and the loading count in every static's object
+
+`2026-11-29` · DECIDED · `#lodestar` · refs: O157, WHY§744
+
+- Round 23 (package 0.1.0-lodestar.32, plan 5, report schema 24) looks for the menu's state and the count of loading
+  screens in every one of the game's main objects, some 220, as well as in the named ones: the first 4 KiB of each,
+  two to four times after nine confirmations, where round 22 read 8 KiB once at four moments. The owner agreed the same
+  day (O157's note). Written as before: only where a number or a bit fits one of the round's patterns.

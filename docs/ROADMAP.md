@@ -1312,6 +1312,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     The twenty-third round's tasks decided on 2026-11-29 (O157): each state entered twice, the place by grace A to B
     to A to B to A, one level gained and one death; plan 5 (a sixth plan in the watch's table, the block unchanged),
     the lock's handle and the mosts' changes read by span, and a fake-game case at the game's lengths first (WHY§743).
+    Round 23 built and verified on 2026-11-29 (package 0.1.0-lodestar.32, plan 5; engine feat/lodestar 8af7021;
+    WHY§753 to §755): each state twice, four travels, a level, a fight locked on, one death; the fake game's case at
+    the game's lengths passes; its README read by the Engine session. Next: the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates

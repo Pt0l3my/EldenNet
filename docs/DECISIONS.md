@@ -3222,6 +3222,13 @@ death" (the death) (question dialogs, 2026-11-29).
 
 **Follows from.** O111; O143; O151; WHY§613; WHY§614; WHY§708; WHY§741 to §745.
 
+*Note, 2026-11-29 (the owner, later the same day, asked by the Lodestar session in its message 114).* Two readings
+wider than round 22's, both taken: the first 4 KiB of each of the game's main objects, some 220, two to four times after
+nine confirmations (about 20 to 30 MiB over the run, where round 22 read 8 KiB once at four moments, about 7 MiB), for
+the menu's state and the count of loading screens: "Yes, read it (Recommended)". And EldenNet's own reader taking the
+first 1,720 bytes of the player's object once a second (496 before), for the lock's place, written as counts by task
+only: "Yes, read it (Recommended)".
+
 ## O158
 
 **Does v0.4 wait for its game checks?** · *2026-11-29 · Open*
