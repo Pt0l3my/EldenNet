@@ -98,6 +98,17 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-second round, reviewed** (2026-11-29; the record's "The twenty-second round in game"): confirmed
+   (WHY§614): `world_clock.hour`, `save_data.death_count`, `vitals.fp`, `vitals.stamina` (35 fields); for a
+   ruling: `max_fp`, `max_stamina`. Enemies keep a stamina where the player does; none near had a focus. The four
+   keys did nothing, on foot or in the menu (the owner's word). The scan by phases was starved by the survey and
+   the sheet scan before it in the chain (one pass a phase, none with the menu open): mended, it goes before
+   them. It gave candidates for the lock (eight fields, the eight bytes at 0x6B0 of the player's object among
+   them, to be held against the near characters' handles) and none yet for the menu, the mount, the loading
+   screens or the place (6,899 fits in 91 objects: 8 KiB reaches into the neighbours, and one copy a moment
+   tells nothing apart). The sprints' verdict asked for too much: away from a fight no stamina is spent. Next:
+   those four again with several copies a phase, each state twice, the place by two visits in the objects' own
+   sizes; and the level by a level gained (ask the owner).
    **The twenty-second round** (package 0.1.0-lodestar.31, engine dca1f5e; the scan's fits are 4,096 a pattern and
    one number each since the owner's "make sure the limit is high enough to capture everything we need"; the
    record's "What was changed for the twenty-second round"; O151; built, verified and read by Engine, with the owner for their run; a read round
