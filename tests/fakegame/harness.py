@@ -5925,6 +5925,13 @@ def check_read_twice(result):
     need(fits("place", target_is="static", offset=0x1C, whole_field=True, off_zero=False) and
          patterns["place"]["whole_fits"] <= 3 and patterns["place"]["fits_cut"] is False,
          "the place: %s" % rows("place")[:8], failures)
+    # The same two looked for in every static's object, copied in the menu's phases too.
+    need(fits("menu_open_elsewhere", target_is="static", offset=0xC, whole_field=True) and
+         (patterns.get("menu_open_elsewhere") or {}).get("whole_fits", 99) <= 3,
+         "the menu's state among the statics: %s" % rows("menu_open_elsewhere")[:8], failures)
+    need(fits("loadings_elsewhere", target_is="static", offset=0x8, whole_field=True) and
+         (patterns.get("loadings_elsewhere") or {}).get("whole_fits", 99) <= 2,
+         "the count of loading screens among the statics: %s" % rows("loadings_elsewhere")[:8], failures)
     text = open(report).read()
     need("6100100" not in text and "6100200" not in text, "a place's id is written in the report", failures)
     # EldenNet's own reader, by the marks' spans. The level one more once, in the span before the second mark, and

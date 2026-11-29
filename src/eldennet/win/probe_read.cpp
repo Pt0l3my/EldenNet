@@ -139,6 +139,8 @@ constexpr std::uint32_t kTwiceMenu = (1u << 2) | (1u << 4), kTwiceMounted = (1u 
 constexpr std::uint32_t kTwiceLocked = (1u << 12) | (1u << 13);
 constexpr std::uint32_t kTwiceThere = (1u << 8) | (1u << 10), kTwiceHere = (1u << 6) | (1u << 9) | (1u << 11);
 constexpr std::uint32_t kTwicePlaces = kTwiceThere | kTwiceHere;
+// The statics' objects are copied at the stands of the travels and, for the menu's state, in the menu's four phases.
+constexpr std::uint32_t kTwiceWide = kTwicePlaces | kTwiceMenu | (1u << 1) | (1u << 3);
 constexpr std::size_t kTourSheetNumbers = 512;  // the sheet's numbers told an object: they are not this round's aim
 
 // The DLL's own bytes on its heap (alloc_count.cpp, the probe build's).
@@ -1368,10 +1370,11 @@ class Round {
     o.image_size = s_.sys->image().size();
     o.image = &s_.sys->image();
     // The twenty-third round's plan copies in more phases, and the statics' objects several times a phase in
-    // their first 4 KiB (8 KiB reached far into their neighbours, and one copy a moment told nothing apart).
+    // their first 4 KiB (8 KiB reached far into their neighbours, and one copy a moment told nothing apart), at
+    // the travels' stands and in the menu's phases.
     const bool twice = plan_ == w::kPlanTwice;
     const std::uint32_t states = twice ? kTwiceStates : kTourStates;
-    const std::uint32_t places = twice ? kTwicePlaces : kTourPlaces;
+    const std::uint32_t places = twice ? kTwiceWide : kTourPlaces;
     const std::uint32_t place_span = twice ? 0x1000u : 0x2000u;
     std::uint32_t managers = 0, statics = 0;
     for (const lodestar::ManagerFound& m : held_.managers) {
@@ -1441,6 +1444,15 @@ class Round {
     mounted_managers.group = kTourManagers;
     locked_managers.group = kTourManagers;
     o.patterns = {menu, mounted, locked, loadings, place, mounted_managers, locked_managers};
+    if (twice) {
+      // The twenty-second round found neither the menu's state nor a count of loading screens in the named
+      // objects: this round looks for both in every static's object as well.
+      Scan::Pattern menu_statics = menu, loadings_statics = loadings;
+      menu_statics.group = kTourStatics;
+      loadings_statics.group = kTourStatics;
+      o.patterns.push_back(menu_statics);
+      o.patterns.push_back(loadings_statics);
+    }
     const std::size_t targets = o.targets.size();
     phase_ = new lodestar::PhaseScan(std::move(o));  // lives for the process
     body_->set_phase(phase_);

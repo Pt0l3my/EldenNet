@@ -773,7 +773,7 @@ class PhaseScan {
   static constexpr std::uint32_t kPhases = 16;
   // kListed: the fits told a pattern. A place's number is one among all that differ with the place, so the list is
   // long, and the report writes a fit as four numbers.
-  static constexpr std::size_t kMaxTargets = 512, kMaxPatterns = 8, kListed = 4096, kMaxParts = 32;
+  static constexpr std::size_t kMaxTargets = 512, kMaxPatterns = 12, kListed = 4096, kMaxParts = 32;
   static constexpr std::uint32_t kMaxSpan = 0x2000;
   static constexpr std::uint64_t kEveryUs = 2'000'000;
   static constexpr std::uint64_t kWindowFromUs = 1'500'000, kWindowToUs = 9'000'000;  // after a phase's mark
