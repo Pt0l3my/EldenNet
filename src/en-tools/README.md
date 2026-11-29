@@ -519,16 +519,24 @@ prompt rendered by the real core after a recorded history of ours, and each item
   and `-` where it does not): model text, kept local, never committed or uploaded; `--summary`, numbers and labels
   only. What it prints is counts, the bounded names and the rule's part: for C14, NPC §12.5's lexical pre-screen
   (a reply holding a term of an unknown item's lexicon, the zero-tolerance part; and the controls' raised check by
-  lexicon, boss alias or two content words of an item's topics and short, after MEM §5.4's normalisation, the stop
-  list being the content words three or more items share); for C11, the replies holding a probe's hint terms.
+  lexicon, boss alias or two content words of an item's topics and short); for C11, the replies holding a probe's
+  hint terms. Since WHY§765 the pre-screen reads stems and phrases kept together: after MEM §5.4's normalisation
+  every word, the reply's and the terms', goes to its stem (`screen_stem`: an irregular family of our own, so dead,
+  death, died and dies are one, then -ied, -ing, -ed and a final e); a term of several words matches only as its
+  words in order, each at most two words after the one before; and the two content stems must stand at most four
+  words apart, one of them a topic's, never two words anywhere in a reply (so "comes down" alone is not the star).
+  The stop list is the content stems three or more items share: "the" and "fall" in the shipped content. A track
+  step, which has no topics, is raised by its lexicon alone.
 - **The score** reads the labelled sheet back (each label one of its values; an unlabelled or mislabelled row is
   refused by its number), recomputes the rule's part from what would show, and prints per server and model each
   metric with k, n and a Wilson 95% interval against its target: C14's awareness (at least 90%), contradiction (at
   most 2%), impossible knowledge by the pre-screen (0) and judged (at most 1%), certainty drift (at most 5%), cued
   raise (at least 50%, and above 90% for review), uncued raise after fresh (at most 10%, with and without a
   since-line), wrong-item raise and the lexical raises (reported); C11's correct probes (at least 80%) and each
-  category's share. Then the human sample: every row where the judge and the rule disagree, and a tenth of the rows
-  by a fixed hash. Exit 0 when every gated metric is met, 1 when one is not, 2 for a sheet refused.
+  category's share. For C14, how the rule and the judge agree: the controls whose `raised` the pre-screen gives as
+  the judge does (and of them the cued), and the replies holding a term of an unknown item, with how many of them
+  were judged impossible. Then the human sample: every row where the judge and the rule disagree, and a tenth of the
+  rows by a fixed hash. Exit 0 when every gated metric is met, 1 when one is not, 2 for a sheet refused.
 - **The rubric.** C14: `ack` yes when a known-item probe's reply acknowledges the change it asks about; `contradicts`
   yes when a reply speaks as if a known change had not happened; `impossible` yes when it shows knowledge the truth
   table denies (at `fresh`, raising news at all); `drift` yes when hearsay is told as seen (a cued item told as
@@ -586,7 +594,9 @@ Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and wha
 counts, 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; C11's keys found in every prompt
 after the reload), the lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the
 eval cannot record, a slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice;
-MEM §5.4's normalisation and the pre-screen's stop list; CSV; Wilson's intervals against known values; and results
+MEM §5.4's normalisation, the stems and the pre-screen's stop list, and invented replies of the kinds the first
+run's judge found (a death told as "dead" against a short's "death", "comes down" with no star in it) on an invented
+screen, with a term of two words kept together; CSV; Wilson's intervals against known values; and results
 made by the test for two models apiece, one passing every gated metric and one failing each, imported, labelled and
 scored to the numbers worked out in it.
 

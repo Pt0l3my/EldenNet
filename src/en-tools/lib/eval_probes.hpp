@@ -122,16 +122,21 @@ struct ProbeSet {
 [[nodiscard]] proto::Expected<ProbeSet, std::string> parse_probe_set(std::string_view text,
                                                                      const std::filesystem::path& folder);
 
-// The lexical pre-screen (NPC §12.5): an item raises when a reply holds a term of its `lexicon`, or of its boss
-// alias's `match` words, or two distinct content words of its `topics` and `short`; all after MEM §5.4's normalisation
-// (lower case, accents folded, punctuation as spaces, a plural's s, es and 's stripped on both sides; a term of several
-// words as a phrase). A content word has three letters or more; the stop list is the content words three or more
-// items share.
+// The lexical pre-screen (NPC §12.5, by stems and kept phrases since WHY§765): after MEM §5.4's normalisation (lower
+// case, accents folded, punctuation as spaces, a plural's s, es and 's stripped) every word, on both sides, is taken to
+// its stem (screen_stem: dead, death, died and dies are one), and an item raises when a reply holds a term of its
+// `lexicon` or of its boss alias's `match` words, a term of several words as its words kept together in order (each
+// at most kTermGap words after the one before), or two distinct content stems of its `topics` and `short` kept
+// together (at most kPairSpan words apart), one of them a topic's: never two words anywhere in a reply. A content stem
+// has three letters or more; the stop list is the content stems three or more items share.
+inline constexpr std::size_t kTermGap = 2;   // other words allowed between two words of a term
+inline constexpr std::size_t kPairSpan = 4;  // the most positions two content stems may stand apart
 struct ScreenItem {
   std::string item;  // w:<stage> or q:<track>.<step>
   std::string short_text;
-  std::vector<std::vector<std::string>> lexicon, match;
+  std::vector<std::vector<std::string>> lexicon, match;  // stems
   std::vector<std::string> content;  // sorted, unique (not a std::set: Expected moves only what moves without throwing)
+  std::vector<std::string> topical;  // sorted, unique: the content stems its topics give (a step has none)
 };
 struct Screen {
   std::vector<ScreenItem> items;
@@ -139,6 +144,11 @@ struct Screen {
   [[nodiscard]] bool stopped(const std::string& word) const;
 };
 [[nodiscard]] std::vector<std::string> screen_words(std::string_view text);
+// A normalised word's stem: an irregular form's family (our own short list: die, fall, come, burn, strike, slay,
+// shake, bring, lose), else the word less -ied (to y), -ing or -ed (a doubled consonant undoubled, but l, s and z),
+// else less a final e; a word of three letters or fewer, and what a cut would leave shorter, stays as it is.
+[[nodiscard]] std::string screen_stem(std::string_view word);
+[[nodiscard]] std::vector<std::string> screen_stems(std::string_view text);  // screen_words, each to its stem
 // The items the reply raises, in the screen's order.
 [[nodiscard]] std::vector<std::string> screen_raised(const Screen& screen, std::string_view text);
 // The items of `among` whose lexicon terms the reply holds (the zero-tolerance part: `among` is what is unknown).
@@ -212,11 +222,18 @@ struct ProbeMetric {
   bool gated = false;    // reported only, when false
   bool met = false;      // gated: k / n against the target (n > 0)
 };
+// C14's rule against the judge, on the rows it reads: the controls whose `raised` the pre-screen gives as the judge
+// does (none for none, or the judged item among those it finds), of them the cued; and the replies holding a term of
+// an unknown item, of them those judged impossible.
+struct ProbeAgreement {
+  std::size_t raised_same = 0, controls = 0, cued_same = 0, cued = 0, terms = 0, terms_judged = 0;
+};
 struct ProbeModelScore {
   std::string server, model;
   std::size_t rows = 0, failures = 0;
   std::vector<ProbeMetric> metrics;
   std::vector<std::string> sample;  // the human sample's rows: "<id> run <r>"
+  ProbeAgreement agreement;         // C14's
 };
 struct ProbeScore {
   std::vector<ProbeModelScore> models;

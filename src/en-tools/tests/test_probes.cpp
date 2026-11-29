@@ -159,23 +159,77 @@ TEST_CASE("probes: CSV written and read back; a stray quote refused by its line"
   CHECK_FALSE(parse_csv("x,\"open\r\n").has_value());
 }
 
-TEST_CASE("probes: MEM 5.4's normalisation, and the pre-screen's terms, content words and stop list") {
+TEST_CASE("probes: MEM 5.4's normalisation, the stems, and the pre-screen's terms, content stems and stop list") {
   CHECK(screen_words("The Castle's lords, STRUCK!") == std::vector<std::string>{"the", "castle", "lord", "struck"});
   CHECK(screen_words("flames crosses glass churches") == std::vector<std::string>{"flame", "cross", "glass", "church"});
+  // The stems (WHY§765): a family whole, then -ied, -ing, -ed (a doubled consonant undoubled, but l, s and z) and a
+  // final e; short words, and cuts that would leave too little, stay as they are.
+  const auto all = [](const char* text, const char* stem) {
+    const std::vector<std::string> st = screen_stems(text);
+    return !st.empty() && std::all_of(st.begin(), st.end(), [&](const std::string& w) { return w == stem; });
+  };
+  CHECK(all("dead death died dies dying deaths", "die"));
+  CHECK(all("fell fallen falls falling", "fall"));
+  CHECK(all("came comes coming", "come"));
+  CHECK(all("burned burnt burning burns", "burn"));
+  CHECK(all("rule ruled ruling rules", "rul"));
+  CHECK(screen_stems("struck slain shook brought lost") ==
+        std::vector<std::string>{"strike", "slay", "shake", "bring", "lose"});
+  CHECK(screen_stems("buried killed stopped") == std::vector<std::string>{"bury", "kill", "stop"});
+  CHECK(screen_stems("the red king thing seed") == std::vector<std::string>{"the", "red", "king", "thing", "seed"});
   const ProbeSet set = c14();
   const ProbeBuild b = built(set);
   const Screen& s = b.screen;
-  // Three items or more share this: "the". "Lord" is in the castle's and the manor's topics alone (WHY§765).
-  CHECK(s.stop == std::vector<std::string>{"the"});
-  CHECK_FALSE(s.stopped("castle"));
-  // A lexicon term, a match word of the boss's alias, or two content words; one content word alone is not enough.
+  // Three items or more share these: "the", and "fall" (the star's topics, the general's and the king's shorts).
+  // "Lord" is in the castle's and the manor's topics alone since our lines give it to no one (WHY§765).
+  CHECK(s.stop == std::vector<std::string>{"fall", "the"});
+  CHECK_FALSE(s.stopped("castl"));
+  // A lexicon term, a match word of the boss's alias, or two content stems kept together, one a topic's; one content
+  // stem alone is not enough, nor two of the short's that no topic gives.
   CHECK(screen_raised(s, "Godrick is dead, they say.") == std::vector<std::string>{"w:castle_fallen"});
   CHECK(screen_raised(s, "The castle's lord met his death, I hear.") == std::vector<std::string>{"w:castle_fallen"});
+  CHECK(screen_raised(s, "They say the one who ruled the castle on the cliffs is dead.") ==
+        std::vector<std::string>{"w:castle_fallen"});
   CHECK(screen_raised(s, "The castle stands, as ever.").empty());
   CHECK(screen_raised(s, "Hm. The road is quiet enough tonight.").empty());
+  CHECK(screen_raised(s, "Rain comes down hard tonight, so mind the roof.").empty());
+  CHECK(screen_raised(s, "A star came down out of the sky, they say.") == std::vector<std::string>{"w:star_fallen"});
   CHECK(screen_lexicon(s, "Rennala? Not a word of her.", {"w:queen_fallen", "w:manor_lord_fallen"}) ==
         std::vector<std::string>{"w:queen_fallen"});
   CHECK(screen_lexicon(s, "Rennala? Not a word of her.", {"w:manor_lord_fallen"}).empty());
+}
+
+TEST_CASE("probes: the pre-screen keeps a term's words together and a pair close, never two words anywhere") {
+  // Invented content of our own, three items, and invented replies of the kinds the first run's judge found: a death
+  // told as "dead" against a short's "death", and "comes down" in a sense that has nothing to do with the star.
+  const std::string stages =
+      "schema = 1\n"
+      "[[world_stage]]\nid = \"keep_fallen\"\nboss = \"warden\"\nshort = \"the death of the keep's warden\"\n"
+      "topics = [\"keep\", \"warden\", \"tower\"]\nlexicon = [\"Grey Hollow\"]\n"
+      "[[world_stage]]\nid = \"star_fallen\"\nshort = \"a star come down out of the sky\"\n"
+      "topics = [\"star\", \"sky\", \"crater\"]\nlexicon = []\n"
+      "[[world_stage]]\nid = \"mill_burned\"\nshort = \"the burning of the old mill\"\n"
+      "topics = [\"mill\", \"miller\"]\nlexicon = []\n";
+  const std::string catalog = "schema = 1\n[[flag]]\nalias = \"boss.warden\"\nmatch = [\"wardenfell\"]\n";
+  auto made = build_screen({{"world/stages.toml", stages}, {"flags/catalog.toml", catalog}});
+  REQUIRE(made.has_value());
+  const Screen& s = *made;
+  CHECK(s.stop == std::vector<std::string>{"the"});
+  const std::vector<std::string> keep = {"w:keep_fallen"}, star = {"w:star_fallen"};
+  // A stem: "dead" and "died" meet the short's "death", kept close to the keep.
+  CHECK(screen_raised(s, "They say the keep's old master is dead.") == keep);
+  CHECK(screen_raised(s, "Word is the keep's master died at the gate.") == keep);
+  // Two stems far apart are no raise.
+  CHECK(screen_raised(s, "The keep has stood empty all winter, and the old boy who swept it is dead.").empty());
+  // "Comes down" alone: two of the star's short, no topic of it.
+  CHECK(screen_raised(s, "Rain comes down hard tonight, so mind the roof.").empty());
+  CHECK(screen_raised(s, "A star came down out of the sky, they say.") == star);
+  // A term of two words kept together in order, a word between them at most two: not reversed, not far apart.
+  CHECK(screen_raised(s, "Out past the grey old hollow, by the road.") == keep);
+  CHECK(screen_raised(s, "A hollow, grey and cold.").empty());
+  CHECK(screen_raised(s, "Grey weather all week, and a wind across the hollow.").empty());
+  CHECK(screen_lexicon(s, "Out past the grey old hollow, by the road.", {"w:keep_fallen"}) == keep);
+  CHECK(screen_raised(s, "Wardenfell is gone, they tell me.") == keep);  // a match word
 }
 
 TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the cue table says, its counts NPC 12.5's") {

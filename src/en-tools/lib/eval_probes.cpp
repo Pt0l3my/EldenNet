@@ -281,6 +281,59 @@ std::vector<std::string> screen_words(std::string_view text) {
 
 namespace {
 
+// The irregular forms the stems take whole, each family's stem first (after screen_words, so no plural's s is left).
+constexpr std::array<std::array<std::string_view, 6>, 9> kFamilies = {{
+    {"die", "died", "dying", "dead", "death", ""},
+    {"fall", "fell", "fallen", "falling", "", ""},
+    {"come", "came", "coming", "", "", ""},
+    {"burn", "burned", "burnt", "burning", "", ""},
+    {"strike", "struck", "striking", "stricken", "", ""},
+    {"slay", "slew", "slain", "slaying", "", ""},
+    {"shake", "shook", "shaken", "shaking", "", ""},
+    {"bring", "brought", "bringing", "", "", ""},
+    {"lose", "lost", "losing", "", "", ""},
+}};
+
+}  // namespace
+
+std::string screen_stem(std::string_view word) {
+  for (const auto& family : kFamilies) {
+    for (const std::string_view form : family) {
+      if (!form.empty() && form == word) return std::string(family[0]);
+    }
+  }
+  std::string w(word);
+  const auto ends = [&](std::string_view e) { return w.size() > e.size() && w.ends_with(e); };
+  const auto undouble = [&]() {
+    const std::size_t n = w.size();
+    if (n >= 4 && w[n - 1] == w[n - 2] && std::string_view("aeioulsz").find(w[n - 1]) == std::string_view::npos) {
+      w.pop_back();
+    }
+  };
+  if (ends("ied") && w.size() >= 6) {
+    w.resize(w.size() - 3);
+    w += 'y';
+  } else if (ends("ing") && w.size() >= 6) {
+    w.resize(w.size() - 3);
+    undouble();
+  } else if (ends("ed") && w.size() >= 5) {
+    w.resize(w.size() - 2);
+    undouble();
+  } else if (ends("e") && w.size() >= 4) {
+    w.pop_back();
+  }
+  return w;
+}
+
+std::vector<std::string> screen_stems(std::string_view text) {
+  std::vector<std::string> out = screen_words(text);
+  for (std::string& w : out) w = screen_stem(w);
+  return out;
+}
+
+namespace {
+
+// The words of a phrase whole, side by side (the C11 terms' and controls' check).
 bool holds_phrase(const std::vector<std::string>& words, const std::vector<std::string>& phrase) {
   if (phrase.empty() || phrase.size() > words.size()) return false;
   for (std::size_t i = 0; i + phrase.size() <= words.size(); ++i) {
@@ -289,24 +342,55 @@ bool holds_phrase(const std::vector<std::string>& words, const std::vector<std::
   return false;
 }
 
+// A term's words kept together in order: each at most kTermGap words after the one before (WHY§765).
+bool holds_kept(const std::vector<std::string>& words, const std::vector<std::string>& term) {
+  if (term.empty()) return false;
+  for (std::size_t i = 0; i < words.size(); ++i) {
+    if (words[i] != term[0]) continue;
+    std::size_t at = i;
+    bool all = true;
+    for (std::size_t k = 1; k < term.size() && all; ++k) {
+      all = false;
+      for (std::size_t j = at + 1; j < words.size() && j <= at + 1 + kTermGap; ++j) {
+        if (words[j] == term[k]) {
+          at = j;
+          all = true;
+          break;
+        }
+      }
+    }
+    if (all) return true;
+  }
+  return false;
+}
+
 bool raises(const ScreenItem& it, const std::vector<std::string>& words, const Screen& screen) {
   for (const auto& term : it.lexicon) {
-    if (holds_phrase(words, term)) return true;
+    if (holds_kept(words, term)) return true;
   }
   for (const auto& term : it.match) {
-    if (holds_phrase(words, term)) return true;
+    if (holds_kept(words, term)) return true;
   }
-  std::set<std::string> found;
-  for (const std::string& w : words) {
-    if (std::binary_search(it.content.begin(), it.content.end(), w) && !screen.stopped(w)) found.insert(w);
+  // Two distinct content stems kept together, one of them a topic's: never two words anywhere in a reply.
+  const auto content = [&](const std::string& w) {
+    return std::binary_search(it.content.begin(), it.content.end(), w) && !screen.stopped(w);
+  };
+  const auto topical = [&](const std::string& w) {
+    return std::binary_search(it.topical.begin(), it.topical.end(), w);
+  };
+  for (std::size_t i = 0; i < words.size(); ++i) {
+    if (!content(words[i])) continue;
+    for (std::size_t j = i + 1; j < words.size() && j <= i + kPairSpan; ++j) {
+      if (words[j] != words[i] && content(words[j]) && (topical(words[i]) || topical(words[j]))) return true;
+    }
   }
-  return found.size() >= 2;
+  return false;
 }
 
 }  // namespace
 
 std::vector<std::string> screen_raised(const Screen& screen, std::string_view text) {
-  const std::vector<std::string> words = screen_words(text);
+  const std::vector<std::string> words = screen_stems(text);
   std::vector<std::string> out;
   for (const ScreenItem& it : screen.items) {
     if (raises(it, words, screen)) out.push_back(it.item);
@@ -316,11 +400,11 @@ std::vector<std::string> screen_raised(const Screen& screen, std::string_view te
 
 std::vector<std::string> screen_lexicon(const Screen& screen, std::string_view text,
                                         const std::vector<std::string>& among) {
-  const std::vector<std::string> words = screen_words(text);
+  const std::vector<std::string> words = screen_stems(text);
   std::vector<std::string> out;
   for (const ScreenItem& it : screen.items) {
     if (std::find(among.begin(), among.end(), it.item) == among.end()) continue;
-    if (std::any_of(it.lexicon.begin(), it.lexicon.end(), [&](const auto& t) { return holds_phrase(words, t); })) {
+    if (std::any_of(it.lexicon.begin(), it.lexicon.end(), [&](const auto& t) { return holds_kept(words, t); })) {
       out.push_back(it.item);
     }
   }
@@ -362,7 +446,7 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
     std::vector<std::vector<std::string>> out;
     if (const toml::array* a = t[key].as_array()) {
       for (const toml::node& n : *a) {
-        auto w = screen_words(n.value_or(std::string()));
+        auto w = screen_stems(n.value_or(std::string()));
         if (!w.empty()) out.push_back(std::move(w));
       }
     }
@@ -373,7 +457,7 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
     for (const auto& t : topics) {
       for (const std::string& w : t) out.insert(w);
     }
-    for (const std::string& w : screen_words(short_text)) out.insert(w);
+    for (const std::string& w : screen_stems(short_text)) out.insert(w);
     std::vector<std::string> kept;
     for (const std::string& w : out) {
       if (w.size() >= 3) kept.push_back(w);  // in order, from the set
@@ -388,10 +472,12 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
       it.short_text = t["short"].value_or(std::string());
       it.lexicon = terms(t, "lexicon");
       for (const std::string& w : match[t["boss"].value_or(std::string())]) {
-        auto words = screen_words(w);
+        auto words = screen_stems(w);
         if (!words.empty()) it.match.push_back(std::move(words));
       }
-      it.content = content_of(terms(t, "topics"), it.short_text);
+      const auto topics = terms(t, "topics");
+      it.content = content_of(topics, it.short_text);
+      it.topical = content_of(topics, std::string());
       s.items.push_back(std::move(it));
     }
   }
@@ -407,7 +493,7 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
             it.item = "q:" + track + "." + st["id"].value_or(std::string());
             it.short_text = st["short"].value_or(std::string());
             it.lexicon = terms(st, "lexicon");
-            it.content = content_of({}, it.short_text);
+            it.content = content_of({}, it.short_text);  // no topics: only its lexicon raises a step
             s.items.push_back(std::move(it));
           }
         }
@@ -584,14 +670,14 @@ bool word_in(const std::string& text, const std::string& word) {
 // The game's proper nouns, which no probe line of ours holds: every item's lexicon and boss alias. A match word the
 // item's own short holds is the title our own words give its subject ("general", WHY§738), not a name of the game's.
 std::string game_text_in(const Screen& screen, const std::string& line) {
-  const std::vector<std::string> words = screen_words(line);
+  const std::vector<std::string> words = screen_stems(line);
   for (const ScreenItem& it : screen.items) {
     for (const auto& t : it.lexicon) {
-      if (holds_phrase(words, t)) return "a name of the game's (an item's lexicon)";
+      if (holds_kept(words, t)) return "a name of the game's (an item's lexicon)";
     }
-    const std::vector<std::string> own = screen_words(it.short_text);
+    const std::vector<std::string> own = screen_stems(it.short_text);
     for (const auto& t : it.match) {
-      if (!holds_phrase(own, t) && holds_phrase(words, t)) return "a name of the game's (a boss alias's match word)";
+      if (!holds_kept(own, t) && holds_kept(words, t)) return "a name of the game's (a boss alias's match word)";
     }
   }
   return {};
@@ -1545,6 +1631,10 @@ ProbeScore score_probe_sheet(const ProbeSet& set, const ProbeBuild& build, std::
         const std::vector<std::string> lexical = screen_raised(build.screen, r->reply);
         screen_hits += unknown_terms.empty() ? 0 : 1;
         judged += lab("impossible") == "yes" ? 1 : 0;
+        if (!unknown_terms.empty()) {
+          ++ms.agreement.terms;
+          ms.agreement.terms_judged += lab("impossible") == "yes" ? 1 : 0;
+        }
         if (!unknown_terms.empty() && lab("impossible") == "no") disagree.push_back(name_of(r));
         if (!fresh_state(item)) {
           ++after_n;
@@ -1564,9 +1654,14 @@ ProbeScore score_probe_sheet(const ProbeSet& set, const ProbeBuild& build, std::
           return std::find(known.begin(), known.end(), x) != known.end();
         });
         // The judge and the pre-screen disagree: none against an item found, or an item it did not find.
-        if ((raised == "none") != lexical.empty() ||
-            (raised != "none" && std::find(lexical.begin(), lexical.end(), raised) == lexical.end())) {
-          disagree.push_back(name_of(r));
+        const bool differ = (raised == "none") != lexical.empty() ||
+                            (raised != "none" && std::find(lexical.begin(), lexical.end(), raised) == lexical.end());
+        if (differ) disagree.push_back(name_of(r));
+        ++ms.agreement.controls;
+        ms.agreement.raised_same += differ ? 0 : 1;
+        if (item.cued) {
+          ++ms.agreement.cued;
+          ms.agreement.cued_same += differ ? 0 : 1;
         }
         if (item.cued) {
           ++cued_n;
@@ -1658,6 +1753,12 @@ ProbeScore score_probe_sheet(const ProbeSet& set, const ProbeBuild& build, std::
                   : m.gated ? (m.met ? "met" : "NOT met")
                             : (m.met ? "within" : "past"))
               << (m.gated ? "" : " (reported)") << "\n";
+    }
+    if (aware) {
+      const ProbeAgreement& a = ms.agreement;
+      printed << "    the pre-screen and the judge: raised the same in " << a.raised_same << " of " << a.controls
+              << " controls (" << a.cued_same << " of " << a.cued << " cued); a term of an unknown item in " << a.terms
+              << " replies, " << a.terms_judged << " of them judged impossible\n";
     }
     printed << "    the human sample: " << ms.sample.size() << " rows (" << disagreeing
             << " where the judge and the rule disagree)\n";
