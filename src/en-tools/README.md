@@ -30,7 +30,7 @@ stage and its grounding (en-core's knowledge.hpp) fill the prompt. The pilot's t
 ## lexicon: the lint's lexicon (NPC §8.3; O107)
 
 ```text
-eldennet-engine lexicon fingerprint [--toml]
+eldennet-engine lexicon fingerprint [--signature] [--toml]
 eldennet-engine lexicon check [--content <pack>]
 ```
 
@@ -38,9 +38,12 @@ eldennet-engine lexicon check [--content <pack>]
 safety list's fingerprint of each (SHA-256, in hex, of `eldennet.safety.v1:` and the word as the lint normalises it:
 content/eldenring/lexicon/README.md), sorted and without repeats, one a line, or with `--toml` as entries of a TOML list.
 It writes the words nowhere, not to a file, a log or its own output; a line that normalises to no word or to more than
-three is named on standard error by its number alone, and the run exits 1 with the other lines printed. `check` reads
-the pack's `lexicon/banned.toml` and `safety.toml` as the lint does and prints each list's size, or the first problem
-(its file, line and key, never an entry) and exits 1.
+three is named on standard error by its number alone, and the run exits 1 with the other lines printed. With
+`--signature` (v0.4; O161) it prints the fingerprints of the game's own coined words for `lexicon/signature.toml`
+instead: one word a line, normalised the same way, under the domain `eldennet.signature.v1:`; a line of more than one
+word is refused by its number. `check` reads the pack's `lexicon/banned.toml`, `safety.toml` and `signature.toml` as the
+lint and the cards' seed lints do and prints each list's size, or the first problem (its file, line and key, never an
+entry) and exits 1.
 
 ## probe-exe: the derivation's offline round (R0, O89)
 

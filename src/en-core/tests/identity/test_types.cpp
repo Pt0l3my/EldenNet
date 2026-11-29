@@ -1,0 +1,178 @@
+// NPC types and allowances (npc_types.hpp; NPC §1.4; DESIGN §7.6; O38, O41): the shipped catalogue, its lints, the
+// shipped defaults per kind and the precedence: profile slot > other named slot > type > live kind > base kind >
+// shipped default; reactions per id; unknown locked; actions and gestures never on. The player's tables are invented.
+#include <doctest.h>
+
+#include <string>
+#include <vector>
+
+#include "en/core/npc_types.hpp"
+#include "who_rig.hpp"
+
+using namespace en;
+using namespace en::core;
+using namespace en::core::test;
+
+namespace {
+
+AllowSlots card(std::string_view id, std::optional<NpcKind> live = std::nullopt) {
+  AllowSlots s;
+  s.type = "card:" + std::string(id);
+  s.kind = NpcKind::Humanoid;
+  s.live = live;
+  return s;
+}
+
+AllowSlots persona(std::string_view id) {
+  AllowSlots s;
+  s.profile = "persona:" + std::string(id);
+  s.type = s.profile;
+  s.kind = NpcKind::Named;
+  return s;
+}
+
+AllowSet set(std::initializer_list<std::pair<Allow, bool>> keys, std::map<Reaction, bool> reactions = {}) {
+  AllowSet out;
+  for (const auto& [k, v] : keys) out.keys[static_cast<std::size_t>(k)] = v;
+  out.reactions = std::move(reactions);
+  return out;
+}
+
+}  // namespace
+
+TEST_CASE("types.toml: every shipped card has its type, labelled in our words; the kinds' rules and families") {
+  const Identity id = loaded(builtin_content());
+  const TypeTable& t = id.types();
+  for (const Card& c : id.cards().cards) {
+    CAPTURE(c.id);
+    const NpcType* ty = t.card_type(c.id);
+    REQUIRE(ty != nullptr);
+    CHECK(ty->kind == NpcKind::Humanoid);
+    CHECK(ty->id == "card:" + c.id);
+    CHECK_FALSE(ty->label.empty());
+  }
+  CHECK(t.match(46000100, 4000, {})->id == "creature:troll");
+  CHECK(t.match(528010001, 0, {})->id == "merchant:nomadic");
+  const std::array<std::string_view, 1> mount = {"mount"};
+  CHECK(t.match(0, 8000, mount)->id == "mount");
+  const std::array<std::string_view, 1> boss = {"boss"};
+  CHECK(t.match(0, 0, boss)->kind == NpcKind::Boss);
+  CHECK(t.match(0, 0, {}) == nullptr);  // unknown
+  // No S3 result is recorded yet: every boss and named record reads unknown.
+  CHECK(t.boss_scripted(10000000) == Scripted::Unknown);
+  CHECK(t.named_scripted(523010000) == Scripted::Unknown);
+}
+
+TEST_CASE("allowances: the shipped defaults per kind (NPC §1.4's table)") {
+  const Identity id = loaded(builtin_content());
+  const TypeTable& t = id.types();
+  const AllowTable none;
+  CHECK(allowed(t, none, card("vulgar_militia"), Allow::Combat));
+  CHECK(allowed(t, none, card("vulgar_militia"), Allow::GreetPlayer));  // never while hostile: a gate, not this
+  CHECK_FALSE(allowed(t, none, card("vulgar_militia"), Allow::StageTalk));
+  CHECK(allowed(t, none, persona("kale"), Allow::StageTalk));
+  CHECK(allowed(t, none, persona("kale"), Allow::Reactions, Reaction::SawKill));
+  // A card holding a boss bar takes the boss's defaults for what its type does not set: no greeting, combat on.
+  CHECK_FALSE(allowed(t, none, card("vulgar_militia", NpcKind::Boss), Allow::GreetPlayer));
+  CHECK(allowed(t, none, card("vulgar_militia", NpcKind::Boss), Allow::BossFight));
+  AllowSlots troll;
+  troll.type = "creature:troll";
+  troll.kind = NpcKind::Creature;
+  CHECK_FALSE(allowed(t, none, troll, Allow::Dialogue));
+  CHECK(allowed(t, none, troll, Allow::Combat));
+  CHECK_FALSE(allowed(t, none, troll, Allow::Reactions, Reaction::Idle));
+  AllowSlots summon;
+  summon.type = "summon:npc";
+  summon.kind = NpcKind::Summon;
+  CHECK(allowed(t, none, summon, Allow::Dialogue));
+  CHECK_FALSE(allowed(t, none, summon, Allow::NpcToNpc));
+  summon.type = "summon:spirit";
+  CHECK_FALSE(allowed(t, none, summon, Allow::Dialogue));
+}
+
+TEST_CASE("allowances: the precedence, slot over named slot over type over live kind over kind") {
+  const Identity id = loaded(builtin_content());
+  const TypeTable& t = id.types();
+  AllowTable player;
+  player["kind:humanoid"] = set({{Allow::Combat, false}});
+  CHECK_FALSE(allowed(t, player, card("vulgar_militia"), Allow::Combat));
+  player["kind:boss"] = set({{Allow::Combat, true}});
+  CHECK(allowed(t, player, card("vulgar_militia", NpcKind::Boss), Allow::Combat));  // the live kind over the kind
+  player["card:vulgar_militia"] = set({{Allow::Combat, false}});
+  CHECK_FALSE(allowed(t, player, card("vulgar_militia", NpcKind::Boss), Allow::Combat));  // the type over both
+  CHECK(allowed(t, player, card("godrick_soldier", NpcKind::Boss), Allow::Combat));
+  // A profile slot over all, and an other named slot below it.
+  AllowSlots bound = card("godrick_soldier");
+  bound.named = "named:523010000";
+  bound.profile = "character:invented";
+  player["named:523010000"] = set({{Allow::Autonomy, false}});
+  CHECK_FALSE(allowed(t, player, bound, Allow::Autonomy));
+  player["character:invented"] = set({{Allow::Autonomy, true}});
+  CHECK(allowed(t, player, bound, Allow::Autonomy));
+}
+
+TEST_CASE("allowances: reactions per id, then a level's reactions as a whole") {
+  const Identity id = loaded(builtin_content());
+  const TypeTable& t = id.types();
+  AllowTable player;
+  player["card:vulgar_militia"] = set({}, {{Reaction::GreetNpc, false}});  // its greetings only; answers stay
+  CHECK_FALSE(allowed(t, player, card("vulgar_militia"), Allow::Reactions, Reaction::GreetNpc));
+  CHECK(allowed(t, player, card("vulgar_militia"), Allow::Reactions, Reaction::Answer));
+  player["kind:humanoid"] = set({{Allow::Reactions, false}});
+  CHECK_FALSE(allowed(t, player, card("vulgar_militia"), Allow::Reactions, Reaction::Answer));
+  player["card:vulgar_militia"] = set({}, {{Reaction::Answer, true}});
+  CHECK(allowed(t, player, card("vulgar_militia"), Allow::Reactions, Reaction::Answer));
+}
+
+TEST_CASE("allowances only narrow: unknown is locked off, actions and gestures never on") {
+  const Identity id = loaded(builtin_content());
+  const TypeTable& t = id.types();
+  AllowTable player;
+  player["kind:humanoid"] = set({{Allow::Actions, true}, {Allow::Gestures, true}});
+  CHECK_FALSE(allowed(t, player, card("vulgar_militia"), Allow::Actions));
+  CHECK_FALSE(allowed(t, player, card("vulgar_militia"), Allow::Gestures));
+  AllowSlots unknown;
+  unknown.type = "unknown";
+  unknown.kind = NpcKind::Unknown;
+  player["kind:unknown"] = set({{Allow::Dialogue, true}});
+  CHECK_FALSE(allowed(t, player, unknown, Allow::Dialogue));
+  CHECK_FALSE(allowed(t, player, unknown, Allow::Combat));
+  Behaviour b;
+  b.allow = player;
+  CHECK(check_behaviour(b) == std::optional<std::string>("allow.kind:humanoid.actions"));
+}
+
+TEST_CASE("types.toml: its lints, in fixed words") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto bad = [&](std::string_view from, std::string_view to) {
+    return problems_of(shipped_with({over("identity/types.toml", with_replaced(shipped, from, to))}));
+  };
+  CHECK(has_problem(bad("id = \"creature:troll\"\nlabel = \"Troll\"\nkind = \"creature\"",
+                        "id = \"creature:troll\"\nlabel = \"Troll\"\nkind = \"merchant\""),
+                    "type[8].kind: is not the kind its id names"));
+  CHECK(has_problem(bad("match = { card = \"demi_human\" }", "match = { range = [41000000, 41099999] }"),
+                    "a card's type matches its card, and only a card's does"));
+  CHECK(has_problem(bad("label = \"Troll\"", "label = \"A label of far more than thirty-two characters\""),
+                    "must be a label of 1 to 32 characters"));
+  CHECK(has_problem(bad("[default.mount]", "[default.\"creature:wyrm\"]\nlook = true\n[default.mount]"),
+                    "default.creature:wyrm: has an unknown key \"look\""));
+  CHECK(has_problem(bad("[default.mount]\ndialogue = false", "[default.mount]\ndialogue = \"no\""),
+                    "default.mount.dialogue: must be true or false"));
+  CHECK(has_problem(bad("actions = false", "actions = true"),  // the first table's, [default.named]
+                    "default.named.actions: cannot be turned on in this version"));
+  // A card with no type: the godrick soldier's type taken out.
+  CHECK(has_problem(bad("id = \"card:godrick_soldier\"", "id = \"card:godrick_soldier_x\""),
+                    "a card's type is card:<its card's id>"));
+  // [[boss]] and [[named]] hold S3's scripted result by row or family, and nothing else.
+  const auto rec = bad("# ---- Others ----",
+                       "[[boss]]\nmatch = { range = [10000000, 10009999] }\nscripted = \"none\"\n"
+                       "[[named]]\nmatch = { param = 523010000 }\nscripted = \"none\"\nname = \"x\"\n");
+  CHECK(has_problem(rec, "named[0]: has an unknown key \"name\""));
+  auto fine = identity_of(
+      shipped_with({over("identity/types.toml", with_replaced(shipped, "# ---- Others ----",
+                                                              "[[boss]]\nmatch = { range = [10000000, 10009999] }\n"
+                                                              "scripted = \"none\"\n"))}));
+  REQUIRE(fine.has_value());
+  CHECK(fine->types().boss_scripted(10000050) == Scripted::None);
+  CHECK(fine->types().boss_scripted(10010000) == Scripted::Unknown);
+}

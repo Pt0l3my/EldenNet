@@ -1,0 +1,118 @@
+# A mounted sellsword of a hired company (NPC §4; DESIGN §7.4): our own card, every field and seed in our own words.
+# Its words wait for the owner's review sheet (O166). Its range is a community row name's lead (ER04 §2.7) until S1
+# verifies it (O162); until then this card never resolves, and a hostile one is the fallback card.
+id = "kaiden_sellsword"
+schema = 1
+review = "pending"
+match = { ranges = [[40500000, 40509999]], verified = false, evidence = [] }  # S1
+label_fallback = "Mounted sellsword"
+speech = "barks"
+scripted = "unknown"
+register = "colloquial"
+bark_words_max = 10
+lexicon = []
+ambient = true
+replies = true
+hostile_default = true
+what_they_are = "A hired blade who fights from the saddle, loyal to the coin until a better offer comes along."
+allegiance = "whoever pays, for as long as they pay, and the company's own captain above all"
+home = "open roads and the camps of whoever is paying, mostly from the saddle"
+knows = [
+  "Coin spends the same whoever paid it.",
+  "A good horse is worth more than a good sword.",
+  "A contract ends when the one who signed it dies.",
+  "The company keeps a list of those who paid late.",
+]
+never = [
+  "remembering the Tarnished from an earlier fight",
+  "naming the Tarnished",
+  "any proper noun",
+  "game words",
+  "taking a side for nothing",
+]
+subjects = [
+  "a contract that paid less than it promised",
+  "the horse, and what it eats",
+  "a captain who keeps the best share",
+  "talk of richer work somewhere else",
+]
+
+[[variants]]
+id = "hardened"
+weight = 2
+temperament = "Cold and businesslike; fights well and wastes no breath on threats."
+yields = "Rides off once the pay is not worth it."
+
+[[variants]]
+id = "braggart"
+weight = 2
+temperament = "Loud and boastful; talks of every old contract as a legend."
+yields = "Calls for help, then curses whoever comes late."
+
+[[variants]]
+id = "weary"
+weight = 1
+temperament = "Quiet and tired of the trade; does the work and nothing more."
+yields = "Fights to the end out of habit."
+
+[seed]
+engaged = [
+  "Contract's live. Ride it down!",
+  "Fresh work, and it's armed.",
+  "Spread out, flank it!",
+]
+struck_hard = [
+  "Ugh! That cost me.",
+  "Watch the horse, watch the horse!",
+  "Paid too little for this!",
+]
+low_hp = [
+  "Not for this pay...",
+  "Pull me out, I'm finished.",
+  "This is no way to earn a coin...",
+]
+ally_fell = [
+  "Lost a rider! Close up!",
+  "There goes their share.",
+  "Somebody grab that horse!",
+]
+foe_fell = [
+  "Done. Mark it paid.",
+  "Easy coin, that.",
+  "Down. Who's next on the list?",
+]
+player_fell = [
+  "Contract fulfilled.",
+  "Should've hired us instead.",
+  "That'll be the bounty, Tarnished.",
+]
+answer = [
+  "Understood. Moving.",
+  "I'll cover the left.",
+  "Say it louder, I can't hear.",
+]
+status_self = [
+  "Something's eating at me...",
+  "Can't feel my sword hand!",
+  "Blasted thing's in my blood.",
+]
+status_warn = [
+  "You're pale as chalk, back off!",
+  "Ride clear, you're not well!",
+  "Mind yourself, that's spreading!",
+]
+idle = [
+  "Horse needs feeding more than I do.",
+  "Long wait for short pay.",
+  "Should've signed with the other company.",
+]
+addressed = [
+  "Got coin? Then we can talk.",
+  "Not interested unless you're paying.",
+  "Move along. The captain's watching.",
+]
+greet_npc = [
+  "Paid yet? Me neither.",
+  "Horse holding up?",
+  "Back on watch, are we?",
+]

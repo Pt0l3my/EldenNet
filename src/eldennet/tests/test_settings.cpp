@@ -39,15 +39,99 @@ overlay = { connect = false }
 
 TEST_CASE("settings: ARCH §11.5's tables for later increments are accepted and not read") {
   const LoadedSettings s = parse_settings(R"(schema = 2
-autonomy = { enabled = true, period_s = 120 }
 hotkeys = { talk = "T" }
-[reactions]
-engaged = { on = true, cooldown_s = 20 }
-[allow."kind:creature"]
-dialogue = false
+ui = { hdr = "auto" }
+budget = { requests_per_hour = 600 }
+safety = { level = "faithful" }
+augur = { allow_custom_rules = false }
 )", false);
   CHECK_FALSE(s.refused);
   CHECK(s.problems.empty());
+  CHECK(s.settings.behaviour == en::core::Behaviour{});
+}
+
+TEST_CASE("settings: v0.4's pacing, reactions, autonomy, pools and allow are read for the core, within its bounds") {
+  using en::core::Allow;
+  using en::core::Reaction;
+  // ARCH §11.5's own example, and some values of the player's.
+  const LoadedSettings s = parse_settings(R"(schema = 2
+autonomy = { enabled = false, period_s = 300 }
+pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_max = 0, talk_max = 2 }
+pools = { max_jobs_per_session = 0 }
+[reactions]
+engaged      = { on = true, cooldown_s = 25 }
+player_fell  = { on = false, cooldown_s = 0 }
+news         = { on = true, cooldown_s = 120 }
+[allow."kind:creature"]
+dialogue = false
+[allow."card:vulgar_militia"]
+reactions = { greet_npc = false }
+[allow."persona:patches"]
+autonomy = false
+reactions = { saw_kill = false }
+[allow."named:523010000"]
+reactions = false
+)", false);
+  REQUIRE_FALSE(s.refused);
+  const en::core::Behaviour& b = s.settings.behaviour;
+  CHECK_FALSE(b.autonomy.enabled);
+  CHECK(b.autonomy.period_s == 300);
+  CHECK(b.pacing.gap_s == 4.0f);
+  CHECK(b.pacing.group_gap_s == 12.5f);
+  CHECK(b.pacing.window_s == 90);
+  CHECK(b.pacing.fight_max == 4);
+  CHECK(b.pacing.idle_max == 0);
+  CHECK(b.pacing.talk_max == 2);
+  CHECK(b.pools.max_jobs_per_session == 0);
+  CHECK(b.reactions.at(Reaction::Engaged).cooldown_s == 25);
+  CHECK_FALSE(b.reactions.at(Reaction::PlayerFell).on);
+  CHECK(b.reactions.at(Reaction::News).cooldown_s == 120);
+  CHECK(b.reactions.at(Reaction::Idle).cooldown_s == 90);  // the rest keep the catalogue's
+  REQUIRE(b.allow.size() == 4);
+  CHECK(b.allow.at("kind:creature").keys[static_cast<std::size_t>(Allow::Dialogue)] == false);
+  CHECK(b.allow.at("card:vulgar_militia").reactions.at(Reaction::GreetNpc) == false);
+  CHECK(b.allow.at("persona:patches").keys[static_cast<std::size_t>(Allow::Autonomy)] == false);
+  CHECK(b.allow.at("persona:patches").reactions.at(Reaction::SawKill) == false);
+  CHECK(b.allow.at("named:523010000").keys[static_cast<std::size_t>(Allow::Reactions)] == false);
+  CHECK_FALSE(en::core::check_behaviour(b).has_value());
+  // Each out of bounds, of the wrong kind or no key of the file refuses the whole file, by its place.
+  const std::vector<std::pair<const char*, const char*>> bad = {
+      {"pacing = { gap_s = 0.2 }\n", "pacing.gap_s"},
+      {"pacing = { window_s = 30.5 }\n", "pacing.window_s"},
+      {"pacing = { idle_max = 9 }\n", "pacing.idle_max"},
+      {"pacing = { ambient = 2 }\n", "pacing.ambient"},
+      {"autonomy = { period_s = 10 }\n", "autonomy.period_s"},
+      {"pools = { max_jobs_per_session = -1 }\n", "pools.max_jobs_per_session"},
+      {"[reactions]\nautonomy = { on = false }\n", "reactions.autonomy"},
+      {"[reactions]\nidle = { cooldown_s = 99999 }\n", "reactions.idle.cooldown_s"},
+      {"[reactions]\nidle = { on = 1 }\n", "reactions.idle.on"},
+      {"[reactions]\nidle = { often = 3 }\n", "reactions.idle.often"},
+      {"[allow.\"kind:unknown\"]\ndialogue = true\n", "allow"},
+      {"[allow.\"Kale\"]\ndialogue = true\n", "allow"},
+      {"[allow.\"kind:humanoid\"]\nactions = true\n", "allow.\"kind:humanoid\".actions"},
+      {"[allow.\"kind:humanoid\"]\nwalk = true\n", "allow.\"kind:humanoid\".walk"},
+      {"[allow.\"kind:humanoid\"]\nreactions = { autonomy = false }\n", "allow.\"kind:humanoid\".reactions.autonomy"},
+      {"[allow.\"kind:humanoid\"]\ncombat = \"off\"\n", "allow.\"kind:humanoid\".combat"},
+  };
+  for (const auto& [text, where] : bad) {
+    CAPTURE(text);
+    const LoadedSettings r = parse_settings(text, false);
+    CHECK(r.refused);
+    REQUIRE(r.problems.size() == 1);
+    CHECK(r.problems[0].where == where);
+    CHECK(r.settings.behaviour == en::core::Behaviour{});  // the defaults
+  }
+  // A key of the right form that names nothing loaded is kept: the core's to see, and it changes nothing.
+  CHECK_FALSE(parse_settings("[allow.\"card:no_such_card\"]\ncombat = false\n", false).refused);
+  // The pages' edits keep these tables as they are.
+  const auto edited = edit_settings("schema = 2\npacing = { gap_s = 4 }\n[allow.\"kind:creature\"]\ndialogue = false\n",
+                                    {SettingsEdit{"features.chat", false, false, {}}}, false);
+  REQUIRE(edited.ok);
+  const LoadedSettings back = parse_settings(edited.text, false);
+  REQUIRE_FALSE(back.refused);
+  CHECK(back.settings.behaviour.pacing.gap_s == 4.0f);
+  CHECK(back.settings.behaviour.allow.contains("kind:creature"));
+  CHECK_FALSE(back.settings.behaviour.features.chat);
 }
 
 TEST_CASE("settings: features and range are read for the core, within its bounds; the defaults otherwise (WHY§476)") {

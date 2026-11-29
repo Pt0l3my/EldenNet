@@ -54,16 +54,16 @@ memory and the store come later.
   loading started and ended, the title, the gate, the ladder, and each read group's trip, once per group) are Augur's
   Lifecycle facts on the same step. `AugurView` is what en-core supplies Augur: the Tarnished classifies as Player, a
   character bound to a loaded persona (identity.hpp) as that persona at the stage the knowledge's view gives it, and
-  every other character as Mute until cards (v0.4); a persona perceives while it is conscious at its stage and the stage
-  does not mute it (v0.3; MEM §1.2), Augur checking it is alive; `rng` is splitmix64's finaliser over the seed root (0
-  until the store). Since v0.3 the conversation's commits are events too (`speech_events`): ConversationStarted (T),
-  PlayerSaid and NpcSaid (P, at a reply's first page; later pages grow it), ConversationEnded (P, the persona only),
-  each with its audience resolved and frozen by Augur and dispatched after Augur's own (`Outputs::events`).
-  `world_facts()` gives the game's meanings (teams.toml's hostile set {6, 7, 27, 29}, the victory banners 1 to 4 and
-  22, the throw states 3 and 4 of a critical hit, the open world's areas 60 and 61), each to verify in its spike. The
-  shipped rule files, `content/eldenring/augur/*.toml`, are built in at configure time (`builtin_rule_files()`: v0.1
-  has no content loader); `load_rules` replaces them, keeping the old set on any error. `Outputs::events` holds the
-  step's events in dispatch order (no subsystem subscribes yet).
+  since v0.4 a card as its card and variant and everyone else as Mute (who.hpp, below); a persona perceives while it is
+  conscious at its stage and the stage does not mute it (v0.3; MEM §1.2), Augur checking it is alive; `rng` is
+  splitmix64's finaliser over the seed root (0 until the store). Since v0.3 the conversation's commits are events too
+  (`speech_events`): ConversationStarted (T), PlayerSaid and NpcSaid (P, at a reply's first page; later pages grow it),
+  ConversationEnded (P, the persona only), each with its audience resolved and frozen by Augur and dispatched after
+  Augur's own (`Outputs::events`). `world_facts()` gives the game's meanings (teams.toml's hostile set {6, 7, 27, 29},
+  the victory banners 1 to 4 and 22, the throw states 3 and 4 of a critical hit, the open world's areas 60 and 61), each
+  to verify in its spike. The shipped rule files, `content/eldenring/augur/*.toml`, are built in at configure time
+  (`builtin_rule_files()`: v0.1 has no content loader); `load_rules` replaces them, keeping the old set on any error.
+  `Outputs::events` holds the step's events in dispatch order (no subsystem subscribes yet).
 - **Predicates** (`predicates.hpp`, DESIGN §10.4): the DSL as v0.1 evaluates it for Augur's `requires`: `true`,
   `false`, `!`, `&&`, `||`, parentheses and comparisons of `runes_held` (the runes held) and `journey` (ng_lvl);
   `world()` and `knows()` refused in Augur, and `flag()`, `boss()`, `stage()` and `region()`, which v0.1's predicates
@@ -513,6 +513,46 @@ the conversation part B's (above); the core holds both.
 - **Forget** (`CoreInput::Forget`; MEM §9.5; PAGES §4.6.5): from the pages' one command path, refused unless the file
   is open on that journey and no conversation is open (`can_forget`); the store path sends it at once (a backup
   first, in en-store) and drops its facts, bundles, open jobs and news for the persona, or for the whole journey.
+
+## Who may speak (v0.4 slice 1; NPC §1.3, §1.4, §2.2, §2.3, §4.1–§4.4; O158, O161, O162, O166)
+
+v0.4 is built offline (O158): who may speak is decided here, and nothing schedules a line yet (slice 2).
+
+- **speech.toml** (`speech_table.hpp`): `perceivable`, `may_speak`, `may_remember`, `hint` and `brief` by
+  `persona_row` > `persona` > `param` > `range` (the narrowest first) > `model` > `[default]`, `[default]` holding only
+  for a character that resolved to nothing. Two entries of equal specificity for one key are an error; a persona the
+  pack does not hold is a warning.
+- **The cards** (`cards.hpp`): `identity/archetypes.toml` (order, switches, the fallback), one file per card in
+  `archetypes/`, `identity/humanoid_models.toml`; NPC §4.1's schema and caps (and `review`, O166: every shipped card
+  `pending`); `card_hash` = BLAKE3 over canonical TOML without `seed`, `subjects` and `review`, 8 hex digits; the
+  variant by BLAKE3 over the entity (else the handle) and the hash, weighted. The load lints: the fallback with no match
+  and the others with one, ranges disjoint, no persona row in a card's row or range, and seed rules 1 to 9
+  (gender-neutral everywhere, amnesia, "Tarnished" at most once a key and never in a line that serves any opponent,
+  lexicon-only proper nouns, `lexicon/signature.toml`'s fingerprints, one breath, `lexicon/context_words.toml` with each
+  card's exemptions, no friendly greeting outside `greet_npc` and no hard word of banned.toml, three different lines and
+  none shared between cards). disable.toml's `cards` turns a card off. A card's `match` is a lead until S1 verifies it
+  (O162).
+- **The six cards and the fallback** (content/eldenring/archetypes/): our own words, 243 seed lines, every range
+  unverified, `scripted = "unknown"`, no lexicon. Until S1, every hostile humanoid is the fallback card.
+- **types.toml** (`npc_types.hpp`): kinds, types, tags and `match` (speech.toml's keys, a card, or a kind rule in code),
+  the shipped allowances per kind or type, `[[boss]]` and `[[named]]` (S3's `scripted` alone); `allowed()` resolves
+  profile slot > named slot > type > live kind > kind > shipped default, `reactions` per id, `unknown` locked, `actions`
+  and `gestures` never on.
+- **The checks record** (`checks.hpp`; WHY§689, for v0.4 WHY§752): `checks/<build>.toml`, S3's observer and detectors,
+  S7's reads, S8's statuses and sleep signals, the concealment reads and S1's invader and spirit-summon signals;
+  verified with evidence, a `ci:` item holding in the Eval realm alone; unknown means held. The shipped record for
+  2.7.2.0 WW holds nothing yet.
+- **Resolution** (`who.hpp`): persona row, entity id, (a character binding: slice 6), a card's verified match, the
+  fallback for a hostile humanoid, else nothing; then speech.toml, then the built-in rules (a) to (e), and (f) as
+  `may_bind_character`; `Resolved` carries the voice, the hint, the path, the rule and the allowance slots. `IdCache`:
+  256 entries, LRU, keyed by row, entity, model, `chr_type`, the bar and its name id, the hostile bit for humanoid
+  models and the content's generation; cleared on loading, at the title, at every load and when the game build changes.
+- **The core**: `Core::load_content` builds the identity after the knowledge (its errors refuse the pack);
+  `AugurView::classify` gives `Card` with its variant, a persona's chat off where speech.toml or a built-in rule takes
+  its voice; `persona_may_perceive` reads the persona's speech.toml entry, and a card is never in an audience.
+  `Core::set_game_build` chooses the checks record (the DLL gives it from slice 3). `settings.toml`'s `pacing`,
+  `reactions`, `autonomy`, `pools` and `allow` reach the core in `Behaviour` (behaviour.hpp), within their bounds;
+  `reactions.news.cooldown_s` is the news cue's cooldown (O30), no longer a constant.
 
 ## Tests
 

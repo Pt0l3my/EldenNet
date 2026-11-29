@@ -49,6 +49,18 @@ inline constexpr std::size_t kSafetyPhraseWords = 3;
 // The fingerprint of a word or phrase; nothing when it normalises to no word or to more than three.
 [[nodiscard]] std::optional<std::string> safety_fingerprint(std::string_view phrase);
 
+// ---- The signature list's fingerprints (NPC §4.4 rule 5, §9.5 step 8; O161) ----
+//
+// The game's own coined words, kept as fingerprints only (lexicon/signature.toml): SHA-256, in lower-case hex, of
+// kSignatureDomain followed by one word normalised as above. A line holds a coined word when any of its words, so
+// normalised, has a fingerprint of the list.
+inline constexpr std::string_view kSignatureDomain = "eldennet.signature.v1:";
+
+// The fingerprint of one word; nothing when it normalises to no word or to more than one.
+[[nodiscard]] std::optional<std::string> signature_fingerprint(std::string_view word);
+// Whether a word of `text` has a fingerprint in `fingerprints` (sorted).
+[[nodiscard]] bool has_signature_word(std::string_view text, std::span<const std::string> fingerprints);
+
 // ---- The lexicon ----
 
 struct LexiconEntry {
@@ -77,6 +89,11 @@ inline constexpr std::int64_t kLexiconFormat = 1;
 // Reads banned.toml's and safety.toml's texts (the content loader reads the files: en-core does no I/O).
 [[nodiscard]] proto::Expected<Lexicon, LexiconError> parse_lexicon(std::string_view banned_toml,
                                                                    std::string_view safety_toml);
+// Reads signature.toml's text (format 1, `words`: fingerprints, 64 lower-case hex digits, none twice), sorted.
+[[nodiscard]] proto::Expected<std::vector<std::string>, LexiconError> parse_signature(std::string_view text);
+// Whether a list's entry stands in `words` (lint_words' form): whole words in order, a prefix entry's last word
+// matching any word it begins. The lint's own matching, for the cards' seed lints.
+[[nodiscard]] bool lexicon_matches(const std::vector<std::string>& words, const std::vector<LexiconEntry>& list);
 
 // ---- The lint ----
 

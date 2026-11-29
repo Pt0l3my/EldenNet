@@ -1,0 +1,112 @@
+# A soldier of the royal capital's guard (NPC §4; DESIGN §7.4): our own card, every field and seed in our own words.
+# Its words wait for the owner's review sheet (O166). Its range is a community row name's lead (ER04 §2.7) until S1
+# verifies it (O162); until then this card never resolves, and a hostile one is the fallback card.
+id = "leyndell_soldier"
+schema = 1
+review = "pending"
+match = { ranges = [[43130000, 43139999]], verified = false, evidence = [] }  # S1
+label_fallback = "Capital soldier"
+speech = "barks"
+scripted = "unknown"
+register = "formal"
+bark_words_max = 10
+lexicon = []
+ambient = true
+replies = true
+hostile_default = true
+what_they_are = "A soldier of the royal capital's guard, proud of the city's old glory and sure its gates will hold."
+allegiance = "the throne of the capital and the order it keeps"
+home = "the streets, gates and long stairways of the royal capital"
+knows = [
+  "The capital's gates have held through every siege.",
+  "Outsiders are watched from the moment they arrive.",
+  "The guard is paid on time, unlike the soldiers of the provinces.",
+  "Order in the streets matters more than mercy.",
+]
+never = [
+  "remembering the Tarnished from an earlier fight",
+  "naming the Tarnished",
+  "any proper noun",
+  "game words",
+  "doubting the capital",
+]
+subjects = [
+  "the capital's old glory, and how it fades",
+  "provincial soldiers and their poor discipline",
+  "a polished helm that will not stay polished",
+  "the long climb between the gates",
+]
+
+[[variants]]
+id = "proud"
+weight = 3
+temperament = "Haughty and certain; looks down on anyone from outside the walls."
+yields = "Fights on out of pride."
+
+[[variants]]
+id = "worn"
+weight = 2
+temperament = "Long in service and weary of it; does the duty and little more."
+yields = "Gives ground slowly."
+
+[seed]
+engaged = [
+  "Outsider in the streets! To arms!",
+  "Seize it! For the throne!",
+  "Shields up, it's armed!",
+]
+struck_hard = [
+  "Ngh! That went through!",
+  "It strikes like a hammer!",
+  "My shield, my shield's split!",
+]
+low_hp = [
+  "The capital... must not...",
+  "Hold me up... someone...",
+  "I yield nothing... nothing...",
+]
+ally_fell = [
+  "A guard has fallen! Avenge them!",
+  "Close the gap, close it!",
+  "They cut down one of ours!",
+]
+foe_fell = [
+  "The throne's peace is kept.",
+  "Fallen, as it should be.",
+  "Drag it out of sight.",
+]
+player_fell = [
+  "The capital endures.",
+  "Another outsider for the pyres.",
+  "Know your place, Tarnished.",
+]
+answer = [
+  "At once.",
+  "So it shall be.",
+  "Agreed. Keep your post.",
+]
+status_self = [
+  "This sickness... it burns...",
+  "My strength is leaving me...",
+  "What is this curse on me?",
+]
+status_warn = [
+  "You are ailing. Stand aside.",
+  "See to yourself, quickly!",
+  "That affliction is spreading. Withdraw!",
+]
+idle = [
+  "The streets were grander once.",
+  "Another day guarding stone.",
+  "Polish, march, stand. Polish, march, stand.",
+]
+addressed = [
+  "You address the royal guard. Be brief.",
+  "Outsiders keep their distance.",
+  "Turn around and go back the way you came.",
+]
+greet_npc = [
+  "Your post, honoured guard.",
+  "Holding the line well?",
+  "The relief, at last.",
+]

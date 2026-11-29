@@ -1,0 +1,30 @@
+# The checks record for game build 2.7.2.0 WW (gal/builds.toml's key; WHY§689, for v0.4 WHY§752): what the game has
+# shown, for the gates that read it (NPC §9.4). Our own record, not a setting. An entry holds only when `verified =
+# true` with its evidence, and an item of evidence starting "ci:" holds in the eval's realm alone; anything missing or
+# not verified is unknown, and unknown means held. Every entry below waits for its spike: S3 (the observer and each
+# kind's scripted-line detector), S7 (an NPC attacker's last_hit_by, the team-pair table, turned), S8 (each status, each
+# kind's sleep or senseless signal), the concealment reads, and S1 (the invader and spirit-summon signals, with the
+# chr_type values it found).
+schema = 1
+build = "2.7.2.0-ww"
+
+[s3]
+observer = { verified = false, evidence = [] }
+detector = {}
+
+[s7]
+npc_last_hit_by = { verified = false, evidence = [] }
+team_pairs = { verified = false, evidence = [] }
+turned = { verified = false, evidence = [] }
+
+[s8]
+status = {}
+sleep = {}
+
+[conceal]
+crouching = { verified = false, evidence = [] }
+invisible = { verified = false, evidence = [] }
+
+[s1]
+invader = { verified = false, chr_type = [], evidence = [] }
+spirit_summon = { verified = false, chr_type = [], evidence = [] }

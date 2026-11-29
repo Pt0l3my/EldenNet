@@ -259,7 +259,7 @@ struct NewsRecord {
   std::vector<std::pair<std::string, std::int64_t>> cued;  // world_cued: [item, pt of its last cue]
   std::vector<std::string> told_bosses;     // each b of a proved slew:b keepsake rendered in this prompt's block 8
   std::int64_t pt_now = 0;
-  std::int64_t cooldown_ms = 60000;         // reactions.news.cooldown_s (O30)
+  std::int64_t cooldown_ms = 60000;         // reactions.news.cooldown_s (O30), the player's: the conversation sets it
   std::string temperament = "plain";        // awareness.news: close | plain | eager
 };
 

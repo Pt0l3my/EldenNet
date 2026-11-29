@@ -1,0 +1,85 @@
+# The fallback card (NPC §4.3; DESIGN §7.1): reached only by resolution step 4, a hostile character of a humanoid model
+# that matched nothing, and so, until S1 verifies the other cards' ranges, every hostile soldier (O162). Barks only: no
+# idle lines, no call-out replies, no place names and no lore. Our own card, every field and seed in our own words; its
+# words wait for the owner's review sheet (O166).
+id = "nameless_soldier"
+schema = 1
+review = "pending"
+match = {}                         # never matched by a row: it is the fallback
+label_fallback = "Stranger"
+speech = "barks"
+scripted = "unknown"
+register = "colloquial"
+bark_words_max = 8
+lexicon = []
+ambient = false                    # no idle lines and no call-out: barks only, no lore (DESIGN §7.1)
+replies = false
+hostile_default = true
+what_they_are = "Someone armed and hostile whose cause you cannot tell."
+allegiance = "unknown"
+home = "wherever they stand"
+knows = [
+  "Strangers on the road are trouble.",
+  "Fights are won by those who keep their feet.",
+  "Nobody here owes the Tarnished anything.",
+]
+never = [
+  "any proper noun",
+  "any claim about who they serve",
+  "remembering the Tarnished",
+  "game words",
+]
+subjects = []                      # no lore (NPC §4.6)
+
+[[variants]]
+id = "plain"
+weight = 1
+temperament = "Wary and grim; says only what the moment needs."
+yields = "Fights on."
+
+[seed]
+engaged = [
+  "There! Take it!",
+  "Weapons up!",
+  "Stranger! Bring it down!",
+]
+struck_hard = [
+  "Argh!",
+  "That one bites!",
+  "Hold the line!",
+]
+low_hp = [
+  "Can't... keep standing...",
+  "Not like this...",
+  "Fall back, fall back...",
+]
+ally_fell = [
+  "One down!",
+  "Close the gap!",
+  "Don't let it through!",
+]
+foe_fell = [
+  "Got one!",
+  "Down it went.",
+  "Keep moving.",
+]
+player_fell = [
+  "It's finished.",
+  "Stay down.",
+  "Done.",
+]
+answer = [
+  "Heard.",
+  "Right.",
+  "Go on.",
+]
+status_self = [
+  "Something's wrong...",
+  "Can't shake it...",
+  "I'm sick...",
+]
+status_warn = [
+  "Watch yourself!",
+  "You're hurt, back!",
+  "Get clear of it!",
+]

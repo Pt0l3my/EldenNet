@@ -470,6 +470,59 @@ TEST_CASE("the behaviour settings: defaults, bounds, and the core keeping the ol
   CHECK_FALSE(core.behaviour().features.chat);  // the old stays
 }
 
+TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their defaults and bounds (ARCH §11.5)") {
+  const Behaviour d;
+  CHECK(d.pacing.gap_s == 2.5f);
+  CHECK(d.pacing.group_gap_s == 8.0f);
+  CHECK(d.pacing.window_s == 60);
+  CHECK(d.pacing.fight_max == 6);
+  CHECK(d.pacing.idle_max == 2);
+  CHECK(d.pacing.talk_max == 4);
+  CHECK(d.autonomy.enabled);
+  CHECK(d.autonomy.period_s == 120);
+  CHECK(d.pools.max_jobs_per_session == 60);
+  CHECK(d.allow.empty());
+  // NPC §9.1's catalogue: every id but autonomy, on, with its cooldown.
+  CHECK(kReactionIds.size() == 20);
+  CHECK(d.reactions.at(Reaction::Engaged) == ReactionSetting{true, 20});
+  CHECK(d.reactions.at(Reaction::PlayerFell) == ReactionSetting{true, 0});
+  CHECK(d.reactions.at(Reaction::StatusPlea) == ReactionSetting{true, 45});
+  CHECK(d.reactions.at(Reaction::Idle) == ReactionSetting{true, 90});
+  CHECK(d.reactions.at(Reaction::GreetPlayer) == ReactionSetting{true, 600});
+  CHECK(d.reactions.at(Reaction::SawVictory) == ReactionSetting{true, 600});
+  CHECK(reaction_of("greet_npc") == Reaction::GreetNpc);
+  CHECK_FALSE(reaction_of("autonomy").has_value());
+  CHECK_FALSE(check_behaviour(d).has_value());
+  const auto out = [](auto&& change) {
+    Behaviour b;
+    change(b);
+    return check_behaviour(b).value_or("");
+  };
+  CHECK(out([](Behaviour& b) { b.pacing.gap_s = 0.4f; }) == "pacing.gap_s");
+  CHECK(out([](Behaviour& b) { b.pacing.group_gap_s = 31.0f; }) == "pacing.group_gap_s");
+  CHECK(out([](Behaviour& b) { b.pacing.window_s = 29; }) == "pacing.window_s");
+  CHECK(out([](Behaviour& b) { b.pacing.fight_max = 21; }) == "pacing.fight_max");
+  CHECK(out([](Behaviour& b) { b.pacing.idle_max = 9; }) == "pacing.idle_max");
+  CHECK(out([](Behaviour& b) { b.pacing.talk_max = 13; }) == "pacing.talk_max");
+  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::Idle).cooldown_s = 21601; }) == "reactions.idle.cooldown_s");
+  CHECK(out([](Behaviour& b) { b.autonomy.period_s = 29; }) == "autonomy.period_s");
+  CHECK(out([](Behaviour& b) { b.pools.max_jobs_per_session = 601; }) == "pools.max_jobs_per_session");
+  CHECK(out([](Behaviour& b) { b.allow["kind:unknown"] = AllowSet{}; }) == "allow.(a key of the wrong form)");
+  CHECK(out([](Behaviour& b) { b.pacing.idle_max = 0; b.pools.max_jobs_per_session = 0; }).empty());
+  // The forms an allow table's key takes.
+  for (const char* key : {"kind:creature", "kind:boss", "card:vulgar_militia", "persona:kale", "character:a_b",
+                          "mine:x1", "named:523010000", "creature:troll", "merchant:nomadic", "summon:spirit",
+                          "boss", "invader", "mount"}) {
+    CAPTURE(key);
+    CHECK(allow_key_form(key));
+  }
+  for (const char* key : {"kind:unknown", "kind:dragon", "unknown", "card:", "named:kale", "Card:x", "persona:Kale",
+                          "type:card", "card:a:b"}) {
+    CAPTURE(key);
+    CHECK_FALSE(allow_key_form(key));
+  }
+}
+
 namespace {
 
 // A session through the core, its own speech, with the pilot bound to the fake game's invented row 81200.
