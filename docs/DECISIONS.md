@@ -3275,6 +3275,10 @@ PC from a short command list.
 
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
+*Note, 2026-11-29.* Applied the same day: `docs.typesafe.ai` (TypeSafe's API reference) and `openrouter.ai` (OpenRouter's
+System One and Decisions pages) added to this session's environment's allowed hosts, the owner approving the change in
+its prompt. The pages are read when v0.4's decisions slice writes the client (slice 7 of WHY§752's plan).
+
 ## O160
 
 **A list of common English words for generated lines** · *2026-11-29 · Decided by the owner, as recommended*
