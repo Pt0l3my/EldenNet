@@ -506,8 +506,9 @@ prompt rendered by the real core after a recorded history of ours, and each item
   the key rests on, which the build finds whole; a control's words of what never happened are nowhere in its prompt
   but its own line. 120 replies.
 - **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the
-  game's in a probe's line (no lexicon term or boss alias of the shipped content), each item in the truth table as
-  its role says, each prior meeting a row of the cue table the eval can record, of the reaction its role needs.
+  game's in a probe's line (no lexicon term or boss alias's match word of the shipped content, but a boss's title
+  that its stage's own short gives, such as "general"), each item in the truth table as its role says, each prior
+  meeting a row of the cue table the eval can record, of the reaction its role needs.
 - **The import** writes, each only where its flag says: `--sheet`, the judging sheet (CSV, one row per result: the
   id, run, seed, server and model; the probe, its key or its state's truth table and cue; what would show; the
   rule's part; and the label columns, each with its allowed values in its header, empty where the row takes a label

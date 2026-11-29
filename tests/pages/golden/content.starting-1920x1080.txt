@@ -114,8 +114,24 @@ stroke  ink.faint      37, 881    8x8    r4 w2
 stroke  ink.faint      34, 878   16x16   r8 w2
 text    ink.mute       68, 870   85x30   glyphs 8 "Settings"
 line    rule           30, 910  240x1   
+segment ink.faint      33, 928    9x2    w2 v
+segment ink.faint      42, 928    9x2    r1 w2 ^
+segment ink.faint      50, 928    0x13   r1 w2 v
+segment ink.faint      42, 942    9x2    r1 w2 ^
+segment ink.faint      33, 942    9x2    r1 w2 v
+segment ink.faint      33, 928    0x13   r1 w2 ^
+segment ink.faint      42, 930    0x13   w2 v
 text    ink.mute       68, 920   42x30   glyphs 4 "Docs"
 line    rule           30, 960  240x1   
+segment gold.hi        42, 977    8x4    w2 v
+segment gold.hi        50, 981    0x9    r1 w2 v
+segment gold.hi        42, 990    8x4    r1 w2 ^
+segment gold.hi        33, 990    8x4    r1 w2 v
+segment gold.hi        33, 981    0x9    r1 w2 ^
+segment gold.hi        33, 977    8x4    r1 w2 ^
+segment gold.hi        33, 981    8x4    w2 v
+segment gold.hi        42, 981    8x4    r1 w2 ^
+segment gold.hi        42, 986    0x9    w2 v
 text    ink.hi         68, 970  138x30   glyphs 12 "Content packs"
 fill    tint.select     0,1010  300x40  
 fill    gold            0,1010    3x40  
@@ -174,4 +190,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
-# 175 items, 6460 vertices, 19140 indices, 4 commands; check_draw_list: passes
+# 191 items, 6924 vertices, 21006 indices, 4 commands; check_draw_list: passes

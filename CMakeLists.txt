@@ -85,7 +85,9 @@ endif()
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
 # from GraceUI at 157cbf2 (GraceUI 0.2.82, protocol 1.23, ABI 1.11; graceui-sys's three unchanged since beca859,
 # graceui.h last changed at a0160dd and graceui_test.h at 027efac) with GraceUI's licence (third_party/graceui-sys,
-# THIRD_PARTY.md).
+# THIRD_PARTY.md). GraceUI is pinned at 62cecfb (0.2.83; graceui_pin.hpp's kCommit), which changes graceui.h and
+# graceui_sys.hpp for ABI 1.12's map tiles alone (D298): they stay 157cbf2's until EldenNet declares a map (S17.1.d),
+# so it connects at ABI 1.11.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
     "LICENSE|8cdd091310968c1af65a292fad858fb4a13509d829e4d1e5594f3a391028a4e0"

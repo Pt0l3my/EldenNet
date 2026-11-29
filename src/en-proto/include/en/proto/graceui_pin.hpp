@@ -1,7 +1,8 @@
 #pragma once
 // The GraceUI release EldenNet is built against (part 12; GraceUI D74, D83, D88): the ABI major it speaks and the
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
-// (ARCH §4.3). graceui-sys's headers are vendored from GraceUI at the same commit (third_party/graceui-sys).
+// (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
+// one before where it changed them only for what EldenNet does not take (0.2.82's, under 0.2.83's ABI 1.12).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -38,11 +39,13 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // Menu size (D289) and compact table rows (D290), which need nothing of EldenNet's, and at 0.2.82 for the browser
 // view's third review (D291: a topic drawn on pc_only pages alone kept to this PC, where every workshop.* topic is
 // marked already, and a gated page asking for nothing before its gate) and the rail collapsed where the menu is narrow
-// (D294), which need nothing of EldenNet's either; what came after 0.2.22 but the pages is used only behind its
-// has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the
+// (D294), which need nothing of EldenNet's either, and at 0.2.83 for a map's tiles (D295 to D300, protocol 1.24, ABI
+// 1.12), which EldenNet takes when it declares a map (S17.1.d): until then the headers stay 0.2.82's, so it connects at
+// ABI 1.11, and its space, with no `maps`, registers as before; what came after 0.2.22 but the pages is used only
+// behind its has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the
 // Tarnished's lines are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 70};
-inline constexpr std::string_view kCommit = "157cbf2";  // GraceUI's main (D169 to D294), GraceUI 0.2.82
+inline constexpr std::string_view kCommit = "62cecfb";  // GraceUI's main (D169 to D300), GraceUI 0.2.83
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

@@ -581,15 +581,17 @@ bool word_in(const std::string& text, const std::string& word) {
   return holds_phrase(words, term);
 }
 
-// The game's proper nouns, which no probe line of ours holds: every item's lexicon and boss alias.
+// The game's proper nouns, which no probe line of ours holds: every item's lexicon and boss alias. A match word the
+// item's own short holds is the title our own words give its subject ("general", WHY§738), not a name of the game's.
 std::string game_text_in(const Screen& screen, const std::string& line) {
   const std::vector<std::string> words = screen_words(line);
   for (const ScreenItem& it : screen.items) {
     for (const auto& t : it.lexicon) {
       if (holds_phrase(words, t)) return "a name of the game's (an item's lexicon)";
     }
+    const std::vector<std::string> own = screen_words(it.short_text);
     for (const auto& t : it.match) {
-      if (holds_phrase(words, t)) return "a name of the game's (a boss alias's match word)";
+      if (!holds_phrase(own, t) && holds_phrase(words, t)) return "a name of the game's (a boss alias's match word)";
     }
   }
   return {};

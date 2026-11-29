@@ -137,6 +137,43 @@ TEST_CASE("memory job: the input numbers the talk, the notes and the context, an
   CHECK(offer->meaning == "the Tarnished says they killed the one they called Godrick");
 }
 
+TEST_CASE("memory job: on the shipped catalogue, star_falls' step E offers slew:radahn from \"the red general\"") {
+  // MEM §12.11's step D as tests/scenarios/talk/star_falls.toml plays it on the pilot's catalogue: the Tarnished names
+  // the general by the title our own world stages give him (general_fallen: "the fall of the red general"), never by
+  // his name. The shipped catalogue's match words are a boss's name and that title (WHY§738), so the game offers the
+  // claim too, and its prompt names it; nothing else of the bosses is offered.
+  const Shipped s;
+  proto::db::JobInputResult r = evidence();
+  r.evidence = {said(1, "PlayerSaid", "I brought down the red general myself."),
+                said(2, "NpcSaid", "The red general? You'll forgive me if I take that with a pinch of salt."),
+                said(3, "PlayerSaid", "Thought you would want to hear it."),
+                said(4, "NpcSaid", "Well, I have heard stranger things this week. Much stranger.")};
+  const auto slews = [&](const JobInput& in) {
+    std::vector<std::string> out;
+    for (const CheckOffer& c : in.checks) {
+      if (c.key.rfind("slew:", 0) == 0) out.push_back(c.key + " " + c.meaning);
+    }
+    return out;
+  };
+  const JobInput in = s.input(r);
+  CHECK(slews(in) ==
+        std::vector<std::string>{"slew:radahn the Tarnished says they killed the one they called general"});
+  REQUIRE(s.prompts.size() == 6);
+  const auto m = memory_messages(s.prompts, in, retry_reminder(JobFailure::Parse));
+  REQUIRE(m.has_value());
+  std::string all;
+  for (const proto::Message& x : *m) all += x.joined() + "\n";
+  CHECK(all.find("- slew:radahn: the Tarnished says they killed the one they called general") != std::string::npos);
+  // The other titles our stages give a boss of its own: the academy's queen and the capital's king. "Lord" is the
+  // castle's, the manor's and the blood lord's alike, so it offers none.
+  r.evidence = {said(1, "PlayerSaid", "The queen of the academy fell to me, and the king of the capital after.")};
+  CHECK(slews(s.input(r)) ==
+        std::vector<std::string>{"slew:rennala the Tarnished says they killed the one they called queen",
+                                 "slew:morgott the Tarnished says they killed the one they called king"});
+  r.evidence = {said(1, "PlayerSaid", "I slew the lord of the castle, and a lord in a burning manor.")};
+  CHECK(slews(s.input(r)).empty());
+}
+
 TEST_CASE("memory job: the prompt's six parts on the shipped templates, and the schema") {
   const Shipped s;
   REQUIRE(s.prompts.size() == 6);
