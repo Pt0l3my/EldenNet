@@ -976,6 +976,8 @@ constexpr auto kKeys = std::to_array<Key>({
     AU("stamina_changes_by"), U("deaths_frames"), U("deaths_rose"), U("deaths_other"), U("hp_falls"),
     AU("level_changes_by"), AU("hp_most_changes_by"), AU("fp_most_changes_by"), AU("stamina_most_changes_by"),
     U("lock_frames"), AU("lock_set_by"), AU("lock_fields_by"), AU("lock_near_by"),
+    AU("fp_low_by"), AU("stamina_low_by"), U("load_frames"), AU("load_rose_by"), AU("load_other_by"),
+    U("ride_frames"), AU("ride_set_by"), U("ride_values"),
     // The sheet scan (in game). `first` and `last` under `numbers` are numbers of the tester's own character,
     // written with the owner's word (O122); no key holds a text, and a run that reads as one is told by its place.
     O("sheet"), B("sheet_classed"), B("sheet_is_first"), B("sheet_is_second"), AO("sheets"), W("sheet_of", kSheetOf),
@@ -992,18 +994,24 @@ constexpr auto kKeys = std::to_array<Key>({
     U("stamina_ok"), U("stamina_none"), U("stamina_changed"),
     // The scan by phases (in game): where a field or a bit fits a pattern of the tester's phases; no value.
     O("phase_scan"), U("targets_total"), U("targets_copied"), AU("phase_copies"), AU("phase_once"),
+    AU("phase_overtaken"), AU("phase_late"),
     AO("phase_targets"), W("target_is", kPhaseTarget),
     U("part_word"), U("group"), U("copied_times"), U("phases_seen"), AO("patterns"), W("phase_pattern", kPhasePattern),
     // `fit_rows`: one number a fit, so that thousands fit the report: from its lowest bits up, the notes (4 bits:
     // 1 the whole field fits, 2 the two values differ in one bit, 4 the value outside is nothing, 8 the value
     // inside is 1 to 255), the bit (5 bits), the offset (17 bits), and which of `phase_targets` (the rest).
     U("tried_on"), U("whole_fits"), U("bit_fits"), B("fits_cut"), AU("fit_rows"),
+    // The watch of listed fields (in game): counts by the tester's spans; a value only of a state of the game's
+    // own (a menu's), and when it changed.
+    O("field_watch"), U("fast_passes"), U("slow_passes"), AU("mark_ms"), AO("watch_fields"), U("bit_of"), B("fast"),
+    U("field_looks"), U("set_looks"), U("changed_looks"), U("rose_by_one"), AU("field_looks_by"), AU("set_by"),
+    AU("changed_by"), U("values_seen"), AU("values_told"), AU("change_ms"), AU("change_to"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 24, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 25, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2033,6 +2041,14 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "lock_set_by", f.lock_set_by);
     numbers(w, "lock_fields_by", f.lock_fields_by);
     numbers(w, "lock_near_by", f.lock_near_by);
+    numbers(w, "fp_low_by", f.fp_low_by);
+    numbers(w, "stamina_low_by", f.stamina_low_by);
+    w.number("load_frames", f.load_frames);
+    numbers(w, "load_rose_by", f.load_rose_by);
+    numbers(w, "load_other_by", f.load_other_by);
+    w.number("ride_frames", f.ride_frames);
+    numbers(w, "ride_set_by", f.ride_set_by);
+    w.number("ride_values", f.ride_values);
     w.end_object();
   }
 
@@ -2117,6 +2133,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("targets_copied", f.targets_copied);
     numbers(w, "phase_copies", f.copies_by);
     numbers(w, "phase_once", f.once_by);
+    numbers(w, "phase_overtaken", f.overtaken_by);
+    numbers(w, "phase_late", f.late_by);
     w.begin_array("phase_targets");
     for (const PhaseTarget& t : f.targets) {
       w.begin_object();
@@ -2147,6 +2165,39 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
                  (std::uint64_t{h.bit & 31u} << 4) | notes);
       }
       w.end_array();
+      w.end_object();
+    }
+    w.end_array();
+    w.end_object();
+  }
+
+  if (found.fields) {
+    const FieldsFound& f = *found.fields;
+    w.begin_object("field_watch");
+    w.number("fast_passes", f.fast_passes);
+    w.number("slow_passes", f.slow_passes);
+    w.number("absent", f.absent);
+    numbers(w, "mark_ms", f.mark_ms);
+    w.begin_array("watch_fields");
+    for (const FieldTold& t : f.fields) {
+      w.begin_object();
+      w.word("target_is", kPhaseTarget[std::min<std::size_t>(t.kind, kPhaseTarget.size() - 1)]);
+      w.number("id", t.id);
+      w.number("rva", t.rva);
+      w.number("offset", t.offset);
+      w.number("bit_of", t.bit);
+      w.boolean("fast", t.fast);
+      w.number("field_looks", t.looks);
+      w.number("set_looks", t.set);
+      w.number("changed_looks", t.changes);
+      w.number("rose_by_one", t.rose);
+      numbers(w, "field_looks_by", t.looks_by);
+      numbers(w, "set_by", t.set_by);
+      numbers(w, "changed_by", t.changes_by);
+      w.number("values_seen", t.values_seen);
+      numbers(w, "values_told", t.values);
+      numbers(w, "change_ms", t.change_ms);
+      numbers(w, "change_to", t.change_to);
       w.end_object();
     }
     w.end_array();

@@ -141,6 +141,21 @@ constexpr std::uint32_t kTwiceThere = (1u << 8) | (1u << 10), kTwiceHere = (1u <
 constexpr std::uint32_t kTwicePlaces = kTwiceThere | kTwiceHere;
 // The statics' objects are copied at the stands of the travels and, for the menu's state, in the menu's four phases.
 constexpr std::uint32_t kTwiceWide = kTwicePlaces | kTwiceMenu | (1u << 1) | (1u << 3);
+// The twenty-fourth round (the menus). Its marks: 1 the load, 2 the two levels gained, 3 the main menu open, 4
+// closed, 5 the map open, 6 closed, 7 seated at the grace, 8 stood up, 9 mounted, 10 on foot, 11 mounted again,
+// 12 the other grace, 13 the first, 14 locked on (and the fight), 15 the death. A phase is its mark less one. A
+// state is set against every other phase from the levels' on: a menu's against the quiet ones, the mounts, the
+// travel and the fight alike. The statics' objects are copied in the menus' phases, the quiet ones and the
+// travel's two.
+constexpr std::uint32_t kMenusStates = 0x3FFF;                                   // phases 0 to 13
+constexpr std::uint32_t kMenusMenu = (1u << 2) | (1u << 4) | (1u << 6);
+constexpr std::uint32_t kMenusMounted = (1u << 8) | (1u << 10);
+constexpr std::uint32_t kMenusLocked = 1u << 13;
+constexpr std::uint32_t kMenusQuiet = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 7) | (1u << 9) | (1u << 12);
+constexpr std::uint32_t kMenusThere = 1u << 11;
+constexpr std::uint32_t kMenusAll = kMenusStates & ~1u;                           // phases 1 to 13
+constexpr std::uint32_t kMenusWide = kMenusMenu | kMenusQuiet | kMenusThere;
+constexpr std::uint32_t kNoGroup = 99;  // a pattern kept for its place in the report's words, tried on nothing
 constexpr std::size_t kTourSheetNumbers = 512;  // the sheet's numbers told an object: they are not this round's aim
 
 // The DLL's own bytes on its heap (alloc_count.cpp, the probe build's).
@@ -278,6 +293,11 @@ class Body final : public en::gal::TaskBody {
     const std::uint64_t step_began = quiet_.now_us();
     trial_.run(gt, frame);
     reader_.begin_tick();
+    // The watch of listed fields (plan 6) looks first, a few small reads ten times a second: no pass of the
+    // longer parts below keeps it waiting, and it takes no part's turn.
+    if (auto* fields = fields_.load(std::memory_order_acquire); fields != nullptr && fields->due(quiet_.now_us())) {
+      fields->step(gt, reader_, quiet_.now_us());
+    }
     auto* slots = slots_.load(std::memory_order_acquire);
     auto* members = members_.load(std::memory_order_acquire);
     auto* rising = rising_.load(std::memory_order_acquire);
@@ -513,6 +533,7 @@ class Body final : public en::gal::TaskBody {
   void set_survey(lodestar::CharSurvey* survey) noexcept { survey_.store(survey, std::memory_order_release); }
   void set_sheet(lodestar::SheetScan* sheet) noexcept { sheet_.store(sheet, std::memory_order_release); }
   void set_phase(lodestar::PhaseScan* phase) noexcept { phase_.store(phase, std::memory_order_release); }
+  void set_fields(lodestar::FieldWatch* fields) noexcept { fields_.store(fields, std::memory_order_release); }
   // The time this thread has spent at work in its steps so far, in milliseconds, by our own clock (each step from
   // its begin to its end): for the engine's count of what the reader costs (S10.3.a). No thread time is asked of
   // Windows: that would be one import more.
@@ -573,6 +594,7 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::CharSurvey*> survey_{nullptr};
   std::atomic<lodestar::SheetScan*> sheet_{nullptr};
   std::atomic<lodestar::PhaseScan*> phase_{nullptr};
+  std::atomic<lodestar::FieldWatch*> fields_{nullptr};
   std::atomic<std::uint64_t> busy_ms_{0};
   std::uint64_t busy_us_ = 0;
   std::atomic<en::gal::ErBackend*> backend_{nullptr};
@@ -633,6 +655,7 @@ class Body final : public en::gal::TaskBody {
       ++w.fp_frames;
       w.fp_over += a.fp->max == 0 || a.fp->cur > a.fp->max ? 1 : 0;
       if (world_fp_prev_ && *world_fp_prev_ != a.fp->cur) ++w.fp_changes_by[span];
+      w.fp_low_by[span] += a.fp->cur < a.fp->max ? 1 : 0;
       world_fp_prev_ = a.fp->cur;
       if (world_fp_most_prev_ && *world_fp_most_prev_ != a.fp->max) ++w.fp_most_changes_by[span];
       world_fp_most_prev_ = a.fp->max;
@@ -641,6 +664,7 @@ class Body final : public en::gal::TaskBody {
       ++w.stamina_frames;
       w.stamina_over += a.stamina->max == 0 || a.stamina->cur > a.stamina->max ? 1 : 0;
       if (world_stamina_prev_ && *world_stamina_prev_ != a.stamina->cur) ++w.stamina_changes_by[span];
+      w.stamina_low_by[span] += a.stamina->cur < a.stamina->max ? 1 : 0;
       world_stamina_prev_ = a.stamina->cur;
       if (world_stamina_most_prev_ && *world_stamina_most_prev_ != a.stamina->max) ++w.stamina_most_changes_by[span];
       world_stamina_most_prev_ = a.stamina->max;
@@ -667,6 +691,23 @@ class Body final : public en::gal::TaskBody {
       if (a.fields && a.lock_set) {
         ++w.lock_fields_by[span];
         w.lock_near_by[span] += a.lock_near ? 1 : 0;
+      }
+    }
+    // The count of loading screens and the ride state through the layout (the twenty-fourth round): the values
+    // stay on this thread.
+    if (a.load_counter) {
+      ++w.load_frames;
+      if (world_load_prev_ && *world_load_prev_ != *a.load_counter) {
+        ++(*a.load_counter == *world_load_prev_ + 1 ? w.load_rose_by : w.load_other_by)[span];
+      }
+      world_load_prev_ = a.load_counter;
+    }
+    if (a.ride) {
+      ++w.ride_frames;
+      w.ride_set_by[span] += *a.ride != 0 ? 1 : 0;
+      const auto end = world_ride_values_.begin() + w.ride_values;
+      if (w.ride_values < world_ride_values_.size() && std::find(world_ride_values_.begin(), end, *a.ride) == end) {
+        world_ride_values_[w.ride_values++] = *a.ride;
       }
     }
     w.state_frames += a.state ? 1 : 0;
@@ -828,6 +869,9 @@ class Body final : public en::gal::TaskBody {
     world_shared_.deaths_other = w.deaths_other;
     world_shared_.hp_falls = w.hp_falls;
     world_shared_.lock_frames = w.lock_frames;
+    world_shared_.load_frames = w.load_frames;
+    world_shared_.ride_frames = w.ride_frames;
+    world_shared_.ride_values = w.ride_values;
     for (const auto by : {&lodestar::WorldRead::self_frames_by, &lodestar::WorldRead::self_dead_by,
                           &lodestar::WorldRead::self_block_changes_by, &lodestar::WorldRead::calls_by,
                           &lodestar::WorldRead::player_by, &lodestar::WorldRead::hp_zero_by,
@@ -835,7 +879,9 @@ class Body final : public en::gal::TaskBody {
                             &lodestar::WorldRead::level_changes_by, &lodestar::WorldRead::hp_most_changes_by,
                             &lodestar::WorldRead::fp_most_changes_by, &lodestar::WorldRead::stamina_most_changes_by,
                             &lodestar::WorldRead::lock_set_by, &lodestar::WorldRead::lock_fields_by,
-                            &lodestar::WorldRead::lock_near_by}) {
+                            &lodestar::WorldRead::lock_near_by, &lodestar::WorldRead::fp_low_by,
+                            &lodestar::WorldRead::stamina_low_by, &lodestar::WorldRead::load_rose_by,
+                            &lodestar::WorldRead::load_other_by, &lodestar::WorldRead::ride_set_by}) {
       std::copy((w.*by).begin(), (w.*by).end(), (world_shared_.*by).begin());
     }
   }
@@ -854,7 +900,9 @@ class Body final : public en::gal::TaskBody {
                             &lodestar::WorldRead::level_changes_by, &lodestar::WorldRead::hp_most_changes_by,
                             &lodestar::WorldRead::fp_most_changes_by, &lodestar::WorldRead::stamina_most_changes_by,
                             &lodestar::WorldRead::lock_set_by, &lodestar::WorldRead::lock_fields_by,
-                            &lodestar::WorldRead::lock_near_by}) {
+                            &lodestar::WorldRead::lock_near_by, &lodestar::WorldRead::fp_low_by,
+                            &lodestar::WorldRead::stamina_low_by, &lodestar::WorldRead::load_rose_by,
+                            &lodestar::WorldRead::load_other_by, &lodestar::WorldRead::ride_set_by}) {
       (w.*by).assign(lodestar::WorldRead::kSpans, 0);
     }
     return w;
@@ -866,6 +914,8 @@ class Body final : public en::gal::TaskBody {
   std::optional<std::uint32_t> world_level_prev_, world_name_prev_;  // this thread's alone, never told
   std::optional<std::uint32_t> world_fp_prev_, world_stamina_prev_, world_deaths_prev_, world_hp_prev_;
   std::optional<std::uint32_t> world_fp_most_prev_, world_stamina_most_prev_, world_hp_most_prev_;
+  std::optional<std::uint32_t> world_load_prev_;
+  std::array<std::uint32_t, 8> world_ride_values_{};
   bool world_fields_now_ = false;                     // this thread's: the last frame read the fields
   std::optional<en::proto::Clock> world_clock_prev_;  // this thread's: the frame's before
   std::optional<std::uint64_t> world_play_prev_;
@@ -1352,6 +1402,47 @@ class Round {
             .flag("part_beside", beside).num("mark", marks_seen_));
   }
 
+  // The watch of listed fields (plan 6, the twenty-fourth round). Ten times a second, with their values and the
+  // time of each change: the menus' object's three fields that fitted "the main menu is open" in the twenty-third
+  // round; and, with the times and no value, the loading object's two counts. Once a second, as counts only:
+  // seven fields of the main player's object that fitted "mounted" or the lock, and the bit seen once at its own
+  // death. Our own numbers for the places; nothing of a value of the character's is kept or told.
+  void make_fields() {
+    if (fields_ != nullptr || fields_tried_ || body_ == nullptr || discovery_ == nullptr) return;
+    fields_tried_ = true;
+    namespace roles = en::gal::roles;
+    using Watch = lodestar::FieldWatch;
+    const std::uint64_t base = s_.sys->module_base();
+    Watch::Options o;
+    o.image = &s_.sys->image();
+    const auto chars = discovery_->address(roles::Item::Characters);
+    const en::gal::FieldLayout* main = discovery_->bound().field(roles::Fld::MainPlayer);
+    const auto statics_of = [&](roles::Item item, std::initializer_list<std::uint32_t> offsets, bool values) {
+      const auto at = discovery_->address(item);
+      if (!at || *at < base) return;
+      for (const std::uint32_t off : offsets) {
+        o.fields.push_back({Watch::kStatic, roles::info(item).id, static_cast<std::uint32_t>(*at - base), off, 32, true,
+                            values, true});
+      }
+    };
+    statics_of(roles::Item::Menus, {0x1C, 0xA4, 0xAC}, true);
+    statics_of(roles::Item::Loading, {0x44, 0xD0}, false);
+    if (chars && *chars >= base && main != nullptr) {
+      o.manager_slot = static_cast<std::uint32_t>(*chars - base);
+      o.main_player_word = main->off;
+      for (const std::uint32_t off : {0x790u, 0x7C8u, 0x71Cu, 0x760u, 0x7B8u, 0x88u, 0xC8u}) {
+        o.fields.push_back({Watch::kPlayer, 0, 0, off, 32, false, false, false});
+      }
+      o.fields.push_back({Watch::kPlayer, 0, 0, 0x538, 28, false, false, false});  // bit 4 of the byte at 0x53B
+    }
+    const std::size_t fields = o.fields.size();
+    if (fields == 0) return;
+    fields_ = new lodestar::FieldWatch(std::move(o));  // lives for the process
+    body_->set_fields(fields_);
+    log(Line("read").word("stage", "field_watch").flag("made", true).num("fields", fields)
+            .flag("player", chars && main != nullptr));
+  }
+
   // The scan by phases (plan 4), from the first mark on. Its targets: the named managers' objects and the build's
   // own statics' (their first 4 KiB), the main player's object (2 KiB) and each of its parts (1 KiB), in the
   // phases the states are set in; and every static's object (8 KiB), once in each of the four phases the place is
@@ -1372,9 +1463,10 @@ class Round {
     // The twenty-third round's plan copies in more phases, and the statics' objects several times a phase in
     // their first 4 KiB (8 KiB reached far into their neighbours, and one copy a moment told nothing apart), at
     // the travels' stands and in the menu's phases.
-    const bool twice = plan_ == w::kPlanTwice;
-    const std::uint32_t states = twice ? kTwiceStates : kTourStates;
-    const std::uint32_t places = twice ? kTwiceWide : kTourPlaces;
+    const bool menus = plan_ == w::kPlanMenus;
+    const bool twice = plan_ == w::kPlanTwice || menus;  // the statics' objects in every pass, 4 KiB each
+    const std::uint32_t states = menus ? kMenusStates : twice ? kTwiceStates : kTourStates;
+    const std::uint32_t places = menus ? kMenusWide : twice ? kTwiceWide : kTourPlaces;
     const std::uint32_t place_span = twice ? 0x1000u : 0x2000u;
     std::uint32_t managers = 0, statics = 0;
     for (const lodestar::ManagerFound& m : held_.managers) {
@@ -1440,6 +1532,19 @@ class Round {
       loadings.count[11] = 4;
       place = Scan::Pattern{Scan::kLevel, kTourStatics, kTwiceThere, kTwiceHere, {}, true};
     }
+    if (menus) {
+      // A state against every other phase from the levels' on. "A menu is open" is one value in the three menus'
+      // phases; in the statics' objects against the phases they are copied in. The loading screens: none at the
+      // last stand on foot, one at the other grace, two back at the first. The place is not this round's: its
+      // pattern keeps its place in the report's words and is tried on nothing.
+      menu = Scan::Pattern{Scan::kLevel, kTourManagers, kMenusMenu, kMenusAll & ~kMenusMenu, {}};
+      mounted = Scan::Pattern{Scan::kLevel, kTourPlayer, kMenusMounted, kMenusAll & ~kMenusMounted, {}};
+      locked = Scan::Pattern{Scan::kLevel, kTourPlayer, kMenusLocked, kMenusAll & ~kMenusLocked, {}};
+      loadings = Scan::Pattern{Scan::kCount, kTourManagers, (1u << 9) | (1u << 11) | (1u << 12), 0, {}};
+      loadings.count[11] = 1;
+      loadings.count[12] = 2;
+      place = Scan::Pattern{Scan::kLevel, kNoGroup, kMenusThere, kMenusQuiet, {}, true};
+    }
     Scan::Pattern mounted_managers = mounted, locked_managers = locked;
     mounted_managers.group = kTourManagers;
     locked_managers.group = kTourManagers;
@@ -1450,6 +1555,7 @@ class Round {
       Scan::Pattern menu_statics = menu, loadings_statics = loadings;
       menu_statics.group = kTourStatics;
       loadings_statics.group = kTourStatics;
+      if (menus) menu_statics.off = kMenusWide & ~kMenusMenu;  // the phases the statics' objects are copied in
       o.patterns.push_back(menu_statics);
       o.patterns.push_back(loadings_statics);
     }
@@ -1567,9 +1673,11 @@ class Round {
         say(kTourEndMark, calls >= 8 && by(f.player_by, kTourEndMark - 1) * 2 >= calls && stay_clock_ && stay_play_);
       }
     }
-    if (plan_ == w::kPlanTwice && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
-      // The states twice (the twenty-third round). A state's verdict: the scan by phases made its copies in the
-      // state's phase; given once the next mark has come, and then it stays.
+    if ((plan_ == w::kPlanTwice || plan_ == w::kPlanMenus) && body_ != nullptr && backend_ != nullptr &&
+        marks_seen_ != 0) {
+      // The states twice (the twenty-third round) and the menus (the twenty-fourth): fifteen marks each, the
+      // load, the level, twelve states and the death. A state's verdict: the scan by phases made its copies in
+      // the state's phase; given once the next mark has come, and then it stays.
       const lodestar::WorldRead f = body_->world_read();
       const auto at = [&](std::size_t span) { return span < f.at_marks.size() ? f.at_marks[span] : lodestar::WorldAt{}; };
       const lodestar::PhaseFound scan = phase_ != nullptr ? phase_->found() : lodestar::PhaseFound{};
@@ -2459,6 +2567,11 @@ class Round {
       for (std::uint32_t m = 0; phase_ != nullptr && m < marks_seen_; ++m) phase_->mark(marks_kept_[m]);
     }
     if (phase_ != nullptr) found_.phases = phase_->found();
+    if (plan_ == w::kPlanMenus && fields_ == nullptr && marks_seen_ >= kSurveyMark) {
+      make_fields();
+      for (std::uint32_t m = 0; fields_ != nullptr && m < marks_seen_; ++m) fields_->mark(marks_kept_[m]);
+    }
+    if (fields_ != nullptr) found_.fields = fields_->found();
     if (sheet_like() && marks_seen_ >= kSurveyMark) {
       if (sheet_ == nullptr) make_sheet();
       if (plan_ == w::kPlanSheet && parts_ == nullptr && marks_seen_ < kSheetRideEndMark) make_parts_for_sheet();
@@ -2512,7 +2625,9 @@ class Round {
                             &lodestar::WorldRead::level_changes_by, &lodestar::WorldRead::hp_most_changes_by,
                             &lodestar::WorldRead::fp_most_changes_by, &lodestar::WorldRead::stamina_most_changes_by,
                             &lodestar::WorldRead::lock_set_by, &lodestar::WorldRead::lock_fields_by,
-                            &lodestar::WorldRead::lock_near_by}) {
+                            &lodestar::WorldRead::lock_near_by, &lodestar::WorldRead::fp_low_by,
+                            &lodestar::WorldRead::stamina_low_by, &lodestar::WorldRead::load_rose_by,
+                            &lodestar::WorldRead::load_other_by, &lodestar::WorldRead::ride_set_by}) {
         (f.*by).resize(spans);
       }
       if (f.calls != 0 && !world_said_) {
@@ -2731,6 +2846,10 @@ class Round {
             if (marks_seen_ == kSurveyMark) make_phase();
             if (phase_ != nullptr) phase_->mark(marks_kept_.back());
           }
+          if (plan_ == w::kPlanMenus) {
+            if (marks_seen_ == kSurveyMark) make_fields();
+            if (fields_ != nullptr) fields_->mark(marks_kept_.back());
+          }
           if (plan_ == w::kPlanSheet) {
             // The parts watch has the stand and the ride, and is through at the ride's end (the third mark).
             if (parts_ != nullptr && marks_seen_ < kSheetRideEndMark) parts_->mark(marks_kept_.back());
@@ -2848,7 +2967,11 @@ class Round {
   // The plans in which the watch has its share and its ways to the clock and the save data (the stay, the tour).
   [[nodiscard]] bool watch_like() const noexcept { return plan_ == w::kPlanStay || scan_like(); }
   // The plans with the scan by phases (the tour, the states twice).
-  [[nodiscard]] bool scan_like() const noexcept { return plan_ == w::kPlanTour || plan_ == w::kPlanTwice; }
+  [[nodiscard]] bool scan_like() const noexcept {
+    return plan_ == w::kPlanTour || plan_ == w::kPlanTwice || plan_ == w::kPlanMenus;
+  }
+  lodestar::FieldWatch* fields_ = nullptr;          // the menus' plan's watch of listed fields
+  bool fields_tried_ = false;
   lodestar::PhaseScan* phase_ = nullptr;            // the tour's scan by phases
   bool phase_tried_ = false;
   std::uint64_t began_us_ = 0;                      // when the round began

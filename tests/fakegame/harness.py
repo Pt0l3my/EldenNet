@@ -4773,7 +4773,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 24, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 25, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -5337,7 +5337,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 24,
+    need(d["report"] == "lodestar" and d["schema"] == 25,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -5464,7 +5464,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 24,
+    need(d["report"] == "lodestar" and d["schema"] == 25,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -5602,7 +5602,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 24,
+    need(d["report"] == "lodestar" and d["schema"] == 25,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -5736,7 +5736,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 24,
+    need(d["report"] == "lodestar" and d["schema"] == 25,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -5887,7 +5887,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 24,
+    need(d["report"] == "lodestar" and d["schema"] == 25,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -5992,6 +5992,189 @@ case("launcher-eldennet-read-twice", LBASE + ["--no-steam-check", "--game", "{ga
           "phase before the survey and the sheet scan; each state is told where the fake game keeps it, with few "
           "other fits; the reader tells the level gained, the lock by the near characters' handles, and the focus and "
           "the stamina spent in the fight alone")
+
+
+def check_read_menus(result):
+    """The menus (--read-plan 6; the twenty-fourth read-only round): thirty-two tasks and fifteen marks, with forty
+    characters near. The hero gains two levels; three menus are open in turn, each with its own number where the
+    game was seen to keep one; the player is mounted twice, travels and comes back, fights locked on, and dies.
+    The watch of listed fields tells the menu's numbers and when they changed, the count of loading screens' rises
+    and their times, and of the player's own fields counts alone. The reader tells the count and the ride state
+    through the layout. The scan by phases sets each state against every other phase."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=32, plan=6)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=6, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="phase_scan", made=1, player=1, mark=1)
+    failures += any_line(result, "ELDENNET", "read", stage="field_watch", made=1, fields=13, player=1)
+    failures += any_line(result, "ELDENNET", "read", stage="gathered", word=0x15555555, mark=15)
+    failures += any_line(result, "LAUNCHER", "gathered", word=0x15555555)
+    failures += any_line(result, "LAUNCHER", "gathered", line=1, usable=1, report_failed=0)
+    said = {}
+    for e in result.events("ELDENNET", "read"):
+        if e.get("stage") != "gathered":
+            continue
+        word = int(e.get("word", "0"))
+        for mark in range(1, 16):
+            verdict = (word >> (2 * (mark - 1))) & 3
+            if verdict != 0:
+                need(said.setdefault(mark, verdict) == verdict,
+                     "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures + ["no lodestar-found.json in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 25,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    # The watch of listed fields.
+    watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
+    marks = watch.get("mark_ms") or []
+    listed = {(w["target_is"], w["id"], w["offset"], w["bit_of"]): w for w in watch["watch_fields"]}
+    need(len(listed) == 13 and len(marks) == 15 and watch.get("fast_passes", 0) >= 2000 and
+         watch.get("slow_passes", 0) >= 200 and marks == sorted(marks),
+         "the watch: %d fields, %d marks, %s fast and %s slow passes" %
+         (len(listed), len(marks), watch.get("fast_passes"), watch.get("slow_passes")), failures)
+    menu = listed.get(("static", 1010, 0x1C, 32)) or {}
+    # The three menus: 1, 2 and 4 in turn, nothing between; each change told with its time, the first some four
+    # seconds before the third mark (the fake game opens the menu at 34 s of its world, the mark comes at 38).
+    times = menu.get("change_ms") or []
+    need(menu.get("fast") is True and menu.get("values_told") == [0, 1, 2, 4] and
+         menu.get("change_to") == [1, 0, 2, 0, 4, 0] and len(times) == 6 and times == sorted(times) and
+         len(marks) == 15 and marks[2] - 6000 <= times[0] <= marks[2] - 2000 and
+         15000 <= times[1] - times[0] <= 17000 and (menu.get("set_by") or [1])[0] == 0 and
+         sum((menu.get("set_by") or [0] * 16)[8:]) == 0,
+         "the menu's field: %s" % {k: menu.get(k) for k in ("fast", "values_told", "change_to", "change_ms",
+                                                            "set_by")}, failures)
+    quiet = listed.get(("static", 1010, 0xA4, 32)) or {}
+    need(quiet.get("field_looks", 0) == menu.get("field_looks", -1) and quiet.get("changed_looks") == 0,
+         "the menus' second field: %s looks, %s changes" % (quiet.get("field_looks"), quiet.get("changed_looks")),
+         failures)
+    count = listed.get(("static", 1011, 0x44, 32)) or {}
+    by = count.get("changed_by") or [0] * 16
+    need(count.get("values_told") == [] and count.get("change_to") == [] and count.get("rose_by_one", 0) >= 2 and
+         by[11] == 1 and by[12] == 1 and sum(by[:11]) == 0 and len(count.get("change_ms") or []) >= 2,
+         "the count of loading screens, watched: %s" % {k: count.get(k) for k in (
+             "values_told", "change_to", "rose_by_one", "changed_by", "change_ms")}, failures)
+    ride = listed.get(("player", 0, 0x790, 32)) or {}
+    set_by = ride.get("set_by") or [0] * 16
+    need(ride.get("fast") is False and ride.get("values_told") == [] and ride.get("change_ms") == [] and
+         25 <= ride.get("set_looks", 0) <= 36 and sum(set_by[8:12]) == ride.get("set_looks") and
+         ride.get("values_seen") == 2,
+         "the ride's flag, watched: %s" % {k: ride.get(k) for k in ("fast", "set_looks", "set_by", "values_seen")},
+         failures)
+    dead = listed.get(("player", 0, 0x538, 28)) or {}
+    world = d.get("world") or {}
+    zero = sum(world.get("hp_zero_by") or [0])
+    need(2 <= dead.get("set_looks", 0) <= 5 and abs(dead.get("set_looks", 0) - zero) <= 1 and
+         (dead.get("set_by") or [0] * 16)[14] == dead.get("set_looks"),
+         "the death's bit, watched: %s set, the health nothing in %s looks" % (dead.get("set_looks"), zero), failures)
+    text = open(report).read()
+    need("6100100" not in text and "6100200" not in text, "a place's id is written in the report", failures)
+    # The reader through the layout. Two levels at once: one change of the level, and the focus's and the
+    # stamina's most with it. The count of loading screens one more at each travel (the fake game's own loading
+    # counts a frame at a time, at the first load and after the death: other changes, in those spans alone); the
+    # ride state set in the mounted spans alone. The focus and the stamina below their most in the fight alone.
+    spans = {k: world.get(k) or [0] * 16 for k in (
+        "level_changes_by", "hp_most_changes_by", "fp_most_changes_by", "stamina_most_changes_by", "load_rose_by",
+        "load_other_by", "ride_set_by", "fp_low_by", "stamina_low_by", "lock_set_by", "lock_near_by",
+        "lock_fields_by")}
+    need(all(len(v) == 16 for v in spans.values()) and spans["level_changes_by"][1] == 1 and
+         sum(spans["level_changes_by"]) == 1 and spans["fp_most_changes_by"][1] == 1 and
+         spans["stamina_most_changes_by"][1] == 1 and sum(spans["fp_most_changes_by"]) == 1 and
+         sum(spans["stamina_most_changes_by"]) == 1 and sum(spans["hp_most_changes_by"]) == 0,
+         "the reader on the levels gained: %s" % {k: spans[k] for k in (
+             "level_changes_by", "fp_most_changes_by", "stamina_most_changes_by", "hp_most_changes_by")}, failures)
+    need(world.get("load_frames", 0) >= 200 and spans["load_rose_by"][11] == 1 and spans["load_rose_by"][12] == 1 and
+         sum(spans["load_rose_by"][:14]) == 2 and sum(spans["load_other_by"][1:14]) == 0,
+         "the reader on the count of loading screens: frames %s rose %s other %s" %
+         (world.get("load_frames"), spans["load_rose_by"], spans["load_other_by"]), failures)
+    need(world.get("ride_frames", 0) >= 200 and world.get("ride_values") == 2 and
+         25 <= sum(spans["ride_set_by"]) <= 36 and sum(spans["ride_set_by"][8:12]) == sum(spans["ride_set_by"]),
+         "the reader on the ride state: frames %s values %s set %s" %
+         (world.get("ride_frames"), world.get("ride_values"), spans["ride_set_by"]), failures)
+    need(spans["fp_low_by"][14] >= 2 and spans["stamina_low_by"][14] >= 2 and sum(spans["fp_low_by"][:14]) == 0 and
+         sum(spans["stamina_low_by"][:14]) == 0,
+         "the focus and the stamina below their most: %s %s" % (spans["fp_low_by"], spans["stamina_low_by"]), failures)
+    need(spans["lock_set_by"][14] >= 5 and sum(spans["lock_set_by"][:13]) == 0 and
+         spans["lock_near_by"] == spans["lock_fields_by"] and sum(spans["lock_near_by"]) >= 2,
+         "the reader on the lock: set %s near %s" % (spans["lock_set_by"], spans["lock_near_by"]), failures)
+    need(world.get("deaths_rose") == 1 and world.get("deaths_other") == 0 and world.get("hp_falls") == 1,
+         "the reader on the death: %s" % {k: world.get(k) for k in ("deaths_rose", "deaths_other", "hp_falls")}, failures)
+    # The scan by phases, each state against every other phase.
+    scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
+    targets = scan["phase_targets"]
+    patterns = {p["phase_pattern"]: p for p in scan["patterns"]}
+
+    def rows(word):
+        out = []
+        for r in (patterns.get(word) or {}).get("fit_rows", []):
+            t = targets[r >> 26] if (r >> 26) < len(targets) else {}
+            out.append({"target_is": t.get("target_is"), "id": t.get("id"), "offset": (r >> 9) & 0x1FFFF,
+                        "bit": (r >> 4) & 31, "whole_field": bool(r & 1), "off_zero": bool(r & 4)})
+        return out
+
+    def fits(word, **want):
+        return [row for row in rows(word) if all(row.get(k) == v for k, v in want.items())]
+    copies = scan.get("phase_copies") or [0] * 16
+    need(all(c >= 30 for c in copies[:14]) and copies[14] == 0,
+         "the scan's copies by phase: %s" % copies, failures)
+    # No pass was under way when a mark came, or eleven seconds after one: the fake game's passes are short.
+    need(scan.get("phase_overtaken") == [0] * 16 and scan.get("phase_late") == [0] * 16,
+         "the scan's passes cut short: overtaken %s late %s" % (scan.get("phase_overtaken"), scan.get("phase_late")),
+         failures)
+    # "A menu is open": the fake game's own state (0xC) reads one number in all three menus; the field at 0x1C
+    # reads another in each, and is no fit.
+    need(fits("menu_open", id=1010, offset=0xC, whole_field=True) and not fits("menu_open", id=1010, offset=0x1C) and
+         patterns["menu_open"]["whole_fits"] <= 3 and
+         fits("menu_open_elsewhere", target_is="static", offset=0xC, whole_field=True),
+         "a menu open: %s; among the statics: %s" % (rows("menu_open")[:8], rows("menu_open_elsewhere")[:8]), failures)
+    need(fits("mounted", target_is="player", offset=0x68, whole_field=True, off_zero=True) and
+         fits("mounted", target_is="player", offset=0x790, whole_field=True, off_zero=True) and
+         patterns["mounted"]["whole_fits"] <= 4,
+         "the mount's state: %s" % rows("mounted")[:8], failures)
+    need(fits("loadings", id=1011, offset=0x8, whole_field=True) and
+         fits("loadings", id=1011, offset=0x44, whole_field=True) and patterns["loadings"]["whole_fits"] <= 3 and
+         fits("loadings_elsewhere", target_is="static", offset=0x44, whole_field=True),
+         "the count of loading screens: %s" % rows("loadings")[:8], failures)
+    need(fits("locked_on", target_is="player", offset=0x60, whole_field=True, off_zero=True) and
+         patterns["locked_on"]["whole_fits"] <= 6,
+         "the lock: %s" % rows("locked_on")[:8], failures)
+    need(patterns["place"]["tried_on"] == 0 and not rows("place"),
+         "the place is tried: %s" % patterns["place"]["tried_on"], failures)
+    size = os.path.getsize(report)
+    need(size < 1024 * 1024, "the report: %d bytes" % size, failures)
+    failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
+         "the round could not write its report at some time", failures)
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-menus", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                              "--read", "--read-plan", "6", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--wide-leads", "--level-at-s", "14", "--level-both", "--menu-spans", "34,50,67,83,99,115",
+          "--menu-kinds", "1,2,4", "--mount-spans", "132,148,164,181", "--travels", "186,205",
+          "--lock-spans", "221,235", "--exert-spans", "227,234", "--die-at-s", "235",
+          "--retitle-at-s", "256", "--retitle-for-s", "100", frames=16500),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
+     # A task of eight seconds takes the launcher some 8.1 (see the states twice above), so the fifteen marks come,
+     # in the fake game's seconds of the world, at about 5.6, 21.8, 38.0, 54.3, 70.5, 86.7, 102.9, 119.1, 135.4,
+     # 151.6, 167.8, 192.1, 208.4, 224.6 and 240.8. A phase's last pass may begin nine seconds after its mark, so
+     # each state holds ten seconds past its mark and changes before the next phase's first copy: the levels at
+     # 14; the three menus open at 34, 67 and 99 and closed at 50, 83 and 115; mounted at 132, on foot at 148,
+     # mounted at 164, on foot at 181; the other place at 186, the first at 205; locked on from 221, the focus and
+     # the stamina spent from 227 to 234; the death at 235, after the fourteenth phase's last pass, and back some
+     # three seconds on, before the fifteenth mark.
+     prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
+     check=check_read_menus,
+     what="the twenty-fourth round: three menus, two mounts, a travel and back, a fight and a death, with forty "
+          "characters near. The watch of listed fields tells the menu's numbers and each change's time, the count "
+          "of loading screens by its rises, and the player's own fields as counts; the reader tells the count and "
+          "the ride state through the layout; the scan sets each state against every other phase")
 
 
 def report_in_the_way(paths):

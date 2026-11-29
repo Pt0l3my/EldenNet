@@ -76,6 +76,13 @@ struct Options {
   // time). At level_at_s the hero gains a level: the sheet's level is one more, and the most of its focus ten.
   std::vector<std::uint32_t> menu_spans, mount_spans, lock_spans, exert_spans, travels;
   std::uint32_t level_at_s = 0;
+  // The menus (the twenty-fourth round). wide_leads: the fake game keeps three things again where the game was
+  // seen to keep them, by their places from each object's start: which menu is open (the menu desk's 0x1C: the
+  // number of menu_kinds for the span, or 1; nothing when none is), the count of loading screens (the veil
+  // keeper's 0x44), and in the player's object a flag while it is mounted (0x790) and a bit while its health is
+  // nothing (bit 4 of 0x53B). level_both: the level gained is two, and the most of the stamina is eight more too.
+  bool wide_leads = false, level_both = false;
+  std::vector<std::uint32_t> menu_kinds;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game
