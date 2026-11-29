@@ -780,6 +780,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 755 | 2026-11-29 | Round 23 looks for the menu's state and the loading count in every static's object | DECIDED | #lodestar |
 | 756 | 2026-11-29 | GraceUI pinned at 0.2.93; an older test header shown to work, as D315 says | FACT | #engine #graceui |
 | 757 | 2026-11-29 | Under Wine a flip-model swap chain takes both HDR formats and reads back; the game's own format is unknown | FACT | #graceui #hdr #wine |
+| 758 | 2026-11-29 | The twenty-third round in game: the level and the main player's lock confirmed, 37 fields | FACT | #lodestar #l6 |
+| 759 | 2026-11-29 | Unlocked, the main player's lock field reads all ones, not nothing | FACT | #lodestar #l6 |
+| 760 | 2026-11-29 | The count of loading screens and a menu open: leads from a scan that holds each state twice | FACT | #lodestar #l6 #input |
+| 761 | 2026-11-29 | Through a loading screen the health's most reads another number for a look | LIKELY | #lodestar |
+| 762 | 2026-11-29 | With the statics in a phase's pass, the scan makes one pass in its window | METHOD | #lodestar #harness |
 
 ## Entries
 
@@ -11157,3 +11162,59 @@ GraceUI D254, D274, engine 889f763
   `SetColorSpace1`, which is not on its D102 list (WHY§157 left it for S4). A spike step on an HDR display, with
   GraceUI's own log line of the back buffer's format at its first Present, HDR on and off, would settle whether `auto`
   is right for the game.
+
+### 758. The twenty-third round in game: the level and the main player's lock confirmed, 37 fields
+
+`2026-11-29` · FACT · `#lodestar` `#l6` · refs: WHY§614, WHY§708, WHY§745, O157
+
+- The owner ran package 0.1.0-lodestar.32 once (537 s, all fifteen marks gathered, a report of 723 KB with nothing
+  shed, lint clean; Lodestar's message 115). Confirmed by WHY§614's rule, 37 fields in the layout:
+  `player_data.level` (0x68), read in 494 frames and another once, in the level's span, the owner reading the level
+  off the game's own screens before and after (WHY§708's rule; the numbers kept to the chat), the sheet scan seeing the
+  same field change once in the same phase; and `player_character.locked_on` (0x6B0, a handle), a handle in 31 of 484
+  frames, all in the two locks' spans, one near character carrying it in each of the 15 that read the near characters.
+- By WHY§745: the health's most changed once in the level's span; the focus's and the stamina's did not, and stay
+  leads. The focus and the stamina did not change in any look, the fight's span included; Lodestar asks the owner.
+- The player's own death bit (0x53B) was not sighted: no survey pass met the player at a health of nothing.
+- The cost, as in round 22: EldenNet's own memory 4 MB at the start and 91 MB at its most; the reader's steps 254 s of
+  537 s by its own clock. One pass of the statics a phase, not the two to four the README said: less reading than the
+  owner agreed to, not more (WHY§762); Lodestar tells the owner.
+
+### 759. Unlocked, the main player's lock field reads all ones, not nothing
+
+`2026-11-29` · FACT · `#lodestar` `#l6` · refs: WHY§758
+
+- Unlocked, `player_character.locked_on` reads all ones (the scan: not nothing in the quiet phases; the reader: no
+  handle in 453 of 484 frames, all ones counted as none). `world_alone` took both as no lock, but `read_player` took
+  only nothing as none, so v1 would have reported a lock on a handle of all ones. Lodestar changes that condition, with
+  a test, at the Engine session's word.
+
+### 760. The count of loading screens and a menu open: leads from a scan that holds each state twice
+
+`2026-11-29` · FACT · `#lodestar` `#l6` `#input` · refs: WHY§744, WHY§706, WHY§758
+
+- The count of loading screens: the loading manager's object at 0x44 and again at 0xD0 was one more at each of the
+  four stands after a loading screen, and nothing else in 215 statics' objects fits (2.7.2.0 WW). A lead until the
+  reader reads it.
+- A game menu open: fifteen whole fits in 215 objects; the best is the menus manager's 0x1C (nothing when closed, one
+  bit when open, fitting no other state), and four of the hud's fit the menu alone too. Only the main menu was tried.
+  This is the menu state WHY§706's plan waits on, as a lead.
+- Held twice against four quiet phases, the scan's fits fell from 1,841 to 90 for the mount, still not settled; the
+  place stayed at 581 fields in 44 objects, since many things differ between two places and the scan writes no value.
+  The reader's confirmed block of the main player changed once in each travel's span, so a change of place is told
+  already.
+
+### 761. Through a loading screen the health's most reads another number for a look
+
+`2026-11-29` · LIKELY · `#lodestar` · refs: WHY§758
+
+- The health's most changed twice in each travel's span and twice in the death's: through a loading screen it reads
+  the plain number for a look, then the number in effect again. A reader of the most should not take one look across
+  a loading screen as a change.
+
+### 762. With the statics in a phase's pass, the scan makes one pass in its window
+
+`2026-11-29` · METHOD · `#lodestar` `#harness` · refs: WHY§754, WHY§755
+
+- A pass over 258 targets takes most of a phase's window, so with the statics' objects in it the scan makes one pass a
+  phase, not several. More passes need a longer stand or fewer statics.

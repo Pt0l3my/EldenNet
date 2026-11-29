@@ -1315,6 +1315,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 23 built and verified on 2026-11-29 (package 0.1.0-lodestar.32, plan 5; engine feat/lodestar 8af7021;
     WHY§753 to §755): each state twice, four travels, a level, a fight locked on, one death; the fake game's case at
     the game's lengths passes; its README read by the Engine session. Next: the owner's run.
+    Round 23 run and reviewed on 2026-11-29 (WHY§758 to §762): the level and the main player's lock confirmed (37
+    fields); leads for the count of loading screens and for a game menu open; the mount and the place narrowed, not
+    settled; the lock's unlocked value is all ones, and `read_player` takes it as no lock.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
