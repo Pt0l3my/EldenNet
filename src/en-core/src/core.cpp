@@ -176,36 +176,64 @@ std::string banner_text(BannerReason r, std::string_view build, std::string_view
 // ---- Augur's side (ARCH §8; part 11) ----
 
 augur::Subject AugurView::classify(const proto::Chr& chr) const {
-  // The Tarnished; a persona by its binding (NpcParam row, then entity id: identity.hpp), at its active stage; every
-  // other character is Mute until cards and character profiles exist (v0.4).
+  // The Tarnished; then who.hpp's resolution: a persona by its binding (NpcParam row, then entity id), at its active
+  // stage; a card with its variant; every other character Mute. Before a load (no identity) personas alone resolve.
   augur::Subject s;
   if (player && chr.handle == *player) {
     s.kind = augur::Subject::Kind::Player;
     return s;
   }
   if (directory == nullptr) return s;
-  const auto bound = directory->index().resolve(chr);
-  if (!bound || bound->persona >= directory->size()) return s;
-  const Persona& p = directory->persona(bound->persona);
-  const std::size_t stage = active_stage(bound->persona);
+  std::optional<std::size_t> persona;
+  bool may_speak = true;
+  if (identity != nullptr && identity->loaded() && cache != nullptr) {
+    Sighting seen;
+    for (const proto::BossBar& b : boss.bars) {
+      if (b.handle == chr.handle) {
+        seen.bar_holder = true;
+        seen.bar_name_id = b.name_id;
+      }
+    }
+    const Resolved r = identity->resolve(chr, seen, build, *cache);
+    if (const auto* c = std::get_if<Target::Card>(&r.target.v)) {
+      s.kind = augur::Subject::Kind::Card;
+      s.card.index = static_cast<std::uint32_t>(c->index);
+      s.variant = c->variant;
+      return s;
+    }
+    if (const auto* p = std::get_if<Target::Persona>(&r.target.v)) persona = p->index;
+    may_speak = r.may_speak && !r.combat_only;
+  } else if (const auto bound = directory->index().resolve(chr)) {
+    persona = bound->persona;
+  }
+  if (!persona || *persona >= directory->size()) return s;
+  const Persona& p = directory->persona(*persona);
+  const std::size_t stage = active_stage(*persona);
   s.kind = augur::Subject::Kind::Persona;
-  s.persona.index = static_cast<std::uint32_t>(bound->persona);
+  s.persona.index = static_cast<std::uint32_t>(*persona);
   s.stage_muted = p.chat_at(stage) == ChatMode::Mute;
-  s.chat = p.chat_at(stage) == ChatMode::Allowed;
+  s.chat = p.chat_at(stage) == ChatMode::Allowed && may_speak;
   return s;
 }
 
 bool AugurView::eval(augur::PredicateId pred, const augur::EvalScope&) const { return predicates_.eval(pred, facts); }
 
 // MEM §1.2's candidates, but alive (Augur reads the dead bit): a persona of the loaded content, conscious at its active
-// stage (asleep or senseless leave audiences; unknown holds back only own-initiative lines) and not at a mute stage.
-// speech.toml's `perceivable` and `may_remember` come with cards (v0.4): every persona remembers until then.
+// stage (asleep or senseless leave audiences; unknown holds back only own-initiative lines) and not at a mute stage,
+// that speech.toml lets be perceived and remember (its `persona` entry, if it has one; NPC §1.3). A card is never a
+// PersonaId, so never an audience's.
 bool AugurView::persona_may_perceive(augur::PersonaId id) const {
   if (directory == nullptr || id.index >= directory->size()) return false;
   const Persona& p = directory->persona(id.index);
   const std::size_t stage = active_stage(id.index);
   const Conscious c = p.state_at(stage);
-  return c != Conscious::Asleep && c != Conscious::Senseless && p.chat_at(stage) != ChatMode::Mute;
+  if (c == Conscious::Asleep || c == Conscious::Senseless || p.chat_at(stage) == ChatMode::Mute) return false;
+  if (identity != nullptr && identity->loaded()) {
+    if (const SpeechEntry* e = identity->speech().find(SpeechKey{p.id, {}, 0, 0}); e != nullptr) {
+      return e->perceivable && e->may_remember;
+    }
+  }
+  return true;
 }
 
 std::size_t AugurView::active_stage(std::size_t persona) const noexcept {
@@ -280,6 +308,14 @@ void Core::init() {
   hostile_teams_ = world_facts().hostile_teams;
   view_.directory = &directory_;  // empty until a load: every character is Mute until then
   view_.known = &known_;
+  view_.identity = &identity_;
+  view_.cache = &id_cache_;
+}
+
+void Core::set_game_build(std::string key) {
+  if (key == view_.build) return;
+  view_.build = std::move(key);
+  id_cache_.clear();  // the checks record may say otherwise now
 }
 
 Core::~Core() = default;
@@ -306,8 +342,15 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   // Quest and world awareness: the world files and every predicate compiled (knowledge.hpp); errors refuse the pack.
   auto knowledge = Knowledge::build(*pack);
   if (!knowledge) return knowledge.error();
-  content_warnings_ = pack->warnings;  // disable.toml's, then block 2's, then the player's layers'
+  // Who may speak (who.hpp): the speech table, the cards and their seed lints, the types and the checks records; errors
+  // refuse the pack.
+  std::vector<ContentError> identity_warnings;
+  auto identity = Identity::build(*pack, speech->lint->lexicon(), realm, hostile_teams_, content_gen_ + 1,
+                                  identity_warnings);
+  if (!identity) return identity.error();
+  content_warnings_ = pack->warnings;  // disable.toml's, then block 2's, then who.hpp's, then the player's layers'
   content_warnings_.insert(content_warnings_.end(), speech->warnings.begin(), speech->warnings.end());
+  content_warnings_.insert(content_warnings_.end(), identity_warnings.begin(), identity_warnings.end());
   for (const LayerFinding& f : layer_findings) content_warnings_.push_back(to_content_error(f));
   layer_findings_ = std::move(layer_findings);
   if (builtin_) {
@@ -321,6 +364,9 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
     }
   }
   directory_ = Directory::build(std::move(*pack), realm, predicates_);
+  identity_ = std::move(*identity);
+  ++content_gen_;
+  id_cache_.clear();
   knowledge_ = std::move(*knowledge);
   realm_ = realm;
   watch_ = knowledge_.watch(realm, ++watch_version_);
@@ -405,6 +451,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
         }
         if (to == Phase::Loading) facts.push_back(augur::LifeFact{augur::FactKind::LoadingStarted, 0, {}});
         if (to == Phase::Title) facts.push_back(augur::LifeFact{augur::FactKind::TitleReached, 0, {}});
+        if (to == Phase::Loading || to == Phase::Title) id_cache_.clear();  // handles are not kept across (NPC §2.3)
         break;
       }
       case Change::What::GateOpened:
@@ -429,6 +476,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
     } else {
       view_.player.reset();
     }
+    view_.boss = s->boss;
   }
   augur::EventBatch batch;
   augur_.step(augur::AugurInput{s, facts}, now, view_, batch);
