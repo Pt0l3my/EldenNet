@@ -1,0 +1,7 @@
+# The scripted model for c14-kale.toml (mockllm): an invented reply in our own words.
+schema = 1
+
+[[reply]]
+text = "Hm. Give me a moment with that."
+first_token_ms = 700
+chunk_ms = 40

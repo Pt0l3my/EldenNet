@@ -49,7 +49,8 @@ bool jobrunner_id(std::string_view s) {
   });
 }
 
-// The same words in the same order, whatever the spaces between them.
+}  // namespace
+
 bool same_words(std::string_view a, std::string_view b) {
   const auto next = [](std::string_view& s) {
     while (!s.empty() && (s.front() == ' ' || s.front() == '\n' || s.front() == '\t')) s.remove_prefix(1);
@@ -65,6 +66,8 @@ bool same_words(std::string_view a, std::string_view b) {
     if (x.empty()) return true;
   }
 }
+
+namespace {
 
 std::size_t code_points(std::string_view s) {
   std::size_t n = 0;
@@ -283,46 +286,51 @@ proto::Expected<std::vector<X1Jobpack>, std::string> x1_jobpacks(const X1Set& se
     for (const X1Item& i : items) {
       if (i.pack == name) in.push_back(&i);
     }
-    X1Jobpack p;
-    p.name = name;
-    json j = json::object();
-    j["format"] = "jobpack/1";
-    j["name"] = name;
-    j["server"] = "*";
-    j["description"] = pack_description(set, name, in, s);
-    j["defaults"] = {
-        {"max_tokens", s.max_tokens}, {"temperature", s.temperature}, {"thinking", false}, {"stop", s.stop}};
-    json list = json::array();
-    for (const X1Item* i : in) {
-      json item = {{"id", i->id}, {"messages", i->messages}};
-      if (i->repeat > 1) item["repeat"] = i->repeat;
-      list.push_back(std::move(item));
-      p.runs += static_cast<std::size_t>(i->repeat);
-    }
-    p.items = in.size();
-    j["items"] = std::move(list);
-    p.json = std::move(j);
-    const std::string desc = p.json["description"].get<std::string>();
-    const std::string where = "the jobpack " + name + ": ";
-    if (code_points(desc) > JobpackCaps::kDescriptionChars) {
-      return proto::Unexpected{where + "its description passes 600 characters"};
-    }
-    if (p.items == 0) return proto::Unexpected{where + "it holds no item"};
-    if (p.items > JobpackCaps::kItems) return proto::Unexpected{where + "it passes Jobrunner's 2,000 items"};
-    if (p.runs * JobpackCaps::kServers > JobpackCaps::kRuns) {
-      return proto::Unexpected{where + "its runs pass Jobrunner's 5,000 with 8 servers up"};
-    }
-    const auto bad_stop = [](const std::string& x) { return x.empty() || x.size() > JobpackCaps::kStopChars; };
-    if (s.max_tokens < 1 || s.max_tokens > JobpackCaps::kMaxTokens || s.stop.size() > JobpackCaps::kStops ||
-        std::any_of(s.stop.begin(), s.stop.end(), bad_stop)) {
-      return proto::Unexpected{where + "its sampling passes Jobrunner's caps"};
-    }
-    if (jobpack_text(p).size() > JobpackCaps::kFileBytes) {
-      return proto::Unexpected{where + "it passes Jobrunner's 2 MB"};
-    }
-    out.push_back(std::move(p));
+    auto p = make_jobpack(name, pack_description(set, name, in, s), in);
+    if (!p) return proto::Unexpected{p.error()};
+    out.push_back(std::move(*p));
   }
   return out;
+}
+
+proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name, const std::string& description,
+                                                     const std::vector<const X1Item*>& items) {
+  const X1Sampling s = x1_sampling();
+  X1Jobpack p;
+  p.name = name;
+  json j = json::object();
+  j["format"] = "jobpack/1";
+  j["name"] = name;
+  j["server"] = "*";
+  j["description"] = description;
+  j["defaults"] = {{"max_tokens", s.max_tokens}, {"temperature", s.temperature}, {"thinking", false}, {"stop", s.stop}};
+  json list = json::array();
+  for (const X1Item* i : items) {
+    json item = {{"id", i->id}, {"messages", i->messages}};
+    if (i->repeat > 1) item["repeat"] = i->repeat;
+    if (i->seed) item["seed"] = *i->seed;
+    list.push_back(std::move(item));
+    p.runs += static_cast<std::size_t>(i->repeat);
+  }
+  p.items = items.size();
+  j["items"] = std::move(list);
+  p.json = std::move(j);
+  const std::string where = "the jobpack " + name + ": ";
+  if (code_points(description) > JobpackCaps::kDescriptionChars) {
+    return proto::Unexpected{where + "its description passes 600 characters"};
+  }
+  if (p.items == 0) return proto::Unexpected{where + "it holds no item"};
+  if (p.items > JobpackCaps::kItems) return proto::Unexpected{where + "it passes Jobrunner's 2,000 items"};
+  if (p.runs * JobpackCaps::kServers > JobpackCaps::kRuns) {
+    return proto::Unexpected{where + "its runs pass Jobrunner's 5,000 with 8 servers up"};
+  }
+  const auto bad_stop = [](const std::string& x) { return x.empty() || x.size() > JobpackCaps::kStopChars; };
+  if (s.max_tokens < 1 || s.max_tokens > JobpackCaps::kMaxTokens || s.stop.size() > JobpackCaps::kStops ||
+      std::any_of(s.stop.begin(), s.stop.end(), bad_stop)) {
+    return proto::Unexpected{where + "its sampling passes Jobrunner's caps"};
+  }
+  if (jobpack_text(p).size() > JobpackCaps::kFileBytes) return proto::Unexpected{where + "it passes Jobrunner's 2 MB"};
+  return p;
 }
 
 std::string jobpack_text(const X1Jobpack& pack) { return pack.json.dump(1) + "\n"; }

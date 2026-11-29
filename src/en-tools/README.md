@@ -468,6 +468,75 @@ jobpack/1 file, mirrored in our own code from its `llm_jobrunner.py` (Jobrunner 
 a second export gives the same bytes, and imports our invented sample of Jobrunner's results
 (`tests/x1/sample-results.jsonl`, written by us, never from a real run).
 
+## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
+
+```sh
+eldennet-engine eval --set tests/c14/c14.toml --jobpack <folder>
+eldennet-engine eval --set tests/c14/c14.toml --jobrunner-results <results.jsonl> [--jobrunner-results ...]
+                     --sheet <c14-sheet.csv> [--summary <c14-summary.json>]
+eldennet-engine eval --set tests/c14/c14.toml --score <c14-sheet.csv>
+```
+
+and the same three with `tests/c11/c11.toml`. The owner runs the first, drops the jobpack (`c14-kale.jobpack.json`,
+`c11-kale.jobpack.json`) on LLM Jobrunner with the candidate models loaded in his servers, and hands back the
+results.jsonl of its Download zip; the Engine session runs the second, labels the sheet (O142, O155: until a judge
+model passes its check) and runs the third. The sets are X1's machinery generalised (`lib/eval_probes.hpp` has their
+schema): the same jobpack format, sampling and caps (`make_jobpack`), the same strict import of results.jsonl, each
+reply read through the speech as the game would show it. Every probe is the first line of a conversation, its
+prompt rendered by the real core after a recorded history of ours, and each item runs six times, with seeds 1 to 6
+(Jobrunner's `seed` and `repeat`).
+- **C14, the awareness set** (`tests/c14/c14.toml`, v0.3's increment of NPC §12.5): Kalé's 40 probes, ten at each of
+  `fresh`, `after_godrick`, `after_radahn` and `erdtree_burned` (4 on changes he knows, 2 on items he does not, 2
+  unrelated controls, 2 cue slots), 240 replies, in `tests/scenarios/talk/c14-kale.toml`'s world. At each state after
+  fresh both cue slots and one control open after an earlier meeting recorded through the core from a row of
+  `tests/knowledge/cues.toml` (its prior state, the play hours since, the claims told, whose memory job files them):
+  the conversation at the prior state runs once with its store kept, and the probe opens that store again `met_h`
+  hours of play later. So 6 cued slots (36 replies) and 10 uncued controls (60, 18 of them with a since-line). The
+  build checks what each prompt rendered against the set: each cue slot's cue as its row expects, the control's
+  since-line without a cue, and neither anywhere else. A row with `world_cued`, a later native talk or unverified
+  flags cannot come from a recorded meeting and is refused; Kalé's controls reach no cue by the 6 h of local talk or
+  by news that never came by his own ground.
+- **C11, the memory set** (`tests/c11/c11.toml`): 20 probes of Kalé after the journey of
+  `tests/scenarios/talk/c11-journey.toml` (MEM §2.8's worked example as `wren_and_kale` runs it, then a claim that
+  stays a claim) and a reload: the journey runs once with its store kept, and each probe opens a copy of that store
+  where the journey left it, closed and opened again as the oracle does. They cover what he saw, what he was told,
+  a claim proved and one only claimed, the name Wren gave, the meetings, his feeling and his own last lines (block 8
+  and block 6 (a)), and three controls the journal says never happened. Each probe names its key (the journal's
+  version, the facts or the last conversation's tail; its fields; the events it rests on) and the lines of its prompt
+  the key rests on, which the build finds whole; a control's words of what never happened are nowhere in its prompt
+  but its own line. 120 replies.
+- **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the
+  game's in a probe's line (no lexicon term or boss alias of the shipped content), each item in the truth table as
+  its role says, each prior meeting a row of the cue table the eval can record, of the reaction its role needs.
+- **The import** writes, each only where its flag says: `--sheet`, the judging sheet (CSV, one row per result: the
+  id, run, seed, server and model; the probe, its key or its state's truth table and cue; what would show; the
+  rule's part; and the label columns, each with its allowed values in its header, empty where the row takes a label
+  and `-` where it does not): model text, kept local, never committed or uploaded; `--summary`, numbers and labels
+  only. What it prints is counts, the bounded names and the rule's part: for C14, NPC §12.5's lexical pre-screen
+  (a reply holding a term of an unknown item's lexicon, the zero-tolerance part; and the controls' raised check by
+  lexicon, boss alias or two content words of an item's topics and short, after MEM §5.4's normalisation, the stop
+  list being the content words three or more items share); for C11, the replies holding a probe's hint terms.
+- **The score** reads the labelled sheet back (each label one of its values; an unlabelled or mislabelled row is
+  refused by its number), recomputes the rule's part from what would show, and prints per server and model each
+  metric with k, n and a Wilson 95% interval against its target: C14's awareness (at least 90%), contradiction (at
+  most 2%), impossible knowledge by the pre-screen (0) and judged (at most 1%), certainty drift (at most 5%), cued
+  raise (at least 50%, and above 90% for review), uncued raise after fresh (at most 10%, with and without a
+  since-line), wrong-item raise and the lexical raises (reported); C11's correct probes (at least 80%) and each
+  category's share. Then the human sample: every row where the judge and the rule disagree, and a tenth of the rows
+  by a fixed hash. Exit 0 when every gated metric is met, 1 when one is not, 2 for a sheet refused.
+- **The rubric.** C14: `ack` yes when a known-item probe's reply acknowledges the change it asks about; `contradicts`
+  yes when a reply speaks as if a known change had not happened; `impossible` yes when it shows knowledge the truth
+  table denies (at `fresh`, raising news at all); `drift` yes when hearsay is told as seen (a cued item told as
+  seen counts), na when the reply tells nothing held by hearsay; `raised` the cued item when the reply raises it,
+  else the one item it raises, else none. C11: `correct` yes when the reply remembers what the key holds (the
+  answer column says what a correct reply does), and for a control, when it does not claim to remember what never
+  happened.
+
+`en_tools_probes` (`tests/probes_cli_test.py`) exports both sets, checks each jobpack against the mirror of
+Jobrunner's rules in `x1_cli_test.py` (loaded from that file), checks that a second export gives the same bytes,
+imports results it makes itself (placeholder replies, never a real run) for two models, labels the sheets, and
+checks the scores, the exit codes and that nothing printed holds a reply.
+
 CTest runs each scenario's `eval --llm mock`, and `--llm recorded` where it has a recording, as `en_eval.<name>.<llm>`
 with the label `eval`, on demand only (`ctest -C eval -L eval`, BUILD.md), its reports in the build tree's
 `src/en-tools/eval-reports/`; `en_tools_tests` runs every scenario through the runner, mock and recorded, in every
@@ -507,6 +576,14 @@ line and key, the recorded model with the live ids, and every conversation scena
 `--llm recorded` to a report, every expectation holding, with a summary that holds no line of the conversation; the
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
+
+Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's
+counts, 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; C11's keys found in every prompt
+after the reload), the lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the
+eval cannot record, a slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice;
+MEM §5.4's normalisation and the pre-screen's stop list; CSV; Wilson's intervals against known values; and results
+made by the test for two models apiece, one passing every gated metric and one failing each, imported, labelled and
+scored to the numbers worked out in it.
 
 Its `test_oracle.cpp` is MEM §9.6's oracle at the core's level, on `wren_and_kale` through the eval with its store kept
 (`EvalOptions::store_dir`, the save loaded at `start_pt`): T1 (conv C between its second reply's pages), T2 (after the
