@@ -2168,6 +2168,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     width at its scale, the in-game rail draws 56 px of marks, a category's icon or its first letter, with the open
     category's pages in a flyout. Never on a 16:9 or 16:10 screen; on 4:3 above a Menu size of about 1.3. Nothing for
     EldenNet to change: every category of ours has an icon (O149).
+- cs How a map's tiles reach the views: GraceUI's half of the map, settled (GraceUI main, no version yet) [active]
+  - refs: GraceUI:D295, GraceUI:D296, GraceUI:D297, GraceUI:D298, GraceUI:D299, GraceUI:D300, WHY§734
+  - gives: GraceUI's proposal 0016, settled on 2026-11-29 as D295 to D300 with EldenNet's answer (main 79b8e16;
+    GraceUI's docs/eldennet-changes.md §115): `maps` in page data (protocol 1.24), each level with its scale; tiles asked
+    for one at a time through `GRACEUI_EVENT_TILE` and `answer_tile` (ABI 1.12); heights on level 0's grid with coarser
+    levels averaged by EldenNet, −32768 for a sample not shown and −32767 for no ground read; one revision a sheet; the
+    name and the map's appearing from the revision topic; the 3D relief in the browser. Being built ahead of 1.1;
+    EldenNet's own part is S17.1.d, on the floor §115 will name.
 
 ### S11.3 EldenNet v0.2
 
@@ -2812,6 +2820,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: G24, GraceUI:DESIGN§4.13, WHY§734
   - gives: how the tiles travel is GraceUI's proposal 0016 (2026-11-29), answered by EldenNet in WHY§734: three maps,
     each level with its own scale, heights on level 0's grid, masking and revisions ours, the names at run time.
+    Settled as GraceUI's D295 to D300 (S11.2.cs); EldenNet's four steps are in GraceUI's eldennet-changes §115.
 - e Content plugins: the plugins layer and its checks, the launcher's install step, and the Content packs page's plugin list, with the dashboard's drop zone through GraceUI's upload route (G28)
   - needs: S7.10.c
   - refs: O66, O67, G28, docs/proposals/0001-plugins.md

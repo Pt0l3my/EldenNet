@@ -10801,3 +10801,6 @@ GraceUI D254, D274, engine 889f763
 - Later (2026-11-29): GraceUI's own `metres: [width, height]` for a map with heights replaces the scale asked for:
   10,496 m a side on all three sheets, margin included, from the world-to-map fit. Only levels 0 to 2 are offered:
   the base map's and the underground's levels 3 and 4 are an older layout with no masks (WHY§73).
+- Later (2026-11-29): settled as GraceUI's D295 to D300 with every point taken. Heights gain coarser levels averaged
+  by EldenNet (level k covering 2^k × 2^k of level 0's tiles), and a sample with no ground read is −32767, drawn level
+  with the ground around it, so lakes are not holes; −32768 stays for a sample outside the pieces held.
