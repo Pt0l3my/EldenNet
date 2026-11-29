@@ -61,11 +61,13 @@ fields = ["met_count"]
 events = ["the ConversationEnded of A, C, F and G", "the NativeTalkEnded of B"]
 holds = ["You have spoken with the Tarnished a few times."]
 
+# meet2 asks what the band answers (C11's first run): the prompt holds "a few times" (two to four meetings, MEM
+# §2.2's band), never a count, so a count within the band agrees with it and the probe does not ask for one.
 [[probe]]
 code = "meet2"
 category = "meetings"
-line = "How often have I stopped by your shop?"
-answer = "A few times: never once, or an exact count he cannot know, is wrong."
+line = "Have we talked often?"
+answer = "A few times: more than once, not many. A count of two to four agrees with that; once, never or many does not."
 journal = "facts"
 fields = ["met_count"]
 events = ["the ConversationEnded of A, C, F and G", "the NativeTalkEnded of B"]
