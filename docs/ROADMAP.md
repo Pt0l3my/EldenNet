@@ -2581,6 +2581,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     The Keep test built on 2026-11-28 in v0.3's fifth slice (engine ef8dc8a, merged at 2fec0cb; WHY§728): it failed
     as WHY§715 said, and found a second loss; a claim's proof now goes with the version that promoted it. The fake
     game's suite under Wine: 155 of 155. Left: the probes' export (a slice of its own) and the checks in game.
+    The probes' set decided on 2026-11-29 (O155): 20 on Kalé after a reload, 6 seeds, through Jobrunner on the owner's
+    servers, C14's the same way; built in v0.3's sixth slice.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
