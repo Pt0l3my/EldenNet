@@ -28,8 +28,8 @@ the game's memory (ARCH §2.3, checked by `en_link_rule`); and nothing in it wai
 ## Two parts
 
 - **Portable, in every build** (tested on Linux with GCC and Clang too): `view.hpp`, the F11 view's lines,
-  `world.hpp`, the world-state claims, and `surfaces.hpp`, the conversation's surfaces laid out. All are pure, on
-  en-proto and `graceui.h`, which is plain C.
+  `world.hpp`, the world-state claims, `surfaces.hpp`, the conversation's surfaces laid out, and `barks.hpp`, the
+  feed and the labels. All are pure, on en-proto and `graceui.h`, which is plain C.
 - **The Windows builds** (MinGW-w64 and clang-cl): `overlay.hpp`, the connection, `chat.hpp`, the surfaces' calls
   into GraceUI, and Dear ImGui's core
   (`en_imgui_core`), downloaded at configure time at GraceUI's own pin (the commit of tag v1.93.0, each file by its
@@ -126,6 +126,32 @@ The view takes no input (D142): F11 shows it and hides it.
   selection; NPC §8.5's 240 characters), the caret set for the IME; refused and not now answered as Close with the
   holder's id or the reason; the model closing the box answered as Close{Shut} with the draft; a fault releases input
   first.
+
+## Own-initiative lines: the feed and the labels (`barks.hpp`; NPC §10.1, §10.3, §10.4, §10.7; DESIGN §9.5; v0.4)
+
+- **Laid out, in every build** (`barks.hpp`, pure): the model's `barks` (en-proto's `BarkView`s) and the newest render
+  feed (ARCH §7.4) to one draw list in GraceUI's form, on GraceUI's glyphs as the other surfaces are. The feed: at most
+  three lines, "Name: line" (the name in gold, the line in ink), the newest at the bottom, from 0.03 W with its bottom
+  at 0.70 H and 0.30 W wide, each held 4 s from its first frame and faded over 350 ms; it needs no camera. A line whose
+  surface is Label also gets a label while the render feed is fresh, has the camera and has its speaker's head (it waits
+  up to 250 ms for the head): at most two at once, none while a page is up, its anchor the head plus 2.0 m up, projected
+  by the camera (the reading of the matrix the header states, until S1 confirms it), on screen within |ndc.x| <= 0.97
+  and |ndc.y| <= 0.95 with a switch held 150 ms first, scaled and faded by NPC §10.3's distance steps with 0.75 m of
+  hysteresis, laid out once at 32 characters and two lines, smoothed with τ = 60 ms in whole pixels, nearest first with
+  an overlapping one moved up by 6 px, held its `hold_ms` and faded over 350 ms, and never naming its speaker. Off
+  screen within 12 m it is an edge chevron with the name, 3% in; beyond 12 m at the line's first frame the line is
+  dropped (`BarkDropped{Offscreen}`), and later only its label is hidden. A first frame past the deadline is never drawn
+  (`BarkDropped{Late}`); a line let go of while shown fades over 300 ms, and one let go of unshown goes at once and is
+  never taken again. Every size is times the display's content scale, and the colours are sRGB, which GraceUI
+  composites in HDR (NPC §10.7). After warm-up a frame allocates nothing: a line's text is laid out once, as it
+  arrives.
+- **Drawn through GraceUI** (`chat.hpp`, Windows): `Overlay::show(model, now, camera)` draws them on a panel of their
+  own, the whole display on the hud layer, made at the first line and again for a new display, submitted at most every
+  100 ms as the other panels are, and hidden when no line is left. A line's first submitted frame raises its
+  `BarkShown{id, t_ms}` (T6's mono clock, which the core and the render feed's stamp share), and the stage's drops
+  their `BarkDropped`; `take_bark_notes()` says what each line had at its first frame (a label, a chevron or the feed's
+  line alone), for the DLL's log. Nothing but panels: no hook, no `on_present` callback, so the labels follow the camera
+  at T6's pace.
 
 ## The F11 view (`view.hpp`)
 
@@ -496,7 +522,12 @@ requests handed over with their reply handles, the answers later, what is publis
 string a projection does not publish reaches a body), the surfaces laid out (the panels' places, text decoded, upper-cased
 and wrapped, a page's, a card's, the box's and the hint's lists checked as GraceUI checks them, the caret and its
 scroll, the fades and PageShown, the toasts' keys, the input mapping and the swallowed character, the type at connect
-by Plain text and its cap, each type's faces and the name line in its own face), the view's lines (every section, the
+by Plain text and its cap, each type's faces and the name line in its own face), the feed and the labels
+(`test_barks.cpp`: the distance steps and their hysteresis, the projection, the edge, the label's wrap, BarkShown on the
+first frame, the feed's three lines and 4 s, a label's place, step, hold and no name, the wait for a head, the chevron
+and the drops, at most two labels, a page over them, a line let go of, the persistence and the despawn, the smoothing
+and the overlaps, the content scale, and no allocation in a frame after warm-up, counted by the program's own operator
+new, `tests/alloc_count.cpp`), the view's lines (every section, the
 newest event and the newest change
 first with their ages, each event's columns and its square's source, full lists within the view's lines and its panel,
 nothing but our words and numbers whatever the status holds, a long word cut), the newest ring (the last N, the newest
@@ -539,7 +570,9 @@ Plain text in the session noted and nothing registered, older GraceUIs without t
 box opened with its input, typing with the swallowed
 character, the caret, Enter, the line's limit and a kept draft, Esc, danger, focus lost and the model's Shut keeping
 the draft, refused and not now, a page's PageShown and its fade at ten frames a second, Tab, toasts, the hint's key
-words and their change, a fault, and the wait handle); the Mark's hotkey and its presses; F11 or Pause taken by another mod, registered
+words and their change, a fault, the wait handle, and the own-initiative lines' panel: BarkShown on the first frame, the
+feed's line without a render feed and a label with one, a late line dropped, the panel hidden once none is left); the
+Mark's hotkey and its presses; F11 or Pause taken by another mod, registered
 unbound with its id; GraceUI gone.
 
 CTest also runs `en_pages_build` (`tools/pages/build.py --check`), `en_pages_lint` (GraceUI's own page lint, from a
