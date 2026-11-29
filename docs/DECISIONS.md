@@ -3137,3 +3137,19 @@ tables (WHY§720). Until then `V` stays the built default (O152), and the questi
 **Owner's words.** "Decide after round 22" (question dialog, 2026-11-28).
 
 **Follows from.** O152; O94; WHY§706; WHY§720; GraceUI D280.
+
+## O154
+
+**Naming GraceUI's log files to players** · *2026-11-29 · Decided by the owner, as recommended*
+
+**Question.** GraceUI 0.2.74 (D282) keeps its own log in the game's `GraceUI\user` folder, `graceui.log` and
+`graceui-previous.log`. Should EldenNet's troubleshooting help and Tools › Bug report name them, and in which words?
+**Options:** (a) yes, as drafted (recommended); (b) yes, in other words; (c) not yet.
+
+**Decision.** (a): both places say "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this
+session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong." The
+crash watcher's advice may point at them too.
+
+**Owner's words.** "Yes, as written (Recommended)" (question dialog, 2026-11-29).
+
+**Follows from.** GraceUI D282; O71; WHY§727.

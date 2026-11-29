@@ -2097,6 +2097,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     open. Mods' ids only, never their text. EldenNet's crash watcher (O71) and Bug report may point players at the two
     files for GraceUI's part, at the next pin.
     Taken with the pin of 0.2.75 (WHY§727); naming the files on EldenNet's pages waits for the owner's words.
+    The owner's words on 2026-11-29 (O154): troubleshooting and Bug report name both files; built in the next slice.
 - ci Any mod's space compiled by GraceUI's page tool, and a fourth example mod (GraceUI 0.2.75) [done]
   - refs: GraceUI:D283
   - gives: GraceUI's D283, built on 2026-11-28 (GraceUI main b51b5e6): `tools/pages/build.py --build` compiles a mod's
