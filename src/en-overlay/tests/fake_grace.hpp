@@ -10,10 +10,11 @@
 // connect's answers, notices under keys (replaced in place, withdrawn by an empty text, at most four), textures in the
 // registration window, faces before warm-up and the glyph tables after it, panels hidden until shown, hotkeys (a
 // default another mod took registers unbound, GRACEUI_UNBOUND with its id, D164; a pad chord, D204; describe_hotkey and
-// a change, D210), input with a holder's events (one holder, its panel the mod's own, shown and taking input; its
-// events only while it holds; its end once, last; hotkeys silent while it holds; the caret only while it holds; D77,
-// D176), the wait handle (D212), Plain text at connect and in the display's event with its cap (D268), poll's events
-// by the event's size (the display's only to ABI 1.2's, D180) and submit's
+// a change, D210; a key the player kept, bound over the default, D208), input with a holder's events (one holder, its
+// panel the mod's own, shown and taking input; its events only while it holds; its end once, last; hotkeys silent
+// while it holds; the caret only while it holds; D77, D176), the wait handle (D212), Plain text at connect and in the
+// display's event with its cap (D268), poll's events by the event's size (the display's only to ABI 1.2's, D180) and
+// submit's
 // draw-list checks (counts, the bounds, every command's ranges and indices, clip rectangles inside the panel, known
 // texture ids, the atlas's generation, the command stride). graceui-sys has no C mock; this is what stands in for one.
 // One fake at a time (the table's functions are plain C pointers).
@@ -61,6 +62,9 @@ struct Grace {
   bool refuse_textures = false;
   GraceUiStatus poll_status = GRACEUI_OK;  // GRACEUI_NOT_CONNECTED: the mod was disconnected
   std::vector<std::uint32_t> taken_keys;   // virtual keys another mod's hotkey holds: these register unbound
+  // The player's keys kept from an earlier session, by action (GraceUI's kept bindings, G37, D208): register_hotkey
+  // binds the kept key over the mod's default, as GraceUI does.
+  std::map<std::string, std::uint32_t> kept_keys;
   // request_input's answer: GRACEUI_INPUT_GRANTED, _REFUSED (by `holder_name`'s holder) or _NOT_NOW (`not_now_why`).
   std::uint32_t input_answer = GRACEUI_INPUT_GRANTED;
   std::string holder_name = "graceui";
