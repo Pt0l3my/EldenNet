@@ -165,8 +165,8 @@ TEST_CASE("probes: MEM 5.4's normalisation, and the pre-screen's terms, content 
   const ProbeSet set = c14();
   const ProbeBuild b = built(set);
   const Screen& s = b.screen;
-  // Three items or more share these: "lord" (the castle's, the manor's, the blood lord) and "the".
-  CHECK(s.stop == std::vector<std::string>{"lord", "the"});
+  // Three items or more share this: "the". "Lord" is in the castle's and the manor's topics alone (WHY§765).
+  CHECK(s.stop == std::vector<std::string>{"the"});
   CHECK_FALSE(s.stopped("castle"));
   // A lexicon term, a match word of the boss's alias, or two content words; one content word alone is not enough.
   CHECK(screen_raised(s, "Godrick is dead, they say.") == std::vector<std::string>{"w:castle_fallen"});

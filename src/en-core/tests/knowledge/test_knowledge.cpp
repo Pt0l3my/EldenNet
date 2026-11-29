@@ -31,7 +31,8 @@ constexpr std::array<const char*, 8> kStates = {"fresh",        "after_godrick",
 
 // The NPC §3.6 rendering of Kalé's block 5b at after_radahn: his tie lines, then the world stage's (MEM §12.6).
 constexpr const char* kStarTie = "Something came down out of the sky and shook the land. Nobody on the road can say what it means.";
-constexpr const char* kCastleTie = "Travellers off the castle road say its lord is dead and his soldiers are left without a master.";
+constexpr const char* kCastleTie =
+    "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.";
 constexpr const char* kGeneral = "The red general who held the eastern wastes has fallen at last.";
 constexpr const char* kTree = "The great tree has gone up in flames.";
 
