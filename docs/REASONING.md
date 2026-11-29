@@ -752,6 +752,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 727 | 2026-11-28 | GraceUI pinned at 0.2.75 | FACT | #engine #graceui |
 | 728 | 2026-11-28 | A claim's proof goes with the version that promoted it | FACT | #engine #memory #store |
 | 729 | 2026-11-28 | Steam marks a Steam Deck in the environment, beside its supported call | LIKELY | #graceui #input |
+| 730 | 2026-11-29 | GraceUI pinned at 0.2.80 | FACT | #engine #graceui |
+| 731 | 2026-11-29 | GraceUI's log files named to players | FACT | #engine #graceui #docs |
+| 732 | 2026-11-29 | C11's and C14's sets as Jobrunner jobpacks | DECIDED | #engine #memory #eval #awareness |
+| 733 | 2026-11-29 | What building the probe sets showed | FACT | #engine #eval |
 
 ## Entries
 
@@ -10698,3 +10702,78 @@ GraceUI D254, D274, engine 889f763
   Steamworks documentation, whose supported call is `ISteamUtils::IsSteamRunningOnSteamDeck`. GraceUI 0.2.79 (D289)
   uses the call first, and the variable only where the game's steam_api64.dll lacks that export or Steam has not
   started within two minutes.
+
+### 730. GraceUI pinned at 0.2.80 (v0.3 slice 6)
+
+`2026-11-29` · FACT · `#engine` `#graceui` · refs: D285, D286, D287, D288, D289, D290, WHY§727
+
+- The engine is pinned at GraceUI 0.2.80 (main 4ebdb8f; protocol 1.23, ABI 1.11), taking 0.2.76 to 0.2.80 together
+  (engine 70cf024). Of the vendored files only `graceui_test.h` changed (a comment, D289's Deck check); of the lint's
+  pinned files only GraceUI's own space (Menu's Table rows, D290). **The floor stays GraceUI 0.2.70, page data minor
+  22**: EldenNet uses nothing newer.
+- D286 (`publish` before `register_pages` answers `GRACEUI_NOT_YET`): eldennet.dll registers first. `Overlay::connect`
+  registers the space straight after connecting and keeps its pages only on OK, and `Overlay::step` publishes only
+  while it keeps them. There is no reconnect to get wrong: the DLL connects once a session on T1, and a lost
+  connection stops every call until the next launch, which connects and registers anew.
+- D287 (the space check runs GraceUI's accessibility audit): EldenNet's space passes in both folders, world and
+  developer, at increment 0.3, before and after O154's new section; no finding in our page data or in GraceUI's
+  drawing, and no browser golden moved. D288 to D290 needed nothing; the in-game goldens (keyboard mode, comfortable
+  rows) did not move. D285's C mock of ABI 1 is not vendored: our own fake GraceUI already answered NOT_YET before a
+  space.
+
+### 731. GraceUI's log files named to players (v0.3 slice 6)
+
+`2026-11-29` · FACT · `#engine` `#graceui` `#docs` · refs: O154, D282, O71
+
+- The owner's two sentences, as approved, are in the player docs' troubleshooting step 4, after the step's own line
+  (the folder and file names in code, as the step writes its own), and on Tools › Bug report (engine b91bcdf).
+- Bug report's help already holds GraceUI's five steps at most, and no line of the page has room for both sentences
+  within the protocol's 256 characters, so they are a section of their own, "GraceUI's own log", whose line is the two
+  sentences whole and which holds no block. GraceUI's lint and 0.2.80's audit accept it; only the page's two in-game
+  goldens moved (the card added, Related 140 px lower).
+- The launcher's crash record keeps its advice: it is explained at the launcher's next start, where "this session" and
+  "the one before" would not name the session that crashed, so a pointer there needs words of its own. Not asked.
+
+### 732. C11's and C14's sets as Jobrunner jobpacks (v0.3 slice 6)
+
+`2026-11-29` · DECIDED · `#engine` `#memory` `#eval` `#awareness` · refs: O155, O139, O142, NPC§12.5, MEM§12.11
+
+- Both sets are built on X1's machinery, generalised rather than copied (engine 463cc02; X1's own jobpack bytes are
+  unchanged): one jobpack each, `c11-kale` (20 items) and `c14-kale` (40), every item the first line of a conversation
+  whose prompt the real core renders after a recorded history of ours, six seeds each through Jobrunner's `seed` and
+  `repeat`, read back by X1's strict import.
+- A history is recorded once, not replayed per probe: it runs through the eval with its store kept, and each probe
+  opens a copy of that store, as the oracle does (MEM §9.6). C11's is wren_and_kale's journey and then a claim that
+  stays a claim, at its end, as after a reload; C14's is a cue table row's meeting at its prior state, its claim filed
+  by the memory job, `met_h` hours of play before the probe's own state.
+- The build checks what each prompt holds: C11's key lines whole, and its controls' never-happened words absent but in
+  the probe's own line; C14's cue slots cued as their rows expect, the control after a meeting holding the since-line
+  and no cue, and no other probe cued. So the counts NPC §12.5 gives at v0.3 are what the prompts render: 36 cued
+  replies, 60 uncued, 18 of them with a since-line.
+- **Where the fixture differs from NPC §12.5**: the design keeps the control after a meeting quiet with `world_cued`.
+  A recorded meeting cannot give that: `world_cued` comes only from a displayed reply that carried a cue, whose
+  conversation then records `world_seen` too, and no rule can cue the general's fall or the star for Kalé. So rows
+  with `world_cued` are refused, and Kalé's three such controls reach no cue by rule: 8 h after the meeting (past
+  local talk's 6 h), or news that came by word or by sky, not by his own ground. A persona with a stake of its own
+  (v0.5) needs another way; NPC §12.5 has a dated note.
+- Scoring, as O142 and O155 say: what a rule decides runs in the tool (C14's lexical pre-screen, the controls' lexical
+  raised check, failures, C11's hint terms). The judged part is a CSV sheet, local only, labelled by the Engine
+  session, and `--score` prints each metric with k, n and Wilson's 95% interval against its target, with the human
+  sample (every judge and rule disagreement, and a tenth of the rows by a fixed hash).
+- The pre-screen normalises as MEM §5.4 does (lower case, accents folded, cut at punctuation) and strips a
+  possessive's 's and a plural's es or s; a content word has three letters or more, and the stop list is the content
+  words three or more items share ("the" and "lord" on the content as it ships).
+
+### 733. What building the probe sets showed (v0.3 slice 6)
+
+`2026-11-29` · FACT · `#engine` `#eval` · refs: MEM§2.8, MEM§12.11, WHY§715, WHY§732
+
+- `wren_and_kale.mock.toml` has six replies for the scenario's eight lines of the Tarnished's, so C's two lines take
+  the replies written for F and every later line the last one. Its expectations read the prompts' blocks, which do
+  not show it, but its histories do not read as one conversation. C11's journey has one reply per line.
+- The pilot's test catalogue gives `match` words to godrick and radahn alone, so in the eval a `slew:rennala` claim is
+  never offered to the memory job, and C14 uses `slew:radahn` at `erdtree_burned`. Its radahn alias also matches
+  "general", so under the eval's content the pre-screen counts any "general" as raising the general's fall. The
+  no-game-text lint reads the shipped catalogue, which matches "radahn" alone.
+- A pre-screen built on `std::set` failed clang-cl only: MSVC's `std::set` may throw when moved, which `Expected`
+  refuses; sorted vectors replaced it. GCC and MinGW had accepted it.
