@@ -2213,13 +2213,17 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     fuzzer lays out only the tabs a page has; `fuzz_seeds.py` warns of a seed past 65536 bytes, and BUILD.md gives the
     flags for a large space. GraceUI's own spaces run 72 a second in the fuzz build (40 before). For EldenNet: rerun
     the fuzzer on our seeds at the next pin and send Grace the runs a second.
-- cw A key that opens a mod's page: the map key (GraceUI's proposal 0017) [active]
-  - refs: G25, WHY§739
+- cw A key that opens a mod's page: the map key (GraceUI's proposal 0017; GraceUI 0.2.87) [done]
+  - refs: G25, GraceUI:D306, WHY§739
   - gives: GraceUI's proposal 0017 (2026-11-29), G25 (a)'s input side: a page key (ABI 1.13, cap `page-keys`), a
     hotkey with `opens` set to a page of the mod's own space. The first press opens the menu on that page, masked; a
     second press there closes the menu and reaches the game; a hold of 500 ms (EST) closes it and unmasks the held
     key; paused and resumed by the mod with `set_hotkey_enabled`. EldenNet's answers are in WHY§739; its own part
     (register the key with `opens` = the Map page, paused unless the map key is set to open GraceUI's map) is S7.9.c's.
+    Built in GraceUI 0.2.87 (2026-11-29, main da57c64; D306, GraceUI's docs/eldennet-changes.md §116) with our answers:
+    `graceui::Api::register_page_key`, default G, a pad chord refused; armed only while the page is among the game's
+    view's pages, from the spaces' registry; the second press reaches the game and stays shown to DirectInput until
+    released (invariant 8's one exception, named in GraceUI's CLAUDE.md). The hold is not built until our in-game check.
 - cx The map's layers: marks, trails, areas and labels (GraceUI's proposal 0018) [active]
   - refs: GraceUI:D91, GraceUI:D89, GraceUI:D95, GraceUI:D96, WHY§740
   - gives: GraceUI's proposal 0018 (2026-11-29, protocol 1.25), D91's remaining part: layers declared in page data
@@ -2227,6 +2231,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     pane as a topic family's member (D215), a timeline filtered by GraceUI under `now_topic`, and `new` with a
     `seen_command`. EldenNet's answers are in WHY§740 (a trail as a topic family, `shown_ms`, no guessed heights);
     its own part, the projection that publishes the layers, is S17.1.d's.
+    All six answers taken by GraceUI on 2026-11-29, to be built as protocol 1.25: a lines layer's topic may be a family
+    (up to a million points across a layer), `seen_command` carries `{map, shown_ms}`, and a point over a height not
+    shown sits flat at the datum, with a test.
 
 ### S11.3 EldenNet v0.2
 

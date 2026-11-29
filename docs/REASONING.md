@@ -10887,6 +10887,8 @@ GraceUI D254, D274, engine 889f763
   mid-hold as a press, the second press alone serves.
 - Focus on the map block, as a flow lands: the player pressed the key to see the map, and Enter starts moving it.
   No question for the owner: G25 (a) settled what the key opens, and these are its details.
+- Later (2026-11-29): built in GraceUI 0.2.87 (D306) as answered, the hold left until the in-game check. In GraceUI's
+  menu Tab moves no focus (G41): from the map block, the page's other blocks are reached by the arrows or the mouse.
 
 ### 740. EldenNet's answers to GraceUI's map layers (proposal 0018): metres as pixels, a trail as a family, no guesses
 
@@ -10910,3 +10912,5 @@ GraceUI D254, D274, engine 889f763
 - A mark can sit where no height is shown (a site of grace on blank parchment, as the game's map is thought to show
   it; to be checked in game). Asked: draw it flat at the datum, never at a height guessed from nearby samples, which
   would hint at relief the player has not been shown.
+- Later (2026-11-29): all six taken by GraceUI, to be built as protocol 1.25; the trail's family allows up to a
+  million points across a layer (4096 lines of up to 256 points).
