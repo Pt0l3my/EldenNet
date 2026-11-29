@@ -11162,6 +11162,9 @@ GraceUI D254, D274, engine 889f763
   `SetColorSpace1`, which is not on its D102 list (WHY§157 left it for S4). A spike step on an HDR display, with
   GraceUI's own log line of the back buffer's format at its first Present, HDR on and off, would settle whether `auto`
   is right for the game.
+- Later (2026-11-29): GraceUI 0.2.99 (D322) logs the back buffer's format and the display's colour space at the first
+  Present and after each ResizeBuffers, and its spike run A1 gains an optional HDR step; the question waits on a run
+  on an HDR display. Until then `auto` stays as agreed.
 
 ### 758. The twenty-third round in game: the level and the main player's lock confirmed, 37 fields
 

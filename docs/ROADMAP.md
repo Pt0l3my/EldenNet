@@ -2295,6 +2295,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     default); the menu's backdrop is opaque in HDR. Nothing for EldenNet: panels stay sRGB, and NPC §10.7's HDR rules
     are GraceUI's since G15. Which format and colour space the game's swap chain takes with its own HDR option on and
     off is not known (WHY§757); a spike step for the compatibility matrix's HDR machine would tell.
+    GraceUI 0.2.98 (a note on D321): nothing of the HDR path is made or rebuilt while the buffers are empty (a game
+    minimised), which had turned the path off for the session. GraceUI 0.2.99 (D322; §126) is that spike step: its
+    log names the back buffer's format and the display's colour space at the first Present and after each
+    ResizeBuffers; the test state reports `buffer_format`; the spike observer and report.py record them; run A1 gains
+    an optional last step on an HDR display (`hdr_menu=yes|no`). For EldenNet: take 0.2.99's test build and
+    `tools/grace-spike/` at the next repack of the spike package, and ask the owner then whether their display has HDR.
 
 ### S11.3 EldenNet v0.2
 
