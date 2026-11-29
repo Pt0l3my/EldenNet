@@ -1323,7 +1323,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 24 built and verified on 2026-11-29 (package 0.1.0-lodestar.33, plan 6; engine feat/lodestar 772bfe1;
     WHY§779 to §781): three menus, two mounts, a travel and back, a fight that spends the focus and the stamina, two
     levels and one death; a watch of listed fields with the menu's values and the changes' times; the menu's state
-    watched, not bound; its README read by the Engine session. Next: the owner's run.
+    watched, not bound; its README read by the Engine session. On the Engine session's review a pass now copies
+    nothing past eleven seconds after its mark or past the next mark, counted by phase (engine feat/lodestar 782c750;
+    package 0.1.0-lodestar.34, the .33 sent to no one; WHY§780). Next: the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates

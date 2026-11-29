@@ -11498,6 +11498,10 @@ GraceUI D254, D274, engine 889f763
   12-second hold; one begun late, or still under way when the next mark comes, copies part of the next state.
 - Later (2026-11-29, the Engine session's review): such a pass is counted under the phase it began in with nothing to
   tell it apart, so the report should count, by phase, the passes a mark overtook, and the analysis drop them.
+- Later (2026-11-29, engine feat/lodestar 782c750, package 0.1.0-lodestar.34): done otherwise and better. A pass
+  copies nothing later than eleven seconds after its phase's mark, nor once the next mark has come, and ends there;
+  the report counts such passes by phase (`phase_late`, `phase_overtaken`), so no copy of the next state is folded in
+  and nothing has to be dropped afterwards. A phase with either count was copied less than whole.
 
 ### 781. The menu's state is not bound to 0x1C: its values are watched instead
 
