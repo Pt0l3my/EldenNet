@@ -98,6 +98,14 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-third round, reviewed** (2026-11-29; the record's "The twenty-third round in game"): confirmed
+   (WHY§614): `player_data.level` (WHY§708's run) and `player_character.locked_on` (37 fields). Leads: the count
+   of loading screens (`loading` 0x44 and 0xD0, the only fits in 215 objects); a game menu open (`menus` 0x1C
+   best of fifteen); mounted (90 fields, flags at 0x790 and 0x7C8 of the player's object); the sheet's eight
+   attributes at 0x3C to 0x58 and the runes at 0x6C. Not settled: the place by the scan (581 fields; the
+   player's block already tells a change), the focus's and the stamina's most (neither moved), the focus and
+   the stamina in a fight (neither changed in the run), 0x53B's bit (not seen). Owed to Engine's word:
+   `read_player` taking all ones as "no lock". Next round's shape is to be put to the owner.
    **The twenty-third round** (package 0.1.0-lodestar.32, plan 5, engine 8af7021; the record's "What was changed for
    the twenty-third round"; O157, and the owner's yes of 2026-11-29 to its two changes of reading): each state
    twice, four travels between two graces, a level gained, a fight locked on, one death; built and verified, with
