@@ -336,6 +336,24 @@ class Body final : public en::gal::TaskBody {
       watch = nullptr;
       sweep = nullptr;
       tree = nullptr;
+    } else if (auto* phases = phase_.load(std::memory_order_acquire);
+               !yield && phases != nullptr && phases->due(quiet_.now_us())) {
+      // The scan by phases' pass (plan 4), in the seconds after a mark: some sixty reads, and once a phase the
+      // statics' objects (some two hundred more). It goes before the survey and the sheet scan, which are due
+      // all the round long: in the twenty-second round they stood before it, one of the two was nearly always
+      // due, and the scan made one pass a phase where it was to make four, none while the game's menu was open,
+      // and copied less than half of the statics' objects in two of their four phases.
+      const std::uint64_t start = quiet_.now_us();
+      for (;;) {
+        const bool ended = phases->step(gt, reader_, quiet_.now_us());
+        if (ended || reader_.spent() || quiet_.now_us() - start >= kSearchShareUs) break;
+      }
+      slots = nullptr;
+      members = nullptr;
+      rising = nullptr;
+      watch = nullptr;
+      sweep = nullptr;
+      tree = nullptr;
     } else if (auto* survey = survey_.load(std::memory_order_acquire);
                !yield && survey != nullptr && survey->due(quiet_.now_us())) {
       // The character survey's pass (plan 1), every two seconds: some hundred and fifty reads.
@@ -356,21 +374,6 @@ class Body final : public en::gal::TaskBody {
       const std::uint64_t start = quiet_.now_us();
       for (;;) {
         const bool ended = sheet->step(gt, reader_, quiet_.now_us());
-        if (ended || reader_.spent() || quiet_.now_us() - start >= kSearchShareUs) break;
-      }
-      slots = nullptr;
-      members = nullptr;
-      rising = nullptr;
-      watch = nullptr;
-      sweep = nullptr;
-      tree = nullptr;
-    } else if (auto* phases = phase_.load(std::memory_order_acquire);
-               !yield && phases != nullptr && phases->due(quiet_.now_us())) {
-      // The scan by phases' pass (plan 4), in the seconds after a mark: some sixty reads, and once a phase the
-      // statics' objects (some two hundred more).
-      const std::uint64_t start = quiet_.now_us();
-      for (;;) {
-        const bool ended = phases->step(gt, reader_, quiet_.now_us());
         if (ended || reader_.spent() || quiet_.now_us() - start >= kSearchShareUs) break;
       }
       slots = nullptr;
@@ -1468,8 +1471,11 @@ class Round {
       if (m >= 1 && by(f.calls_by, 1) != 0) say(1, at(1).loaded && at(1).player);  // the load
       if (m >= 3) say(2, copies(1) != 0);                                           // the menu open
       if (m >= 4) say(3, copies(2) != 0);                                           // the menu closed
-      // The sprints and the spell: the reader's focus or stamina changed in three frames or more of the span.
-      if (m >= 4) say(4, f.fp_frames != 0 && by(f.fp_changes_by, 3) + by(f.stamina_changes_by, 3) >= 3);
+      // The sprints and the spell: the reader's focus or stamina changed in a frame of the span.
+      // (One frame is enough: away from a fight the game spends no stamina on a sprint or a roll, so a tester at
+      // a quiet grace changes the focus alone, by a spell or a skill, once or twice. The twenty-second round asked
+      // for three frames and said "Not gathered" of a task that was done.)
+      if (m >= 4) say(4, f.fp_frames != 0 && by(f.fp_changes_by, 3) + by(f.stamina_changes_by, 3) >= 1);
       if (m >= 6) say(5, copies(4) != 0);                                           // mounted
       if (m >= 7) say(6, by(f.player_by, 6) != 0);                                  // on foot again
       if (m >= 8) say(7, copies(6) != 0 && once(6) != 0);                           // the other grace
