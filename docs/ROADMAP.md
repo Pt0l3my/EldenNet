@@ -2303,6 +2303,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     ResizeBuffers; the test state reports `buffer_format`; the spike observer and report.py record them; run A1 gains
     an optional last step on an HDR display (`hdr_menu=yes|no`). For EldenNet: take 0.2.99's test build and
     `tools/grace-spike/` at the next repack of the spike package, and ask the owner then whether their display has HDR.
+- cz A mod's lines in GraceUI's log (GraceUI 0.2.100) [done]
+  - refs: GraceUI:D323
+  - gives: GraceUI's D323, on main 2026-11-29 (ABI 1.14, cap `log`; GraceUI's docs/eldennet-changes.md §127): the log
+    slot, typed since ABI 1.0, writes a mod's line into GraceUI's log through its ring and scrub, within a budget (32
+    lines at once, then 8 a second). Nothing for EldenNet: it keeps its own log (`eldennet.log` and its Logs page), and
+    its fake GraceUI's stub of the slot is its own; that stub follows the mock's answer at the next pin.
 
 ### S11.3 EldenNet v0.2
 
