@@ -2186,6 +2186,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     EldenNet to change: every category of ours has an icon (O149).
     Taken with the pin of 0.2.82 (WHY§735): no golden moved. O149's icons cover the ten main categories only; the
     foot, Docs and Content packs, gets `book` and `cube` (O156, 2026-11-29), in v0.3's eighth slice.
+    Built in the eighth slice (engine fb09967, merged at 6ee5cd4; WHY§747).
 - cs How a map's tiles reach the views: GraceUI's half of the map, settled and built for the browser (GraceUI 0.2.83)
   [active]
   - refs: GraceUI:D295, GraceUI:D296, GraceUI:D297, GraceUI:D298, GraceUI:D299, GraceUI:D300, WHY§734
@@ -2201,6 +2202,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     10 s; `register_pages` refuses `maps` from a mod connected below ABI 1.12. The browser draws the relief; the in-game
     map (one texture per map, at most 2048 × 2048, composed from our tiles, each upload counted, G26 (a)) is next on
     GraceUI's side and needs nothing new of ours. The C mock can push a tile request and read the answer.
+    Pinned in v0.3's eighth slice (WHY§746), with the vendored headers kept at ABI 1.11 until a map is declared.
 - ct The map in the game's menu, from our tiles (GraceUI 0.2.84) [done]
   - refs: GraceUI:D301, GraceUI:D302, GraceUI:D303, GraceUI:D304, G26
   - gives: GraceUI's D301 to D304, on main 2026-11-29 (GraceUI's docs/eldennet-changes.md §115's note): the in-game
@@ -2695,6 +2697,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     v0.3's seventh slice (merged at e05ae14; WHY§737, §738) gave each Tarnished's line in `wren_and_kale` a reply of
     its own and rennala match words in the pilot's catalogue; both jobpacks kept their bytes. Next (WHY§738): the
     shipped catalogue's match words take the one-word titles our own facts give, with `star_falls` step E on it.
+    Done in the eighth slice (engine a4debf2, merged at 6ee5cd4; WHY§748): general, queen and king, and no "lord",
+    which our lines give to three bosses; a test of step E's lines on the shipped catalogue.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the

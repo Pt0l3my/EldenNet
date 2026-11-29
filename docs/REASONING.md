@@ -768,6 +768,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 743 | 2026-11-29 | A part of the reader starved another, a third time: the chain's order is a claim about the game's sizes | METHOD | #lodestar #tests |
 | 744 | 2026-11-29 | One copy a phase tells nothing apart: several copies, each state entered twice | METHOD | #lodestar #l6 |
 | 745 | 2026-11-29 | A "most" is confirmed by a change, not by a match; the next round's level goes where it moves one | DECIDED | #lodestar #method |
+| 746 | 2026-11-29 | GraceUI pinned at 0.2.83, its headers kept at ABI 1.11 until a map is declared | FACT | #engine #graceui |
+| 747 | 2026-11-29 | The rail's foot takes book and cube (O156) | FACT | #engine #graceui #pages |
+| 748 | 2026-11-29 | The shipped catalogue's match words take the titles that are a boss's own, and "lord" is no one's | DECIDED | #engine #memory #knowledge #eval |
 
 ## Entries
 
@@ -10982,3 +10985,44 @@ GraceUI D254, D274, engine 889f763
   A piece of gear that raises either most, put on and taken off, would do as well.
 - The owner's run also showed the round's instructions misread: each key was to be pressed three times, and was
   pressed once in each of three waves. The instruction box is to say each press at its own step.
+
+### 746. GraceUI pinned at 0.2.83, its headers kept at ABI 1.11 until a map is declared
+
+`2026-11-29` · FACT · `#engine` `#graceui` · refs: D295, D298, D300, WHY§735, S17.1.d
+
+- The engine is pinned at GraceUI 0.2.83 (main 62cecfb; protocol 1.24, ABI 1.12, cap `tiles`; engine 835a737, merged
+  at 6ee5cd4). EldenNet declares no map yet (S17.1.d, in 1.1), so it takes nothing of it. **The floor stays GraceUI
+  0.2.70, page data minor 22.**
+- The vendored headers stay 157cbf2's (0.2.82, ABI 1.11): 62cecfb changes `graceui.h` and `graceui_sys.hpp` only for
+  1.12's `answer_tile`, and graceui-sys's `connect` asks the header's `GRACEUI_ABI1_MINOR`, so vendoring them would
+  raise the minor EldenNet connects at to 12 for a slot it does not call. The pin (kCommit, the lint's files, the
+  preview's grace-dev, the browser check, the fake game's GraceUI) and the vendored files' commit differ by design
+  until a map is declared.
+- GraceUI refuses `maps` only from a space connected below 1.12, so ours registers as before: every golden unchanged
+  (in game and in the browser at 0.2.83), and the fake-game suite against 0.2.83's own `graceui.dll` 155 of 155.
+
+### 747. The rail's foot takes book and cube (O156)
+
+`2026-11-29` · FACT · `#engine` `#graceui` `#pages` · refs: O156, O149, D277, D294, WHY§735
+
+- Docs takes `icon = "book"` and Content packs `icon = "cube"` (engine fb09967), so a collapsed rail draws a mark for
+  every entry. Goldens moved as expected and no further: the two browser goldens' rail lines name the icons in each of
+  their three views; all 34 in-game goldens gain the book's 7 segments and the cube's 9 beside the unmoved names, gold
+  on the category's own page, and 16 items more in the draw-list summary. check:space on both folders passes.
+
+### 748. The shipped catalogue's match words take the titles that are a boss's own, and "lord" is no one's
+
+`2026-11-29` · DECIDED · `#engine` `#memory` `#knowledge` `#eval` · refs: WHY§738, MEM§2.5, MEM§12.11, NPC§12.5
+
+- `content/eldenring/flags/catalog.toml` (engine a4debf2): radahn `general`, rennala `queen`, morgott `king`, each from
+  our own world stages' lines (`content/eldenring/world/stages.toml`); godrick keeps `grafted`.
+- "lord" is not taken: our lines give it to three bosses alike, so as a match word it would offer three bosses' claims
+  for any one, put unmet bosses' names in the memory prompt (MEM §2.5) and let another boss's flag prove the claim. A
+  title shared by two subjects is no one's match word. Rykard and mohg keep their names alone, and so does maliketh,
+  whom no line of ours names.
+- A test on the shipped content plays star_falls' step D lines and finds `slew:radahn` offered from "the red general"
+  and no other boss; it fails on the old catalogue. (A variant run of the scenario cannot prove the claim: the shipped
+  flags are unverified leads, and the eval's fixture states need the pilot's verified catalogue.)
+- The probes' lint read every shipped match word as a name of the game's, so it refused C14's and C11's "the red
+  general" items; a match word the item's own stage line holds is now ours, and "grafted" is still refused. No
+  expectation, golden or jobpack byte moved.
