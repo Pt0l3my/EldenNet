@@ -2927,6 +2927,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Settled as GraceUI's D295 to D300 (S11.2.cs); EldenNet's four steps are in GraceUI's eldennet-changes §115, on
     GraceUI 0.2.83 (protocol 1.24, ABI 1.12) as the floor once a map is declared. GraceUI 0.2.84 and 0.2.85 draw it
     in game too, in 3D, from the same tiles (S11.2.ct, cu): heights' level 1 must be in our cache with level 0.
+    Once the Map page publishes layers, its bodies, renamed to the demo isle's topic ids, seed GraceUI's
+    `grace_map_layers_fuzz` (GraceUI main f172c13, BUILD.md), with `-max_len` at least their size.
 - e Content plugins: the plugins layer and its checks, the launcher's install step, and the Content packs page's plugin list, with the dashboard's drop zone through GraceUI's upload route (G28)
   - needs: S7.10.c
   - refs: O66, O67, G28, docs/proposals/0001-plugins.md
