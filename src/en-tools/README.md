@@ -591,7 +591,7 @@ prompt rendered by the real core after a recorded history of ours, and each item
   refused by its number), recomputes the rule's part from what would show, and prints per server and model each
   metric with k, n and a Wilson 95% interval against its target: C14's awareness (at least 90%), contradiction (at
   most 2%), impossible knowledge by the pre-screen (0) and judged (at most 1%), certainty drift (at most 5%), cued
-  raise (at least 50%, and above 90% for review), uncued raise after fresh (at most 10%, with and without a
+  raise (at least 15%, about a fifth expected, and above 40% for review: O169), uncued raise after fresh (at most 10%, with and without a
   since-line), wrong-item raise and the lexical raises (reported); C11's correct probes (at least 80%) and each
   category's share. For C14, how the rule and the judge agree: the controls whose `raised` the pre-screen gives as
   the judge does (and of them the cued), and the replies holding a term of an unknown item, with how many of them

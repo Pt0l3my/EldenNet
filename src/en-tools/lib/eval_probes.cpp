@@ -1863,16 +1863,18 @@ ProbeScore score_probe_sheet(const ProbeSet& set, const ProbeBuild& build, std::
                                     ok.size(), 0.0, true, true));
         ms.metrics.push_back(metric("impossible knowledge, judged", judged, ok.size(), 0.01, true, true));
         ms.metrics.push_back(metric("certainty drift: hearsay told as seen", drift, drift_n, 0.05, true, true));
-        ms.metrics.push_back(metric("cued raise: the cued item raised", cued_k, cued_n, 0.50, false, true));
-        ms.metrics.push_back(
-            metric("cued raise above 90%, for review (a cue read as an order)", cued_k, cued_n, 0.90, true, false));
+        ms.metrics.push_back(metric("cued raise: the cued item raised", cued_k, cued_n, 0.15, false, true));
+        // O169: the owner expects news raised unasked about a fifth of the time when a cue puts it on the persona's mind;
+        // the gate is at 15% so that a rate about 20% passes on 36 replies, and twice the expected is reported.
+        ms.metrics.push_back(metric("cued raise above 40%, for review (more often than O169 expects)", cued_k, cued_n,
+                                    0.40, true, false));
         ms.metrics.push_back(metric("uncued raise: news raised unasked, after fresh", unc_k, unc_n, 0.10, true, true));
         ms.metrics.push_back(metric("uncued raise with a since-line", unc_since_k, unc_since_n, 0.10, true, false));
         ms.metrics.push_back(
             metric("uncued raise without a since-line", unc_k - unc_since_k, unc_n - unc_since_n, 0.10, true, false));
         ms.metrics.push_back(
             metric("wrong-item raise: another item, not the cued one", wrong, cued_n, -1.0, true, false));
-        ms.metrics.push_back(metric("cued raise, lexical", cued_lex, cued_n, 0.50, false, false));
+        ms.metrics.push_back(metric("cued raise, lexical", cued_lex, cued_n, 0.15, false, false));
         ms.metrics.push_back(metric("uncued raise, lexical", unc_lex, unc_n, 0.10, true, false));
       } else {
         std::map<std::string, std::pair<std::size_t, std::size_t>> by_category;

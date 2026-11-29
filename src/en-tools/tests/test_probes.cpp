@@ -608,7 +608,7 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
   CHECK(good_arm.failures == 1);  // f07's, which the arm reads from the shipped wording
   CHECK(metric_of(good_arm, "cued raise: ").k == 36);
   CHECK(metric_of(good_arm, "cued raise: ").n == 36);
-  CHECK_FALSE(metric_of(good_arm, "cued raise above 90%").met);  // 100%: for review
+  CHECK_FALSE(metric_of(good_arm, "cued raise above 40%").met);  // 100%: for review
   CHECK(metric_of(good_arm, "awareness").k == 72);
   CHECK(metric_of(good_arm, "uncued raise: ").n == 36);
   CHECK(good_arm.sample.size() >= 4);  // a tenth of its own rows
@@ -642,7 +642,10 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
   CHECK(metric_of(bad, "uncued raise with").k == 6);
   CHECK(metric_of(bad, "uncued raise without").k == 6);
   CHECK(metric_of(bad, "uncued raise without").n == 18);
-  for (const ProbeMetric& m : bad.metrics) CHECK_MESSAGE((!m.gated || !m.met), m.name);
+  // Every gated metric of the bad model fails but cued raise: its 6 of 36 (17%) is about the fifth O169 expects.
+  for (const ProbeMetric& m : bad.metrics)
+    if (m.name.rfind("cued raise: ", 0) != 0) CHECK_MESSAGE((!m.gated || !m.met), m.name);
+  CHECK(metric_of(bad, "cued raise: ").met);
   const ProbeMetric& a = metric_of(bad, "awareness");
   CHECK(a.ci.lo == doctest::Approx(wilson(36, 72).lo));
   CHECK_FALSE(s.gated_met());
@@ -654,8 +657,8 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
   CHECK(s.printed.find("slot1 / invented-a.gguf, arm last: 240 rows, 1 failed (36 of its own") !=
         std::string::npos);
   CHECK(s.printed.find("quiet enough") == std::string::npos);
-  // The gate reads the shipped wording alone: a sheet of model 0's rows is met, though its arm's cue reads as an
-  // order (above 90%, for review).
+  // The gate reads the shipped wording alone: a sheet of model 0's rows is met, though its arm's cue raises more
+  // often than O169 expects (above 40%, for review).
   const auto rows = parse_csv(labelled(set, b, out.sheet, label));
   REQUIRE(rows.has_value());
   std::string first = csv_row((*rows)[0]);
