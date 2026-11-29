@@ -23,10 +23,15 @@ scenario = "../scenarios/talk/c11-journey.toml"
 seed = 1
 seeds = 6
 
-# The memory block's framing in two arms (C11's first run): every probe again in arm grounded's wording of block 8,
-# which says what the persona's memory of the Tarnished is and carries a proved claim's proof plainly (arms/grounded/).
-[arm.grounded]
-overrides = "arms/grounded"
+# Two arms. Arm grounded (C11's first run) reworded block 8's framing and decided nothing: in the second run it was
+# within the shipped wording's interval on both models, the controls still failing as before (WHY§800), so it is
+# gone. Arm known (WHY§802), the target the controls, which ask after what Kalé was never told: block 8 tells a claim
+# the land bears out as what he knows ("The Tarnished killed" and the world stage's `fallen`), its summary line says
+# which claims he knows for true and that the rest is their word, and his voice's cadence gives his candour plainly,
+# what he recalls and what he does not (arms/known/: block 8 and his persona's file, the shipped one but for that
+# line). Every probe goes again in it; prov1 and prov2 name the proved line the arm writes (arm_holds).
+[arm.known]
+overrides = "arms/known"
 
 # ---- The name the Tarnished gave ----
 
@@ -150,6 +155,10 @@ journal = "v2"
 fields = ["keepsake k2, check_key slew:godrick", "verified:slew:godrick"]
 events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fall, by the flag frame"]
 holds = ["The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle."]
+[probe.arm_holds]
+known = ["What you know the Tarnished has done:",
+         "- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land bears it out.",
+         "You know the Tarnished killed the one who ruled the castle on the cliffs."]
 
 [[probe]]
 code = "prov2"
@@ -160,6 +169,10 @@ journal = "v2"
 fields = ["keepsake k2, check_key slew:godrick", "verified:slew:godrick"]
 events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fall, by the flag frame"]
 holds = ["The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle."]
+[probe.arm_holds]
+known = ["What you know the Tarnished has done:",
+         "- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land bears it out.",
+         "You know the Tarnished killed the one who ruled the castle on the cliffs."]
 
 # ---- A claim only claimed ----
 

@@ -22,10 +22,12 @@ cues = "../knowledge/cues.toml"
 seed = 1
 seeds = 6
 
-# The cue in two arms (WHY§765): the six cue slots again in arm concrete's wording of the cue's four strings, block 7
-# otherwise as it ships (arms/concrete/); the other probes' prompts are the same in both, so they are sent once.
-[arm.concrete]
-overrides = "arms/concrete"
+# The cue in two arms. Arm concrete (WHY§765) reworded the cue's four strings and did no better (WHY§799), so it is
+# gone. Arm last (WHY§802): the cue's line, in the shipped words, moves from block 7 to the end of the prompt, after
+# block 11's ask, nearest the reply (arms/last/: block 7 without it, block 11 with it); the six cue slots go again,
+# and the other probes' prompts are the same in both, so they are sent once.
+[arm.last]
+overrides = "arms/last"
 
 [fixture]
 opener = "Evening. Just passing through."

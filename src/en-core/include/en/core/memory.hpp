@@ -63,6 +63,7 @@ struct TarnishedBlock {
     double weight = 0;
     bool protect = false;
     std::string check_key;  // a claim's (MEM §2.5), for the reaction cue's Tarnished's part
+    std::string fallen;     // a proved slew:<boss> claim's: its world stage's `fallen`, for the template (MEM §12.7)
     friend bool operator==(const Line&, const Line&) = default;
   };
   std::vector<std::string> facts;  // the name first, then each fact's sentence

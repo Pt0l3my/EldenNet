@@ -831,6 +831,15 @@ struct Conversation::Impl {
       }
       tarnished = tarnished_block(facts, bundle != nullptr && bundle->journal ? &*bundle->journal : nullptr, at,
                                   std::move(lived));
+      // A proved slew:<boss> claim's fallen, the world stage's own words (MEM §12.7), for block 8's template.
+      if (model != nullptr) {
+        for (TarnishedBlock::Line& l : tarnished->proved) {
+          if (l.check_key.rfind("slew:", 0) != 0) continue;
+          for (const WorldStage& w : model->stages()) {
+            if (w.boss == std::string_view(l.check_key).substr(5)) l.fallen = w.fallen;
+          }
+        }
+      }
       if (facts != nullptr) {
         const proto::FactRow* seen = find_fact(*facts, fact::kStageSeen);
         const std::size_t stage = stage_of(conv->persona);

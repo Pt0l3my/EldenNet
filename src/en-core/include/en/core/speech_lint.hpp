@@ -11,10 +11,12 @@
 //     answers Stop with the same list.
 //   - soft: openers (the reply's leading interjections: one from the persona's openers at most, none from the global
 //     set that the persona lacks, and not the last reply's: the others are stripped, the sentence fixed in place, and a
-//     sentence left with no word is dropped), a duplicate (dropped), a tic past its cap and the told name's second use
-//     (logged; the tally names the tic that reached its cap most recently, block 11's one note, WHY§388), the wider
-//     promise list, an unknown proper noun, archaic forms in a register that has none, and third-person self-reference
-//     (logged).
+//     sentence left with no word is dropped; a sentence left with the kept interjection alone is held, never a page's
+//     end, and leads the next sentence that passes, its trailing comma, semicolon, colon or dash a full stop: it is
+//     not the reply's first sentence, so a hard hit in the next is, WHY§801), a duplicate (dropped), a tic past its
+//     cap and the told name's second use (logged; the tally names the tic that reached its cap most recently, block
+//     11's one note, WHY§388), the wider promise list, an unknown proper noun, archaic forms in a register that has
+//     none, and third-person self-reference (logged).
 // Banned and promise entries match whole words, any case, accents ignored, in order; a last word ending in '*'
 // matches any word it begins. Pure (ARCH §2.3); the lint never keeps or reports the text that hit.
 #include <cstddef>

@@ -1,0 +1,46 @@
+{# C11's arm "known" (tests/c11/c11.toml; WHY§802), with Kalé's candid voice line (personas/kale.toml here): block 8
+   as it ships but for the proved claims and the summary line. A claim the land bears out reads as what the persona
+   knows, in our own words and the world record's: "The Tarnished killed", the `fallen` of the world stage whose boss
+   the claim's slew:<boss> names (world/stages.toml; MEM §2.5, §12.7), and "what you know of the land bears it out";
+   a proved claim with no such stage keeps the record's own text. The summary line says which of the claims the
+   persona knows for true, and that what the land has not borne out is the Tarnished's word. It names what memory
+   holds, never what it does not (O86). The run decides; the shipped block is unchanged. The comments that end the
+   summary line's template lines join them into one line of the prompt. #}
+[ user ]
+{% if tarnished.shown %}
+[The Tarnished, as you know them]
+{{ join(tarnished.facts, " ") }}
+{% if not empty(tarnished.disposition) %}{{ tarnished.disposition }}{% endif %}
+{% if not empty(tarnished.lived) %}
+Since then, in your own words:
+{% for l in tarnished.lived %}
+{{ l }}
+{% endfor %}
+{% endif %}
+{% if not empty(tarnished.summary) %}In your own words: {{ quote(tarnished.summary) }}{#
+#}{% for k in tarnished.proved %}{% if not empty(k.fallen) %} You know the Tarnished killed {{ k.fallen }}.{% endif %}{#
+#}{% endfor %}{% if not (empty(tarnished.proved) or empty(tarnished.said)) %} What they told you and the land has not{#
+#} borne out is their word alone.{% endif %}{% endif %}
+{% if not empty(tarnished.seen) %}
+You saw for yourself:
+{% for k in tarnished.seen %}
+- {{ k.text }}
+{% endfor %}
+{% endif %}
+{% if not empty(tarnished.proved) %}
+What you know the Tarnished has done:
+{% for k in tarnished.proved %}
+{% if not empty(k.fallen) %}
+- The Tarnished killed {{ k.fallen }}; what you know of the land bears it out.
+{% else %}
+- {{ k.text }}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if not empty(tarnished.said) %}
+The Tarnished told you (their word only, not proof):
+{% for k in tarnished.said %}
+- {{ k.text }}
+{% endfor %}
+{% endif %}
+{% endif %}

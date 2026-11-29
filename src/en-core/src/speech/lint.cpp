@@ -2,8 +2,10 @@
 #include <algorithm>
 #include <array>
 #include <numeric>
+#include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "en/core/speech_lint.hpp"
@@ -83,6 +85,24 @@ std::string capitalised(std::string text) {
   return text;
 }
 
+// A held interjection as it leads the next sentence: a trailing comma, semicolon, colon or dash becomes a full stop,
+// and a sentence's own end mark stays ("Ah," leads as "Ah.", "Hm..." as "Hm...").
+std::string held_text(std::string_view text) {
+  for (;;) {
+    if (!text.empty() && (text.back() == ',' || text.back() == ';' || text.back() == ':' || text.back() == '-')) {
+      text.remove_suffix(1);
+    } else if (text.size() >= 3 && (text.substr(text.size() - 3) == "\xE2\x80\x94" ||
+                                    text.substr(text.size() - 3) == "\xE2\x80\x93")) {
+      text.remove_suffix(3);
+    } else {
+      break;
+    }
+  }
+  std::string out(text);
+  if (out.empty() || (out.back() != '.' && out.back() != '!' && out.back() != '?')) out += '.';
+  return out;
+}
+
 class Reply final : public ReplyLint {
  public:
   Reply(std::shared_ptr<const Lexicon> lex, const LintContext& c)
@@ -128,6 +148,13 @@ class Reply final : public ReplyLint {
       v.action = LintAction::Drop;
       return v;
     }
+    // Interjections alone, the opener kept ("Ah," of "Ah, hmm..."): never a page's end, so held for the next sentence
+    // that passes, and no sentence of the reply's yet, so a hard hit in the next is the first sentence's (WHY§801).
+    if (leading_) {
+      held_ = held_text(sentence.text);
+      v.action = LintAction::Drop;
+      return v;
+    }
     const std::string key = lowered(sentence.text);
     if (std::find(seen_.begin(), seen_.end(), key) != seen_.end()) {
       v.soft.push_back(SoftHit::Duplicate);
@@ -136,13 +163,18 @@ class Reply final : public ReplyLint {
     }
     seen_.push_back(key);
     soft(sentence.text, lint_words(sentence.text), v);
+    if (held_) {
+      sentence.text = *held_ + " " + sentence.text;
+      sentence.sentences = static_cast<std::uint8_t>(std::min(255, sentence.sentences + 1));
+      held_.reset();
+    }
     ++passed_;
     return v;
   }
 
   [[nodiscard]] LintTally tally() const override {
     LintTally t;
-    t.opener = opener_used_;
+    t.opener = held_ ? std::nullopt : opener_used_;  // a held opener never showed
     t.tics = tics_used_;
     t.name_uses = name_uses_;
     t.spent = spent_;
@@ -170,7 +202,8 @@ class Reply final : public ReplyLint {
   }
 
   // The reply's leading interjections (NPC §3.3's opener rule): at most one, from the persona's openers, not the last
-  // reply's; the others are stripped. A sentence of interjections alone keeps the next one leading.
+  // reply's; the others are stripped. A sentence of interjections alone keeps the next one leading (and check()
+  // holds it for that one).
   void openers(Sentence& sentence, LintVerdict& v) {
     const std::vector<std::string_view> tokens = tokens_of(sentence.text);
     std::size_t k = 0;
@@ -294,6 +327,7 @@ class Reply final : public ReplyLint {
   bool leading_ = true;
   bool used_any_ = false;
   std::optional<std::uint8_t> opener_used_;
+  std::optional<std::string> held_;  // a sentence of interjections alone, waiting to lead the next
 };
 
 }  // namespace

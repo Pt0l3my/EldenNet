@@ -254,6 +254,61 @@ TEST_CASE("step 5: a leading Name:, and quotation marks at a sentence's edges") 
   CHECK(removed(whole("He said \"go\" twice."), Removed::Character) == 2);
 }
 
+TEST_CASE("step 5: a reply that opens with quoted speech keeps its spans alone, the narration dropped") {
+  const std::vector<std::string> names = {"Brannoch"};
+  // A pause between two spans, on lines of their own.
+  const std::string pause = "\"The weir holds. Mostly.\"\n\nA silence.\n\n\"The tide turns soon...\"";
+  const Run paused = whole(pause);
+  CHECK(texts(paused) == V{"The weir holds.", "Mostly.", "The tide turns soon..."});
+  CHECK(removed(paused, Removed::Narration) == 9);  // "A" and "silence."
+  CHECK(removed(paused, Removed::Quotes) == 4);
+  // A line on the Tarnished, and one on the speaker, between spans; narration after the last span.
+  CHECK(texts(whole("\"The weir is low.\" The Tarnished frowns. \"It was lower at the thaw.\"")) ==
+        V{"The weir is low.", "It was lower at the thaw."});
+  CHECK(texts(whole("\"Wait here, then.\" I mend the net. \"Mind the reeds...\" He looks to the water.")) ==
+        V{"Wait here, then.", "Mind the reeds..."});
+  // The joins: a comma before a capital, or at the end, is a full stop; before lower case it stays; a span with no
+  // mark at its end takes one.
+  CHECK(texts(whole("\"Low water,\" she says. \"The weir holds.\"")) == V{"Low water.", "The weir holds."});
+  CHECK(texts(whole("\"Low water,\" she says, \"but the weir holds.\"")) == V{"Low water, but the weir holds."});
+  CHECK(texts(whole("\"Low water,\" she says.")) == V{"Low water."});
+  CHECK(texts(whole("\"Low water\" she says.")) == V{"Low water."});
+  CHECK(texts(whole("\"Low water.\"He nods.\"The weir holds.\"")) == V{"Low water.", "The weir holds."});
+  // Curly marks and the guillemets, and a "Name:" before the first mark.
+  CHECK(texts(whole("\xE2\x80\x9CLow water.\xE2\x80\x9D A pause. \xE2\x80\x9CThe weir holds.\xE2\x80\x9D")) ==
+        V{"Low water.", "The weir holds."});
+  CHECK(texts(whole("\xC2\xABLow water.\xC2\xBB A pause.")) == V{"Low water."});
+  const Run named = whole("Brannoch: \"Low water.\" He nods.", names);
+  CHECK(texts(named) == V{"Low water."});
+  CHECK(removed(named, Removed::NamePrefix) == 9);
+  CHECK(removed(named, Removed::Narration) == 7);  // "He" and "nods.", the spaces kept
+  // Unpaired: a span left open runs to the end; a close mark alone at the end of a reply that opens with a word is
+  // step 5's edge, as before.
+  CHECK(texts(whole("\"Low water. The weir holds.")) == V{"Low water.", "The weir holds."});
+  CHECK(texts(whole("Low water tonight, friend.\"")) == V{"Low water tonight, friend."});
+  // A quote within a quote is speech, double or single; an apostrophe is never a mark.
+  CHECK(texts(whole("\"They call it \"the weir\" here. Odd.\" He shrugs.")) ==
+        V{"They call it the weir here.", "Odd."});
+  CHECK(texts(whole("\"They call it \xE2\x80\x9Cthe weir\xE2\x80\x9D here.\" He shrugs.")) ==
+        V{"They call it the weir here."});
+  CHECK(texts(whole("\"He said 'hold fast' and left.\" A shrug.")) == V{"He said 'hold fast' and left."});
+  CHECK(texts(whole("\"Don't mind 'em. Row on.\" He nods.")) == V{"Don't mind 'em.", "Row on."});
+  // A reply that opens with a word, or with a single mark, is speech from its first word: its marks and what follows
+  // them stay as steps 5 and 6 take them, and a reply with no mark is untouched.
+  CHECK(texts(whole("Low water. \"Hm,\" he says.")) == V{"Low water.", "Hm, he says."});
+  CHECK(texts(whole("'Tis cold. \"Hm.\" He nods.")) == V{"'Tis cold.", "Hm.", "He nods."});
+  CHECK(removed(whole("Low water. \"Hm,\" he says."), Removed::Narration) == 0);
+  CHECK(texts(whole("He said \"go\" twice.")) == V{"He said go twice."});
+  // Split anywhere, each gives what it gives whole.
+  for (const std::string& t : {pause, std::string("\"Low water,\" she says, \"but the weir holds.\""),
+                               std::string("\"Low water\" she says. \"The weir holds.\""),
+                               std::string("Brannoch: \"Low water.\" He nods. \"Go.\""),
+                               std::string("\"They call it \"the weir\" here.\" He shrugs.")}) {
+    CAPTURE(t);
+    CHECK(whole(t, names).sentences == bytewise(t, names).sentences);
+  }
+}
+
 TEST_CASE("step 6: the whitelist, apostrophes, the ellipsis, collapsed spaces and long tokens") {
   CHECK(texts(whole("Don\xE2\x80\x99t\xC2\xA0 go \xE2\x80\x94 not yet.")) == V{"Don't go \xE2\x80\x94 not yet."});
   const Run greek = whole("\xCE\xA9mega here.");
@@ -380,7 +435,9 @@ TEST_CASE("property: a stream split at every byte, or at random, gives what the 
   std::mt19937 rng(20261122);
   const std::vector<std::string> names = {"Brannoch"};
   for (int round = 0; round < 400; ++round) {
-    const std::string text = random_stream(rng);
+    // Every other reply opens with a double mark, so that quoted speech's step meets random streams too.
+    const std::string text = (round % 2 == 1 ? std::string(round % 4 == 1 ? "\"" : "Brannoch: \xE2\x80\x9C") : "") +
+                             random_stream(rng);
     CAPTURE(round);
     CAPTURE(text);
     const Run all = whole(text, names);
@@ -396,7 +453,7 @@ TEST_CASE("property: a stream split at every byte, or at random, gives what the 
 TEST_CASE("property: every sentence holds only the whitelist, trimmed and collapsed, with no long token") {
   std::mt19937 rng(7);
   for (int round = 0; round < 400; ++round) {
-    const std::string text = random_stream(rng);
+    const std::string text = (round % 2 == 1 ? "\"" : "") + random_stream(rng);
     for (const Sentence& s : whole(text).sentences) {
       CAPTURE(round);
       CHECK(!s.text.empty());

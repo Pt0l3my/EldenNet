@@ -1,0 +1,17 @@
+{# C14's arm "last" (tests/c14/c14.toml; WHY§802), with its block 11 (11_task.j2 here): block 7 as it ships but
+   for the reaction cue's line, which moves, in the shipped words, to the end of the prompt, nearest the reply. The
+   since-line and the cued item's own line stay here, as shipped. The run decides; the shipped block is unchanged. #}
+[ user ]
+{% if not (empty(since_line) and empty(cue.why)) %}
+{% if not empty(since_line) %}
+{{ since_line }}
+{% endif %}
+{% if not empty(cue.line) %}
+{{ cue.label }} {{ cue.line }}
+{% endif %}
+{% endif %}
+{% if not (empty(stage.where) and empty(stage.mood) and empty(stage.gist)) %}
+What you know now:
+{% if not empty(stage.where) %}You are {{ stage.where }}.{% endif %}{% if not empty(stage.mood) %} You feel {{ stage.mood }}.{% endif %}
+{% if not empty(stage.gist) %}{{ stage.gist }}{% endif %}
+{% endif %}
