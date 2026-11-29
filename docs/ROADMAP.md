@@ -2273,6 +2273,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     of 10,240 points in forty parts draws whole; keep publishing it in parts.
     GraceUI 0.2.93 (D317, main 66bdbd6): an area's triangles are found once, when its item is read, not at every
     layout; nothing for EldenNet.
+    GraceUI 0.2.94 (D318, main 27fcb96; §122): every area has its outline in game, past 64 corners too; nothing for
+    EldenNet.
 
 ### S11.3 EldenNet v0.2
 
