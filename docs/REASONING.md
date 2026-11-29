@@ -10804,3 +10804,6 @@ GraceUI D254, D274, engine 889f763
 - Later (2026-11-29): settled as GraceUI's D295 to D300 with every point taken. Heights gain coarser levels averaged
   by EldenNet (level k covering 2^k × 2^k of level 0's tiles), and a sample with no ground read is −32767, drawn level
   with the ground around it, so lakes are not holes; −32768 stays for a sample outside the pieces held.
+- Later (2026-11-29): built in GraceUI 0.2.83 (protocol 1.24, ABI 1.12), with at most 8 of a space's requests waiting,
+  not 16, so tile requests cannot hold all 16 of the loopback listener's connections. Our worker's answers stay as
+  planned: a cached tile is one read, well inside the 10 s, and the ninth request comes back by itself.
