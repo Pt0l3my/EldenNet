@@ -65,7 +65,17 @@
 // memory job), its store kept; the probe opens that store again `met_h` hours of play later, at its own state. A row's
 // world_cued, a later native talk or unverified flags cannot come from a recorded meeting, and are refused.
 //
-// An item's id is `<set>-<persona>-<code>`; Jobrunner's result lines name it and their run (run r is seed + r - 1).
+// Either set may hold arms, as X1's does (NPC §12.2): `[arm.<name>]` with `overrides = "arms/<name>"`, a folder of
+// prompts alone from the set's folder, loaded after the scenario's overrides; "positive", with no folder, is the
+// wording as it ships. The history (the journey, the prior meetings) is recorded once, in the shipped wording, as its
+// store is the same in every arm; each probe is rendered in every arm, and a probe whose prompt an arm leaves
+// unchanged is sent once: the arm's own items are the probes whose messages it changes, each right after the shipped
+// one, and an arm that changes none is refused. The sheet holds each row as it came; the score reads each arm whole,
+// its own items with the shipped items of the probes it does not change (the same prompt), and gates on the shipped
+// wording alone.
+//
+// An item's id is `<set>-<persona>-<code>`, with `-<arm>` for an arm's own; Jobrunner's result lines name it and
+// their run (run r is seed + r - 1).
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -114,7 +124,9 @@ struct ProbeSet {
   int seed = 1, seeds = 6;
   ProbeFixture fixture;
   std::vector<Probe> probes;
+  std::vector<X1Arm> arms;  // "positive" first, then each [arm.<name>] in the set's order
 };
+inline constexpr std::string_view kPositiveArm = "positive";
 
 // The kind a set's text declares at its top (`kind = "memory"` or `"awareness"`), or none: an X1 set, or not a set.
 [[nodiscard]] std::optional<ProbeKind> probe_set_kind(std::string_view text);
@@ -122,16 +134,21 @@ struct ProbeSet {
 [[nodiscard]] proto::Expected<ProbeSet, std::string> parse_probe_set(std::string_view text,
                                                                      const std::filesystem::path& folder);
 
-// The lexical pre-screen (NPC §12.5): an item raises when a reply holds a term of its `lexicon`, or of its boss
-// alias's `match` words, or two distinct content words of its `topics` and `short`; all after MEM §5.4's normalisation
-// (lower case, accents folded, punctuation as spaces, a plural's s, es and 's stripped on both sides; a term of several
-// words as a phrase). A content word has three letters or more; the stop list is the content words three or more
-// items share.
+// The lexical pre-screen (NPC §12.5, by stems and kept phrases since WHY§765): after MEM §5.4's normalisation (lower
+// case, accents folded, punctuation as spaces, a plural's s, es and 's stripped) every word, on both sides, is taken to
+// its stem (screen_stem: dead, death, died and dies are one), and an item raises when a reply holds a term of its
+// `lexicon` or of its boss alias's `match` words, a term of several words as its words kept together in order (each
+// at most kTermGap words after the one before), or two distinct content stems of its `topics` and `short` kept
+// together (at most kPairSpan words apart), one of them a topic's: never two words anywhere in a reply. A content stem
+// has three letters or more; the stop list is the content stems three or more items share.
+inline constexpr std::size_t kTermGap = 2;   // other words allowed between two words of a term
+inline constexpr std::size_t kPairSpan = 4;  // the most positions two content stems may stand apart
 struct ScreenItem {
   std::string item;  // w:<stage> or q:<track>.<step>
   std::string short_text;
-  std::vector<std::vector<std::string>> lexicon, match;
+  std::vector<std::vector<std::string>> lexicon, match;  // stems
   std::vector<std::string> content;  // sorted, unique (not a std::set: Expected moves only what moves without throwing)
+  std::vector<std::string> topical;  // sorted, unique: the content stems its topics give (a step has none)
 };
 struct Screen {
   std::vector<ScreenItem> items;
@@ -139,6 +156,11 @@ struct Screen {
   [[nodiscard]] bool stopped(const std::string& word) const;
 };
 [[nodiscard]] std::vector<std::string> screen_words(std::string_view text);
+// A normalised word's stem: an irregular form's family (our own short list: die, fall, come, burn, strike, slay,
+// shake, bring, lose), else the word less -ied (to y), -ing or -ed (a doubled consonant undoubled, but l, s and z),
+// else less a final e; a word of three letters or fewer, and what a cut would leave shorter, stays as it is.
+[[nodiscard]] std::string screen_stem(std::string_view word);
+[[nodiscard]] std::vector<std::string> screen_stems(std::string_view text);  // screen_words, each to its stem
 // The items the reply raises, in the screen's order.
 [[nodiscard]] std::vector<std::string> screen_raised(const Screen& screen, std::string_view text);
 // The items of `among` whose lexicon terms the reply holds (the zero-tolerance part: `among` is what is unknown).
@@ -157,6 +179,7 @@ struct TruthRow {
 // What an item is beyond its job: its probe, its state, and what its prompt rendered.
 struct ProbeItem {
   std::size_t probe = 0;  // into set.probes
+  std::string arm = std::string(kPositiveArm);
   std::string state;
   bool since_line = false;      // the prompt holds the since-line (MEM §12.6)
   std::string cue;              // the item the reply's request was cued with (MEM §12.13), or empty
@@ -177,7 +200,9 @@ struct ProbeBuild {
 // Every probe's item, each prompt rendered by the core after its recorded history; the set's lint first (its counts,
 // every probe keyed, no game text in a probe's line, each prior meeting resolving to a row the eval can realise), then
 // what each prompt rendered checked against what the set says of it (the key's lines held, the cue as the row expects,
-// the since-line where a meeting was recorded). The first problem, never quoting a value but the set's own codes.
+// the since-line where a meeting was recorded, and each item a known probe asks about shown: by its line in block 5b
+// or a cue's, or by its short in the since-line or a cue, WHY§765). The first problem, never quoting a value but the
+// set's own codes.
 [[nodiscard]] proto::Expected<ProbeBuild, std::string> build_probe_items(const ProbeSet& set);
 
 // The set's one jobpack, within Jobrunner's caps.
@@ -210,17 +235,26 @@ struct ProbeMetric {
   bool gated = false;    // reported only, when false
   bool met = false;      // gated: k / n against the target (n > 0)
 };
+// C14's rule against the judge, on the rows it reads: the controls whose `raised` the pre-screen gives as the judge
+// does (none for none, or the judged item among those it finds), of them the cued; and the replies holding a term of
+// an unknown item, of them those judged impossible.
+struct ProbeAgreement {
+  std::size_t raised_same = 0, controls = 0, cued_same = 0, cued = 0, terms = 0, terms_judged = 0;
+};
 struct ProbeModelScore {
   std::string server, model;
+  std::string arm = std::string(kPositiveArm);  // the wording it reads; one score per server, model and arm
   std::size_t rows = 0, failures = 0;
+  std::size_t own = 0;  // of the rows, those of the arm's own items (for the shipped wording, all)
   std::vector<ProbeMetric> metrics;
   std::vector<std::string> sample;  // the human sample's rows: "<id> run <r>"
+  ProbeAgreement agreement;         // C14's
 };
 struct ProbeScore {
   std::vector<ProbeModelScore> models;
   std::vector<std::string> problems;  // a row refused or unlabelled, by its line and column: fixed words only
   std::string printed;
-  [[nodiscard]] bool gated_met() const;
+  [[nodiscard]] bool gated_met() const;  // the shipped wording's metrics, for every server and model
 };
 [[nodiscard]] ProbeScore score_probe_sheet(const ProbeSet& set, const ProbeBuild& build, std::string_view sheet);
 

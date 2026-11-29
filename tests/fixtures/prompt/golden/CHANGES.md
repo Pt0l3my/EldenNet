@@ -5,6 +5,9 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-11-29 `pilot_middle` fnv1a64:8a9bcfedde5b2160: Kalé's tie line for the castle's fall tells it by place and
+  deed, with no title (WHY§765: "lord" was the castle's, the manor's and the blood lord's alike): block 5b 155 tokens.
+- 2026-11-29 `pilot_late` fnv1a64:8e4eac2eda7a0620: the same tie line (WHY§765): block 5b 167 tokens.
 - 2026-11-23 `pilot_start` fnv1a64:95e89ce7671406db: first golden (S11.3.c, d): the pilot, Kalé, from the shipped
   persona at `fresh`: block 5b his road alone.
 - 2026-11-23 `pilot_middle` fnv1a64:f26343acd29aaa7a: first golden: the pilot at `after_radahn`, block 5b as NPC §3.6

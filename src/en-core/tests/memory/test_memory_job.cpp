@@ -164,8 +164,9 @@ TEST_CASE("memory job: on the shipped catalogue, star_falls' step E offers slew:
   std::string all;
   for (const proto::Message& x : *m) all += x.joined() + "\n";
   CHECK(all.find("- slew:radahn: the Tarnished says they killed the one they called general") != std::string::npos);
-  // The other titles our stages give a boss of its own: the academy's queen and the capital's king. "Lord" is the
-  // castle's, the manor's and the blood lord's alike, so it offers none.
+  // The other titles our stages give a boss of its own: the academy's queen and the capital's king. "Lord", which the
+  // game gives the castle's, the manor's and the blood rites' fallen alike and our lines give none of them, offers
+  // none.
   r.evidence = {said(1, "PlayerSaid", "The queen of the academy fell to me, and the king of the capital after.")};
   CHECK(slews(s.input(r)) ==
         std::vector<std::string>{"slew:rennala the Tarnished says they killed the one they called queen",
