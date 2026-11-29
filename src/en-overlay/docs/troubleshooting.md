@@ -13,6 +13,8 @@ value that changes, such as the game's build, it is written ‹build› here.
 3. **System › Logs**: EldenNet's log of this session. Set **Log detail** to Detailed before you try something again
    for a bug report.
 4. Without the menu, the log files are in `%APPDATA%\EldenNet\logs`: `eldennet.log` and `launcher.log`.
+   GraceUI keeps its own log in the game's `GraceUI\user` folder: `graceui.log` for this session and
+   `graceui-previous.log` for the one before. Send them too when the menu or the dashboard went wrong.
 
 ## The banner in game
 

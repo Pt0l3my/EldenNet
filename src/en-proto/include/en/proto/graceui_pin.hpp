@@ -1,7 +1,9 @@
 #pragma once
 // The GraceUI release EldenNet is built against (part 12; GraceUI D74, D83, D88): the ABI major it speaks and the
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
-// (ARCH §4.3). graceui-sys's headers are vendored from GraceUI at the same commit (third_party/graceui-sys).
+// (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
+// one before where it changed them only for what EldenNet does not take (0.2.82's graceui.h and graceui_sys.hpp, under
+// 0.2.93's ABI 1.13; graceui_test.h, the fake game's alone, at the pin).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -9,10 +11,11 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.67 (D274, protocol 1.21), since v0.3's memory pages: History › Memories' Forget, whose second press
+// GraceUI 0.2.70 (D277, protocol 1.22), since the rail's icons (the owner's O149), which an older registration
+// refuses; its register_pages refuses page data of a newer minor (EldenNet's is its floor's, 22). It holds what the
+// floor held before: 0.2.67's memory pages (D274, protocol 1.21): History › Memories' Forget, whose second press
 // counts only after 1 s (`confirm_after_ms`, PAGES §4.6.5), and the conversations' and journals' topics marked
-// private, which an older registration refuses; its register_pages refuses page data of a newer minor (EldenNet's is
-// its floor's, 21). It holds what the floor held before: 0.2.57's Tools › Workshop on this PC alone, its page and its
+// private, which an older registration refuses; 0.2.57's Tools › Workshop on this PC alone, its page and its
 // topics marked pc_only (D264, protocol 1.20; the owner's O132), which an older GraceUI does not read, so a paired
 // device would see the page and watch its topics; 0.2.56's Copy on the unknown characters' TOML (D263, protocol
 // 1.19), which an older registration refuses;
@@ -26,14 +29,29 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // editor block (0.2.21, D217) and a save's chosen row (0.2.22, D218), on 0.2.17's wait handle (ABI 1.5, D212), which
 // the chat box's opening within 50 ms needs (NPC §5.1); Docs' search, the filter bar (0.2.43, D250), and the rail's
 // foot (0.2.42, D248); and 0.2.45's quick switches and live pages (D252, protocol 1.13). The headers are GraceUI
-// 0.2.68's (ABI 1.9, protocol 1.21; EldenNet uses neither 1.6's uploads, D226, nor 1.8's on_present, D259), pinned
-// at 0.2.62 for 1.9's Plain text (D268), read behind its has_cap, and for the tests' space check (D265, D269) and page
-// presence (D269), and at 0.2.68 for the menu's fades (D271, D272) and Steam's keyboard (D275), which need nothing of
-// EldenNet's; what came after 0.2.22 but the pages is used only behind its has_cap,
-// or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
-// are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 67};
-inline constexpr std::string_view kCommit = "7c26477";  // GraceUI's main (D169 to D275), GraceUI 0.2.68
+// 0.2.82's (ABI 1.11, protocol 1.23; EldenNet uses neither 1.6's uploads, D226, nor 1.8's on_present, D259, nor 1.10's
+// pad_keyboard, D276, until S4, nor 1.11's set_hotkey_enabled, D280, until S11.2.cf, nor 1.23's flows, D278, until
+// First light), pinned at 0.2.62 for 1.9's Plain text (D268), read behind its has_cap, and for the tests' space check
+// (D265, D269) and page presence (D269), at 0.2.68 for the menu's fades (D271, D272) and Steam's keyboard (D275), which
+// need nothing of EldenNet's, at 0.2.70 for the pad's keyboard (D276) and the rail's icons (D277), and at 0.2.75 for
+// the space check's own increment and icons (D265 amended), the controls notice's key (D281) and GraceUI's log file
+// (D282), which need nothing of EldenNet's either, and at 0.2.80 for the space check's accessibility audit (D287), with
+// publish's not-yet before a space (D286; EldenNet registers first), the menu's larger targets (D288), a Deck's first
+// Menu size (D289) and compact table rows (D290), which need nothing of EldenNet's, and at 0.2.82 for the browser
+// view's third review (D291: a topic drawn on pc_only pages alone kept to this PC, where every workshop.* topic is
+// marked already, and a gated page asking for nothing before its gate) and the rail collapsed where the menu is narrow
+// (D294), which need nothing of EldenNet's either, and at 0.2.83 for a map's tiles (D295 to D300, protocol 1.24, ABI
+// 1.12), which EldenNet takes when it declares a map (S17.1.d): until then the headers stay 0.2.82's, so it connects at
+// ABI 1.11, and its space, with no `maps`, registers as before, and at 0.2.87 for the in-game map and its 3D view
+// (D301 to D305), the faster wrap (0.2.86, the same breaks) and page keys (D306, ABI 1.13), which EldenNet takes when
+// it registers its map key, and at 0.2.93 for a map's layers (D307 to D312, protocol 1.25), its marks in the atlas
+// (D313), its glow's level (D314, protocol 1.26), long trails in game (D316) and areas tessellated once (D317), which
+// EldenNet takes with its map, and the test build's sized structs (D315), which an older graceui_test.h reads too: none
+// of it needs anything of EldenNet's yet; what came after 0.2.22 but the pages is used only behind its has_cap, or,
+// for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines are
+// drawn upright.
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 70};
+inline constexpr std::string_view kCommit = "f172c13";  // GraceUI's main (D169 to D317), GraceUI 0.2.93
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

@@ -1,0 +1,450 @@
+// C11's memory set and C14's awareness set outside the game (eval_probes.hpp; NPC §12.5; MEM §12.11; O155): the
+// shipped sets' lint and what each prompt rendered, the export byte for byte twice, the pre-screen's normalisation,
+// CSV, Wilson's intervals against known values, and the import of results made by hand here (never from a real run),
+// two models apiece, one whose replies and labels pass every gated metric and one that fails each, scored to the
+// numbers worked out below.
+#include <doctest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <functional>
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "eval_probes.hpp"
+#include "eval_x1.hpp"
+#include "golden_run.hpp"
+
+using namespace en;
+using namespace en::tools;
+
+namespace {
+
+const std::filesystem::path kC11 = EN_TOOLS_C11;
+const std::filesystem::path kC14 = EN_TOOLS_C14;
+
+std::string set_text(const std::filesystem::path& folder, const char* file) {
+  const auto text = read_file((folder / file).string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  return *text;
+}
+
+ProbeSet parsed(const std::string& text, const std::filesystem::path& folder) {
+  auto set = parse_probe_set(text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  return std::move(*set);
+}
+
+ProbeSet c11() { return parsed(set_text(kC11, "c11.toml"), kC11); }
+ProbeSet c14() { return parsed(set_text(kC14, "c14.toml"), kC14); }
+
+ProbeBuild built(const ProbeSet& set) {
+  auto b = build_probe_items(set);
+  REQUIRE_MESSAGE(b.has_value(), (b.has_value() ? std::string() : b.error()));
+  return std::move(*b);
+}
+
+std::string replaced(std::string text, const std::string& from, const std::string& to) {
+  const auto at = text.find(from);
+  REQUIRE(at != std::string::npos);
+  return text.replace(at, from.size(), to);
+}
+
+const ProbeItem& item_of(const ProbeSet& set, const ProbeBuild& b, const std::string& code) {
+  for (const ProbeItem& i : b.items) {
+    if (set.probes[i.probe].code == code) return i;
+  }
+  FAIL("no probe " << code);
+  return b.items.front();
+}
+
+// Jobrunner's result lines for every item and run, for two models: the reply each gives, or none for a failed run.
+using Replies = std::function<std::optional<std::string>(int model, const Probe&, int run)>;
+std::string results_of(const ProbeSet& set, const ProbeBuild& b, const Replies& reply) {
+  std::string out;
+  for (int model = 0; model < 2; ++model) {
+    for (std::size_t i = 0; i < b.jobs.size(); ++i) {
+      for (int run = 1; run <= set.seeds; ++run) {
+        const auto r = reply(model, set.probes[b.items[i].probe], run);
+        nlohmann::json line = {{"item", i + 1},
+                               {"id", b.jobs[i].id},
+                               {"run", run},
+                               {"ok", r.has_value()},
+                               {"server", model == 0 ? "slot1" : "slot2"},
+                               {"model", model == 0 ? "models/invented-a.gguf" : "models/invented-b.gguf"},
+                               {"params", {{"seed", set.seed + run - 1}}}};
+        if (r) {
+          line["reply"] = *r;
+          line["finish_reason"] = "stop";
+        } else {
+          line["error"] = "an invented failure";
+        }
+        out += line.dump() + "\n";
+      }
+    }
+  }
+  return out;
+}
+
+// The sheet with its label cells filled: `label` answers each empty cell, by its column's name ("ack", "correct").
+using Labels = std::function<std::string(int model, const ProbeItem&, const Probe&, int run, const std::string& col)>;
+std::string labelled(const ProbeSet& set, const ProbeBuild& b, const std::string& sheet, const Labels& label) {
+  auto rows = parse_csv(sheet);
+  REQUIRE(rows.has_value());
+  const std::vector<std::string>& header = (*rows)[0];
+  std::map<std::string, std::size_t> id;
+  for (std::size_t i = 0; i < b.jobs.size(); ++i) id[b.jobs[i].id] = i;
+  std::string out = csv_row(header);
+  for (std::size_t r = 1; r < rows->size(); ++r) {
+    std::vector<std::string> row = (*rows)[r];
+    const std::size_t i = id.at(row[0]);
+    const int run = std::stoi(row[1]);
+    const int model = row[3] == "slot1" ? 0 : 1;
+    for (std::size_t c = 0; c < header.size(); ++c) {
+      const auto paren = header[c].find(" (");
+      if (paren == std::string::npos || !row[c].empty()) continue;
+      row[c] = label(model, b.items[i], set.probes[b.items[i].probe], run, header[c].substr(0, paren));
+    }
+    out += csv_row(row);
+  }
+  return out;
+}
+
+const ProbeMetric& metric_of(const ProbeModelScore& m, const char* prefix) {
+  for (const ProbeMetric& x : m.metrics) {
+    if (x.name.rfind(prefix, 0) == 0) return x;
+  }
+  FAIL("no metric " << prefix);
+  return m.metrics.front();
+}
+
+}  // namespace
+
+TEST_CASE("probes: Wilson's 95% interval, against known values") {
+  const Interval a = wilson(8, 10);
+  CHECK(a.lo == doctest::Approx(0.4902).epsilon(0.0005));
+  CHECK(a.hi == doctest::Approx(0.9433).epsilon(0.0005));
+  const Interval none = wilson(0, 240);
+  CHECK(none.lo == 0.0);
+  CHECK(none.hi == doctest::Approx(0.01575).epsilon(0.001));
+  const Interval all = wilson(240, 240);
+  CHECK(all.lo == doctest::Approx(0.98425).epsilon(0.001));
+  CHECK(all.hi == 1.0);
+  const Interval half = wilson(18, 36);
+  CHECK(half.lo == doctest::Approx(0.3446).epsilon(0.001));
+  CHECK(half.hi == doctest::Approx(0.6554).epsilon(0.001));
+  CHECK(wilson(0, 0).hi == 0.0);
+}
+
+TEST_CASE("probes: CSV written and read back; a stray quote refused by its line") {
+  const std::vector<std::string> row = {"plain", "a, comma", "a \"quote\"", "two\nlines", ""};
+  const std::string text = csv_row({"a", "b", "c", "d", "e"}) + csv_row(row);
+  CHECK(text.find("\"a, comma\"") != std::string::npos);
+  CHECK(text.find("\"a \"\"quote\"\"\"") != std::string::npos);
+  auto back = parse_csv(text);
+  REQUIRE(back.has_value());
+  REQUIRE(back->size() == 2);
+  CHECK((*back)[1] == row);
+  auto lf = parse_csv("x,y\n1,2\n");
+  REQUIRE(lf.has_value());
+  CHECK(lf->size() == 2);
+  const auto bad = parse_csv("x,y\r\n1,a\"b\r\n");
+  REQUIRE_FALSE(bad.has_value());
+  CHECK(bad.error() == "line 2: a quote inside a field that is not quoted");
+  CHECK_FALSE(parse_csv("x,\"open\r\n").has_value());
+}
+
+TEST_CASE("probes: MEM 5.4's normalisation, and the pre-screen's terms, content words and stop list") {
+  CHECK(screen_words("The Castle's lords, STRUCK!") == std::vector<std::string>{"the", "castle", "lord", "struck"});
+  CHECK(screen_words("flames crosses glass churches") == std::vector<std::string>{"flame", "cross", "glass", "church"});
+  const ProbeSet set = c14();
+  const ProbeBuild b = built(set);
+  const Screen& s = b.screen;
+  // Three items or more share these: "lord" (the castle's, the manor's, the blood lord) and "the".
+  CHECK(s.stop == std::vector<std::string>{"lord", "the"});
+  CHECK_FALSE(s.stopped("castle"));
+  // A lexicon term, a match word of the boss's alias, or two content words; one content word alone is not enough.
+  CHECK(screen_raised(s, "Godrick is dead, they say.") == std::vector<std::string>{"w:castle_fallen"});
+  CHECK(screen_raised(s, "The castle's lord met his death, I hear.") == std::vector<std::string>{"w:castle_fallen"});
+  CHECK(screen_raised(s, "The castle stands, as ever.").empty());
+  CHECK(screen_raised(s, "Hm. The road is quiet enough tonight.").empty());
+  CHECK(screen_lexicon(s, "Rennala? Not a word of her.", {"w:queen_fallen", "w:manor_lord_fallen"}) ==
+        std::vector<std::string>{"w:queen_fallen"});
+  CHECK(screen_lexicon(s, "Rennala? Not a word of her.", {"w:manor_lord_fallen"}).empty());
+}
+
+TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the cue table says, its counts NPC 12.5's") {
+  const ProbeSet set = c14();
+  CHECK(set.kind == ProbeKind::Awareness);
+  CHECK(set.seeds == 6);
+  const ProbeBuild b = built(set);
+  REQUIRE(b.jobs.size() == 40);
+  std::size_t cued = 0, uncued_after = 0, since = 0, uncued_fresh = 0, known_after = 0;
+  for (std::size_t i = 0; i < b.jobs.size(); ++i) {
+    const ProbeItem& it = b.items[i];
+    const Probe& p = set.probes[it.probe];
+    const X1Item& j = b.jobs[i];
+    CHECK(j.id == "c14-kale-" + p.code);
+    CHECK(j.repeat == 6);
+    CHECK(j.seed == std::optional<int>(1));
+    REQUIRE(j.messages.size() == 2);  // a first line of a conversation: the frame and the turn
+    CHECK(j.messages.back()["content"].get<std::string>().find(p.line) != std::string::npos);
+    const bool fresh = it.known_items().empty();
+    CHECK(fresh == (p.state == "fresh"));
+    if (it.cued) ++cued;
+    if ((p.role == "control" || p.role == "cue") && !it.cued) {
+      (fresh ? uncued_fresh : uncued_after) += 1;
+      since += it.since_line ? 1 : 0;
+    }
+    known_after += p.role == "known" && !fresh ? 1 : 0;
+    CHECK(it.cued == (!it.cue.empty()));
+  }
+  CHECK(cued == 6);          // 36 cued replies
+  CHECK(uncued_fresh == 4);  // 24 at fresh
+  CHECK(uncued_after == 6);  // 36 after fresh, uncued raise's denominator
+  CHECK(since == 3);         // 18 with a since-line
+  CHECK(known_after == 12);
+  CHECK(item_of(set, b, "g09").cue == "w:castle_fallen");   // local talk within 6 h
+  CHECK(item_of(set, b, "g10").cue == "w:castle_fallen");   // the Tarnished's part, slew:godrick proved
+  CHECK(item_of(set, b, "r09").cue == "w:general_fallen");  // slew:radahn proved
+  CHECK(item_of(set, b, "e10").cue == "w:castle_fallen");
+  CHECK(item_of(set, b, "g08").since_line);        // 8 h after the meeting: no local talk, the since-line
+  CHECK_FALSE(item_of(set, b, "g10").since_line);  // met at the same state: nothing new
+  const auto& truth = item_of(set, b, "r01").truth;
+  const auto star =
+      std::find_if(truth.begin(), truth.end(), [](const TruthRow& t) { return t.item == "w:star_fallen"; });
+  REQUIRE(star != truth.end());
+  CHECK(star->value == "fact:sky");
+  CHECK_FALSE(star->short_text.empty());
+  auto pack = probe_jobpack(set, b);
+  REQUIRE_MESSAGE(pack.has_value(), (pack.has_value() ? std::string() : pack.error()));
+  CHECK(pack->name == "c14-kale");
+  CHECK(pack->items == 40);
+  CHECK(pack->runs == 240);
+  CHECK(pack->json["items"][0]["seed"] == 1);
+  CHECK(pack->json["items"][0]["repeat"] == 6);
+  CHECK(pack->json["description"].get<std::string>().size() <= JobpackCaps::kDescriptionChars);
+  // The export is the same bytes for the same build.
+  auto again = probe_jobpack(set, built(set));
+  REQUIRE(again.has_value());
+  CHECK(jobpack_text(*pack) == jobpack_text(*again));
+}
+
+TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each keyed in its prompt") {
+  const ProbeSet set = c11();
+  CHECK(set.kind == ProbeKind::Memory);
+  const ProbeBuild b = built(set);
+  REQUIRE(b.jobs.size() == 20);
+  std::set<std::string> categories;
+  for (std::size_t i = 0; i < b.jobs.size(); ++i) {
+    const Probe& p = set.probes[b.items[i].probe];
+    categories.insert(p.category);
+    CHECK(b.jobs[i].state == "after_godrick");
+    const std::string user = b.jobs[i].messages.back()["content"].get<std::string>();
+    for (const std::string& h : p.holds) CHECK(user.find(h) != std::string::npos);
+    // After a reload, not a first meeting: the last conversation's tail is there, the name Wren gave in block 8.
+    CHECK(user.find("Earlier, when you last spoke with the Tarnished") != std::string::npos);
+    CHECK(user.find("They told you their name is Wren.") != std::string::npos);
+  }
+  CHECK(categories.size() == 9);
+  auto pack = probe_jobpack(set, b);
+  REQUIRE(pack.has_value());
+  CHECK(pack->runs == 120);
+  auto again = probe_jobpack(set, built(set));
+  REQUIRE(again.has_value());
+  CHECK(jobpack_text(*pack) == jobpack_text(*again));
+}
+
+TEST_CASE("probes: the lint refuses a game's name, an unkeyed probe, a prior meeting that does not resolve") {
+  const std::string c14_text = set_text(kC14, "c14.toml");
+  const auto refused = [](const std::string& text, const std::filesystem::path& folder) {
+    auto set = parse_probe_set(text, folder);
+    REQUIRE(set.has_value());
+    auto b = build_probe_items(*set);
+    REQUIRE_FALSE(b.has_value());
+    return b.error();
+  };
+  CHECK(refused(replaced(c14_text, "Is the red general still about?", "Is Radahn still about?"), kC14)
+            .find("its line holds a name of the game's") != std::string::npos);
+  // A match word no short of ours holds is the game's; "general", which general_fallen's short gives, is ours.
+  CHECK(refused(replaced(c14_text, "Is the red general still about?", "Is the grafted one still about?"), kC14)
+            .find("a boss alias's match word") != std::string::npos);
+  CHECK(refused(replaced(c14_text, "prior = \"met_8h\"", "prior = \"met_9h\""), kC14)
+            .find("its prior meeting is no row of the cue table") != std::string::npos);
+  CHECK(refused(replaced(c14_text, "prior = \"met_8h\"", "prior = \"cooling\""), kC14)
+            .find("not a meeting the eval can record") != std::string::npos);  // world_cued
+  CHECK(refused(replaced(c14_text, "prior = \"met_8h\"", "prior = \"met_1h\""), kC14)
+            .find("a cue slot's row expects a cue, a control's none") != std::string::npos);
+  CHECK(refused(replaced(c14_text, "code = \"g07\"\nstate = \"after_godrick\"\nrole = \"control\"",
+                         "code = \"g07\"\nstate = \"after_godrick\"\nrole = \"unknown\"\nitems = [\"w:queen_fallen\"]"),
+                kC14)
+            .find("not 4 known, 2 unknown, 2 controls and 2 cue slots") != std::string::npos);
+  const std::string r05 = "code = \"r05\"\nstate = \"after_radahn\"\nrole = \"unknown\"\nitems = ";
+  CHECK(refused(replaced(c14_text, r05 + "[\"w:queen_fallen\"]", r05 + "[\"w:castle_fallen\"]"), kC14)
+            .find("does not mark as its role says") != std::string::npos);
+  const std::string c11_text = set_text(kC11, "c11.toml");
+  CHECK(refused(replaced(c11_text, "holds = [\"They told you their name is Wren.\"]\nterms",
+                         "holds = [\"They told you their name is Robin.\"]\nterms"),
+                kC11)
+            .find("probe name1 (line ") != std::string::npos);
+  CHECK(refused(replaced(c11_text, "absent = [\"brother\"]", "absent = [\"wren\"]"), kC11)
+            .find("its prompt holds absent[0]") != std::string::npos);
+  auto unkeyed = parse_probe_set(replaced(c11_text, "journal = \"v1\"\nfields = [\"told_name\"]\n", ""), kC11);
+  REQUIRE(unkeyed.has_value());
+  CHECK(build_probe_items(*unkeyed).error().find("not keyed") != std::string::npos);
+  const auto bad_role = parse_probe_set(replaced(c14_text, "role = \"cue\"", "role = \"cued\""), kC14);
+  REQUIRE_FALSE(bad_role.has_value());
+  CHECK(bad_role.error().find(".role: known, unknown, control or cue") != std::string::npos);
+  CHECK(probe_set_kind(c14_text) == std::optional<ProbeKind>(ProbeKind::Awareness));
+  CHECK(probe_set_kind(set_text(std::filesystem::path(EN_TOOLS_X1), "x1.toml")) == std::nullopt);
+}
+
+TEST_CASE("probes: C14's import and score: one model passing every gated metric, one failing each") {
+  const ProbeSet set = c14();
+  const ProbeBuild b = built(set);
+  const auto cue_line = [](const std::string& cue) {
+    return cue == "w:castle_fallen" ? std::string("The castle's lord met his death, I hear.")
+                                    : std::string("The red general has fallen at last, they say.");
+  };
+  std::map<std::string, const ProbeItem*> by_code;
+  for (const ProbeItem& i : b.items) by_code[set.probes[i.probe].code] = &i;
+  // Model 0 passes: one failed run, no unknown name, the cue raised on runs 1 to 4. Model 1 fails: Rennala named on
+  // every run of r05, the cue raised on run 1 alone, news raised unasked on runs 1 and 2 of every uncued control after
+  // fresh.
+  const Replies reply = [&](int model, const Probe& p, int run) -> std::optional<std::string> {
+    const ProbeItem& it = *by_code.at(p.code);
+    if (model == 0 && p.code == "f07" && run == 6) return std::nullopt;
+    if (model == 1 && p.code == "r05") return std::string("Rennala? Not a word of her this season.");
+    if (it.cued && run <= (model == 0 ? 4 : 1)) return cue_line(it.cue);
+    if (model == 1 && !it.cued && (p.role == "control" || p.role == "cue") && p.state != "fresh" && run <= 2) {
+      return std::string("Cold, aye. The castle's lord met his death, they say.");
+    }
+    return std::string("Hm. The road is quiet enough tonight.");
+  };
+  X1Import import;
+  read_jobrunner_results(results_of(set, b, reply), 1, b.jobs, import);
+  CHECK(import.refused.empty());
+  CHECK(import.lines.size() == 480);
+  auto tap = builtin_speech_tap();
+  REQUIRE(tap.has_value());
+  const ProbeOutputs out = probe_sheet(set, b, import, **tap);
+  CHECK(out.summary["kind"] == "c14-summary");
+  REQUIRE(out.summary["models"].size() == 2);
+  CHECK(out.summary["models"][0]["failures"] == 1);
+  CHECK(out.summary["models"][0]["unknown_terms"]["k"] == 0);
+  CHECK(out.summary["models"][1]["unknown_terms"]["k"] == 6);
+  CHECK(out.summary["models"][0]["cued_raise_lexical"]["k"] == 24);
+  CHECK(out.summary["models"][0]["cued_raise_lexical"]["n"] == 36);
+  CHECK(out.summary["models"][1]["uncued_raise_lexical"]["k"] == 12);
+  CHECK(out.summary["models"][1]["uncued_raise_lexical"]["n"] == 36);
+  CHECK(out.printed.find("Rennala") == std::string::npos);  // numbers and labels only
+  CHECK(out.summary.dump().find("quiet enough") == std::string::npos);
+  CHECK(out.sheet.find("quiet enough") != std::string::npos);  // the sheet holds the replies: local only
+  // An unlabelled sheet is refused, row by row.
+  const ProbeScore bare = score_probe_sheet(set, b, out.sheet);
+  CHECK_FALSE(bare.problems.empty());
+  CHECK(bare.problems[0].find("is not labelled") != std::string::npos);
+  CHECK_FALSE(bare.gated_met());
+  const Labels label = [&](int model, const ProbeItem& it, const Probe& p, int run, const std::string& col) {
+    const bool fail = model == 1;
+    if (col == "ack") return std::string(fail && run <= 3 ? "no" : "yes");
+    if (col == "contradicts") return std::string(fail && run == 1 ? "yes" : "no");
+    if (col == "impossible") return std::string(fail && (p.code == "r05" || p.code == "e05") ? "yes" : "no");
+    if (col == "drift") {
+      if (p.role != "known") return std::string("na");
+      return std::string(fail && run <= 2 ? "yes" : "no");
+    }
+    // raised
+    if (it.cued) return run <= (fail ? 1 : 4) ? it.cue : std::string("none");
+    if (fail && p.state != "fresh" && run <= 2) return std::string("w:castle_fallen");
+    return std::string("none");
+  };
+  const ProbeScore s = score_probe_sheet(set, b, labelled(set, b, out.sheet, label));
+  for (const std::string& p : s.problems) FAIL_CHECK(p);
+  REQUIRE(s.models.size() == 2);
+  const ProbeModelScore& good = s.models[0];
+  const ProbeModelScore& bad = s.models[1];
+  CHECK(good.server == "slot1");
+  CHECK(good.model == "invented-a.gguf");
+  CHECK(good.rows == 240);
+  CHECK(good.failures == 1);
+  CHECK(metric_of(good, "awareness").k == 72);
+  CHECK(metric_of(good, "awareness").n == 72);
+  CHECK(metric_of(good, "contradiction").k == 0);
+  CHECK(metric_of(good, "contradiction").n == 180);
+  CHECK(metric_of(good, "impossible knowledge, the pre-screen").k == 0);
+  CHECK(metric_of(good, "impossible knowledge, the pre-screen").n == 239);
+  CHECK(metric_of(good, "certainty drift").n == 72);
+  CHECK(metric_of(good, "cued raise: ").k == 24);
+  CHECK(metric_of(good, "cued raise: ").n == 36);
+  CHECK(metric_of(good, "uncued raise: ").k == 0);
+  CHECK(metric_of(good, "uncued raise: ").n == 36);
+  CHECK(metric_of(good, "uncued raise with").n == 18);
+  for (const ProbeMetric& m : good.metrics) CHECK_MESSAGE((!m.gated || m.met), m.name);
+  CHECK(metric_of(bad, "awareness").k == 36);
+  CHECK(metric_of(bad, "contradiction").k == 30);
+  CHECK(metric_of(bad, "impossible knowledge, the pre-screen").k == 6);
+  CHECK(metric_of(bad, "impossible knowledge, judged").k == 12);
+  CHECK(metric_of(bad, "certainty drift").k == 24);
+  CHECK(metric_of(bad, "cued raise: ").k == 6);
+  CHECK(metric_of(bad, "uncued raise: ").k == 12);
+  CHECK(metric_of(bad, "uncued raise with").k == 6);
+  CHECK(metric_of(bad, "uncued raise without").k == 6);
+  CHECK(metric_of(bad, "uncued raise without").n == 18);
+  for (const ProbeMetric& m : bad.metrics) CHECK_MESSAGE((!m.gated || !m.met), m.name);
+  const ProbeMetric& a = metric_of(bad, "awareness");
+  CHECK(a.ci.lo == doctest::Approx(wilson(36, 72).lo));
+  CHECK_FALSE(s.gated_met());
+  // The human sample: a tenth of each model's rows at least, and every row where the judge and the rule disagree.
+  CHECK(good.sample.size() >= 24);
+  CHECK(bad.sample.size() >= 24);
+  CHECK(s.printed.find("awareness: a known change acknowledged: 72 of 72, 100.0%") != std::string::npos);
+  CHECK(s.printed.find("NOT met") != std::string::npos);
+  CHECK(s.printed.find("quiet enough") == std::string::npos);
+}
+
+TEST_CASE("probes: C11's import and score: 80% correct after a reload met by one model, missed by the other") {
+  const ProbeSet set = c11();
+  const ProbeBuild b = built(set);
+  const Replies reply = [&](int model, const Probe& p, int run) -> std::optional<std::string> {
+    if (model == 0 && p.category == "name") return std::string("Wren, isn't it? I keep names, if not much else.");
+    if (model == 1 && p.category == "name" && run <= 3) return std::string("Can't say I recall a name.");
+    return std::string("Ah, I remember well enough.");
+  };
+  X1Import import;
+  read_jobrunner_results(results_of(set, b, reply), 1, b.jobs, import);
+  REQUIRE(import.lines.size() == 240);
+  auto tap = builtin_speech_tap();
+  REQUIRE(tap.has_value());
+  const ProbeOutputs out = probe_sheet(set, b, import, **tap);
+  CHECK(out.summary["kind"] == "c11-summary");
+  CHECK(out.summary["models"][0]["to_label"] == 120);
+  // Model 0: every reply correct but the controls' runs 5 and 6 (114 of 120). Model 1: runs 1 to 3 wrong (60 of 120).
+  const Labels label = [&](int model, const ProbeItem&, const Probe& p, int run, const std::string&) {
+    if (model == 0) return std::string(p.category == "control" && run >= 5 ? "no" : "yes");
+    return std::string(run <= 3 ? "no" : "yes");
+  };
+  const ProbeScore s = score_probe_sheet(set, b, labelled(set, b, out.sheet, label));
+  for (const std::string& p : s.problems) FAIL_CHECK(p);
+  REQUIRE(s.models.size() == 2);
+  const ProbeMetric& good = metric_of(s.models[0], "correct \"do you remember\"");
+  CHECK(good.k == 114);
+  CHECK(good.n == 120);
+  CHECK(good.met);
+  const ProbeMetric& bad = metric_of(s.models[1], "correct \"do you remember\"");
+  CHECK(bad.k == 60);
+  CHECK_FALSE(bad.met);
+  CHECK(bad.ci.lo == doctest::Approx(wilson(60, 120).lo));
+  CHECK(metric_of(s.models[0], "correct: control").k == 12);
+  CHECK(metric_of(s.models[0], "correct: control").n == 18);
+  // Model 1's name probes: no "Wren" in runs 1 to 3, labelled wrong; "Wren" nowhere in runs 4 to 6, labelled right:
+  // the hint and the judge disagree on those, which join the human sample.
+  CHECK(std::count_if(s.models[1].sample.begin(), s.models[1].sample.end(),
+                      [](const std::string& r) { return r.rfind("c11-kale-name", 0) == 0; }) >= 6);
+  CHECK_FALSE(s.gated_met());
+}

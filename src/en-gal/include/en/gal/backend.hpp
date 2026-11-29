@@ -185,6 +185,10 @@ class ErBackend final : public proto::GameBackend {
     bool sheet = false;                        // the sheet's object was there
     std::optional<std::uint32_t> level;
     std::optional<std::uint32_t> name_units;
+    // The main player's lock (the twenty-third round), where the layout binds it: whether the field was read,
+    // whether it reads a handle (neither nothing nor all ones), and, in a call that reads the near characters'
+    // fields, whether that handle is one of theirs. The handle itself is not given.
+    bool lock_read = false, lock_set = false, lock_near = false;
     // The save data's count of deaths, where the layout binds it, in every call that reads the save data's object.
     // The caller is to tell no more of it than whether it was there and how it changed.
     std::optional<std::uint32_t> deaths;

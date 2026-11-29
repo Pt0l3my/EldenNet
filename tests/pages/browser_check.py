@@ -6,10 +6,12 @@
         --fixtures tests/pages --work <a folder of its own>
 
 For each of its folders, a space folder as grace-dev takes it (pages.json, settings.json and a fixture state's
-topics.json), it runs `npm run -s check:space -- <folder>` in GraceUI's web/ folder, which must hold its built view
-(`npm ci --ignore-scripts`, then `npm run build`): the real view in Chromium (the Playwright the machine has) over
-GraceUI's fake host, dumping this PC's browser, a paired device's and each shown_with switch turned the other way, and
-failing on a console error, a CSP violation, an off-origin request or a text under 4.5:1. The dump is read from its
+topics.json), it runs `npm run -s check:space -- <folder> --increment 0.3` in GraceUI's web/ folder, which must hold
+its built view (`npm ci --ignore-scripts`, then `npm run build`): the real view in Chromium (the Playwright the machine
+has) over GraceUI's fake host, the space welcomed at its own increment (GraceUI 0.2.71, D265 as amended), dumping
+this PC's browser, a paired device's and each shown_with switch turned the other way, and failing on a console error,
+a CSP violation, an off-origin request or a text under 4.5:1. The rail's lines name each category's icon (D265 amended
+again; the owner's O149 and O156), so the goldens guard the icons as the in-game goldens do. The dump is read from its
 output, which since GraceUI 0.2.62 goes whole through a pipe (D269 (1); at 0.2.58 it was cut at 64 KiB, and this read
 the --golden file instead), and is kept in <work>/<name>.dump. Of the dump, the part this check holds to
 tests/pages/browser/<name>.txt (EN_UPDATE_GOLDENS=1 writes them anew): each view's rail, every page named present or
@@ -35,6 +37,7 @@ import sys
 
 SKIP = 77
 FOLDERS = (("world", "world", False), ("developer", "world", True))
+INCREMENT = "0.3"  # en-overlay's kIncrement, as tests/pages/preview.py welcomes the space in grace-dev
 # The pages whose text the golden holds whole, with AI's: since v0.3 the memory pages too (S12.2), over the world's two
 # journeys, the second in view.
 WHOLE = ("home", "tools.workshop", "settings.developer", "characters.playthrough", "history.conversations",
@@ -84,14 +87,9 @@ def main(argv):
     for name, state, panel in FOLDERS:
         folder = args.work / name
         folder.mkdir(parents=True)
-        # GraceUI 0.2.68's check:space welcomes every space at increment 0.2 (its FixtureSpace's default; no flag sets
-        # another), so a page of 0.3 would be absent (D173): the copy marks EldenNet's 0.3 pages 0.2, the one change
-        # made to the page data under test (a point for GraceUI: v0.3's notes).
-        pages = json.loads((args.pages / "pages.json").read_text(encoding="utf-8"))
-        for page in pages["pages"]:
-            if page.get("increment", "0.1") > "0.2":
-                page["increment"] = "0.2"
-        (folder / "pages.json").write_text(json.dumps(pages, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        # The page data as built: since GraceUI 0.2.71 check:space welcomes the space at EldenNet's own increment
+        # (--increment, D265 as amended), so v0.3's pages are present as the menu has them, with no stand-in.
+        shutil.copyfile(args.pages / "pages.json", folder / "pages.json")
         settings = json.loads((args.pages / "settings.json").read_text(encoding="utf-8"))
         if panel:
             for s in settings["settings"]:
@@ -100,7 +98,7 @@ def main(argv):
         (folder / "settings.json").write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
         shutil.copyfile(args.fixtures / state / "topics.json", folder / "topics.json")
         golden = goldens / (name + ".txt")
-        command = [npm, "run", "-s", "check:space", "--", str(folder.resolve())]
+        command = [npm, "run", "-s", "check:space", "--", str(folder.resolve()), "--increment", INCREMENT]
         done = subprocess.run(command, cwd=args.web, capture_output=True, text=True, encoding="utf-8")
         (args.work / (name + ".dump")).write_text(done.stdout, encoding="utf-8")
         if done.returncode == 2:

@@ -294,6 +294,87 @@ std::vector<Task> tour_tasks() {
   };
 }
 
+// The twenty-third read-only round (plan 5, the states twice; the owner agreed to its tasks on 2026-11-29). Fifteen
+// marks, the most the round's word of verdicts holds: the load at a grace; a level gained; the menu open, closed
+// and open again; mounted, on foot and mounted again; the other grace, the first, the other, the first; locked
+// on, and locked on again; the tester's own death. A state's second end (the menu closed, the dismount, the lock
+// let go) is a timed task with no mark: the scan by phases copies in the seconds after a mark, and by then the
+// state it copied is over. Every mark is followed by ten seconds or more in which the state holds.
+std::vector<Task> twice_tasks() {
+  using K = TaskKind;
+  return {
+      {K::Round, "Wait at the title screen",
+       "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""},
+      {K::Do, "Load your usual character",
+       "Go to a quiet grace of your choice and stand beside it, on foot. Do not sit down yet. When you stand "
+       "there, press Pause.",
+       0, true, "I stand at the grace"},
+      {K::Wait, "Stand still", "On foot. Hands off the keyboard and the mouse until the time is up.", 15, false, ""},
+      {K::Do, "Gain one level",
+       "Note your level. Rest at the grace, raise one attribute by one level, and stand up again. Then press "
+       "Pause.",
+       0, true, "I gained one level"},
+      {K::Wait, "Stand still", "Beside the grace, on foot, until the time is up.", 15, false, ""},
+      {K::Do, "Open the game's menu (1 of 2)", "Open the main menu and leave it open. Then press Pause.", 0, true,
+       "The menu is open"},
+      {K::Wait, "Keep the menu open", "Leave the menu open until the time is up.", 10, false, ""},
+      {K::Do, "Close the menu (1 of 2)", "Close the menu, so that you stand in the world again. Then press Pause.", 0,
+       true, "The menu is closed"},
+      {K::Wait, "Stand still", "Until the time is up.", 10, false, ""},
+      {K::Do, "Open the menu (2 of 2)", "Open the main menu once more and leave it open. Then press Pause.", 0, true,
+       "The menu is open again"},
+      {K::Wait, "Keep the menu open", "Leave the menu open until the time is up.", 10, false, ""},
+      {K::Wait, "Close the menu (2 of 2)", "Close the menu now and stand still until the time is up.", 10, false, ""},
+      {K::Do, "Mount your horse (1 of 2)", "Call your horse and get on it. Then press Pause.", 0, true,
+       "I am on my horse"},
+      {K::Wait, "Stay mounted", "Ride about or stand, but stay on the horse until the time is up.", 10, false, ""},
+      {K::Do, "Dismount (1 of 2)", "Get off the horse. When you stand on foot, press Pause.", 0, true, "I am on foot"},
+      {K::Wait, "Stand still", "On foot, until the time is up.", 10, false, ""},
+      {K::Do, "Mount your horse (2 of 2)", "Get on your horse once more. Then press Pause.", 0, true,
+       "I am on my horse again"},
+      {K::Wait, "Stay mounted", "Stay on the horse until the time is up.", 10, false, ""},
+      {K::Wait, "Dismount (2 of 2)", "Get off the horse now and stand still, on foot, until the time is up.", 10, false,
+       ""},
+      {K::Do, "Travel to another grace (1 of 4)",
+       "Open the map and travel to any other grace. When you stand there after the loading screen, press Pause.",
+       0, true, "I have arrived"},
+      {K::Wait, "Stand still", "Stay where you arrived until the time is up.", 15, false, ""},
+      {K::Do, "Travel back (2 of 4)",
+       "Travel back to the grace you started from. When you stand there after the loading screen, press Pause.", 0,
+       true, "I am back"},
+      {K::Wait, "Stand still", "Stay where you arrived until the time is up.", 15, false, ""},
+      {K::Do, "Travel there again (3 of 4)",
+       "Travel once more to the same other grace as before. When you stand there, press Pause.", 0, true,
+       "I have arrived again"},
+      {K::Wait, "Stand still", "Stay where you arrived until the time is up.", 15, false, ""},
+      {K::Do, "Travel back again (4 of 4)",
+       "Travel back to the grace you started from, once more. When you stand there, press Pause.", 0, true,
+       "I am back again"},
+      {K::Wait, "Stand still", "Stay where you arrived until the time is up.", 15, false, ""},
+      {K::Do, "Lock on to an enemy (1 of 2)",
+       "Find any enemy and lock on to it. Press Pause while you are locked on.", 0, true, "I am locked on"},
+      {K::Wait, "Stay locked on", "Keep the lock until the time is up. If you die, carry on with the tasks.", 10,
+       false, ""},
+      {K::Wait, "Release the lock (1 of 2)", "Let go of the lock now, and stay unlocked until the time is up.", 10,
+       false, ""},
+      {K::Do, "Lock on to an enemy (2 of 2)", "Lock on to an enemy once more. Press Pause while you are locked on.", 0,
+       true, "I am locked on again"},
+      // The owner, 2026-11-29: "probably we would need to try certain things in and out of combat to know." The
+      // first lock is held in quiet; this one is a fight, so that the reader's spans set the two side by side.
+      {K::Wait, "Fight it, locked on",
+       "Attack, roll and sprint around the enemy, keeping the lock, until the time is up. If you die, carry on.",
+       15, false, ""},
+      {K::Do, "Let an enemy kill you, once",
+       "Release the lock and let an enemy kill you. Wait until you are back in the world and can move, then "
+       "press Pause.",
+       0, true, "I died and I am back"},
+      {K::End, "Quit the game",
+       "Quit as you usually do. Whatever happened on the way, send the files: the round's own line below says "
+       "what it gathered.",
+       0, false, ""},
+  };
+}
+
 }  // namespace
 
 std::vector<Task> read_tasks(std::uint32_t plan) {
@@ -301,6 +382,7 @@ std::vector<Task> read_tasks(std::uint32_t plan) {
   if (plan == 2) return sheet_tasks();
   if (plan == 3) return stay_tasks();
   if (plan == 4) return tour_tasks();
+  if (plan == 5) return twice_tasks();
   // The fourteenth read-only round. First the save's slot, by the two numbers it must read: the last character of
   // the tester's list is loaded, then the usual one (the owner agreed, 2026-11-23, and the owner's save file gave
   // their slots). Then, with the usual character, the parts watch's phases: standing, walking, standing, one hit,

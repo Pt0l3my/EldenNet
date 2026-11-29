@@ -25,13 +25,15 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
   add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scn.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_eval.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialogue_prompt.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tap.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x1.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tap.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x1.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_oracle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probes.cpp)
   target_link_libraries(en_tools_tests PRIVATE en_tools_scn en_doctest)
   target_compile_definitions(en_tools_tests PRIVATE EN_TOOLS_SCENARIOS="${PROJECT_SOURCE_DIR}/tests/scenarios"
     EN_TOOLS_GOLDEN="${PROJECT_SOURCE_DIR}/tests/golden" EN_TOOLS_WORK="${CMAKE_CURRENT_BINARY_DIR}/scn"
     EN_TOOLS_CONTENT="${PROJECT_SOURCE_DIR}/content/eldenring"
     EN_TOOLS_PROMPT_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/prompt"
-    EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1")
+    EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
+    EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14")
   add_test(NAME en_tools_tests COMMAND en_tools_tests)
   file(GLOB _en_routes CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tests/scenarios/*.scn)
   foreach(_en_route IN LISTS _en_routes)
@@ -86,5 +88,13 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --set ${PROJECT_SOURCE_DIR}/tests/x1/x1.toml
         --sample ${PROJECT_SOURCE_DIR}/tests/x1/sample-results.jsonl --work ${CMAKE_CURRENT_BINARY_DIR}/x1_cli)
+    # C11's memory set and C14's awareness set (NPC 12.5; O155), end to end: each jobpack against the same mirror of
+    # Jobrunner's rules (x1_cli_test.py's), twice the same bytes, results made by the test imported to a sheet, the
+    # sheet labelled and scored.
+    add_test(NAME en_tools_probes
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/probes_cli_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --c11 ${PROJECT_SOURCE_DIR}/tests/c11/c11.toml
+        --c14 ${PROJECT_SOURCE_DIR}/tests/c14/c14.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
+        --work ${CMAKE_CURRENT_BINARY_DIR}/probes_cli)
   endif()
 endif()

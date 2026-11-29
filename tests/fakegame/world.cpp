@@ -93,6 +93,7 @@ struct WorldState {
   bool retitled = false; // the game went back to its title once (--retitle-at-s)
   bool died = false;     // the player died (--die-at-s) and the world has not loaded again yet
   bool reborn = false;   // and it has
+  bool levelled = false; // the hero gained its level (--level-at-s): the most of its focus stays ten more
   bool online = false;
   WorldStats stats;
   FG::ClockTask clock_task;
@@ -360,6 +361,7 @@ void spawn() {
   ++w.generation;
   w.player = make<FG::PlayerActor>();
   fill_actor(*w.player, 0, w.generation, make_parts(1200, 1100));
+  if (w.levelled) w.player->a.parts->vitals->max_fp += 10;
   w.player->p.mount_state = 0;
   w.parts.push_back(w.player->a.parts);
   const std::uint32_t count = std::min<std::uint32_t>(options().actors, FG::kMaxNear - 1);
@@ -726,20 +728,46 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     // The tour's world (--menu-from-s and the rest; program.hpp).
     {
       const fakegame::Options& t = fakegame::options();
-      const auto within = [&](std::uint32_t from, std::uint32_t to) {
-        return to != 0 && w.world_s >= static_cast<float>(from) && w.world_s < static_cast<float>(to);
+      // A state holds within its one span (from, to) or within any pair of its list.
+      const auto within = [&](std::uint32_t from, std::uint32_t to, const std::vector<std::uint32_t>& spans) {
+        if (to != 0 && w.world_s >= static_cast<float>(from) && w.world_s < static_cast<float>(to)) return true;
+        for (std::size_t i = 0; i + 1 < spans.size(); i += 2) {
+          if (w.world_s >= static_cast<float>(spans[i]) && w.world_s < static_cast<float>(spans[i + 1])) return true;
+        }
+        return false;
       };
-      if (t.menu_to_s != 0) fakegame::set_screen(within(t.menu_from_s, t.menu_to_s) ? 8 : 4);
-      if (w.player != nullptr && t.mount_to_s != 0) {
-        w.player->p.mount_state = within(t.mount_from_s, t.mount_to_s) ? 3 : 0;
+      if (t.menu_to_s != 0 || !t.menu_spans.empty()) {
+        fakegame::set_screen(within(t.menu_from_s, t.menu_to_s, t.menu_spans) ? 8 : 4);
       }
-      if (w.player != nullptr && t.lock_to_s != 0) {
-        w.player->p.locked_on = within(t.lock_from_s, t.lock_to_s) && !w.npcs.empty() ? w.npcs.front()->a.handle : 0;
+      if (w.player != nullptr && (t.mount_to_s != 0 || !t.mount_spans.empty())) {
+        w.player->p.mount_state = within(t.mount_from_s, t.mount_to_s, t.mount_spans) ? 3 : 0;
       }
-      if (w.player != nullptr && t.exert_to_s != 0 && w.player->a.parts->vitals->hp > 0) {
+      if (w.player != nullptr && (t.lock_to_s != 0 || !t.lock_spans.empty())) {
+        w.player->p.locked_on =
+            within(t.lock_from_s, t.lock_to_s, t.lock_spans) && !w.npcs.empty() ? w.npcs.front()->a.handle : 0;
+      }
+      // --level-at-s: a level gained: the sheet's level one more, the most of the focus ten more.
+      if (w.player != nullptr && crossed(t.level_at_s)) {
+        if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
+          ++ledger->f.hero->h.level;
+        }
+        w.player->a.parts->vitals->max_fp += 10;
+        w.levelled = true;
+      }
+      // --travels: the other place, the first, the other, ... in turn.
+      for (std::size_t i = 0; i < t.travels.size(); ++i) {
+        if (!crossed(t.travels[i])) continue;
+        auto* plot = static_cast<FG::FieldPlotImp*>(fg_static_field_plot);
+        auto* veil = static_cast<FG::VeilKeeperImp*>(fg_get_veil());
+        if (plot != nullptr) plot->f.place_id = i % 2 == 0 ? 6100200 : 6100100;
+        if (veil != nullptr) ++veil->load_counter;
+      }
+      if (w.player != nullptr && (t.exert_to_s != 0 || !t.exert_spans.empty()) && w.player->a.parts->vitals->hp > 0) {
         // Spent a little more each quarter of a second, and whole again when the tester stops.
         FG::VitalsPart* v = w.player->a.parts->vitals;
-        const auto spent = within(t.exert_from_s, t.exert_to_s) ? static_cast<std::int32_t>(w.world_s * 4.0f) % 8 : 0;
+        const auto spent = within(t.exert_from_s, t.exert_to_s, t.exert_spans)
+                               ? static_cast<std::int32_t>(w.world_s * 4.0f) % 8
+                               : 0;
         v->fp = v->max_fp - spent * 3;
         v->stamina = v->max_stamina - spent * 7;
       }

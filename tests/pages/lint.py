@@ -6,8 +6,9 @@ eldennet-changes §19 item 2).
     python3 -I tests/pages/lint.py --graceui <a GraceUI checkout> src/en-overlay/pages/space.toml
 
 It runs `tools/pages/build.py --lint` of the GraceUI checkout given, once every file that lint reads is the pinned
-commit's, by its SHA-256 (the pins below, GraceUI 7c26477, the commit third_party/graceui-sys comes from). A checkout at
-another commit fails with the file that differs: move the pins with the vendored headers. Standard library only.
+commit's, by its SHA-256 (the pins below, GraceUI f172c13, graceui_pin.hpp's kCommit; third_party/graceui-sys holds its
+ABI 1.11 headers, the minor EldenNet connects at, unchanged since 157cbf2). A checkout at another commit fails with the
+file that differs: move the pins with kCommit. Standard library only.
 """
 import argparse
 import hashlib
@@ -15,14 +16,14 @@ import pathlib
 import subprocess
 import sys
 
-COMMIT = "7c26477"
+COMMIT = "f172c13"
 PINS = {
-    "tools/pages/build.py": "74ab82c029d8ee852b53a271c1be30032f6e51388c7435fc397a45442a26f7fc",
+    "tools/pages/build.py": "9a7b2b948d24629dfbcf2b7fc7d5be8c8c0fb2b879583058ad52295282e17d18",
     "tools/protocol/generate.py": "d5bd23b02647a25e0196a42aa94f7912bbcdabf24ad40aa17c8247d3f88c2607",
-    "src/grace-protocol/protocol.toml": "38923fadfc21f0b5ad09b48fccef7f83baaaf011fe0a2e6b7026c45392efb1a8",
+    "src/grace-protocol/protocol.toml": "71e89b4287b6f99c373f5620cd1bd4689640e6cbaefa66e8d669b4482ead2617",
     # The built-in spaces, which the lint reads for the pages other spaces may link to ("graceui/<page>").
-    "src/grace-pages/spaces/graceui/space.toml": "b5b18b65bb41dbfd22f4078bce44095e7108e0d93c23427b8f2248cc5d9847bf",
-    "src/grace-pages/spaces/demo/space.toml": "49a65f2476abd7270013a1f223c78ce6abcc8f91b8f4cefe78f8fa32a2d243eb",
+    "src/grace-pages/spaces/graceui/space.toml": "44d8e05af49b11b24eeaa044af828286514188e0d343540a06100022ef3aefac",
+    "src/grace-pages/spaces/demo/space.toml": "4f91abdc7c3bce5a9d9718b2ec05f41fd2e10c68153f58e435db1717a245eb8e",
 }
 
 

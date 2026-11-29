@@ -575,11 +575,11 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
     }
     return layout;
   };
-  const std::string layout = cut({"characters", "near_entry", "character", "character_parts", "vitals", "motion",
-                                  "game_state", "event_flags", "flag_node", "world_clock", "save_data",
-                                  "player_data", "item_id"});
+  const std::string layout = cut({"characters", "near_entry", "character", "player_character", "character_parts",
+                                  "vitals", "motion", "game_state", "event_flags", "flag_node", "world_clock",
+                                  "save_data", "player_data", "item_id"});
   REQUIRE(layout.find("[class.vitals]") != std::string::npos);
-  REQUIRE(layout.find("[class.player_character]") == std::string::npos);
+  REQUIRE(layout.find("[class.player_character]") != std::string::npos);  // since the twenty-third round: the lock
   REQUIRE(layout.find("[class.menus]") == std::string::npos);
   auto gated = gate_image(*w.sys, w.builds);
   REQUIRE(gated.has_value());
@@ -698,6 +698,25 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   CHECK(timed.fp->max != 0);
   REQUIRE(timed.stamina.has_value());
   CHECK(timed.stamina->cur <= timed.stamina->max);
+  // The main player's lock, where the layout binds it (the twenty-third round): read; a handle only while the
+  // field holds one; and, in a call that reads the near characters' fields, whether it is one of theirs.
+  CHECK(timed.lock_read);
+  const std::uint64_t lock_at = w.player + 0x80;
+  const std::uint64_t lock_before = w.mem.get<std::uint64_t>(lock_at);
+  w.mem.put<std::uint64_t>(lock_at, ~std::uint64_t{0});  // "none", as all ones
+  CHECK_FALSE(backend.world_alone(gt, true).lock_set);
+  w.mem.put<std::uint64_t>(lock_at, 0);  // "none", as nothing
+  CHECK_FALSE(backend.world_alone(gt, true).lock_set);
+  w.mem.put<std::uint64_t>(lock_at, 0xFFF0'0000'DEAD'BEEFull);  // a handle of no character near
+  const WA astray = backend.world_alone(gt, true);
+  CHECK(astray.lock_set);
+  CHECK_FALSE(astray.lock_near);
+  w.mem.put<std::uint64_t>(lock_at, w.mem.get<std::uint64_t>(w.npcs.front() + 0x8));  // a near character's handle
+  const WA locked = backend.world_alone(gt, true);
+  CHECK(locked.lock_set);
+  CHECK(locked.lock_near);
+  CHECK_FALSE(backend.world_alone(gt, false).lock_near);  // told only with the near characters' fields
+  w.mem.put<std::uint64_t>(lock_at, lock_before);
   // The sheet through the save data's own word: the level in its range, and a name of some letters (their count
   // is the caller's to hold against the call before, and no more).
   CHECK(timed.sheet);

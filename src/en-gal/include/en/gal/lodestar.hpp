@@ -930,6 +930,15 @@ struct WorldRead {
   std::uint64_t deaths_rose = 0;           //   one more than in the frame before
   std::uint64_t deaths_other = 0;          //   changed otherwise
   std::uint64_t hp_falls = 0;              // frames in which the health read nothing and had not the frame before
+  // The twenty-third round, by the marks. The level: frames in which it was another than in the frame before. The
+  // "most" of the health, the focus and the stamina: likewise. The main player's lock through the layout: frames
+  // in which the field read a handle; of the frames that also read the near characters' fields, those in which it
+  // read a handle, and those in which that handle was one of theirs. No value of any is written.
+  std::vector<std::uint32_t> level_changes_by;
+  std::vector<std::uint32_t> hp_most_changes_by, fp_most_changes_by, stamina_most_changes_by;
+  std::uint64_t lock_frames = 0;           // frames in which the lock's field was read
+  std::vector<std::uint32_t> lock_set_by;
+  std::vector<std::uint32_t> lock_fields_by, lock_near_by;
 };
 
 struct PairHit {

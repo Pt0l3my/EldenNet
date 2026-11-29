@@ -144,8 +144,8 @@ bool parse_keys(const std::wstring& list, std::vector<Options::KeyPress>& out) {
   static constexpr Named kKeys[] = {{L"f5", VK_F5, 0x3F},      {L"next", VK_NEXT, 0x51}, {L"prior", VK_PRIOR, 0x49},
                                     {L"up", VK_UP, 0x48},      {L"down", VK_DOWN, 0x50}, {L"left", VK_LEFT, 0x4B},
                                     {L"right", VK_RIGHT, 0x4D}, {L"return", VK_RETURN, 0x1C},
-                                    {L"escape", VK_ESCAPE, 0x01}, {L"t", 0x54, 0x14},
-                                    {L"tab", VK_TAB, 0x0F},        {L"f11", VK_F11, 0x57}};
+                                    {L"escape", VK_ESCAPE, 0x01}, {L"t", 0x54, 0x14}, {L"v", 0x56, 0x2F},
+                                    {L"b", 0x42, 0x30},           {L"tab", VK_TAB, 0x0F},   {L"f11", VK_F11, 0x57}};
   std::size_t at = 0;
   while (at < list.size()) {
     const std::size_t end = std::min(list.find(L',', at), list.size());
@@ -312,6 +312,12 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--lock-to-s") ok = p.number(o.lock_to_s);
     else if (n == L"--travel-at-s") ok = p.number(o.travel_at_s);
     else if (n == L"--travel-back-at-s") ok = p.number(o.travel_back_at_s);
+    else if (n == L"--menu-spans") ok = p.numbers(o.menu_spans) && o.menu_spans.size() % 2 == 0;
+    else if (n == L"--mount-spans") ok = p.numbers(o.mount_spans) && o.mount_spans.size() % 2 == 0;
+    else if (n == L"--lock-spans") ok = p.numbers(o.lock_spans) && o.lock_spans.size() % 2 == 0;
+    else if (n == L"--exert-spans") ok = p.numbers(o.exert_spans) && o.exert_spans.size() % 2 == 0;
+    else if (n == L"--travels") ok = p.numbers(o.travels);
+    else if (n == L"--level-at-s") ok = p.number(o.level_at_s);
     else if (n == L"--wide-sheet") o.wide_sheet = true;
     else if (n == L"--retitle-at-s") ok = p.number(o.retitle_at_s);
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);
@@ -551,7 +557,7 @@ namespace {
 void print_usage() {
   static const char* const kUsage[] = {
       "usage: fakegame [options]   (README.md describes each)",
-      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --block-at-s N  --die-at-s N  --wide-sheet  --big-tree N  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
+      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --block-at-s N  --die-at-s N  --wide-sheet  --big-tree N  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --heal-at-s N",
       "  --title-frames N  --load-frames N  --stay-title  --reload-every N  --actors N  --online  --online-at F",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",

@@ -1,17 +1,17 @@
-# eldennet: the browser view, by GraceUI's space check (D265)
+# eldennet: the browser view at increment 0.3, by GraceUI's space check (D265)
 == this PC's browser
-rail: Home: home
-rail: AI: ai.providers, ai.models, ai.selftest, ai.requests
+rail: Home (icon home): home
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
 rail: Voice: absent
-rail: Characters: characters.playthrough, characters.named
+rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
-rail: History: history.conversations, history.memories
+rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
-rail: System: system.status, system.performance, system.traces, system.logs
-rail: Tools: tools.report
-rail: Settings: settings.developer
-rail: Docs: docs
-rail: Content packs: content
+rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
+rail: Tools (icon tools): tools.report
+rail: Settings (icon gear): settings.developer
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
@@ -486,11 +486,11 @@ page history.memories:
   Backups
   3
   Newest
-  2025-11-27 00:00 UTC
+  27 November 2026, 14:05
   Then
-  2025-11-26 00:00 UTC
+  26 November 2026, 09:40
   Then
-  2025-11-25 00:00 UTC
+  25 November 2026, 21:02
   What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
@@ -529,18 +529,18 @@ page settings.developer:
 page docs: present
 page content: present
 == a paired device
-rail: Home: home
-rail: AI: ai.providers, ai.models, ai.selftest, ai.requests
+rail: Home (icon home): home
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
 rail: Voice: absent
-rail: Characters: characters.playthrough, characters.named
+rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
-rail: History: history.conversations, history.memories
+rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
-rail: System: system.status, system.performance, system.traces, system.logs
-rail: Tools: tools.report
-rail: Settings: settings.developer
-rail: Docs: docs
-rail: Content packs: content
+rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
+rail: Tools (icon tools): tools.report
+rail: Settings (icon gear): settings.developer
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
@@ -1015,11 +1015,11 @@ page history.memories:
   Backups
   3
   Newest
-  2025-11-27 00:00 UTC
+  27 November 2026, 14:05
   Then
-  2025-11-26 00:00 UTC
+  26 November 2026, 09:40
   Then
-  2025-11-25 00:00 UTC
+  25 November 2026, 21:02
   What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
@@ -1058,18 +1058,18 @@ page settings.developer:
 page docs: present
 page content: present
 == this PC's browser, debug.panel on
-rail: Home: home
-rail: AI: ai.providers, ai.models, ai.selftest, ai.requests
+rail: Home (icon home): home
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
 rail: Voice: absent
-rail: Characters: characters.playthrough, characters.named
+rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
-rail: History: history.conversations, history.memories
+rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
-rail: System: system.status, system.performance, system.traces, system.logs
-rail: Tools: tools.report, tools.workshop
-rail: Settings: settings.developer
-rail: Docs: docs
-rail: Content packs: content
+rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
+rail: Tools (icon tools): tools.report, tools.workshop
+rail: Settings (icon gear): settings.developer
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
@@ -1544,11 +1544,11 @@ page history.memories:
   Backups
   3
   Newest
-  2025-11-27 00:00 UTC
+  27 November 2026, 14:05
   Then
-  2025-11-26 00:00 UTC
+  26 November 2026, 09:40
   Then
-  2025-11-25 00:00 UTC
+  25 November 2026, 21:02
   What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED

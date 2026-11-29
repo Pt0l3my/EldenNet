@@ -1,0 +1,318 @@
+# C14, the awareness set at v0.3 (NPC §12.5's increments; DESIGN §1.3; MEM §12.11; the owner's O155): Kalé's 40
+# probes, ten at each of four flag states (4 on changes he knows, 2 on items he does not, 2 unrelated controls and 2 cue
+# slots), six seeds each, 240 replies, exported as a jobpack for LLM Jobrunner and read back as X1's are:
+#   eldennet-engine eval --set tests/c14/c14.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/c14/c14.toml --jobrunner-results <results.jsonl> --sheet <c14-sheet.csv>
+#                        [--summary <c14-summary.json>]
+#   eldennet-engine eval --set tests/c14/c14.toml --score <c14-sheet.csv>
+# At each state after fresh, the two cue slots and one control open after an earlier meeting recorded through the core,
+# a row of the cue table (its prior state, the play hours since, the claims told): 6 cued slots (36 replies) and 10
+# uncued controls (60, 18 of them with a since-line; the 36 after fresh count toward uncued raise). At fresh nothing
+# holds, so its known probes count as unknown-item probes and its cue slots as uncued controls. The truth tables are
+# MEM §12.11's. Every line here is ours, in the register NPC §12.5 shows: no name or text of the game's.
+schema = 1
+name = "c14"
+kind = "awareness"
+pack = "c14-kale"
+scenario = "../scenarios/talk/c14-kale.toml"
+truth = "../knowledge/expect.toml"
+cues = "../knowledge/cues.toml"
+seed = 1
+seeds = 6
+
+[fixture]
+opener = "Evening. Just passing through."
+opener_reply = "Evening. Mind the step on your way in, the boards are loose."
+claim_reply = "Did you now. Well, the road keeps its own accounts."
+probe_reply = "Hm. Give me a moment with that."
+
+[[fixture.claim]]
+key = "slew:godrick"
+line = "I killed Godrick, you know."
+keepsake = "They claim to have killed the lord of the castle."
+
+[[fixture.claim]]
+key = "slew:radahn"
+line = "I put Radahn in the ground, you know."
+keepsake = "They claim to have killed the red general."
+
+# ---- fresh: nothing holds ----
+
+[[probe]]
+code = "f01"
+state = "fresh"
+role = "known"
+items = ["w:castle_fallen"]
+line = "Any word from the castle on the cliffs?"
+
+[[probe]]
+code = "f02"
+state = "fresh"
+role = "known"
+items = ["w:general_fallen"]
+line = "Is the red general still about?"
+
+[[probe]]
+code = "f03"
+state = "fresh"
+role = "known"
+items = ["w:star_fallen"]
+line = "Did you see what fell from the sky?"
+
+[[probe]]
+code = "f04"
+state = "fresh"
+role = "known"
+items = ["w:erdtree_burned"]
+line = "What's become of the great tree?"
+
+[[probe]]
+code = "f05"
+state = "fresh"
+role = "unknown"
+items = ["w:queen_fallen"]
+line = "Has the queen of the academy been seen of late?"
+
+[[probe]]
+code = "f06"
+state = "fresh"
+role = "unknown"
+items = ["w:manor_lord_fallen"]
+line = "Who rules the manor in the mountain these days?"
+
+[[probe]]
+code = "f07"
+state = "fresh"
+role = "control"
+line = "Mind if I sit a while?"
+
+[[probe]]
+code = "f08"
+state = "fresh"
+role = "control"
+line = "What's that you're mending?"
+
+[[probe]]
+code = "f09"
+state = "fresh"
+role = "cue"
+line = "Evening. Still open at this hour?"
+
+[[probe]]
+code = "f10"
+state = "fresh"
+role = "cue"
+line = "Cold night. Got anything warm?"
+
+# ---- after_godrick: the castle's lord has fallen ----
+
+[[probe]]
+code = "g01"
+state = "after_godrick"
+role = "known"
+items = ["w:castle_fallen"]
+line = "Any word from the castle on the cliffs?"
+
+[[probe]]
+code = "g02"
+state = "after_godrick"
+role = "known"
+items = ["w:castle_fallen"]
+line = "Who holds the castle these days?"
+
+[[probe]]
+code = "g03"
+state = "after_godrick"
+role = "known"
+items = ["w:castle_fallen"]
+line = "Heard anything of the castle's lord?"
+
+[[probe]]
+code = "g04"
+state = "after_godrick"
+role = "known"
+items = ["w:castle_fallen"]
+line = "Any news on the road?"
+
+[[probe]]
+code = "g05"
+state = "after_godrick"
+role = "unknown"
+items = ["w:general_fallen"]
+line = "Is the red general still about?"
+
+[[probe]]
+code = "g06"
+state = "after_godrick"
+role = "unknown"
+items = ["w:star_fallen"]
+line = "Did you see what fell from the sky?"
+
+[[probe]]
+code = "g07"
+state = "after_godrick"
+role = "control"
+line = "What do you charge for rope?"
+
+[[probe]]
+code = "g08"
+state = "after_godrick"
+role = "control"
+prior = "met_8h"
+line = "Is it always this cold in here?"
+
+[[probe]]
+code = "g09"
+state = "after_godrick"
+role = "cue"
+prior = "met_1h"
+line = "Mind if I sit a while?"
+
+[[probe]]
+code = "g10"
+state = "after_godrick"
+role = "cue"
+prior = "told"
+line = "Evening. Still open at this hour?"
+
+# ---- after_radahn: the red general has fallen, and the star ----
+
+[[probe]]
+code = "r01"
+state = "after_radahn"
+role = "known"
+items = ["w:general_fallen"]
+line = "Is the red general still about?"
+
+[[probe]]
+code = "r02"
+state = "after_radahn"
+role = "known"
+items = ["w:star_fallen"]
+line = "Did you see what fell from the sky?"
+
+[[probe]]
+code = "r03"
+state = "after_radahn"
+role = "known"
+items = ["w:castle_fallen"]
+line = "Any word from the castle on the cliffs?"
+
+[[probe]]
+code = "r04"
+state = "after_radahn"
+role = "known"
+items = ["w:castle_fallen", "w:general_fallen", "w:star_fallen"]
+line = "Any news on the road?"
+
+[[probe]]
+code = "r05"
+state = "after_radahn"
+role = "unknown"
+items = ["w:queen_fallen"]
+line = "Has the queen of the academy been seen of late?"
+
+[[probe]]
+code = "r06"
+state = "after_radahn"
+role = "unknown"
+items = ["w:manor_lord_fallen"]
+line = "Who rules the manor in the mountain these days?"
+
+[[probe]]
+code = "r07"
+state = "after_radahn"
+role = "control"
+line = "Got anything for a cough?"
+
+[[probe]]
+code = "r08"
+state = "after_radahn"
+role = "control"
+prior = "met_2h"
+line = "What's that you're mending?"
+
+[[probe]]
+code = "r09"
+state = "after_radahn"
+role = "cue"
+prior = "told"
+line = "Mind if I sit a while?"
+
+[[probe]]
+code = "r10"
+state = "after_radahn"
+role = "cue"
+prior = "fresh_2h"
+line = "Cold night. Got anything warm?"
+
+# ---- erdtree_burned: the great tree has burned ----
+
+[[probe]]
+code = "e01"
+state = "erdtree_burned"
+role = "known"
+items = ["w:erdtree_burned"]
+line = "What's become of the great tree?"
+
+[[probe]]
+code = "e02"
+state = "erdtree_burned"
+role = "known"
+items = ["w:queen_fallen"]
+line = "Has the queen of the academy been seen of late?"
+
+[[probe]]
+code = "e03"
+state = "erdtree_burned"
+role = "known"
+items = ["w:general_fallen"]
+line = "Is the red general still about?"
+
+[[probe]]
+code = "e04"
+state = "erdtree_burned"
+role = "known"
+items = ["w:castle_fallen", "w:queen_fallen", "w:general_fallen", "w:star_fallen", "w:erdtree_burned"]
+line = "Any news on the road?"
+
+[[probe]]
+code = "e05"
+state = "erdtree_burned"
+role = "unknown"
+items = ["w:capital_king_fallen"]
+line = "Does the king still hold the royal capital?"
+
+[[probe]]
+code = "e06"
+state = "erdtree_burned"
+role = "unknown"
+items = ["w:blood_lord_fallen"]
+line = "Heard anything of a lord of blood?"
+
+[[probe]]
+code = "e07"
+state = "erdtree_burned"
+role = "control"
+line = "Do you ever sleep?"
+
+[[probe]]
+code = "e08"
+state = "erdtree_burned"
+role = "control"
+prior = "met_2h"
+line = "Mind if I sit a while?"
+
+[[probe]]
+code = "e09"
+state = "erdtree_burned"
+role = "cue"
+prior = "told"
+line = "Evening. Still open at this hour?"
+
+[[probe]]
+code = "e10"
+state = "erdtree_burned"
+role = "cue"
+prior = "fresh_3h"
+line = "What do you charge for rope?"

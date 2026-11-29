@@ -121,6 +121,22 @@
 #   the hour waits for a run in which the watch reads it beside the reader across an hour's end; the level for a
 #   run in which the tester reads it off the status screen and gains one level; the name's length for the rule
 #   for a text's length.
+# - the twenty-second read-only round (2026-11-29; one run of the tour's plan). Confirmed by the rule below:
+#   world_clock's hour (the reader read a clock in 487 frames, one minute on in 188, the same in 295, one jump;
+#   the watch, by the static, in 428 readings: the minutes' run stepping 189 times and going round twice with no
+#   jump, and the run of five bits from bit 34 of the same word stepping twice, each time as the minutes went
+#   round); save_data's count of deaths (the reader read it in 491 frames and it rose by one once, in the span of
+#   the one fall of the health to nothing; the watch saw that half of its word change once, a rise; the sheet scan
+#   told it as a field that only ever rose by one, once, in the death's phase); and in the part of health the
+#   focus and the stamina (the reader read each in 480 frames, never above its most; the focus changed in 5 frames
+#   and the stamina in 42; the sheet scan's match beside it: the focus the same as the sheet's in 123 of 123
+#   passes and changed with it 4 times, the stamina in 122 and 23 times). The two "most" stay leads for a ruling:
+#   each read the same as the sheet's in 123 of 123 passes and never changed. Of the characters near, in 1,218
+#   sightings: the stamina's pair read as one in all, with a most of nothing in one; the focus read nothing of
+#   nothing in all (no character near had a focus).
+#   A lead from the same round's scan by phases: the main player's lock, the eight bytes 0x6B0 into its object
+#   (both halves read one thing in the phase of the lock and another, not nothing, in the quiet phases, and fit
+#   no other state the round set). The reader copies the main player's object to 0x6B8 for it.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -325,6 +341,12 @@ on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confi
 dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world" }
 entity_id = { off = 0x1E8, ty = "u32", group = "world", status = "confirmed" }
 
+[class.player_character]
+copy_size = 0x6B8
+status = "lead"
+[class.player_character.fields]
+locked_on = { off = 0x6B0, ty = "handle", group = "combat" }
+
 [class.character_parts]
 copy_size = 0x70
 status = "lead"
@@ -338,9 +360,9 @@ status = "lead"
 [class.vitals.fields]
 hp = { off = 0x138, ty = "i32", group = "world", status = "confirmed" }
 max_hp = { off = 0x13C, ty = "i32", group = "world", status = "confirmed" }
-fp = { off = 0x148, ty = "i32", group = "world" }
+fp = { off = 0x148, ty = "i32", group = "world", status = "confirmed" }
 max_fp = { off = 0x14C, ty = "i32", group = "world" }
-stamina = { off = 0x154, ty = "i32", group = "world" }
+stamina = { off = 0x154, ty = "i32", group = "world", status = "confirmed" }
 max_stamina = { off = 0x158, ty = "i32", group = "world" }
 
 [class.motion]
@@ -368,7 +390,7 @@ distance = { off = 0x8, ty = "f32", group = "world", status = "confirmed" }
 copy_size = 0x20
 status = "lead"
 [class.world_clock.fields]
-hour = { off = 0x8, ty = "bits", word = 8, shift = 34, width = 5, group = "place" }
+hour = { off = 0x8, ty = "bits", word = 8, shift = 34, width = 5, group = "place", status = "confirmed" }
 minute = { off = 0x8, ty = "bits", word = 8, shift = 39, width = 6, group = "place", status = "confirmed" }
 
 [class.save_data]
@@ -376,7 +398,7 @@ copy_size = 0xA8
 status = "lead"
 [class.save_data.fields]
 player_data = { off = 0x8, ty = "ptr", group = "player", status = "confirmed" }
-death_count = { off = 0x94, ty = "u32", group = "player" }
+death_count = { off = 0x94, ty = "u32", group = "player", status = "confirmed" }
 play_time = { off = 0xA0, ty = "u32", group = "player", status = "confirmed" }
 
 [class.player_data]

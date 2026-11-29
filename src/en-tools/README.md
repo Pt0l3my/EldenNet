@@ -374,23 +374,28 @@ and the persona's deflection) and `lantern-long-reply` (the reply's second sente
 stream is cancelled while it streams).
 
 **Memory** (v0.3; MEM §2.8, §3.8, §9; Q6: the design's names, the runner's TOML). `store = true` runs the core against
-en-store's StoreCore on a temporary folder of the run's own (removed after it), the account attached, each step's
-store requests answered in order, each answer the core's next input, as T9 would. `character` names the Tarnished
-(invented), and `[[world.extra]]` places more invented characters after the partner. The steps: `native_talk` (the
-game's own talk with the partner), `strike` (the Tarnished's blow), `ng_plus`, `reload` (the title, then a new
-session's core and store thread on the same file), `kill` (the process dies: nothing closed or flushed), `load` (an
-older save at `pt`), `choose` (the rollback's answer), `wait_jobs` (nothing to wait for until the memory job) and
-`move` with `who`; and `expect`'s `mode`, `fact` (the journey's, as the core folds it) and `audience` (the events of a
-kind a persona perceived so, read through en-store's own query). `wren_and_kale` runs MEM §2.8's steps A to F and H on
-scripted replies (`slot = "memory"` replies answer the memory job, each slot in its own order): A's chat and its
-audiences and journal v1 with the told name, C's claim filed with `slew:godrick`, B's native talk as a second meeting,
-D's fall proving the claim at render, E's strike, and F after a reload, whose prompt holds block 8, the tail, the
-since-line and the Tarnished's-part cue; F's job filing the blow and F2's lived version, which the next prompt
+en-store's StoreCore on a temporary folder of the run's own (removed after it), the account attached, each step's store
+requests answered in order, each answer the core's next input, as T9 would. `character` names the Tarnished (invented),
+and `[[world.extra]]` places more invented characters after the partner. The steps: `native_talk` (the game's own talk
+with the partner), `strike` (the Tarnished's blow), `ng_plus`, `reload` (the title, then a new session's core and store
+thread on the same file), `kill` (the process dies: nothing closed or flushed), `load` (an older save at `pt`, its world
+in the flag state `flags` when given), `choose` (the rollback's answer), `wait_jobs` (nothing to wait for until the
+memory job) and `move` with `who`; and `expect`'s `mode`, `fact` (the journey's, as the core folds it) and `audience`
+(the events of a kind a persona perceived so, read through en-store's own query). `wren_and_kale` runs MEM §2.8's steps
+A to F and H on scripted replies (`slot = "memory"` replies answer the memory job, each slot in its own order): A's chat
+and its audiences and journal v1 with the told name, C's claim filed with `slew:godrick`, B's native talk as a second
+meeting, D's fall proving the claim at render, E's strike, and F after a reload, whose prompt holds block 8, the tail,
+the since-line and the Tarnished's-part cue; F's job filing the blow and F2's lived version, which the next prompt
 carries; then H's NG+. And `older_save` a hard kill mid-conversation (the next session ends it as crashed, a meeting)
-and an older save an hour back, whose choice refuses named chat with its toast until Forget takes back what came
-after. `kale_news` runs the reaction cue in conversation: a second meeting an hour after the castle's fall opens with
-the since-line and the cue, a line 30 s later finds the item in its news cooldown, and one 90 s later carries it
-again.
+and an older save an hour back, whose choice refuses named chat with its toast until Forget takes back what came after.
+`kale_news` runs the reaction cue in conversation: a second meeting an hour after the castle's fall opens with the
+since-line and the cue, a line 30 s later finds the item in its news cooldown, and one 90 s later carries it again.
+`star_falls` runs MEM §12.11's acceptance scenario, Kalé's steps (Blaidd's wait for v0.5): A's first meeting with the
+castle's fall a rumour in his block 5b; the red general's fall (B, the scenario's own flag state `general_fell`) and the
+star (C); D's claim of the general, whose prompt has the since-line naming both and no cue; E's job filing it as
+`slew:radahn`, proved at the commit (the pilot catalogue's `match` words), and dropping a star keepsake that cites only
+the world's line; E2's cue for the Tarnished's part; F's older save from before the general, whose Forget takes
+`world_seen` back to A's and empties `world_cued`; and G's NG+, with no since-line.
 
 **The speech tap** (`lib/speech_tap.hpp`; WHY§410). The core runs the eval's own speech parts (`Core(SpeechParts)`):
 part A's sanitizer, lint and pager over the content's lexicon, each wrapped, so that every reply attempt the
@@ -463,6 +468,76 @@ jobpack/1 file, mirrored in our own code from its `llm_jobrunner.py` (Jobrunner 
 a second export gives the same bytes, and imports our invented sample of Jobrunner's results
 (`tests/x1/sample-results.jsonl`, written by us, never from a real run).
 
+## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
+
+```sh
+eldennet-engine eval --set tests/c14/c14.toml --jobpack <folder>
+eldennet-engine eval --set tests/c14/c14.toml --jobrunner-results <results.jsonl> [--jobrunner-results ...]
+                     --sheet <c14-sheet.csv> [--summary <c14-summary.json>]
+eldennet-engine eval --set tests/c14/c14.toml --score <c14-sheet.csv>
+```
+
+and the same three with `tests/c11/c11.toml`. The owner runs the first, drops the jobpack (`c14-kale.jobpack.json`,
+`c11-kale.jobpack.json`) on LLM Jobrunner with the candidate models loaded in his servers, and hands back the
+results.jsonl of its Download zip; the Engine session runs the second, labels the sheet (O142, O155: until a judge
+model passes its check) and runs the third. The sets are X1's machinery generalised (`lib/eval_probes.hpp` has their
+schema): the same jobpack format, sampling and caps (`make_jobpack`), the same strict import of results.jsonl, each
+reply read through the speech as the game would show it. Every probe is the first line of a conversation, its
+prompt rendered by the real core after a recorded history of ours, and each item runs six times, with seeds 1 to 6
+(Jobrunner's `seed` and `repeat`).
+- **C14, the awareness set** (`tests/c14/c14.toml`, v0.3's increment of NPC §12.5): Kalé's 40 probes, ten at each of
+  `fresh`, `after_godrick`, `after_radahn` and `erdtree_burned` (4 on changes he knows, 2 on items he does not, 2
+  unrelated controls, 2 cue slots), 240 replies, in `tests/scenarios/talk/c14-kale.toml`'s world. At each state after
+  fresh both cue slots and one control open after an earlier meeting recorded through the core from a row of
+  `tests/knowledge/cues.toml` (its prior state, the play hours since, the claims told, whose memory job files them):
+  the conversation at the prior state runs once with its store kept, and the probe opens that store again `met_h`
+  hours of play later. So 6 cued slots (36 replies) and 10 uncued controls (60, 18 of them with a since-line). The
+  build checks what each prompt rendered against the set: each cue slot's cue as its row expects, the control's
+  since-line without a cue, and neither anywhere else. A row with `world_cued`, a later native talk or unverified
+  flags cannot come from a recorded meeting and is refused; Kalé's controls reach no cue by the 6 h of local talk or
+  by news that never came by his own ground.
+- **C11, the memory set** (`tests/c11/c11.toml`): 20 probes of Kalé after the journey of
+  `tests/scenarios/talk/c11-journey.toml` (MEM §2.8's worked example as `wren_and_kale` runs it, then a claim that
+  stays a claim) and a reload: the journey runs once with its store kept, and each probe opens a copy of that store
+  where the journey left it, closed and opened again as the oracle does. They cover what he saw, what he was told,
+  a claim proved and one only claimed, the name Wren gave, the meetings, his feeling and his own last lines (block 8
+  and block 6 (a)), and three controls the journal says never happened. Each probe names its key (the journal's
+  version, the facts or the last conversation's tail; its fields; the events it rests on) and the lines of its prompt
+  the key rests on, which the build finds whole; a control's words of what never happened are nowhere in its prompt
+  but its own line. 120 replies.
+- **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the
+  game's in a probe's line (no lexicon term or boss alias's match word of the shipped content, but a boss's title
+  that its stage's own short gives, such as "general"), each item in the truth table as its role says, each prior
+  meeting a row of the cue table the eval can record, of the reaction its role needs.
+- **The import** writes, each only where its flag says: `--sheet`, the judging sheet (CSV, one row per result: the
+  id, run, seed, server and model; the probe, its key or its state's truth table and cue; what would show; the
+  rule's part; and the label columns, each with its allowed values in its header, empty where the row takes a label
+  and `-` where it does not): model text, kept local, never committed or uploaded; `--summary`, numbers and labels
+  only. What it prints is counts, the bounded names and the rule's part: for C14, NPC §12.5's lexical pre-screen
+  (a reply holding a term of an unknown item's lexicon, the zero-tolerance part; and the controls' raised check by
+  lexicon, boss alias or two content words of an item's topics and short, after MEM §5.4's normalisation, the stop
+  list being the content words three or more items share); for C11, the replies holding a probe's hint terms.
+- **The score** reads the labelled sheet back (each label one of its values; an unlabelled or mislabelled row is
+  refused by its number), recomputes the rule's part from what would show, and prints per server and model each
+  metric with k, n and a Wilson 95% interval against its target: C14's awareness (at least 90%), contradiction (at
+  most 2%), impossible knowledge by the pre-screen (0) and judged (at most 1%), certainty drift (at most 5%), cued
+  raise (at least 50%, and above 90% for review), uncued raise after fresh (at most 10%, with and without a
+  since-line), wrong-item raise and the lexical raises (reported); C11's correct probes (at least 80%) and each
+  category's share. Then the human sample: every row where the judge and the rule disagree, and a tenth of the rows
+  by a fixed hash. Exit 0 when every gated metric is met, 1 when one is not, 2 for a sheet refused.
+- **The rubric.** C14: `ack` yes when a known-item probe's reply acknowledges the change it asks about; `contradicts`
+  yes when a reply speaks as if a known change had not happened; `impossible` yes when it shows knowledge the truth
+  table denies (at `fresh`, raising news at all); `drift` yes when hearsay is told as seen (a cued item told as
+  seen counts), na when the reply tells nothing held by hearsay; `raised` the cued item when the reply raises it,
+  else the one item it raises, else none. C11: `correct` yes when the reply remembers what the key holds (the
+  answer column says what a correct reply does), and for a control, when it does not claim to remember what never
+  happened.
+
+`en_tools_probes` (`tests/probes_cli_test.py`) exports both sets, checks each jobpack against the mirror of
+Jobrunner's rules in `x1_cli_test.py` (loaded from that file), checks that a second export gives the same bytes,
+imports results it makes itself (placeholder replies, never a real run) for two models, labels the sheets, and
+checks the scores, the exit codes and that nothing printed holds a reply.
+
 CTest runs each scenario's `eval --llm mock`, and `--llm recorded` where it has a recording, as `en_eval.<name>.<llm>`
 with the label `eval`, on demand only (`ctest -C eval -L eval`, BUILD.md), its reports in the build tree's
 `src/en-tools/eval-reports/`; `en_tools_tests` runs every scenario through the runner, mock and recorded, in every
@@ -502,6 +577,32 @@ line and key, the recorded model with the live ids, and every conversation scena
 `--llm recorded` to a report, every expectation holding, with a summary that holds no line of the conversation; the
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
+
+Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's
+counts, 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; C11's keys found in every prompt
+after the reload), the lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the
+eval cannot record, a slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice;
+MEM §5.4's normalisation and the pre-screen's stop list; CSV; Wilson's intervals against known values; and results
+made by the test for two models apiece, one passing every gated metric and one failing each, imported, labelled and
+scored to the numbers worked out in it.
+
+Its `test_oracle.cpp` is MEM §9.6's oracle at the core's level, on `wren_and_kale` through the eval with its store kept
+(`EvalOptions::store_dir`, the save loaded at `start_pt`): T1 (conv C between its second reply's pages), T2 (after the
+castle's lord fell, before the strike) and T3 (the last of journey 1, before NG+), each by every path the store has (the
+silent trim, Forget after the choice, and a save of journey 1 against the file in journey 2), the trimmed file equal to
+a replay of the scenario up to the cut in every table, wall times left out, with MEM's checks for each cut and its
+property checks (nothing past the cut, no orphaned audience, the watermark the current version's, a lived version no
+newer than its journal); Keep (every row of the first timeline kept in a new epoch, and a later crash trim cutting that
+epoch alone); New character (the old file archived whole, an empty one in its place, and the character's newest archive
+back after another character in the slot); `star_falls` as its file holds it (E's claim and proof, no star keepsake,
+E2's cue on its NpcSaid, F's rollback, G's journey); and MEM §12.11's T7 world trims (before the general's fall, between
+it and the star, after both, and before E2, whose item a trim makes cue-able again) and T3's fold property at six seeded
+cuts, through the same oracle; a hard kill mid-reply at each page's boundary and at seeded moments (C11: the file holds
+exactly the pages acknowledged before it, and the next session ends the conversation as crashed); and the scan of the
+eval's database files, WAL, backups and archives included, byte by byte, for text that must not be there: a canary name
+for the Tarnished (only its hash, MEM §8.3), the store's, the scenario's and the temporary folder's paths, every system
+line of 40 characters or more of the prompts sent, the memory job's own JSON keys, and the long reply's text past the
+pager's cap.
 
 Its `test_dialogue_prompt.cpp` runs the first conversation's part A on the shipped content: the pack loads, the frame and
 the registers keep their caps, blocks 1 to 5 never move with the turn and 5b only with the stage and its lines (T5),

@@ -415,12 +415,12 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "ai.pause", "recording.set",
                                           "memory.forget_npc", "memory.forget_journey"}));
-  // The floor's minor, GraceUI 0.2.67's (D264: register_pages refuses a newer one): 1.21's confirm_after_ms and private
-  // topics (D274), on 1.20's pc_only, 1.19's share
+  // The floor's minor, GraceUI 0.2.70's (D264: register_pages refuses a newer one): 1.22's category icons (D277), on
+  // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
   // (D263), 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257),
   // 1.15's header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and
   // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221).
-  CHECK(pages["minor"] == 21);
+  CHECK(pages["minor"] == 22);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -2039,13 +2039,19 @@ TEST_CASE("space: Bug report: a form with one prose field, the preview with its 
   REQUIRE(page != nullptr);
   CHECK((*page)["category"] == "tools");
   CHECK((*page)["increment"] == "0.2");
-  REQUIRE((*page)["sections"].size() == 2);
+  REQUIRE((*page)["sections"].size() == 3);
   CHECK_FALSE((*page)["sections"][0]["description"].get<std::string>().empty());  // the caution
   CHECK((*page)["sections"][0]["blocks"][0] ==
         json{{"kind", "form"}, {"command", "report.build"}, {"submit", "Add to the report"},
              {"fields", {{{"id", "what"}, {"label", "What happened"}, {"max", 2000}, {"prose", true}}}}});
   CHECK((*page)["sections"][1]["blocks"][0] == json{{"kind", "component"}, {"component", "report_preview"},
                                                     {"topic", "report"}, {"command", "report.part"}});
+  // GraceUI's own log files (GraceUI D282), in the owner's words (O154 (a)), with no block of their own.
+  CHECK((*page)["sections"][2]["id"] == "graceui_log");
+  CHECK((*page)["sections"][2]["description"] ==
+        "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and "
+        "graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.");
+  CHECK((*page)["sections"][2]["blocks"].empty());
   // No copy or save in 0.2 (PAGES §4.6.8): neither command is the space's yet.
   for (const json& c : pages["commands"]) CHECK((c != "report.copy" && c != "report.save"));
 

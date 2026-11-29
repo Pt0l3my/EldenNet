@@ -42,10 +42,14 @@ part over `FakeSys`, a process of bytes of the tests' own, in every build.
 ## Windows with MinGW-w64, tested under Wine
 
 ```sh
-cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake -DEN_WITH_CURL=OFF
+cmake -S . -B build-win -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake -DCMAKE_BUILD_TYPE=Release \
+  -DEN_WITH_CURL=OFF
 cmake --build build-win
 WINEPREFIX=<dir> wine64 build-win/src/en-llm/en_llm_tests.exe     # and each other test program
 ```
+
+Build it as Release: GCC's -O2 warnings (array bounds, maybe-uninitialized) appear only with the optimiser on, and
+the build is to have none.
 
 The MinGW build links its runtime statically, uses WinHTTP (loaded from the system directory by its full path), and
 builds en-gal's portable part (the PE reader, the patterns, `builds.toml` and the layouts) and the derivation kit but not
@@ -63,10 +67,15 @@ the group table, so the harness checks each of them end to end.
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
 by its SHA-256; THIRD_PARTY.md). GraceUI's `graceui-sys` headers are vendored in `third_party/graceui-sys` from GraceUI
-at 7c26477 (GraceUI 0.2.68, protocol 1.21, ABI 1.9; EldenNet uses neither its uploads nor its on_present), all five from
-that one commit, each checked against its SHA-256 when the build is configured. `en_overlay_tests.exe` runs the
-connection's tests against a fake GraceUI table of our own under Wine; on Linux, `en_overlay_tests` runs the view's
-lines (Augur's events and en-core's changes among them), its rings and the world-state claims.
+at 157cbf2 (GraceUI 0.2.82, protocol 1.23, ABI 1.11; EldenNet uses none of its uploads, its on_present, its
+pad_keyboard, its set_hotkey_enabled and its flows), the four of the connection from that one commit, each checked
+against its SHA-256 when the build is configured. GraceUI is pinned at f172c13 (0.2.93), whose graceui.h and
+graceui_sys.hpp differ only by ABI 1.12's map tiles (D298) and 1.13's page keys (D306): they stay 157cbf2's until
+EldenNet declares a map (S17.1.d) or registers its map key, so it connects at ABI 1.11, and a space with no maps
+registers as before. The fake game's `graceui_test.h` is taken at each pin, f172c13's now (since 0.2.91, D315, the test
+build's sized exports fill as far as an older header's size reaches). `en_overlay_tests.exe` runs the connection's tests
+against a fake GraceUI table of our own under Wine; on Linux, `en_overlay_tests` runs the view's lines (Augur's events
+and en-core's changes among them), its rings and the world-state claims.
 
 ## The Windows build with clang-cl
 
@@ -154,12 +163,13 @@ cmake --build build-cl
   that GraceUI's `tools/release/manifest.py` writes of them all. Each case installs that folder as it is, so the
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
-  (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the commit
-  third_party/graceui-sys comes from (7c26477, GraceUI 0.2.68), so the space and the surfaces meet the checks they will
-  meet. The page lint and the preview are pinned to the same commit (`tests/pages/lint.py`): the page data is protocol
-  1.21's since v0.3's memory pages: History › Memories' Forget waits 1 s before its second press counts and the
-  conversations' and journals' topics are private (GraceUI D274), which an older registration refuses, so the GraceUI
-  floor is 0.2.67 and the page data's minor its floor's (before them, 1.20's pc_only for Workshop, D264).
+  (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
+  (f172c13, GraceUI 0.2.93; third_party/graceui-sys holds its ABI 1.11 headers, 157cbf2's), so the space and the
+  surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
+  (`tests/pages/lint.py`): the page data is protocol 1.22's since the rail's icons (the owner's O149, GraceUI D277),
+  which an older registration refuses, so the GraceUI floor is 0.2.70 and the page data's minor its floor's (before
+  them, 1.21's memory pages: History › Memories' Forget waits 1 s before its second press counts and the
+  conversations' and journals' topics are private, D274).
   `launcher-eldennet-graceui-pages` drives EldenNet's pages through that GraceUI, Content
   packs, Docs, Bug report and Logs drawn in game among them, `-pause` Pause AI by its quick switch's command and by
   Home's header switch's, `-talk-calls` AI › Requests after a reply and `-talk-traces` System › Traces and Performance
@@ -218,9 +228,9 @@ cmake --build build-cl
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
-  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at 7c26477>` (`tests/pages/lint.py` checks the lint's files against their
+  `-DEN_GRACEUI_SOURCE=<a GraceUI checkout at f172c13>` (`tests/pages/lint.py` checks the lint's files against their
   SHA-256 first); and, in a Linux build, `en_pages_preview` with `-DEN_GRACE_DEV=<grace-dev of a Linux build of GraceUI
-  at 7c26477>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
+  at f172c13>`: grace-dev serves each fixture state of `tests/pages/` and the browser reads every topic back and sends
   commands, and each page's in-game structure (`grace-dev --dump`) matches `tests/pages/golden/`. The fixture states'
   `topics.json` are what en_overlay_tests builds (`EN_UPDATE_FIXTURES=1` writes them anew; `EN_UPDATE_GOLDENS=1` the
   dumps). Every dump passes grace-dev's check of a mod's draw list: since GraceUI 0.2.49 (D256) what is out of view
@@ -228,10 +238,12 @@ cmake --build build-cl
   takes no exit for it. And `en_pages_browser`, in a Linux build with `EN_GRACEUI_SOURCE`, GraceUI's space check (D265,
   GraceUI 0.2.58): the checkout's own browser view, built first in its `web/` (`npm ci --ignore-scripts`, then
   `npm run build`; it uses the Playwright and Chromium the machine has, and nothing is installed for it), shows two
-  space folders of the world state (Developer views off by default, and on) in Chromium over GraceUI's fake host, and
-  fails on a console error, a CSP violation, an off-origin request or a text under 4.5:1; of its dump, read from its
-  output (whole through a pipe since 0.2.62, D269), each view's rail, each page's presence and the text of Home, the AI
-  pages, Tools › Workshop and Settings › Developer are held to `tests/pages/browser/` (since 0.2.62 a page is read once
+  space folders of the world state (Developer views off by default, and on) in Chromium over GraceUI's fake host, the
+  space welcomed at its own increment, 0.3 (`--increment`, since GraceUI 0.2.71), and fails on a console error, a CSP
+  violation, an off-origin request or a text under 4.5:1; of its dump, read from its output (whole through a pipe since
+  0.2.62, D269), each view's rail with each category's icon (since D265's amendment after 0.2.72), each page's presence
+  and the text of Home, the AI pages, Tools › Workshop, Settings › Developer and the memory pages are held to
+  `tests/pages/browser/` (since 0.2.62 a page is read once
   its every topic has come, so Home's and AI's hold still; `tests/pages/browser_check.py`; `EN_UPDATE_GOLDENS=1` writes
   them anew). It takes a few minutes, each page about 1.2 s more since 0.2.62. It is skipped while `web/` is not
   built. By hand: `python3 -I tests/pages/browser_check.py --web <checkout>/web --pages src/en-overlay/pages
@@ -340,6 +352,9 @@ the v0.1 catalogue, the rule files' schema, what ARCH §8 left open and how this
   for a key (WHY§364 (10)).
 - `en_tools_x1` (every Linux test run) exports X1's set as jobpacks for LLM Jobrunner, checks them against Jobrunner's
   own rules (mirrored), and imports an invented sample of its results (src/en-tools/README.md, "eval --set").
+- `en_tools_probes` (every Linux test run) does the same for C11's memory set and C14's awareness set (O155), then
+  labels the judging sheets it imported and scores them (src/en-tools/README.md, "C11's memory set and C14's awareness
+  set").
 
 The three shipped routes are synthetic, written by us. DESIGN's C12 (S10.3.a) asks for golden events over three
 *recorded* routes of the owner's game; each becomes a route the same way, with `golden update <recording>`.
@@ -549,3 +564,11 @@ New inputs go to the first folder, so the committed corpus changes only by hand.
 found. An exception that escapes is a finding too, so the targets' `LLVMFuzzerTestOneInput` entries have no
 `ffi_guard`: R3's CI grep is to leave `fuzz/` out. Rendering is fuzzed once its caps on output and steps are built
 (roadmap S8.1.k): until then a template's loops may run for as long as they like.
+
+GraceUI's fuzzer of a mod's page data (D292) takes EldenNet's space too: build `grace_registration_fuzz` in a GraceUI
+tree at the pinned commit as its BUILD.md says, seed it with the two space folders `en_pages_browser` lays out
+(`<build>/src/en-overlay/pages-browser/world` and `developer`) by `python3 -I tools/protocol/fuzz_seeds.py
+--space-seeds <seeds> --from <world> --from <developer>`, and run its command with `-max_len=262144 -timeout=120`, its
+BUILD.md's flags for a large space, of which `fuzz_seeds.py` warns: our seeds are 138 KB, which a `-max_len` of 65536
+would cut to the page data and settings. One takes about 2 s in that build at GraceUI 0.2.87 (18 s at 0.2.82, before
+its faster wrap and its laying out only a page's own tabs).

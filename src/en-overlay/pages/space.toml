@@ -329,67 +329,82 @@ pc_only = true
 
 # ---- The rail (PAGES §4.2.1), in its order. Settings, Docs and Content packs are its foot (protocol 1.10, GraceUI
 # D248), pinned to the rail's bottom under a rule in both views, after every other category, as the lint requires.
+# Each of the ten categories has its line icon, the owner's choice of GraceUI's set (O149; protocol 1.22, GraceUI
+# D277), and so do Docs and Content packs, book and cube (O156), so a collapsed rail (GraceUI D294) draws a mark for
+# every entry.
 
 [[category]]
 id = "home"
 name = "Home"
+icon = "home"
 pages = ["home"]
 
 [[category]]
 id = "ai"
 name = "AI"
+icon = "spark"
 pages = ["ai.providers", "ai.models", "ai.selftest", "ai.requests"]
 
 [[category]]
 id = "voice"
 name = "Voice"
+icon = "voice"
 pages = []
 
 [[category]]
 id = "characters"
 name = "Characters"
+icon = "people"
 pages = ["characters.playthrough", "characters.named"]
 
 [[category]]
 id = "map"
 name = "Map"
+icon = "map"
 pages = []
 
 [[category]]
 id = "history"
 name = "History"
+icon = "history"
 pages = ["history.conversations", "history.memories"]
 
 [[category]]
 id = "behaviour"
 name = "Behaviour"
+icon = "sliders"
 pages = []
 
 [[category]]
 id = "system"
 name = "System"
+icon = "pulse"
 pages = ["system.status", "system.performance", "system.traces", "system.logs"]
 
 [[category]]
 id = "tools"
 name = "Tools"
+icon = "tools"
 pages = ["tools.report", "tools.workshop"]
 
 [[category]]
 id = "settings"
 name = "Settings"
+icon = "gear"
 pages = ["settings.developer"]
 foot = true
 
 [[category]]
 id = "docs"
 name = "Docs"
+icon = "book"
 pages = ["docs"]
 foot = true
 
 [[category]]
 id = "content"
 name = "Content packs"
+icon = "cube"
 pages = ["content"]
 foot = true
 
@@ -1429,6 +1444,14 @@ kind = "component"
 component = "report_preview"
 topic = "report"
 command = "report.part"
+
+# GraceUI's own log files (GraceUI D282), in the owner's words (O154 (a)): a section of their own, since the page's
+# help has its five steps and no other line here has room for both sentences.
+[[page.sections]]
+id = "graceui_log"
+title = "GraceUI's own log"
+description = "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong."
+blocks = []
 
 # ---- Tools › Workshop (PAGES §4.6.8, SP8; S11.4.a; GraceUI D258, protocol 1.17), increment 0.2: EldenNet's raw
 # workings for testers, SP1's one exception, in the browser alone (`browser_only`: absent in game, from its rail, search
