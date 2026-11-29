@@ -79,6 +79,13 @@ struct AllowSlots {
 class TypeTable {
  public:
   TypeTable() = default;
+  // Moves that never throw, as an Expected's value needs (expected.hpp): MSVC's map makes a node of its own when it is
+  // moved, so its move constructor is not noexcept there, and a defaulted one of ours would not be either.
+  TypeTable(const TypeTable&) = default;
+  TypeTable& operator=(const TypeTable&) = default;
+  TypeTable(TypeTable&&) noexcept = default;
+  TypeTable& operator=(TypeTable&&) noexcept = default;
+  ~TypeTable() = default;
   // `cards`: the loaded cards (a card type names an enabled card, and each enabled card has its type).
   [[nodiscard]] static proto::Expected<TypeTable, std::vector<ContentError>> parse(const ContentFile& file,
                                                                                    const CardSet& cards);

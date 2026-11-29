@@ -130,6 +130,13 @@ class IdCache {
 class Identity {
  public:
   Identity() = default;
+  // Moves that never throw, as an Expected's value needs (expected.hpp): MSVC's map makes a node of its own when it is
+  // moved, so its move constructor is not noexcept there, and a defaulted one of ours would not be either.
+  Identity(const Identity&) = default;
+  Identity& operator=(const Identity&) = default;
+  Identity(Identity&&) noexcept = default;
+  Identity& operator=(Identity&&) noexcept = default;
+  ~Identity() = default;
   // Everything but the personas, from the pack's other files: the speech table, the cards, the types and the checks
   // records, each held to its schema and lints; any error refuses the pack. `lexicon` is the pack's (the seed rules),
   // `hostile_teams` teams.toml's set, `gen` the content's generation (the cache's key).
