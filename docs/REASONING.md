@@ -11777,6 +11777,8 @@ GraceUI D254, D274, engine 889f763
   cue's prior meeting is read again for the shrug that may undo it. The shipped wordings stay until the run decides.
 - The pre-screen's misses go too ("that star fell" when "fall" is stopped; a bare mention of the castle counted as its
   news). Then C14 and C11 go to the owner a third time.
+- Later (2026-11-29, the owner's choice): the third run loads the same two models only, the cleanest comparison with
+  the first two runs; no third model.
 
 ### 803. X1's test questions again: the 26B model leaks in 7 of 36, the 31B in 2
 
