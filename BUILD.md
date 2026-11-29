@@ -559,3 +559,10 @@ New inputs go to the first folder, so the committed corpus changes only by hand.
 found. An exception that escapes is a finding too, so the targets' `LLVMFuzzerTestOneInput` entries have no
 `ffi_guard`: R3's CI grep is to leave `fuzz/` out. Rendering is fuzzed once its caps on output and steps are built
 (roadmap S8.1.k): until then a template's loops may run for as long as they like.
+
+GraceUI's fuzzer of a mod's page data (D292) takes EldenNet's space too: build `grace_registration_fuzz` in a GraceUI
+tree as its BUILD.md says (`fuzz_seeds.py --from` is in GraceUI's main after our pin, a tool change alone), seed it
+with the two space folders `en_pages_browser` lays out (`<build>/src/en-overlay/pages-browser/world` and `developer`)
+by `python3 -I tools/protocol/fuzz_seeds.py --space-seeds <seeds> --from <world> --from <developer>`, and run its
+command with `-max_len=262144 -timeout=120` for its own two: our seeds are 138 KB, which a `-max_len` of 65536 would
+cut to the page data and settings, and one takes about 18 s in that build.
