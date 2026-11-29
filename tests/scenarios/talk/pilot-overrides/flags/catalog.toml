@@ -34,6 +34,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+match = ["rennala", "queen"]             # her name and queen_fallen's word for her (MEM §12.4): slew:rennala
 
 [[flag]]
 alias = "boss.radahn"
