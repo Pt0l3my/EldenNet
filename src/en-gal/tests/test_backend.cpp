@@ -605,7 +605,7 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   };
   const std::string layout = cut({"characters", "near_entry", "character", "player_character", "character_parts",
                                   "vitals", "motion", "game_state", "event_flags", "flag_node", "world_clock",
-                                  "save_data", "player_data", "item_id"});
+                                  "save_data", "player_data", "item_id", "loading"});
   REQUIRE(layout.find("[class.vitals]") != std::string::npos);
   REQUIRE(layout.find("[class.player_character]") != std::string::npos);  // since the twenty-third round: the lock
   REQUIRE(layout.find("[class.menus]") == std::string::npos);
@@ -745,6 +745,21 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   CHECK(locked.lock_near);
   CHECK_FALSE(backend.world_alone(gt, false).lock_near);  // told only with the near characters' fields
   w.mem.put<std::uint64_t>(lock_at, lock_before);
+  // The count of loading screens and the main player's ride state (the twenty-fourth round), as read where the
+  // layout binds them.
+  REQUIRE(timed.load_counter.has_value());
+  const std::uint64_t veil = w.instance("loading");
+  w.mem.put<std::uint32_t>(veil + 0x8, *timed.load_counter + 1);
+  const WA loaded = backend.world_alone(gt, false);
+  REQUIRE(loaded.load_counter.has_value());
+  CHECK(*loaded.load_counter == *timed.load_counter + 1);
+  REQUIRE(timed.ride.has_value());
+  CHECK(*timed.ride == 0);
+  w.mem.put<std::uint8_t>(w.player + 0x88, 1);
+  const WA riding = backend.world_alone(gt, false);
+  REQUIRE(riding.ride.has_value());
+  CHECK(*riding.ride == 1);
+  w.mem.put<std::uint8_t>(w.player + 0x88, 0);
   // The sheet through the save data's own word: the level in its range, and a name of some letters (their count
   // is the caller's to hold against the call before, and no more).
   CHECK(timed.sheet);

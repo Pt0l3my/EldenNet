@@ -823,4 +823,47 @@ class PhaseScan {
   std::unique_ptr<Impl> impl_;
 };
 
+// The watch of listed fields (lodestar.hpp's FieldsFound; the twenty-fourth round). Its fast fields are read every
+// kFastUs, a static's object once for all its fields; its slow ones every kSlowUs, the main player's object once.
+// A look is a few reads of a few hundred bytes: it is made at the start of the stepping thread's step, before
+// the round's longer passes, so that none of them keeps it waiting. Everything is allocated when it is made.
+class FieldWatch {
+ public:
+  static constexpr std::size_t kMaxFields = 32, kEvents = 64, kValues = 8;
+  static constexpr std::uint32_t kSpans = 16;
+  static constexpr std::uint32_t kStaticSpan = 0x100, kPlayerSpan = 0x800;
+  static constexpr std::uint64_t kFastUs = 100'000, kSlowUs = 1'000'000;
+  enum : std::uint32_t { kStatic = 0, kPlayer = 1 };
+
+  struct Field {
+    std::uint32_t kind = kStatic;
+    std::uint32_t id = 0;       // the catalogue's number, where the static has one
+    std::uint32_t rva = 0;      // kStatic: the static
+    std::uint32_t offset = 0;   // of the 32-bit field, below kStaticSpan or kPlayerSpan
+    std::uint32_t bit = 32;     // one bit of it, or 32: the whole field
+    bool fast = false;
+    bool values = false;        // its values are told
+    bool times = false;         // its changes' times are told
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint32_t manager_slot = 0;      // the characters manager's static
+    std::uint32_t main_player_word = 0;  // in the manager's object
+    std::vector<Field> fields;           // kMaxFields at most
+  };
+  explicit FieldWatch(Options options);
+  ~FieldWatch();
+  FieldWatch(const FieldWatch&) = delete;
+  FieldWatch& operator=(const FieldWatch&) = delete;
+
+  void mark(std::uint64_t now_us) noexcept;                     // the next span begins; any thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] FieldsFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
 }  // namespace en::gal::lodestar

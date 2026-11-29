@@ -3480,6 +3480,132 @@ TEST_CASE("in game: the watch takes for a clock's hours only a run that steps as
   CHECK(c.bits[0].hour_steps == 2);
 }
 
+TEST_CASE("in game: the watch of listed fields counts by span, and tells a value and a time only where asked") {
+  // Invented objects: a menus' object whose field reads 1, then 2, as two menus open; a loading object with a
+  // count; and a main player with a flag that is set while it rides and a bit that is set while it is dead.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x100), hero = w.mem.alloc(0x800);
+  const std::uint64_t menus = w.mem.alloc(0x100), loading = w.mem.alloc(0x80);  // the second ends sooner
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x10, hero);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(w.at("st_hud"), loading);
+  using Watch = lodestar::FieldWatch;
+  Watch::Options o;
+  o.image = &w.sys->image();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.main_player_word = 0x10;
+  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0x1C, 32, true, true, true});
+  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0xA4, 32, true, false, false});
+  o.fields.push_back({Watch::kStatic, 1011, rva(w.at("st_hud")), 0x44, 32, true, false, true});
+  o.fields.push_back({Watch::kPlayer, 0, 0, 0x790, 32, false, false, false});
+  o.fields.push_back({Watch::kPlayer, 0, 0, 0x538, 28, false, false, false});
+  o.fields.push_back({Watch::kPlayer, 0, 0, 0x7FE, 32, false, false, false});  // not a field's place: left out
+  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0x100, 32, true, false, false});  // past the span
+  Watch watch(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 50'000'000;
+  w.mem.put<std::uint32_t>(loading + 0x44, 7);
+  w.mem.put<std::uint32_t>(hero + 0x7A0, 0x1234'5678);  // a number of the character's the watch never tells
+  // Thirty milliseconds a step, as the reader's thread goes.
+  const auto run = [&](std::uint32_t ms) {
+    for (std::uint32_t t = 0; t < ms; t += 30) {
+      now += 30'000;
+      reader.begin_tick();
+      if (watch.due(now)) watch.step(gt, reader, now);
+    }
+  };
+  run(3000);                                        // span 0: all quiet
+  watch.mark(now);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 1);       // span 1: the first menu
+  run(3000);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0);
+  run(1500);
+  watch.mark(now);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 2);       // span 2: the second menu, and the player rides
+  w.mem.put<std::uint32_t>(hero + 0x790, 1);
+  run(3000);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0);
+  w.mem.put<std::uint32_t>(hero + 0x790, 0);
+  watch.mark(now);
+  w.mem.put<std::uint32_t>(loading + 0x44, 8);     // span 3: a loading screen, and the player dead for a while
+  w.mem.put<std::uint32_t>(hero + 0x538, 1u << 28);
+  run(3000);
+  w.mem.put<std::uint32_t>(hero + 0x538, 0);
+  run(2000);
+  const lodestar::FieldsFound f = watch.found();
+  REQUIRE(f.fields.size() == 5);
+  CHECK(f.fast_passes >= 140);                      // ten a second over some 15.5 s
+  CHECK(f.fast_passes <= 160);
+  CHECK(f.slow_passes >= 15);
+  CHECK(f.slow_passes <= 16);
+  CHECK(f.absent == 0);
+  REQUIRE(f.mark_ms.size() == 3);
+  CHECK(f.mark_ms[0] >= 2900);
+  CHECK(f.mark_ms[0] <= 3100);
+  const lodestar::FieldTold& screen = f.fields[0];
+  CHECK(screen.offset == 0x1C);
+  CHECK(screen.fast);
+  CHECK(screen.looks == f.fast_passes);
+  CHECK(screen.changes == 4);
+  CHECK(screen.values_seen == 3);
+  CHECK(screen.values == std::vector<std::uint32_t>{0, 1, 2});
+  CHECK(screen.change_to == std::vector<std::uint32_t>{1, 0, 2, 0});
+  REQUIRE(screen.change_ms.size() == 4);
+  CHECK(screen.change_ms[0] >= f.mark_ms[0]);       // within a tenth of a second of the change
+  CHECK(screen.change_ms[0] <= f.mark_ms[0] + 130);
+  CHECK(screen.set_by[0] == 0);
+  CHECK(screen.set_by[1] >= 28);
+  CHECK(screen.set_by[2] >= 28);
+  CHECK(screen.set_by[3] == 0);
+  CHECK(screen.changes_by[1] == 2);
+  // The second field of the same object: counted in the same copies, and nothing told of its values or times.
+  CHECK(f.fields[1].looks == screen.looks);
+  CHECK(f.fields[1].changes == 0);
+  CHECK(f.fields[1].values.empty());
+  CHECK(f.fields[1].change_ms.empty());
+  // The count: one change, a rise by one, with its time and no value.
+  const lodestar::FieldTold& count = f.fields[2];
+  CHECK(count.changes == 1);
+  CHECK(count.rose == 1);
+  CHECK(count.changes_by[3] == 1);
+  CHECK(count.change_ms.size() == 1);
+  CHECK(count.change_to.empty());
+  CHECK(count.values.empty());
+  CHECK(count.values_seen == 2);
+  // The main player's: once a second, counts only.
+  const lodestar::FieldTold& ride = f.fields[3];
+  CHECK_FALSE(ride.fast);
+  CHECK(ride.looks == f.slow_passes);
+  CHECK(ride.set >= 2);
+  CHECK(ride.set <= 4);
+  CHECK(ride.set == ride.set_by[2]);
+  CHECK(ride.values.empty());
+  CHECK(ride.change_ms.empty());
+  const lodestar::FieldTold& dead = f.fields[4];
+  CHECK(dead.bit == 28);
+  CHECK(dead.set >= 2);
+  CHECK(dead.set <= 4);
+  CHECK(dead.set == dead.set_by[3]);
+  // The main player gone: counted, and nothing read of it.
+  w.mem.put<std::uint64_t>(manager + 0x10, 0);
+  run(2000);
+  const lodestar::FieldsFound gone = watch.found();
+  CHECK(gone.absent >= 1);
+  CHECK(gone.fields[3].looks == ride.looks);
+  // The report holds the menu's values and no number of the character's.
+  lodestar::Found found;
+  found.fields = gone;
+  const auto text = lodestar::write_report(found);  // refused where a key is not the vocabulary's
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"field_watch\"") != std::string::npos);
+  CHECK(text->find("\"values_told\": [0, 1, 2]") != std::string::npos);
+  CHECK(text->find("305419896") == std::string::npos);
+}
+
 TEST_CASE("in game: the scan by phases tells where a field or a bit fits the tester's phases, and never a value") {
   // Invented objects. A menus' object with a field that is 1 while the menu is open, and a flags' word of which
   // one bit is set then while its low bits never keep still. A part of the main player with a field that reads 3

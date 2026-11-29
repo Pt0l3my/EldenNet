@@ -189,6 +189,10 @@ class ErBackend final : public proto::GameBackend {
     // whether it reads a handle (neither nothing nor all ones), and, in a call that reads the near characters'
     // fields, whether that handle is one of theirs. The handle itself is not given.
     bool lock_read = false, lock_set = false, lock_near = false;
+    // The count of loading screens and the main player's ride state (the twenty-fourth round), each as read
+    // where the layout binds it: leads, for the caller to count and to see change, and to tell no value of.
+    std::optional<std::uint32_t> load_counter;
+    std::optional<std::uint32_t> ride;
     // The save data's count of deaths, where the layout binds it, in every call that reads the save data's object.
     // The caller is to tell no more of it than whether it was there and how it changed.
     std::optional<std::uint32_t> deaths;
