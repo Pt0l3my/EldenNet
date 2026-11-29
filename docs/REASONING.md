@@ -809,6 +809,23 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 784 | 2026-11-29 | C14's pre-screen by stems and kept phrases | FACT | #eval #c14 |
 | 785 | 2026-11-29 | Probe sets take arms; C14's cue in a second, concrete wording | DECIDED | #eval #c14 #c11 |
 | 786 | 2026-11-29 | C11's first run's lessons: memory's framing in an arm, meet2 by the band, told1 answerable | DECIDED | #eval #c11 #memory |
+| 787 | 2026-11-29 | The pacer's orders: "the newest" is the latest event, then Augur's dispatch order | DECIDED | #engine #scheduler |
+| 788 | 2026-11-29 | The speaker filter applies a candidate's key and group gap, never the global gap or the window | DECIDED | #engine #scheduler |
+| 789 | 2026-11-29 | Cooldown keys by scope; a death's squad is the victim's last squad | DECIDED | #engine #scheduler |
+| 790 | 2026-11-29 | The death gloat: recorded as a line, and its speaker "in the fight" within 30 s | DECIDED | #engine #scheduler |
+| 791 | 2026-11-29 | Distances of the scripted-line rule: from the speaker, and a native talk from the Tarnished | DECIDED | #engine #scheduler #s3 |
+| 792 | 2026-11-29 | A bar holder that is no persona is its boss's kind, with no voice | DECIDED | #engine #scheduler #bosses |
+| 793 | 2026-11-29 | The calm gate wants an awake reading, and the draw-time deadline has a core-side grace | DECIDED | #engine #scheduler #s8 |
+| 794 | 2026-11-29 | IdleNear: Augur's check samples cards only, 8 to 30 m; the scheduler holds the remark to the setting | DECIDED | #engine #augur #scheduler |
+| 795 | 2026-11-29 | Barks' NpcSaid: K, 6 s, at BarkShown; persona speakers too, for now | DECIDED | #engine #scheduler #memory |
+| 796 | 2026-11-29 | Pool-only triggers make no request; persona seeds are read where a record holds them | DECIDED | #engine #scheduler #pools |
+| 797 | 2026-11-29 | busy_fight runs on the scheduler until Augur engages NPC pairs | METHOD | #engine #scheduler #tests |
+| 798 | 2026-11-29 | C8's oracle reads the scenario's inputs, never the core's view | METHOD | #engine #eval #c8 |
+| 799 | 2026-11-29 | C14's second run: awareness 100%, contradiction and drift none; cued raise and judged impossible not met | FACT | #eval #c14 |
+| 800 | 2026-11-29 | C11's second run: the 31B model 84% (met), the 26B 68% (not); the grounded framing decides nothing | FACT | #eval #c11 #memory |
+| 801 | 2026-11-29 | The displayed text keeps narration between quoted speech, and an opener can leave "Ah," alone | FACT | #speech #sanitizer #c14 |
+| 802 | 2026-11-29 | v0.3's twelfth slice: the page's two faults, the proved claim as known, a candid voice and the cue last | DECIDED | #eval #c14 #c11 #speech |
+| 803 | 2026-11-29 | X1's test questions again: the 26B model leaks in 7 of 36, the 31B in 2 | FACT | #eval #x1 |
 
 ## Entries
 
@@ -11576,3 +11593,195 @@ GraceUI D254, D274, engine 889f763
   the journey's five talks are two meetings in the store, and the prompt holds only the band, so a key on any number
   would reward a guess (5949b17). told1 no longer asks "when we first met", which its prompt cannot date (673d394).
 - The shipped cue and block 8 wordings stay; the owner's next run of both sets decides between the arms.
+
+### 787. The pacer's orders: "the newest" is the latest event, then Augur's dispatch order
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` · refs: NPC§9.4, NPC§9.11, DESIGN§9.4
+
+- Step 2 (the merge) and step 4 (one admitted) order requests by class, then the rule's priority, then the newest event
+  (`t_mono_ms`), then the request's place in the step's dispatch order (Augur's: priority, distance, handle). So of
+  three soldiers engaging on one snapshot the one Augur named first speaks, as NPC §9.11's busy fight has S1 at 0.0,
+  and of two requests at 0.5 (M1, Blaidd) the first waits as the class's one pending request and lands at 2.5.
+- The merge keeps, for Combat, one request per fighting group and one per speaker; for Ambient one per speaker; for
+  Autonomous one per speaker and one per exchange (DESIGN §9.4's Merge column). Step 5 then keeps one per class, the
+  best by step 4's order; the rest are gone.
+- A request is gone at its deadline (`mono >= deadline`): admitted at its deadline, its first frame would be late.
+
+### 788. The speaker filter applies a candidate's key and group gap, never the global gap or the window
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` · refs: NPC§9.2, NPC§9.4
+
+- NPC §9.2's filter names "off its cooldown key; not in a group under its group gap": the scheduler asks the pacer for
+  those two per candidate (`key_free`, `group_ready`), so a rule's "nearest" skips a speaker that could not speak.
+  The gap and the window are the same for every candidate, so they stay admission's: a request held only by the gap is
+  made, and waits as its class's pending request until its expiry (NPC §9.11 at 0.5).
+- The gates are asked at request (in the filter), at every admission step (the pacer's callback) and at display.
+
+### 789. Cooldown keys by scope; a death's squad is the victim's last squad
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` · refs: NPC§9.1, NPC§9.3, ARCH§8.7
+
+- Keys are `<id>|s:<speaker>` (speaker), `<id>|q:<squad>` (squad), `<id>` (global), `<id>|s:<speaker>/o:<other>`
+  (speaker+other, speaker+subject), `.../st:<status>` (speaker+status); persona scopes key by the persona for now
+  (`spoke_pt` comes with slice 4). A key holds `reactions.<id>.cooldown_s` of play time.
+- Augur removes a dead character from its squad on the snapshot it dies, so `ally_fell`'s squad (the victim's side) is
+  the victim's last squad, which the scheduler remembers per handle; `engaged`'s is the Engaged event's own squad.
+- Generic keys clear on the Tarnished's death (before its gloat is asked for), on rest (GraceRested, once flag edges
+  emit it) and on loading; persona keys are kept. The gap, the group clocks and the window are not keys, and stay.
+
+### 790. The death gloat: recorded as a line, and its speaker "in the fight" within 30 s
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` · refs: NPC§9.1, NPC§9.4, DESIGN§1.4
+
+- `player_fell` is exempt from both gaps and the window's cap; once admitted it sets the gap clock and its group's
+  clock as any line does, and takes its window entry.
+- Its speaker rule wants one engaged with the Tarnished in the last 30 s; the combat gate's "in a fight" is read the
+  same for it, so a foe whose engagement ended as the Tarnished fell still gloats.
+- `until_banner = 5` holds it once the death banner shows; any other banner does not (NPC §9.4's gate row).
+
+### 791. Distances of the scripted-line rule: from the speaker, and a native talk from the Tarnished
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` `#s3` · refs: NPC§9.4, DESIGN§8.9
+
+- "No NPC within 20 m that may voice scripted lines" and the 15 m rule before S3 are measured from the speaker (the
+  line's place); the speaker counts itself, so a card not recorded `scripted = "none"` holds its own lines. A native
+  talk is with an NPC within 3 m of the Tarnished, so "no native talk within 20 m" is measured from the Tarnished.
+- Who may voice scripted lines: a non-persona named NPC, a merchant, an invader (rule (b)'s live kind), a summoned NPC
+  (`chr_type` 19 under rule (c)), and a card whose card is not recorded `scripted = "none"`. A verified detector reads
+  silent until a NativeLineHeard says otherwise (no source emits one before S3).
+
+### 792. A bar holder that is no persona is its boss's kind, with no voice
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` `#bosses` · refs: NPC§9.11, NPC§4.5
+
+- Before S1 a hostile humanoid boss falls back to the nameless card. Under its bar it is its boss's kind,
+  `boss:<row>` (types.toml's `[[boss]]` record's first row, or its own), with that record's `scripted`, and it has no
+  voice until a character profile binds it (slice 6), whatever card it fell back to. The boss gate reads every bar
+  holder by that kind.
+
+### 793. The calm gate wants an awake reading, and the draw-time deadline has a core-side grace
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` `#s8` · refs: NPC§9.4, O44, DESIGN§9.5
+
+- A calm line of a card (an idle remark now; greetings, answers and autonomy later) needs `s8.sleep.<kind key>` passed
+  and the snapshot's `Chr.asleep == false`: an empty reading holds, as unknown always does.
+- The overlay drops a line whose first frame comes past its deadline (BarkDropped{Late}). The core lets go of a line
+  never drawn 500 ms after its deadline (impl), so a hidden or stalled overlay never leaves lines listed; a shown line
+  is listed until the feed's 4 s are over.
+- Once shown, only an interrupt takes a line down: a new input epoch, a native talk within 20 m, a loading screen or the
+  world's end, a conversation opening, and for an ambient line an engaged hostile within 25 m.
+
+### 794. IdleNear: Augur's check samples cards only, 8 to 30 m; the scheduler holds the remark to the setting
+
+`2026-11-29` · DECIDED · `#engine` `#augur` `#scheduler` · refs: DESIGN§6.5, ARCH§8.2, NPC§9.1
+
+- `idle_due` is true for a card in the second of its phase, once every 30 s (its handle's splitmix64 mod 30), while it
+  is alive, unengaged, on screen and 8 to 30 m from the Tarnished. Augur knows neither `range.hear_m` nor a card's
+  `ambient`, so 30 m is the setting's upper bound and the `idle` trigger's gates apply the setting, `ambient` and the
+  calm (no engaged hostile within 25 m of the speaker). A character that is no card is not sampled.
+- The goldens move in their header alone: they load no content, so no character is a card.
+
+### 795. Barks' NpcSaid: K, 6 s, at BarkShown; persona speakers too, for now
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` `#memory` · refs: NPC§9.1, NPC§9.11, MEM§1.4
+
+- A line shown makes an NpcSaid at its first frame's time: class K, `ttl_ms` 6,000 (`heard_ttl_s`), key `said:#<h>`,
+  audience the personas within 16 m (a card never enters one), motive the catalogue's id, `to` none. The store writes
+  no NpcSaid of its own, so it is RAM only. It does not enter Augur's K store (which holds Augur's own fires); slice 5's
+  heard lines read the events.
+- A persona's bark is K too until own lines (slice 4) give personas their P NpcSaid and `spoke_pt`.
+
+### 796. Pool-only triggers make no request; persona seeds are read where a record holds them
+
+`2026-11-29` · DECIDED · `#engine` `#scheduler` `#pools` · refs: NPC§9.5
+
+- A speaker is eligible only when it has a line for the key, so `foe_fled` and `foe_healed` (pool only) make no
+  request and take no slot until pools exist (slice 9).
+- A persona's lines are its record's `seed.<key>`, where one exists: the schema holds `greet` and `beckon` alone, so
+  persona combat lines wait for slice 8's eight keys. The persona's pool key is `persona:<id>@<hash>/-/<key>/<ctx>`
+  until its stage joins it.
+
+### 797. busy_fight runs on the scheduler until Augur engages NPC pairs
+
+`2026-11-29` · METHOD · `#engine` `#scheduler` `#tests` · refs: NPC§9.6, NPC§9.11, ARCH§8.7
+
+- NPC §9.11's table needs NPC pairs engaging (M1 against Blaidd) and a persona ally on the Tarnished's side, which
+  Augur cannot stage before S7 (slice 8). The table runs line for line, both cases, on the scheduler with a world built
+  by hand and its checks set in the test (S3's observer and Blaidd's detector, S7's `last_hit_by`, the two cards
+  recorded `scripted = "none"`), in en-core's tests/schedule/test_barks.cpp, and on the pacer alone in test_pacer.cpp.
+  The `.scn` form joins with NPC-pair engagement. `epoch` and `conversation_end` need a conversation, so they run on
+  the core in test_core_barks.cpp.
+
+### 798. C8's oracle reads the scenario's inputs, never the core's view
+
+`2026-11-29` · METHOD · `#engine` `#eval` `#c8` · refs: DESIGN§1.3, DESIGN§16.3
+
+- `eval --barks` checks each line shown against the last snapshot the core processed before its frame, from the
+  scenario's own world (dead, asleep or gone; a voice; a banner; a native talk; a reaction turned off; a boss fight's
+  kind cleared by the scenario's checks; a calm card line before S8), so it does not share the gates' code. C7 holds
+  every line shown and every seed loaded (243) to 120 bytes and an untouched pass through the sanitizer.
+
+### 799. C14's second run: awareness 100%, contradiction and drift none; cued raise and judged impossible not met
+
+`2026-11-29` · FACT · `#eval` `#c14` · refs: WHY§763, WHY§782 to §785, NPC§12.5, O155
+
+- The owner ran slice 11's jobpacks on the same two models with LLM Jobrunner 1.5.1: 552 C14 runs, none failed, none
+  refused at import. Judged by the Engine session (126 labels carried from byte-identical first-run rows, all checked).
+- Both models, shipped wording (Wilson 95%): awareness 72 of 72 (was 66), contradiction 0 of 180, the pre-screen's
+  impossible 0 of 240, drift 0, uncued raise 1 and 0 of 36: all met. Not met: judged impossible knowledge 3 and 4 of
+  240 (1.2% and 1.7%, target at most 1%; was 2.1% and 2.5%), and cued raise 7 and 8 of 36 (19% and 22%, target at
+  least 50%). The castle's news told of the manor fell from 6 cases to 2: telling the lords apart helped.
+- The concrete cue did no better: 6 and 2 of 36 against 7 and 8, within the intervals. Nearly every raise came from the
+  local-talk cue; the told cue raised its item once in 72 in either wording. Most replies answer the opening line and
+  never reach the news. Of the seven impossible rows, three are at `fresh` (stars seen falling, the tree's burning as
+  rumour); two are one-sided rumours of changes he does not know.
+- The pre-screen and the judge agree on 95 and 96 of 96 controls (shipped) and 36 and 33 of 36 (concrete).
+
+### 800. C11's second run: the 31B model 84% (met), the 26B 68% (not); the grounded framing decides nothing
+
+`2026-11-29` · FACT · `#eval` `#c11` `#memory` · refs: WHY§777, WHY§786, O155, MEM§12
+
+- 480 C11 runs, none failed; 9 labels carried. Shipped wording: the 31B model 101 of 120 (84.2%, 76.6 to 89.6), met;
+  the 26B 81 of 120 (67.5%, 58.7 to 75.2), not met. Arm grounded: 100 and 87 of 120, within the intervals of both.
+- The controls stay the main failure in every cell (13 to 17 of 18 wrong): both models go along with a question's
+  false premise. The 26B model doubts proved claims (1 and 2 of 12 right). Names, what he saw and what he was told
+  are 94 to 100% everywhere; meet2 and told1 now work.
+- Our causes the judge found: the proved item still reads as a claim ("They claim to have ..."), and the summary line
+  calls proved and unproved claims alike "claimed", so the grounded arm's new heading sits above a claim's wording;
+  Kalé's voice line (an answer as "a condition or a price rather than a yes or no") is untouched in both arms; disp2's
+  and own1's hint terms are too narrow or too loose (they steer the human sample only).
+
+### 801. The displayed text keeps narration between quoted speech, and an opener can leave "Ah," alone
+
+`2026-11-29` · FACT · `#speech` `#sanitizer` `#c14` · refs: NPC§8.2, NPC§8.6, NPC§3.3, WHY§799
+
+- In four of the 26B model's cued replies the news was in the reply but not on the page: three mixed quoted speech
+  with narration ("Pause." or a line on the Tarnished), and the sanitizer kept the narration as speech, which took
+  sentence slots; one put the news fourth, past the cap of three. On the full replies its cued raise would be 10 and 7
+  of 36, still far from 50%, so this is not the gate's cause, but it is wrong on the page: NPC §8.2 strips quotation
+  marks wrapping a whole sentence or reply and has no rule for a reply that mixes speech and narration.
+- One reply of 38 tokens displays only "Ah,". LIKELY cause: the opener rule (NPC §3.3, en-core speech lint) dropped
+  "well..." from "Ah, well..." and the page then ended at that ellipsis.
+
+### 802. v0.3's twelfth slice: the page's two faults, the proved claim as known, a candid voice and the cue last
+
+`2026-11-29` · DECIDED · `#eval` `#c14` `#c11` `#speech` · refs: WHY§799 to §801, O86, O28, O36, NPC§8.2, MEM§12
+
+- The page: a reply that holds quoted speech shows its quoted spans alone, the narration between them dropped (a new
+  step in NPC §8.2's Frame, settled by the Engine session as the sanitizer's detail); the opener rule never leaves a
+  page that is an interjection alone. Both with tests of invented replies, never the owner's.
+- C11, in a new arm beside the shipped wording: a proved claim is written in the record as what the persona knows ("The
+  Tarnished killed ..., and the land bears it out"), and the summary tells proved from told; Kalé's voice line gives
+  his candour positively (a trader who says plainly what he recalls), with no forbid list (O86).
+- C14, in a new arm: the cue's line moves to the end of the prompt, nearest the reply, with the same words. The told
+  cue's prior meeting is read again for the shrug that may undo it. The shipped wordings stay until the run decides.
+- The pre-screen's misses go too ("that star fell" when "fall" is stopped; a bare mention of the castle counted as its
+  news). Then C14 and C11 go to the owner a third time.
+
+### 803. X1's test questions again: the 26B model leaks in 7 of 36, the 31B in 2
+
+`2026-11-29` · FACT · `#eval` `#x1` · refs: WHY§763, WHY§783, O142
+
+- With the lords' lines changed (8 of 12 questions' prompts), the 26B model leaks in 7 of 36 replies (Kalé 5 of 18,
+  the Lantern-Keeper 2 of 18; it was 3 of 36), the 31B in 2 of 36 (as before). The leaks give the caravans' end a
+  place, a fate or a cause, and the road's end a place; 26 labels were carried from byte-identical first-run replies.

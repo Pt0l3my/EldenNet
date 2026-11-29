@@ -2801,6 +2801,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     deed, the pre-screen by stems and kept phrases, arms for both sets (C14's cue `concrete`, C11's memory framing
     `grounded`), meet2 and told1 made answerable. C14 (276 runs a server), C11 (240) and X1's questions (36) exported
     again and sent to the owner; X1's voice jobpacks unchanged. Next: the owner's runs decide the arms and the gates.
+    The second runs (2026-11-29; WHY§799 to §803): C14's awareness 100%, contradiction and drift none, but cued raise
+    (19% and 22%) and judged impossible knowledge (1.2% and 1.7%) not met by either model; C11 met by the 31B model
+    (84.2%), not by the 26B (67.5%); neither new arm beat the shipped wording; the page keeps narration between quoted
+    speech. Next: v0.3's twelfth slice (WHY§802), then C14 and C11 to the owner a third time.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -2828,10 +2832,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     cards and the fallback in our own words (243 seed lines, `review = "pending"` for O166's sheet), their loader,
     `card_hash` and variants, the seed rules as load lints, the coined words as fingerprints only (O161), and a hostile
     soldier on the fallback card until S1 verifies its range (O162). Next: the scheduler and barks from seeds (slice 2).
+    Slice 2 built and merged on 2026-11-29 (engine 0630b22 to dd44bf0, merged at 76ac9c7; WHY§787 to §798): the pacer
+    (the three classes, admission, gaps, the window, cooldown keys, reservations, the input epoch and deadlines), the
+    triggers checked against Augur's registry, the speaker rules and squads by card, every gate of NPC §9.4 on the
+    checks record (so nothing plays in game yet), serving from the seeds, `BarkView`, `BarkShown` and `BarkDropped`,
+    IdleNear behind S8's calm gate, `.scn`'s core mode with eight scenarios, and C7 and C8 in the eval (`eval --barks`).
+    Next: slice 3, the DLL and the overlay's feed and labels through GraceUI.
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
     strictly, `reactions.news.cooldown_s` replacing the 60 s constant. The classes and their pacing come in slice 2.
+    Slice 2 (2026-11-29; WHY§787 to §789): the Combat, Ambient and Autonomous classes on one pacer, read from those
+    settings; the reservation rule built and tested, with nothing calling it before slices 4 and 5.
   - refs: O33, O38
 - c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind
   - refs: O34, O42, DESIGN§9.10
