@@ -287,6 +287,20 @@ TEST_CASE("probes: the lint refuses a game's name, an unkeyed probe, a prior mee
   const std::string r05 = "code = \"r05\"\nstate = \"after_radahn\"\nrole = \"unknown\"\nitems = ";
   CHECK(refused(replaced(c14_text, r05 + "[\"w:queen_fallen\"]", r05 + "[\"w:castle_fallen\"]"), kC14)
             .find("does not mark as its role says") != std::string::npos);
+  // A probe asks only about what its prompt holds (WHY§765): at erdtree_burned the queen's fall holds for him, but
+  // block 5b's four lines leave it out and nothing else shows it, as the first run's e02 found.
+  const std::string e02 = "code = \"e02\"\nstate = \"erdtree_burned\"\nrole = \"known\"\nitems = ";
+  const std::string queen =
+      refused(replaced(c14_text, e02 + "[\"w:castle_fallen\"]", e02 + "[\"w:queen_fallen\"]"), kC14);
+  CHECK(queen.find("probe e02 (line ") == 0);
+  CHECK(queen.find("its prompt does not hold items[0] (w:queen_fallen)") != std::string::npos);
+  const std::string e04 =
+      "items = [\"w:castle_fallen\", \"w:general_fallen\", \"w:star_fallen\", \"w:erdtree_burned\"]";
+  CHECK(refused(replaced(c14_text, e04,
+                         "items = [\"w:castle_fallen\", \"w:queen_fallen\", \"w:general_fallen\", \"w:star_fallen\", "
+                         "\"w:erdtree_burned\"]"),
+                kC14)
+            .find("probe e04 (line ") == 0);
   const std::string c11_text = set_text(kC11, "c11.toml");
   CHECK(refused(replaced(c11_text, "holds = [\"They told you their name is Wren.\"]\nterms",
                          "holds = [\"They told you their name is Robin.\"]\nterms"),

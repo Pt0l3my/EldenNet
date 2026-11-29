@@ -177,7 +177,9 @@ struct ProbeBuild {
 // Every probe's item, each prompt rendered by the core after its recorded history; the set's lint first (its counts,
 // every probe keyed, no game text in a probe's line, each prior meeting resolving to a row the eval can realise), then
 // what each prompt rendered checked against what the set says of it (the key's lines held, the cue as the row expects,
-// the since-line where a meeting was recorded). The first problem, never quoting a value but the set's own codes.
+// the since-line where a meeting was recorded, and each item a known probe asks about shown: by its line in block 5b
+// or a cue's, or by its short in the since-line or a cue, WHY§765). The first problem, never quoting a value but the
+// set's own codes.
 [[nodiscard]] proto::Expected<ProbeBuild, std::string> build_probe_items(const ProbeSet& set);
 
 // The set's one jobpack, within Jobrunner's caps.

@@ -493,9 +493,13 @@ prompt rendered by the real core after a recorded history of ours, and each item
   the conversation at the prior state runs once with its store kept, and the probe opens that store again `met_h`
   hours of play later. So 6 cued slots (36 replies) and 10 uncued controls (60, 18 of them with a since-line). The
   build checks what each prompt rendered against the set: each cue slot's cue as its row expects, the control's
-  since-line without a cue, and neither anywhere else. A row with `world_cued`, a later native talk or unverified
-  flags cannot come from a recorded meeting and is refused; Kalé's controls reach no cue by the 6 h of local talk or
-  by news that never came by his own ground.
+  since-line without a cue, and neither anywhere else; and a probe asks only about what its prompt holds (WHY§765):
+  each item of a known probe shows in its prompt, by its line in block 5b (the persona's tie line, else the world
+  stage's line, else the step's `heard`) or a cue's, or by its short in the since-line or a cue, and a set whose probe
+  asks after an item that block 5b's four lines leave out (MEM §12.6) and nothing else shows is refused, naming the
+  probe. The queen's fall at `erdtree_burned` is such an item, so e02 asks after the castle. A row with
+  `world_cued`, a later native talk or unverified flags cannot come from a recorded meeting and is refused; Kalé's
+  controls reach no cue by the 6 h of local talk or by news that never came by his own ground.
 - **C11, the memory set** (`tests/c11/c11.toml`): 20 probes of Kalé after the journey of
   `tests/scenarios/talk/c11-journey.toml` (MEM §2.8's worked example as `wren_and_kale` runs it, then a claim that
   stays a claim) and a reload: the journey runs once with its store kept, and each probe opens a copy of that store

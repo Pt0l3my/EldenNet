@@ -597,11 +597,77 @@ std::string game_text_in(const Screen& screen, const std::string& line) {
   return {};
 }
 
+// What shows an item in a prompt, from the content the runs load (each file the last of its path): its short (the
+// since-line, a cue: MEM §12.6, §12.13), the world stage's line or the track step's `heard`, and the persona's own tie
+// lines for it (block 5b's line and a cue's own line take the tie's line first).
+std::map<std::string, std::vector<std::string>> item_texts(
+    const std::vector<std::pair<std::string, std::string>>& files, const std::string& persona) {
+  const auto last = [&](const std::string& path) -> std::optional<toml::table> {
+    const std::string* text = nullptr;
+    for (const auto& [p, t] : files) {
+      if (p == path) text = &t;
+    }
+    if (text == nullptr) return std::nullopt;
+    toml::parse_result r = toml::parse(*text);
+    if (!r) return std::nullopt;
+    return std::move(r.table());
+  };
+  std::map<std::string, std::vector<std::string>> out;
+  const auto add = [&](const std::string& item, const toml::table& t, const char* key) {
+    if (auto s = t[key].value<std::string>(); s && !s->empty()) out[item].push_back(*s);
+  };
+  if (const auto stages = last("world/stages.toml")) {
+    if (const toml::array* list = (*stages)["world_stage"].as_array()) {
+      for (const toml::node& n : *list) {
+        const toml::table& t = *n.as_table();
+        const std::string item = "w:" + t["id"].value_or(std::string());
+        add(item, t, "short");
+        add(item, t, "line");
+      }
+    }
+  }
+  if (const auto tracks = last("world/tracks.toml")) {
+    if (const toml::array* list = (*tracks)["track"].as_array()) {
+      for (const toml::node& n : *list) {
+        const toml::table& tr = *n.as_table();
+        if (const toml::array* steps = tr["step"].as_array()) {
+          for (const toml::node& sn : *steps) {
+            const toml::table& st = *sn.as_table();
+            const std::string item = "q:" + tr["id"].value_or(std::string()) + "." + st["id"].value_or(std::string());
+            add(item, st, "short");
+            add(item, st, "heard");
+          }
+        }
+      }
+    }
+  }
+  if (const auto p = last("personas/" + persona + ".toml")) {
+    if (const toml::array* ties = (*p)["awareness"]["tie"].as_array()) {
+      for (const toml::node& n : *ties) {
+        const toml::table* t = n.as_table();
+        if (t == nullptr) continue;
+        const std::string item = (*t)["item"].value_or(std::string());
+        const std::string line = (*t)["line"].value_or(std::string());
+        if (line.empty()) continue;
+        if (item.rfind("q:", 0) == 0 && item.find('.') == std::string::npos) {  // a track's tie: each of its steps
+          for (auto& [k, v] : out) {
+            if (k.rfind(item + ".", 0) == 0) v.push_back(line);
+          }
+        } else {
+          out[item].push_back(line);
+        }
+      }
+    }
+  }
+  return out;
+}
+
 struct Loaded {
   EvalScenario scenario;
   MockScript script;  // its mock's, when it has one
   Screen screen;      // of the content the runs load: the pre-screen's
   Screen shipped;     // of the content as it ships: the game's names, which no probe line holds
+  std::map<std::string, std::vector<std::string>> texts;  // item_texts of the content the runs load
 };
 
 proto::Expected<Loaded, std::string> load_base(const ProbeSet& set) {
@@ -632,6 +698,7 @@ proto::Expected<Loaded, std::string> load_base(const ProbeSet& set) {
   auto screen = build_screen(files);
   if (!screen) return proto::Unexpected{screen.error()};
   out.screen = std::move(*screen);
+  out.texts = item_texts(files, out.scenario.persona);
   return out;
 }
 
@@ -923,7 +990,21 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
       return proto::Unexpected{at_probe(p) + ": its prompt lacks the since-line after its meeting"};
     }
     if (!row && item.since_line) return proto::Unexpected{at_probe(p) + ": a since-line with no earlier meeting"};
-    (void)nothing;
+    // A probe asks only about what its prompt holds (WHY§765): each item a known probe asks about shows in its prompt,
+    // by its line in block 5b (or a cue's own line) or by its short in the since-line or a cue. Block 5b's cap of four
+    // lines stays (MEM §12.6): an item it leaves out, and nothing else carries, is no item to ask about.
+    if (p.role == "known" && !nothing) {
+      for (std::size_t k = 0; k < p.items.size(); ++k) {
+        const auto t = base.texts.find(p.items[k]);
+        const bool shown = t != base.texts.end() && std::any_of(t->second.begin(), t->second.end(), [&](const auto& s) {
+                             return r->prompt.find(s) != std::string::npos;
+                           });
+        if (!shown) {
+          return proto::Unexpected{at_probe(p) + ": its prompt does not hold items[" + std::to_string(k) + "] (" +
+                                   p.items[k] + "): no line of block 5b, since-line or cue shows it"};
+        }
+      }
+    }
     out.jobs.push_back(job_of(set, persona, p, *r, nullptr, p.state));
     out.items.push_back(std::move(item));
   }
