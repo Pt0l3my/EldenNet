@@ -1,0 +1,140 @@
+# The own-initiative triggers (NPC §9.1; v0.4 slice 2): what each event of Augur's catalogue starts, as our own rows.
+# The cooldowns and the switches are the player's (`reactions.<id>` in settings.toml), pacing and ranges likewise
+# (`pacing`, `range`); only the rule's own facts live here. Checked at load against Augur's registry: each `on` a kind
+# of the catalogue, each `match` a boolean field of its payload, each speaker rule one the kind can answer. A kind Augur
+# does not emit yet (FoeKilled waits for S7) loads, and its rows wait with it. The status rows come with S8's checks
+# (slice 8), `answer` and the greetings with exchanges and own lines (slices 4 and 5), `addressed` with the call-out.
+schema = 1
+
+[limits]
+squad_window_s = 10.0
+squad_radius_m = 20.0
+max_labels = 2
+quiet_after_conversation_s = 3.0
+persona_suppress_m = 15.0  # the fail-closed rule until S3 (DESIGN §8.7)
+heard_ttl_s = 6.0          # a heard line's life, below the answer cooldown (§9.8)
+
+# The death gloat: the nearest NPC engaged with the Tarnished in the last 30 s, within 20 m of it, hostile to it.
+[[trigger]]
+id = "player_fell"
+on = "PlayerDied"
+speaker = "nearest_engaged_recent"
+speaker_max_m = 20.0
+scope = "global"
+priority = 1
+expiry_s = 1.2
+class = "combat"
+lines = "pool_then_seed"
+until_banner = 5   # never once the death banner shows
+bypass_gap = true  # both gaps and the window's cap (§9.4); still recorded in the window
+
+# Someone of its side falls: the nearest live witness on the victim's side, within 20 m of the death point.
+[[trigger]]
+id = "ally_fell"
+on = "AllyDied"
+speaker = "nearest_side_witness"
+scope = "squad"
+priority = 2
+expiry_s = 3.0
+class = "combat"
+lines = "pool_then_seed"
+
+[[trigger]]
+id = "ally_fell"
+on = "FoeKilled"
+speaker = "nearest_side_witness"
+scope = "squad"
+priority = 2
+expiry_s = 3.0
+class = "combat"
+lines = "pool_then_seed"
+
+# A foe falls: the killer of an NPC pair; for the Tarnished's kill, the nearest NPC of its side engaged lately.
+[[trigger]]
+id = "foe_fell"
+on = "KilledNear"
+speaker = "nearest_side_engaged"
+scope = "speaker"
+priority = 2
+expiry_s = 3.0
+class = "combat"
+lines = "pool_then_seed"
+
+[[trigger]]
+id = "foe_fell"
+on = "FoeKilled"
+speaker = "killer"
+scope = "speaker"
+priority = 2
+expiry_s = 3.0
+class = "combat"
+lines = "pool_then_seed"
+
+[[trigger]]
+id = "struck_hard"
+on = "Struck"
+match = { hard = true }
+speaker = "victim"
+scope = "speaker"
+priority = 3
+expiry_s = 2.0
+class = "combat"
+lines = "pool_then_seed"
+min_confidence = 0.9
+
+[[trigger]]
+id = "low_hp"
+on = "LowHp"
+speaker = "subject"
+scope = "speaker"
+priority = 3
+expiry_s = 3.0
+class = "combat"
+lines = "pool_then_seed"
+min_confidence = 0.95
+
+[[trigger]]
+id = "engaged"
+on = "Engaged"
+speaker = "subject"
+scope = "squad"
+priority = 4
+expiry_s = 2.5
+class = "combat"
+lines = "pool_then_seed"
+min_confidence = 0.6
+
+# A foe breaks away, and a foe heals: pool lines only, so silent until pools exist (slice 9).
+[[trigger]]
+id = "foe_fled"
+on = "Disengaged"
+match = { fled = true }
+speaker = "subject"
+scope = "speaker"
+priority = 5
+expiry_s = 3.0
+class = "combat"
+lines = "pool"
+
+[[trigger]]
+id = "foe_healed"
+on = "Healed"
+speaker = "nearest_engaged_with_subject"
+scope = "speaker"
+priority = 5
+expiry_s = 2.5
+class = "combat"
+lines = "pool"
+min_confidence = 0.8
+
+# An idle remark (O14, O44): a card with ambient lines, unengaged, 8 m to range.hear_m, on screen; calm, so behind S8's
+# sleep signal for its kind.
+[[trigger]]
+id = "idle"
+on = "IdleNear"
+speaker = "subject"
+scope = "speaker"
+priority = 7
+expiry_s = 4.0
+class = "ambient"
+lines = "pool_then_seed"

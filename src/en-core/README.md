@@ -554,6 +554,45 @@ v0.4 is built offline (O158): who may speak is decided here, and nothing schedul
   `reactions`, `autonomy`, `pools` and `allow` reach the core in `Behaviour` (behaviour.hpp), within their bounds;
   `reactions.news.cooldown_s` is the news cue's cooldown (O30), no longer a constant.
 
+## The scheduler and barks from seeds (v0.4 slice 2; NPC §9.1–§9.6, DESIGN §9.4; O31, O44, O158)
+
+Every line an NPC starts itself goes through one scheduler (`src/schedule/`), built offline: every line stays silent
+behind its in-game check, as the shipped checks record holds nothing.
+
+- **The pacing core** (`schedule.hpp`): the classes `Combat` (P2), `Ambient` (P3) and `Autonomous` (P4); admission
+  steps 1 to 6 (expiry, the epoch and the gates; the merge per group and speaker; the gap, the group gap, the rolling
+  window and the cooldown keys; one admitted per step, the highest class first; one request waiting per class); the
+  reservation rule for live calls (a slot and the key held while a call is out, the gap again at display); `player_fell`
+  exempt from the gaps and the cap. Pacing values are play time, deadlines mono time. Generic keys clear on rest,
+  death and loading.
+- **The triggers** (`triggers.hpp`; content/eldenring/barks/triggers.toml): each row's catalogue id, the Augur kind it
+  is on, its boolean `match` fields, speaker rule, scope, priority, expiry, class and line source, checked at load
+  against Augur's registry (the kind in the catalogue and no reserved seam, each `match` a boolean payload field, the
+  rule one the kind can answer); cooldowns and switches stay the player's `reactions`. FoeKilled's rows wait for S7.
+- **The gates and the speaker rules** (`bark_world.hpp`): a `BarkWorld` the core builds from Augur's world and who.hpp
+  on every step, and `gate()`, the first gate that holds a line, at request and at display: the scripted-line rule
+  (20 m, and before S3 the 15 m rule and no persona line), the speaker's own scripted gate, S8's calm gate, the boss
+  fight's, the concealed gate (never concealed until its reads exist), the world's (loading, HUD, banner, epoch, a
+  conversation and its 3 s), the speaker's (alive, awake, a voice, allowed), the fight's range and an idle remark's
+  ring. Each reads the checks record: unknown means held. The speaker rules of NPC §9.2, ties within 2 m to the one on
+  screen, then the lower handle. Augur's squads, AllyDied's side and the stance's `ally` are by card (NPC §9.3).
+- **Serving** (`serving.hpp`): NPC §9.5's `pick_line`: generated lines (none until the pools), then seeds; never the
+  key's ring of 6, the speaker's set or the squad's last line; then the ring's oldest the speaker has not said; then the
+  speaker's least recently said (O31). The rng is BLAKE3 over the event, the speaker, the journey and a seed root (0 in
+  game). Rings, sets and squads' last lines live in RAM and clear on loading.
+- **The scheduler** (`barks.hpp`): each event against the triggers, the speaker by its rule among those the gates and
+  the pacer's key and group let speak, a request, one admission a step, the line picked, a `BarkView` in
+  `UiModel::barks` (deadline, epoch, the label's hold); `UiEvent::BarkShown` makes a K `NpcSaid` (6 s; `motive` the
+  catalogue's id; never stored), `BarkDropped` lets it go. Lines not yet shown meet the gates again each step; shown
+  ones only the interrupts (epoch, native talk within 20 m, loading, a conversation, a fight near an ambient line), and
+  go after the feed's 4 s. Pool-only triggers ask for nothing yet. `Core` steps it after the conversation, builds its
+  world from Augur's and who.hpp, gives the NpcSaid its id and audience, and lists its notes in `Outputs::barks`.
+- **Idle remarks** (the Ambient class; O14, O44): Augur's `idle_near` rule (content/eldenring/augur/ambient.toml)
+  makes a card's `IdleNear` once every 30 s in its phase second, while it is unengaged, on screen and 8 to 30 m away;
+  the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,
+  as every calm line of a card, to S8's sleep signal for its kind read awake. The shipped record verifies none, so in
+  game no idle remark plays; the seeds' `idle` lines serve it (the fallback card has none).
+
 ## Tests
 
 `en_core_tests` (doctest), on Linux with GCC and Clang and under Wine: the predicate's every clause alone, values not

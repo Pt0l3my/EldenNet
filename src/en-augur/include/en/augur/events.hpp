@@ -45,7 +45,33 @@ using ConvId = std::uint32_t;
 using ItemId = std::uint32_t;
 using LineId = std::uint32_t;
 enum class InputSource : std::uint8_t { Typed, Voice };
-enum class Motive : std::uint8_t { Reply };  // NPC §9.1's reaction types join when barks exist (v0.4)
+// Why an NPC said a line (NPC §9.1's catalogue, v0.4): a reply, one of the catalogue's reactions in its order
+// (en-core's Reaction, behaviour.hpp, follows the same order), or autonomy.
+enum class Motive : std::uint8_t {
+  Reply,
+  Engaged,
+  StruckHard,
+  LowHp,
+  AllyFell,
+  FoeFell,
+  PlayerFell,
+  FoeFled,
+  FoeHealed,
+  StatusSelf,
+  StatusPlea,
+  StatusWarn,
+  StatusFoe,
+  Idle,
+  GreetPlayer,
+  GreetNpc,
+  Answer,
+  StageTalk,
+  News,
+  SawKill,
+  SawVictory,
+  Autonomy,
+};
+inline constexpr std::size_t kMotiveCount = static_cast<std::size_t>(Motive::Autonomy) + 1;
 struct Opener {
   enum class Kind : std::uint8_t { Player, Npc };
   Kind kind = Kind::Player;

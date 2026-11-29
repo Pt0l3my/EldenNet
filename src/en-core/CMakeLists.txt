@@ -18,10 +18,11 @@ en_embed_files(${_en_builtin} INCLUDE en/core/core.hpp NAMESPACE en::core TYPE B
   FILES ${EN_AUGUR_RULE_FILES})
 # The shipped persona index and records (part B), the dialogue prompt's templates and the lint's lexicon (part A), the
 # world files that quest and world awareness reads (S11.3.c: the flag catalogue, regions.toml, the world stages and
-# tracks), and since v0.4 the identity files, the cards and the checks records (who.hpp), built in as the rule files
-# are: the shell adds the overrides folder's.
+# tracks), and since v0.4 the identity files, the cards, the checks records (who.hpp) and the triggers (triggers.hpp),
+# built in as the rule files are: the shell adds the overrides folder's.
 file(GLOB EN_CONTENT_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/content/eldenring/identity/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/archetypes/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/checks/*.toml
+  ${PROJECT_SOURCE_DIR}/content/eldenring/barks/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/personas/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/lexicon/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/flags/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/world/*.toml

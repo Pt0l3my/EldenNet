@@ -15,7 +15,7 @@ namespace en::augur {
 
 namespace {
 
-constexpr std::array<PayloadInfo, 29> kPayloads = {{
+constexpr std::array<PayloadInfo, 30> kPayloads = {{
     {PayloadId::Place, "place", "PlaceEntered", {"place_id", ""}},
     {PayloadId::BossStart, "boss_start", "BossFightStarted", {"fight_id", ""}},
     {PayloadId::BossOutcome, "boss_outcome", "BossFightEnded", {"fight_id", ""}},
@@ -45,6 +45,7 @@ constexpr std::array<PayloadInfo, 29> kPayloads = {{
     {PayloadId::PersonaDied, "persona_died", "PersonaDied", {"", ""}},
     {PayloadId::FoughtBeside, "fought_beside", "FoughtBeside", {"fight_id", ""}},
     {PayloadId::KilledNear, "killed_near", "KilledNear", {"", ""}},
+    {PayloadId::IdleNear, "idle_near", "IdleNear", {"", ""}},
 }};
 
 constexpr std::string_view kPriorityKey = "priority";
@@ -701,7 +702,6 @@ std::string_view waits_for(std::size_t kind) noexcept {
   if (k == "GraceRested" || k == "RestEnded" || k == "GraceLit" || k == "FlagChanged")
     return "flag edges, which need the flag catalogue and FlagWatch (v0.2)";
   if (k == "StageChanged") return "the knowledge subscriber, which emits it in code, not a rule (v0.3)";
-  if (k == "IdleNear") return "cards with ambient lines (v0.4)";
   if (k == "FoeKilled") return "S7's check of last_hit_by for NPC attackers (v0.4)";
   if (k == "StatusStarted" || k == "StatusEnded" || k == "StatusBurst") return "S8's statuses (v0.4)";
   if (k == "CameNear") return "speakers to greet: personas and cards, with the pacing core (v0.4; O147)";

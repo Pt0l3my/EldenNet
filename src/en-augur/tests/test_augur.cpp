@@ -257,6 +257,46 @@ TEST_CASE("CritLanded, AllyDied's witnesses on its side within 20 m, and no witn
   CHECK(r.augur.stats().refused >= 1);
 }
 
+// v0.4 (DESIGN 6.5; ARCH 8.2): IdleNear, a card's idle check every 30 s in its phase second, while it is unengaged, on
+// screen and 8 to 30 m away; never for a character that is no card.
+TEST_CASE("IdleNear: once every 30 s for a card at 8 to 30 m, on screen, unengaged; never for any other") {
+  Rig r;
+  Subject card;
+  card.kind = Subject::Kind::Card;
+  card.card.index = 2;
+  r.ctx.classes[kFoe] = card;
+  r.ctx.classes[kFoe2] = card;
+  r.ctx.classes[kFoe3] = card;
+  for (Mono t = 0; t <= 91000; t += 250) {
+    proto::WorldSnapshot s = snap(t);
+    (void)s.chars.try_push_back(chr(kFoe, {12, 0, 0}, 1));     // a friendly card at 12 m
+    (void)s.chars.try_push_back(chr(kFoe2, {6, 0, 0}, 1));     // too near
+    proto::Chr off = chr(kFoe3, {0, 15, 0}, 1);                // off screen
+    off.on_screen = false;
+    (void)s.chars.try_push_back(off);
+    (void)s.chars.try_push_back(chr(kAlly, {0, -12, 0}, 1));   // no card
+    r.step(s);
+  }
+  const auto idle = r.of<IdleNear>();
+  REQUIRE(idle.size() == 3);  // its phase second in each 30 s (its handle's phase is not 0 or 1: no fourth)
+  for (const Event& e : idle) {
+    CHECK(e.subject->handle.raw == kFoe);
+    CHECK(std::get<IdleNear>(e.kind).subject.kind == ActorRef::Kind::Card);
+    CHECK(e.event_class == Class::T);
+    CHECK((e.t_mono_ms / 1000 + idle_phase(ChrHandle{kFoe})) % kIdlePeriodS == 0);
+  }
+  CHECK(idle[1].t_mono_ms - idle[0].t_mono_ms == 30000);
+  // Engaged (a hostile card within 8 m), it has no idle check.
+  Rig f;
+  f.ctx.classes[kFoe] = card;
+  for (Mono t = 0; t <= 61000; t += 250) {
+    proto::WorldSnapshot s = snap(t);
+    (void)s.chars.try_push_back(chr(kFoe, {5, 0, 0}, 6));
+    f.step(s);
+  }
+  CHECK(f.of<IdleNear>().empty());
+}
+
 TEST_CASE("Healed only in combat") {
   Rig r;
   r.step(with_foe(0, 50, 300));

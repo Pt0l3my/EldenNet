@@ -332,14 +332,49 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
 
-`set_flag` (the flag catalogue, v0.2), `say` (the Pipeline source) and `expect bark` (v0.4) are refused with the version
-they wait for. Expectations: `expect event <Kind> [field=value ...] [within <a>..<b>]` (at least one),
-`expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect audience <Kind> ... = [<ids>]`
-(the first match's audience). A field is a top-level key of the event's golden form (`subject`, `object`, `key`,
-`class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches by the scenario's name, a list
-as `[a,b]`, a number within 1e-6. The player plays the lifecycle messages a session starts with (DataReady, then the
-playthrough's), and a snapshot every step: a solo world of one's own, every group Ok, the Tarnished at the given
-place, its play time rising.
+`set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
+`expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
+[within <a>..<b>]` (at least one), `expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect
+audience <Kind> ... = [<ids>]` (the first match's audience). A field is a top-level key of the event's golden form
+(`subject`, `object`, `key`, `class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches
+by the scenario's name, a list as `[a,b]`, a number within 1e-6. The player plays the lifecycle messages a session
+starts with (DataReady, then the playthrough's), and a snapshot every step: a solo world of one's own, every group Ok,
+the Tarnished at the given place, its play time rising.
+
+## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
+
+```text
+eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+eldennet-engine eval --barks <folder> [--seeds N]
+```
+
+**The DSL's core mode** (`mode core`; `lib/scn_core.hpp`): the scenario runs through a core with the shipped content
+loaded in the eval's realm, plus `content <folder>` (an overrides folder, relative to the scenario's) and its own
+records as overrides: `card <id> verified` (its `match` verified by a `ci:` record), `card <id> scripted=none`, `check
+<name>` (a check of the checks record verified: `s3.observer`, `s3.detector.<kind key>`, `s8.sleep.<kind key>`,
+`s7.*`, `conceal.*`), `off <reaction>` and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
+`card=<id>` (the card's first row), `model=<n>` and `asleep=true|false`. A stand-in surface draws each line on the next
+snapshot's frame (BarkShown), or drops it past its deadline (BarkDropped{Late}); `at <ms> stall <ms>` stops its frames.
+Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `... within <a>..<b>`, `... of <Kind>
+within <ms>`, `expect no line ...`, `expect lines gap|window|group_gap|expiry|p95 ...` (with `except <trigger>` and
+filters), `expect dropped [why=] count ...`. `scn` plays a scenario over its seeds and checks every expectation, the
+event ones too; `--trace` prints the first seed's events and lines by the scenario's names, without their text.
+
+`eval --barks` plays every core-mode scenario of a folder (tests/scenarios/barks/) over its seeds and counts C7 (each
+line shown and each seed of each card loaded: at most 120 bytes, untouched by the sanitizer) and C8 (no line shown
+from a character the scenario's own last snapshot shows dead, asleep or gone, or with no voice; none over a banner, the
+death gloat's before banner 5 aside, or a native talk; none of a reaction turned off; in a boss fight none from a kind
+not cleared by S3; no calm line of a card before S8), independently of the gates. It prints numbers and our own words,
+never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.<name>`, and the eval as
+`en_eval.barks` (`ctest -C eval -L eval`).
+
+The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
+gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
+minutes past camps, S8 verified in the scenario), `persona_near` (the 15 m rule before S3), `boss_lines` and
+`boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
+it runs line for line on the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with
+NPC-pair engagement (slice 8). `epoch` and `conversation_end` need a conversation and run in en-core's
+tests/schedule/test_core_barks.cpp.
 
 ## eval and mockllm: the first conversation, offline (S11.3, part B; WHY§364)
 

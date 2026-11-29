@@ -8,7 +8,11 @@
 //   eldennet-engine eval --set <c11.toml | c14.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
 //                        [--summary FILE]
 //   eldennet-engine eval --set <c11.toml | c14.toml> --score <sheet.csv>
+//   eldennet-engine eval --barks <folder> [--seeds N]
 //   eldennet-engine mockllm --script <mock.toml> [--requests N]
+//
+// With --barks, C7 for seeds and C8 for barks and ambient lines (v0.4): every core-mode scenario of the folder
+// (tests/scenarios/barks/) over its seeds, its expectations, and the counts of each criterion (scn.cpp).
 //
 // `eval` runs a scripted conversation (tests/scenarios/talk/) through the real core against a scripted model (mock)
 // or a recorded one (recorded), on a simulated clock, checks the scenario's expectations, prints the numbers, and with
@@ -34,6 +38,7 @@
 // input that cannot be read, parsed or loaded (a sheet with a row refused or unlabelled among them), or an output that
 // cannot be written.
 #include <cstdio>
+#include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -46,6 +51,8 @@
 #include "eval_x1.hpp"
 #include "golden_run.hpp"
 #include "mockllm.hpp"
+
+int run_eval_barks(const std::string& folder, std::optional<std::size_t> seeds);  // scn.cpp
 
 namespace {
 
@@ -61,6 +68,7 @@ void eval_usage() {
       "       eldennet-engine eval --set <c11.toml|c14.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE]\n"
       "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv>\n"
+      "       eldennet-engine eval --barks <folder> [--seeds N]\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
       "  --llm recorded  the scenario's recorded model events (its `recorded` file)\n"
       "  --arm FOLDER    an overrides folder after the scenario's (the positive-wording arm's former prompts)\n"
@@ -71,6 +79,7 @@ void eval_usage() {
       "  --summary FILE  the numbers-only summary; --questions FILE the test questions' replies with their prompts\n"
       "  --sheet FILE    a probe set's judging sheet (CSV): it holds the replies, so keep it local\n"
       "  --score FILE    a probe set's sheet, labelled: each metric with its n and Wilson 95% interval\n"
+      "  --barks DIR     the core-mode scenarios there over their seeds: C7, C8 and their expectations\n"
       "exit codes: 0 done; 1 an expectation failed, the set's history did not hold, a result line was refused,\n"
       "            or a gated metric was not met; 2 usage, an input (a sheet's row unlabelled), or an output\n",
       stderr);
@@ -225,7 +234,8 @@ int run_probes(const std::string& set_path, const std::string& text, const std::
 }
 
 int run_eval(int argc, char** argv) {
-  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score;
+  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, barks;
+  std::optional<std::size_t> seeds;
   std::vector<std::string> results;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
@@ -254,12 +264,29 @@ int run_eval(int argc, char** argv) {
       sheet = argv[++i];
     } else if (a == "--score" && more && !score) {
       score = argv[++i];
+    } else if (a == "--barks" && more && !barks) {
+      barks = argv[++i];
+    } else if (a == "--seeds" && more && !seeds) {
+      const long v = std::strtol(argv[++i], nullptr, 10);
+      if (v < 1 || v > 16) {
+        eval_usage();
+        return 2;
+      }
+      seeds = static_cast<std::size_t>(v);
     } else if (a.rfind("--", 0) == 0 || scenario) {
       eval_usage();
       return 2;
     } else {
       scenario = a;
     }
+  }
+  if (barks || seeds) {
+    if (!barks || scenario || llm || arm || set || report || jobpack || !results.empty() || summary || questions ||
+        sheet || score) {
+      eval_usage();
+      return 2;
+    }
+    return run_eval_barks(*barks, seeds);
   }
   if (set) {
     const bool single = scenario || llm || arm;

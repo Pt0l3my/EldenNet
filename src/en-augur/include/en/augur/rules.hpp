@@ -71,6 +71,8 @@ enum class PayloadId : std::uint8_t {
   PersonaDied,
   FoughtBeside,
   KilledNear,
+  // cards (v0.4; NPC §9.1)
+  IdleNear,
 };
 
 struct PayloadInfo {
