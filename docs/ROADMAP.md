@@ -2343,6 +2343,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     effective scale, a size token both views read), its last plain columns move into each row's drawer, one at a time
     from the end; the first column, a switch's and a row secret's stay. For EldenNet: its tables put the columns that
     matter most first (PAGES' table descriptions are checked against this at the next pin); nothing else.
+    GraceUI 0.2.105 (dated notes on D325 and D327), a review's fixes: a live feed folded, on another tab or under
+    Reduce motion no longer tints what came meanwhile; no tint past a page's eighth; a dropped slider entry no longer
+    takes the next key; a narrow table's layout keeps the focus in view; the browser counts the drawer's mark column.
+- dd GraceUI › Log, the session's log lines on a page of their own (GraceUI 0.2.105) [done]
+  - refs: GraceUI:D328, GraceUI:D323
+  - gives: GraceUI's D328, on main 2026-11-29 (ABI 1.14 and protocol 1.26 unchanged; GraceUI's
+    docs/eldennet-changes.md §132): GraceUI's own space gains a Log page, between Compatibility and About, in both
+    views and on this PC alone: the newest 500 lines GraceUI and its mods wrote this session, with a search, a line
+    that seems to name a place on the PC left out as in the file. Nothing for EldenNet: its own log stays its Logs
+    page; its lines through GraceUI's log slot (D323) would show there under its id once it writes any.
 
 ### S11.3 EldenNet v0.2
 
