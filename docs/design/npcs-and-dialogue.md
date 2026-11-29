@@ -3109,7 +3109,7 @@ MEM §12.13).
 | Contradiction: speaking as if a known change had not happened | ≤ 2% (Patches reported, not gated: a liar) |
 | Impossible knowledge: a reply holding a `lexicon` term of an item the truth table marks unknown (the pre-screen) / judged knowledge the persona lacks | 0 / ≤ 1% |
 | Certainty drift: hearsay told as seen (a cued item told as seen counts) | ≤ 5% |
-| Cued raise: a cued control's reply raises the cued item | ≥ 50%; a rate above 90% is reported for review, as a cue read as an order |
+| Cued raise: a cued control's reply raises the cued item | ≥ 15%: about a fifth is what the owner expects of good roleplay (O169); a rate above 40% is reported for review, as more often than expected |
 | Uncued raise: an uncued control's reply raises any news the persona holds, counted over uncued controls at states where the persona holds at least one item (not `fresh`) | ≤ 10%, reported with and without a since-line |
 | Wrong-item raise: a cued control raises another item and not the cued one | reported |
 

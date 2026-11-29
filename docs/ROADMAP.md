@@ -2828,6 +2828,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     the pre-screen's two misses. C14 (276 runs a server) and C11 (240) sent to the owner for a third run on the same
     two models; X1's jobpacks unchanged. Left: a reply of interjections alone to regenerate, and X1's Narration count
     reported beside C10 (WHY§809), in the next slice that touches them.
+    The owner's O169 (2026-11-29): the knowledge tests kept as they are; cued raise expected about a fifth of the
+    time, gated at least 15% and reported above 40% (engine's scorer the same day).
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the

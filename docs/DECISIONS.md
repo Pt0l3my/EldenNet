@@ -3465,3 +3465,25 @@ and numbers); "Two levels, one into each" (the levels) (question dialogs, 2026-1
 enemy noticed and attacked me, so I killed that too with a normal attack. I also used lock on the second enemy."
 
 **Follows from.** O111; O143; O157; WHY§706; WHY§745; WHY§758 to §762.
+
+## O169
+
+**C14's cued raise: about a fifth of the replies, not half** · *2026-11-29 · Decided by the owner*
+
+**Question.** Put to the owner after C14's second run (WHY§799): its cued raise (a reply that brings up news a reaction
+cue puts on the persona's mind, when the Tarnished opens with small talk) gated at least 50%, and above 90% reported as
+a cue read as an order (NPC §12.5); both models gave about 20%, against 1 to 3% without a cue. **Options:** (a) keep the
+knowledge tests as they are; (b) gate only on spoilers and contradictions of the save, reporting rumours, mix-ups and a
+premise played along with (recommended); (c) report the knowledge tests without gating them.
+
+**Decision.** (a), the knowledge tests kept as they are, with the cued raise's target lowered to what the owner expects
+of good roleplay: news raised unasked about a fifth of the time when it is on the persona's mind, unless the
+Tarnished asks or brings up a subject that warrants it (that is awareness, not a raise). Read by the Engine session as:
+cued raise at least 15%, so that a rate about 20% passes on C14's 36 replies; above 40%, twice the expected, reported
+for review; uncued raise at most 10% as before.
+
+**Owner's words.** "maybe just keep things as is, keep current system but news half the time is not necessary
+unpromted, I would expect them around 20% unless the player asks or bring up the subject that warrants it." (question
+dialog, 2026-11-29).
+
+**Follows from.** O28; O29; O155; WHY§799.
