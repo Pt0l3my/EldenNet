@@ -83,23 +83,23 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# from GraceUI at 5702fae (GraceUI 0.2.70, protocol 1.22, ABI 1.10; graceui-sys's three unchanged since beca859,
-# graceui.h last changed at 54a5e98 and graceui_test.h at 11c3c97) with GraceUI's licence (third_party/graceui-sys,
+# from GraceUI at 4ebdb8f (GraceUI 0.2.80, protocol 1.23, ABI 1.11; graceui-sys's three unchanged since beca859,
+# graceui.h last changed at a0160dd and graceui_test.h at 027efac) with GraceUI's licence (third_party/graceui-sys,
 # THIRD_PARTY.md).
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
     "LICENSE|8cdd091310968c1af65a292fad858fb4a13509d829e4d1e5594f3a391028a4e0"
-    "graceui.h|8949d8fef105463cf34cf32098b97037288143967440fc390b0a9b96686f4208"
+    "graceui.h|38f9102529a4cf0bccd34e8a4e2cdaca33730c7ae9430b9078250e4732dc2f0c"
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
     "graceui_sys.hpp|2b42e2db6d4c8fd35852a22049bd009a05a75f50bb88e7c7870adb57697b548f"
     "graceui_imgui.hpp|4206f176a70cda7a7fe78af0d75b8a1d015f4dd0fb3a1451164320a4e4ac7786"
-    "graceui_test.h|896946bc1f319e5b1d0e9fe192ca040f1be0a2d0e37b322a9295f8f6d742f698")
+    "graceui_test.h|2a5f4d53c4820a8410eeda86bcc5422cf5b33489f147c6ed9a1e0c65c3e08219")
   string(REPLACE "|" ";" pin "${pin}")
   list(GET pin 0 _en_path)
   list(GET pin 1 _en_sha256)
   file(SHA256 ${CMAKE_CURRENT_SOURCE_DIR}/third_party/graceui-sys/${_en_path} _en_have)
   if(NOT _en_have STREQUAL _en_sha256)
-    message(FATAL_ERROR "third_party/graceui-sys/${_en_path} is not GraceUI 5702fae's (SHA-256 ${_en_have})")
+    message(FATAL_ERROR "third_party/graceui-sys/${_en_path} is not GraceUI 4ebdb8f's (SHA-256 ${_en_have})")
   endif()
 endforeach()
 add_library(en_graceui_sys INTERFACE)

@@ -293,10 +293,14 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
     auto r = run_counting(pt.db, sql);
     if (!r) return Unexpected{r.error()};
   }
-  // The facts no event gives (a claim's proof, written with the version that promoted it: MEM §3.6 step 7) go when
-  // timed after the cut; the core refolds the rest from the events (below).
+  // The facts no event gives, a claim's proofs (MEM §3.6 step 7), go by the versions' rule: timed after the cut, and
+  // written in the epoch cut into or a later one (src_event, where in the event log the proof was written, at its
+  // version's last event or later; playthrough.cpp). So a proof goes with the version that promoted it, and one the
+  // timeline Keep kept wrote stays as long as its version (MEM §9.3), though timed after the cut; one written before
+  // proofs said where goes by its time alone. The core refolds the rest from the events (below).
   {
-    auto r = run_counting(pt.db, "DELETE FROM npc_facts WHERE src_event IS NULL AND updated_pt > " + cut);
+    auto r = run_counting(pt.db, "DELETE FROM npc_facts WHERE key GLOB 'verified:*' AND updated_pt > " + cut +
+                                     " AND coalesce(src_event, " + from + ") >= " + from);
     if (!add(r)) return Unexpected{r.error()};
   }
   // The epochs that started after the cut; the current one is the epoch cut into.

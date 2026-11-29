@@ -1,8 +1,10 @@
 #pragma once
-// A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.10's table, as graceui.h declares it at
-// GraceUI 5702fae, with the calls en-overlay makes answered as GraceUI 0.2.70 answers them (eldennet-changes §14 to
-// §50, §94; not 1.6's uploaded files, D226, since EldenNet's space has no file command, nor 1.8's on_present, D259,
-// which EldenNet does not opt in to: set_on_present is counted and refused) and checked as GraceUI checks them:
+// A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.11's table, as graceui.h declares it at
+// GraceUI 4ebdb8f, with the calls en-overlay makes answered as GraceUI 0.2.80 answers them (eldennet-changes §14 to
+// §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
+// space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
+// and refused; 1.10's pad_keyboard, D276, and 1.11's set_hotkey_enabled, D280, are left empty, as EldenNet calls
+// neither yet) and checked as GraceUI checks them:
 // connect's answers, notices under keys (replaced in place, withdrawn by an empty text, at most four), textures in the
 // registration window, faces before warm-up and the glyph tables after it, panels hidden until shown, hotkeys (a
 // default another mod took registers unbound, GRACEUI_UNBOUND with its id, D164; a pad chord, D204; describe_hotkey and
@@ -49,7 +51,7 @@ struct Grace {
   // How it answers.
   GraceUiStatus connect_status = GRACEUI_OK;
   std::uint32_t connect_reason = 0;
-  std::uint32_t version = GRACEUI_VERSION_PACK(0, 2, 70);
+  std::uint32_t version = GRACEUI_VERSION_PACK(0, 2, 80);
   std::vector<std::string> caps = {"notices", "panels",        "textures", "faces",      "input",           "world-state",
                                    "hotkeys", "pages",         "holder-events", "display", "pad-chords",
                                    "hotkey-bindings", "wake", "hotkey-by", "on-present", "plain-text"};

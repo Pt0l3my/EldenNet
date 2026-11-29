@@ -200,6 +200,37 @@ Result<void> set_facts(const Db& db, std::uint16_t journey, const std::string& p
   return {};
 }
 
+constexpr std::string_view kProof = "verified:";  // a claim's proof, `verified:<check_key>` (MEM §2.2)
+
+// A claim's proofs, written with the journal version that promoted them (MEM §3.6 steps 7 and 10). No event gives a
+// proof, so its src_event says where in the event log it was written: the version's last event, or, for a version
+// written in a later epoch than its evidence (a job left over from before a Keep), that epoch's first event. A trim
+// then takes a proof by its versions' rule (rollback.cpp), so one the timeline Keep kept wrote stays as long as its
+// version (MEM §9.3). The first promotion stands: a later version that holds the claim proved still neither retimes it
+// nor takes it over.
+Result<void> put_proofs(const Playthrough& pt, const proto::JournalVersion& v,
+                        const std::vector<proto::FactRow>& proofs) {
+  if (proofs.empty()) return {};
+  auto at = Stmt::prepare(pt.db, "SELECT max(?1, coalesce((SELECT start_event_id FROM epochs WHERE epoch = ?2), 0))");
+  if (!at) return Unexpected{at.error()};
+  at->bind(1, v.upto_event_id).bind(2, std::int64_t{pt.epoch});
+  auto r = at->step();
+  if (!r) return Unexpected{r.error()};
+  const EventId written = *r ? at->i64(0) : v.upto_event_id;
+  auto s = Stmt::prepare(pt.db,
+                         "INSERT INTO npc_facts (journey, persona, key, value, src_event, updated_pt) "
+                         "VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (journey, persona, key) DO NOTHING");
+  if (!s) return Unexpected{s.error()};
+  for (const proto::FactRow& f : proofs) {
+    if (!f.key.starts_with(kProof) || f.key.size() == kProof.size()) return Unexpected{Fault::Invalid};
+    s->reset();
+    s->bind(1, std::int64_t{v.journey}).bind(2, std::string_view(v.persona)).bind(3, std::string_view(f.key));
+    s->bind(4, std::string_view(f.value)).bind(5, written).bind(6, f.updated_pt);
+    if (auto w = s->run(); !w) return w;
+  }
+  return {};
+}
+
 Result<proto::EventId> watermark_of(const Db& db, std::uint16_t journey, const std::string& persona) {
   auto s = Stmt::prepare(db, "SELECT watermark FROM memory_progress WHERE journey = ?1 AND persona = ?2");
   if (!s) return Unexpected{s.error()};
@@ -362,7 +393,7 @@ Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c) 
     j->bind(1, *c.job);
     if (auto r = j->run(); !r) return r;
   }
-  return set_facts(pt.db, v.journey, v.persona, c.facts);
+  return put_proofs(pt, v, c.facts);
 }
 
 Result<void> commit_lived(Playthrough& pt, const proto::db::CommitLived& c) {
@@ -392,9 +423,9 @@ Result<void> commit_lived(Playthrough& pt, const proto::db::CommitLived& c) {
 }
 
 Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f) {
-  // The journey's fold replaces the facts the events give; a fact no event gives (src_event NULL: a claim's proof,
-  // MEM §3.6 step 7) is not in the fold and stays, as the trim left it.
-  auto d = Stmt::prepare(pt.db, "DELETE FROM npc_facts WHERE journey = ?1 AND src_event IS NOT NULL");
+  // The journey's fold replaces the facts the events give; a fact no event gives (a claim's proof, `verified:*`, MEM
+  // §3.6 step 7) is not in the fold and stays, as the trim left it.
+  auto d = Stmt::prepare(pt.db, "DELETE FROM npc_facts WHERE journey = ?1 AND key NOT GLOB 'verified:*'");
   if (!d) return Unexpected{d.error()};
   d->bind(1, std::int64_t{f.journey});
   if (auto r = d->run(); !r) return r;

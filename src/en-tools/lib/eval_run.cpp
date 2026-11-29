@@ -325,7 +325,9 @@ class Runner {
       }
     }
     flags_name_ = s_.flags.value_or(std::string());
-    if (llm_ == EvalLlm::Mock) {
+    if (llm_ == EvalLlm::Mock && options_.script) {
+      model_.emplace<MockModel>(*options_.script);
+    } else if (llm_ == EvalLlm::Mock) {
       if (!s_.mock) return proto::Unexpected{std::string("the scenario names no mock script")};
       const auto text = read_file((s_.folder / *s_.mock).string(), 256 * 1024);
       if (!text) return proto::Unexpected{std::string("the mock script cannot be read")};
@@ -558,7 +560,8 @@ class Runner {
     for (const core::Commit& c : o.commits) {
       switch (c.kind) {
         case core::Commit::Kind::PlayerSaid:
-          run_.turns.push_back(EvalTurn{c.text, "", 0, false, false, false, 0, 0, std::nullopt, {}, {}, flags_name_});
+          run_.turns.push_back(
+              EvalTurn{c.text, "", 0, false, false, false, 0, 0, std::nullopt, {}, {}, flags_name_, {}});
           said_at_.push_back(c.at);
           break;
         case core::Commit::Kind::NpcSaid:
@@ -567,6 +570,7 @@ class Runner {
               run_.turns[i].reply = c.text;
               run_.turns[i].pages = 1;
               run_.turns[i].first_page_ms = c.at - said_at_[i];
+              run_.turns[i].cue = c.cue;
               replies_[{c.conv, c.reply}] = i;
               break;
             }
@@ -826,6 +830,7 @@ class Runner {
 
   void finish() {
     settle();
+    run_.end_pt = static_cast<std::int64_t>(play_ms());
     run_.attempts.assign(tap_->attempts().begin(), tap_->attempts().end());
   }
 

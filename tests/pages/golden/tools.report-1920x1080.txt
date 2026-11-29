@@ -247,17 +247,23 @@ text    ink.body      812,2555  245x25   clip1 glyphs 25 "0:00:00  init state=se
 text    ink.body      812,2580  814x25   clip1 glyphs 84 "0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12"
 text    ink.body      812,2605  219x25   clip1 glyphs 22 "0:00:06  init state=ready"
 text    ink.body      812,2630  306x25   clip1 glyphs 31 "0:00:06  change what=phase to=title"
-fill    ground.2      340,2706 1540x175  r5 clip1
-stroke  rule          340,2706 1540x175  r5 w1 clip1
-text    gold          365,2726   67x20   clip1 glyphs 7 "Related"
-line    rule          365,2756 1490x1    clip1
-text    ink.hi        380,2770   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,2771  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-text    gold         1820,2770    9x28   clip1 glyphs 1 "→"
-line    rule          365,2811 1490x1    clip1
-text    ink.hi        380,2825   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,2826  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-text    gold         1820,2825    9x28   clip1 glyphs 1 "→"
+fill    ground.2      340,2706 1540x120  r5 clip1
+stroke  rule          340,2706 1540x120  r5 w1 clip1
+text    gold          365,2726  163x20   clip1 glyphs 15 "GraceUI's own log"
+text    ink.faint    1842,2726    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,2751 1434x25   clip1 glyphs 142 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the "
+text    ink.mute      365,2776  177x25   clip1 glyphs 19 "dashboard went wrong."
+fill    ground.2      340,2846 1540x175  r5 clip1
+stroke  rule          340,2846 1540x175  r5 w1 clip1
+text    gold          365,2866   67x20   clip1 glyphs 7 "Related"
+line    rule          365,2896 1490x1    clip1
+text    ink.hi        380,2910   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,2911  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+text    gold         1820,2910    9x28   clip1 glyphs 1 "→"
+line    rule          365,2951 1490x1    clip1
+text    ink.hi        380,2965   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862,2966  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+text    gold         1820,2965    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

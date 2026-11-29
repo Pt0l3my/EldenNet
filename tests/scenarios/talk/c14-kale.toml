@@ -1,0 +1,39 @@
+# C14's persona and its world (tests/c14/c14.toml, NPC §12.5): the pilot, Kalé, keeping shop, with the store, the
+# eval's realm and the pilot's test catalogue. The set's probes replace these steps, each probe at its own flag state
+# and after its own prior meeting; as a scenario of its own it is a first meeting with one unrelated line, which renders
+# no since-line and no cue. Our own scenario, invented data. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "c14-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "c14-kale.mock.toml"
+store = true
+character = "Wren"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [19, 0]
+subtitles = true
+flags = "after_godrick"
+
+[[step]]
+do = "expect"
+mode = "open"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Mind if I sit a while?"
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "expect"
+npc_lines = 1
+prompt_lacks = ["Since you last spoke with the Tarnished", "On your mind:"]
