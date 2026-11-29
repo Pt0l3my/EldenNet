@@ -761,6 +761,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 736 | 2026-11-29 | GraceUI's page-data fuzzer on EldenNet's space: clean in 600 s, at two flags of our own | FACT | #engine #graceui #fuzz |
 | 737 | 2026-11-29 | Two test fixtures mended: a reply for each of the Tarnished's lines, and rennala's match words | FACT | #engine #eval #memory |
 | 738 | 2026-11-29 | C14's told row stays; the shipped catalogue takes the one-word titles our own facts give | DECIDED | #engine #memory #knowledge |
+| 739 | 2026-11-29 | EldenNet's answers to GraceUI's map key (proposal 0017): the game's key, no pad chord, focus on the map | DECIDED | #engine #map #input #graceui |
 
 ## Entries
 
@@ -10866,3 +10867,22 @@ GraceUI D254, D274, engine 889f763
   rennala "queen"), as the pilot's now are. A match word only offers a claim; the memory job's judgement and the
   flags' proof still decide, so a broad word costs a little prompt, never a leak. Slice 8, with step E run on the
   shipped catalogue.
+
+### 739. EldenNet's answers to GraceUI's map key (proposal 0017): the game's key, no pad chord, focus on the map
+
+`2026-11-29` · DECIDED · `#engine` `#map` `#input` `#graceui` · refs: G25, WHY§706, O152, O153
+
+- GraceUI's proposal 0017 builds G25 (a)'s map key as a page key (ABI 1.13): a hotkey with `opens`, whose first press
+  opens the menu on that page, a second press there passing to the game, a hold of 500 ms (EST) too. It fits; EldenNet
+  registers it with `opens` = its Map page, paused unless "The map key opens" is set to GraceUI's map (1.1, S7.9.c).
+- The default is the game's own map key, G on the keyboard by the wiki (WHY§706); patch 1.12's known change moved jump
+  and dodge, not the map, unverified. Provisional, as the talk key's is (O152, O153), until the game's key assignments
+  are read; a player who moved the game's map key rebinds ours on the Hotkeys page.
+- No pad chord: any chord uses buttons the game reads too, and no pad can be tested on our side (the owner plays on
+  keyboard and mouse). The pad keeps the game's map button, the Map page reached from the menu; the setting's help says
+  the map key is the keyboard's. A chord can come later without a change of ABI.
+- 500 ms: no hold on the game's map key is known, a tap is far shorter, and it is clear of the player's exit (Escape
+  held 1 s). The in-game check of the hold also times the owner's taps; if the game does not take a key unmasked
+  mid-hold as a press, the second press alone serves.
+- Focus on the map block, as a flow lands: the player pressed the key to see the map, and Enter starts moving it.
+  No question for the owner: G25 (a) settled what the key opens, and these are its details.

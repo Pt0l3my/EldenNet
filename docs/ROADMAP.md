@@ -597,6 +597,9 @@ the player's game, and optionally opened by the map key.
   - gives: the research (e to i) found the sources: the tiles and masks, the areas, the world-to-map fit, and the
     terrain with its floor rule. Left: their run-time read, through the devkit's first version (S7.11.d, O74); their
     checks in game, which need EldenNet in the game (O73); and catching the map key, with spike S4.
+    The map key's input side is GraceUI's proposal 0017 (2026-11-29), a page key, answered in WHY§739: the game's own
+    map key by default (G by the wiki, provisional until the game's key assignments are read), no pad chord, the
+    Map page opened on its map block. Its in-game check: does the game read a key unmasked mid-hold as a press?
 - d Build the map panel, the `map` projection and the Map page, when G24 says [done]
   - needs: c, S7.8.c
   - refs: G24, GraceUI:docs/eldennet-changes.md
@@ -2203,6 +2206,20 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: GraceUI's D305, by the owner's word on 2026-11-29 (G27's dated note): the in-game map's texture is drawn on
     the heights it was lit with, through the browser's orbit camera, dragged, turned, tilted and zoomed by mouse, keys
     or pad; a change of view uploads nothing. Our tiles, times and floor are unchanged (§115's note).
+- cv Faster wrapped text and the fuzzer's three points (GraceUI 0.2.86) [done]
+  - refs: WHY§736
+  - gives: on main 2026-11-29, GraceUI's answer to EldenNet's fuzz run (WHY§736): wrapped text finds each line's end
+    by doubling and halving, with the same breaks as before; a glyph is looked for at its offset first; the page-data
+    fuzzer lays out only the tabs a page has; `fuzz_seeds.py` warns of a seed past 65536 bytes, and BUILD.md gives the
+    flags for a large space. GraceUI's own spaces run 72 a second in the fuzz build (40 before). For EldenNet: rerun
+    the fuzzer on our seeds at the next pin and send Grace the runs a second.
+- cw A key that opens a mod's page: the map key (GraceUI's proposal 0017) [active]
+  - refs: G25, WHY§739
+  - gives: GraceUI's proposal 0017 (2026-11-29), G25 (a)'s input side: a page key (ABI 1.13, cap `page-keys`), a
+    hotkey with `opens` set to a page of the mod's own space. The first press opens the menu on that page, masked; a
+    second press there closes the menu and reaches the game; a hold of 500 ms (EST) closes it and unmasks the held
+    key; paused and resumed by the mod with `set_hotkey_enabled`. EldenNet's answers are in WHY§739; its own part
+    (register the key with `opens` = the Map page, paused unless the map key is set to open GraceUI's map) is S7.9.c's.
 
 ### S11.3 EldenNet v0.2
 
