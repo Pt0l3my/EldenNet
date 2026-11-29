@@ -312,6 +312,12 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--lock-to-s") ok = p.number(o.lock_to_s);
     else if (n == L"--travel-at-s") ok = p.number(o.travel_at_s);
     else if (n == L"--travel-back-at-s") ok = p.number(o.travel_back_at_s);
+    else if (n == L"--menu-spans") ok = p.numbers(o.menu_spans) && o.menu_spans.size() % 2 == 0;
+    else if (n == L"--mount-spans") ok = p.numbers(o.mount_spans) && o.mount_spans.size() % 2 == 0;
+    else if (n == L"--lock-spans") ok = p.numbers(o.lock_spans) && o.lock_spans.size() % 2 == 0;
+    else if (n == L"--exert-spans") ok = p.numbers(o.exert_spans) && o.exert_spans.size() % 2 == 0;
+    else if (n == L"--travels") ok = p.numbers(o.travels);
+    else if (n == L"--level-at-s") ok = p.number(o.level_at_s);
     else if (n == L"--wide-sheet") o.wide_sheet = true;
     else if (n == L"--retitle-at-s") ok = p.number(o.retitle_at_s);
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);
@@ -551,7 +557,7 @@ namespace {
 void print_usage() {
   static const char* const kUsage[] = {
       "usage: fakegame [options]   (README.md describes each)",
-      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --block-at-s N  --die-at-s N  --wide-sheet  --big-tree N  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
+      "  --frames N  --forever  --fps N  --no-window  --boot-delay-ms N  --statics-delay-ms N  --field-mirror  --pass-time  --flag-set  --clock-rate N  --day-book  --slot-by-state  --slot-copy  --screen-from-s N  --screen-to-s N  --kill-at-s N  --block-at-s N  --die-at-s N  --wide-sheet  --big-tree N  --tour-noise  --menu-from-s N  --menu-to-s N  --exert-from-s N  --exert-to-s N  --mount-from-s N  --mount-to-s N  --lock-from-s N  --lock-to-s N  --travel-at-s N  --travel-back-at-s N  --menu-spans A,B,..  --mount-spans A,B,..  --lock-spans A,B,..  --exert-spans A,B,..  --travels A,B,..  --level-at-s N  --first-slot N  --play-time-s N  --retitle-at-s N  --retitle-for-s N",
       "  --walk-from-s N  --walk-to-s N  --hit-at-s N  --heal-at-s N",
       "  --title-frames N  --load-frames N  --stay-title  --reload-every N  --actors N  --online  --online-at F",
       "  --hitch-every N  --hitch-ms M  --stall-at F  --stall-ms M  --move-every N  --move-mode poison|free|keep",

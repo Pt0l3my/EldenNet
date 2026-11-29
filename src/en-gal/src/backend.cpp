@@ -1088,6 +1088,7 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
   if (!chars) return done;
   done.characters = true;
   std::uint64_t main = 0;
+  std::uint64_t self_lock = 0;
   std::optional<std::int64_t> self_team;
   if (has_player) {
     main = chars->ptr(main_field).value_or(0);
@@ -1095,7 +1096,15 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
     const auto first = first_word(main);
     done.player = first && player_set.contains(*first);
     if (done.player && (has_parts || done.fields)) {
-      const auto chr = object(gt, Group::World, Cls::Character, main, kPlayer, nullptr, false);
+      // (Copied as the player's own class where the layout binds the lock: its copy holds a character's too.)
+      const FieldLayout* lock_field = b_.field(Fld::PlayerLockedOn);
+      const auto chr = object(gt, Group::World, lock_field != nullptr ? Cls::PlayerCharacter : Cls::Character, main,
+                              kPlayer, nullptr, false);
+      if (const auto lock = chr && lock_field != nullptr ? chr->u64(lock_field) : std::nullopt) {
+        done.lock_read = true;
+        done.lock_set = *lock != 0 && *lock != ~std::uint64_t{0};
+        self_lock = *lock;
+      }
       if (chr && done.fields) {
         done.self_object = true;
         done.self_handle = chr->u64(handle_field).value_or(0) != 0;
@@ -1217,6 +1226,9 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
               for (std::size_t i = 0; i < team_n; ++i) {
                 if (teams[i] == static_cast<std::uint64_t>(*self_team)) done.self_team_alone = false;
               }
+            }
+            for (std::size_t i = 0; done.lock_set && i < handle_n; ++i) {
+              if (handles[i] == self_lock) done.lock_near = true;
             }
             done.near_handles = different(handles, handle_n, nullptr);
             done.near_kinds = different(params, param_n, nullptr);
