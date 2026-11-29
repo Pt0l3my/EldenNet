@@ -2156,6 +2156,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     (Tools › Workshop under SP8 among them); a device's page data no longer names a PC-only page in an action's opens
     or a flow's next step; the log file's path guard catches more home folders and mount points. Nothing for EldenNet
     to change; at the pin that takes it, EldenNet marks the Workshop's own topics PC-only so its page data says so.
+- cq A fuzzer of a mod's page data (GraceUI main, no version) [done]
+  - refs: GraceUI:D292
+  - gives: GraceUI's D292, on main 2026-11-29 (95abf71): `grace_registration_fuzz` feeds any bytes to the path
+    `register_pages` takes, and draws every page of a space the registry takes at two screen sizes; nothing may crash,
+    throw, read past its memory or take over 25 s. Its seeds are GraceUI's own spaces. For EldenNet: run it at the
+    next pin with our space's folders as seeds, and send Grace whatever it finds in GraceUI's part.
+- cr The in-game rail collapsed where the menu is narrow (GraceUI 0.2.82) [done]
+  - refs: GraceUI:D294
+  - gives: GraceUI's D294, on main 2026-11-29 (7156df4; GraceUI's docs/eldennet-changes.md §114): under 1100 px of menu
+    width at its scale, the in-game rail draws 56 px of marks, a category's icon or its first letter, with the open
+    category's pages in a flyout. Never on a 16:9 or 16:10 screen; on 4:3 above a Menu size of about 1.3. Nothing for
+    EldenNet to change: every category of ours has an icon (O149).
 
 ### S11.3 EldenNet v0.2
 
@@ -2555,10 +2567,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     (NPC §5.2), which the first conversation left out (2026-11-22).
     Moved to S13.2.j on 2026-11-27 by O147: own lines cannot run in game before S3 and S6, so they and the pacing
     core ship whole in v0.4, with the speaking-up settings (O145).
-- d The 60-second news cooldown, subjects, persona instructions and the player's profile layers, by file
-  - refs: O30, DESIGN§7.7
+- d The 60-second news cooldown, subjects, persona instructions and the player's profile layers, by file [done]
+  - refs: O30, DESIGN§7.7, ARCH§11.5
   - gives: noted on 2026-11-27: persona instructions and the player's profile layers are built already (the v0.3
     survey); the subjects and autonomy's subject line move with autonomy to S13.2.j (O147).
+    Noted on 2026-11-29: the news cooldown, 60 s of play per persona and item, was built in v0.3's second slice
+    (engine 53469fd) as the core's default. The settings file's `[reactions]` table is accepted and not read until a
+    later increment (ARCH §11.5), so its `news.cooldown_s` goes with the other reactions' settings (S13.2.b).
 - e One memory per witness, and the lived layer's update at quiet moments [done]
   - refs: O46, DESIGN§10.3, MEM§13
   - gives: built in v0.3's first and second slices (engine c64ae54, a004576; WHY§691, §699, §700): every event's
