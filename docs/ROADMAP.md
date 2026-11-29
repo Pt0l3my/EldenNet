@@ -2317,6 +2317,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     slot, typed since ABI 1.0, writes a mod's line into GraceUI's log through its ring and scrub, within a budget (32
     lines at once, then 8 a second). Nothing for EldenNet: it keeps its own log (`eldennet.log` and its Logs page), and
     its fake GraceUI's stub of the slot is its own; that stub follows the mock's answer at the next pin.
+- da Reveal fades and new rows' tints (GraceUI 0.2.102) [done]
+  - refs: GraceUI:D325
+  - gives: GraceUI's D325, on main 2026-11-29 (protocol 1.26 and ABI 1.14 unchanged; GraceUI's
+    docs/eldennet-changes.md §129): in game a section's body, a row's drawer, Quick switches, the capture modal and a
+    sheet fade in over 100 ms and close at once, with no fade under Reduce motion; a live feed's rows that arrive after
+    the view's first answer get a tint for a second, fading over 300 ms (never a feed's history, never a log_tail),
+    and the browser follows by seq. A fix: the menu's next wake is worked out after the layout, so a timer that the
+    layout first shows no longer waits for the idle wake. Nothing for EldenNet: its live feeds take the tint as they
+    are, a log tail none; the test build's menu state gains three fields at its end, taken at the next pin.
 
 ### S11.3 EldenNet v0.2
 
