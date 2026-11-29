@@ -374,10 +374,11 @@ std::optional<std::string> bounded_model(std::string_view name) {
 
 namespace {
 
-constexpr std::array<std::string_view, 19> kLineKeys = {
+// `kind` came with Jobrunner 1.5 (a chat task or a System One task); the sets read here are chat tasks alone.
+constexpr std::array<std::string_view, 20> kLineKeys = {
     "item",   "id",    "run",    "ok",       "server",        "model",     "reply",
     "reasoning", "finish_reason", "usage", "timings",  "first_token_s", "total_s",   "params",
-    "error",  "messages", "provider", "tokens_per_s", "cost_usd"};
+    "error",  "messages", "provider", "tokens_per_s", "cost_usd", "kind"};
 
 std::string label_for(std::vector<std::pair<std::string, std::string>>& labels, const std::string& raw,
                       const std::optional<std::string>& bounded, const char* stem) {
@@ -440,6 +441,11 @@ void read_jobrunner_results(std::string_view text, std::size_t file, const std::
     }
     if (unknown) {
       refuse(number, "a key Jobrunner's result lines do not have");
+      continue;
+    }
+    if (const auto k = o.find("kind");
+        k != o.end() && (!k->is_string() || k->get_ref<const std::string&>() != "chat")) {
+      refuse(number, "not a chat task's result (Jobrunner's kind)");
       continue;
     }
     const auto str = [&](const char* k, std::size_t max) -> std::optional<std::string> {
