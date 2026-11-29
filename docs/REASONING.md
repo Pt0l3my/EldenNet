@@ -778,6 +778,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 753 | 2026-11-29 | A paced task of N seconds takes the launcher N plus about 0.1 s, so a long paced case drifts | METHOD | #lodestar #harness |
 | 754 | 2026-11-29 | With the scan by phases first and forty characters near, the scan makes four passes in every phase | FACT | #lodestar #harness |
 | 755 | 2026-11-29 | Round 23 looks for the menu's state and the loading count in every static's object | DECIDED | #lodestar |
+| 756 | 2026-11-29 | GraceUI pinned at 0.2.93; an older test header shown to work, as D315 says | FACT | #engine #graceui |
 
 ## Entries
 
@@ -11127,3 +11128,17 @@ GraceUI D254, D274, engine 889f763
   screens in every one of the game's main objects, some 220, as well as in the named ones: the first 4 KiB of each,
   two to four times after nine confirmations, where round 22 read 8 KiB once at four moments. The owner agreed the same
   day (O157's note). Written as before: only where a number or a bit fits one of the round's patterns.
+
+### 756. GraceUI pinned at 0.2.93; an older test header shown to work, as D315 says
+
+`2026-11-29` · FACT · `#engine` `#graceui` · refs: GraceUI:D307, GraceUI:D315, GraceUI:D317, WHY§746, WHY§749, S17.1.d
+
+- The engine is pinned at GraceUI 0.2.93 (main f172c13, as found; protocol 1.26, ABI 1.13; engine fe125f0, merged at
+  18f0b10). The map's layers (0.2.88 to 0.2.93, D307 to D317) change nothing until our page data names a map
+  (S17.1.d). **The floor stays GraceUI 0.2.70, page data minor 22.** No golden moved, in game or in the browser; both
+  jobpacks keep slice 6's bytes.
+- `graceui.h` and `graceui_sys.hpp` stay 157cbf2's (ABI 1.11), the same bytes at f172c13 as at da57c64;
+  `graceui_test.h` is taken at f172c13. The page lint's pins move for three files.
+- A fake game built on 157cbf2's test header (the one that read nothing from 0.2.87, WHY§749) passed eight of its
+  GraceUI cases against 0.2.93's test DLL, between them reading every export the fake game uses: D315 holds. The newest
+  test header is still taken at each pin.

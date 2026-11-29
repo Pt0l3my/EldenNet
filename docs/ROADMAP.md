@@ -2283,6 +2283,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     GraceUI 0.2.96 (D320; §123), a security review's fixes to the map route: a map drawn only on `pc_only` pages keeps
     its layers' topics, `now_topic`, revision topic and `seen_command` on this PC; the tile cache holds 8,192 entries
     at most besides 32 MiB; a paired device holds at most 4 of a space's 8 waiting tile requests. Nothing for EldenNet.
+    Pinned at 0.2.93 in v0.3's tenth slice (WHY§756), 0.2.88 to 0.2.93 together: no golden moved.
 
 ### S11.3 EldenNet v0.2
 
