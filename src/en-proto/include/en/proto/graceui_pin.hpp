@@ -27,17 +27,19 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // editor block (0.2.21, D217) and a save's chosen row (0.2.22, D218), on 0.2.17's wait handle (ABI 1.5, D212), which
 // the chat box's opening within 50 ms needs (NPC §5.1); Docs' search, the filter bar (0.2.43, D250), and the rail's
 // foot (0.2.42, D248); and 0.2.45's quick switches and live pages (D252, protocol 1.13). The headers are GraceUI
-// 0.2.75's (ABI 1.11, protocol 1.23; EldenNet uses neither 1.6's uploads, D226, nor 1.8's on_present, D259, nor 1.10's
+// 0.2.80's (ABI 1.11, protocol 1.23; EldenNet uses neither 1.6's uploads, D226, nor 1.8's on_present, D259, nor 1.10's
 // pad_keyboard, D276, until S4, nor 1.11's set_hotkey_enabled, D280, until S11.2.cf, nor 1.23's flows, D278, until
 // First light), pinned at 0.2.62 for 1.9's Plain text (D268), read behind its has_cap, and for the tests' space check
 // (D265, D269) and page presence (D269), at 0.2.68 for the menu's fades (D271, D272) and Steam's keyboard (D275), which
 // need nothing of EldenNet's, at 0.2.70 for the pad's keyboard (D276) and the rail's icons (D277), and at 0.2.75 for
 // the space check's own increment and icons (D265 amended), the controls notice's key (D281) and GraceUI's log file
-// (D282), which need nothing of EldenNet's either; what came after 0.2.22 but the pages is used only behind its
-// has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the
-// Tarnished's lines are drawn upright.
+// (D282), which need nothing of EldenNet's either, and at 0.2.80 for the space check's accessibility audit (D287), with
+// publish's not-yet before a space (D286; EldenNet registers first), the menu's larger targets (D288), a Deck's first
+// Menu size (D289) and compact table rows (D290), which need nothing of EldenNet's; what came after 0.2.22 but the
+// pages is used only behind its has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the
+// file: without it the Tarnished's lines are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 70};
-inline constexpr std::string_view kCommit = "b51b5e6";  // GraceUI's main (D169 to D283), GraceUI 0.2.75
+inline constexpr std::string_view kCommit = "4ebdb8f";  // GraceUI's main (D169 to D290), GraceUI 0.2.80
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {
