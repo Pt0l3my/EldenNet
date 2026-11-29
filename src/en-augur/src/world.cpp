@@ -297,6 +297,13 @@ void WorldModel::end_engagement(Tracker& tr) {
   tr.eng.rearm = rearm;
 }
 
+std::uint64_t idle_phase(ChrHandle h) noexcept {
+  std::uint64_t z = h.raw + 0x9E3779B97F4A7C15ull;
+  z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+  z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+  return (z ^ (z >> 31)) % kIdlePeriodS;
+}
+
 SideId WorldModel::side_of(const Tracker& t) noexcept {
   if (t.subject.kind == Subject::Kind::Card) return SideId{SideId::Kind::Card, t.subject.card.index};
   return SideId{SideId::Kind::Team, t.chr.team};
@@ -383,10 +390,16 @@ Value WorldModel::sample(SignalId id, const Tracker& tr) const noexcept {
       return Value::some(c.throw_state);
     case SignalId::CritByPlayer:
       return Value::of(crit_by_player(tr));
+    case SignalId::IdleDue: {
+      if (tr.subject.kind != Subject::Kind::Card) return Value{};
+      const bool ring = std::isfinite(c.dist_m) && c.dist_m >= kIdleNearM && c.dist_m <= kIdleFarM;
+      const bool due = (world_.t / 1000 + idle_phase(tr.handle)) % kIdlePeriodS == 0;
+      return Value::of(!c.dead && !combatant(tr) && c.on_screen && ring && due);
+    }
     case SignalId::TalkingWith:
       return tr.subject.kind == Subject::Kind::Persona ? Value::of(talk_with_ && *talk_with_ == tr.handle) : Value{};
     default:
-      return Value{};  // team_turned (S7), idle_due (v0.4), and the signals that are not a character's
+      return Value{};  // team_turned (S7), and the signals that are not a character's
   }
 }
 

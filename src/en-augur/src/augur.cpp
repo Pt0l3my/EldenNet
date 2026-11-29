@@ -486,6 +486,11 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       if (by_player) ev.object = ActorRef::player();
       break;
     }
+    case PayloadId::IdleNear:
+      // A card's idle check (world.hpp's idle_due): the scheduler's gates hold its remark (NPC §9.4; O44).
+      if (tr == nullptr || tr->subject.kind != Subject::Kind::Card) return false;
+      ev.kind = IdleNear{ActorRef::of(tr->subject, tr->handle)};
+      break;
     case PayloadId::KilledNear: {
       // The Tarnished killed a character that is not a persona, and personas witnessed it within 20 m.
       if (tr == nullptr || tr->subject.kind == Subject::Kind::Persona || !pl.ever || !tr->chr.last_hit_by ||

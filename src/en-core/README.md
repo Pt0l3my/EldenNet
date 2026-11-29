@@ -587,6 +587,11 @@ behind its in-game check, as the shipped checks record holds nothing.
   ones only the interrupts (epoch, native talk within 20 m, loading, a conversation, a fight near an ambient line), and
   go after the feed's 4 s. Pool-only triggers ask for nothing yet. `Core` steps it after the conversation, builds its
   world from Augur's and who.hpp, gives the NpcSaid its id and audience, and lists its notes in `Outputs::barks`.
+- **Idle remarks** (the Ambient class; O14, O44): Augur's `idle_near` rule (content/eldenring/augur/ambient.toml)
+  makes a card's `IdleNear` once every 30 s in its phase second, while it is unengaged, on screen and 8 to 30 m away;
+  the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,
+  as every calm line of a card, to S8's sleep signal for its kind read awake. The shipped record verifies none, so in
+  game no idle remark plays; the seeds' `idle` lines serve it (the fallback card has none).
 
 ## Tests
 

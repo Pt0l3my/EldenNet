@@ -82,7 +82,7 @@ is Mute until cards exist (v0.4).
 | `PersonaSeen`, `PersonaApproached`, `PersonaAttacked`, `PersonaDied`, `FoughtBeside` | v0.3 | above |
 | `StageChanged` | waits (v0.3, slice 2) | the knowledge subscriber, in code |
 | `KilledNear` | emitted (v0.3) | persona witnesses; the victim's card from v0.4 |
-| `IdleNear` | waits (v0.4) | cards with ambient lines |
+| `IdleNear` | emitted (v0.4) | a card's idle check every 30 s, phase-staggered (`idle_near`, ambient.toml) |
 | `CameNear`, `AutonomyTick` | waits (v0.4; O147) | the pacing core: greetings and autonomy |
 | `FoeKilled` | waits (v0.4) | S7's check of `last_hit_by` for NPC attackers |
 | `StatusStarted`, `StatusEnded`, `StatusBurst` | waits (v0.4) | S8's statuses |
@@ -114,8 +114,9 @@ What this build adds to the schema, each the smallest reading of a rule the cata
 - `payload` may be left out when one builder makes the kind (`boss_outcome` must be named: it defers).
 - Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup or talk camera) and `lifecycle` (the facts) join
   §8.3's registry. `clock_bucket` is not registered (the seven words' hours are not set down), nor `flag:<alias>`
-  (v0.2: a rule naming one is refused); `team_turned`, `crouching`, `invisible` and `idle_due` are registered and never
-  sampled until their spikes verify them.
+  (v0.2: a rule naming one is refused); `team_turned`, `crouching` and `invisible` are registered and never sampled
+  until their spikes verify them. `idle_due` (v0.4) is a card's idle check: true in the second of its phase, once
+  every 30 s, while it is alive, unengaged, on screen and 8 to 30 m from the Tarnished.
 
 `requires` compiles through en-core's predicates (`en/core/predicates.hpp`): v0.1 evaluates `true`, `false`, `!`,
 `&&`, `||`, parentheses and comparisons of `runes_held` (the runes held) and `journey`; `world()` and `knows()` are

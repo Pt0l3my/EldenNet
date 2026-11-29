@@ -191,3 +191,49 @@ TEST_CASE("core barks: no line within 3 s of a conversation's end (NPC 9.6's con
   REQUIRE(f.count(BarkNote::What::Admitted) == 1);
   CHECK(f.notes[0].speaker == proto::ChrHandle{kOther});
 }
+
+namespace {
+
+// The camp's content, with S8's sleep signal for the castle soldiers verified (ci:): their calm lines may play.
+std::vector<ContentFile> awake_content() {
+  std::vector<ContentFile> files = camp_content();
+  const std::string path = "checks/2.7.2.0-ww.toml";
+  files.push_back(over(path, with_replaced(shipped_text(path), "sleep = {}",
+                                           "sleep = { \"card:godrick_soldier\" = { verified = true, "
+                                           "evidence = [\"ci: a fixture's sleep signal\"] } }")));
+  return files;
+}
+
+proto::Chr idler(std::array<float, 3> pos) {
+  proto::Chr c = soldier(kSoldier, pos, 500);
+  c.team = kFriendly;
+  c.asleep = false;
+  return c;
+}
+
+}  // namespace
+
+TEST_CASE("core barks: an idle remark, behind S8's calm gate; the talk key takes it down with the new epoch") {
+  {
+    Field f;
+    f.start(camp_content());  // S8 not verified: no calm line (O44)
+    f.chars.push_back(idler({12, 0, 0}));
+    f.snaps(130);
+    CHECK(f.notes.empty());
+  }
+  Field f;
+  f.keeper = true;
+  f.start(awake_content());
+  f.chars.push_back(idler({18, 0, 0}));  // 16 m from the Lantern-Keeper: past the 15 m rule before S3
+  for (int i = 0; i < 130 && f.count(BarkNote::What::Shown) == 0; ++i) f.snaps(1);
+  REQUIRE(f.count(BarkNote::What::Shown) == 1);
+  CHECK(f.notes[0].trigger == "idle");
+  CHECK(f.notes[0].cls == LineClass::Ambient);
+  const auto& seeds = f.core.identity().cards().find("godrick_soldier")->seed.at("idle");
+  CHECK(std::find(seeds.begin(), seeds.end(), f.notes[0].text) != seeds.end());
+  REQUIRE(f.views.size() == 1);
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
+  CHECK(f.views.empty());
+  CHECK(f.notes.back().why == "epoch");
+}
