@@ -1,0 +1,7 @@
+# The humanoid models (NPC §2.2, §2.3): a hostile character of one of these that matched nothing is the fallback card,
+# and each holds its label's height above the character's origin (NPC §10.3). Our own file. Every humanoid NPC shares
+# the human model c0000 (ER01 §5.4).
+schema = 1
+models = [
+  { model = 0, label_height_m = 1.9, note = "c0000, the shared human model (ER01 §5.4)" },
+]

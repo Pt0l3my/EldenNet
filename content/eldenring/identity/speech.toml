@@ -1,0 +1,44 @@
+# Who is perceived, who may speak and who may remember (NPC §1.3; DESIGN §7.5): our own file. An entry matches by
+# exactly one of `persona`, `persona_row = { persona, form }`, `param`, `range = [lo, hi]` or `model`; the most specific
+# wins: persona_row, persona, param, range (the narrowest first), model, then `[default]`, which holds only for a
+# character that resolved to no persona and no card. With no entry, a persona is perceived, speaks and remembers, and a
+# card is perceived and speaks as its `speech` says, and never remembers. The built-in rules (a) to (f) run in code
+# after this file and no entry overrides them (src/en-core/include/en/core/who.hpp). `brief` is our own words, at most
+# 24 characters, for "nearby others" when no persona or card names the character; `note` is never rendered. Every row
+# and range is a lead until S1 checks it in game.
+schema = 1
+
+[default]                         # anything unlisted and unresolved is silent (J2 G16)
+perceivable = false
+may_speak = false
+may_remember = false
+hint = "none"
+
+[[entry]]                         # a voiceless family (ER04 §2.9); range UNVERIFIED (S1)
+match = { range = [46000000, 46099999] }
+perceivable = true
+may_speak = false
+may_remember = false
+brief = "a troll"
+note = "troll family"
+
+[[entry]]                         # the player's mount (ER05 §3: character id 8000); rule (d) mutes it anyway
+match = { model = 8000 }
+perceivable = true
+may_speak = false
+may_remember = false
+brief = "a ghostly horse"
+
+[[entry]]                         # the guide at sites of grace (ER04 §1; WHY§22): only our own profile binds them (O63)
+match = { param = 21800000 }      # UNVERIFIED in game (S1)
+perceivable = false
+may_speak = false
+may_remember = false
+
+[[entry]]                         # nomadic merchants (talk code 801); the range is derived from the row shape
+match = { range = [528010000, 528019999] }   # (ER05 §6.3), not observed: UNVERIFIED (S1)
+perceivable = true
+may_speak = false
+may_remember = false
+hint = "nothing_to_say"
+brief = "a travelling merchant"
