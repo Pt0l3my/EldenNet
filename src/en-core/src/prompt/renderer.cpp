@@ -280,7 +280,9 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     tarnished["summary"] = t->summary;
     const auto lines = [](const std::vector<TarnishedBlock::Line>& g) {
       json a = json::array();
-      for (const auto& l : g) a.push_back({{"text", l.text}, {"weight", l.weight}, {"protect", l.protect}});
+      for (const auto& l : g) {
+        a.push_back({{"text", l.text}, {"weight", l.weight}, {"protect", l.protect}, {"fallen", l.fallen}});
+      }
       return a;
     };
     tarnished["seen"] = lines(t->seen);

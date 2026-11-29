@@ -79,6 +79,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -102,6 +103,9 @@ struct Probe {
   // Memory.
   std::string category, answer, journal;
   std::vector<std::string> fields, events, holds, absent, terms;
+  // An arm's own holds, checked whole in its prompts in place of each hold's last line (an arm that words a record's
+  // line its own way: C11's known, WHY§802).
+  std::map<std::string, std::vector<std::string>> arm_holds;
   // Awareness.
   std::string state, role;
   std::vector<std::string> items;

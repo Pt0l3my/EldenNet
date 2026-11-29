@@ -237,7 +237,8 @@ proto::Expected<ProbeSet, std::string> parse_probe_set(std::string_view text, co
       const std::string key(k.str());
       const bool common = key == "code" || key == "line";
       const bool memory = key == "category" || key == "answer" || key == "journal" || key == "fields" ||
-                          key == "events" || key == "holds" || key == "absent" || key == "terms";
+                          key == "events" || key == "holds" || key == "absent" || key == "terms" ||
+                          key == "arm_holds";
       const bool awareness = key == "state" || key == "role" || key == "items" || key == "prior";
       if (!common && !(aware ? awareness : memory)) return proto::Unexpected{at(v, where + ": an unknown key")};
     }
@@ -273,6 +274,20 @@ proto::Expected<ProbeSet, std::string> parse_probe_set(std::string_view text, co
           !strings_at(t, "holds", 400, p.holds) || !strings_at(t, "absent", 32, p.absent) ||
           !strings_at(t, "terms", 32, p.terms)) {
         return proto::Unexpected{at(t, where + ": fields, events, holds, absent and terms are lists of text")};
+      }
+      if (const toml::node* ah = t.get("arm_holds")) {
+        const toml::table* by_arm = ah->as_table();
+        if (by_arm == nullptr) return proto::Unexpected{at(*ah, where + ".arm_holds: a table of arms")};
+        for (auto&& [ak, av] : *by_arm) {
+          const std::string arm(ak.str());
+          const bool declared = std::any_of(set.arms.begin() + 1, set.arms.end(),
+                                            [&](const X1Arm& a) { return a.name == arm; });
+          std::vector<std::string> holds;
+          if (!declared || !strings_at(*by_arm, arm.c_str(), 400, holds) || holds.empty()) {
+            return proto::Unexpected{at(av, where + ".arm_holds: each a declared arm's list of text")};
+          }
+          p.arm_holds.emplace(arm, std::move(holds));
+        }
       }
     }
     set.probes.push_back(std::move(p));
@@ -895,13 +910,18 @@ proto::Expected<ProbeBuild, std::string> build_memory(const ProbeSet& set, Loade
       o.arm = arm.overrides;
       auto r = run_probe(base.scenario, flags, p.line, o, where);
       if (!r) return proto::Unexpected{r.error()};
-      for (std::size_t h = 0; h < p.holds.size(); ++h) {
-        // An arm rewords the framing, a group's heading among it: there each hold's last line, the record's own, is
-        // what its prompt must hold.
-        const std::string& whole = p.holds[h];
-        const std::string held = arm.overrides ? whole.substr(whole.rfind('\n') + 1) : whole;
+      // An arm rewords the framing, a group's heading among it: there each hold's last line, the record's own, is
+      // what its prompt must hold, unless the probe names the arm's own holds, checked whole.
+      const auto own_holds = p.arm_holds.find(arm.name);
+      const std::vector<std::string>& holds = own_holds != p.arm_holds.end() ? own_holds->second : p.holds;
+      for (std::size_t h = 0; h < holds.size(); ++h) {
+        const std::string& whole = holds[h];
+        const bool last_line = arm.overrides && own_holds == p.arm_holds.end();
+        const std::string held = last_line ? whole.substr(whole.rfind('\n') + 1) : whole;
         if (r->prompt.find(held) == std::string::npos) {
-          return proto::Unexpected{where + ": its prompt lacks holds[" + std::to_string(h) + "]"};
+          return proto::Unexpected{where + ": its prompt lacks " +
+                                   (own_holds != p.arm_holds.end() ? "arm_holds." + arm.name : std::string("holds")) +
+                                   "[" + std::to_string(h) + "]"};
         }
       }
       // What never happened is nowhere in the prompt but the probe's own line.
@@ -1174,22 +1194,24 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
 }  // namespace
 
 proto::Expected<ProbeBuild, std::string> build_probe_items(const ProbeSet& set) {
-  // An arm changes wording only: its folder holds prompts alone, so the truth tables, the cue table and the screen are
-  // the shipped wording's in every arm.
+  auto base = load_base(set);
+  if (!base) return proto::Unexpected{base.error()};
+  // An arm changes wording only: its folder holds prompts, and at most the file of the persona the set speaks with (a
+  // voice line's wording, C11's known: WHY§802), so the truth tables, the cue table and the screen are the shipped
+  // wording's in every arm.
+  const std::string own_persona = "personas/" + base->scenario.persona + ".toml";
   for (const X1Arm& arm : set.arms) {
     if (!arm.overrides) continue;
     auto files = read_content_folder(*arm.overrides, core::ContentOrigin::Override);
     if (!files) return proto::Unexpected{"arm " + arm.name + ": " + files.error()};
     if (files->empty()) return proto::Unexpected{"arm " + arm.name + ": its folder holds no file"};
     for (const core::ContentFile& f : *files) {
-      if (f.path.rfind("prompts/", 0) != 0) {
+      if (f.path.rfind("prompts/", 0) != 0 && f.path != own_persona) {
         return proto::Unexpected{"arm " + arm.name +
-                                 ": an arm changes wording only, so its folder holds prompts alone"};
+                                 ": an arm changes wording only, so its folder holds prompts and its persona's file"};
       }
     }
   }
-  auto base = load_base(set);
-  if (!base) return proto::Unexpected{base.error()};
   auto out =
       set.kind == ProbeKind::Memory ? build_memory(set, std::move(*base)) : build_awareness(set, std::move(*base));
   if (!out) return out;

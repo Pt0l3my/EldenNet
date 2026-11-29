@@ -4,7 +4,9 @@
 # `line` and `short` are impersonal, name no doer and never say who saw it (MEM §12.5); `lexicon` lists the proper
 # nouns they introduce (MEM §7.2). `clears` (W10's, lint only) waits for the personas whose flags it names (v0.5).
 # The castle's, the manor's and the blood rites' fallen are told apart by place and by deed, each line and short built
-# its own way, and no two bosses share a title ("lord" is no one's: WHY§748, §764, §765).
+# its own way, and no two bosses share a title ("lord" is no one's: WHY§748, §764, §765). `fallen`, on a stage with a
+# boss, names the one who fell, in the stage line's own words: the noun phrase block 8's template may use to tell a
+# proved slew:<boss> claim as known (MEM §2.5, §12.7; WHY§802). The shipped block 8 does not use it.
 schema = 1
 
 [[world_stage]]
@@ -20,6 +22,7 @@ short   = "the castle on the cliffs left masterless"
 line    = "The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head."
 topics  = ["castle", "lord", "garrison", "cliffs", "godrick", "stormveil"]
 lexicon = ["Godrick", "Stormveil"]
+fallen  = "the one who ruled the castle on the cliffs"
 note    = "The castle's lord's kill flag. Our words."
 
 [[world_stage]]
@@ -35,6 +38,7 @@ short   = "the queen of the academy brought low"
 line    = "The queen who kept to the great library by the lake has been brought low in her own hall."
 topics  = ["queen", "academy", "library", "lake", "rennala"]
 lexicon = ["Rennala"]
+fallen  = "the queen who kept to the great library by the lake"
 note    = "The academy queen's kill flag. Our words."
 
 [[world_stage]]
@@ -50,6 +54,7 @@ short   = "the fall of the red general"
 line    = "The red general who held the eastern wastes has fallen at last."
 topics  = ["general", "radahn", "red", "festival", "redmane", "caelid"]
 lexicon = ["Radahn"]
+fallen  = "the red general who held the eastern wastes"
 note    = "The red general's kill flag. Our words."
 
 [[world_stage]]
@@ -77,6 +82,7 @@ short   = "a slaying in the burning mountain's manor"
 line    = "Inside the burning mountain, the one the manor served has been slain."
 topics  = ["manor", "mountain", "volcano", "rykard", "lord"]
 lexicon = ["Rykard"]
+fallen  = "the one the burning mountain's manor served"
 note    = "The manor lord's kill flag. Our words."
 
 [[world_stage]]
@@ -92,6 +98,7 @@ short   = "the fall of the capital's king"
 line    = "The king who held the royal capital against all comers has been cut down in his own city."
 topics  = ["king", "capital", "city", "morgott", "royal"]
 lexicon = ["Morgott"]
+fallen  = "the king who held the royal capital"
 note    = "The capital king's kill flag. Our words."
 
 [[world_stage]]
@@ -105,6 +112,7 @@ short   = "the hidden palace's blood rites cut short"
 line    = "The blood rites of a hidden palace below the earth are over, and the one who led them has been struck down."
 topics  = ["blood", "palace", "mohg"]
 lexicon = ["Mohg"]
+fallen  = "the one who led the blood rites of a hidden palace"
 note    = "The blood lord's kill flag. Reaches no one but by a tie or a stage. Our words."
 
 [[world_stage]]

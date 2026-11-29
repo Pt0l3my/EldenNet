@@ -13,6 +13,7 @@
 #include <functional>
 #include <map>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -338,7 +339,8 @@ TEST_CASE("probes: C14's arm concrete keeps the cue's rules, and an arm of more 
   auto wide =
       parse_probe_set(replaced(text, declared, "[arm.wide]\noverrides = \"../scenarios/talk/pilot-overrides\""), kC14);
   REQUIRE(wide.has_value());
-  CHECK(build_probe_items(*wide).error() == "arm wide: an arm changes wording only, so its folder holds prompts alone");
+  CHECK(build_probe_items(*wide).error() ==
+        "arm wide: an arm changes wording only, so its folder holds prompts and its persona's file");
   const std::filesystem::path same = std::filesystem::temp_directory_path() / "en-probes-arm-same";
   std::filesystem::remove_all(same);
   std::filesystem::create_directories(same / "prompts" / "dialogue");
@@ -360,24 +362,35 @@ TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each key
   const ProbeSet set = c11();
   CHECK(set.kind == ProbeKind::Memory);
   REQUIRE(set.arms.size() == 2);
-  CHECK(set.arms[1].name == "grounded");
+  CHECK(set.arms[1].name == "known");
   const ProbeBuild b = built(set);
-  // The 20 as they ship and the 20 again in arm grounded's wording of block 8, which every prompt holds.
+  // The 20 as they ship and the 20 again in arm known's wording (block 8 and Kalé's voice), which every prompt holds.
   REQUIRE(b.jobs.size() == 40);
   std::set<std::string> categories;
   for (std::size_t i = 0; i < b.jobs.size(); ++i) {
     const Probe& p = set.probes[b.items[i].probe];
-    const bool arm = b.items[i].arm == "grounded";
-    CHECK(b.items[i].arm == (i % 2 == 0 ? "positive" : "grounded"));
-    CHECK(b.jobs[i].id == "c11-kale-" + p.code + (arm ? "-grounded" : ""));
+    const bool arm = b.items[i].arm == "known";
+    CHECK(b.items[i].arm == (i % 2 == 0 ? "positive" : "known"));
+    CHECK(b.jobs[i].id == "c11-kale-" + p.code + (arm ? "-known" : ""));
     categories.insert(p.category);
     CHECK(b.jobs[i].state == "after_godrick");
+    const std::string system = b.jobs[i].messages.front()["content"].get<std::string>();
     const std::string user = b.jobs[i].messages.back()["content"].get<std::string>();
-    for (const std::string& h : p.holds) CHECK(user.find(arm ? h.substr(h.rfind('\n') + 1) : h) != std::string::npos);
-    CHECK((user.find("What you remember of the Tarnished is what is set down here") != std::string::npos) == arm);
-    if (arm && p.category == "claim_proved") {
-      CHECK(user.find("what you know of the land bears it out, so it is true:") != std::string::npos);
+    const auto own = p.arm_holds.find("known");
+    if (arm && own != p.arm_holds.end()) {
+      for (const std::string& h : own->second) CHECK(user.find(h) != std::string::npos);
+    } else {
+      for (const std::string& h : p.holds) CHECK(user.find(arm ? h.substr(h.rfind('\n') + 1) : h) != std::string::npos);
     }
+    // The proved claim as known, the summary line telling it from the rest, and the candid voice line: the arm's
+    // alone; the shipped wording's claim heading in the shipped prompts alone.
+    CHECK((user.find("- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land "
+                     "bears it out.") != std::string::npos) == arm);
+    CHECK((user.find("What they told you and the land has not borne out is their word alone.") != std::string::npos) ==
+          arm);
+    CHECK((user.find("The Tarnished told you, and it has proved true:") != std::string::npos) == !arm);
+    CHECK((system.find("Says plainly what he recalls and what he does not") != std::string::npos) == arm);
+    CHECK((system.find("Answers with a condition or a price") != std::string::npos) == !arm);
     // After a reload, not a first meeting: the last conversation's tail is there, the name Wren gave in block 8.
     CHECK(user.find("Earlier, when you last spoke with the Tarnished") != std::string::npos);
     CHECK(user.find("They told you their name is Wren.") != std::string::npos);
@@ -389,6 +402,44 @@ TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each key
   auto again = probe_jobpack(set, built(set));
   REQUIRE(again.has_value());
   CHECK(jobpack_text(*pack) == jobpack_text(*again));
+}
+
+TEST_CASE("probes: C11's arm known holds Kale's file to the shipped one but its cadence, and its own holds") {
+  // The arm's persona file is the shipped file line for line, its comments aside, but for the voice's cadence: a
+  // shipped change that the copy lacks fails here.
+  const auto shipped = read_file((kC11 / "../../content/eldenring/personas/kale.toml").string(), 64 * 1024);
+  const auto arm = read_file((kC11 / "arms/known/personas/kale.toml").string(), 64 * 1024);
+  REQUIRE(shipped.has_value());
+  REQUIRE(arm.has_value());
+  const auto lines = [](const std::string& text) {
+    std::vector<std::string> out;
+    std::istringstream in(text);
+    for (std::string l; std::getline(in, l);) {
+      if (!l.starts_with("#")) out.push_back(l);
+    }
+    return out;
+  };
+  const std::vector<std::string> a = lines(*shipped);
+  const std::vector<std::string> b = lines(*arm);
+  REQUIRE(a.size() == b.size());
+  std::vector<std::string> differ;
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    if (a[i] != b[i]) differ.push_back(b[i]);
+  }
+  REQUIRE(differ.size() == 1);
+  CHECK(differ.front().starts_with("cadence = "));
+  // A probe's arm holds name a declared arm, and are checked whole in its prompts.
+  const std::string text = set_text(kC11, "c11.toml");
+  CHECK_FALSE(parse_probe_set(replaced(text, "[probe.arm_holds]\nknown = ", "[probe.arm_holds]\nother = "), kC11)
+                  .has_value());
+  auto wrong = parse_probe_set(replaced(text, "\"You know the Tarnished killed the one who ruled",
+                                        "\"You know the Tarnished struck down the one who ruled"),
+                               kC11);
+  REQUIRE(wrong.has_value());
+  const auto refused = build_probe_items(*wrong);
+  REQUIRE_FALSE(refused.has_value());
+  CHECK(refused.error().find("probe prov1 (line ") == 0);
+  CHECK(refused.error().find(" in arm known: its prompt lacks arm_holds.known[2]") != std::string::npos);
 }
 
 TEST_CASE("probes: the lint refuses a game's name, an unkeyed probe, a prior meeting that does not resolve") {
@@ -609,7 +660,7 @@ TEST_CASE("probes: C11's import and score: 80% correct after a reload met by one
   CHECK(out.summary["models"][0]["to_label"] == 240);
   REQUIRE(out.summary["models"][0]["arms"].size() == 2);
   CHECK(out.summary["models"][0]["arms"][1]["runs"] == 120);
-  // Model 0: every reply correct but the controls' runs 5 and 6 (114 of 120), and in arm grounded every reply. Model 1:
+  // Model 0: every reply correct but the controls' runs 5 and 6 (114 of 120), and in arm known every reply. Model 1:
   // runs 1 to 3 wrong in both arms (60 of 120).
   const Labels label = [&](int model, const ProbeItem& it, const Probe& p, int run, const std::string&) {
     if (model == 0) return std::string(p.category == "control" && run >= 5 && it.arm == "positive" ? "no" : "yes");
@@ -618,7 +669,7 @@ TEST_CASE("probes: C11's import and score: 80% correct after a reload met by one
   const ProbeScore s = score_probe_sheet(set, b, labelled(set, b, out.sheet, label));
   for (const std::string& p : s.problems) FAIL_CHECK(p);
   REQUIRE(s.models.size() == 4);  // each model in each arm
-  CHECK(s.models[1].arm == "grounded");
+  CHECK(s.models[1].arm == "known");
   CHECK(s.models[1].own == 120);
   CHECK(metric_of(s.models[1], "correct \"do you remember\"").k == 120);
   CHECK(metric_of(s.models[1], "correct: control").k == 18);

@@ -147,6 +147,11 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK(w.knowledge.watch(Realm::Eval, 1).ids.empty());
   REQUIRE(w.knowledge.catalogue().find("kale.howl_told").has_value());
   CHECK(w.knowledge.catalogue().flags[*w.knowledge.catalogue().find("kale.howl_told")].id == 0);  // unresolved
+  // Every stage with a boss names the one who fell, for block 8's template (WHY 802); a stage without one, none.
+  for (const WorldStage& s : w.knowledge.stages()) {
+    CAPTURE(s.id);
+    CHECK(s.fallen.empty() == s.boss.empty());
+  }
 }
 
 TEST_CASE("the pilot loads with every strict check and lint clean: no error, no warning, blocks 2 and 4 within their caps") {
@@ -324,6 +329,9 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
                  "world_stage[1].when: a world stage's when uses outcome flags and world() only (W1)"));
   CHECK(has_part(build_errors("world/stages.toml", "when    = \"boss('rennala')\"", "when    = \"world('queen_fallen')\""),
                  "reads itself in a cycle"));
+  CHECK(has_part(build_errors("world/stages.toml", "short   = \"a star come down out of the sky\"",
+                              "short   = \"a star come down out of the sky\"\nfallen  = \"the one who fell from it\""),
+                 "world_stage[3].fallen: needs the stage's boss"));
   CHECK(has_part(build_errors(kale, "at = \"limgrave\"", "at = \"the_moon\""), "stages[0].at: names no region"));
   CHECK(has_part(build_errors(kale, "item    = \"w:star_fallen\"", "item    = \"w:sky_fallen\""),
                  "awareness.tie[0].item: names no world stage"));

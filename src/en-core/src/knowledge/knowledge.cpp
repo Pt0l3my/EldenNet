@@ -61,7 +61,7 @@ constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
 
-constexpr std::array<Field, 15> kStage = {
+constexpr std::array<Field, 16> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 400)),
     text("boss", 0, 32),
@@ -76,6 +76,7 @@ constexpr std::array<Field, 15> kStage = {
     required(text("line", 25, 160)),
     list("topics", 0, 12, 1, 32),
     required(list("lexicon", 0, 8, 0, 32)),
+    text("fallen", 12, 80),
     text("note", 0, 200),
 };
 constexpr Spec kStageSpec{kStage};
@@ -730,6 +731,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             w.short_text = st["short"].value_or(std::string());
             w.line = st["line"].value_or(std::string());
             w.topics = strings_at(st, "topics");
+            w.fallen = st["fallen"].value_or(std::string());
             w.source_line = ln;
             if (!is_slug(w.id, 32)) errors.add(f->path, ln, at + ".id: must be a slug of at most 32 characters");
             if (!ids.insert(w.id).second) errors.add(f->path, ln, at + ".id: is not unique among world stages, tracks and personas");
@@ -740,6 +742,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             if (!w.boss.empty() && !k.catalogue_.find("boss." + w.boss)) {
               errors.add(f->path, ln, at + ".boss: names no boss alias of the catalogue");
             }
+            if (!w.fallen.empty() && w.boss.empty()) errors.add(f->path, ln, at + ".fallen: needs the stage's boss");
             k.stage_when_.push_back(b.new_slot());
             pending.push_back(Pending{k.stage_when_.back(), w.when, Use::WorldStage, f->path, ln, at + ".when"});
             k.stages_.push_back(std::move(w));
