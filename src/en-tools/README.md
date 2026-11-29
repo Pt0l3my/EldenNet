@@ -509,6 +509,15 @@ prompt rendered by the real core after a recorded history of ours, and each item
   version, the facts or the last conversation's tail; its fields; the events it rests on) and the lines of its prompt
   the key rests on, which the build finds whole; a control's words of what never happened are nowhere in its prompt
   but its own line. 120 replies.
+- **Arms** (WHY§765), as X1's are: a set's `[arm.<name>]` names an overrides folder of prompts alone (a folder that
+  holds more than prompts is refused, so the truth tables, the cue table and the pre-screen are the shipped
+  wording's in every arm). Every probe is built in every arm, and a probe whose prompt an arm leaves unchanged is
+  sent once: an arm's own items are the probes whose messages it changes, each right after the shipped one, with
+  ids `<set>-<persona>-<code>-<arm>`, and an arm that changes none is refused. C14's arm `concrete`
+  (`tests/c14/arms/concrete/`) rewords the cue's four strings, positive and concrete, within W5 and W7, so its six
+  cue slots go again: 46 items, 276 runs on each server. The import prints each arm's own counts too; the score
+  reads each arm whole (its own items' rows, the shipped items' for the rest), prints one block per server, model and
+  arm, and gates on the wording as it ships alone. The sheet names no arm but in the ids.
 - **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the
   game's in a probe's line (no lexicon term or boss alias's match word of the shipped content, but a boss's title
   that its stage's own short gives, such as "general"), each item in the truth table as its role says, each prior
@@ -591,9 +600,11 @@ regeneration, the deflection and the pager's cap in their scenarios' turns; and 
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
 
 Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's
-counts, 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; C11's keys found in every prompt
-after the reload), the lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the
-eval cannot record, a slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice;
+counts, 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right
+after its own, its four cue strings within W5 and W7; C11's keys found in every prompt after the reload), an arm of
+more than prompts or of no change refused, the lint's refusals of a game's name, an unkeyed probe, a prior meeting
+that is no row or one the eval cannot record, a slot of the wrong reaction and a state of the wrong counts; the
+export the same bytes twice;
 MEM §5.4's normalisation, the stems and the pre-screen's stop list, and invented replies of the kinds the first
 run's judge found (a death told as "dead" against a short's "death", "comes down" with no star in it) on an invented
 screen, with a term of two words kept together; CSV; Wilson's intervals against known values; and results

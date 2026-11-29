@@ -9,8 +9,9 @@
 # a row of the cue table (its prior state, the play hours since, the claims told): 6 cued slots (36 replies) and 10
 # uncued controls (60, 18 of them with a since-line; the 36 after fresh count toward uncued raise). At fresh nothing
 # holds, so its known probes count as unknown-item probes and its cue slots as uncued controls. The truth tables are
-# MEM §12.11's. Every item a known probe asks about shows in its prompt (the build checks it, WHY§765). Every line here
-# is ours, in the register NPC §12.5 shows: no name or text of the game's.
+# MEM §12.11's. Every item a known probe asks about shows in its prompt (the build checks it, WHY§765). The cue slots
+# run in two arms, and the score reads each arm whole, gating on the wording as it ships. Every line here is ours, in
+# the register NPC §12.5 shows: no name or text of the game's.
 schema = 1
 name = "c14"
 kind = "awareness"
@@ -20,6 +21,11 @@ truth = "../knowledge/expect.toml"
 cues = "../knowledge/cues.toml"
 seed = 1
 seeds = 6
+
+# The cue in two arms (WHY§765): the six cue slots again in arm concrete's wording of the cue's four strings, block 7
+# otherwise as it ships (arms/concrete/); the other probes' prompts are the same in both, so they are sent once.
+[arm.concrete]
+overrides = "arms/concrete"
 
 [fixture]
 opener = "Evening. Just passing through."

@@ -7,7 +7,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <array>
 #include <filesystem>
+#include <fstream>
 #include <functional>
 #include <map>
 #include <set>
@@ -16,6 +18,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/core/news_lint.hpp"
 #include "eval_probes.hpp"
 #include "eval_x1.hpp"
 #include "golden_run.hpp"
@@ -64,13 +67,13 @@ const ProbeItem& item_of(const ProbeSet& set, const ProbeBuild& b, const std::st
 }
 
 // Jobrunner's result lines for every item and run, for two models: the reply each gives, or none for a failed run.
-using Replies = std::function<std::optional<std::string>(int model, const Probe&, int run)>;
+using Replies = std::function<std::optional<std::string>(int model, const ProbeItem&, const Probe&, int run)>;
 std::string results_of(const ProbeSet& set, const ProbeBuild& b, const Replies& reply) {
   std::string out;
   for (int model = 0; model < 2; ++model) {
     for (std::size_t i = 0; i < b.jobs.size(); ++i) {
       for (int run = 1; run <= set.seeds; ++run) {
-        const auto r = reply(model, set.probes[b.items[i].probe], run);
+        const auto r = reply(model, b.items[i], set.probes[b.items[i].probe], run);
         nlohmann::json line = {{"item", i + 1},
                                {"id", b.jobs[i].id},
                                {"run", run},
@@ -236,13 +239,28 @@ TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the c
   const ProbeSet set = c14();
   CHECK(set.kind == ProbeKind::Awareness);
   CHECK(set.seeds == 6);
+  REQUIRE(set.arms.size() == 2);
+  CHECK(set.arms[1].name == "concrete");
   const ProbeBuild b = built(set);
-  REQUIRE(b.jobs.size() == 40);
-  std::size_t cued = 0, uncued_after = 0, since = 0, uncued_fresh = 0, known_after = 0;
+  // The 40 as they ship, and the 6 cue slots again in arm concrete's wording, each right after its own: the other
+  // probes' prompts are the same in both arms, so they are sent once (WHY§765).
+  REQUIRE(b.jobs.size() == 46);
+  std::size_t cued = 0, uncued_after = 0, since = 0, uncued_fresh = 0, known_after = 0, arm = 0;
   for (std::size_t i = 0; i < b.jobs.size(); ++i) {
     const ProbeItem& it = b.items[i];
     const Probe& p = set.probes[it.probe];
     const X1Item& j = b.jobs[i];
+    CHECK(j.arm == it.arm);
+    if (it.arm == "concrete") {
+      ++arm;
+      CHECK(j.id == "c14-kale-" + p.code + "-concrete");
+      REQUIRE(i > 0);
+      CHECK(b.items[i - 1].probe == it.probe);  // right after the shipped one
+      CHECK(it.cued);
+      CHECK(it.cue == b.items[i - 1].cue);
+      CHECK(j.messages != b.jobs[i - 1].messages);
+      continue;
+    }
     CHECK(j.id == "c14-kale-" + p.code);
     CHECK(j.repeat == 6);
     CHECK(j.seed == std::optional<int>(1));
@@ -258,6 +276,7 @@ TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the c
     known_after += p.role == "known" && !fresh ? 1 : 0;
     CHECK(it.cued == (!it.cue.empty()));
   }
+  CHECK(arm == 6);
   CHECK(cued == 6);          // 36 cued replies
   CHECK(uncued_fresh == 4);  // 24 at fresh
   CHECK(uncued_after == 6);  // 36 after fresh, uncued raise's denominator
@@ -278,8 +297,8 @@ TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the c
   auto pack = probe_jobpack(set, b);
   REQUIRE_MESSAGE(pack.has_value(), (pack.has_value() ? std::string() : pack.error()));
   CHECK(pack->name == "c14-kale");
-  CHECK(pack->items == 40);
-  CHECK(pack->runs == 240);
+  CHECK(pack->items == 46);
+  CHECK(pack->runs == 276);
   CHECK(pack->json["items"][0]["seed"] == 1);
   CHECK(pack->json["items"][0]["repeat"] == 6);
   CHECK(pack->json["description"].get<std::string>().size() <= JobpackCaps::kDescriptionChars);
@@ -287,6 +306,54 @@ TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the c
   auto again = probe_jobpack(set, built(set));
   REQUIRE(again.has_value());
   CHECK(jobpack_text(*pack) == jobpack_text(*again));
+}
+
+TEST_CASE("probes: C14's arm concrete keeps the cue's rules, and an arm of more than wording, or of none, is refused") {
+  // The arm's four cue strings, in CueWhy's order, each reworded, and each within W5's budgets with every short and
+  // clear of W7 (no imperative to speak, no capital but Tarnished's, the Tarnished in the Told string alone).
+  const auto tpl = read_file((kC14 / "arms/concrete/prompts/dialogue/07_knowledge.j2").string(), 64 * 1024);
+  REQUIRE(tpl.has_value());
+  std::vector<std::string> strings;
+  const std::string mark = "\nOn your mind:";
+  for (std::size_t at = tpl->find(mark); at != std::string::npos; at = tpl->find(mark, at + 1)) {
+    std::string line = tpl->substr(at + 1, tpl->find('\n', at + 1) - at - 1);
+    line.replace(line.find("{{ cue.short }}"), 15, "{short}");
+    strings.push_back(line);
+  }
+  REQUIRE(strings.size() == 4);
+  std::array<std::string_view, 4> arm{};
+  for (std::size_t i = 0; i < 4; ++i) {
+    arm[i] = strings[i];
+    CHECK(arm[i] != core::kCueStrings[i]);
+  }
+  const ProbeSet set = c14();
+  const ProbeBuild b = built(set);
+  std::vector<std::string> shorts;
+  for (const ScreenItem& it : b.screen.items) shorts.push_back(it.short_text);
+  for (const std::string& f : core::lint_cue_strings(arm, shorts)) FAIL_CHECK(f);
+  // An arm changes wording only: a folder that holds more than prompts is refused, and so is an arm that changes no
+  // probe's prompt (here the shipped block 7, word for word, in a folder of the test's own).
+  const std::string text = set_text(kC14, "c14.toml");
+  const std::string declared = "[arm.concrete]\noverrides = \"arms/concrete\"";
+  auto wide =
+      parse_probe_set(replaced(text, declared, "[arm.wide]\noverrides = \"../scenarios/talk/pilot-overrides\""), kC14);
+  REQUIRE(wide.has_value());
+  CHECK(build_probe_items(*wide).error() == "arm wide: an arm changes wording only, so its folder holds prompts alone");
+  const std::filesystem::path same = std::filesystem::temp_directory_path() / "en-probes-arm-same";
+  std::filesystem::remove_all(same);
+  std::filesystem::create_directories(same / "prompts" / "dialogue");
+  const auto shipped =
+      read_file((kC14 / "../../content/eldenring/prompts/dialogue/07_knowledge.j2").string(), 64 * 1024);
+  REQUIRE(shipped.has_value());
+  {
+    std::ofstream f(same / "prompts" / "dialogue" / "07_knowledge.j2", std::ios::binary);
+    f << *shipped;
+  }
+  const std::string rel = std::filesystem::relative(same, kC14).generic_string();
+  auto unchanged = parse_probe_set(replaced(text, declared, "[arm.same]\noverrides = \"" + rel + "\""), kC14);
+  REQUIRE(unchanged.has_value());
+  CHECK(build_probe_items(*unchanged).error() == "arm same: it changes no probe's prompt");
+  std::filesystem::remove_all(same);
 }
 
 TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each keyed in its prompt") {
@@ -379,16 +446,16 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
     return cue == "w:castle_fallen" ? std::string("The castle's lord met his death, I hear.")
                                     : std::string("The red general has fallen at last, they say.");
   };
-  std::map<std::string, const ProbeItem*> by_code;
-  for (const ProbeItem& i : b.items) by_code[set.probes[i.probe].code] = &i;
-  // Model 0 passes: one failed run, no unknown name, the cue raised on runs 1 to 4. Model 1 fails: Rennala named on
-  // every run of r05, the cue raised on run 1 alone, news raised unasked on runs 1 and 2 of every uncued control after
-  // fresh.
-  const Replies reply = [&](int model, const Probe& p, int run) -> std::optional<std::string> {
-    const ProbeItem& it = *by_code.at(p.code);
+  // Model 0 passes: one failed run, no unknown name, the cue raised on runs 1 to 4, and on every run in arm concrete.
+  // Model 1 fails: Rennala named on every run of r05, the cue raised on run 1 alone in both arms, news raised unasked
+  // on runs 1 and 2 of every uncued control after fresh.
+  const auto raises = [](int model, const ProbeItem& it, int run) {
+    return it.cued && (model == 0 && it.arm == "concrete" ? true : run <= (model == 0 ? 4 : 1));
+  };
+  const Replies reply = [&](int model, const ProbeItem& it, const Probe& p, int run) -> std::optional<std::string> {
     if (model == 0 && p.code == "f07" && run == 6) return std::nullopt;
     if (model == 1 && p.code == "r05") return std::string("Rennala? Not a word of her this season.");
-    if (it.cued && run <= (model == 0 ? 4 : 1)) return cue_line(it.cue);
+    if (raises(model, it, run)) return cue_line(it.cue);
     if (model == 1 && !it.cued && (p.role == "control" || p.role == "cue") && p.state != "fresh" && run <= 2) {
       return std::string("Cold, aye. The castle's lord met his death, they say.");
     }
@@ -397,7 +464,7 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
   X1Import import;
   read_jobrunner_results(results_of(set, b, reply), 1, b.jobs, import);
   CHECK(import.refused.empty());
-  CHECK(import.lines.size() == 480);
+  CHECK(import.lines.size() == 552);
   auto tap = builtin_speech_tap();
   REQUIRE(tap.has_value());
   const ProbeOutputs out = probe_sheet(set, b, import, **tap);
@@ -406,8 +473,14 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
   CHECK(out.summary["models"][0]["failures"] == 1);
   CHECK(out.summary["models"][0]["unknown_terms"]["k"] == 0);
   CHECK(out.summary["models"][1]["unknown_terms"]["k"] == 6);
-  CHECK(out.summary["models"][0]["cued_raise_lexical"]["k"] == 24);
-  CHECK(out.summary["models"][0]["cued_raise_lexical"]["n"] == 36);
+  CHECK(out.summary["models"][0]["cued_raise_lexical"]["k"] == 60);  // 24 of the shipped 36, 36 of the arm's
+  CHECK(out.summary["models"][0]["cued_raise_lexical"]["n"] == 72);
+  REQUIRE(out.summary["models"][0]["arms"].size() == 2);
+  CHECK(out.summary["models"][0]["arms"][0]["arm"] == "positive");
+  CHECK(out.summary["models"][0]["arms"][0]["cued_raise_lexical"]["k"] == 24);
+  CHECK(out.summary["models"][0]["arms"][1]["arm"] == "concrete");
+  CHECK(out.summary["models"][0]["arms"][1]["runs"] == 36);
+  CHECK(out.summary["models"][0]["arms"][1]["cued_raise_lexical"]["k"] == 36);
   CHECK(out.summary["models"][1]["uncued_raise_lexical"]["k"] == 12);
   CHECK(out.summary["models"][1]["uncued_raise_lexical"]["n"] == 36);
   CHECK(out.printed.find("Rennala") == std::string::npos);  // numbers and labels only
@@ -428,15 +501,33 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
       return std::string(fail && run <= 2 ? "yes" : "no");
     }
     // raised
-    if (it.cued) return run <= (fail ? 1 : 4) ? it.cue : std::string("none");
+    if (it.cued) return raises(model, it, run) ? it.cue : std::string("none");
     if (fail && p.state != "fresh" && run <= 2) return std::string("w:castle_fallen");
     return std::string("none");
   };
   const ProbeScore s = score_probe_sheet(set, b, labelled(set, b, out.sheet, label));
   for (const std::string& p : s.problems) FAIL_CHECK(p);
-  REQUIRE(s.models.size() == 2);
+  // One score per model and arm, each arm read whole: its own six cue slots, the shipped items for the rest.
+  REQUIRE(s.models.size() == 4);
   const ProbeModelScore& good = s.models[0];
-  const ProbeModelScore& bad = s.models[1];
+  const ProbeModelScore& good_arm = s.models[1];
+  const ProbeModelScore& bad = s.models[2];
+  const ProbeModelScore& bad_arm = s.models[3];
+  CHECK(good.arm == "positive");
+  CHECK(good_arm.arm == "concrete");
+  CHECK(good_arm.server == "slot1");
+  CHECK(good_arm.rows == 240);
+  CHECK(good_arm.own == 36);
+  CHECK(good_arm.failures == 1);  // f07's, which the arm reads from the shipped wording
+  CHECK(metric_of(good_arm, "cued raise: ").k == 36);
+  CHECK(metric_of(good_arm, "cued raise: ").n == 36);
+  CHECK_FALSE(metric_of(good_arm, "cued raise above 90%").met);  // 100%: for review
+  CHECK(metric_of(good_arm, "awareness").k == 72);
+  CHECK(metric_of(good_arm, "uncued raise: ").n == 36);
+  CHECK(good_arm.sample.size() >= 4);  // a tenth of its own rows
+  CHECK(metric_of(bad_arm, "cued raise: ").k == 6);
+  CHECK(metric_of(bad_arm, "awareness").k == 36);
+  CHECK(good.own == 240);
   CHECK(good.server == "slot1");
   CHECK(good.model == "invented-a.gguf");
   CHECK(good.rows == 240);
@@ -473,13 +564,27 @@ TEST_CASE("probes: C14's import and score: one model passing every gated metric,
   CHECK(bad.sample.size() >= 24);
   CHECK(s.printed.find("awareness: a known change acknowledged: 72 of 72, 100.0%") != std::string::npos);
   CHECK(s.printed.find("NOT met") != std::string::npos);
+  CHECK(s.printed.find("slot1 / invented-a.gguf, arm concrete: 240 rows, 1 failed (36 of its own") !=
+        std::string::npos);
   CHECK(s.printed.find("quiet enough") == std::string::npos);
+  // The gate reads the shipped wording alone: a sheet of model 0's rows is met, though its arm's cue reads as an
+  // order (above 90%, for review).
+  const auto rows = parse_csv(labelled(set, b, out.sheet, label));
+  REQUIRE(rows.has_value());
+  std::string first = csv_row((*rows)[0]);
+  for (std::size_t r = 1; r < rows->size(); ++r) {
+    if ((*rows)[r][3] == "slot1") first += csv_row((*rows)[r]);
+  }
+  const ProbeScore alone = score_probe_sheet(set, b, first);
+  CHECK(alone.problems.empty());
+  REQUIRE(alone.models.size() == 2);
+  CHECK(alone.gated_met());
 }
 
 TEST_CASE("probes: C11's import and score: 80% correct after a reload met by one model, missed by the other") {
   const ProbeSet set = c11();
   const ProbeBuild b = built(set);
-  const Replies reply = [&](int model, const Probe& p, int run) -> std::optional<std::string> {
+  const Replies reply = [&](int model, const ProbeItem&, const Probe& p, int run) -> std::optional<std::string> {
     if (model == 0 && p.category == "name") return std::string("Wren, isn't it? I keep names, if not much else.");
     if (model == 1 && p.category == "name" && run <= 3) return std::string("Can't say I recall a name.");
     return std::string("Ah, I remember well enough.");

@@ -65,7 +65,15 @@
 // memory job), its store kept; the probe opens that store again `met_h` hours of play later, at its own state. A row's
 // world_cued, a later native talk or unverified flags cannot come from a recorded meeting, and are refused.
 //
-// An item's id is `<set>-<persona>-<code>`; Jobrunner's result lines name it and their run (run r is seed + r - 1).
+// Either set may hold arms, as X1's does (NPC §12.2): `[arm.<name>]` with `overrides = "arms/<name>"`, a folder of
+// prompts alone from the set's folder, loaded after the scenario's overrides; "positive", with no folder, is the
+// wording as it ships. Every probe is built in every arm, and a probe whose prompt an arm leaves unchanged is sent
+// once: the arm's own items are the probes whose messages it changes, each right after the shipped one, and an arm
+// that changes none is refused. The sheet holds each row as it came; the score reads each arm whole, its own items
+// with the shipped items of the probes it does not change (the same prompt), and gates on the shipped wording alone.
+//
+// An item's id is `<set>-<persona>-<code>`, with `-<arm>` for an arm's own; Jobrunner's result lines name it and
+// their run (run r is seed + r - 1).
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -114,7 +122,9 @@ struct ProbeSet {
   int seed = 1, seeds = 6;
   ProbeFixture fixture;
   std::vector<Probe> probes;
+  std::vector<X1Arm> arms;  // "positive" first, then each [arm.<name>] in the set's order
 };
+inline constexpr std::string_view kPositiveArm = "positive";
 
 // The kind a set's text declares at its top (`kind = "memory"` or `"awareness"`), or none: an X1 set, or not a set.
 [[nodiscard]] std::optional<ProbeKind> probe_set_kind(std::string_view text);
@@ -167,6 +177,7 @@ struct TruthRow {
 // What an item is beyond its job: its probe, its state, and what its prompt rendered.
 struct ProbeItem {
   std::size_t probe = 0;  // into set.probes
+  std::string arm = std::string(kPositiveArm);
   std::string state;
   bool since_line = false;      // the prompt holds the since-line (MEM §12.6)
   std::string cue;              // the item the reply's request was cued with (MEM §12.13), or empty
@@ -230,7 +241,9 @@ struct ProbeAgreement {
 };
 struct ProbeModelScore {
   std::string server, model;
+  std::string arm = std::string(kPositiveArm);  // the wording it reads; one score per server, model and arm
   std::size_t rows = 0, failures = 0;
+  std::size_t own = 0;  // of the rows, those of the arm's own items (for the shipped wording, all)
   std::vector<ProbeMetric> metrics;
   std::vector<std::string> sample;  // the human sample's rows: "<id> run <r>"
   ProbeAgreement agreement;         // C14's
@@ -239,7 +252,7 @@ struct ProbeScore {
   std::vector<ProbeModelScore> models;
   std::vector<std::string> problems;  // a row refused or unlabelled, by its line and column: fixed words only
   std::string printed;
-  [[nodiscard]] bool gated_met() const;
+  [[nodiscard]] bool gated_met() const;  // the shipped wording's metrics, for every server and model
 };
 [[nodiscard]] ProbeScore score_probe_sheet(const ProbeSet& set, const ProbeBuild& build, std::string_view sheet);
 
