@@ -2280,6 +2280,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     EldenNet.
     GraceUI 0.2.95 (D319, main 3933909): the browser thins a line to 1.5 CSS px and strokes it as one path (a fading
     one as eight bands), keeping lines that cross the canvas from off it; nothing for EldenNet.
+    GraceUI 0.2.96 (D320; §123), a security review's fixes to the map route: a map drawn only on `pc_only` pages keeps
+    its layers' topics, `now_topic`, revision topic and `seen_command` on this PC; the tile cache holds 8,192 entries
+    at most besides 32 MiB; a paired device holds at most 4 of a space's 8 waiting tile requests. Nothing for EldenNet.
 
 ### S11.3 EldenNet v0.2
 
