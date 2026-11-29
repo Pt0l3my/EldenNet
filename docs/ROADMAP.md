@@ -1436,6 +1436,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     layout alone. So the talk key's default goes back to the owner (O153), who decides after round 22's presses.
     Round 22 run on 2026-11-29 (WHY§741): T, Tab, V and B did nothing on foot and in the menu, in the owner's layout.
     The owner chose `B` (O153), free in every layout's field and menus; built in v0.3's ninth slice.
+    Built on 2026-11-29 (engine af4968c, merged at 85db2c6; WHY§750): `B` the default, the hint and the docs; a
+    player's own binding stays theirs.
 - b Spike S3, the talk observer, and the pilot persona's S6, in game [planned]
   - needs: S10.1.m, S10.1.c
   - gives: Status on 2026-11-27: planned, not waiting. There is no package for the owner to run: the build's layout
@@ -2212,6 +2214,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     (2,086 px resampled to 2,048) and the heights' level 1, 441 tiles, about 522 requests a sheet a revision opened, 8
     waiting at most; at most three sheets hold a texture at once (48 MiB). A request for a revision no longer current
     is answered `GRACEUI_TILE_STALE`. Nothing for EldenNet to change now; S17.1.d's cache answers these as any view's.
+    Taken with the pin of 0.2.87 (WHY§749), with 0.2.85 to 0.2.87: no golden moved.
 - cu The in-game map in 3D (GraceUI 0.2.85) [done]
   - refs: GraceUI:D305, G27
   - gives: GraceUI's D305, by the owner's word on 2026-11-29 (G27's dated note): the in-game map's texture is drawn on
@@ -2224,6 +2227,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     fuzzer lays out only the tabs a page has; `fuzz_seeds.py` warns of a seed past 65536 bytes, and BUILD.md gives the
     flags for a large space. GraceUI's own spaces run 72 a second in the fuzz build (40 before). For EldenNet: rerun
     the fuzzer on our seeds at the next pin and send Grace the runs a second.
+    Rerun at the pin of 0.2.87 (WHY§751): 8,098 runs in 600 s, 13 a second where it was 2, no finding.
 - cw A key that opens a mod's page: the map key (GraceUI's proposal 0017; GraceUI 0.2.87) [done]
   - refs: G25, GraceUI:D306, WHY§739
   - gives: GraceUI's proposal 0017 (2026-11-29), G25 (a)'s input side: a page key (ABI 1.13, cap `page-keys`), a
@@ -2235,6 +2239,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     `graceui::Api::register_page_key`, default G, a pad chord refused; armed only while the page is among the game's
     view's pages, from the spaces' registry; the second press reaches the game and stays shown to DirectInput until
     released (invariant 8's one exception, named in GraceUI's CLAUDE.md). The hold is not built until our in-game check.
+    Pinned at 0.2.87 (WHY§749); EldenNet registers no page key until its Map page (S7.9.c).
 - cx The map's layers: marks, trails, areas and labels (GraceUI's proposal 0018; GraceUI 0.2.88) [done]
   - refs: GraceUI:D91, GraceUI:D89, GraceUI:D95, GraceUI:D96, GraceUI:D307, GraceUI:D312, WHY§740
   - gives: GraceUI's proposal 0018 (2026-11-29, protocol 1.25), D91's remaining part: layers declared in page data

@@ -771,6 +771,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 746 | 2026-11-29 | GraceUI pinned at 0.2.83, its headers kept at ABI 1.11 until a map is declared | FACT | #engine #graceui |
 | 747 | 2026-11-29 | The rail's foot takes book and cube (O156) | FACT | #engine #graceui #pages |
 | 748 | 2026-11-29 | The shipped catalogue's match words take the titles that are a boss's own, and "lord" is no one's | DECIDED | #engine #memory #knowledge #eval |
+| 749 | 2026-11-29 | GraceUI pinned at 0.2.87; the fake game takes GraceUI's newest test header | FACT | #engine #graceui |
+| 750 | 2026-11-29 | The talk key's default is B, and a player's own key stays theirs | FACT | #engine #input #overlay |
+| 751 | 2026-11-29 | GraceUI's page-data fuzzer on our space again: 13 runs a second, where it was 2 | FACT | #engine #graceui #fuzz |
 
 ## Entries
 
@@ -11030,3 +11033,40 @@ GraceUI D254, D274, engine 889f763
 - The probes' lint read every shipped match word as a name of the game's, so it refused C14's and C11's "the red
   general" items; a match word the item's own stage line holds is now ours, and "grafted" is still refused. No
   expectation, golden or jobpack byte moved.
+
+### 749. GraceUI pinned at 0.2.87; the fake game takes GraceUI's newest test header
+
+`2026-11-29` · FACT · `#engine` `#graceui` · refs: GraceUI:D301, GraceUI:D305, GraceUI:D306, WHY§746, S17.1.d
+
+- The engine is pinned at GraceUI 0.2.87 (main da57c64, as found; protocol 1.24, ABI 1.13, caps `tiles` and
+  `page-keys`; engine 78b40af, merged at 85db2c6). The in-game map and its 3D view (0.2.84, 0.2.85) ask the same tiles,
+  so nothing changes until EldenNet declares a map; page keys (0.2.87) wait for our map key. **The floor stays GraceUI
+  0.2.70, page data minor 22.** The faster wrap (0.2.86) breaks as before: no golden moved, in game or in the browser.
+- `graceui.h` and `graceui_sys.hpp` stay 157cbf2's (ABI 1.11), as WHY§746 says. `graceui_test.h` is taken at da57c64:
+  0.2.84 appended the in-game map's two counters to the test state, and the test build answers nothing to a state
+  smaller than its own, so with the older header the fake game would read no GraceUI state. It is the fake game's
+  alone; nothing shipped changes. The fake game takes GraceUI's newest test header with each pin from now on.
+
+### 750. The talk key's default is B, and a player's own key stays theirs
+
+`2026-11-29` · FACT · `#engine` `#input` `#overlay` · refs: O153, O152, WHY§741, WHY§720, NPC§5.1
+
+- `kKeyTalk` is VK 0x42 and the hint's words default to "B" (engine af4968c); the pad chord (D-pad Up, then View) and
+  the skip key (Tab) are unchanged. The fake game's key table gains `b`, the harness presses it, and the player's docs
+  say B. Goldens: the Docs page's key letter, "V" to "B" in the same box, and the five fixture states' copies of it.
+- GraceUI keeps a binding the player changed, by mod and action, and binds it over the mod's default at registration
+  (G37, D208), so the new default reaches only a player who never changed the talk key or who resets it; EldenNet reads
+  the binding back at connect, so a kept V is still V in the hint and in the opening key's swallow. A change of the pad
+  chord alone keeps the whole binding, the key as it then was among it, so such a player keeps V too. A chat case
+  shows a kept V.
+
+### 751. GraceUI's page-data fuzzer on our space again: 13 runs a second, where it was 2
+
+`2026-11-29` · FACT · `#engine` `#graceui` `#fuzz` · refs: GraceUI:D292, WHY§736
+
+- At GraceUI da57c64, built as slice 7's (WHY§736) and seeded the same way (`fuzz_seeds.py` now warns of our 138 KB
+  seeds and names `-max_len=262144`), 600 s: 8,098 runs, 13 a second (1,578 and 2 at 0.2.82); coverage 17,682 to 18,316
+  edges (17,384 to 17,824); 776 new inputs (298). No crash, hang or sanitizer report.
+- One seed alone takes about 2 s in that build, where it took about 18: 0.2.86's wrap and glyph search, and the harness
+  laying out only a page's own tabs (16 of our 18 pages have none). Sent to Grace, with the test header's silent
+  answer (WHY§749).
