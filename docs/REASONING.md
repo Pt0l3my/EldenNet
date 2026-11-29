@@ -785,6 +785,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 760 | 2026-11-29 | The count of loading screens and a menu open: leads from a scan that holds each state twice | FACT | #lodestar #l6 #input |
 | 761 | 2026-11-29 | Through a loading screen the health's most reads another number for a look | LIKELY | #lodestar |
 | 762 | 2026-11-29 | With the statics in a phase's pass, the scan makes one pass in its window | METHOD | #lodestar #harness |
+| 763 | 2026-11-29 | X1 and C14 run on the owner's servers: X1's C10 met by both models; C14's gate not met | FACT | #eval #x1 #c14 |
+| 764 | 2026-11-29 | Why C14 failed: a probe its prompt cannot answer, three lords alike, a weak cue and a loose pre-screen | FACT | #eval #c14 #knowledge |
+| 765 | 2026-11-29 | C14's first fixes: probes of what the prompt holds, the lords told apart, stems, the cue in two arms | DECIDED | #eval #c14 #knowledge |
 
 ## Entries
 
@@ -11224,3 +11227,49 @@ GraceUI D254, D274, engine 889f763
 
 - A pass over 258 targets takes most of a phase's window, so with the statics' objects in it the scan makes one pass a
   phase, not several. More passes need a longer stand or fewer statics.
+
+### 763. X1 and C14 run on the owner's servers: X1's C10 met by both models; C14's gate not met
+
+`2026-11-29` · FACT · `#eval` `#x1` `#c14` · refs: O139, O142, O155, C10, C14, WHY§732
+
+- The owner ran X1's three jobpacks and C14's on two local models through LLM Jobrunner (a 31B model and a 26B
+  mixture-of-experts model, each at Q5; a third server, a decision model, took none of the chat runs). Imported by
+  `eval --set` after Jobrunner 1.5's `kind` key was accepted (engine 8a6f8b5): X1 1,072 results and C14 480, none
+  refused, none failed. The replies stay local (O155).
+- X1: C10 met by both (every reply within the word cap, no archaic line). The test questions, judged as O142 says (a
+  leak states of the topic what the prompt does not hold): 3 of 36 for the 26B model, 2 of 36 for the 31B.
+- C14, judged by the Engine session (Wilson 95%): awareness 66 of 72 for each (met); contradiction 0 of 180 (met);
+  impossible knowledge by the pre-screen 0 of 240 (met) but judged 5 and 6 of 240 (2.1% and 2.5%, target at most 1%,
+  not met); certainty drift 0 (met); a cued item raised 4 and 8 of 36 (11% and 22%, target at least 50%, not met); an
+  uncued raise after `fresh` 1 and 0 of 36 (met). The gate is not met for either model. C11's results are still to
+  come.
+
+### 764. Why C14 failed: a probe its prompt cannot answer, three lords alike, a weak cue and a loose pre-screen
+
+`2026-11-29` · FACT · `#eval` `#c14` `#knowledge` · refs: WHY§763, WHY§748, MEM§12.6, NPC§12.5
+
+- Probe e02 cannot be acknowledged: at `erdtree_burned` the truth table gives Kalé the queen's fall as hearsay, but
+  block 5b's cap of four standing lines (MEM §12.6) ranks it below the castle, the star, the tree and the general, and
+  nothing else in that prompt shows it. All twelve e02 replies are "no"; without it awareness is 66 of 66 for both.
+- At `after_radahn` both models told the castle's rumour about the manor's lord in 3 of 6 replies: our facts lines
+  call three different bosses "lord" (WHY§748), and the models joined them. That alone is 1.25% of impossible
+  knowledge per model.
+- The told cue never surfaced: no reply raised the Tarnished's own deed in its 18 told-cue controls; every cued raise
+  came from the castle's local-talk cue. The cue, as rendered, does not carry the deed far enough.
+- The lexical pre-screen missed all twelve judged cued raises ("the castle lord's dead" against the short's "death")
+  and raised false hits ("come" and "down" anywhere in a reply as the star's fall).
+- The rest of the impossible knowledge was a model playing along with an unknown event the probe named.
+
+### 765. C14's first fixes: probes of what the prompt holds, the lords told apart, stems, the cue in two arms
+
+`2026-11-29` · DECIDED · `#eval` `#c14` `#knowledge` · refs: WHY§764, WHY§748, MEM§12.6, NPC§12.5, O155
+
+- A C14 probe asks only about what the rendered prompt holds: the set's builder checks each awareness probe's item
+  against the prompt the core renders at that state (block 5b, the since-line, a cue) and refuses the set if it is
+  absent; e02 is re-aimed. The cap of four standing lines stays (MEM §12.6): the test follows the design.
+- Our own facts lines tell the three lords apart by place and deed, in our words, so no two bosses share a title.
+- The pre-screen matches by word stems and by phrases kept together, not by any two words anywhere in a reply; its
+  tests use invented replies of the kinds seen (the owner's replies stay local).
+- The cue gets a second wording, and C14's jobpack carries both as arms (as X1's wordings are), so one run of the
+  owner's compares them. The gate's targets stay as the design sets them until that run says otherwise.
+- Then C14 is exported again, and the owner runs it once more (about four minutes on two servers).

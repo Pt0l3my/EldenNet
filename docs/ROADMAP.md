@@ -2763,6 +2763,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     shipped catalogue's match words take the one-word titles our own facts give, with `star_falls` step E on it.
     Done in the eighth slice (engine a4debf2, merged at 6ee5cd4; WHY§748): general, queen and king, and no "lord",
     which our lines give to three bosses; a test of step E's lines on the shipped catalogue.
+    The owner's first runs (2026-11-29; WHY§763 to §765): X1's C10 met by both models; C14's gate not met (judged
+    impossible knowledge 2.1% and 2.5%, cued raise 11% and 22%), for causes of ours: a probe its prompt cannot answer,
+    three lords alike, a weak cue, a loose pre-screen. Next: v0.3's eleventh slice fixes them and exports C14 again,
+    with the cue in two arms; C11's results still to come.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
