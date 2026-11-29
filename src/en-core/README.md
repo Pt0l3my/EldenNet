@@ -554,6 +554,18 @@ v0.4 is built offline (O158): who may speak is decided here, and nothing schedul
   `reactions`, `autonomy`, `pools` and `allow` reach the core in `Behaviour` (behaviour.hpp), within their bounds;
   `reactions.news.cooldown_s` is the news cue's cooldown (O30), no longer a constant.
 
+## The scheduler and barks from seeds (v0.4 slice 2; NPC §9.1–§9.6, DESIGN §9.4; O31, O44, O158)
+
+Every line an NPC starts itself goes through one scheduler (`src/schedule/`), built offline: every line stays silent
+behind its in-game check, as the shipped checks record holds nothing.
+
+- **The pacing core** (`schedule.hpp`): the classes `Combat` (P2), `Ambient` (P3) and `Autonomous` (P4); admission
+  steps 1 to 6 (expiry, the epoch and the gates; the merge per group and speaker; the gap, the group gap, the rolling
+  window and the cooldown keys; one admitted per step, the highest class first; one request waiting per class); the
+  reservation rule for live calls (a slot and the key held while a call is out, the gap again at display); `player_fell`
+  exempt from the gaps and the cap. Pacing values are play time, deadlines mono time. Generic keys clear on rest,
+  death and loading.
+
 ## Tests
 
 `en_core_tests` (doctest), on Linux with GCC and Clang and under Wine: the predicate's every clause alone, values not
