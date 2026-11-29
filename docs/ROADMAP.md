@@ -597,6 +597,9 @@ the player's game, and optionally opened by the map key.
   - gives: the research (e to i) found the sources: the tiles and masks, the areas, the world-to-map fit, and the
     terrain with its floor rule. Left: their run-time read, through the devkit's first version (S7.11.d, O74); their
     checks in game, which need EldenNet in the game (O73); and catching the map key, with spike S4.
+    The map key's input side is GraceUI's proposal 0017 (2026-11-29), a page key, answered in WHY§739: the game's own
+    map key by default (G by the wiki, provisional until the game's key assignments are read), no pad chord, the
+    Map page opened on its map block. Its in-game check: does the game read a key unmasked mid-hold as a press?
 - d Build the map panel, the `map` projection and the Map page, when G24 says [done]
   - needs: c, S7.8.c
   - refs: G24, GraceUI:docs/eldennet-changes.md
@@ -1302,6 +1305,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     characters' focus and stamina by shape; a scan by phases for the menu's state, the mount, the lock, the count of
     loading screens and the place's id, keeping up to 4,096 fits a pattern; the engine's and GraceUI's ride-alongs. A
     read round starts no store. Awaiting the owner's run, whose presses also decide the talk key (O153).
+    Run by the owner on 2026-11-29 (WHY§741 to §745): the hour, the count of deaths, the focus and the stamina
+    confirmed (35 fields); the two mosts stay leads until one changes; the scan by phases was starved (one pass a
+    phase) and is mended. Next: the twenty-third round, Lodestar's to put to the owner (the four states again, the
+    lock's handle, the place by two visits, 0x53B's bit, the level gained).
+    The twenty-third round's tasks decided on 2026-11-29 (O157): each state entered twice, the place by grace A to B
+    to A to B to A, one level gained and one death; plan 5 (a sixth plan in the watch's table, the block unchanged),
+    the lock's handle and the mosts' changes read by span, and a fake-game case at the game's lengths first (WHY§743).
+    Round 23 built and verified on 2026-11-29 (package 0.1.0-lodestar.32, plan 5; engine feat/lodestar 8af7021;
+    WHY§753 to §755): each state twice, four travels, a level, a fight locked on, one death; the fake game's case at
+    the game's lengths passes; its README read by the Engine session. Next: the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -1424,6 +1437,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     the owner with it: the three typed key tables and the menu's, numbers only.
     Read on 2026-11-28 (WHY§720): Tab, B and F5 are in no default binding; V and T are fixed menu keys in the 1.12
     layout alone. So the talk key's default goes back to the owner (O153), who decides after round 22's presses.
+    Round 22 run on 2026-11-29 (WHY§741): T, Tab, V and B did nothing on foot and in the menu, in the owner's layout.
+    The owner chose `B` (O153), free in every layout's field and menus; built in v0.3's ninth slice.
+    Built on 2026-11-29 (engine af4968c, merged at 85db2c6; WHY§750): `B` the default, the hint and the docs; a
+    player's own binding stays theirs.
 - b Spike S3, the talk observer, and the pilot persona's S6, in game [planned]
   - needs: S10.1.m, S10.1.c
   - gives: Status on 2026-11-27: planned, not waiting. There is no package for the owner to run: the build's layout
@@ -2174,6 +2191,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     EldenNet to change: every category of ours has an icon (O149).
     Taken with the pin of 0.2.82 (WHY§735): no golden moved. O149's icons cover the ten main categories only; the
     foot, Docs and Content packs, gets `book` and `cube` (O156, 2026-11-29), in v0.3's eighth slice.
+    Built in the eighth slice (engine fb09967, merged at 6ee5cd4; WHY§747).
 - cs How a map's tiles reach the views: GraceUI's half of the map, settled and built for the browser (GraceUI 0.2.83)
   [active]
   - refs: GraceUI:D295, GraceUI:D296, GraceUI:D297, GraceUI:D298, GraceUI:D299, GraceUI:D300, WHY§734
@@ -2189,6 +2207,91 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     10 s; `register_pages` refuses `maps` from a mod connected below ABI 1.12. The browser draws the relief; the in-game
     map (one texture per map, at most 2048 × 2048, composed from our tiles, each upload counted, G26 (a)) is next on
     GraceUI's side and needs nothing new of ours. The C mock can push a tile request and read the answer.
+    Pinned in v0.3's eighth slice (WHY§746), with the vendored headers kept at ABI 1.11 until a map is declared.
+- ct The map in the game's menu, from our tiles (GraceUI 0.2.84) [done]
+  - refs: GraceUI:D301, GraceUI:D302, GraceUI:D303, GraceUI:D304, G26
+  - gives: GraceUI's D301 to D304, on main 2026-11-29 (GraceUI's docs/eldennet-changes.md §115's note): the in-game
+    map block draws one texture of GraceUI's own per map, composed on GraceUI's thread from the space's tiles, asked
+    through the same `GRACEUI_EVENT_TILE` as a browser's, the first time the player opens a sheet at a revision and at
+    the first opening after each new one, each upload counted (G26 (a)). For our sheets: level 2's 81 image tiles
+    (2,086 px resampled to 2,048) and the heights' level 1, 441 tiles, about 522 requests a sheet a revision opened, 8
+    waiting at most; at most three sheets hold a texture at once (48 MiB). A request for a revision no longer current
+    is answered `GRACEUI_TILE_STALE`. Nothing for EldenNet to change now; S17.1.d's cache answers these as any view's.
+    Taken with the pin of 0.2.87 (WHY§749), with 0.2.85 to 0.2.87: no golden moved.
+- cu The in-game map in 3D (GraceUI 0.2.85) [done]
+  - refs: GraceUI:D305, G27
+  - gives: GraceUI's D305, by the owner's word on 2026-11-29 (G27's dated note): the in-game map's texture is drawn on
+    the heights it was lit with, through the browser's orbit camera, dragged, turned, tilted and zoomed by mouse, keys
+    or pad; a change of view uploads nothing. Our tiles, times and floor are unchanged (§115's note).
+- cv Faster wrapped text and the fuzzer's three points (GraceUI 0.2.86) [done]
+  - refs: WHY§736
+  - gives: on main 2026-11-29, GraceUI's answer to EldenNet's fuzz run (WHY§736): wrapped text finds each line's end
+    by doubling and halving, with the same breaks as before; a glyph is looked for at its offset first; the page-data
+    fuzzer lays out only the tabs a page has; `fuzz_seeds.py` warns of a seed past 65536 bytes, and BUILD.md gives the
+    flags for a large space. GraceUI's own spaces run 72 a second in the fuzz build (40 before). For EldenNet: rerun
+    the fuzzer on our seeds at the next pin and send Grace the runs a second.
+    Rerun at the pin of 0.2.87 (WHY§751): 8,098 runs in 600 s, 13 a second where it was 2, no finding.
+- cw A key that opens a mod's page: the map key (GraceUI's proposal 0017; GraceUI 0.2.87) [done]
+  - refs: G25, GraceUI:D306, WHY§739
+  - gives: GraceUI's proposal 0017 (2026-11-29), G25 (a)'s input side: a page key (ABI 1.13, cap `page-keys`), a
+    hotkey with `opens` set to a page of the mod's own space. The first press opens the menu on that page, masked; a
+    second press there closes the menu and reaches the game; a hold of 500 ms (EST) closes it and unmasks the held
+    key; paused and resumed by the mod with `set_hotkey_enabled`. EldenNet's answers are in WHY§739; its own part
+    (register the key with `opens` = the Map page, paused unless the map key is set to open GraceUI's map) is S7.9.c's.
+    Built in GraceUI 0.2.87 (2026-11-29, main da57c64; D306, GraceUI's docs/eldennet-changes.md §116) with our answers:
+    `graceui::Api::register_page_key`, default G, a pad chord refused; armed only while the page is among the game's
+    view's pages, from the spaces' registry; the second press reaches the game and stays shown to DirectInput until
+    released (invariant 8's one exception, named in GraceUI's CLAUDE.md). The hold is not built until our in-game check.
+    Pinned at 0.2.87 (WHY§749); EldenNet registers no page key until its Map page (S7.9.c).
+- cx The map's layers: marks, trails, areas and labels (GraceUI's proposal 0018; GraceUI 0.2.88) [done]
+  - refs: GraceUI:D91, GraceUI:D89, GraceUI:D95, GraceUI:D96, GraceUI:D307, GraceUI:D312, WHY§740
+  - gives: GraceUI's proposal 0018 (2026-11-29, protocol 1.25), D91's remaining part: layers declared in page data
+    under each map, their items in state topics (points in level 0's pixels, `t` in play seconds), a tooltip, a detail
+    pane as a topic family's member (D215), a timeline filtered by GraceUI under `now_topic`, and `new` with a
+    `seen_command`. EldenNet's answers are in WHY§740 (a trail as a topic family, `shown_ms`, no guessed heights);
+    its own part, the projection that publishes the layers, is S17.1.d's.
+    All six answers taken by GraceUI on 2026-11-29, to be built as protocol 1.25: a lines layer's topic may be a family
+    (up to a million points across a layer), `seen_command` carries `{map, shown_ms}`, and a point over a height not
+    shown sits flat at the datum, with a test.
+    Built in GraceUI 0.2.88 (2026-11-29, main be72e94; protocol 1.25; D307 to D312; GraceUI's eldennet-changes.md
+    §117, its modders' guide's "A map's layers"): a lines layer's `family` takes a body of `parts` (at most 64 member
+    keys, each under 256 KiB), and an id seen before in a layer is left out, so each stretch's lines need ids of their
+    own; a section holding only blocks bound to a `detail_family` stays hidden until an item is chosen, so the map goes
+    in a section of its own; `seen_command` fires whenever the map stops being shown. In game, until marks become atlas
+    quads, only the walked item draws its line icon and glow, the rest discs of their tone; a new thing keeps a still
+    ring until the map is first moved; areas are flat, outlined up to 64 corners; past 4,200 vertices the farthest
+    items are left out. Glow's level (D95's full, soft or off) reaches the map as a setting key on the map (WHY§740).
+    GraceUI 0.2.89 (D313, main 4a04675; §118): the marks are baked into the shared atlas at warm-up, so in game every
+    mark draws its layer's icon and still glow, as in the browser, about ten times as many in the same budget. Glow's
+    level comes as 0.2.90 (protocol 1.26, D314): the map's `glow` names a choice setting (full, soft at half its
+    alpha, off with the walk's focus ring kept).
+    Built in GraceUI 0.2.90 (2026-11-29, main 3d6f360; protocol 1.26; D314; §119): `glow = "map.glow"` in our
+    `[[map]]`, its choices full, soft and off (the lint checks them); a change redraws the map at once in both views.
+    Next, 0.2.91: every sized test export fills up to the caller's own `size`, so an older `graceui_test.h` keeps
+    working against a newer test DLL (WHY§749).
+    Built in GraceUI 0.2.91 (D315, main fcf4a74; §120): each sized test export writes as far as the caller's `size`
+    reaches and refuses only a size below its struct's first form; the release build has no test exports.
+    GraceUI 0.2.92 (D316, main 152f743; §121): a trail in game is kept in runs near the frame, thinned to 3 px, drawn
+    as one stroke with its glow at eight vertices a point, and placed coarser before anything is left out, so a trail
+    of 10,240 points in forty parts draws whole; keep publishing it in parts.
+    GraceUI 0.2.93 (D317, main 66bdbd6): an area's triangles are found once, when its item is read, not at every
+    layout; nothing for EldenNet.
+    GraceUI 0.2.94 (D318, main 27fcb96; §122): every area has its outline in game, past 64 corners too; nothing for
+    EldenNet.
+    GraceUI 0.2.95 (D319, main 3933909): the browser thins a line to 1.5 CSS px and strokes it as one path (a fading
+    one as eight bands), keeping lines that cross the canvas from off it; nothing for EldenNet.
+    GraceUI 0.2.96 (D320; §123), a security review's fixes to the map route: a map drawn only on `pc_only` pages keeps
+    its layers' topics, `now_topic`, revision topic and `seen_command` on this PC; the tile cache holds 8,192 entries
+    at most besides 32 MiB; a paired device holds at most 4 of a space's 8 waiting tile requests. Nothing for EldenNet.
+    Pinned at 0.2.93 in v0.3's tenth slice (WHY§756), 0.2.88 to 0.2.93 together: no golden moved.
+- cy HDR in game (GraceUI 0.2.97) [done]
+  - refs: GraceUI:D321, WHY§757
+  - gives: GraceUI's D321, on main 2026-11-29 (GraceUI's docs/eldennet-changes.md §124): everything GraceUI draws,
+    EldenNet's panels and notices among it, is composited into an HDR back buffer (scRGB for a 16-bit float buffer,
+    HDR10 for a 10-bit one when the display is in HDR or `ui.hdr` is on), scaled to `ui.paper_white_nits` (203 by
+    default); the menu's backdrop is opaque in HDR. Nothing for EldenNet: panels stay sRGB, and NPC §10.7's HDR rules
+    are GraceUI's since G15. Which format and colour space the game's swap chain takes with its own HDR option on and
+    off is not known (WHY§757); a spike step for the compatibility matrix's HDR machine would tell.
 
 ### S11.3 EldenNet v0.2
 
@@ -2641,6 +2744,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     v0.3's seventh slice (merged at e05ae14; WHY§737, §738) gave each Tarnished's line in `wren_and_kale` a reply of
     its own and rennala match words in the pilot's catalogue; both jobpacks kept their bytes. Next (WHY§738): the
     shipped catalogue's match words take the one-word titles our own facts give, with `star_falls` step E on it.
+    Done in the eighth slice (engine a4debf2, merged at 6ee5cd4; WHY§748): general, queen and king, and no "lord",
+    which our lines give to three bosses; a test of step E's lines on the shipped catalogue.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -2649,7 +2754,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 ## S13 v0.4 War cries [planned]
 
 - needs: S12
-- refs: DESIGN§16.2
+- refs: DESIGN§16.2, WHY§752
+- gives: its offline parts surveyed on 2026-11-29 (WHY§752): 11 slices, about 305 agent-hours, none waiting on the
+  owner's pending runs; its questions are O158 to O167, Open.
 
 ### S13.1 The spikes for v0.4
 
@@ -2837,7 +2944,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: how the tiles travel is GraceUI's proposal 0016 (2026-11-29), answered by EldenNet in WHY§734: three maps,
     each level with its own scale, heights on level 0's grid, masking and revisions ours, the names at run time.
     Settled as GraceUI's D295 to D300 (S11.2.cs); EldenNet's four steps are in GraceUI's eldennet-changes §115, on
-    GraceUI 0.2.83 (protocol 1.24, ABI 1.12) as the floor once a map is declared.
+    GraceUI 0.2.83 (protocol 1.24, ABI 1.12) as the floor once a map is declared. GraceUI 0.2.84 and 0.2.85 draw it
+    in game too, in 3D, from the same tiles (S11.2.ct, cu): heights' level 1 must be in our cache with level 0.
+    Once the Map page publishes layers, its bodies, renamed to the demo isle's topic ids, seed GraceUI's
+    `grace_map_layers_fuzz` (GraceUI main f172c13, BUILD.md), with `-max_len` at least their size.
 - e Content plugins: the plugins layer and its checks, the launcher's install step, and the Content packs page's plugin list, with the dashboard's drop zone through GraceUI's upload route (G28)
   - needs: S7.10.c
   - refs: O66, O67, G28, docs/proposals/0001-plugins.md

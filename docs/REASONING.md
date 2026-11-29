@@ -761,6 +761,25 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 736 | 2026-11-29 | GraceUI's page-data fuzzer on EldenNet's space: clean in 600 s, at two flags of our own | FACT | #engine #graceui #fuzz |
 | 737 | 2026-11-29 | Two test fixtures mended: a reply for each of the Tarnished's lines, and rennala's match words | FACT | #engine #eval #memory |
 | 738 | 2026-11-29 | C14's told row stays; the shipped catalogue takes the one-word titles our own facts give | DECIDED | #engine #memory #knowledge |
+| 739 | 2026-11-29 | EldenNet's answers to GraceUI's map key (proposal 0017): the game's key, no pad chord, focus on the map | DECIDED | #engine #map #input #graceui |
+| 740 | 2026-11-29 | EldenNet's answers to GraceUI's map layers (proposal 0018): metres as pixels, a trail as a family, no guesses | DECIDED | #engine #map #graceui #spoilers |
+| 741 | 2026-11-29 | The twenty-second round in game: the hour, the deaths, the focus and the stamina confirmed; the keys free | FACT | #lodestar #l6 #input |
+| 742 | 2026-11-29 | Away from a fight the game spends no stamina on a sprint or a roll | FACT | #lodestar #design |
+| 743 | 2026-11-29 | A part of the reader starved another, a third time: the chain's order is a claim about the game's sizes | METHOD | #lodestar #tests |
+| 744 | 2026-11-29 | One copy a phase tells nothing apart: several copies, each state entered twice | METHOD | #lodestar #l6 |
+| 745 | 2026-11-29 | A "most" is confirmed by a change, not by a match; the next round's level goes where it moves one | DECIDED | #lodestar #method |
+| 746 | 2026-11-29 | GraceUI pinned at 0.2.83, its headers kept at ABI 1.11 until a map is declared | FACT | #engine #graceui |
+| 747 | 2026-11-29 | The rail's foot takes book and cube (O156) | FACT | #engine #graceui #pages |
+| 748 | 2026-11-29 | The shipped catalogue's match words take the titles that are a boss's own, and "lord" is no one's | DECIDED | #engine #memory #knowledge #eval |
+| 749 | 2026-11-29 | GraceUI pinned at 0.2.87; the fake game takes GraceUI's newest test header | FACT | #engine #graceui |
+| 750 | 2026-11-29 | The talk key's default is B, and a player's own key stays theirs | FACT | #engine #input #overlay |
+| 751 | 2026-11-29 | GraceUI's page-data fuzzer on our space again: 13 runs a second, where it was 2 | FACT | #engine #graceui #fuzz |
+| 752 | 2026-11-29 | v0.4's offline parts surveyed: 11 slices, nothing of the pacing core built yet, ten questions | FACT | #engine #pacing #barks #plan |
+| 753 | 2026-11-29 | A paced task of N seconds takes the launcher N plus about 0.1 s, so a long paced case drifts | METHOD | #lodestar #harness |
+| 754 | 2026-11-29 | With the scan by phases first and forty characters near, the scan makes four passes in every phase | FACT | #lodestar #harness |
+| 755 | 2026-11-29 | Round 23 looks for the menu's state and the loading count in every static's object | DECIDED | #lodestar |
+| 756 | 2026-11-29 | GraceUI pinned at 0.2.93; an older test header shown to work, as D315 says | FACT | #engine #graceui |
+| 757 | 2026-11-29 | Under Wine a flip-model swap chain takes both HDR formats and reads back; the game's own format is unknown | FACT | #graceui #hdr #wine |
 
 ## Entries
 
@@ -10866,3 +10885,275 @@ GraceUI D254, D274, engine 889f763
   rennala "queen"), as the pilot's now are. A match word only offers a claim; the memory job's judgement and the
   flags' proof still decide, so a broad word costs a little prompt, never a leak. Slice 8, with step E run on the
   shipped catalogue.
+
+### 739. EldenNet's answers to GraceUI's map key (proposal 0017): the game's key, no pad chord, focus on the map
+
+`2026-11-29` · DECIDED · `#engine` `#map` `#input` `#graceui` · refs: G25, WHY§706, O152, O153
+
+- GraceUI's proposal 0017 builds G25 (a)'s map key as a page key (ABI 1.13): a hotkey with `opens`, whose first press
+  opens the menu on that page, a second press there passing to the game, a hold of 500 ms (EST) too. It fits; EldenNet
+  registers it with `opens` = its Map page, paused unless "The map key opens" is set to GraceUI's map (1.1, S7.9.c).
+- The default is the game's own map key, G on the keyboard by the wiki (WHY§706); patch 1.12's known change moved jump
+  and dodge, not the map, unverified. Provisional, as the talk key's is (O152, O153), until the game's key assignments
+  are read; a player who moved the game's map key rebinds ours on the Hotkeys page.
+- No pad chord: any chord uses buttons the game reads too, and no pad can be tested on our side (the owner plays on
+  keyboard and mouse). The pad keeps the game's map button, the Map page reached from the menu; the setting's help says
+  the map key is the keyboard's. A chord can come later without a change of ABI.
+- 500 ms: no hold on the game's map key is known, a tap is far shorter, and it is clear of the player's exit (Escape
+  held 1 s). The in-game check of the hold also times the owner's taps; if the game does not take a key unmasked
+  mid-hold as a press, the second press alone serves.
+- Focus on the map block, as a flow lands: the player pressed the key to see the map, and Enter starts moving it.
+  No question for the owner: G25 (a) settled what the key opens, and these are its details.
+- Later (2026-11-29): built in GraceUI 0.2.87 (D306) as answered, the hold left until the in-game check. In GraceUI's
+  menu Tab moves no focus (G41): from the map block, the page's other blocks are reached by the arrows or the mouse.
+
+### 740. EldenNet's answers to GraceUI's map layers (proposal 0018): metres as pixels, a trail as a family, no guesses
+
+`2026-11-29` · DECIDED · `#engine` `#map` `#graceui` `#spoilers` · refs: WHY§78, WHY§734, D89, D95, D96, SP5
+
+- GraceUI's proposal 0018 (protocol 1.25) has a space declare each map's layers (marks, lines, areas, labels) in
+  page data, their items in state topics, with a tooltip, a detail pane as a topic family's member, a timeline over
+  play time filtered by GraceUI, and `new` with a `seen_command`. It fits EldenNet's Map page (1.1, S17.1.d).
+- Points in level 0's pixels, as whole numbers: one pixel is one metre on our sheets (WHY§78), so the world-to-map fit
+  and each sheet's own transform stay ours and GraceUI never holds a game coordinate.
+- Marks fit the budgets. A trail does not fit one 256 KiB body: thinned (a point every few tens of metres, straight
+  runs simplified, a new line at each fast travel), a long playthrough is still tens of thousands of points at 15 to
+  20 bytes each, and one body would be republished at every step. Asked: a lines layer's topic as a topic family drawn
+  as one layer, only its newest member changing (preferred); or 1 MiB with integer points.
+- Every stored event has `t_play_ms`, and the trail's samples will too, so every item takes `t`. GraceUI's filtering
+  is right for SP5: what EldenNet publishes is already reached, and the timeline only shows less. EldenNet keeps `now`
+  at the journey's play time, republishes every layer and `now` after a load of an older save trims the store, and
+  starts a journey's layers afresh at NG+.
+- `new` with `seen_command`, GraceUI keeping no record, so the journey stays EldenNet's; we clear only what was new
+  when the map opened, and asked for `shown_ms` so a glimpse before a danger close need not count.
+- A mark can sit where no height is shown (a site of grace on blank parchment, as the game's map is thought to show
+  it; to be checked in game). Asked: draw it flat at the datum, never at a height guessed from nearby samples, which
+  would hint at relief the player has not been shown.
+- Later (2026-11-29): all six taken by GraceUI, to be built as protocol 1.25; the trail's family allows up to a
+  million points across a layer (4096 lines of up to 256 points).
+- Later (2026-11-29): built in GraceUI 0.2.88 (D307 to D312). Glow's level, asked of us: a setting key on the map,
+  as `shown` is on a layer, naming EldenNet's `map.glow` (full, soft or off; full where the key is absent).
+
+### 741. The twenty-second round in game: the hour, the deaths, the focus and the stamina confirmed; the keys free
+
+`2026-11-29` · FACT · `#lodestar` `#l6` `#input` · refs: WHY§614, WHY§720, WHY§721, O151, O153, S10.3.a
+
+- The owner ran package 0.1.0-lodestar.31 (Lodestar's message 111). Confirmed by WHY§614's rule, 35 fields in the
+  layout: `world_clock.hour` (the clock's object read 428 times, its minutes stepping 189 times and round twice with no
+  jump, the five bits from bit 34 stepping as they went round); `save_data.death_count`, the 32-bit number at 0x94 of
+  the save data's object, once a rise by one in the span of the one fall of the health to nothing; `vitals.fp` (0x148)
+  and `vitals.stamina` (0x154), never above their most, matching the sheet in 123 and 122 of 123 passes.
+- The keys (WHY§720): T, Tab, V and B did nothing on foot and with the game's menu open, in the owner's layout (a save
+  from before patch 1.12), nothing of ours holding a key, as the tables said. The owner chose `B` (O153).
+- The ride-along for S10.3.a: EldenNet's own heap 4 MB at the start and 91 MB at its most and its end (the scans
+  allocate at their making); the reader thread at work 249,102 ms of the round's 538 s by its own clock, an upper bound
+  for a read round's searches, not v1's reader. The core's tick was not measured. The report was 696 KB of its 1 MiB,
+  nothing shed; one list cut by its own cap (6,899 place fits, 4,096 kept).
+- The scan by phases was starved (WHY§743): one pass a phase, none with the menu open, so the menu's state, the mount,
+  the loading count and the place found no candidate; the lock left eight fields that fit it alone, among them the
+  eight bytes at 0x6B0 of the player's object, which read as a handle saying "none" outside the lock.
+- The near characters (1,218 sightings): an enemy keeps a stamina as the main player does; none near had a focus.
+
+### 742. Away from a fight the game spends no stamina on a sprint or a roll
+
+`2026-11-29` · FACT · `#lodestar` `#design` · refs: WHY§741, O136
+
+- In round 22 the stamina did not change once in thirty seconds of sprints and rolls at a quiet grace, and changed 40
+  times in two minutes of play. So a character's stamina tells nothing of its exertion outside a fight; a line that
+  reads exertion from it (O136) can only do so in one. The round's verdict asked for three changed frames, and now
+  asks for one.
+
+### 743. A part of the reader starved another, a third time: the chain's order is a claim about the game's sizes
+
+`2026-11-29` · METHOD · `#lodestar` `#tests` · refs: WHY§741
+
+- The watch in rounds 20 and 21, and the scan by phases in round 22: each time a part with a step of its own starved
+  another, unseen in the fake game, whose objects are few and passes short. In the game a pass of the survey or the
+  sheet scan takes seconds and one was nearly always due, so the scan's nine seconds after a mark went by. Mended by
+  putting the scan before the two.
+- The rule: the order of the reader's chain is a claim about the game's sizes, untried until a case holds each part at
+  the length it has in the game. Lodestar adds such a case.
+
+### 744. One copy a phase tells nothing apart: several copies, each state entered twice
+
+`2026-11-29` · METHOD · `#lodestar` `#l6` · refs: WHY§741
+
+- With one copy a phase, every field that differs between two moments fits a two-phase pattern (1,841 fields fit
+  "mounted", 6,899 the place). A state wants several copies in each phase and to be entered twice, so a field must go
+  and come back twice; a place wants two visits to each of two places, read in the object's own size where the image
+  knows its class, not 8 KiB, which reaches into its neighbours.
+
+### 745. A "most" is confirmed by a change, not by a match; the next round's level goes where it moves one
+
+`2026-11-29` · DECIDED · `#lodestar` `#method` · refs: WHY§614, WHY§741
+
+- `vitals.max_fp` (0x14C) and `max_stamina` (0x158) matched the sheet's most in 123 of 123 passes, and the focus and
+  stamina never read above them; neither changed. WHY§614 asks for the behaviour that gives a field its meaning: for a
+  most, that it moves with what sets it and the current follows under it. A constant matching a constant is not that,
+  so both stay leads.
+- The next round's level step (the tester reads the level off the status screen and gains one) confirms them too if
+  the level goes into the attribute that raises the focus or the stamina; a second level into the other confirms both.
+  A piece of gear that raises either most, put on and taken off, would do as well.
+- The owner's run also showed the round's instructions misread: each key was to be pressed three times, and was
+  pressed once in each of three waves. The instruction box is to say each press at its own step.
+
+### 746. GraceUI pinned at 0.2.83, its headers kept at ABI 1.11 until a map is declared
+
+`2026-11-29` · FACT · `#engine` `#graceui` · refs: D295, D298, D300, WHY§735, S17.1.d
+
+- The engine is pinned at GraceUI 0.2.83 (main 62cecfb; protocol 1.24, ABI 1.12, cap `tiles`; engine 835a737, merged
+  at 6ee5cd4). EldenNet declares no map yet (S17.1.d, in 1.1), so it takes nothing of it. **The floor stays GraceUI
+  0.2.70, page data minor 22.**
+- The vendored headers stay 157cbf2's (0.2.82, ABI 1.11): 62cecfb changes `graceui.h` and `graceui_sys.hpp` only for
+  1.12's `answer_tile`, and graceui-sys's `connect` asks the header's `GRACEUI_ABI1_MINOR`, so vendoring them would
+  raise the minor EldenNet connects at to 12 for a slot it does not call. The pin (kCommit, the lint's files, the
+  preview's grace-dev, the browser check, the fake game's GraceUI) and the vendored files' commit differ by design
+  until a map is declared.
+- GraceUI refuses `maps` only from a space connected below 1.12, so ours registers as before: every golden unchanged
+  (in game and in the browser at 0.2.83), and the fake-game suite against 0.2.83's own `graceui.dll` 155 of 155.
+- Later (2026-11-29): GraceUI agrees (its modders' guide, versions.md): a mod may build with any `graceui.h` at least
+  as new as what it calls, and stay on the one it tested; the minor it sends says what it understands.
+
+### 747. The rail's foot takes book and cube (O156)
+
+`2026-11-29` · FACT · `#engine` `#graceui` `#pages` · refs: O156, O149, D277, D294, WHY§735
+
+- Docs takes `icon = "book"` and Content packs `icon = "cube"` (engine fb09967), so a collapsed rail draws a mark for
+  every entry. Goldens moved as expected and no further: the two browser goldens' rail lines name the icons in each of
+  their three views; all 34 in-game goldens gain the book's 7 segments and the cube's 9 beside the unmoved names, gold
+  on the category's own page, and 16 items more in the draw-list summary. check:space on both folders passes.
+
+### 748. The shipped catalogue's match words take the titles that are a boss's own, and "lord" is no one's
+
+`2026-11-29` · DECIDED · `#engine` `#memory` `#knowledge` `#eval` · refs: WHY§738, MEM§2.5, MEM§12.11, NPC§12.5
+
+- `content/eldenring/flags/catalog.toml` (engine a4debf2): radahn `general`, rennala `queen`, morgott `king`, each from
+  our own world stages' lines (`content/eldenring/world/stages.toml`); godrick keeps `grafted`.
+- "lord" is not taken: our lines give it to three bosses alike, so as a match word it would offer three bosses' claims
+  for any one, put unmet bosses' names in the memory prompt (MEM §2.5) and let another boss's flag prove the claim. A
+  title shared by two subjects is no one's match word. Rykard and mohg keep their names alone, and so does maliketh,
+  whom no line of ours names.
+- A test on the shipped content plays star_falls' step D lines and finds `slew:radahn` offered from "the red general"
+  and no other boss; it fails on the old catalogue. (A variant run of the scenario cannot prove the claim: the shipped
+  flags are unverified leads, and the eval's fixture states need the pilot's verified catalogue.)
+- The probes' lint read every shipped match word as a name of the game's, so it refused C14's and C11's "the red
+  general" items; a match word the item's own stage line holds is now ours, and "grafted" is still refused. No
+  expectation, golden or jobpack byte moved.
+
+### 749. GraceUI pinned at 0.2.87; the fake game takes GraceUI's newest test header
+
+`2026-11-29` · FACT · `#engine` `#graceui` · refs: GraceUI:D301, GraceUI:D305, GraceUI:D306, WHY§746, S17.1.d
+
+- The engine is pinned at GraceUI 0.2.87 (main da57c64, as found; protocol 1.24, ABI 1.13, caps `tiles` and
+  `page-keys`; engine 78b40af, merged at 85db2c6). The in-game map and its 3D view (0.2.84, 0.2.85) ask the same tiles,
+  so nothing changes until EldenNet declares a map; page keys (0.2.87) wait for our map key. **The floor stays GraceUI
+  0.2.70, page data minor 22.** The faster wrap (0.2.86) breaks as before: no golden moved, in game or in the browser.
+- `graceui.h` and `graceui_sys.hpp` stay 157cbf2's (ABI 1.11), as WHY§746 says. `graceui_test.h` is taken at da57c64:
+  0.2.84 appended the in-game map's two counters to the test state, and the test build answers nothing to a state
+  smaller than its own, so with the older header the fake game would read no GraceUI state. It is the fake game's
+  alone; nothing shipped changes. The fake game takes GraceUI's newest test header with each pin from now on.
+- Later (2026-11-29): GraceUI takes the point for every sized test export (GetState, GetMenu, GetInput and the rest):
+  from 0.2.91 each fills a full copy and writes as far as the caller's `size` reaches, so an older test header keeps
+  working against a newer test DLL.
+
+### 750. The talk key's default is B, and a player's own key stays theirs
+
+`2026-11-29` · FACT · `#engine` `#input` `#overlay` · refs: O153, O152, WHY§741, WHY§720, NPC§5.1
+
+- `kKeyTalk` is VK 0x42 and the hint's words default to "B" (engine af4968c); the pad chord (D-pad Up, then View) and
+  the skip key (Tab) are unchanged. The fake game's key table gains `b`, the harness presses it, and the player's docs
+  say B. Goldens: the Docs page's key letter, "V" to "B" in the same box, and the five fixture states' copies of it.
+- GraceUI keeps a binding the player changed, by mod and action, and binds it over the mod's default at registration
+  (G37, D208), so the new default reaches only a player who never changed the talk key or who resets it; EldenNet reads
+  the binding back at connect, so a kept V is still V in the hint and in the opening key's swallow. A change of the pad
+  chord alone keeps the whole binding, the key as it then was among it, so such a player keeps V too. A chat case
+  shows a kept V.
+
+### 751. GraceUI's page-data fuzzer on our space again: 13 runs a second, where it was 2
+
+`2026-11-29` · FACT · `#engine` `#graceui` `#fuzz` · refs: GraceUI:D292, WHY§736
+
+- At GraceUI da57c64, built as slice 7's (WHY§736) and seeded the same way (`fuzz_seeds.py` now warns of our 138 KB
+  seeds and names `-max_len=262144`), 600 s: 8,098 runs, 13 a second (1,578 and 2 at 0.2.82); coverage 17,682 to 18,316
+  edges (17,384 to 17,824); 776 new inputs (298). No crash, hang or sanitizer report.
+- One seed alone takes about 2 s in that build, where it took about 18: 0.2.86's wrap and glyph search, and the harness
+  laying out only a page's own tabs (16 of our 18 pages have none). Sent to Grace, with the test header's silent
+  answer (WHY§749).
+
+### 752. v0.4's offline parts surveyed: 11 slices, nothing of the pacing core built yet, ten questions
+
+`2026-11-29` · FACT · `#engine` `#pacing` `#barks` `#plan` · refs: DESIGN§16.2, DESIGN§16.3, O147, O96, O97, S13
+
+- A read-only survey of v0.4 against the engine at 85db2c6. Offline is the whole machine of lines NPCs start
+  themselves: the pacing core and its three classes, gates and reservation; six cards and the fallback with seeds;
+  `triggers.toml`, `speech.toml`, `types.toml` and the allowances; the feed and the labels; pools and their checks;
+  Kalé's own lines (O147); exchanges and generic autonomy; character profiles that converse and remember; the
+  decisions with System One; NPC-pair combat, boss lines and statuses behind their checks; EldenNet's 0.4 pages.
+- Not built yet, though v0.3 was to leave it: no pacing type, scheduler or `Autonomous` class; the `pacing`,
+  `reactions`, `autonomy`, `allow` and `pools` tables are accepted and never read (`src/eldennet/src/settings.cpp`);
+  Augur's audiences hold personas only and every other character is Mute (`src/en-augur/src/augur.cpp`,
+  `src/en-core/src/core.cpp`); the store writes speech only inside a conversation. Built: the decision client and
+  `decide`, the `decisions` slot and table, stance and unseen strikes, the render feed, `StageChanged`, persona
+  subjects and layers.
+- Almost every line in play needs a check in game that has not run: S7's card records, S1 for card ranges, S8 for
+  calm lines and statuses, S3 and the pilot's S6 for Kalé, S3 for each boss kind, S1 and S2 for bindings.
+- Blockers: System One's published reference unread (its hosts not tried); no word list adopted for generated lines;
+  no agreed form for the game's coined words; the census tools not built; S7's, S8's and concealment's reads are
+  Lodestar's; GraceUI's page support for editable cells, filter chips and a live bar to confirm with Grace.
+- The plan: 11 slices, about 52 commits and 305 agent-hours (±35%); none waits on the owner's pending runs, and the
+  two DLL slices merge after round 23's layout work. Its questions are O158 to O167.
+
+### 753. A paced task of N seconds takes the launcher N plus about 0.1 s, so a long paced case drifts
+
+`2026-11-29` · METHOD · `#lodestar` `#harness` · refs: WHY§743, O157
+
+- The launcher looks five times a second, so a paced task of N seconds ends after about N + 0.1 s, the same in the
+  Release and the Debug tree; over round 23's 34 tasks at 8 s the last mark comes 3.3 s late. A fake-game timeline for
+  a paced round is laid against the marks as they come, each state changed midway between one phase's last copy and
+  the next phase's first.
+
+### 754. With the scan by phases first and forty characters near, the scan makes four passes in every phase
+
+`2026-11-29` · FACT · `#lodestar` `#harness` · refs: WHY§743, WHY§741
+
+- The fake game's case `launcher-eldennet-read-twice` runs round 23 with forty characters near, a tree of 30,000
+  records and the wide sheet: the scan by phases, ahead of the survey and the sheet scan, makes its four passes in each
+  of the fourteen phases (120 to 188 copies a phase), and the fifteen verdicts come once and stay, in the Release and
+  the Debug tree. WHY§743's fault does not return in that order; the case gates round 23's package.
+
+### 755. Round 23 looks for the menu's state and the loading count in every static's object
+
+`2026-11-29` · DECIDED · `#lodestar` · refs: O157, WHY§744
+
+- Round 23 (package 0.1.0-lodestar.32, plan 5, report schema 24) looks for the menu's state and the count of loading
+  screens in every one of the game's main objects, some 220, as well as in the named ones: the first 4 KiB of each,
+  two to four times after nine confirmations, where round 22 read 8 KiB once at four moments. The owner agreed the same
+  day (O157's note). Written as before: only where a number or a bit fits one of the round's patterns.
+
+### 756. GraceUI pinned at 0.2.93; an older test header shown to work, as D315 says
+
+`2026-11-29` · FACT · `#engine` `#graceui` · refs: GraceUI:D307, GraceUI:D315, GraceUI:D317, WHY§746, WHY§749, S17.1.d
+
+- The engine is pinned at GraceUI 0.2.93 (main f172c13, as found; protocol 1.26, ABI 1.13; engine fe125f0, merged at
+  18f0b10). The map's layers (0.2.88 to 0.2.93, D307 to D317) change nothing until our page data names a map
+  (S17.1.d). **The floor stays GraceUI 0.2.70, page data minor 22.** No golden moved, in game or in the browser; both
+  jobpacks keep slice 6's bytes.
+- `graceui.h` and `graceui_sys.hpp` stay 157cbf2's (ABI 1.11), the same bytes at f172c13 as at da57c64;
+  `graceui_test.h` is taken at f172c13. The page lint's pins move for three files.
+- A fake game built on 157cbf2's test header (the one that read nothing from 0.2.87, WHY§749) passed eight of its
+  GraceUI cases against 0.2.93's test DLL, between them reading every export the fake game uses: D315 holds. The newest
+  test header is still taken at each pin.
+
+### 757. Under Wine a flip-model swap chain takes both HDR formats and reads back; the game's own format is unknown
+
+`2026-11-29` · FACT · `#graceui` `#hdr` `#wine` · refs: GraceUI:D321, WHY§157
+
+- GraceUI found under Wine with vkd3d (for its 0.2.97, HDR in game): a flip-model swap chain takes `ResizeBuffers` to
+  `R16G16B16A16_FLOAT` and to `R10G10B10A2_UNORM`, and reads back what was drawn into it; `IDXGIOutput6::GetDesc1`
+  reports an SDR colour space there. GraceUI's harness's hdr scenario relies on both.
+- What the game itself uses is not known. EldenNet's research has only a third-party overlay's documentation saying it
+  handles HDR's RGB10A2 targets (ER02 §6; LIKELY for the game's HDR option on, unverified), and nothing on the colour
+  space or on the format with HDR off. GraceUI cannot read the swap chain's colour space without a hook on
+  `SetColorSpace1`, which is not on its D102 list (WHY§157 left it for S4). A spike step on an HDR display, with
+  GraceUI's own log line of the back buffer's format at its first Present, HDR on and off, would settle whether `auto`
+  is right for the game.

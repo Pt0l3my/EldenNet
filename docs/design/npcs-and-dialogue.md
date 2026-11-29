@@ -1537,6 +1537,8 @@ Since O45 every NPC with a profile converses. In this section *persona* reads *p
 *2026-11-28, O152:* the default talk key is `V` (WHY§706: `T` sorts items in the game's menus), provisional until the
 twenty-second read round and the game's key tables confirm it; the hint and the header name the key as bound, so
 "[T] Speak" below reads "[V] Speak" by default.
+*2026-11-29, O153:* the default is `B`, free in every layout's field and menus (WHY§741), so "[T] Speak" below reads
+"[B] Speak" by default.
 
 - **Talk key:** rebindable. The default is chosen in S4 from keys the default ER layout leaves free (candidate `T`). *2026-11-21, O94:* one key with no modifier, `T` by default (no published default layout binds it, WHY§277); S4 checks it in game, and if the game uses `T`, the default becomes another single key S4 finds free. Our hotkeys (talk, F10, F11, Tab while a page shows) are **always masked** from the game's DirectInput reads: since GraceUI's G15 they are actions EldenNet registers with GraceUI, which masks them and keeps the player's bindings (GraceUI D77).
 - The box **opens on key-down** within ≤ 50 ms (DESIGN §1.4). The first `WM_CHAR` matching the hotkey within 100 ms of opening is swallowed, so the box never starts with a stray "t" (GraceUI pairs the characters and hands them over; the swallow rule stays EldenNet's).
