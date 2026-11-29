@@ -2275,6 +2275,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     layout; nothing for EldenNet.
     GraceUI 0.2.94 (D318, main 27fcb96; §122): every area has its outline in game, past 64 corners too; nothing for
     EldenNet.
+    GraceUI 0.2.95 (D319, main 3933909): the browser thins a line to 1.5 CSS px and strokes it as one path (a fading
+    one as eight bands), keeping lines that cross the canvas from off it; nothing for EldenNet.
 
 ### S11.3 EldenNet v0.2
 
