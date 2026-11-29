@@ -83,11 +83,13 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# from GraceUI at 157cbf2 (GraceUI 0.2.82, protocol 1.23, ABI 1.11; graceui-sys's three unchanged since beca859,
-# graceui.h last changed at a0160dd and graceui_test.h at 027efac) with GraceUI's licence (third_party/graceui-sys,
-# THIRD_PARTY.md). GraceUI is pinned at 62cecfb (0.2.83; graceui_pin.hpp's kCommit), which changes graceui.h and
-# graceui_sys.hpp for ABI 1.12's map tiles alone (D298): they stay 157cbf2's until EldenNet declares a map (S17.1.d),
-# so it connects at ABI 1.11.
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at da57c64 (0.2.87;
+# graceui_pin.hpp's kCommit). The four of the connection are 157cbf2's (GraceUI 0.2.82, protocol 1.23, ABI 1.11;
+# graceui-sys's three unchanged since beca859, graceui.h last changed at a0160dd): da57c64 changes graceui.h and
+# graceui_sys.hpp only for ABI 1.12's map tiles (D298) and 1.13's page keys (D306), so they stay 157cbf2's until
+# EldenNet declares a map (S17.1.d) or registers its map key, and it connects at ABI 1.11. graceui_test.h is da57c64's
+# (last changed at a230a85, 0.2.84, for the in-game map's two counters): the test build's GraceUI_Test_GetState answers
+# nothing to a state smaller than its own.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
     "LICENSE|8cdd091310968c1af65a292fad858fb4a13509d829e4d1e5594f3a391028a4e0"
@@ -95,13 +97,13 @@ foreach(pin IN ITEMS
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
     "graceui_sys.hpp|2b42e2db6d4c8fd35852a22049bd009a05a75f50bb88e7c7870adb57697b548f"
     "graceui_imgui.hpp|4206f176a70cda7a7fe78af0d75b8a1d015f4dd0fb3a1451164320a4e4ac7786"
-    "graceui_test.h|2a5f4d53c4820a8410eeda86bcc5422cf5b33489f147c6ed9a1e0c65c3e08219")
+    "graceui_test.h|e5846e86eae9d717bc7ed7e270f3da0d4f5fd3bc43eebf6192bfbf6d8e95687d")
   string(REPLACE "|" ";" pin "${pin}")
   list(GET pin 0 _en_path)
   list(GET pin 1 _en_sha256)
   file(SHA256 ${CMAKE_CURRENT_SOURCE_DIR}/third_party/graceui-sys/${_en_path} _en_have)
   if(NOT _en_have STREQUAL _en_sha256)
-    message(FATAL_ERROR "third_party/graceui-sys/${_en_path} is not GraceUI 157cbf2's (SHA-256 ${_en_have})")
+    message(FATAL_ERROR "third_party/graceui-sys/${_en_path} is not the vendored GraceUI file (SHA-256 ${_en_have})")
   endif()
 endforeach()
 add_library(en_graceui_sys INTERFACE)
