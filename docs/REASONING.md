@@ -763,6 +763,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 738 | 2026-11-29 | C14's told row stays; the shipped catalogue takes the one-word titles our own facts give | DECIDED | #engine #memory #knowledge |
 | 739 | 2026-11-29 | EldenNet's answers to GraceUI's map key (proposal 0017): the game's key, no pad chord, focus on the map | DECIDED | #engine #map #input #graceui |
 | 740 | 2026-11-29 | EldenNet's answers to GraceUI's map layers (proposal 0018): metres as pixels, a trail as a family, no guesses | DECIDED | #engine #map #graceui #spoilers |
+| 741 | 2026-11-29 | The twenty-second round in game: the hour, the deaths, the focus and the stamina confirmed; the keys free | FACT | #lodestar #l6 #input |
+| 742 | 2026-11-29 | Away from a fight the game spends no stamina on a sprint or a roll | FACT | #lodestar #design |
+| 743 | 2026-11-29 | A part of the reader starved another, a third time: the chain's order is a claim about the game's sizes | METHOD | #lodestar #tests |
+| 744 | 2026-11-29 | One copy a phase tells nothing apart: several copies, each state entered twice | METHOD | #lodestar #l6 |
+| 745 | 2026-11-29 | A "most" is confirmed by a change, not by a match; the next round's level goes where it moves one | DECIDED | #lodestar #method |
 
 ## Entries
 
@@ -10914,3 +10919,66 @@ GraceUI D254, D274, engine 889f763
   would hint at relief the player has not been shown.
 - Later (2026-11-29): all six taken by GraceUI, to be built as protocol 1.25; the trail's family allows up to a
   million points across a layer (4096 lines of up to 256 points).
+
+### 741. The twenty-second round in game: the hour, the deaths, the focus and the stamina confirmed; the keys free
+
+`2026-11-29` · FACT · `#lodestar` `#l6` `#input` · refs: WHY§614, WHY§720, WHY§721, O151, O153, S10.3.a
+
+- The owner ran package 0.1.0-lodestar.31 (Lodestar's message 111). Confirmed by WHY§614's rule, 35 fields in the
+  layout: `world_clock.hour` (the clock's object read 428 times, its minutes stepping 189 times and round twice with no
+  jump, the five bits from bit 34 stepping as they went round); `save_data.death_count`, the 32-bit number at 0x94 of
+  the save data's object, once a rise by one in the span of the one fall of the health to nothing; `vitals.fp` (0x148)
+  and `vitals.stamina` (0x154), never above their most, matching the sheet in 123 and 122 of 123 passes.
+- The keys (WHY§720): T, Tab, V and B did nothing on foot and with the game's menu open, in the owner's layout (a save
+  from before patch 1.12), nothing of ours holding a key, as the tables said. The owner chose `B` (O153).
+- The ride-along for S10.3.a: EldenNet's own heap 4 MB at the start and 91 MB at its most and its end (the scans
+  allocate at their making); the reader thread at work 249,102 ms of the round's 538 s by its own clock, an upper bound
+  for a read round's searches, not v1's reader. The core's tick was not measured. The report was 696 KB of its 1 MiB,
+  nothing shed; one list cut by its own cap (6,899 place fits, 4,096 kept).
+- The scan by phases was starved (WHY§743): one pass a phase, none with the menu open, so the menu's state, the mount,
+  the loading count and the place found no candidate; the lock left eight fields that fit it alone, among them the
+  eight bytes at 0x6B0 of the player's object, which read as a handle saying "none" outside the lock.
+- The near characters (1,218 sightings): an enemy keeps a stamina as the main player does; none near had a focus.
+
+### 742. Away from a fight the game spends no stamina on a sprint or a roll
+
+`2026-11-29` · FACT · `#lodestar` `#design` · refs: WHY§741, O136
+
+- In round 22 the stamina did not change once in thirty seconds of sprints and rolls at a quiet grace, and changed 40
+  times in two minutes of play. So a character's stamina tells nothing of its exertion outside a fight; a line that
+  reads exertion from it (O136) can only do so in one. The round's verdict asked for three changed frames, and now
+  asks for one.
+
+### 743. A part of the reader starved another, a third time: the chain's order is a claim about the game's sizes
+
+`2026-11-29` · METHOD · `#lodestar` `#tests` · refs: WHY§741
+
+- The watch in rounds 20 and 21, and the scan by phases in round 22: each time a part with a step of its own starved
+  another, unseen in the fake game, whose objects are few and passes short. In the game a pass of the survey or the
+  sheet scan takes seconds and one was nearly always due, so the scan's nine seconds after a mark went by. Mended by
+  putting the scan before the two.
+- The rule: the order of the reader's chain is a claim about the game's sizes, untried until a case holds each part at
+  the length it has in the game. Lodestar adds such a case.
+
+### 744. One copy a phase tells nothing apart: several copies, each state entered twice
+
+`2026-11-29` · METHOD · `#lodestar` `#l6` · refs: WHY§741
+
+- With one copy a phase, every field that differs between two moments fits a two-phase pattern (1,841 fields fit
+  "mounted", 6,899 the place). A state wants several copies in each phase and to be entered twice, so a field must go
+  and come back twice; a place wants two visits to each of two places, read in the object's own size where the image
+  knows its class, not 8 KiB, which reaches into its neighbours.
+
+### 745. A "most" is confirmed by a change, not by a match; the next round's level goes where it moves one
+
+`2026-11-29` · DECIDED · `#lodestar` `#method` · refs: WHY§614, WHY§741
+
+- `vitals.max_fp` (0x14C) and `max_stamina` (0x158) matched the sheet's most in 123 of 123 passes, and the focus and
+  stamina never read above them; neither changed. WHY§614 asks for the behaviour that gives a field its meaning: for a
+  most, that it moves with what sets it and the current follows under it. A constant matching a constant is not that,
+  so both stay leads.
+- The next round's level step (the tester reads the level off the status screen and gains one) confirms them too if
+  the level goes into the attribute that raises the focus or the stamina; a second level into the other confirms both.
+  A piece of gear that raises either most, put on and taken off, would do as well.
+- The owner's run also showed the round's instructions misread: each key was to be pressed three times, and was
+  pressed once in each of three waves. The instruction box is to say each press at its own step.

@@ -1305,6 +1305,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     characters' focus and stamina by shape; a scan by phases for the menu's state, the mount, the lock, the count of
     loading screens and the place's id, keeping up to 4,096 fits a pattern; the engine's and GraceUI's ride-alongs. A
     read round starts no store. Awaiting the owner's run, whose presses also decide the talk key (O153).
+    Run by the owner on 2026-11-29 (WHY§741 to §745): the hour, the count of deaths, the focus and the stamina
+    confirmed (35 fields); the two mosts stay leads until one changes; the scan by phases was starved (one pass a
+    phase) and is mended. Next: the twenty-third round, Lodestar's to put to the owner (the four states again, the
+    lock's handle, the place by two visits, 0x53B's bit, the level gained).
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -1427,6 +1431,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     the owner with it: the three typed key tables and the menu's, numbers only.
     Read on 2026-11-28 (WHY§720): Tab, B and F5 are in no default binding; V and T are fixed menu keys in the 1.12
     layout alone. So the talk key's default goes back to the owner (O153), who decides after round 22's presses.
+    Round 22 run on 2026-11-29 (WHY§741): T, Tab, V and B did nothing on foot and in the menu, in the owner's layout.
+    The owner chose `B` (O153), free in every layout's field and menus; built in v0.3's ninth slice.
 - b Spike S3, the talk observer, and the pilot persona's S6, in game [planned]
   - needs: S10.1.m, S10.1.c
   - gives: Status on 2026-11-27: planned, not waiting. There is no package for the owner to run: the build's layout

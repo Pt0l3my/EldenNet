@@ -3138,6 +3138,14 @@ tables (WHY§720). Until then `V` stays the built default (O152), and the questi
 
 **Follows from.** O152; O94; WHY§706; WHY§720; GraceUI D280.
 
+*Decision, 2026-11-29 (after round 22).* (a): `B` is the talk key's default. Round 22 found T, Tab, V and B doing
+nothing on foot and with the game's menu open, in the owner's layout (a save from before patch 1.12), as the tables
+said (WHY§741); `V` stays a fixed menu key in the 1.12 layout, which `B` is not, so `B` needs no pause and no menu
+state. Asked as: "Round 22 confirmed that T, Tab, V and B do nothing in your key layout ... Which should be EldenNet's
+default talk key?"
+
+**Owner's words.** "B (Recommended)" (question dialog, 2026-11-29).
+
 ## O154
 
 **Naming GraceUI's log files to players** · *2026-11-29 · Decided by the owner, as recommended*
