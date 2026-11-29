@@ -11178,6 +11178,9 @@ GraceUI D254, D274, engine 889f763
   frames, all in the two locks' spans, one near character carrying it in each of the 15 that read the near characters.
 - By WHY§745: the health's most changed once in the level's span; the focus's and the stamina's did not, and stay
   leads. The focus and the stamina did not change in any look, the fight's span included; Lodestar asks the owner.
+  *Later (2026-11-29):* the owner fought two enemies, with normal attacks and locked on, yet the reader saw no change
+  of the stamina in 72 looks at one a second; not explained yet. Round 24 counts looks below the most, with a longer
+  fight that spends both (O168).
 - The player's own death bit (0x53B) was not sighted: no survey pass met the player at a health of nothing.
 - The cost, as in round 22: EldenNet's own memory 4 MB at the start and 91 MB at its most; the reader's steps 254 s of
   537 s by its own clock. One pass of the statics a phase, not the two to four the README said: less reading than the

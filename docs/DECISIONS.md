@@ -3440,3 +3440,28 @@ idle remark and 2 talk lines a minute; Lively a 2 s gap, a 6 s group gap, 8, 4 a
 **Owner's words.** "Provisional values (Recommended)" (question dialog, 2026-11-29).
 
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O168
+
+**The twenty-fourth read round: three menus, a longer fight, a death and two levels** · *2026-11-29 · Decided by the
+owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-fourth read-only round (relayed in its message
+116), after round 23 (WHY§758 to §762): the round's tasks; new readings and new numbers in the report; and whether to
+gain levels during the run, for the focus's and the stamina's most (WHY§745).
+
+**Decision.** As recommended, with two levels:
+- **The tasks** (about 15 minutes): stand at a quiet grace; the main menu, the map and the grace's own menu, each
+  opened for 10 s and closed; mount and dismount twice; travel to another grace and back; lock on and fight for 30 s
+  with a spell or skill and attacks until the stamina bar visibly drops; one death; quit.
+- **New reading and new numbers:** the menus' and the loading objects' first 256 bytes about ten times a second; the
+  main player's object to 2,048 bytes once a second; in the report the menu field's own values, and the times in the
+  run at which the menu field and the loading count changed, for GraceUI.
+- **Two levels**, one into each of the attributes that raise the focus and the stamina, at the grace, as in round 23;
+  the numbers stay in chat.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read and write it (Recommended)" (the readings
+and numbers); "Two levels, one into each" (the levels) (question dialogs, 2026-11-29). On round 23's fight: "another
+enemy noticed and attacked me, so I killed that too with a normal attack. I also used lock on the second enemy."
+
+**Follows from.** O111; O143; O157; WHY§706; WHY§745; WHY§758 to §762.

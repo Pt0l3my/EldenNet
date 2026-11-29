@@ -1318,6 +1318,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 23 run and reviewed on 2026-11-29 (WHY§758 to §762): the level and the main player's lock confirmed (37
     fields); leads for the count of loading screens and for a game menu open; the mount and the place narrowed, not
     settled; the lock's unlocked value is all ones, and `read_player` takes it as no lock.
+    Round 24 decided on 2026-11-29 (O168): three menus, a mount, a travel, a longer fight, a death and two levels;
+    plan 6; the menu's, the load counter's and the ride state's leads read through the reader as counts by span.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
