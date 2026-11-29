@@ -223,6 +223,29 @@ TEST_CASE("x1: Jobrunner's results read strictly, measured per server and model,
   }
 }
 
+TEST_CASE("x1: Jobrunner 1.5's kind is read: a chat task's result taken, any other refused") {
+  const X1Set set = the_set();
+  auto items = build_x1_items(set);
+  REQUIRE(items.has_value());
+  const auto text = read_file((kX1 / "sample-results.jsonl").string(), kResultsFileMax);
+  REQUIRE(text.has_value());
+  const std::string first = text->substr(0, text->find('\n'));
+  REQUIRE(first.size() > 2);
+  REQUIRE(first.front() == '{');
+  const auto with_kind = [&](const std::string& value) { return "{\"kind\": " + value + ", " + first.substr(1); };
+  X1Import chat;
+  read_jobrunner_results(with_kind("\"chat\""), 1, *items, chat);
+  CHECK(chat.lines.size() == 1);
+  CHECK(chat.refused.empty());
+  for (const char* other : {"\"systemone\"", "\"\"", "3", "null"}) {
+    X1Import import;
+    read_jobrunner_results(with_kind(other), 1, *items, import);
+    CHECK(import.lines.empty());
+    REQUIRE(import.refused.size() == 1);
+    CHECK(import.refused[0].why == "not a chat task's result (Jobrunner's kind)");
+  }
+}
+
 TEST_CASE("x1: a results file past its bounds is refused whole, by number") {
   X1Import import;
   std::vector<X1Item> none;
