@@ -776,7 +776,10 @@ class PhaseScan {
   static constexpr std::size_t kMaxTargets = 512, kMaxPatterns = 12, kListed = 4096, kMaxParts = 32;
   static constexpr std::uint32_t kMaxSpan = 0x2000;
   static constexpr std::uint64_t kEveryUs = 2'000'000;
-  static constexpr std::uint64_t kWindowFromUs = 1'500'000, kWindowToUs = 9'000'000;  // after a phase's mark
+  // After a phase's mark. A pass begins no later than seven seconds after it: a pass of the named objects and
+  // the player takes a second or two in the game and one with every static's object some eight (the twenty-third
+  // round), and the tester's tasks hold a state for ten seconds or more.
+  static constexpr std::uint64_t kWindowFromUs = 1'500'000, kWindowToUs = 7'000'000;
   enum : std::uint32_t { kStatic = 0, kPlayer = 1, kPart = 2 };
   enum : std::uint32_t { kLevel = 0, kCount = 1 };
 

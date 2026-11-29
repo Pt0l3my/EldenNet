@@ -760,6 +760,35 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   REQUIRE(riding.ride.has_value());
   CHECK(*riding.ride == 1);
   w.mem.put<std::uint8_t>(w.player + 0x88, 0);
+  // A layout that binds neither the count, nor the ride state, nor the lock (the player's own class left out, as
+  // before the twenty-third round): none of them is read, and the rest reads as it does with them.
+  {
+    const std::string bare = cut({"characters", "near_entry", "character", "character_parts", "vitals", "motion",
+                                  "game_state", "event_flags", "flag_node", "world_clock", "save_data",
+                                  "player_data", "item_id"});
+    REQUIRE(bare.find("[class.loading]") == std::string::npos);
+    REQUIRE(bare.find("[class.player_character]") == std::string::npos);
+    const auto plain_found = discover(*w.sys, *gated, w.patterns, bare, options);
+    REQUIRE(plain_found.has_value());
+    ErBackend plain(*w.sys, *plain_found);
+    (void)plain.first_tick(gt, false);
+    const WA with = backend.world_alone(gt, true);
+    const WA without = plain.world_alone(gt, true);
+    CHECK_FALSE(without.load_counter.has_value());
+    CHECK_FALSE(without.ride.has_value());
+    CHECK_FALSE(without.lock_read);
+    CHECK(without.lacks == with.lacks);
+    CHECK(without.player == with.player);
+    CHECK(without.hp == with.hp);
+    CHECK(without.fp == with.fp);
+    CHECK(without.stamina == with.stamina);
+    CHECK(without.near_chr == with.near_chr);
+    CHECK(without.near_handle == with.near_handle);
+    CHECK(without.fields_bound == with.fields_bound);
+    CHECK(without.clock.has_value() == with.clock.has_value());
+    CHECK(without.deaths == with.deaths);
+    CHECK(without.level == with.level);
+  }
   // The sheet through the save data's own word: the level in its range, and a name of some letters (their count
   // is the caller's to hold against the call before, and no more).
   CHECK(timed.sheet);

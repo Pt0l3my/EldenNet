@@ -454,6 +454,6 @@ TEST_CASE("tasks: the menus (plan 6): fifteen marks, each followed by ten second
   }
   CHECK(marks == 15);
   CHECK(marks == en::proto::watch::kGatherMarks);  // all the round's word of verdicts holds
-  CHECK(seconds == 190);
+  CHECK(seconds == 208);
 }
 

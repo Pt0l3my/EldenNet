@@ -146,6 +146,11 @@
 #   halves again, one thing in both locked phases and another in the four quiet ones). Unlocked, it reads all
 #   ones, not nothing. The health's most moved once in the level's span; the focus's and the stamina's did not
 #   move in the run, and stay leads (WHY§745).
+#   Leads from the same run's scan by phases, for the twenty-fourth round to read through the reader: the count
+#   of loading screens (the loading object's 32-bit number at 0x44, one more at each of four stands after a
+#   loading screen; 0xD0 did the same, and nothing else in 215 objects); and the main player's ride state (0x790,
+#   the first of the fields that read nothing on foot and one bit mounted, both times; 0x7C8 is the other, and
+#   88 more fields fitted the two mounts less plainly). The reader copies the main player's object to 0x800.
 #   Leads from the same run, by the tester's screenshots of the game's own status screen (no value kept): the
 #   sheet's runes held, the 32-bit number at 0x6C (it read as the screen's and changed four times); and the
 #   sheet's eight attributes, the eight 32-bit numbers from 0x3C to 0x58 in the status screen's order (one rose
@@ -356,10 +361,11 @@ dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world" }
 entity_id = { off = 0x1E8, ty = "u32", group = "world", status = "confirmed" }
 
 [class.player_character]
-copy_size = 0x6B8
+copy_size = 0x800
 status = "lead"
 [class.player_character.fields]
 locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed" }
+ride_state = { off = 0x790, ty = "u32", group = "player" }
 
 [class.character_parts]
 copy_size = 0x70
@@ -399,6 +405,12 @@ status = "lead"
 [class.near_entry.fields]
 chr = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
 distance = { off = 0x8, ty = "f32", group = "world", status = "confirmed" }
+
+[class.loading]
+copy_size = 0x100
+status = "lead"
+[class.loading.fields]
+load_counter = { off = 0x44, ty = "u32", group = "ui" }
 
 [class.world_clock]
 copy_size = 0x20
