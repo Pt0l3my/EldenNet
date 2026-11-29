@@ -98,6 +98,13 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-third round** (package 0.1.0-lodestar.32, plan 5, engine 8af7021; the record's "What was changed for
+   the twenty-third round"; O157, and the owner's yes of 2026-11-29 to its two changes of reading): each state
+   twice, four travels between two graces, a level gained, a fight locked on, one death; built and verified, with
+   Engine for its read and then with the owner for their run. To review when the files come: the level by
+   WHY§708 with the owner's numbers from the chat (never written down), a "most" by WHY§745, the lock's handle
+   by the reader's counts, the scan's fits for the menu, the mount, the loading screens and the place, and the
+   focus and the stamina in the fight against the quiet spans.
    **The twenty-second round, reviewed** (2026-11-29; the record's "The twenty-second round in game"): confirmed
    (WHY§614): `world_clock.hour`, `save_data.death_count`, `vitals.fp`, `vitals.stamina` (35 fields); for a
    ruling: `max_fp`, `max_stamina`. Enemies keep a stamina where the player does; none near had a focus. The four
