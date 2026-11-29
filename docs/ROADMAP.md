@@ -2141,6 +2141,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: GraceUI's D290, on main 2026-11-28 (4ebdb8f; GraceUI's docs/eldennet-changes.md §112): GraceUI › Menu's Table
     rows, Comfortable (the default) or Compact, which draws every space's table rows 36 px tall in the browser and in
     game, pad mode excepted. Nothing for EldenNet to change; its goldens stay at the default.
+- cp The third security review's fixes to the browser view (GraceUI 0.2.81) [done]
+  - refs: GraceUI:D291
+  - gives: GraceUI's D291, on main 2026-11-29 (5261dda; GraceUI's docs/eldennet-changes.md §113): a topic that only
+    PC-only pages draw is kept off a paired device, marked or not; a gated page asks for nothing until its gate opens
+    (Tools › Workshop under SP8 among them); a device's page data no longer names a PC-only page in an action's opens
+    or a flow's next step; the log file's path guard catches more home folders and mount points. Nothing for EldenNet
+    to change; at the pin that takes it, EldenNet marks the Workshop's own topics PC-only so its page data says so.
 
 ### S11.3 EldenNet v0.2
 
