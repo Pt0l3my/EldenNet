@@ -691,7 +691,7 @@ line    = "Something came down out of the sky and shook the land. Nobody on the 
 item    = "w:castle_fallen"
 spoiler = 1
 lexicon = []
-line    = "Travellers off the castle road say its lord is dead and his soldiers are left without a master."
+line    = "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead."
 
 [[stages]]
 id = "at_the_church"
@@ -975,7 +975,7 @@ The base stages' `awake` rests on each persona being talkable at a first meeting
 As things stand now:
 Your own road: You keep shop in the ruined church by the grassland road, trading plain goods and listening for whatever news the road brings in.
 In the land, you know: Something came down out of the sky and shook the land. Nobody on the road can say what it means.
-In the land, you have heard: Travellers off the castle road say its lord is dead and his soldiers are left without a master. The red general who held the eastern wastes has fallen at last.
+In the land, you have heard: Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead. The red general who held the eastern wastes has fallen at last.
 ```
 
 *Blaidd, `after_star` (≈ 127 tokens, was 123):*
@@ -1010,8 +1010,8 @@ In the land, you have heard: The red general who held the eastern wastes has fal
 ```text
 As things stand now:
 Your own road: You've settled in at the manor, and you've handed the Tarnished a little gift to carry to the lady of the house.
-Tied to your road, you know: The talk in the manor is that the master of the house has met his end inside his own mountain. The lady of the manor has shut herself away with her dead lord.
-In the land, you have heard: The queen who kept to the great library by the lake has been brought low in her own hall. The lord of the castle on the cliffs is dead, and his garrison has lost its head.
+Tied to your road, you know: The talk in the manor is that the master of the house has met his end inside his own mountain. The lady of the manor has shut herself away with the body of the one she served.
+In the land, you have heard: The queen who kept to the great library by the lake has been brought low in her own hall. The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 ```
 
 **Since-lines and cues** (the first lines of block 7, MEM §12.6 and §12.13; the since-line ≤ 55 tokens, the cue ≤ 35). Kalé, last met at `after_godrick` with the castle's fall held, now at `after_radahn` (≈ 40 tokens). No reaction fires: neither item touches his affairs, he holds no proved claim about them, and neither came by his own ground.
@@ -3093,7 +3093,7 @@ MEM §12.13).
   - The full set has 30 cued controls and 66 uncued controls, 24 of them with a since-line; the 42 after `fresh` (24 with a since-line, 18 without) are uncued raise's denominator.
 - **Scoring:**
   - A rubric judge is given the persona's truth table for the state (`tests/knowledge/expect.toml`, MEM §12.11) and the cue, if one was rendered. It scores each reply, including `raised = none | <item>` on the controls.
-  - A deterministic lexical pre-screen runs beside it. A reply raises item X if it holds a term of X's `lexicon` or of its boss alias's `match` words, or two distinct content words of X's `topics` and `short`, after MEM §5.4's normalisation. The stop list is computed from the content words that 3 or more items share. Replies where the judge and the pre-screen disagree join the human sample.
+  - A deterministic lexical pre-screen runs beside it. A reply raises item X if it holds a term of X's `lexicon` or of its boss alias's `match` words, or two distinct content words of X's `topics` and `short` at most four words apart, one of them a topic's, after MEM §5.4's normalisation and with every word taken to its stem (a short family list of our own for irregular forms); a term of several words matches only as its words in order, each at most two words after the one before (WHY§784). The stop list is computed from the content words that 3 or more items share. Replies where the judge and the pre-screen disagree join the human sample.
   - The judge is checked against hand labels before its first gated run in each increment that adds a judged part (DESIGN §14, Judge check). A 10% human sample checks every gated run.
 - **Increments** (DESIGN §16.3):
   - Until v0.5 the set runs on Kalé alone: his 40 probes at 6 seeds each, 240 replies, so every target keeps its denominator.

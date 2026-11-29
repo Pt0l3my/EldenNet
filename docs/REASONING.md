@@ -804,6 +804,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 779 | 2026-11-29 | A frequent reading is made at the start of the reader's step, by the clock | METHOD | #lodestar #harness |
 | 780 | 2026-11-29 | A phase's last pass may run past the window | METHOD | #lodestar #harness |
 | 781 | 2026-11-29 | The menu's state is not bound to 0x1C: its values are watched instead | DECIDED | #lodestar #l6 #input |
+| 782 | 2026-11-29 | C14's probes ask only about what the prompt holds: the build checks each, and e02 is re-aimed | DECIDED | #eval #c14 |
+| 783 | 2026-11-29 | The three lords told apart by place and deed, with no shared title | DECIDED | #content #knowledge #c14 |
+| 784 | 2026-11-29 | C14's pre-screen by stems and kept phrases | FACT | #eval #c14 |
+| 785 | 2026-11-29 | Probe sets take arms; C14's cue in a second, concrete wording | DECIDED | #eval #c14 #c11 |
+| 786 | 2026-11-29 | C11's first run's lessons: memory's framing in an arm, meet2 by the band, told1 answerable | DECIDED | #eval #c11 #memory |
 
 ## Entries
 
@@ -11503,3 +11508,67 @@ GraceUI D254, D274, engine 889f763
   0x1C and two other places take (eight at most) and the times of their changes, across the main menu, the map and
   the grace's menu. Only two leads are bound in this round: the count of loading screens (0x44 in the loading object)
   and the ride state (0x790 in the player's object, the reader's copy widened to 0x800 bytes).
+
+### 782. C14's probes ask only about what the prompt holds: the build checks each, and e02 is re-aimed
+
+`2026-11-29` · DECIDED · `#eval` `#c14` · refs: WHY§764, WHY§765, MEM§12.6, NPC§12.5
+
+- C14's set builder checks every item a known probe asks about against the prompt the core renders for it (its line
+  in block 5b, a cue's line, or its short in the since-line or a cue) and refuses the set, naming the probe, when none
+  shows it (engine 49ddef4). Block 5b's cap of four lines stays.
+- It found two probes, both at `erdtree_burned`, where four other lines fill block 5b and the queen's fall drops out:
+  e02 now asks after the castle (a hearsay item, so the drift check keeps its rows), and e04's items lose the queen.
+  Moving e02 to another state was not open: the set's states are NPC §12.5's, and at none of the other three does the
+  queen's fall hold for Kalé.
+
+### 783. The three lords told apart by place and deed, with no shared title
+
+`2026-11-29` · DECIDED · `#content` `#knowledge` `#c14` · refs: WHY§748, WHY§764, WHY§765, MEM§12.13
+
+- Our facts lines no longer call the castle's, the manor's and the blood rites' fallen "lord": each line and short is
+  built its own way, by place and by deed, and none carries a title (engine a354609); Tanith's vigil and Kalé's castle
+  tie line follow. The catalogue's match words are unchanged, so WHY§748's rule and slice 8's test still hold, and
+  every short stays within W5 with every cue string. MEM §12.13's table and NPC §3.6's examples are updated to match.
+- Moved: the prompt goldens `pilot_middle` and `pilot_late` (+3 tokens each), and the bytes of C11's jobpack and of
+  x1-questions (8 of 12 items); X1's voice jobpacks are the same bytes.
+- Left: the red general's and the capital king's lines share "who held" and "the fall of the ...". Their titles are
+  their own and their match words, and the first run did not join them.
+
+### 784. C14's pre-screen by stems and kept phrases
+
+`2026-11-29` · FACT · `#eval` `#c14` · refs: WHY§764, WHY§765, NPC§12.5, MEM§5.4
+
+- After MEM §5.4's normalisation every word goes to its stem (a family list of our own for irregular forms, then the
+  common endings); a term of several words matches only as its words in order, each at most two words after the one
+  before; two content stems raise an item only at most four words apart and one of them a topic's (engine 9879bc9).
+  The computed stop list is "the" and "fall" in the shipped content, so "the star fell" alone raises nothing.
+- Against the first run's labelled sheet, controls where rule and judge agree: old rule 92 and 87 of 96; new rule on
+  the old content 92 and 88; new rule on the new content 95 and 95 (cued: 32 and 28, then 35 and 35, of 36). So most
+  of the gain is the new rule with the new wording. No reply held an unknown item's term under either rule.
+- C11's hint terms for disp1, disp2, seen1 and seen2 were widened in our own words of the kinds the judge took as
+  right, which cut judge-and-rule disagreements from 34 to 7 (1d9cdc6). Some are common single words picked after the
+  judged sheet was seen: the hints only steer the human sample, never the score, and the next run tests them afresh.
+
+### 785. Probe sets take arms; C14's cue in a second, concrete wording
+
+`2026-11-29` · DECIDED · `#eval` `#c14` `#c11` · refs: WHY§763, WHY§765, NPC§12.2, MEM§12.13
+
+- C14's and C11's sets take `[arm.<name>]` as X1's does: a folder of prompts alone. The history is recorded once, in
+  the shipped wording; each probe is rendered in every arm, and one an arm leaves unchanged is sent once. The score
+  reads each arm whole, per server and model, and gates on the shipped wording alone (engine 69f1832).
+- C14's arm `concrete` rewords the cue's four strings, each a short and a concrete reason it is on the persona's mind
+  (the persona's own road; the Tarnished spoke of it and it proved true; the local talk; the talk back home), W5 and
+  W7 tested. Only the six cue slots change: 46 items, 276 runs per server.
+
+### 786. C11's first run's lessons: memory's framing in an arm, meet2 by the band, told1 answerable
+
+`2026-11-29` · DECIDED · `#eval` `#c11` `#memory` · refs: WHY§777, WHY§778, O86, MEM§2.2, MEM§4.3
+
+- C11's arm `grounded` adds two lines after block 8's label, saying that what the persona remembers of the Tarnished
+  is what is set down there and in the last talk above, and that it speaks of its meetings as it remembers them there;
+  the proved claim's heading says why it is true (what the persona knows of the land bears it out). It names what
+  memory holds, never what it does not (O86). All 20 probes change: 40 items, 240 runs per server (engine 9ca932b).
+- meet2 asks what the band answers ("Have we talked often?"; any count from two to four agrees with "a few times"):
+  the journey's five talks are two meetings in the store, and the prompt holds only the band, so a key on any number
+  would reward a guess (5949b17). told1 no longer asks "when we first met", which its prompt cannot date (673d394).
+- The shipped cue and block 8 wordings stay; the owner's next run of both sets decides between the arms.
