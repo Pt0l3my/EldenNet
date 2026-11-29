@@ -1,0 +1,19 @@
+{# C14's arm "last" (tests/c14/c14.toml; WHY§802), with its block 7 (07_knowledge.j2 here): block 11 as it ships,
+   then the reaction cue's line in the shipped words (block 7's four strings, W5 and W7 as they are), the last line
+   of the prompt, nearest the reply. Block 11 then holds the cue's tokens too (at most 35, W5), past its 70; the
+   prompt's total is the same. The run decides; the shipped block is unchanged. #}
+[ user ]
+Your turn:
+Answer as {{ name }}, in {{ possessive }} own voice, in at most {{ words_max }} words.{% for tic in spent_tics %} {{ quote(tic) }} has had its turn; say the rest in other words.{% endfor %}{% if reminder == "banned" %} Use only words a person of this land would use.{% endif %}{% if reminder == "promise" %} Your part is talk alone; speak of what you think and feel.{% endif %}{% if reminder == "safety" %} Stay within decency, in your own voice.{% endif %}{{ actions_tail }}
+{% if cue.why == "own" %}
+On your mind: {{ cue.short }}, for it touches your own affairs.
+{% endif %}
+{% if cue.why == "told" %}
+On your mind: {{ cue.short }}, because of what the Tarnished told you of it.
+{% endif %}
+{% if cue.why == "local_here" %}
+On your mind: {{ cue.short }}, for it is the talk of these parts.
+{% endif %}
+{% if cue.why == "local_home" %}
+On your mind: {{ cue.short }}, for it is the talk of your home country.
+{% endif %}

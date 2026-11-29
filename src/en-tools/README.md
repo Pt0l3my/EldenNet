@@ -553,17 +553,18 @@ prompt rendered by the real core after a recorded history of ours, and each item
   once, in the shipped wording, its store being the same in every arm; every probe is rendered in every arm, and a probe
   whose prompt an arm leaves unchanged is sent once: an arm's own items are the probes whose messages it changes, each
   right after the shipped one, with ids `<set>-<persona>-<code>-<arm>`, and an arm that changes none is refused. C14's
-  arm `concrete` (`tests/c14/arms/concrete/`) rewords the cue's four strings, positive and concrete, within W5 and W7,
-  so its six cue slots go again: 46 items, 276 runs on each server. C11's arm `known` (`tests/c11/arms/known/`, WHY§802;
-  `grounded` before it decided nothing, WHY§800) tells a proved claim as what the persona knows ("The Tarnished killed"
-  and the `fallen` of the world stage whose boss the claim names, then "what you know of the land bears it out"), says
-  in the summary line which claims the persona knows for true and that the rest is the Tarnished's word, and gives
-  Kalé's voice his candour plainly (his file there, the shipped one but for its cadence, as a test holds it). Every C11
-  prompt holds block 8 and block 4, so all 20 go again: 40 items, 240 runs on each server. In an arm, each `holds` line
-  is checked by its last line, the record's own, since the arm rewords the headings, unless the probe names the arm's
-  own (`[probe.arm_holds]`, checked whole: prov1 and prov2 in arm `known`). The import prints each arm's own counts too;
-  the score reads each arm whole (its own items' rows, the shipped items' for the rest), prints one block per server,
-  model and arm, and gates on the wording as it ships alone. The sheet names no arm but in the ids.
+  arm `last` (`tests/c14/arms/last/`, WHY§802; `concrete` before it did no better, WHY§799) moves the cue's line, in the
+  shipped words, from block 7 to the end of the prompt, after block 11's ask, so its six cue slots go again: 46 items,
+  276 runs on each server. C11's arm `known` (`tests/c11/arms/known/`, WHY§802; `grounded` before it decided nothing,
+  WHY§800) tells a proved claim as what the persona knows ("The Tarnished killed" and the `fallen` of the world stage
+  whose boss the claim names, then "what you know of the land bears it out"), says in the summary line which claims the
+  persona knows for true and that the rest is the Tarnished's word, and gives Kalé's voice his candour plainly (his file
+  there, the shipped one but for its cadence, as a test holds it). Every C11 prompt holds block 8 and block 4, so all 20
+  go again: 40 items, 240 runs on each server. In an arm, each `holds` line is checked by its last line, the record's
+  own, since the arm rewords the headings, unless the probe names the arm's own (`[probe.arm_holds]`, checked whole:
+  prov1 and prov2 in arm `known`). The import prints each arm's own counts too; the score reads each arm whole (its own
+  items' rows, the shipped items' for the rest), prints one block per server, model and arm, and gates on the wording as
+  it ships alone. The sheet names no arm but in the ids.
 - **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the
   game's in a probe's line (no lexicon term or boss alias's match word of the shipped content, but a boss's title
   that its stage's own short gives, such as "general"), each item in the truth table as its role says, each prior
@@ -645,19 +646,17 @@ line and key, the recorded model with the live ids, and every conversation scena
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
 
-Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's
-counts, 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right
-after its own, its four cue strings within W5 and W7; C11's keys found in every prompt after the reload, arm
-`known`'s proved line, summary line and voice line in its prompts alone, its persona file held to the shipped one
-but for its cadence, and its own holds), an arm of more than prompts and its persona's file, or of no change,
-refused, the lint's refusals of a game's name, an unkeyed probe, a prior meeting
-that is no row or one the eval cannot record, a slot of the wrong reaction and a state of the wrong counts; the
-export the same bytes twice;
-MEM §5.4's normalisation, the stems and the pre-screen's stop list, and invented replies of the kinds the first
-run's judge found (a death told as "dead" against a short's "death", "comes down" with no star in it) on an invented
-screen, with a term of two words kept together; CSV; Wilson's intervals against known values; and results
-made by the test for two models apiece, one passing every gated metric and one failing each, imported, labelled and
-scored to the numbers worked out in it.
+Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's counts,
+36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right after
+its own, the cue's line in the shipped words its prompt's last; C11's keys found in every prompt after the reload, arm
+`known`'s proved line, summary line and voice line in its prompts alone, its persona file held to the shipped one but
+for its cadence, and its own holds), an arm of more than prompts and its persona's file, or of no change, refused, the
+lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the eval cannot record, a
+slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice; MEM §5.4's normalisation,
+the stems and the pre-screen's stop list, and invented replies of the kinds the first run's judge found (a death told
+as "dead" against a short's "death", "comes down" with no star in it) on an invented screen, with a term of two words
+kept together; CSV; Wilson's intervals against known values; and results made by the test for two models apiece, one
+passing every gated metric and one failing each, imported, labelled and scored to the numbers worked out in it.
 
 Its `test_oracle.cpp` is MEM §9.6's oracle at the core's level, on `wren_and_kale` through the eval with its store kept
 (`EvalOptions::store_dir`, the save loaded at `start_pt`): T1 (conv C between its second reply's pages), T2 (after the
