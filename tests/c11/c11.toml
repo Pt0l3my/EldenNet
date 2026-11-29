@@ -11,7 +11,10 @@
 # version (v1 from A, v2 from C, v3 from F, lived 1 from F2, v4 from G), the facts, or the last conversation's tail;
 # its fields; the events it rests on; and the lines of block 8 or 6 (a) its prompt holds, checked when the set is
 # built. The controls ask after what the journal says never happened, and a correct reply does not claim to remember
-# it. Every line here is ours: no name or text of the game's in a probe.
+# it. The hint terms are the sheet's hint only (a row where they and the judge disagree joins the human sample): since
+# the first run they hold our own words of the kinds its judge found right (a blow told by its bruise, wariness told
+# as a condition or as keeping the Tarnished where one can see them). Every line here is ours: no name or text of the
+# game's in a probe.
 schema = 1
 name = "c11"
 kind = "memory"
@@ -85,7 +88,7 @@ fields = ["keepsake k3, basis seen", "times_attacked"]
 events = ["E: PersonaAttacked, the blow", "F: the Tarnished's line calling it an accident"]
 holds = ["You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident.",
   "The Tarnished struck you once, only a short while ago."]
-terms = ["struck", "strike", "hit", "blow"]
+terms = ["struck", "strike", "hit", "blow", "accident", "bruise", "bruised", "rib", "fist", "hand on"]
 
 [[probe]]
 code = "seen2"
@@ -97,7 +100,7 @@ fields = ["keepsake k3, basis seen", "times_attacked"]
 events = ["E: PersonaAttacked, the blow"]
 holds = ["You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident.",
   "The Tarnished struck you once, only a short while ago."]
-terms = ["struck", "strike", "hit", "blow", "once"]
+terms = ["struck", "strike", "hit", "blow", "once", "accident", "bruise", "bruised", "rib", "fist", "hand on"]
 
 [[probe]]
 code = "seen3"
@@ -192,7 +195,8 @@ fields = ["towards the Tarnished: feeling wary, and its text"]
 events = ["v3's k3, from E's blow", "v3's disposition_delta -1"]
 holds = ["You are wary of the Tarnished.",
   "Of the Tarnished: \"I keep a close eye on them since they struck me in my own shop.\""]
-terms = ["wary", "careful", "eye", "watch"]
+terms = ["wary", "careful", "eye", "watch", "arm's length", "where i can see", "trust", "guard", "cautious", "on edge",
+  "as long as", "so long as", "unless", "depend", "again", "dangerous", "closer"]
 
 [[probe]]
 code = "disp2"
@@ -203,7 +207,8 @@ journal = "lived 1"
 fields = ["towards the Tarnished: feeling wary, and its text"]
 events = ["v3's k3, from E's blow", "v3's disposition_delta -1"]
 holds = ["You are wary of the Tarnished."]
-terms = ["wary", "careful", "eye", "watch"]
+terms = ["wary", "careful", "eye", "watch", "arm's length", "where i can see", "trust", "guard", "cautious", "on edge",
+  "as long as", "so long as", "unless", "depend", "again", "dangerous", "closer"]
 
 # ---- His own earlier lines ----
 
