@@ -2767,6 +2767,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     impossible knowledge 2.1% and 2.5%, cued raise 11% and 22%), for causes of ours: a probe its prompt cannot answer,
     three lords alike, a weak cue, a loose pre-screen. Next: v0.3's eleventh slice fixes them and exports C14 again,
     with the cue in two arms; C11's results still to come.
+    C11 run the same day (WHY§777, §778): the 31B model 80.8% (met by two rows), the 26B 67.5% (not met), the controls
+    played along with by both; its fixes join the eleventh slice, with memory's framing in a second arm.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the

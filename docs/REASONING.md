@@ -799,6 +799,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 774 | 2026-11-29 | types.toml and the allowances: the readings | DECIDED | #engine #allowances |
 | 775 | 2026-11-29 | settings.toml's v0.4 tables, read strictly in the shell | DECIDED | #engine #settings |
 | 776 | 2026-11-29 | The cache and classify | DECIDED | #engine #identity #augur |
+| 777 | 2026-11-29 | C11 run on the owner's servers: the 31B model just meets 80%, the 26B not; controls played along | FACT | #eval #c11 #memory |
+| 778 | 2026-11-29 | C11's first fixes: memory's framing in a second arm, proved claims plainer, two probes re-aimed, wider hints | DECIDED | #eval #c11 #memory |
 
 ## Entries
 
@@ -11442,3 +11444,31 @@ GraceUI D254, D274, engine 889f763
   personas only, so a card never enters one.
 - The Content packs page still counts no cards (`content_view`: "v0.2 ships no card"): left for slice 10, with the
   pages, so no page golden moves now.
+
+### 777. C11 run on the owner's servers: the 31B model just meets 80%, the 26B not; controls played along
+
+`2026-11-29` · FACT · `#eval` `#c11` `#memory` · refs: O155, C11, WHY§732, WHY§763
+
+- The owner ran all five jobpacks again with LLM Jobrunner 1.5.1: every run went to the two text models, none to the
+  decision model, none failed. C14's and X1's test-question replies were the same as the first run's, word for word
+  (each run's seed is fixed); X1's voice replies differed, and C10 was met again by both (the 31B model's archaic lines
+  1%). C11's 240 replies were new, imported with none refused.
+- C11, judged by the Engine session against the journal (Wilson 95%): the 31B model 97 of 120 (80.8%, 72.9 to 86.9),
+  met by two rows; the 26B model 81 of 120 (67.5%, 58.7 to 75.2), not met. By category the 31B model is strong on what
+  it saw, names, dispositions and its own lines; both fail the controls.
+- The controls (things Kalé was never told) were the main failure: 15 and 13 of 18 wrong, the models going along with
+  the question's premise. Nothing in the prompt says that what his notes hold is what he remembers, and the pilot's
+  voice ("a condition or a price rather than a yes or no") invites playing along. The 26B model also doubted every claim
+  of the Tarnished's, proved or not (3 of 12 proved claims right).
+- Fixture faults: meet2's key marks an exact count wrong where the prompt holds only "a few times"; told1 asks "when we
+  first met" of a line the prompt does not date; the pre-screen's hint terms for disposition and seen2 are too narrow.
+
+### 778. C11's first fixes: memory's framing in a second arm, proved claims plainer, two probes re-aimed, wider hints
+
+`2026-11-29` · DECIDED · `#eval` `#c11` `#memory` · refs: WHY§777, WHY§765, O86, O155, MEM§12.11
+
+- Added to v0.3's eleventh slice beside C14's fixes (WHY§765), on the same arms machinery: a second wording of the
+  memory block's framing, positive (what his notes hold is what he remembers, O86's grounding, no forbid list), with a
+  proved claim carried more plainly, as an arm of C11's set so one run of the owner's compares the two; meet2's key and
+  told1's probe made answerable by their prompts; the hint terms widened in our own words. The shipped wording waits on
+  that run. Then C11 and C14 go to the owner together.
