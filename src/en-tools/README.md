@@ -481,7 +481,7 @@ eldennet-engine eval --set tests/c14/c14.toml --score <c14-sheet.csv>
 ```
 
 and the same three with `tests/c11/c11.toml`. The owner runs the first, drops the jobpack (`c14-kale.jobpack.json`,
-`c11-kale.jobpack.json`) on LLM Jobrunner with the candidate models loaded in his servers, and hands back the
+`c11-kale.jobpack.json`) on LLM Jobrunner with the candidate models loaded in their servers, and hands back the
 results.jsonl of its Download zip; the Engine session runs the second, labels the sheet (O142, O155: until a judge
 model passes its check) and runs the third. The sets are X1's machinery generalised (`lib/eval_probes.hpp` has their
 schema): the same jobpack format, sampling and caps (`make_jobpack`), the same strict import of results.jsonl, each
