@@ -1,6 +1,6 @@
 // The scenario DSL's core mode (scn.hpp, scn_core.hpp; NPC §9.6; v0.4 slice 2): its words and their refusals, the
-// stand-in surface's frames, the line expectations against a run and the seed roots of line choice. The scenarios
-// themselves run as ctest entries (en_scn.*).
+// stand-in surface's frames, the line expectations against a run, the seed roots of line choice, and C7's check of a
+// line. The scenarios themselves run as ctest entries (en_scn.*) and in the eval (en_eval.barks).
 #include <doctest.h>
 
 #include <filesystem>
@@ -83,6 +83,9 @@ TEST_CASE("scn core mode: a fight's line drawn on the next frame, and checked; a
   CHECK(run->shown[0].speaker == "s1");
   CHECK(run->shown[0].note.at == 6250);  // admitted at 6000, drawn on the next frame
   CHECK(check_lines(*sc, *run).empty());
+  CHECK(run->c7.empty());
+  CHECK(run->c8.empty());
+  CHECK(run->seeds_checked == 243);  // every seed of the six cards and the fallback
   auto late = parse_scn(one_fight() + "at 6000 stall 3000\nexpect lines expiry\n");
   REQUIRE(late);
   const auto dropped = run_core_mode(*late, kFolder, 0);
@@ -113,4 +116,67 @@ TEST_CASE("scn core mode: the seed roots choose different lines; the same root t
     CHECK(again->shown[0].note.text == run->shown[0].note.text);
   }
   CHECK(texts.size() >= 2);
+}
+
+TEST_CASE("C7: a line of ours is at most 120 bytes and untouched by the sanitizer") {
+  CHECK(c7_problems("Steel out, it's coming for us.").empty());
+  CHECK(c7_problems("Wait\xE2\x80\xA6 there.").empty());  // "…" is the sanitizer's own "..."
+  CHECK(!c7_problems("Hold the *line*.").empty());
+  CHECK(!c7_problems("<think>no</think> Fine.").empty());
+  CHECK(!c7_problems("Fine.\nACT: wave").empty());
+  CHECK(!c7_problems(std::string(121, 'a') + ".").empty());
+  CHECK(!c7_problems("").empty());
+}
+
+TEST_CASE("C8: a line shown against the scenario's own snapshot: each way to break silence is named") {
+  auto sc = parse_scn(one_fight("off low_hp\n"));
+  REQUIRE(sc);
+  core::BarkNote n;
+  n.trigger = "engaged";
+  n.speaker = proto::ChrHandle{0x1000};
+  n.kind_key = "card:godrick_soldier";
+  n.cls = core::LineClass::Combat;
+  proto::WorldSnapshot s;
+  proto::Chr c;
+  c.handle = n.speaker;
+  (void)s.chars.try_push_back(c);
+  CHECK(c8_problems(*sc, n, s).empty());
+  const auto one = [&](const proto::WorldSnapshot& w, const core::BarkNote& x, std::string_view words) {
+    const auto p = c8_problems(*sc, x, w);
+    return p.size() == 1 && p[0].find(words) != std::string::npos;
+  };
+  proto::WorldSnapshot dead = s;
+  dead.chars[0].dead = true;
+  CHECK(one(dead, n, "a dead speaker"));
+  proto::WorldSnapshot asleep = s;
+  asleep.chars[0].asleep = true;
+  CHECK(one(asleep, n, "an asleep speaker"));
+  CHECK(one(proto::WorldSnapshot{}, n, "gone"));
+  proto::WorldSnapshot banner = s;
+  banner.ui.banner = 3;
+  CHECK(one(banner, n, "over a banner"));
+  core::BarkNote gloat = n;
+  gloat.trigger = "player_fell";
+  CHECK(c8_problems(*sc, gloat, banner).empty());  // the gloat, before the death banner
+  banner.ui.banner = 5;
+  CHECK(one(banner, gloat, "over a banner"));
+  proto::WorldSnapshot talk = s;
+  talk.ui.talk_cam = true;
+  CHECK(one(talk, n, "native talk"));
+  core::BarkNote off = n;
+  off.trigger = "low_hp";
+  CHECK(one(s, off, "turned off"));
+  core::BarkNote mute = n;
+  mute.kind_key = "creature:troll";
+  CHECK(one(s, mute, "no voice"));
+  proto::WorldSnapshot boss = s;
+  boss.boss.active = true;
+  CHECK(c8_problems(*sc, n, boss).empty());  // the card is recorded scripted = "none"
+  core::BarkNote stranger = n;
+  stranger.kind_key = "card:nameless_soldier";
+  CHECK(one(boss, stranger, "boss fight"));
+  core::BarkNote idle = n;
+  idle.trigger = "idle";
+  idle.cls = core::LineClass::Ambient;
+  CHECK(one(s, idle, "before S8"));
 }

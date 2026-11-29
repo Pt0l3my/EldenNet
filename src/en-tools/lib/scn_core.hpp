@@ -3,6 +3,16 @@
 // through a core loaded with the shipped content and the scenario's own records, in the eval's realm, with a stand-in
 // for the surfaces that draws each own-initiative line on the next snapshot's frame (BarkShown) or drops it past its
 // deadline (BarkDropped{Late}); then its `expect line` assertions, over each seed root of line choice.
+//
+// The criteria the eval reads (DESIGN §1.3; C7 and C8 for barks and ambient lines, §16.3):
+// - C7, output hygiene: every line shown, and every seed of every card loaded, is at most 120 bytes and passes the
+//   sanitizer untouched (no markup, reasoning, trailer or run-on; nothing the whitelist takes out);
+// - C8, silence: no line shown from a character the scenario's own snapshot shows dead, asleep or gone, or with no
+//   voice (neither a card nor a persona); none over a banner (the death gloat's before banner 5 aside) or a native
+//   talk; none of a reaction the scenario turned off; in a boss fight, none from a kind whose detector the scenario did
+//   not verify and that is not recorded `scripted = "none"`; and no calm line of a card before S8's signal for its
+//   kind. The snapshot read is the one the core had processed when the line was drawn, never the core's own view: the
+//   check is independent of the gates it checks.
 // Every problem is named by the scenario's line and words of ours, never a line's text.
 #include <cstdint>
 #include <filesystem>
@@ -25,6 +35,9 @@ struct CoreRun {
   std::vector<augur::Event> events;
   std::vector<core::BarkNote> notes;  // every note, in order
   std::vector<ShownLine> shown;
+  std::vector<std::string> c7;  // what failed C7: the lines shown and the seeds loaded
+  std::vector<std::string> c8;  // what failed C8
+  std::size_t seeds_checked = 0;
   Names names;
 };
 
@@ -41,5 +54,11 @@ struct CoreRun {
 // The `expect line`, `expect lines` and `expect dropped` assertions against a run, each failure as a line ("scn: line
 // 12: ..."). The event assertions are check_expects' (scn.hpp).
 [[nodiscard]] std::vector<std::string> check_lines(const Scenario& sc, const CoreRun& run);
+
+// C7 for one line of ours: what is wrong with it, in our words, or nothing.
+[[nodiscard]] std::vector<std::string> c7_problems(std::string_view text);
+// C8 for one line shown, against the scenario's own last snapshot processed: what is wrong, in our words, or nothing.
+[[nodiscard]] std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n,
+                                                   const proto::WorldSnapshot& seen);
 
 }  // namespace en::tools

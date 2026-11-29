@@ -1,16 +1,21 @@
-// eldennet-engine scn: a core-mode scenario (scn.hpp, scn_core.hpp; NPC §9.6; v0.4 slice 2).
+// eldennet-engine scn: a core-mode scenario (scn.hpp, scn_core.hpp; NPC §9.6; v0.4 slice 2), and the eval's barks
+// (C7 and C8 for seeds, barks and ambient lines; DESIGN §1.3, §16.3).
 //
 //   eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+//   eldennet-engine eval --barks <folder> [--seeds N]
 //
 // `scn` plays a `mode core` scenario through the core with the shipped content and the scenario's own records, once
 // for each seed root of line choice (the scenario's `seeds`, 5 by default, or --seeds), and checks its expectations:
 // the event ones (`expect event`, `expect no`, `expect count`) and the line ones (`expect line`, `expect lines`,
 // `expect dropped`); --trace prints, for the first seed, each event's time, kind and subject and each line's time,
-// trigger, speaker and fate, by the scenario's names (to write a scenario's expectations). What it prints is numbers
-// and our own words, never a line's text.
+// trigger, speaker and fate, by the scenario's names (to write a scenario's expectations). `eval --barks` plays every
+// core-mode scenario of the folder the same way and counts C7 (every line shown and every seed of every card loaded: at
+// most 120 bytes, untouched by the sanitizer) and C8 (no line from a dead, asleep, gone or voiceless character, over a
+// banner or a native talk, of a reaction turned off, from a kind not cleared in a boss fight, or a calm line of a card
+// before S8), with the expectations. What either prints is numbers and our own words, never a line's text.
 //
-// Exit codes: 0 every expectation held; 1 one failed; 2 a usage error, or a scenario that cannot be read, parsed or
-// run.
+// Exit codes: 0 every expectation held (and, for the eval, C7 and C8 at 0); 1 one failed; 2 a usage error, or a
+// scenario that cannot be read, parsed or run.
 #include "scn.hpp"
 
 #include <algorithm>
@@ -38,8 +43,8 @@ void usage() {
 }
 
 struct Tally {
-  std::size_t runs = 0, shown = 0, dropped = 0;
-  std::vector<std::string> failures;
+  std::size_t runs = 0, shown = 0, dropped = 0, seeds_checked = 0;
+  std::vector<std::string> failures, c7, c8;
 };
 
 // One scenario over its seeds; false when it cannot be read, parsed or run.
@@ -73,9 +78,12 @@ bool play(const fs::path& path, std::optional<std::size_t> seeds, Tally& t, bool
     for (const auto& note : run->notes) {
       if (note.what == en::core::BarkNote::What::Dropped) ++t.dropped;
     }
+    t.seeds_checked = std::max(t.seeds_checked, run->seeds_checked);
     const std::string tag = sc->route + ": seed " + std::to_string(seed) + ": ";
     for (const std::string& f : en::tools::check_expects(*sc, run->events, run->names)) t.failures.push_back(tag + f);
     for (const std::string& f : en::tools::check_lines(*sc, *run)) t.failures.push_back(tag + f);
+    for (const std::string& f : run->c7) t.c7.push_back(tag + f);
+    for (const std::string& f : run->c8) t.c8.push_back(tag + f);
     if (!quiet) {
       std::printf("scn: %s: seed %zu: %zu lines shown\n", sc->route.c_str(), seed, run->shown.size());
     }
@@ -133,4 +141,30 @@ int run_scn(int argc, char** argv) {
   std::printf("scn: %zu runs, %zu lines shown, %zu dropped, %zu expectations failed\n", t.runs, t.shown, t.dropped,
               t.failures.size());
   return t.failures.empty() ? 0 : 1;
+}
+
+// The eval's barks (eval.cpp hands --barks here).
+int run_eval_barks(const std::string& folder, std::optional<std::size_t> seeds) {
+  std::error_code ec;
+  std::vector<fs::path> files;
+  for (fs::directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
+    if (it->is_regular_file(ec) && it->path().extension() == ".scn") files.push_back(it->path());
+  }
+  if (ec || files.empty()) {
+    std::fputs("eval: --barks: the folder cannot be read, or holds no scenario\n", stderr);
+    return 2;
+  }
+  std::sort(files.begin(), files.end());
+  Tally t;
+  for (const fs::path& f : files) {
+    if (!play(f, seeds, t, true)) return 2;
+  }
+  for (const std::string& f : t.failures) std::fprintf(stderr, "expectation: %s\n", f.c_str());
+  for (const std::string& f : t.c7) std::fprintf(stderr, "C7: %s\n", f.c_str());
+  for (const std::string& f : t.c8) std::fprintf(stderr, "C8: %s\n", f.c_str());
+  std::printf(
+      "eval: barks: %zu scenarios, %zu runs, %zu lines shown, %zu dropped, %zu seeds checked; C7 %zu, C8 %zu; "
+      "%zu expectations failed\n",
+      files.size(), t.runs, t.shown, t.dropped, t.seeds_checked, t.c7.size(), t.c8.size(), t.failures.size());
+  return t.failures.empty() && t.c7.empty() && t.c8.empty() ? 0 : 1;
 }

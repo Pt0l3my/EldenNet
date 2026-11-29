@@ -7,6 +7,7 @@
 #include <set>
 
 #include "en/core/core.hpp"
+#include "en/core/speech_sanitizer.hpp"
 #include "eval_run.hpp"
 
 namespace en::tools {
@@ -123,6 +124,61 @@ proto::Expected<std::vector<core::ContentFile>, std::string> core_content(const 
   return files;
 }
 
+std::vector<std::string> c7_problems(std::string_view text) {
+  std::vector<std::string> out;
+  if (text.empty()) out.emplace_back("empty");
+  if (text.size() > core::kBarkMaxBytes) out.emplace_back("over 120 bytes");
+  const core::SpeechSanitizer sanitizer;
+  auto stream = sanitizer.open(core::SanitizeContext{});
+  std::vector<core::Sentence> sentences;
+  const core::Flow flow = stream->feed(text, sentences);
+  stream->finish(sentences);
+  if (flow != core::Flow::More || stream->intent()) out.emplace_back("a trailer or a run-on");
+  std::string joined;
+  for (const core::Sentence& s : sentences) {
+    if (!s.removed.empty()) out.emplace_back("markup or characters the sanitizer takes out");
+    joined += (joined.empty() ? "" : " ") + s.text;
+  }
+  std::string want(text);
+  for (std::size_t at = want.find("\xE2\x80\xA6"); at != std::string::npos; at = want.find("\xE2\x80\xA6", at)) {
+    want.replace(at, 3, "...");
+  }
+  if (joined != want) out.emplace_back("changed by the sanitizer");
+  std::sort(out.begin(), out.end());
+  out.erase(std::unique(out.begin(), out.end()), out.end());
+  return out;
+}
+
+std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n, const proto::WorldSnapshot& seen) {
+  std::vector<std::string> out;
+  const std::string at = n.trigger + ": ";
+  const proto::Chr* who = nullptr;
+  for (const proto::Chr& c : seen.chars) {
+    if (c.handle == n.speaker) who = &c;
+  }
+  if (who == nullptr) {
+    out.push_back(at + "a speaker that is gone");
+  } else if (who->dead) {
+    out.push_back(at + "a dead speaker");
+  } else if (who->asleep == true) {
+    out.push_back(at + "an asleep speaker");
+  }
+  if (n.kind_key.rfind("card:", 0) != 0 && n.kind_key.rfind("persona:", 0) != 0) {
+    out.push_back(at + "a speaker with no voice");
+  }
+  if (seen.ui.banner && (n.trigger != "player_fell" || *seen.ui.banner == 5)) out.push_back(at + "over a banner");
+  if (seen.ui.popup_talk_id || seen.ui.talk_cam) out.push_back(at + "over a native talk");
+  if (contains(sc.off, n.trigger)) out.push_back(at + "a reaction turned off");
+  const std::string card = n.kind_key.rfind("card:", 0) == 0 ? n.kind_key.substr(5) : std::string();
+  const bool cleared =
+      contains(sc.checks, "s3.detector." + n.kind_key) || (!card.empty() && contains(sc.scripted_none, card));
+  if (seen.boss.active && !cleared) out.push_back(at + "in a boss fight, a kind not cleared by S3");
+  if (n.cls != core::LineClass::Combat && !card.empty() && !contains(sc.checks, "s8.sleep." + n.kind_key)) {
+    out.push_back(at + "a calm line of a card before S8");
+  }
+  return out;
+}
+
 proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs::path& folder,
                                                     std::uint64_t line_seed) {
   if (!sc.core) return proto::Unexpected{std::string("the scenario is not in the core mode")};
@@ -152,6 +208,17 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   if (!sim) return proto::Unexpected{"line " + std::to_string(sim.error().line) + ": " + sim.error().problem};
   CoreRun run;
   run.names = sim->names;
+  // C7 over every seed of every card loaded.
+  for (const core::Card& card : core.identity().cards().cards) {
+    for (const auto& [key, lines] : card.seed) {
+      for (std::size_t i = 0; i < lines.size(); ++i) {
+        ++run.seeds_checked;
+        for (const std::string& p : c7_problems(lines[i])) {
+          run.c7.push_back("seed " + card.id + "." + key + "[" + std::to_string(i) + "]: " + p);
+        }
+      }
+    }
+  }
   std::vector<std::pair<std::uint64_t, std::uint64_t>> stalls;
   for (const Action& a : sc.actions) {
     if (a.verb != "stall") continue;
@@ -165,10 +232,16 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   std::optional<proto::WorldSnapshot> seen;  // the last snapshot the core processed
   std::vector<proto::BarkView> unacked;
   std::set<std::uint32_t> queued;
+  const auto c8 = [&](const core::BarkNote& n) {
+    if (!seen) return;
+    for (const std::string& p : c8_problems(sc, n, *seen)) run.c8.push_back(std::to_string(n.at) + " ms, " + p);
+  };
   const auto collect = [&](core::Outputs& o) {
     for (augur::Event& e : o.events) run.events.push_back(std::move(e));
     for (core::BarkNote& n : o.barks) {
       if (n.what == core::BarkNote::What::Shown) {
+        for (const std::string& p : c7_problems(n.text)) run.c7.push_back(std::to_string(n.at) + " ms: " + p);
+        c8(n);
         run.shown.push_back(ShownLine{n, name_of(run.names, n.speaker.raw)});
       }
       run.notes.push_back(std::move(n));

@@ -341,10 +341,11 @@ by the scenario's name, a list as `[a,b]`, a number within 1e-6. The player play
 starts with (DataReady, then the playthrough's), and a snapshot every step: a solo world of one's own, every group Ok,
 the Tarnished at the given place, its play time rising.
 
-## scn: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6)
+## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
 
 ```text
 eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+eldennet-engine eval --barks <folder> [--seeds N]
 ```
 
 **The DSL's core mode** (`mode core`; `lib/scn_core.hpp`): the scenario runs through a core with the shipped content
@@ -359,7 +360,13 @@ within <ms>`, `expect no line ...`, `expect lines gap|window|group_gap|expiry|p9
 filters), `expect dropped [why=] count ...`. `scn` plays a scenario over its seeds and checks every expectation, the
 event ones too; `--trace` prints the first seed's events and lines by the scenario's names, without their text.
 
-ctest runs each scenario as `en_scn.<name>`.
+`eval --barks` plays every core-mode scenario of a folder (tests/scenarios/barks/) over its seeds and counts C7 (each
+line shown and each seed of each card loaded: at most 120 bytes, untouched by the sanitizer) and C8 (no line shown
+from a character the scenario's own last snapshot shows dead, asleep or gone, or with no voice; none over a banner, the
+death gloat's before banner 5 aside, or a native talk; none of a reaction turned off; in a boss fight none from a kind
+not cleared by S3; no calm line of a card before S8), independently of the gates. It prints numbers and our own words,
+never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.<name>`, and the eval as
+`en_eval.barks` (`ctest -C eval -L eval`).
 
 The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
 gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten

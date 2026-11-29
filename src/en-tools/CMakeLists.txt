@@ -78,6 +78,10 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       set_tests_properties(en_eval.${_en_name}.recorded PROPERTIES LABELS eval)
     endif()
   endforeach()
+  # C7 for seeds and C8 for barks and ambient lines (DESIGN 1.3, 16.3; v0.4): every core-mode scenario over its seeds.
+  add_test(NAME en_eval.barks CONFIGURATIONS eval
+    COMMAND eldennet-engine eval --barks ${PROJECT_SOURCE_DIR}/tests/scenarios/barks)
+  set_tests_properties(en_eval.barks PROPERTIES LABELS eval)
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/eval-reports)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
