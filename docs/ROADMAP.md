@@ -2253,6 +2253,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     quads, only the walked item draws its line icon and glow, the rest discs of their tone; a new thing keeps a still
     ring until the map is first moved; areas are flat, outlined up to 64 corners; past 4,200 vertices the farthest
     items are left out. Glow's level (D95's full, soft or off) reaches the map as a setting key on the map (WHY§740).
+    GraceUI 0.2.89 (D313, main 4a04675; §118): the marks are baked into the shared atlas at warm-up, so in game every
+    mark draws its layer's icon and still glow, as in the browser, about ten times as many in the same budget. Glow's
+    level comes as 0.2.90 (protocol 1.26, D314): the map's `glow` names a choice setting (full, soft at half its
+    alpha, off with the walk's focus ring kept).
 
 ### S11.3 EldenNet v0.2
 
