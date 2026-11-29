@@ -2271,6 +2271,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     GraceUI 0.2.92 (D316, main 152f743; §121): a trail in game is kept in runs near the frame, thinned to 3 px, drawn
     as one stroke with its glow at eight vertices a point, and placed coarser before anything is left out, so a trail
     of 10,240 points in forty parts draws whole; keep publishing it in parts.
+    GraceUI 0.2.93 (D317, main 66bdbd6): an area's triangles are found once, when its item is read, not at every
+    layout; nothing for EldenNet.
 
 ### S11.3 EldenNet v0.2
 
@@ -2733,7 +2735,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 ## S13 v0.4 War cries [planned]
 
 - needs: S12
-- refs: DESIGN§16.2
+- refs: DESIGN§16.2, WHY§752
+- gives: its offline parts surveyed on 2026-11-29 (WHY§752): 11 slices, about 305 agent-hours, none waiting on the
+  owner's pending runs; its questions are O158 to O167, Open.
 
 ### S13.1 The spikes for v0.4
 

@@ -774,6 +774,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 749 | 2026-11-29 | GraceUI pinned at 0.2.87; the fake game takes GraceUI's newest test header | FACT | #engine #graceui |
 | 750 | 2026-11-29 | The talk key's default is B, and a player's own key stays theirs | FACT | #engine #input #overlay |
 | 751 | 2026-11-29 | GraceUI's page-data fuzzer on our space again: 13 runs a second, where it was 2 | FACT | #engine #graceui #fuzz |
+| 752 | 2026-11-29 | v0.4's offline parts surveyed: 11 slices, nothing of the pacing core built yet, ten questions | FACT | #engine #pacing #barks #plan |
 
 ## Entries
 
@@ -11073,3 +11074,26 @@ GraceUI D254, D274, engine 889f763
 - One seed alone takes about 2 s in that build, where it took about 18: 0.2.86's wrap and glyph search, and the harness
   laying out only a page's own tabs (16 of our 18 pages have none). Sent to Grace, with the test header's silent
   answer (WHY§749).
+
+### 752. v0.4's offline parts surveyed: 11 slices, nothing of the pacing core built yet, ten questions
+
+`2026-11-29` · FACT · `#engine` `#pacing` `#barks` `#plan` · refs: DESIGN§16.2, DESIGN§16.3, O147, O96, O97, S13
+
+- A read-only survey of v0.4 against the engine at 85db2c6. Offline is the whole machine of lines NPCs start
+  themselves: the pacing core and its three classes, gates and reservation; six cards and the fallback with seeds;
+  `triggers.toml`, `speech.toml`, `types.toml` and the allowances; the feed and the labels; pools and their checks;
+  Kalé's own lines (O147); exchanges and generic autonomy; character profiles that converse and remember; the
+  decisions with System One; NPC-pair combat, boss lines and statuses behind their checks; EldenNet's 0.4 pages.
+- Not built yet, though v0.3 was to leave it: no pacing type, scheduler or `Autonomous` class; the `pacing`,
+  `reactions`, `autonomy`, `allow` and `pools` tables are accepted and never read (`src/eldennet/src/settings.cpp`);
+  Augur's audiences hold personas only and every other character is Mute (`src/en-augur/src/augur.cpp`,
+  `src/en-core/src/core.cpp`); the store writes speech only inside a conversation. Built: the decision client and
+  `decide`, the `decisions` slot and table, stance and unseen strikes, the render feed, `StageChanged`, persona
+  subjects and layers.
+- Almost every line in play needs a check in game that has not run: S7's card records, S1 for card ranges, S8 for
+  calm lines and statuses, S3 and the pilot's S6 for Kalé, S3 for each boss kind, S1 and S2 for bindings.
+- Blockers: System One's published reference unread (its hosts not tried); no word list adopted for generated lines;
+  no agreed form for the game's coined words; the census tools not built; S7's, S8's and concealment's reads are
+  Lodestar's; GraceUI's page support for editable cells, filter chips and a live bar to confirm with Grace.
+- The plan: 11 slices, about 52 commits and 305 agent-hours (±35%); none waits on the owner's pending runs, and the
+  two DLL slices merge after round 23's layout work. Its questions are O158 to O167.

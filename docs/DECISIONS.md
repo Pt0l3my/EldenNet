@@ -3221,3 +3221,161 @@ whether to gain exactly one level during the run, for the level and the "most" o
 death" (the death) (question dialogs, 2026-11-29).
 
 **Follows from.** O111; O143; O151; WHY§613; WHY§614; WHY§708; WHY§741 to §745.
+
+## O158
+
+**Does v0.4 wait for its game checks?** · *2026-11-29 · Open*
+
+**Question.** O147 says a feature ships only when it works whole. In v0.4 almost every line needs a check in the game
+that has not run yet. Soldiers' fight lines need each soldier type checked for the game's own scripted lines. Calm lines
+and status effects need the sleep and status checks. Kalé's own lines need the talk check. Fights between NPCs need the
+hit check.
+
+**Options:**
+- (a) Build everything offline now: the lines stay silent behind their checks, as the design already makes them.
+  When v0.4 goes to testers, each feature whose check has passed ships, and the rest moves whole to the next
+  version. **Recommended:** the offline work is most of the job and needs no game. The first feature likely to work
+  is soldiers' fight lines against the Tarnished, once the camp recordings mark the soldier types.
+- (b) Hold the offline work until the game checks pass. It loses time and changes nothing in the code.
+- (c) Ship a small v0.4 of fight lines alone as soon as the camps are checked, and move the rest to v0.5 now.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O159
+
+**System One's reference and its live tests** · *2026-11-29 · Open*
+
+**Question.** The design says to write the System One client from TypeSafe's and OpenRouter's published documentation.
+This session has not read it, and its sites were not tried.
+
+**Options:**
+- (a) Allow those two documentation sites in this environment, as with sqlite.org. The client and its tests against
+  a stand-in server are built here. You run the live checks on your PC (your Ollama ≥ 0.35, and OpenRouter with your
+  key), from a short command list. **Recommended.**
+- (b) You save the documentation pages and attach them. The rest as (a).
+- (c) Chat-format decisions only in v0.4; System One later. Chat is the default and the fallback either way.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O160
+
+**A list of common English words for generated lines** · *2026-11-29 · Open*
+
+**Question.** A generated line may start a sentence with a capital only if the word is common English, so that names
+cannot slip in. The design says "a bundled word list" but names none.
+
+**Options:**
+- (a) Our own list, written here: a few thousand common words a short line may begin with, extended whenever a
+  validated batch shows a miss. No licence, no download. **Recommended:** lines are ten words at most.
+- (b) A published list (for example SCOWL), its licence read first, fetched from its site.
+- (c) No such rule: proper nouns are still checked in the rest of each line.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O161
+
+**The list of the game's own coined words** · *2026-11-29 · Open*
+
+**Question.** Seed lines and generated lines must not use the game's single coined words. The repository must not hold
+the game's words.
+
+**Options:**
+- (a) Fingerprints only, as the safety list does: you type the words into `eldennet-engine lexicon fingerprint` on
+  your PC, and only the fingerprints are committed. **Recommended.**
+- (b) The words in plain text in our own list. They are single words, but they are the game's.
+- (c) A local, git-ignored list on your PC only. CI then tests invented entries alone.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O162
+
+**Soldier types before their ranges are checked in game** · *2026-11-29 · Open*
+
+**Question.** Each of the six cards matches a range of the game's NPC rows, taken from community row names, which spike
+S1 checks.
+
+**Options:**
+- (a) Before S1, hostile soldiers all use the nameless fallback card: its plain lines, no idle remarks and no place
+  names. A card matches its range once S1 marks the range verified. **Recommended:** fail closed, as everything
+  else is.
+- (b) Cards match their unchecked ranges in tester builds, and release builds need S1. A soldier might then name the
+  wrong castle.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O163
+
+**The roster index in v0.4** · *2026-11-29 · Open*
+
+**Question.** The index lists every named NPC by number. It needs the census on your PC, and its tools are not built
+yet. In v0.4 it would hold no bio that speaks.
+
+**Options:**
+- (a) Move the index and the first captures to v0.5, with the roster's first batch (O147). v0.4 keeps the roster
+  checks on test characters (PL10–PL12, `roster_talk`). **Recommended.**
+- (b) Keep it in v0.4. It waits for the census tools and your census run.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O164
+
+**Six readings of the addressee decisions, marked for your review** · *2026-11-29 · Open*
+
+**Question.** The design marks six readings of the addressee decisions for the owner's review (WHY§282). Accept
+them as written, or change any.
+
+**The readings:**
+1. When two or more NPCs could answer your line, the pick is made before the reply. It may add up to 1.5 s (3 s on
+   a local model); X3 measures it. The alternative is to send the reply at once and cancel it if the pick differs.
+   That is faster on a cloud provider, but wastes requests and cannot work on a local one.
+2. One speaker with two possible listeners counts as a choice and makes a call.
+3. A name you type for one of them is replaced by a neutral label before the call.
+4. Who may answer your line: each named NPC that heard it, can talk now and stands within 8 m, plus the one you
+   addressed.
+5. When the conversation moves to someone else, the only sign is the new name in the box's header. The alternative
+   is a short status line.
+6. Whom each kind of line may address (an answer, a greeting, a remark on a kill), as the design's table has it.
+
+**Recommended:** accept all six as written.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O165
+
+**X2's raters** · *2026-11-29 · Open*
+
+**Question.** The bark taste test wants at least five people to compare written and generated lines, blind. No game is
+needed.
+
+**Options:**
+- (a) You and testers you choose rate an offline sheet. If fewer than five can, generated lines stay off by default
+  (written lines only) until X2 passes, as the design's fail rule says. **Recommended.**
+- (b) A judge model stands in until testers exist, beside your own ratings.
+- (c) X2 waits for the public test at v0.6; generated lines stay off until then.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O166
+
+**Words players read** · *2026-11-29 · Open*
+
+**Question.** A review, not a choice: the six cards' and the fallback's seed lines (about 243) and fields; the
+"Answer" hint; the pages' words; the README's section on the new settings. They come as one sheet with slices 1 and 10,
+as with O148. **Recommended:** review them before the first tester build of v0.4.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
+
+## O167
+
+**The Pacing page's presets** · *2026-11-29 · Open*
+
+**Question.** The Pacing page has three presets, Quiet, Default and Lively, whose values are "from X2", which has
+not run.
+
+**Options:**
+- (a) Provisional values, retuned by testers. Quiet: a 4 s gap, a 12 s group gap, at most 4 fight lines, 1 idle
+  remark and 2 talk lines a minute. Lively: a 2 s gap, a 6 s group gap, 8 fight lines, 4 idle remarks, 6 talk lines.
+  **Recommended:** testable now.
+- (b) Default alone until testers give the other two.
+
+**Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
