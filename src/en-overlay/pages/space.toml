@@ -1442,6 +1442,14 @@ component = "report_preview"
 topic = "report"
 command = "report.part"
 
+# GraceUI's own log files (GraceUI D282), in the owner's words (O154 (a)): a section of their own, since the page's
+# help has its five steps and no other line here has room for both sentences.
+[[page.sections]]
+id = "graceui_log"
+title = "GraceUI's own log"
+description = "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong."
+blocks = []
+
 # ---- Tools › Workshop (PAGES §4.6.8, SP8; S11.4.a; GraceUI D258, protocol 1.17), increment 0.2: EldenNet's raw
 # workings for testers, SP1's one exception, in the browser alone (`browser_only`: absent in game, from its rail, search
 # and Related), present only while Developer views are on (`shown_with`), behind its gate once a page load (nothing of

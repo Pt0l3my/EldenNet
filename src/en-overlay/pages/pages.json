@@ -1487,6 +1487,12 @@
               "command": "report.part"
             }
           ]
+        },
+        {
+          "id": "graceui_log",
+          "title": "GraceUI's own log",
+          "description": "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.",
+          "blocks": []
         }
       ]
     },

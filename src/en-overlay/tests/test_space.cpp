@@ -2039,13 +2039,19 @@ TEST_CASE("space: Bug report: a form with one prose field, the preview with its 
   REQUIRE(page != nullptr);
   CHECK((*page)["category"] == "tools");
   CHECK((*page)["increment"] == "0.2");
-  REQUIRE((*page)["sections"].size() == 2);
+  REQUIRE((*page)["sections"].size() == 3);
   CHECK_FALSE((*page)["sections"][0]["description"].get<std::string>().empty());  // the caution
   CHECK((*page)["sections"][0]["blocks"][0] ==
         json{{"kind", "form"}, {"command", "report.build"}, {"submit", "Add to the report"},
              {"fields", {{{"id", "what"}, {"label", "What happened"}, {"max", 2000}, {"prose", true}}}}});
   CHECK((*page)["sections"][1]["blocks"][0] == json{{"kind", "component"}, {"component", "report_preview"},
                                                     {"topic", "report"}, {"command", "report.part"}});
+  // GraceUI's own log files (GraceUI D282), in the owner's words (O154 (a)), with no block of their own.
+  CHECK((*page)["sections"][2]["id"] == "graceui_log");
+  CHECK((*page)["sections"][2]["description"] ==
+        "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and "
+        "graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.");
+  CHECK((*page)["sections"][2]["blocks"].empty());
   // No copy or save in 0.2 (PAGES §4.6.8): neither command is the space's yet.
   for (const json& c : pages["commands"]) CHECK((c != "report.copy" && c != "report.save"));
 
