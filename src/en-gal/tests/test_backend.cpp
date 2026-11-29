@@ -140,6 +140,34 @@ TEST_CASE("backend: in the world, every group's fields come from the world as th
   CHECK(r.task.status().commands.load() == 3);
 }
 
+TEST_CASE("backend: the main player's lock is a handle; nothing and all ones are no lock") {
+  // The twenty-third round in the game: unlocked, the field reads all ones, not nothing. Neither is a handle. A
+  // handle is a lock whether or not a character near carries it: the one locked on to may be beyond the list.
+  Running r;
+  r.start();
+  r.w.world();
+  const std::uint64_t lock_at = r.w.player + 0x80;
+  r.w.mem.put<std::uint64_t>(lock_at, 0);
+  r.run(1.0, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->locked_on.has_value());
+  r.w.mem.put<std::uint64_t>(lock_at, ~std::uint64_t{0});
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->locked_on.has_value());
+  const std::uint64_t near = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  r.w.mem.put<std::uint64_t>(lock_at, near);
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  REQUIRE(r.io.last().player->locked_on.has_value());
+  CHECK(r.io.last().player->locked_on->raw == near);
+  r.w.mem.put<std::uint64_t>(lock_at, 0xFFF0'0000'DEAD'BEEFull);  // a handle of no character near
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  REQUIRE(r.io.last().player->locked_on.has_value());
+  CHECK(r.io.last().player->locked_on->raw == 0xFFF0'0000'DEAD'BEEFull);
+}
+
 TEST_CASE("backend: the main player's death is its health at nothing; the dead bit is the world's characters' alone") {
   // The twentieth round in the game (WHY§655, §657): the main player's health read nothing for eleven seconds with
   // the bit that marks a dead character of the world clear in every frame. So the player's death is read from its

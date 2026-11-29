@@ -507,7 +507,10 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   pl.handle = proto::ChrHandle{p->u64(b_.field(Fld::ChrHandle)).value_or(0)};
   pl.block = proto::BlockId{static_cast<std::uint32_t>(p->integer(b_.field(Fld::ChrBlock)).value_or(0))};
   if (book_.live(Group::Combat)) {
-    if (const auto h = p->u64(b_.field(Fld::PlayerLockedOn)); h && *h != 0) pl.locked_on = proto::ChrHandle{*h};
+    // No lock reads all ones in the game (the twenty-third round), or nothing: neither is a handle.
+    if (const auto h = p->u64(b_.field(Fld::PlayerLockedOn)); h && *h != 0 && *h != ~std::uint64_t{0}) {
+      pl.locked_on = proto::ChrHandle{*h};
+    }
     if (const auto h = p->u64(b_.field(Fld::ChrLastHit)); h && *h != 0) pl.last_hit_by = proto::ChrHandle{*h};
   }
   if (const auto* ride = b_.table(Enum::Ride)) {

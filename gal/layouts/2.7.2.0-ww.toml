@@ -146,6 +146,11 @@
 #   halves again, one thing in both locked phases and another in the four quiet ones). Unlocked, it reads all
 #   ones, not nothing. The health's most moved once in the level's span; the focus's and the stamina's did not
 #   move in the run, and stay leads (WHY§745).
+#   Leads from the same run, by the tester's screenshots of the game's own status screen (no value kept): the
+#   sheet's runes held, the 32-bit number at 0x6C (it read as the screen's and changed four times); and the
+#   sheet's eight attributes, the eight 32-bit numbers from 0x3C to 0x58 in the status screen's order (one rose
+#   by one with the level). The attributes have no label in the catalogue: no feature reads them (Engine,
+#   2026-11-29), and they are kept here for one that may.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -415,6 +420,7 @@ copy_size = 0xC0
 status = "lead"
 [class.player_data.fields]
 level = { off = 0x68, ty = "u32", group = "player", range = [1, 713], status = "confirmed" }
+runes = { off = 0x6C, ty = "u32", group = "player" }
 name = { off = 0x9C, ty = "utf16[16]", group = "player" }
 
 [class.event_flags]
