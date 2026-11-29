@@ -67,9 +67,8 @@ void Pacer::prune(PlayMs now) const {
 std::size_t Pacer::in_window(LineClass c, PlayMs now) const noexcept {
   prune(now);
   const auto& entries = window_[class_index(c)];
-  return static_cast<std::size_t>(std::count_if(entries.begin(), entries.end(), [&](const Entry& e) {
-    return e.reservation != 0 || now - e.t < window_ms();
-  }));
+  return static_cast<std::size_t>(std::count_if(
+      entries.begin(), entries.end(), [&](const Entry& e) { return e.reservation != 0 || now - e.t < window_ms(); }));
 }
 
 bool Pacer::cooling(std::string_view key, PlayMs now) const noexcept {
@@ -109,8 +108,9 @@ void Pacer::record(const PaceRequest& r, PlayMs at) {
   if (!r.key.empty() && r.cooldown_ms > 0) {
     if (cooling_.size() >= kMaxKeys && cooling_.find(r.key) == cooling_.end()) {
       // The key that frees soonest makes room (impl).
-      const auto soonest = std::min_element(cooling_.begin(), cooling_.end(),
-                                            [](const auto& a, const auto& b) { return a.second.until < b.second.until; });
+      const auto soonest = std::min_element(cooling_.begin(), cooling_.end(), [](const auto& a, const auto& b) {
+        return a.second.until < b.second.until;
+      });
       cooling_.erase(soonest);
     }
     cooling_[r.key] = Cool{at + r.cooldown_ms, r.generic_key};

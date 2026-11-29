@@ -565,6 +565,17 @@ behind its in-game check, as the shipped checks record holds nothing.
   reservation rule for live calls (a slot and the key held while a call is out, the gap again at display); `player_fell`
   exempt from the gaps and the cap. Pacing values are play time, deadlines mono time. Generic keys clear on rest,
   death and loading.
+- **The triggers** (`triggers.hpp`; content/eldenring/barks/triggers.toml): each row's catalogue id, the Augur kind it
+  is on, its boolean `match` fields, speaker rule, scope, priority, expiry, class and line source, checked at load
+  against Augur's registry (the kind in the catalogue and no reserved seam, each `match` a boolean payload field, the
+  rule one the kind can answer); cooldowns and switches stay the player's `reactions`. FoeKilled's rows wait for S7.
+- **The gates and the speaker rules** (`bark_world.hpp`): a `BarkWorld` the core builds from Augur's world and who.hpp
+  on every step, and `gate()`, the first gate that holds a line, at request and at display: the scripted-line rule
+  (20 m, and before S3 the 15 m rule and no persona line), the speaker's own scripted gate, S8's calm gate, the boss
+  fight's, the concealed gate (never concealed until its reads exist), the world's (loading, HUD, banner, epoch, a
+  conversation and its 3 s), the speaker's (alive, awake, a voice, allowed), the fight's range and an idle remark's
+  ring. Each reads the checks record: unknown means held. The speaker rules of NPC §9.2, ties within 2 m to the one on
+  screen, then the lower handle. Augur's squads, AllyDied's side and the stance's `ally` are by card (NPC §9.3).
 
 ## Tests
 

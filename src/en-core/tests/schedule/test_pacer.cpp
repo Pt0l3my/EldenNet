@@ -136,7 +136,8 @@ TEST_CASE("pacer: a cooldown key holds its type for its scope, and the generic k
 TEST_CASE("pacer: player_fell skips both gaps and the cap, and is still recorded") {
   Pacer p;
   for (int i = 0; i < 6; ++i) {
-    p.add(combat(i * 2.5, "k" + std::to_string(i), 1 + static_cast<std::uint64_t>(i), 1 + static_cast<std::uint64_t>(i)));
+    p.add(
+        combat(i * 2.5, "k" + std::to_string(i), 1 + static_cast<std::uint64_t>(i), 1 + static_cast<std::uint64_t>(i)));
     REQUIRE(p.step(at(i * 2.5), kAll));
   }
   PaceRequest gloat = combat(13.0, "player_fell", 1, 1, 1.2, 1, 0);
@@ -283,8 +284,7 @@ TEST_CASE("pacer: NPC 9.11's busy fight, line for line, both cases") {
     const auto until = [&](double from, double to) {
       for (auto& l : run(p, from, to)) lines.push_back(l);
     };
-    event({combat(0.0, "engaged|q:1", kS, S1), combat(0.0, "engaged|q:1", kS, S2),
-                combat(0.0, "engaged|q:1", kS, S3)});
+    event({combat(0.0, "engaged|q:1", kS, S1), combat(0.0, "engaged|q:1", kS, S2), combat(0.0, "engaged|q:1", kS, S3)});
     until(0.0, 0.4);
     event({combat(0.5, "engaged|q:2", kM, M1), combat(0.5, "engaged|s:31", kT, Blaidd)});
     until(0.5, 2.9);
@@ -300,8 +300,8 @@ TEST_CASE("pacer: NPC 9.11's busy fight, line for line, both cases") {
     until(21.0, 29.9);
     event({combat(30.0, "ally_fell|q:2", kM, M2, 3.0, 2)});
     until(30.0, 40.0);
-    std::vector<std::pair<double, std::uint64_t>> want = {{0.0, S1}, {2.5, M1}, {6.0, Blaidd}, {9.0, S2},
-                                                          {14.0, M1}, {21.0, S3}};
+    std::vector<std::pair<double, std::uint64_t>> want = {{0.0, S1}, {2.5, M1},  {6.0, Blaidd},
+                                                          {9.0, S2}, {14.0, M1}, {21.0, S3}};
     if (blaidd_held) want = {{0.0, S1}, {2.5, M1}, {9.0, S2}, {14.0, M1}, {21.0, S3}, {30.0, M2}};
     REQUIRE(lines.size() == want.size());
     for (std::size_t i = 0; i < want.size(); ++i) {

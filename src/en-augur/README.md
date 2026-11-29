@@ -141,9 +141,10 @@ through the catalogue's aliases; WHY§474) until Augur reads the catalogue and r
   last 2 s. After a Timeout, Near and lock-on start it again only once neither holds (else a hostile standing near would
   engage every 12 s); a hit always does. A character lost (absent 2 s), no longer hostile, or with no Tarnished, ends
   its engagement silently, as a death does. `fled` reads the Tarnished's distance over the last 5 s.
-- **Squads.** The same side is the same live team (no cards yet); "a member engaged within the last 10 s" is a member
-  engaged now whose last exchange, lock or start is within 10 s. The Tarnished's side holds the Tarnished alone until
-  S7 shows which live teams fight beside it.
+- **Squads.** The same side is the same card, or the same live team for a character that is no card (v0.4: NPC §9.3;
+  `WorldModel::side_of`, which AllyDied's witnesses and the stance's `ally` read too); "a member engaged within the last
+  10 s" is a member engaged now whose last exchange, lock or start is within 10 s. The Tarnished's side holds the
+  Tarnished alone until S7 shows which live teams fight beside it.
 - **Combat state.** A signal at a snapshot: the Tarnished's HP dropped, a character hit by the Tarnished, a critical
   hit's throw states, or an engagement at 0.6 or more.
 - **Struck.** The shipped window is 1 s, not §8.5's 300 ms, so a hit across a dropped snapshot still fires once (the

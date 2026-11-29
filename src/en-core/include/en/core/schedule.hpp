@@ -26,8 +26,9 @@
 // display time and the cooldown starts. A reservation that ends with no line keeps its slot, aging from the send time,
 // and releases the key; one whose cooldown is its period (autonomy) records the cooldown at send.
 //
-// Keys: generic speakers' cooldown keys live in RAM and clear on rest, death and loading (`clear_generic`); persona keys
-// are kept (folded from `spoke_pt` from slice 4 on). Bounds (impl): at most 64 requests waiting, 4,096 keys cooling.
+// Keys: generic speakers' cooldown keys live in RAM and clear on rest, death and loading (`clear_generic`); persona
+// keys are kept (folded from `spoke_pt` from slice 4 on). Bounds (impl): at most 64 requests waiting, 4,096 keys
+// cooling.
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -138,8 +139,8 @@ class Pacer {
 
   Pacing pacing_;
   std::vector<PaceRequest> waiting_;
-  std::optional<PlayMs> last_line_;          // the gap clock
-  std::map<std::uint64_t, PlayMs> groups_;   // each fighting group's last Combat-class line
+  std::optional<PlayMs> last_line_;         // the gap clock
+  std::map<std::uint64_t, PlayMs> groups_;  // each fighting group's last Combat-class line
   mutable std::array<std::vector<Entry>, kLineClassCount> window_;
   std::map<std::string, Cool, std::less<>> cooling_;
   std::map<std::uint64_t, Reservation> reservations_;

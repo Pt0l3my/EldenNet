@@ -1,0 +1,172 @@
+#pragma once
+// What the bark scheduler sees of the world, and the two things it decides from it alone (NPC §9.2, §9.4; v0.4 slice
+// 2): who speaks for an event (the speaker rules), and whether a line may be requested or shown now (the gates). Pure.
+// The core builds a BarkWorld on every step from Augur's world model and who.hpp's resolution; the tests build their
+// own, so that a fight Augur cannot stage yet (NPC pairs, before S7) still runs the scheduler line for line.
+//
+// **Unknown means held.** Every gate that rests on a spike reads the checks record (checks.hpp) and holds its lines
+// until the check passes, for the realm (a `ci:` record holds in the eval's realm alone):
+// - the scripted-line rule (S3): no native talk within 20 m of the Tarnished; no NPC within 20 m of the speaker that
+//   may voice scripted lines without a verified detector for its kind (a non-persona named NPC, a merchant, an invader,
+//   a summoned NPC, or a card NPC whose card is not recorded `scripted = "none"`, the fallback included); before S3's
+//   observer passes, no persona own-initiative line, and no generic line within `persona_suppress_m` (15 m) of a
+//   persona or of a non-persona named, merchant, summoned-NPC or invader NPC;
+// - the speaker's own scripted gate (S3, or S7's camps), for every combat line: its kind recorded `scripted = "none"`,
+//   or its detector verified and not reporting it speaking;
+// - the calm gate (S8, O44): a card or a character speaking a calm line needs its kind's sleep signal verified and
+//   the snapshot reading it awake;
+// - the concealed gate (ARCH §8.7): a line addressed to the Tarnished, and a greeting, wait while the Tarnished is
+//   concealed from the speaker, which it never is until crouching and invisibility are verified (`concealed()`).
+// The rest are not counts: the speaker present, alive and conscious, with a voice and allowed (the feature switch,
+// `reactions.<id>.on`, its allowance); not loading or dormant, the HUD as in play, no banner (but the death gloat's
+// before banner 5), the input epoch; no conversation open, none ended in the last 3 s; a boss fight's own rule (only
+// combat lines, the `boss_fight` allowance, every bar holder past the scripted rule); the event's confidence; a combat
+// line's fight and range; an idle remark's ring and calm.
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "en/augur/events.hpp"
+#include "en/core/behaviour.hpp"
+#include "en/core/cards.hpp"
+#include "en/core/checks.hpp"
+#include "en/core/npc_types.hpp"
+#include "en/core/schedule.hpp"
+#include "en/core/triggers.hpp"
+
+namespace en::core {
+
+// Who may voice scripted lines, for the 20 m rule: no one, or a kind the rule names.
+enum class Voicer : std::uint8_t { None, Named, Merchant, Invader, SummonNpc, Card };
+
+inline constexpr Mono kEngagedRecentMs = 30000;  // "engaged in the last 30 s" (NPC §9.2)
+inline constexpr float kScriptedNearM = 20.0f;   // the scripted-line rule's reach
+inline constexpr float kIdleNearM = 8.0f;        // an idle remark's inner ring
+inline constexpr float kIdleCalmM = 25.0f;       // no engaged hostile within it
+inline constexpr float kWitnessM = 20.0f;
+inline constexpr float kSpeechM = 16.0f;           // a heard line's reach (DESIGN §5.4)
+inline constexpr float kTieM = 2.0f;               // ties within 2 m prefer on screen, then the lower handle
+inline constexpr Mono kPersonaTalkAfterMs = 3000;  // persona lines: no native talk now or in the last 3 s
+
+struct BarkActor {
+  proto::ChrHandle handle;
+  augur::ActorRef ref;  // as Augur classified it: Persona, Card or Mute
+  std::array<float, 3> pos{};
+  float dist_m = 0;  // from the Tarnished
+  bool present = true;
+  bool dead = false;
+  std::optional<bool> asleep;  // S8's reading; empty before it
+  bool on_screen = false;
+  bool hostile = false;   // to the Tarnished (teams.toml)
+  augur::SideId side;     // the Tarnished's (none but the Tarnished before S7), its card, or its live team
+  bool engaged = false;   // in a fight: an engagement's subject or opponent at 0.6 or more
+  Mono engaged_last = 0;  // the last time it was (0: never), kept by the scheduler
+  augur::SquadId squad = 0;
+  bool voice = false;        // a voice source: a card with `speech = barks`, a persona whose stage lets it speak
+  bool combat_only = false;  // built-in rules (a) and (c): no calm line
+  AllowSlots slots;
+  std::string kind_key;  // the checks record's: "card:<id>", "persona:<id>", "boss:<row>", "merchant", ...
+  Scripted scripted = Scripted::Unknown;  // its kind's S3 record (card file, form row, types.toml's [[boss]])
+  Voicer voicer = Voicer::None;
+  const Card* card = nullptr;  // a card speaker's card
+  std::size_t persona = 0;     // a persona's index (ref.kind == Persona)
+  std::string name;            // a persona's name for the feed; empty for a card (labels carry no name)
+
+  [[nodiscard]] bool is_persona() const noexcept { return ref.kind == augur::ActorRef::Kind::Persona; }
+  [[nodiscard]] bool is_card() const noexcept { return ref.kind == augur::ActorRef::Kind::Card; }
+};
+
+struct BarkWorld {
+  PaceClock now;
+  bool active = false;  // in a world, not loading, not dormant
+  bool hud_default = true;
+  std::optional<std::uint16_t> banner;
+  std::optional<std::array<float, 3>> player_pos;
+  bool player_dead = false;
+  bool boss_active = false;
+  std::vector<proto::ChrHandle> bar_holders;
+  bool conversation_open = false;
+  std::optional<Mono> quiet_until;  // the conversation's quiet after it ended (3 s)
+  bool native_talk = false;
+  std::optional<Mono> native_talk_ended;
+  std::uint64_t epoch = 0;  // the input epoch now
+  std::uint16_t journey = 0;
+  proto::RegionKey region;  // the Tarnished's, for the idle bucket
+  std::optional<proto::Clock> clock;
+  std::vector<BarkActor> actors;
+
+  [[nodiscard]] const BarkActor* find(proto::ChrHandle h) const noexcept;
+  [[nodiscard]] BarkActor* find(proto::ChrHandle h) noexcept;
+};
+
+// What the gates read besides the world: the player's settings, the types (allowances), the checks record and the
+// realm, and the triggers' limits.
+struct BarkContext {
+  const Behaviour* behaviour = nullptr;
+  const TypeTable* types = nullptr;
+  const ChecksRecord* checks = nullptr;
+  Realm realm = Realm::Game;
+  TriggerLimits limits;
+};
+
+// Which gate held a line (None: every gate passed), for the notes, the tests and the eval's C8.
+enum class Held : std::uint8_t {
+  None,
+  Inactive,      // loading, dormant, or not in a world
+  Hud,           // the HUD not as in play
+  Banner,        // a banner up (the death gloat: banner 5)
+  Epoch,         // an older input epoch
+  Conversation,  // a conversation open, or ended within the quiet
+  Speaker,       // gone, dead or asleep
+  Voice,         // no voice source, or a combat-only speaker's calm line, or a card with no ambient lines
+  Allowed,       // the feature switch, the reaction's switch or the allowance
+  Boss,          // a boss fight's rule
+  Sleep,         // S8's calm gate
+  NativeTalk,    // a native talk within 20 m (persona lines: or ended within 3 s)
+  BeforeS3,      // a persona own-initiative line before S3's observer passes
+  PersonaNear,   // the 15 m rule before S3
+  ScriptedNear,  // an NPC within 20 m that may voice scripted lines, with no verified detector for its kind
+  Scripted,      // the speaker's own scripted gate (combat lines)
+  NotInFight,    // a combat line's speaker not in a fight, or beyond range.fight_m
+  IdleRange,     // an idle remark's ring, screen and calm
+  Concealed,     // the Tarnished concealed from the speaker (a line addressed to it)
+  Confidence,    // the event's confidence below the type's
+};
+inline constexpr std::size_t kHeldCount = 20;
+[[nodiscard]] const char* to_string(Held h) noexcept;  // "none", "inactive", ...
+
+enum class GateAt : std::uint8_t { Request, Display };
+
+struct LineAsk {
+  const Trigger* trigger = nullptr;
+  float confidence = 1.0f;
+  std::uint64_t epoch = 0;
+  bool to_tarnished = false;  // addressed to the Tarnished (greetings and lines to it: the concealed gate)
+};
+
+// The first gate that holds the line, or None.
+[[nodiscard]] Held gate(const LineAsk& ask, const BarkActor& speaker, const BarkWorld& w, const BarkContext& ctx,
+                        GateAt at = GateAt::Request);
+// Whether a kind's lines may play beside scripted ones: recorded `scripted = "none"`, or its detector verified.
+[[nodiscard]] bool scripted_ok(const BarkActor& a, const BarkContext& ctx);
+// Whether the Tarnished is concealed from the viewer (ARCH §8.7): never, until `conceal.crouching` or
+// `conceal.invisible` is verified, and the snapshot has no reading of either yet.
+[[nodiscard]] bool concealed(const BarkActor& viewer, const BarkWorld& w, const BarkContext& ctx);
+// Whether the speaker's allowances let it say the reaction (and, in a boss fight, `boss_fight`).
+[[nodiscard]] bool speaker_allowed(const BarkActor& speaker, Reaction r, const BarkContext& ctx);
+
+// The speaker for an event, by the trigger's rule (NPC §9.2): among the actors `eligible` accepts, the one the rule
+// names, or the nearest it allows; ties within 2 m prefer an on-screen candidate, then the lower handle.
+using Eligible = std::function<bool(const BarkActor&)>;
+[[nodiscard]] std::optional<proto::ChrHandle> pick_speaker(const Trigger& t, const augur::Event& ev, const BarkWorld& w,
+                                                           const Eligible& eligible);
+
+// Distance between two points, in metres.
+[[nodiscard]] float dist3(const std::array<float, 3>& a, const std::array<float, 3>& b) noexcept;
+
+}  // namespace en::core

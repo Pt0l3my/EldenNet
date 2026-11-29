@@ -148,7 +148,7 @@ struct WorldTrack {
 
 struct Squad {
   SquadId id = 0;
-  std::uint8_t team = 0;
+  SideId side;  // the same card, or the same live team for a character that is no card (§8.7)
   std::vector<ChrHandle> members;
 };
 
@@ -201,6 +201,9 @@ class WorldModel {
   [[nodiscard]] Value sample_world(SignalId id) const noexcept;
 
   [[nodiscard]] bool hostile(const proto::Chr& c) const noexcept;
+  // A character's side (§8.7): its card, or its live team when it is no card. The Tarnished's side holds the Tarnished
+  // alone until S7 shows which live teams fight beside it.
+  [[nodiscard]] static SideId side_of(const Tracker& t) noexcept;
   [[nodiscard]] bool in_combat() const noexcept;
   // A character's combat: engaged with the Tarnished at the gate's confidence or more.
   [[nodiscard]] static bool combatant(const Tracker& t) noexcept { return t.eng.on && t.eng.conf >= kConfGate; }

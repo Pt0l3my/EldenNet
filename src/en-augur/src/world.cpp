@@ -297,11 +297,17 @@ void WorldModel::end_engagement(Tracker& tr) {
   tr.eng.rearm = rearm;
 }
 
+SideId WorldModel::side_of(const Tracker& t) noexcept {
+  if (t.subject.kind == Subject::Kind::Card) return SideId{SideId::Kind::Card, t.subject.card.index};
+  return SideId{SideId::Kind::Team, t.chr.team};
+}
+
 SquadId WorldModel::join_squad(const Tracker& tr, Mono t) {
-  // An existing squad of the same side (the same live team: no cards yet) with a member engaged within the last 10 s
-  // and within 20 m; else a new one.
+  // An existing squad of the same side (the same card, or the same live team for a character that is no card) with a
+  // member engaged within the last 10 s and within 20 m; else a new one.
+  const SideId side = side_of(tr);
   for (Squad& sq : squads_) {
-    if (sq.team != tr.chr.team) continue;
+    if (sq.side != side) continue;
     for (const ChrHandle m : sq.members) {
       const Tracker* other = find(m);
       if (other == nullptr || !other->eng.on || !other->present) continue;
@@ -313,7 +319,7 @@ SquadId WorldModel::join_squad(const Tracker& tr, Mono t) {
   }
   Squad sq;
   sq.id = next_squad_++;
-  sq.team = tr.chr.team;
+  sq.side = side;
   sq.members.push_back(tr.handle);
   squads_.push_back(std::move(sq));
   return squads_.back().id;
@@ -473,8 +479,8 @@ Stance WorldModel::stance(const ActorRef& viewer, const ActorRef& x) const noexc
   if (v_player && xt != nullptr && (combatant(*xt) || hostile(xt->chr))) return Stance::Enemy;
   if (x_player && vt != nullptr && (combatant(*vt) || hostile(vt->chr))) return Stance::Enemy;
   // turned: team_turned, never sampled until S7.
-  // ally: the same live team (no cards yet), or both on the Tarnished's side.
-  if (vt != nullptr && xt != nullptr && vt->chr.team == xt->chr.team) return Stance::Ally;
+  // ally: the same card, the same live team for characters that are no card, or both on the Tarnished's side.
+  if (vt != nullptr && xt != nullptr && side_of(*vt) == side_of(*xt)) return Stance::Ally;
   return Stance::Bystander;
 }
 
