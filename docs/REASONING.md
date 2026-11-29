@@ -762,6 +762,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 737 | 2026-11-29 | Two test fixtures mended: a reply for each of the Tarnished's lines, and rennala's match words | FACT | #engine #eval #memory |
 | 738 | 2026-11-29 | C14's told row stays; the shipped catalogue takes the one-word titles our own facts give | DECIDED | #engine #memory #knowledge |
 | 739 | 2026-11-29 | EldenNet's answers to GraceUI's map key (proposal 0017): the game's key, no pad chord, focus on the map | DECIDED | #engine #map #input #graceui |
+| 740 | 2026-11-29 | EldenNet's answers to GraceUI's map layers (proposal 0018): metres as pixels, a trail as a family, no guesses | DECIDED | #engine #map #graceui #spoilers |
 
 ## Entries
 
@@ -10886,3 +10887,26 @@ GraceUI D254, D274, engine 889f763
   mid-hold as a press, the second press alone serves.
 - Focus on the map block, as a flow lands: the player pressed the key to see the map, and Enter starts moving it.
   No question for the owner: G25 (a) settled what the key opens, and these are its details.
+
+### 740. EldenNet's answers to GraceUI's map layers (proposal 0018): metres as pixels, a trail as a family, no guesses
+
+`2026-11-29` · DECIDED · `#engine` `#map` `#graceui` `#spoilers` · refs: WHY§78, WHY§734, D89, D95, D96, SP5
+
+- GraceUI's proposal 0018 (protocol 1.25) has a space declare each map's layers (marks, lines, areas, labels) in
+  page data, their items in state topics, with a tooltip, a detail pane as a topic family's member, a timeline over
+  play time filtered by GraceUI, and `new` with a `seen_command`. It fits EldenNet's Map page (1.1, S17.1.d).
+- Points in level 0's pixels, as whole numbers: one pixel is one metre on our sheets (WHY§78), so the world-to-map fit
+  and each sheet's own transform stay ours and GraceUI never holds a game coordinate.
+- Marks fit the budgets. A trail does not fit one 256 KiB body: thinned (a point every few tens of metres, straight
+  runs simplified, a new line at each fast travel), a long playthrough is still tens of thousands of points at 15 to
+  20 bytes each, and one body would be republished at every step. Asked: a lines layer's topic as a topic family drawn
+  as one layer, only its newest member changing (preferred); or 1 MiB with integer points.
+- Every stored event has `t_play_ms`, and the trail's samples will too, so every item takes `t`. GraceUI's filtering
+  is right for SP5: what EldenNet publishes is already reached, and the timeline only shows less. EldenNet keeps `now`
+  at the journey's play time, republishes every layer and `now` after a load of an older save trims the store, and
+  starts a journey's layers afresh at NG+.
+- `new` with `seen_command`, GraceUI keeping no record, so the journey stays EldenNet's; we clear only what was new
+  when the map opened, and asked for `shown_ms` so a glimpse before a danger close need not count.
+- A mark can sit where no height is shown (a site of grace on blank parchment, as the game's map is thought to show
+  it; to be checked in game). Asked: draw it flat at the datum, never at a height guessed from nearby samples, which
+  would hint at relief the player has not been shown.

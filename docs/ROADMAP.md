@@ -2220,6 +2220,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     second press there closes the menu and reaches the game; a hold of 500 ms (EST) closes it and unmasks the held
     key; paused and resumed by the mod with `set_hotkey_enabled`. EldenNet's answers are in WHY§739; its own part
     (register the key with `opens` = the Map page, paused unless the map key is set to open GraceUI's map) is S7.9.c's.
+- cx The map's layers: marks, trails, areas and labels (GraceUI's proposal 0018) [active]
+  - refs: GraceUI:D91, GraceUI:D89, GraceUI:D95, GraceUI:D96, WHY§740
+  - gives: GraceUI's proposal 0018 (2026-11-29, protocol 1.25), D91's remaining part: layers declared in page data
+    under each map, their items in state topics (points in level 0's pixels, `t` in play seconds), a tooltip, a detail
+    pane as a topic family's member (D215), a timeline filtered by GraceUI under `now_topic`, and `new` with a
+    `seen_command`. EldenNet's answers are in WHY§740 (a trail as a topic family, `shown_ms`, no guessed heights);
+    its own part, the projection that publishes the layers, is S17.1.d's.
 
 ### S11.3 EldenNet v0.2
 
