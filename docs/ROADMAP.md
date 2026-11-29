@@ -2268,6 +2268,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     working against a newer test DLL (WHY§749).
     Built in GraceUI 0.2.91 (D315, main fcf4a74; §120): each sized test export writes as far as the caller's `size`
     reaches and refuses only a size below its struct's first form; the release build has no test exports.
+    GraceUI 0.2.92 (D316, main 152f743; §121): a trail in game is kept in runs near the frame, thinned to 3 px, drawn
+    as one stroke with its glow at eight vertices a point, and placed coarser before anything is left out, so a trail
+    of 10,240 points in forty parts draws whole; keep publishing it in parts.
 
 ### S11.3 EldenNet v0.2
 
