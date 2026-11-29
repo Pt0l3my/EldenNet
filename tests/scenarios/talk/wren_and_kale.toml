@@ -182,7 +182,8 @@ prompt_has = ["They told you their name is Wren. You have spoken with the Tarnis
   "The Tarnished struck you once, only a short while ago.",
   "The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle.",
   "Earlier, when you last spoke with the Tarnished", "Since you last spoke with the Tarnished, you have learned of",
-  "because of what the Tarnished told you of it."]
+  "because of what the Tarnished told you of it.",
+  "You: \"Kind of you. Truly. I'll keep it in mind, and my purse a little closer.\""]
 
 [[step]]
 do = "say"
@@ -215,7 +216,8 @@ ms = 7000
 do = "expect"
 prompt_has = ["You are wary of the Tarnished.", "Since then, in your own words:",
   "Of the Tarnished: \"I keep a close eye on them since they struck me in my own shop.\"",
-  "You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident."]
+  "You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident.",
+  "You: \"An accident. Of course. Mind your elbows in here.\""]
 
 [[step]]
 do = "esc"

@@ -1,4 +1,7 @@
-# The scripted model for wren_and_kale.toml (mockllm): invented replies in our own words, one per request.
+# The scripted model for wren_and_kale.toml (mockllm): invented replies in our own words, one per request: a reply
+# of its own for each of the Tarnished's eight lines, in order (A's three, C's two, F's two and the last). C's
+# first is C11's journey's (c11-journey.mock.toml); its second pages in two, as MEM §9.6's T1 needs (the oracle
+# cuts between the pages of Kalé's second reply in C), its short second sentence waiting for the third.
 schema = 1
 
 [[reply]]
@@ -13,6 +16,16 @@ chunk_ms = 40
 
 [[reply]]
 text = "Rope, lamp oil, a few charms that mostly work. Take a look."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Did you now. The castle's lord, by your own hand? Bold talk for a newcomer."
+first_token_ms = 700
+chunk_ms = 40
+
+[[reply]]
+text = "Kind of you. Truly. I'll keep it in mind, and my purse a little closer."
 first_token_ms = 700
 chunk_ms = 40
 
