@@ -155,6 +155,8 @@ struct ConversationWorld {
   const KnowledgeView* knowledge = nullptr;
   bool chat = true;
   bool self_awareness = true;
+  // `reactions.news.cooldown_s` in milliseconds of play (O30; behaviour.hpp): an item cued within it is not cued again.
+  std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
   std::string_view chat_held;
   // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).

@@ -29,8 +29,8 @@ def run(engine, *argv, stdin=None):
     return out.returncode, out.stdout, out.stderr
 
 
-def fingerprint(normalised):
-    return hashlib.sha256(("eldennet.safety.v1:" + normalised).encode("utf-8")).hexdigest()
+def fingerprint(normalised, domain="eldennet.safety.v1:"):
+    return hashlib.sha256((domain + normalised).encode("utf-8")).hexdigest()
 
 
 def render_prompt(engine, pack, fixtures):
@@ -125,8 +125,27 @@ def lexicon(engine, pack, work):
     need(code == 0 and "written nowhere" in out, "lexicon fingerprint --help: the words are written nowhere")
     code, _, _ = run(engine, "lexicon", "fingerprint", "--save")
     need(code == 2, "lexicon fingerprint --save: exit %d, not 2" % code)
+    # The signature list's form (O161): one word a line, normalised as the safety list's words are, its own domain.
+    code, out, err = run(engine, "lexicon", "fingerprint", "--signature",
+                         stdin="Zorbl4t\nquix vandle\nzorblat\nfrumpledge\n")
+    signed = "eldennet.signature.v1:"
+    want = sorted({fingerprint("zorblat", signed), fingerprint("frumpledge", signed)})
+    need(code == 1 and out.split() == want, "lexicon fingerprint --signature: the fingerprints (exit %d)" % code)
+    need("line 2" in err and "more than one" in err, "lexicon fingerprint --signature: a two-word line refused")
+    for w in ("zorbl", "quix", "vandle", "frumple"):
+        need(w not in (out + err).lower(), "lexicon fingerprint --signature: a word is written out")
     code, out, err = run(engine, "lexicon", "check", "--content", pack)
-    need(code == 0 and "lexicon: banned " in out and "promise 12" in out, "lexicon check: exit %d (%s)" % (code, err))
+    need(code == 0 and "lexicon: banned " in out and "promise 12" in out and "signature 0" in out,
+         "lexicon check: exit %d (%s)" % (code, err))
+    unsigned = os.path.join(work, "unsigned")
+    shutil.rmtree(unsigned, ignore_errors=True)
+    shutil.copytree(os.path.join(pack, "lexicon"), os.path.join(unsigned, "lexicon"))
+    with open(os.path.join(unsigned, "lexicon", "signature.toml"), "w", encoding="utf-8") as f:
+        f.write('format = 1\nwords = ["inventedcoinage"]\n')
+    code, out, err = run(engine, "lexicon", "check", "--content", unsigned)
+    need(code == 1 and "signature.toml:2: words[0] is not a fingerprint" in err,
+         "lexicon check on a broken signature list")
+    need("inventedcoinage" not in err + out, "lexicon check quotes a signature entry")
     broken = os.path.join(work, "broken")
     shutil.rmtree(broken, ignore_errors=True)
     os.makedirs(os.path.join(broken, "lexicon"))

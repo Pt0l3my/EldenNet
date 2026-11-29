@@ -458,6 +458,7 @@ struct Conversation::Impl {
       }
     }
     rec.pt_now = snap() != nullptr && snap()->player ? static_cast<std::int64_t>(snap()->player->play_time_ms) : 0;
+    rec.cooldown_ms = in->world.news_cooldown_ms;
     const Persona& p = cast()->persona(conv->persona);
     if (const auto aw = p.record.find("awareness"); aw != p.record.end() && aw->is_object()) {
       rec.temperament = aw->value("news", std::string("plain"));

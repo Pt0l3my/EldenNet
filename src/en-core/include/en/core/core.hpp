@@ -46,6 +46,7 @@
 #include "en/core/memory_job.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/store_path.hpp"
+#include "en/core/who.hpp"
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/llm.hpp"
@@ -207,11 +208,13 @@ struct Outputs {
   std::vector<proto::DbRequest> db;
 };
 
-// What en-core supplies Augur (ARCH §8.1). The Tarnished classifies as Player; a character bound to a persona of the
-// loaded content (identity.hpp) as that persona, at the stage the knowledge's view gives it; every other character as
-// Mute until cards and character profiles exist (v0.4). A persona may perceive while it is conscious at its active
-// stage and that stage does not mute it (MEM §1.2; Augur checks it is alive). The predicates are v0.1's
-// (predicates.hpp); the seed root is 0 until the store's playthrough key exists.
+// What en-core supplies Augur (ARCH §8.1). The Tarnished classifies as Player; every other character by who.hpp's
+// resolution (since v0.4): a persona of the loaded content as that persona, at the stage the knowledge's view gives
+// it, its chat off where speech.toml or a built-in rule takes its voice; a card as that card with its variant; anything
+// else as Mute (character profiles come with slice 6). A persona may perceive while it is conscious at its active
+// stage, that stage does not mute it, and speech.toml lets it be perceived and remember (MEM §1.2; Augur checks it is
+// alive); cards never do, so they never enter an audience. The predicates are v0.1's (predicates.hpp); the seed root
+// is 0 until the store's playthrough key exists.
 class AugurView final : public augur::AugurCtx {
  public:
   explicit AugurView(const Predicates& predicates) : predicates_(predicates) {}
@@ -223,10 +226,14 @@ class AugurView final : public augur::AugurCtx {
   [[nodiscard]] std::uint64_t rng(augur::EventId ev, std::uint32_t salt) const override;
 
   std::optional<proto::ChrHandle> player;  // the Tarnished's handle at the last snapshot
+  proto::Boss boss;                         // the boss bars at the last snapshot (built-in rule (a))
   PredicateFacts facts;
   std::uint64_t seed_root = 0;
   const Directory* directory = nullptr;  // the loaded content's personas; none before a load
   const KnowledgeView* known = nullptr;  // each persona's active stage
+  const Identity* identity = nullptr;    // who may speak (who.hpp); not loaded before a load
+  IdCache* cache = nullptr;              // its cache, the core's
+  std::string build;                     // the game build's key, for the checks record ("" before it is known)
 
  private:
   [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
@@ -323,6 +330,13 @@ class Core {
   // and its key answered.
   std::optional<std::string> set_behaviour(const Behaviour& b);
   [[nodiscard]] const Behaviour& behaviour() const noexcept { return behaviour_; }
+  // Who may speak (who.hpp; v0.4): built with the content (its errors refuse the pack), and its cache, cleared on
+  // loading, at the title and at every load. The game build's key (gal/builds.toml's, "2.7.2.0-ww") chooses the checks
+  // record; before the shell gives it, every check is unknown.
+  [[nodiscard]] const Identity& identity() const noexcept { return identity_; }
+  [[nodiscard]] const IdCache& id_cache() const noexcept { return id_cache_; }
+  void set_game_build(std::string key);
+  [[nodiscard]] const std::string& game_build() const noexcept { return view_.build; }
 
  private:
   void on_flags(const proto::WorldSnapshot& s);
@@ -429,6 +443,11 @@ class Core {
   FlagState flags_;
   KnowledgeView known_;
   Behaviour behaviour_;
+
+  // Who may speak (v0.4).
+  Identity identity_;
+  IdCache id_cache_;
+  std::uint32_t content_gen_ = 0;  // +1 at every load: the cache's key
 };
 
 }  // namespace en::core

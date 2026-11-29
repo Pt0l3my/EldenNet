@@ -1,0 +1,100 @@
+# A castle garrison's foot soldier (NPC §4; DESIGN §7.4): our own card, every field and seed in our own words, from the
+# design's notes on the family, never from the game's text. Its words wait for the owner's review sheet (O166). Its
+# range is a community row name's lead (ER04 §2.7) until S1 verifies it (O162); until then this card never resolves,
+# and a hostile one is the fallback card.
+id = "godrick_soldier"
+schema = 1
+review = "pending"
+match = { ranges = [[43110000, 43119999]], verified = false, evidence = [] }  # S1
+label_fallback = "Castle soldier"
+speech = "barks"
+scripted = "unknown"                 # S7's camps or S3 record it; until then its combat lines are held
+register = "colloquial"
+bark_words_max = 10
+lexicon = []
+ambient = true
+replies = true
+hostile_default = true
+what_they_are = "A foot soldier of a cliffside castle's garrison: cold, underfed and far from home."
+allegiance = "the lord who holds the castle, feared far more than loved"
+home = "the walls and gatehouses of a cliffside castle, where the wind never drops"
+knows = ["The gate has stayed shut against wanderers for a long time.",
+         "Rations come late, if they come at all.",
+         "Officers watch the walls more closely than they watch the road.",
+         "Deserters are hanged where the whole garrison can see."]
+never = ["remembering the Tarnished from an earlier fight", "naming the Tarnished", "any proper noun", "game words",
+         "talking of the lord's private business"]
+subjects = ["rations that come late, when they come at all", "the cold that never leaves the walls",
+            "home, and how far away it is", "which officers are best kept clear of", "dice, and who cheats at them"]
+
+[[variants]]
+id = "veteran"
+weight = 2
+temperament = "Tired and practical; talks to comrades more than to the enemy."
+yields = "Fights on without speeches."
+
+[[variants]]
+id = "recruit"
+weight = 2
+temperament = "Young, nervous and loud; shouts to keep their own courage up."
+yields = "Breaks and runs when wounded."
+
+[[variants]]
+id = "zealot"
+weight = 1
+temperament = "Proud of the garrison and quick to sneer at outsiders."
+yields = "Dies cursing rather than give ground."
+
+[seed]
+engaged = [
+  "Intruder! Sound the alarm!",
+  "Steel out, it's coming for us.",
+  "Up, up! We've got company.",
+]
+struck_hard = [
+  "Gah! My shoulder!",
+  "That one hits like a falling stone!",
+  "Get it off me, get it off!",
+]
+low_hp = [
+  "Can't hold... can't hold it...",
+  "Somebody, a hand here...",
+  "Not here. Not on these stones.",
+]
+ally_fell = [
+  "We've lost one! Tighten up!",
+  "Who fell? Was that ours?",
+  "Another one down. Keep your shields up.",
+]
+foe_fell = [
+  "Got it. Drag it off the walls.",
+  "Down it goes. Next!",
+  "That's one fewer to worry about.",
+]
+player_fell = [
+  "And that's the end of that one.",
+  "Another stray for the moat.",
+  "Rest easy, Tarnished. Nobody's coming.",
+]
+answer = [
+  "Heard you. On it.",
+  "Aye, aye, keep your voice down.",
+  "Right behind you.",
+]
+status_self = [
+  "Something's wrong. My limbs won't answer.",
+  "It's in me, I can feel it...",
+  "Ugh, what is this filth?",
+]
+status_warn = ["You're not right. Fall back a step.", "Look at you, you're turning grey!", "Get that seen to, quick!"]
+idle = [
+  "Wind cuts straight through this mail.",
+  "Rations are late. Rations are always late.",
+  "Quiet up here. Too quiet.",
+]
+addressed = [
+  "Keep walking, stray. Nothing for you here.",
+  "Talk all you like. The gate stays shut.",
+  "One more step and you'll regret it.",
+]
+greet_npc   = ["Still breathing? Good.", "Your watch already? Feels short.", "Keep your eyes sharp out there."]
