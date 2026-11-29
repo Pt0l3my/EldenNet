@@ -2336,6 +2336,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     declines, A opens nothing on sliders for the rest of the session. Nothing for EldenNet: its number settings take
     it as they are. Checked by GraceUI's harness alone, against its Steam stand-in: the owner tests with keyboard and
     mouse only.
+- dc Narrow tables fold their last columns into the row's drawer (GraceUI 0.2.104) [done]
+  - refs: GraceUI:D327
+  - gives: GraceUI's D327, on main 2026-11-29 (protocol 1.26, page data and ABI 1.14 unchanged; GraceUI's
+    docs/eldennet-changes.md §131): while a table's columns would be narrower than `table.column.min` (96 px at the
+    effective scale, a size token both views read), its last plain columns move into each row's drawer, one at a time
+    from the end; the first column, a switch's and a row secret's stay. For EldenNet: its tables put the columns that
+    matter most first (PAGES' table descriptions are checked against this at the next pin); nothing else.
 
 ### S11.3 EldenNet v0.2
 
