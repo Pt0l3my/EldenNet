@@ -1315,6 +1315,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 23 built and verified on 2026-11-29 (package 0.1.0-lodestar.32, plan 5; engine feat/lodestar 8af7021;
     WHY§753 to §755): each state twice, four travels, a level, a fight locked on, one death; the fake game's case at
     the game's lengths passes; its README read by the Engine session. Next: the owner's run.
+    Round 23 run and reviewed on 2026-11-29 (WHY§758 to §762): the level and the main player's lock confirmed (37
+    fields); leads for the count of loading screens and for a game menu open; the mount and the place narrowed, not
+    settled; the lock's unlocked value is all ones, and `read_player` takes it as no lock.
+    Round 24 decided on 2026-11-29 (O168): three menus, a mount, a travel, a longer fight, a death and two levels;
+    plan 6; the menu's, the load counter's and the ride state's leads read through the reader as counts by span.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -2292,6 +2297,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     default); the menu's backdrop is opaque in HDR. Nothing for EldenNet: panels stay sRGB, and NPC §10.7's HDR rules
     are GraceUI's since G15. Which format and colour space the game's swap chain takes with its own HDR option on and
     off is not known (WHY§757); a spike step for the compatibility matrix's HDR machine would tell.
+    GraceUI 0.2.98 (a note on D321): nothing of the HDR path is made or rebuilt while the buffers are empty (a game
+    minimised), which had turned the path off for the session. GraceUI 0.2.99 (D322; §126) is that spike step: its
+    log names the back buffer's format and the display's colour space at the first Present and after each
+    ResizeBuffers; the test state reports `buffer_format`; the spike observer and report.py record them; run A1 gains
+    an optional last step on an HDR display (`hdr_menu=yes|no`). For EldenNet: take 0.2.99's test build and
+    `tools/grace-spike/` at the next repack of the spike package, and ask the owner then whether their display has HDR.
+- cz A mod's lines in GraceUI's log (GraceUI 0.2.100) [done]
+  - refs: GraceUI:D323
+  - gives: GraceUI's D323, on main 2026-11-29 (ABI 1.14, cap `log`; GraceUI's docs/eldennet-changes.md §127): the log
+    slot, typed since ABI 1.0, writes a mod's line into GraceUI's log through its ring and scrub, within a budget (32
+    lines at once, then 8 a second). Nothing for EldenNet: it keeps its own log (`eldennet.log` and its Logs page), and
+    its fake GraceUI's stub of the slot is its own; that stub follows the mock's answer at the next pin.
 
 ### S11.3 EldenNet v0.2
 
@@ -2746,6 +2763,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     shipped catalogue's match words take the one-word titles our own facts give, with `star_falls` step E on it.
     Done in the eighth slice (engine a4debf2, merged at 6ee5cd4; WHY§748): general, queen and king, and no "lord",
     which our lines give to three bosses; a test of step E's lines on the shipped catalogue.
+    The owner's first runs (2026-11-29; WHY§763 to §765): X1's C10 met by both models; C14's gate not met (judged
+    impossible knowledge 2.1% and 2.5%, cued raise 11% and 22%), for causes of ours: a probe its prompt cannot answer,
+    three lords alike, a weak cue, a loose pre-screen. Next: v0.3's eleventh slice fixes them and exports C14 again,
+    with the cue in two arms; C11's results still to come.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -2767,9 +2788,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 
 ### S13.2 EldenNet v0.4
 
-- S13.2.a Six archetype cards with seeds, rules, the scheduler, the feed then labels, and pools
-  - refs: O15, O23, O24
-- b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file
+- S13.2.a Six archetype cards with seeds, rules, the scheduler, the feed then labels, and pools [active]
+  - refs: O15, O23, O24, O161, O162, O166, WHY§752
+  - gives: v0.4's first slice, built offline on 2026-11-29 (engine d870ff6, merged at ddee3a3; WHY§766 to §776): the six
+    cards and the fallback in our own words (243 seed lines, `review = "pending"` for O166's sheet), their loader,
+    `card_hash` and variants, the seed rules as load lints, the coined words as fingerprints only (O161), and a hostile
+    soldier on the fallback card until S1 verifies its range (O162). Next: the scheduler and barks from seeds (slice 2).
+- b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
+  - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
+    the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
+    strictly, `reactions.news.cooldown_s` replacing the 60 s constant. The classes and their pacing come in slice 2.
   - refs: O33, O38
 - c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind
   - refs: O34, O42, DESIGN§9.10
