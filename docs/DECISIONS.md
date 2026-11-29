@@ -3198,3 +3198,26 @@ draws their initials there (WHY§735). **Options:**
 **Owner's words.** "Book and cube (Recommended)" (question dialog, 2026-11-29).
 
 **Follows from.** O149; GraceUI D277, D294; roadmap S11.2.cr.
+
+## O157
+
+**The twenty-third read round: its tasks, a level gained and one death** · *2026-11-29 · Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-third read-only round (relayed in its message
+113), after round 22's scan by phases was starved (WHY§741, §743, §744): the round's tasks, each state entered twice;
+whether to gain exactly one level during the run, for the level and the "most" of the health, focus and stamina
+(WHY§708, §745); and one death, for the candidate mark of the player's own death (WHY§613).
+
+**Decision.** As recommended, all three:
+- **The tasks** (about 14 minutes): stand at a quiet grace; open and close the game's menu, twice; mount and dismount,
+  twice; lock on to an enemy and release, twice; travel grace A to B to A to B to A (four loading screens, 15 s standing
+  at each).
+- **A level:** exactly one, gained at the grace during the run, the owner saying in chat what the status screen showed
+  before and after. The numbers stay in chat, never in a file. Which attribute it goes into is the owner's choice; the
+  round's README says which two would tell most (WHY§745).
+- **One death**, for the survey's three bits at a health of nothing.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, I'll gain one level" (the level); "Yes, one
+death" (the death) (question dialogs, 2026-11-29).
+
+**Follows from.** O111; O143; O151; WHY§613; WHY§614; WHY§708; WHY§741 to §745.

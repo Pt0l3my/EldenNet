@@ -1309,6 +1309,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     confirmed (35 fields); the two mosts stay leads until one changes; the scan by phases was starved (one pass a
     phase) and is mended. Next: the twenty-third round, Lodestar's to put to the owner (the four states again, the
     lock's handle, the place by two visits, 0x53B's bit, the level gained).
+    The twenty-third round's tasks decided on 2026-11-29 (O157): each state entered twice, the place by grace A to B
+    to A to B to A, one level gained and one death; plan 5 (a sixth plan in the watch's table, the block unchanged),
+    the lock's handle and the mosts' changes read by span, and a fake-game case at the game's lengths first (WHY§743).
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
