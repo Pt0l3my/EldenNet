@@ -2189,6 +2189,20 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     10 s; `register_pages` refuses `maps` from a mod connected below ABI 1.12. The browser draws the relief; the in-game
     map (one texture per map, at most 2048 × 2048, composed from our tiles, each upload counted, G26 (a)) is next on
     GraceUI's side and needs nothing new of ours. The C mock can push a tile request and read the answer.
+- ct The map in the game's menu, from our tiles (GraceUI 0.2.84) [done]
+  - refs: GraceUI:D301, GraceUI:D302, GraceUI:D303, GraceUI:D304, G26
+  - gives: GraceUI's D301 to D304, on main 2026-11-29 (GraceUI's docs/eldennet-changes.md §115's note): the in-game
+    map block draws one texture of GraceUI's own per map, composed on GraceUI's thread from the space's tiles, asked
+    through the same `GRACEUI_EVENT_TILE` as a browser's, the first time the player opens a sheet at a revision and at
+    the first opening after each new one, each upload counted (G26 (a)). For our sheets: level 2's 81 image tiles
+    (2,086 px resampled to 2,048) and the heights' level 1, 441 tiles, about 522 requests a sheet a revision opened, 8
+    waiting at most; at most three sheets hold a texture at once (48 MiB). A request for a revision no longer current
+    is answered `GRACEUI_TILE_STALE`. Nothing for EldenNet to change now; S17.1.d's cache answers these as any view's.
+- cu The in-game map in 3D (GraceUI 0.2.85) [done]
+  - refs: GraceUI:D305, G27
+  - gives: GraceUI's D305, by the owner's word on 2026-11-29 (G27's dated note): the in-game map's texture is drawn on
+    the heights it was lit with, through the browser's orbit camera, dragged, turned, tilted and zoomed by mouse, keys
+    or pad; a change of view uploads nothing. Our tiles, times and floor are unchanged (§115's note).
 
 ### S11.3 EldenNet v0.2
 
@@ -2837,7 +2851,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: how the tiles travel is GraceUI's proposal 0016 (2026-11-29), answered by EldenNet in WHY§734: three maps,
     each level with its own scale, heights on level 0's grid, masking and revisions ours, the names at run time.
     Settled as GraceUI's D295 to D300 (S11.2.cs); EldenNet's four steps are in GraceUI's eldennet-changes §115, on
-    GraceUI 0.2.83 (protocol 1.24, ABI 1.12) as the floor once a map is declared.
+    GraceUI 0.2.83 (protocol 1.24, ABI 1.12) as the floor once a map is declared. GraceUI 0.2.84 and 0.2.85 draw it
+    in game too, in 3D, from the same tiles (S11.2.ct, cu): heights' level 1 must be in our cache with level 0.
 - e Content plugins: the plugins layer and its checks, the launcher's install step, and the Content packs page's plugin list, with the dashboard's drop zone through GraceUI's upload route (G28)
   - needs: S7.10.c
   - refs: O66, O67, G28, docs/proposals/0001-plugins.md
