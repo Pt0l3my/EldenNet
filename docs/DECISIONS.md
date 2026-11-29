@@ -3231,7 +3231,7 @@ only: "Yes, read it (Recommended)".
 
 ## O158
 
-**Does v0.4 wait for its game checks?** · *2026-11-29 · Open*
+**Does v0.4 wait for its game checks?** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** O147 says a feature ships only when it works whole. In v0.4 almost every line needs a check in the game
 that has not run yet. Soldiers' fight lines need each soldier type checked for the game's own scripted lines. Calm lines
@@ -3246,11 +3246,16 @@ hit check.
 - (b) Hold the offline work until the game checks pass. It loses time and changes nothing in the code.
 - (c) Ship a small v0.4 of fight lines alone as soon as the camps are checked, and move the rest to v0.5 now.
 
+**Decision.** (a): build everything offline now, the lines silent behind their checks; at tester time each feature whose
+check has passed ships, and the rest moves whole to the next version (O147).
+
+**Owner's words.** "Build offline now (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O159
 
-**System One's reference and its live tests** · *2026-11-29 · Open*
+**System One's reference and its live tests** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** The design says to write the System One client from TypeSafe's and OpenRouter's published documentation.
 This session has not read it, and its sites were not tried.
@@ -3262,11 +3267,17 @@ This session has not read it, and its sites were not tried.
 - (b) You save the documentation pages and attach them. The rest as (a).
 - (c) Chat-format decisions only in v0.4; System One later. Chat is the default and the fallback either way.
 
+**Decision.** (a): the two documentation hosts are proposed for this environment, the owner approving the change in its
+prompt; the client and its tests against a stand-in server are built here, and the owner runs the live checks on their
+PC from a short command list.
+
+**Owner's words.** "Allow the two hosts (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O160
 
-**A list of common English words for generated lines** · *2026-11-29 · Open*
+**A list of common English words for generated lines** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** A generated line may start a sentence with a capital only if the word is common English, so that names
 cannot slip in. The design says "a bundled word list" but names none.
@@ -3277,11 +3288,16 @@ cannot slip in. The design says "a bundled word list" but names none.
 - (b) A published list (for example SCOWL), its licence read first, fetched from its site.
 - (c) No such rule: proper nouns are still checked in the rest of each line.
 
+**Decision.** (a): our own list of common English words, written here and extended whenever a validated batch shows a
+miss.
+
+**Owner's words.** "Our own list (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O161
 
-**The list of the game's own coined words** · *2026-11-29 · Open*
+**The list of the game's own coined words** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** Seed lines and generated lines must not use the game's single coined words. The repository must not hold
 the game's words.
@@ -3292,11 +3308,16 @@ the game's words.
 - (b) The words in plain text in our own list. They are single words, but they are the game's.
 - (c) A local, git-ignored list on your PC only. CI then tests invented entries alone.
 
+**Decision.** (a): fingerprints only, as the safety list keeps them; the owner types the words into `eldennet-engine
+lexicon fingerprint` on their PC, and only the fingerprints are committed.
+
+**Owner's words.** "Fingerprints only (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O162
 
-**Soldier types before their ranges are checked in game** · *2026-11-29 · Open*
+**Soldier types before their ranges are checked in game** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** Each of the six cards matches a range of the game's NPC rows, taken from community row names, which spike
 S1 checks.
@@ -3308,11 +3329,16 @@ S1 checks.
 - (b) Cards match their unchecked ranges in tester builds, and release builds need S1. A soldier might then name the
   wrong castle.
 
+**Decision.** (a): until S1 marks a card's range verified, hostile soldiers use the nameless fallback card (plain lines,
+no idle remarks, no place names).
+
+**Owner's words.** "Fallback card (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O163
 
-**The roster index in v0.4** · *2026-11-29 · Open*
+**The roster index in v0.4** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** The index lists every named NPC by number. It needs the census on your PC, and its tools are not built
 yet. In v0.4 it would hold no bio that speaks.
@@ -3322,11 +3348,16 @@ yet. In v0.4 it would hold no bio that speaks.
   checks on test characters (PL10–PL12, `roster_talk`). **Recommended.**
 - (b) Keep it in v0.4. It waits for the census tools and your census run.
 
+**Decision.** (a): the roster index and the first captures move to v0.5, with the roster's first batch; v0.4 keeps the
+roster checks on test characters.
+
+**Owner's words.** "Move to v0.5 (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O164
 
-**Six readings of the addressee decisions, marked for your review** · *2026-11-29 · Open*
+**Six readings of the addressee decisions, marked for your review** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** The design marks six readings of the addressee decisions for the owner's review (WHY§282). Accept
 them as written, or change any.
@@ -3345,11 +3376,16 @@ them as written, or change any.
 
 **Recommended:** accept all six as written.
 
+**Decision.** Accept all six as written. The owner first asked to see them ("I haven't seen these yet republish here.");
+they were set out in plain words in the chat, then accepted.
+
+**Owner's words.** "Accept all six (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O165
 
-**X2's raters** · *2026-11-29 · Open*
+**X2's raters** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** The bark taste test wants at least five people to compare written and generated lines, blind. No game is
 needed.
@@ -3360,21 +3396,30 @@ needed.
 - (b) A judge model stands in until testers exist, beside your own ratings.
 - (c) X2 waits for the public test at v0.6; generated lines stay off until then.
 
+**Decision.** (a): the owner and testers they choose rate an offline sheet; with fewer than five raters, generated lines
+stay off by default (written lines only) until X2 passes.
+
+**Owner's words.** "You and testers (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O166
 
-**Words players read** · *2026-11-29 · Open*
+**Words players read** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** A review, not a choice: the six cards' and the fallback's seed lines (about 243) and fields; the
 "Answer" hint; the pages' words; the README's section on the new settings. They come as one sheet with slices 1 and 10,
 as with O148. **Recommended:** review them before the first tester build of v0.4.
 
+**Decision.** One review sheet, with slices 1 and 10, before the first tester build of v0.4, as with O148.
+
+**Owner's words.** "One sheet before testers (Recommended)" (question dialog, 2026-11-29).
+
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
 
 ## O167
 
-**The Pacing page's presets** · *2026-11-29 · Open*
+**The Pacing page's presets** · *2026-11-29 · Decided by the owner, as recommended*
 
 **Question.** The Pacing page has three presets, Quiet, Default and Lively, whose values are "from X2", which has
 not run.
@@ -3384,5 +3429,10 @@ not run.
   remark and 2 talk lines a minute. Lively: a 2 s gap, a 6 s group gap, 8 fight lines, 4 idle remarks, 6 talk lines.
   **Recommended:** testable now.
 - (b) Default alone until testers give the other two.
+
+**Decision.** (a): provisional values, retuned by testers: Quiet a 4 s gap, a 12 s group gap, at most 4 fight lines, 1
+idle remark and 2 talk lines a minute; Lively a 2 s gap, a 6 s group gap, 8, 4 and 6.
+
+**Owner's words.** "Provisional values (Recommended)" (question dialog, 2026-11-29).
 
 **Follows from.** v0.4's offline plan (WHY§752); roadmap S13.
