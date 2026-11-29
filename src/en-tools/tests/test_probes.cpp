@@ -271,6 +271,9 @@ TEST_CASE("probes: the lint refuses a game's name, an unkeyed probe, a prior mee
   };
   CHECK(refused(replaced(c14_text, "Is the red general still about?", "Is Radahn still about?"), kC14)
             .find("its line holds a name of the game's") != std::string::npos);
+  // A match word no short of ours holds is the game's; "general", which general_fallen's short gives, is ours.
+  CHECK(refused(replaced(c14_text, "Is the red general still about?", "Is the grafted one still about?"), kC14)
+            .find("a boss alias's match word") != std::string::npos);
   CHECK(refused(replaced(c14_text, "prior = \"met_8h\"", "prior = \"met_9h\""), kC14)
             .find("its prior meeting is no row of the cue table") != std::string::npos);
   CHECK(refused(replaced(c14_text, "prior = \"met_8h\"", "prior = \"cooling\""), kC14)
