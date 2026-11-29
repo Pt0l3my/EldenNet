@@ -1098,6 +1098,9 @@ struct PhaseFound {
   std::uint32_t targets_copied = 0;
   std::vector<std::uint32_t> copies_by;  // by phase: copies folded in, of the targets copied at every pass
   std::vector<std::uint32_t> once_by;    //   and of those copied once a phase
+  // By phase: passes that ended before their last target because the next mark had come (overtaken), or because
+  // the pass was still under way too long after the phase's mark (late). Their targets not yet copied were left.
+  std::vector<std::uint32_t> overtaken_by, late_by;
   std::vector<PhaseTarget> targets;  // those copied once at least and named by the round (a static with a number,
                                      // the player, its parts), and any target with a hit
   std::vector<PhasePatternFound> patterns;

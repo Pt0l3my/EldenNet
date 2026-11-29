@@ -6120,6 +6120,10 @@ def check_read_menus(result):
     copies = scan.get("phase_copies") or [0] * 16
     need(all(c >= 30 for c in copies[:14]) and copies[14] == 0,
          "the scan's copies by phase: %s" % copies, failures)
+    # No pass was under way when a mark came, or eleven seconds after one: the fake game's passes are short.
+    need(scan.get("phase_overtaken") == [0] * 16 and scan.get("phase_late") == [0] * 16,
+         "the scan's passes cut short: overtaken %s late %s" % (scan.get("phase_overtaken"), scan.get("phase_late")),
+         failures)
     # "A menu is open": the fake game's own state (0xC) reads one number in all three menus; the field at 0x1C
     # reads another in each, and is no fit.
     need(fits("menu_open", id=1010, offset=0xC, whole_field=True) and not fits("menu_open", id=1010, offset=0x1C) and
