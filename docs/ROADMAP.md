@@ -2262,6 +2262,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     mark draws its layer's icon and still glow, as in the browser, about ten times as many in the same budget. Glow's
     level comes as 0.2.90 (protocol 1.26, D314): the map's `glow` names a choice setting (full, soft at half its
     alpha, off with the walk's focus ring kept).
+    Built in GraceUI 0.2.90 (2026-11-29, main 3d6f360; protocol 1.26; D314; §119): `glow = "map.glow"` in our
+    `[[map]]`, its choices full, soft and off (the lint checks them); a change redraws the map at once in both views.
+    Next, 0.2.91: every sized test export fills up to the caller's own `size`, so an older `graceui_test.h` keeps
+    working against a newer test DLL (WHY§749).
 
 ### S11.3 EldenNet v0.2
 

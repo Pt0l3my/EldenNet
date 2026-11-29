@@ -11046,6 +11046,9 @@ GraceUI D254, D274, engine 889f763
   0.2.84 appended the in-game map's two counters to the test state, and the test build answers nothing to a state
   smaller than its own, so with the older header the fake game would read no GraceUI state. It is the fake game's
   alone; nothing shipped changes. The fake game takes GraceUI's newest test header with each pin from now on.
+- Later (2026-11-29): GraceUI takes the point for every sized test export (GetState, GetMenu, GetInput and the rest):
+  from 0.2.91 each fills a full copy and writes as far as the caller's `size` reaches, so an older test header keeps
+  working against a newer test DLL.
 
 ### 750. The talk key's default is B, and a player's own key stays theirs
 
