@@ -330,7 +330,8 @@ pc_only = true
 # ---- The rail (PAGES §4.2.1), in its order. Settings, Docs and Content packs are its foot (protocol 1.10, GraceUI
 # D248), pinned to the rail's bottom under a rule in both views, after every other category, as the lint requires.
 # Each of the ten categories has its line icon, the owner's choice of GraceUI's set (O149; protocol 1.22, GraceUI
-# D277); Docs and Content packs have none, so the rail draws their initial where it is collapsed.
+# D277), and so do Docs and Content packs, book and cube (O156), so a collapsed rail (GraceUI D294) draws a mark for
+# every entry.
 
 [[category]]
 id = "home"
@@ -396,12 +397,14 @@ foot = true
 [[category]]
 id = "docs"
 name = "Docs"
+icon = "book"
 pages = ["docs"]
 foot = true
 
 [[category]]
 id = "content"
 name = "Content packs"
+icon = "cube"
 pages = ["content"]
 foot = true
 

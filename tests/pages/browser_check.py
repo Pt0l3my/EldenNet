@@ -11,7 +11,7 @@ its built view (`npm ci --ignore-scripts`, then `npm run build`): the real view 
 has) over GraceUI's fake host, the space welcomed at its own increment (GraceUI 0.2.71, D265 as amended), dumping
 this PC's browser, a paired device's and each shown_with switch turned the other way, and failing on a console error,
 a CSP violation, an off-origin request or a text under 4.5:1. The rail's lines name each category's icon (D265 amended
-again; the owner's O149), so the goldens guard the icons as the in-game goldens do. The dump is read from its
+again; the owner's O149 and O156), so the goldens guard the icons as the in-game goldens do. The dump is read from its
 output, which since GraceUI 0.2.62 goes whole through a pipe (D269 (1); at 0.2.58 it was cut at 64 KiB, and this read
 the --golden file instead), and is kept in <work>/<name>.dump. Of the dump, the part this check holds to
 tests/pages/browser/<name>.txt (EN_UPDATE_GOLDENS=1 writes them anew): each view's rail, every page named present or
