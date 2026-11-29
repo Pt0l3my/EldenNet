@@ -3171,3 +3171,22 @@ presents the results; the replies stay local, never in a commit.
 **Owner's words.** "Jobrunner on my PC (Recommended)" (question dialog, 2026-11-29).
 
 **Follows from.** DESIGN §1.3 (C11, C14); O139 to O142; S12.3.a.
+
+## O156
+
+**Icons for the rail's foot: Docs and Content packs** · *2026-11-29 · Decided by the owner, as recommended*
+
+**Question.** GraceUI 0.2.82 collapses the in-game rail to 56 px of marks where the menu is narrow, under 1100 px of
+menu width at its scale (GraceUI D294): a 4:3 screen above a Menu size of about 1.3, never 16:9 or 16:10. O149 gave
+Grace's ten icons to the ten main categories; the rail's foot, Docs and Content packs, has none, so a collapsed rail
+draws their initials there (WHY§735). **Options:**
+- (a) Docs `book` and Content packs `cube`, both in GraceUI's set, so every entry of the rail shows a mark.
+  **Recommended.**
+- (b) Leave the letters.
+- (c) Other icons from the set (grace, lamp, chat, shield besides).
+
+**Decision.** (a), the same day.
+
+**Owner's words.** "Book and cube (Recommended)" (question dialog, 2026-11-29).
+
+**Follows from.** O149; GraceUI D277, D294; roadmap S11.2.cr.

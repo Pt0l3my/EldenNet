@@ -756,6 +756,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 731 | 2026-11-29 | GraceUI's log files named to players | FACT | #engine #graceui #docs |
 | 732 | 2026-11-29 | C11's and C14's sets as Jobrunner jobpacks | DECIDED | #engine #memory #eval #awareness |
 | 733 | 2026-11-29 | What building the probe sets showed | FACT | #engine #eval |
+| 734 | 2026-11-29 | EldenNet's answer to GraceUI's map tiles: each level's own scale, per-map revisions, names at run time | DECIDED | #engine #map #graceui |
+| 735 | 2026-11-29 | GraceUI pinned at 0.2.82: no Workshop topic needed marking, its gate shown, the rail's foot without icons | FACT | #engine #graceui |
+| 736 | 2026-11-29 | GraceUI's page-data fuzzer on EldenNet's space: clean in 600 s, at two flags of our own | FACT | #engine #graceui #fuzz |
+| 737 | 2026-11-29 | Two test fixtures mended: a reply for each of the Tarnished's lines, and rennala's match words | FACT | #engine #eval #memory |
+| 738 | 2026-11-29 | C14's told row stays; the shipped catalogue takes the one-word titles our own facts give | DECIDED | #engine #memory #knowledge |
 
 ## Entries
 
@@ -10777,3 +10782,87 @@ GraceUI D254, D274, engine 889f763
   no-game-text lint reads the shipped catalogue, which matches "radahn" alone.
 - A pre-screen built on `std::set` failed clang-cl only: MSVC's `std::set` may throw when moved, which `Expected`
   refuses; sorted vectors replaced it. GCC and MinGW had accepted it.
+
+### 734. EldenNet's answer to GraceUI's map tiles: each level's own scale, per-map revisions, names at run time
+
+`2026-11-29` · DECIDED · `#engine` `#map` `#graceui` · refs: WHY§76, WHY§78, WHY§90, WHY§94, D90, D94, D98
+
+- GraceUI's proposal 0016 (main 2f6ad96) has a space declare its maps in page data and answer each tile a view asks
+  for (an RGBA8 256 × 256 image tile, a 65 × 65 int16 height tile in decimetres), masking staying ours (D90). It fits.
+- One fault, sent back before it is settled: it takes each level to cover the same fraction of the map. The game's
+  levels share the top-left corner but are 0.74857 and 0.19875 of level 0 (WHY§76), so level 1's 31 tiles overshoot its
+  true 7,857 px by 1% and level 2's 9 tiles its true 2,086 px by 10%. Each level should carry its scale against the
+  finest, the rest of its last tiles being margin; resampling ours would change the game's own pixels.
+- What EldenNet will do: three maps, one per sheet, each with its own revision, never reused within a session; heights
+  on level 0's grid (41 × 41 tiles, 256 m and 4 m a sample, the spacing measured in WHY§90), about 14 MB a sheet;
+  heights masked like the image (−32768 outside the shown pieces, NONE for a wholly unshown tile); NONE before the
+  cache is built, then a raised revision; tiles read on a worker.
+- Asked of GraceUI: per-map cache emptying, not per space; views dropping a space's tiles when it registers again (a
+  restarted session's revision could match an old one for another character); the map's name and its appearing at all
+  from the revision topic, since the sheets' names are game text read at run time and the underground's and
+  expansion's existence is a spoiler; `metres_per_px` for the relief's proportions (1.0 on all three sheets, WHY§78);
+  optional coarser height levels; holes under drawn pixels drawn flat rather than as gaps (water is not read yet).
+- Later (2026-11-29): GraceUI's own `metres: [width, height]` for a map with heights replaces the scale asked for:
+  10,496 m a side on all three sheets, margin included, from the world-to-map fit. Only levels 0 to 2 are offered:
+  the base map's and the underground's levels 3 and 4 are an older layout with no masks (WHY§73).
+- Later (2026-11-29): settled as GraceUI's D295 to D300 with every point taken. Heights gain coarser levels averaged
+  by EldenNet (level k covering 2^k × 2^k of level 0's tiles), and a sample with no ground read is −32767, drawn level
+  with the ground around it, so lakes are not holes; −32768 stays for a sample outside the pieces held.
+- Later (2026-11-29): built in GraceUI 0.2.83 (protocol 1.24, ABI 1.12), with at most 8 of a space's requests waiting,
+  not 16, so tile requests cannot hold all 16 of the loopback listener's connections. Our worker's answers stay as
+  planned: a cached tile is one read, well inside the 10 s, and the ninth request comes back by itself.
+
+### 735. GraceUI pinned at 0.2.82: no Workshop topic needed marking, its gate shown, the rail's foot without icons
+
+`2026-11-29` · FACT · `#engine` `#graceui` · refs: WHY§730, D291, D294, O149, O156
+
+- The engine is pinned at GraceUI 0.2.82 (main 157cbf2; protocol 1.23, ABI 1.11), taking 0.2.81 and 0.2.82 together
+  (engine 3098313, merged at e05ae14). None of the vendored files nor the lint's pinned files changed. **The floor stays
+  GraceUI 0.2.70, page data minor 22**: EldenNet uses nothing newer.
+- D291: EldenNet's one `pc_only` page, Tools › Workshop, draws the seven `workshop.*` topics alone, all marked already,
+  so none needed marking. Workshop has no master list, flow or paged rows, so its gate held back all it asks for
+  before 0.2.81 too; shown in 0.2.82's browser view (a scratch check): nothing of Workshop is watched before Open
+  Workshop, its seven topics after, and a scratch copy with a master list waits too, where 0.2.80 watched it.
+- D294: no golden is laid out under 1100 px of menu width (the in-game goldens at 1920 × 1080, the fake game at
+  960 × 540, both 16:9), so none moved. The rail's foot, Docs and Content packs, carries no icon (O149 covered the ten
+  main categories), so a collapsed rail draws their initials; the owner chose `book` and `cube` (O156), for slice 8.
+
+### 736. GraceUI's page-data fuzzer on EldenNet's space: clean in 600 s, at two flags of our own
+
+`2026-11-29` · FACT · `#engine` `#graceui` `#fuzz` · refs: D292, WHY§735
+
+- `grace_registration_fuzz` (GraceUI main cc75efe, with `fuzz_seeds.py --from`), built as GraceUI's BUILD.md says
+  (Clang 18, libFuzzer, ASan and UBSan, no optimisation) and seeded with EldenNet's world and developer space folders:
+  1,578 runs in 600 s, coverage 17,384 edges at the start and 17,824 at the end, 298 new inputs; no crash, no hang, no
+  sanitizer report. A seed cut short and a whole one gave very different coverage, so the registry took our space.
+- Two flags differ from GraceUI's own: `-max_len=262144`, since a seed of ours is 138 KB (page data 38 KB, settings
+  15 KB, topic bodies 85 KB) and 65536 would cut the topic bodies away; and `-timeout=120`, since one seed takes about
+  18 s in that build, against GraceUI's own spaces' 40 a second. BUILD.md says how (engine 7d630e2).
+- Where the time goes (gdb samples): wrapped text, `TextField::wrap` → `measure` → `Face::find`, a binary search per
+  glyph, with every page laid out for four tabs at three viewports. Sent to Grace, with the length's silent cut.
+
+### 737. Two test fixtures mended: a reply for each of the Tarnished's lines, and rennala's match words
+
+`2026-11-29` · FACT · `#engine` `#eval` `#memory` · refs: WHY§733, MEM§9.6, MEM§12.11, NPC§12.5
+
+- `wren_and_kale.mock.toml` gives each of the Tarnished's eight lines a reply of its own (engine b4d1824). C's second
+  reply pages in two, as MEM §9.6's T1 needs (the oracle cuts between its pages), where C11's own second reply fits
+  one. No expectation or golden moved; two were added, which the old mock fails: F's prompt tail holds C's last reply,
+  and G's holds F's.
+- The pilot's test catalogue gives rennala `match = ["rennala", "queen"]` (engine effda80), as radahn's "general" is
+  his: a scratch scenario at erdtree_burned files and proves a `slew:rennala` claim, which stays a claim on the old
+  catalogue. Radahn's "general" stays: star_falls.toml's claim names him by it alone. Both jobpacks are slice 6's bytes.
+
+### 738. C14's told row stays; the shipped catalogue takes the one-word titles our own facts give
+
+`2026-11-29` · DECIDED · `#engine` `#memory` `#knowledge` · refs: WHY§737, WHY§732, MEM§12.11, NPC§12.5
+
+- C14's told row at erdtree_burned stays `slew:radahn`, cueing the general's fall: it could now tell `slew:rennala`,
+  but NPC §12.5 is met either way (the two slots at that state use different reactions), and a change would alter the
+  jobpack already with the owner.
+- The shipped catalogue matches "radahn" alone, so in game "the red general" offers no `slew:radahn` to the memory
+  job, where MEM §12.11's step E expects it; the test passes only on the pilot's catalogue. A subject's match words in
+  the shipped catalogue are to be its name and the one-word title our own facts lines give it (radahn "general",
+  rennala "queen"), as the pilot's now are. A match word only offers a claim; the memory job's judgement and the
+  flags' proof still decide, so a broad word costs a little prompt, never a leak. Slice 8, with step E run on the
+  shipped catalogue.

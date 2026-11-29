@@ -2156,18 +2156,39 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     (Tools › Workshop under SP8 among them); a device's page data no longer names a PC-only page in an action's opens
     or a flow's next step; the log file's path guard catches more home folders and mount points. Nothing for EldenNet
     to change; at the pin that takes it, EldenNet marks the Workshop's own topics PC-only so its page data says so.
+    Taken with the pin of 0.2.82 (WHY§735): all seven Workshop topics were marked already, none needed marking, and
+    the gate was shown to hold everything back in 0.2.82's browser view.
 - cq A fuzzer of a mod's page data (GraceUI main, no version) [done]
   - refs: GraceUI:D292
   - gives: GraceUI's D292, on main 2026-11-29 (95abf71): `grace_registration_fuzz` feeds any bytes to the path
     `register_pages` takes, and draws every page of a space the registry takes at two screen sizes; nothing may crash,
     throw, read past its memory or take over 25 s. Its seeds are GraceUI's own spaces. For EldenNet: run it at the
     next pin with our space's folders as seeds, and send Grace whatever it finds in GraceUI's part.
+    Run at the pin of 0.2.82 (WHY§736): 1,578 runs in 600 s, 298 new inputs, no crash, hang or sanitizer report, with
+    a longer input and timeout for our 138 KB seeds; BUILD.md says how. Its speed on a real space sent to Grace.
 - cr The in-game rail collapsed where the menu is narrow (GraceUI 0.2.82) [done]
   - refs: GraceUI:D294
   - gives: GraceUI's D294, on main 2026-11-29 (7156df4; GraceUI's docs/eldennet-changes.md §114): under 1100 px of menu
     width at its scale, the in-game rail draws 56 px of marks, a category's icon or its first letter, with the open
     category's pages in a flyout. Never on a 16:9 or 16:10 screen; on 4:3 above a Menu size of about 1.3. Nothing for
     EldenNet to change: every category of ours has an icon (O149).
+    Taken with the pin of 0.2.82 (WHY§735): no golden moved. O149's icons cover the ten main categories only; the
+    foot, Docs and Content packs, gets `book` and `cube` (O156, 2026-11-29), in v0.3's eighth slice.
+- cs How a map's tiles reach the views: GraceUI's half of the map, settled and built for the browser (GraceUI 0.2.83)
+  [active]
+  - refs: GraceUI:D295, GraceUI:D296, GraceUI:D297, GraceUI:D298, GraceUI:D299, GraceUI:D300, WHY§734
+  - gives: GraceUI's proposal 0016, settled on 2026-11-29 as D295 to D300 with EldenNet's answer (main 79b8e16;
+    GraceUI's docs/eldennet-changes.md §115): `maps` in page data (protocol 1.24), each level with its scale; tiles asked
+    for one at a time through `GRACEUI_EVENT_TILE` and `answer_tile` (ABI 1.12); heights on level 0's grid with coarser
+    levels averaged by EldenNet, −32768 for a sample not shown and −32767 for no ground read; one revision a sheet; the
+    name and the map's appearing from the revision topic; the 3D relief in the browser. Being built ahead of 1.1;
+    EldenNet's own part is S17.1.d, on the floor §115 will name.
+  - Built in GraceUI 0.2.83 (2026-11-29, main 62cecfb), the floor for maps: protocol 1.24, ABI 1.12, cap `tiles`. As
+    built, at most 8 requests wait a space, not 16 (D298 amended: each holds one of the loopback listener's 16
+    connections), the ninth told to come back (503); a wrong answer is refused and the request still waits within its
+    10 s; `register_pages` refuses `maps` from a mod connected below ABI 1.12. The browser draws the relief; the in-game
+    map (one texture per map, at most 2048 × 2048, composed from our tiles, each upload counted, G26 (a)) is next on
+    GraceUI's side and needs nothing new of ours. The C mock can push a tile request and read the answer.
 
 ### S11.3 EldenNet v0.2
 
@@ -2617,6 +2638,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     probes and C14's 40 as Jobrunner jobpacks of prompts the real core renders after a recorded history, read back and
     scored as X1's, with a judging sheet kept off the repository. Left: the owner's runs, their labels and the checks
     in game.
+    v0.3's seventh slice (merged at e05ae14; WHY§737, §738) gave each Tarnished's line in `wren_and_kale` a reply of
+    its own and rennala match words in the pilot's catalogue; both jobpacks kept their bytes. Next (WHY§738): the
+    shipped catalogue's match words take the one-word titles our own facts give, with `star_falls` step E on it.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -2809,7 +2833,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: O26
 - d The map of the journey: the map panel, the map projection and the Map page
   - needs: S7.9.c, S7.8.c
-  - refs: G24, GraceUI:DESIGN§4.13
+  - refs: G24, GraceUI:DESIGN§4.13, WHY§734
+  - gives: how the tiles travel is GraceUI's proposal 0016 (2026-11-29), answered by EldenNet in WHY§734: three maps,
+    each level with its own scale, heights on level 0's grid, masking and revisions ours, the names at run time.
+    Settled as GraceUI's D295 to D300 (S11.2.cs); EldenNet's four steps are in GraceUI's eldennet-changes §115, on
+    GraceUI 0.2.83 (protocol 1.24, ABI 1.12) as the floor once a map is declared.
 - e Content plugins: the plugins layer and its checks, the launcher's install step, and the Content packs page's plugin list, with the dashboard's drop zone through GraceUI's upload route (G28)
   - needs: S7.10.c
   - refs: O66, O67, G28, docs/proposals/0001-plugins.md
