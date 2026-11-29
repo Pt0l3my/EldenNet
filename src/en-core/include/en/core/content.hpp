@@ -14,9 +14,9 @@
 // read as not enabled, so the index, the directory and the knowledge are built without them; an id that names nothing
 // is a warning (`ContentPack::warnings`), never an error.
 //
-// What v0.2 leaves for later (src/en-core/README.md): disable.toml's other lists (characters, kb, triggers, rules; and
-// cards, which v0.2 ships none of), the seed's combat keys (NPC §9.11), the alias table's use (§2.4) and the lints of
-// NPC §4.8 and MEM §12.10 beyond these schemas.
+// What v0.2 leaves for later (src/en-core/README.md): disable.toml's other lists (characters, kb, triggers, rules; its
+// cards are read since v0.4), the seed's combat keys (NPC §9.11), the alias table's use (§2.4) and the lints of NPC
+// §4.8 and MEM §12.10 beyond these schemas.
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -225,10 +225,14 @@ struct ContentPack {
   std::vector<Persona> personas;   // one per enabled row, in the rows' order
   std::uint64_t hash = 0;          // FNV-1a over the files read, in order: a change of content changes it
   // The pack's other files, the overrides applied, by path (prompts/, lexicon/ and the rest: part A's renderer and lint
-  // read them), unread here and not in the hash.
+  // read them; since v0.4 identity/'s files but personas.toml, archetypes/ and checks/, which who.hpp reads), unread
+  // here and not in the hash.
   std::vector<ContentFile> others;
   // disable.toml's personas that named a row of the index, in the file's order, once each: turned off (S11.3.g).
   std::vector<std::string> disabled_personas;
+  // disable.toml's cards that name a card file of the pack (`archetypes/<id>.toml`), in the file's order, once each:
+  // the card loader (cards.hpp) leaves them out (v0.4).
+  std::vector<std::string> disabled_cards;
   // What the load accepted with a warning (disable.toml's ids that name nothing), at most 64.
   std::vector<ContentError> warnings;
   // The overrides' layer files (`layers/persona-<id>.toml`) that passed their schema (PL1), not yet merged: the core
@@ -243,9 +247,9 @@ struct ContentPack {
 
 // Reads the pack: the overrides replace the shipped files of the same path whole, and a file only in the overrides is
 // added. The index must be there; disable.toml, if there is one, turns rows off; each enabled row's file must be there
-// and hold a persona with the row's id. Files outside identity/ and personas/ but disable.toml are kept as they are
-// (`others`); the persona files no row names are left unread. Any error refuses the pack, every error listed (at most
-// 64, then a count).
+// and hold a persona with the row's id. Every other file but disable.toml (identity/'s own among them, since v0.4) is
+// kept as it is (`others`); the persona files no row names are left unread. Any error refuses the pack, every error
+// listed (at most 64, then a count).
 [[nodiscard]] proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<const ContentFile> files);
 
 // The shipped persona index's rows alone (the Shipped file at kPersonaIndexPath among `files`, read and checked as

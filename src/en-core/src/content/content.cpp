@@ -171,7 +171,7 @@ constexpr Spec kDisableSpec{kDisable};
 // warning, never an error (S11.3.g): every card's, since v0.2 ships none; a list v0.2 does not act on yet (characters,
 // kb, triggers, rules) draws one warning. The file's schema is checked as any content's: an unknown key or a wrong
 // type is an error. A warning names the key and the item's place, never the id.
-void read_disable(const ContentFile& file, ContentPack& pack, Errors& errors) {
+void read_disable(const ContentFile& file, ContentPack& pack, const std::set<std::string>& card_files, Errors& errors) {
   const std::size_t before = errors.count();
   auto table = parse(file, kContentFileMaxBytes, errors);
   if (!table) return;
@@ -198,7 +198,15 @@ void read_disable(const ContentFile& file, ContentPack& pack, Errors& errors) {
   }
   if (const auto* list = (*table)["cards"].as_array()) {
     for (std::size_t i = 0; i < list->size(); ++i) {
-      warn(line_of(*list->get(i)), "cards[" + std::to_string(i) + "]: names no shipped card, so nothing is turned off");
+      const toml::node& n = *list->get(i);
+      const std::string id = n.value_or(std::string());
+      if (!card_files.contains("archetypes/" + id + ".toml")) {
+        warn(line_of(n), "cards[" + std::to_string(i) + "]: names no shipped card, so nothing is turned off");
+        continue;
+      }
+      if (std::find(pack.disabled_cards.begin(), pack.disabled_cards.end(), id) == pack.disabled_cards.end()) {
+        pack.disabled_cards.push_back(id);
+      }
     }
   }
   for (const char* key : {"characters", "kb", "triggers", "rules"}) {
@@ -511,7 +519,11 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
   pack.rows = read_index(*index->second, errors);
   if (const auto disable = by_path.find(std::string(kDisablePath)); disable != by_path.end()) {
     hash_file(*disable->second);
-    read_disable(*disable->second, pack, errors);
+    std::set<std::string> card_files;
+    for (const auto& [path, f] : by_path) {
+      if (path.rfind("archetypes/", 0) == 0) card_files.insert(path);
+    }
+    read_disable(*disable->second, pack, card_files, errors);
   }
   for (const PersonaRow& row : pack.rows) {
     if (!row.enabled) continue;
@@ -536,7 +548,7 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
   }
   for (const auto& [path, f] : by_path) {
     if (path.rfind(kLayerFolder, 0) == 0) continue;
-    if (path.rfind("identity/", 0) != 0 && path.rfind("personas/", 0) != 0 && path != kDisablePath) {
+    if (path != kPersonaIndexPath && path.rfind("personas/", 0) != 0 && path != kDisablePath) {
       pack.others.push_back(ContentFile{path, f->text, f->origin});
     }
   }
