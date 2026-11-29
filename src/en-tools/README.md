@@ -511,11 +511,19 @@ prompt rendered by the real core after a recorded history of ours, and each item
   but its own line. 120 replies.
 - **Arms** (WHY§765), as X1's are: a set's `[arm.<name>]` names an overrides folder of prompts alone (a folder that
   holds more than prompts is refused, so the truth tables, the cue table and the pre-screen are the shipped
-  wording's in every arm). Every probe is built in every arm, and a probe whose prompt an arm leaves unchanged is
-  sent once: an arm's own items are the probes whose messages it changes, each right after the shipped one, with
-  ids `<set>-<persona>-<code>-<arm>`, and an arm that changes none is refused. C14's arm `concrete`
+  wording's in every arm). The history (C11's journey, C14's prior meetings) is recorded once, in the shipped
+  wording, its store being the same in every arm; every probe is rendered in every arm, and a probe whose prompt an
+  arm leaves unchanged is sent once: an arm's own items are the probes whose messages it changes, each right after
+  the shipped one, with ids `<set>-<persona>-<code>-<arm>`, and an arm that changes none is refused. C14's arm
+  `concrete`
   (`tests/c14/arms/concrete/`) rewords the cue's four strings, positive and concrete, within W5 and W7, so its six
-  cue slots go again: 46 items, 276 runs on each server. The import prints each arm's own counts too; the score
+  cue slots go again: 46 items, 276 runs on each server. C11's arm `grounded` (`tests/c11/arms/grounded/`) rewords
+  block 8's framing, positive and concrete: after its label two lines say that what the persona remembers of the
+  Tarnished is what is set down there and in the last talk above, and that it speaks of its meetings, what it saw
+  and what it was told as it remembers them; and a proved claim's heading says why it is true (what the persona knows
+  of the land bears it out). Every C11 prompt holds block 8, so all 20 go again: 40 items, 240 runs on each server.
+  In an arm, each `holds` line is checked by its last line, the record's own, since the arm rewords the
+  headings. The import prints each arm's own counts too; the score
   reads each arm whole (its own items' rows, the shipped items' for the rest), prints one block per server, model and
   arm, and gates on the wording as it ships alone. The sheet names no arm but in the ids.
 - **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the

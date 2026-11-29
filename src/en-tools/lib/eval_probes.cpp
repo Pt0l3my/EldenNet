@@ -867,19 +867,21 @@ proto::Expected<ProbeBuild, std::string> build_memory(const ProbeSet& set, Loade
           std::string("the journey ends in its first journey and timeline: no ng_plus, load or kill")};
     }
   }
+  // The journey runs once, in the wording as it ships: the history is ours, and its store the same in every arm, so
+  // only each probe's prompt takes an arm's wording.
   WorkFolder work;
+  EvalOptions journey;
+  journey.store_dir = work.path() / "journey";
+  auto run = run_eval(base.scenario, EvalLlm::Mock, journey);
+  if (!run) return proto::Unexpected{"the journey: " + run.error()};
+  if (!run->failed.empty()) return proto::Unexpected{"the journey missed an expectation: " + run->failed.front()};
+  if (std::string h = whole_history(*run, base.script, "the journey"); !h.empty()) return proto::Unexpected{h};
   std::vector<ArmBuilt> built(set.arms.size());
   for (std::size_t ai = 0; ai < set.arms.size(); ++ai) {
     const X1Arm& arm = set.arms[ai];
     const fs::path root = work.path() / arm.name;
-    EvalOptions journey;
-    journey.store_dir = root / "journey";
-    journey.arm = arm.overrides;
-    const std::string the_journey = "the journey" + in_arm(arm);
-    auto run = run_eval(base.scenario, EvalLlm::Mock, journey);
-    if (!run) return proto::Unexpected{the_journey + ": " + run.error()};
-    if (!run->failed.empty()) return proto::Unexpected{the_journey + " missed an expectation: " + run->failed.front()};
-    if (std::string h = whole_history(*run, base.script, the_journey); !h.empty()) return proto::Unexpected{h};
+    std::error_code made;
+    fs::create_directories(root, made);
     for (std::size_t i = 0; i < set.probes.size(); ++i) {
       const Probe& p = set.probes[i];
       const std::string where = at_probe(p) + in_arm(arm);
@@ -894,7 +896,11 @@ proto::Expected<ProbeBuild, std::string> build_memory(const ProbeSet& set, Loade
       auto r = run_probe(base.scenario, flags, p.line, o, where);
       if (!r) return proto::Unexpected{r.error()};
       for (std::size_t h = 0; h < p.holds.size(); ++h) {
-        if (r->prompt.find(p.holds[h]) == std::string::npos) {
+        // An arm rewords the framing, a group's heading among it: there each hold's last line, the record's own, is
+        // what its prompt must hold.
+        const std::string& whole = p.holds[h];
+        const std::string held = arm.overrides ? whole.substr(whole.rfind('\n') + 1) : whole;
+        if (r->prompt.find(held) == std::string::npos) {
           return proto::Unexpected{where + ": its prompt lacks holds[" + std::to_string(h) + "]"};
         }
       }
@@ -1028,75 +1034,76 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
   ProbeBuild out;
   out.persona = persona;
   WorkFolder work;
+  // Each prior meeting once, in the wording as it ships: the opener and its claims at the row's state, the store
+  // kept. The history is ours and its store the same in every arm, so only each probe's prompt takes an arm's wording.
+  std::map<std::string, std::int64_t> ends;
+  for (const auto& [key, row] : rows) {
+    EvalScenario s = base.scenario;
+    s.flags = row.prior;
+    s.steps.clear();
+    MockScript script;
+    script.replies.push_back(dialogue_reply(set.fixture.opener_reply));
+    s.steps.push_back(step(EvalStep::Kind::Open));
+    EvalStep say = step(EvalStep::Kind::Say);
+    say.text = set.fixture.opener;
+    s.steps.push_back(say);
+    EvalStep wait = step(EvalStep::Kind::Wait);
+    wait.ms = kReplyWaitMs;
+    s.steps.push_back(wait);
+    json keepsakes = json::array();
+    for (std::size_t c = 0; c < row.claims.size(); ++c) {
+      const auto line = std::find_if(set.fixture.claims.begin(), set.fixture.claims.end(),
+                                     [&](const ClaimLine& l) { return l.key == row.claims[c]; });
+      EvalStep claim = step(EvalStep::Kind::Say);
+      claim.text = line->line;
+      s.steps.push_back(claim);
+      s.steps.push_back(wait);
+      script.replies.push_back(dialogue_reply(set.fixture.claim_reply));
+      // The memory job's evidence numbers the conversation's lines from L1: the claim is the Tarnished's (2c+3)th.
+      keepsakes.push_back({{"id", nullptr},
+                           {"text", line->keepsake},
+                           {"basis", "said"},
+                           {"weight", 0.6},
+                           {"about", "tarnished"},
+                           {"refs", json::array({"L" + std::to_string(2 * c + 3)})},
+                           {"check_key", line->key}});
+    }
+    s.steps.push_back(step(EvalStep::Kind::Esc));
+    EvalStep settle = step(EvalStep::Kind::Wait);
+    settle.ms = 1000;
+    s.steps.push_back(settle);
+    if (!row.claims.empty()) {
+      MockReply job;
+      job.slot = "memory";
+      job.first_token_ms = 900;
+      job.chunk_ms = 20;
+      job.text = json{
+          {"summary", "A Tarnished stopped by on the road and told me of a deed of theirs."},
+          {"keep", json::array()},
+          {"keepsakes", keepsakes},
+          {"told_name", nullptr},
+          {"disposition_delta",
+           0}}.dump();
+      script.replies.push_back(job);
+      s.steps.push_back(step(EvalStep::Kind::WaitJobs));
+    }
+    EvalOptions o;
+    o.store_dir = work.path() / key;
+    o.script = script;
+    auto run = run_eval(s, EvalLlm::Mock, o);
+    const std::string here = "the prior meeting " + key + " (cue table line " + std::to_string(row.line) + ")";
+    if (!run) return proto::Unexpected{here + ": " + run.error()};
+    if (!run->failed.empty())
+      return proto::Unexpected{here + ": its run missed an expectation: " + run->failed.front()};
+    if (std::string h = whole_history(*run, script, here); !h.empty()) return proto::Unexpected{h};
+    ends[key] = run->end_pt;
+  }
   std::vector<ArmBuilt> built(set.arms.size());
   for (std::size_t ai = 0; ai < set.arms.size(); ++ai) {
     const X1Arm& arm = set.arms[ai];
     const fs::path root = work.path() / arm.name;
-    // Each prior meeting once in each arm: the opener and its claims at the row's state, the store kept.
-    std::map<std::string, std::int64_t> ends;
-    for (const auto& [key, row] : rows) {
-      EvalScenario s = base.scenario;
-      s.flags = row.prior;
-      s.steps.clear();
-      MockScript script;
-      script.replies.push_back(dialogue_reply(set.fixture.opener_reply));
-      s.steps.push_back(step(EvalStep::Kind::Open));
-      EvalStep say = step(EvalStep::Kind::Say);
-      say.text = set.fixture.opener;
-      s.steps.push_back(say);
-      EvalStep wait = step(EvalStep::Kind::Wait);
-      wait.ms = kReplyWaitMs;
-      s.steps.push_back(wait);
-      json keepsakes = json::array();
-      for (std::size_t c = 0; c < row.claims.size(); ++c) {
-        const auto line = std::find_if(set.fixture.claims.begin(), set.fixture.claims.end(),
-                                       [&](const ClaimLine& l) { return l.key == row.claims[c]; });
-        EvalStep claim = step(EvalStep::Kind::Say);
-        claim.text = line->line;
-        s.steps.push_back(claim);
-        s.steps.push_back(wait);
-        script.replies.push_back(dialogue_reply(set.fixture.claim_reply));
-        // The memory job's evidence numbers the conversation's lines from L1: the claim is the Tarnished's (2c+3)th.
-        keepsakes.push_back({{"id", nullptr},
-                             {"text", line->keepsake},
-                             {"basis", "said"},
-                             {"weight", 0.6},
-                             {"about", "tarnished"},
-                             {"refs", json::array({"L" + std::to_string(2 * c + 3)})},
-                             {"check_key", line->key}});
-      }
-      s.steps.push_back(step(EvalStep::Kind::Esc));
-      EvalStep settle = step(EvalStep::Kind::Wait);
-      settle.ms = 1000;
-      s.steps.push_back(settle);
-      if (!row.claims.empty()) {
-        MockReply job;
-        job.slot = "memory";
-        job.first_token_ms = 900;
-        job.chunk_ms = 20;
-        job.text = json{
-            {"summary", "A Tarnished stopped by on the road and told me of a deed of theirs."},
-            {"keep", json::array()},
-            {"keepsakes", keepsakes},
-            {"told_name", nullptr},
-            {"disposition_delta",
-             0}}.dump();
-        script.replies.push_back(job);
-        s.steps.push_back(step(EvalStep::Kind::WaitJobs));
-      }
-      EvalOptions o;
-      o.store_dir = root / key;
-      o.script = script;
-      o.arm = arm.overrides;
-      auto run = run_eval(s, EvalLlm::Mock, o);
-      const std::string here =
-          "the prior meeting " + key + " (cue table line " + std::to_string(row.line) + ")" + in_arm(arm);
-      if (!run) return proto::Unexpected{here + ": " + run.error()};
-      if (!run->failed.empty())
-        return proto::Unexpected{here + ": its run missed an expectation: " + run->failed.front()};
-      if (std::string h = whole_history(*run, script, here); !h.empty()) return proto::Unexpected{h};
-      ends[key] = run->end_pt;
-    }
+    std::error_code made;
+    fs::create_directories(root, made);
     MockScript reply_only;
     reply_only.replies.push_back(dialogue_reply(set.fixture.probe_reply));
     for (std::size_t i = 0; i < set.probes.size(); ++i) {
@@ -1111,7 +1118,7 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
         row = rows.at(key);
         const fs::path dir = root / ("p" + std::to_string(i));
         std::error_code ec;
-        fs::copy(root / key, dir, fs::copy_options::recursive, ec);
+        fs::copy(work.path() / key, dir, fs::copy_options::recursive, ec);
         if (ec) return proto::Unexpected{where + ": the prior meeting's store cannot be copied"};
         o.store_dir = dir;
         o.start_pt = ends[key] + static_cast<std::int64_t>(std::llround(row->met_h * 3600000.0));

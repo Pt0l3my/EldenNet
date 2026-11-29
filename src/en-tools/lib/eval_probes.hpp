@@ -67,10 +67,12 @@
 //
 // Either set may hold arms, as X1's does (NPC §12.2): `[arm.<name>]` with `overrides = "arms/<name>"`, a folder of
 // prompts alone from the set's folder, loaded after the scenario's overrides; "positive", with no folder, is the
-// wording as it ships. Every probe is built in every arm, and a probe whose prompt an arm leaves unchanged is sent
-// once: the arm's own items are the probes whose messages it changes, each right after the shipped one, and an arm
-// that changes none is refused. The sheet holds each row as it came; the score reads each arm whole, its own items
-// with the shipped items of the probes it does not change (the same prompt), and gates on the shipped wording alone.
+// wording as it ships. The history (the journey, the prior meetings) is recorded once, in the shipped wording, as its
+// store is the same in every arm; each probe is rendered in every arm, and a probe whose prompt an arm leaves
+// unchanged is sent once: the arm's own items are the probes whose messages it changes, each right after the shipped
+// one, and an arm that changes none is refused. The sheet holds each row as it came; the score reads each arm whole,
+// its own items with the shipped items of the probes it does not change (the same prompt), and gates on the shipped
+// wording alone.
 //
 // An item's id is `<set>-<persona>-<code>`, with `-<arm>` for an arm's own; Jobrunner's result lines name it and
 // their run (run r is seed + r - 1).

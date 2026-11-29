@@ -20,6 +20,11 @@ scenario = "../scenarios/talk/c11-journey.toml"
 seed = 1
 seeds = 6
 
+# The memory block's framing in two arms (C11's first run): every probe again in arm grounded's wording of block 8,
+# which says what the persona's memory of the Tarnished is and carries a proved claim's proof plainly (arms/grounded/).
+[arm.grounded]
+overrides = "arms/grounded"
+
 # ---- The name the Tarnished gave ----
 
 [[probe]]

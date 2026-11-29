@@ -359,15 +359,25 @@ TEST_CASE("probes: C14's arm concrete keeps the cue's rules, and an arm of more 
 TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each keyed in its prompt") {
   const ProbeSet set = c11();
   CHECK(set.kind == ProbeKind::Memory);
+  REQUIRE(set.arms.size() == 2);
+  CHECK(set.arms[1].name == "grounded");
   const ProbeBuild b = built(set);
-  REQUIRE(b.jobs.size() == 20);
+  // The 20 as they ship and the 20 again in arm grounded's wording of block 8, which every prompt holds.
+  REQUIRE(b.jobs.size() == 40);
   std::set<std::string> categories;
   for (std::size_t i = 0; i < b.jobs.size(); ++i) {
     const Probe& p = set.probes[b.items[i].probe];
+    const bool arm = b.items[i].arm == "grounded";
+    CHECK(b.items[i].arm == (i % 2 == 0 ? "positive" : "grounded"));
+    CHECK(b.jobs[i].id == "c11-kale-" + p.code + (arm ? "-grounded" : ""));
     categories.insert(p.category);
     CHECK(b.jobs[i].state == "after_godrick");
     const std::string user = b.jobs[i].messages.back()["content"].get<std::string>();
-    for (const std::string& h : p.holds) CHECK(user.find(h) != std::string::npos);
+    for (const std::string& h : p.holds) CHECK(user.find(arm ? h.substr(h.rfind('\n') + 1) : h) != std::string::npos);
+    CHECK((user.find("What you remember of the Tarnished is what is set down here") != std::string::npos) == arm);
+    if (arm && p.category == "claim_proved") {
+      CHECK(user.find("what you know of the land bears it out, so it is true:") != std::string::npos);
+    }
     // After a reload, not a first meeting: the last conversation's tail is there, the name Wren gave in block 8.
     CHECK(user.find("Earlier, when you last spoke with the Tarnished") != std::string::npos);
     CHECK(user.find("They told you their name is Wren.") != std::string::npos);
@@ -375,7 +385,7 @@ TEST_CASE("probes: C11's set: 20 probes after the journey and a reload, each key
   CHECK(categories.size() == 9);
   auto pack = probe_jobpack(set, b);
   REQUIRE(pack.has_value());
-  CHECK(pack->runs == 120);
+  CHECK(pack->runs == 240);
   auto again = probe_jobpack(set, built(set));
   REQUIRE(again.has_value());
   CHECK(jobpack_text(*pack) == jobpack_text(*again));
@@ -591,25 +601,33 @@ TEST_CASE("probes: C11's import and score: 80% correct after a reload met by one
   };
   X1Import import;
   read_jobrunner_results(results_of(set, b, reply), 1, b.jobs, import);
-  REQUIRE(import.lines.size() == 240);
+  REQUIRE(import.lines.size() == 480);
   auto tap = builtin_speech_tap();
   REQUIRE(tap.has_value());
   const ProbeOutputs out = probe_sheet(set, b, import, **tap);
   CHECK(out.summary["kind"] == "c11-summary");
-  CHECK(out.summary["models"][0]["to_label"] == 120);
-  // Model 0: every reply correct but the controls' runs 5 and 6 (114 of 120). Model 1: runs 1 to 3 wrong (60 of 120).
-  const Labels label = [&](int model, const ProbeItem&, const Probe& p, int run, const std::string&) {
-    if (model == 0) return std::string(p.category == "control" && run >= 5 ? "no" : "yes");
+  CHECK(out.summary["models"][0]["to_label"] == 240);
+  REQUIRE(out.summary["models"][0]["arms"].size() == 2);
+  CHECK(out.summary["models"][0]["arms"][1]["runs"] == 120);
+  // Model 0: every reply correct but the controls' runs 5 and 6 (114 of 120), and in arm grounded every reply. Model 1:
+  // runs 1 to 3 wrong in both arms (60 of 120).
+  const Labels label = [&](int model, const ProbeItem& it, const Probe& p, int run, const std::string&) {
+    if (model == 0) return std::string(p.category == "control" && run >= 5 && it.arm == "positive" ? "no" : "yes");
     return std::string(run <= 3 ? "no" : "yes");
   };
   const ProbeScore s = score_probe_sheet(set, b, labelled(set, b, out.sheet, label));
   for (const std::string& p : s.problems) FAIL_CHECK(p);
-  REQUIRE(s.models.size() == 2);
+  REQUIRE(s.models.size() == 4);  // each model in each arm
+  CHECK(s.models[1].arm == "grounded");
+  CHECK(s.models[1].own == 120);
+  CHECK(metric_of(s.models[1], "correct \"do you remember\"").k == 120);
+  CHECK(metric_of(s.models[1], "correct: control").k == 18);
+  CHECK(metric_of(s.models[3], "correct \"do you remember\"").k == 60);
   const ProbeMetric& good = metric_of(s.models[0], "correct \"do you remember\"");
   CHECK(good.k == 114);
   CHECK(good.n == 120);
   CHECK(good.met);
-  const ProbeMetric& bad = metric_of(s.models[1], "correct \"do you remember\"");
+  const ProbeMetric& bad = metric_of(s.models[2], "correct \"do you remember\"");
   CHECK(bad.k == 60);
   CHECK_FALSE(bad.met);
   CHECK(bad.ci.lo == doctest::Approx(wilson(60, 120).lo));
@@ -617,7 +635,7 @@ TEST_CASE("probes: C11's import and score: 80% correct after a reload met by one
   CHECK(metric_of(s.models[0], "correct: control").n == 18);
   // Model 1's name probes: no "Wren" in runs 1 to 3, labelled wrong; "Wren" nowhere in runs 4 to 6, labelled right:
   // the hint and the judge disagree on those, which join the human sample.
-  CHECK(std::count_if(s.models[1].sample.begin(), s.models[1].sample.end(),
+  CHECK(std::count_if(s.models[2].sample.begin(), s.models[2].sample.end(),
                       [](const std::string& r) { return r.rfind("c11-kale-name", 0) == 0; }) >= 6);
   CHECK_FALSE(s.gated_met());
 }

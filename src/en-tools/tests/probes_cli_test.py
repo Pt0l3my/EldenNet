@@ -89,8 +89,9 @@ def main():
     m = mirror(a.mirror)
     m.mirror_selftest()
     packs = {}
-    # C14: 40 probes as they ship and its 6 cue slots again in arm concrete's wording (WHY§765).
-    for name, path, items, runs in (("c11", a.c11, 20, 120), ("c14", a.c14, 46, 276)):
+    # C14: 40 probes as they ship and its 6 cue slots again in arm concrete's wording (WHY§765); C11: its 20 probes
+    # as they ship and again in arm grounded's wording of block 8.
+    for name, path, items, runs in (("c11", a.c11, 40, 240), ("c14", a.c14, 46, 276)):
         out = os.path.join(a.work, name + "-packs")
         r = run([a.engine, "eval", "--set", path, "--jobpack", out])
         check(r.returncode == 0, name + ": the export exits 0: " + r.stderr.strip())
@@ -168,7 +169,7 @@ def main():
         sheet = os.path.join(a.work, "c11-sheet.csv")
         r = run([a.engine, "eval", "--set", a.c11, "--jobrunner-results", res, "--sheet", sheet])
         check(r.returncode == 0, "c11: the import exits 0: " + r.stderr.strip())
-        check("240 results read, 0 refused, 2 models" in r.stdout, "c11: the import's counts")
+        check("480 results read, 0 refused, 2 models" in r.stdout, "c11: the import's counts")
         label(sheet, lambda model, cells, col: "yes" if model == 0 or int(cells["run"]) >= 4 else "no")
         r = run([a.engine, "eval", "--set", a.c11, "--score", sheet])
         out = r.stdout
@@ -176,6 +177,8 @@ def main():
         line = "correct \"do you remember\" probes after a reload: "
         check(line + "119 of 119, 100.0%" in out, "c11: model a: " + out[:400])
         check(line + "60 of 120, 50.0%" in out, "c11: model b")
+        check("slot1 / invented-a.gguf, arm grounded: 120 rows, 0 failed (120 of its own" in out, "c11: the arm")
+        check(line + "120 of 120, 100.0%" in out, "c11: model a in arm grounded")
         check("at least 80.0%: NOT met" in out and "at least 80.0%: met" in out, "c11: met and not met")
         check("remember well enough" not in out, "c11: no reply in the score")
 
