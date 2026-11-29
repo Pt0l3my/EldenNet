@@ -2284,6 +2284,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     its layers' topics, `now_topic`, revision topic and `seen_command` on this PC; the tile cache holds 8,192 entries
     at most besides 32 MiB; a paired device holds at most 4 of a space's 8 waiting tile requests. Nothing for EldenNet.
     Pinned at 0.2.93 in v0.3's tenth slice (WHY§756), 0.2.88 to 0.2.93 together: no golden moved.
+- cy HDR in game (GraceUI 0.2.97) [done]
+  - refs: GraceUI:D321, WHY§757
+  - gives: GraceUI's D321, on main 2026-11-29 (GraceUI's docs/eldennet-changes.md §124): everything GraceUI draws,
+    EldenNet's panels and notices among it, is composited into an HDR back buffer (scRGB for a 16-bit float buffer,
+    HDR10 for a 10-bit one when the display is in HDR or `ui.hdr` is on), scaled to `ui.paper_white_nits` (203 by
+    default); the menu's backdrop is opaque in HDR. Nothing for EldenNet: panels stay sRGB, and NPC §10.7's HDR rules
+    are GraceUI's since G15. Which format and colour space the game's swap chain takes with its own HDR option on and
+    off is not known (WHY§757); a spike step for the compatibility matrix's HDR machine would tell.
 
 ### S11.3 EldenNet v0.2
 

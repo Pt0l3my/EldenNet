@@ -779,6 +779,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 754 | 2026-11-29 | With the scan by phases first and forty characters near, the scan makes four passes in every phase | FACT | #lodestar #harness |
 | 755 | 2026-11-29 | Round 23 looks for the menu's state and the loading count in every static's object | DECIDED | #lodestar |
 | 756 | 2026-11-29 | GraceUI pinned at 0.2.93; an older test header shown to work, as D315 says | FACT | #engine #graceui |
+| 757 | 2026-11-29 | Under Wine a flip-model swap chain takes both HDR formats and reads back; the game's own format is unknown | FACT | #graceui #hdr #wine |
 
 ## Entries
 
@@ -11142,3 +11143,17 @@ GraceUI D254, D274, engine 889f763
 - A fake game built on 157cbf2's test header (the one that read nothing from 0.2.87, WHY§749) passed eight of its
   GraceUI cases against 0.2.93's test DLL, between them reading every export the fake game uses: D315 holds. The newest
   test header is still taken at each pin.
+
+### 757. Under Wine a flip-model swap chain takes both HDR formats and reads back; the game's own format is unknown
+
+`2026-11-29` · FACT · `#graceui` `#hdr` `#wine` · refs: GraceUI:D321, WHY§157
+
+- GraceUI found under Wine with vkd3d (for its 0.2.97, HDR in game): a flip-model swap chain takes `ResizeBuffers` to
+  `R16G16B16A16_FLOAT` and to `R10G10B10A2_UNORM`, and reads back what was drawn into it; `IDXGIOutput6::GetDesc1`
+  reports an SDR colour space there. GraceUI's harness's hdr scenario relies on both.
+- What the game itself uses is not known. EldenNet's research has only a third-party overlay's documentation saying it
+  handles HDR's RGB10A2 targets (ER02 §6; LIKELY for the game's HDR option on, unverified), and nothing on the colour
+  space or on the format with HDR off. GraceUI cannot read the swap chain's colour space without a hook on
+  `SetColorSpace1`, which is not on its D102 list (WHY§157 left it for S4). A spike step on an HDR display, with
+  GraceUI's own log line of the back buffer's format at its first Present, HDR on and off, would settle whether `auto`
+  is right for the game.
