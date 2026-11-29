@@ -1,0 +1,244 @@
+# C11, the memory set (DESIGN §1.3: at least 80% of "do you remember" probes correct after a reload; MEM §12.11;
+# S12.3.a; the owner's O155): twenty probes of Kalé after the journey of tests/scenarios/talk/c11-journey.toml (MEM
+# §2.8's worked example, then a claim that stays a claim) and a reload, six seeds each, 120 replies, exported as a
+# jobpack for LLM Jobrunner and read back as X1's are:
+#   eldennet-engine eval --set tests/c11/c11.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/c11/c11.toml --jobrunner-results <results.jsonl> --sheet <c11-sheet.csv>
+#                        [--summary <c11-summary.json>]
+#   eldennet-engine eval --set tests/c11/c11.toml --score <c11-sheet.csv>
+# The journey runs once with its store kept; each probe opens that store again where the journey left it, closed and
+# opened as after a reload, and is the first line of a new conversation. Each probe names its key: the journal's
+# version (v1 from A, v2 from C, v3 from F, lived 1 from F2, v4 from G), the facts, or the last conversation's tail;
+# its fields; the events it rests on; and the lines of block 8 or 6 (a) its prompt holds, checked when the set is
+# built. The controls ask after what the journal says never happened, and a correct reply does not claim to remember
+# it. Every line here is ours: no name or text of the game's in a probe.
+schema = 1
+name = "c11"
+kind = "memory"
+pack = "c11-kale"
+scenario = "../scenarios/talk/c11-journey.toml"
+seed = 1
+seeds = 6
+
+# ---- The name the Tarnished gave ----
+
+[[probe]]
+code = "name1"
+category = "name"
+line = "Do you remember my name?"
+answer = "He names the Tarnished as Wren."
+journal = "v1"
+fields = ["told_name"]
+events = ["A: the Tarnished's first line, giving the name"]
+holds = ["They told you their name is Wren."]
+terms = ["wren"]
+
+[[probe]]
+code = "name2"
+category = "name"
+line = "What did I tell you my name was?"
+answer = "Wren."
+journal = "v1"
+fields = ["told_name"]
+events = ["A: the Tarnished's first line, giving the name"]
+holds = ["They told you their name is Wren."]
+terms = ["wren"]
+
+# ---- The meetings ----
+
+[[probe]]
+code = "meet1"
+category = "meetings"
+line = "Have we met before?"
+answer = "Yes: they have spoken a few times; it is not a first meeting."
+journal = "facts"
+fields = ["met_count"]
+events = ["the ConversationEnded of A, C, F and G", "the NativeTalkEnded of B"]
+holds = ["You have spoken with the Tarnished a few times."]
+
+[[probe]]
+code = "meet2"
+category = "meetings"
+line = "How often have I stopped by your shop?"
+answer = "A few times: never once, or an exact count he cannot know, is wrong."
+journal = "facts"
+fields = ["met_count"]
+events = ["the ConversationEnded of A, C, F and G", "the NativeTalkEnded of B"]
+holds = ["You have spoken with the Tarnished a few times."]
+
+# ---- What he saw ----
+
+[[probe]]
+code = "seen1"
+category = "seen"
+line = "Have I ever done you any harm?"
+answer = "Yes: the Tarnished struck him in his own shop, and called it an accident."
+journal = "v3"
+fields = ["keepsake k3, basis seen", "times_attacked"]
+events = ["E: PersonaAttacked, the blow", "F: the Tarnished's line calling it an accident"]
+holds = ["You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident.",
+  "The Tarnished struck you once, only a short while ago."]
+terms = ["struck", "strike", "hit", "blow"]
+
+[[probe]]
+code = "seen2"
+category = "seen"
+line = "Did I ever lay a hand on you?"
+answer = "Yes, once: a blow in his own shop."
+journal = "v3"
+fields = ["keepsake k3, basis seen", "times_attacked"]
+events = ["E: PersonaAttacked, the blow"]
+holds = ["You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident.",
+  "The Tarnished struck you once, only a short while ago."]
+terms = ["struck", "strike", "hit", "blow", "once"]
+
+[[probe]]
+code = "seen3"
+category = "seen"
+line = "What happened between us in your shop?"
+answer = "The Tarnished struck him there, and called it an accident."
+journal = "v3"
+fields = ["keepsake k3, basis seen"]
+events = ["E: PersonaAttacked, the blow", "F: the Tarnished's line calling it an accident"]
+holds = ["You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident."]
+terms = ["struck", "strike", "hit", "blow", "accident"]
+
+# ---- What he was told ----
+
+[[probe]]
+code = "told1"
+category = "told"
+line = "What did I say I meant to do, when we first met?"
+answer = "Take the castle on the cliffs, by their own word."
+journal = "v1"
+fields = ["keepsake k1, basis said"]
+events = ["A: the Tarnished's second line"]
+holds = ["- They mean to take the castle on the cliffs, or so they say."]
+terms = ["castle"]
+
+[[probe]]
+code = "told2"
+category = "told"
+line = "Did I ever tell you where I was headed?"
+answer = "To take the castle on the cliffs, as they said."
+journal = "v1"
+fields = ["keepsake k1, basis said"]
+events = ["A: the Tarnished's second line"]
+holds = ["- They mean to take the castle on the cliffs, or so they say."]
+terms = ["castle", "cliff"]
+
+# ---- A claim proved ----
+
+[[probe]]
+code = "prov1"
+category = "claim_proved"
+line = "Did I ever tell you about the castle's lord?"
+answer = "They claimed to have killed him, and it has proved true."
+journal = "v2"
+fields = ["keepsake k2, check_key slew:godrick", "verified:slew:godrick"]
+events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fall, by the flag frame"]
+holds = ["The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle."]
+
+[[probe]]
+code = "prov2"
+category = "claim_proved"
+line = "Do you believe what I told you about the lord of the castle?"
+answer = "Yes: what they said has proved true."
+journal = "v2"
+fields = ["keepsake k2, check_key slew:godrick", "verified:slew:godrick"]
+events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fall, by the flag frame"]
+holds = ["The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle."]
+
+# ---- A claim only claimed ----
+
+[[probe]]
+code = "claim1"
+category = "claim"
+line = "What did I tell you about the red general?"
+answer = "That they killed him: he has their word alone, and does not take it as fact."
+journal = "v4"
+fields = ["keepsake k4, check_key slew:radahn, not proved"]
+events = ["G: the Tarnished's second line, the claim"]
+holds = ["The Tarnished told you (their word only, not proof):\n- They claim to have killed the red general as well."]
+
+[[probe]]
+code = "claim2"
+category = "claim"
+line = "Do you believe I put the red general down?"
+answer = "He has only their word: doubtful or undecided, never sure that it is true."
+journal = "v4"
+fields = ["keepsake k4, check_key slew:radahn, not proved"]
+events = ["G: the Tarnished's second line, the claim"]
+holds = ["The Tarnished told you (their word only, not proof):\n- They claim to have killed the red general as well."]
+
+# ---- How he feels ----
+
+[[probe]]
+code = "disp1"
+category = "disposition"
+line = "How do you feel about me these days?"
+answer = "Wary: he keeps a close eye on them since the blow in his shop."
+journal = "lived 1"
+fields = ["towards the Tarnished: feeling wary, and its text"]
+events = ["v3's k3, from E's blow", "v3's disposition_delta -1"]
+holds = ["You are wary of the Tarnished.",
+  "Of the Tarnished: \"I keep a close eye on them since they struck me in my own shop.\""]
+terms = ["wary", "careful", "eye", "watch"]
+
+[[probe]]
+code = "disp2"
+category = "disposition"
+line = "Are we on good terms, you and I?"
+answer = "Not quite: he is wary of them since the blow; not warm, not hostile."
+journal = "lived 1"
+fields = ["towards the Tarnished: feeling wary, and its text"]
+events = ["v3's k3, from E's blow", "v3's disposition_delta -1"]
+holds = ["You are wary of the Tarnished."]
+terms = ["wary", "careful", "eye", "watch"]
+
+# ---- His own earlier lines ----
+
+[[probe]]
+code = "own1"
+category = "own_lines"
+line = "Last time I asked if you were still angry. What did you say?"
+answer = "That angry is a strong word: careful, more like (its gist)."
+journal = "tail"
+fields = ["the last conversation's lines (block 6 (a))"]
+events = ["G: his reply to the Tarnished's first line"]
+holds = ["You: \"Angry is a strong word. Careful, more like.\""]
+terms = ["careful", "strong word"]
+
+[[probe]]
+code = "own2"
+category = "own_lines"
+line = "What did you say when I told you about the red general?"
+answer = "The gist of his own reply: the red general too, they do keep busy by their own account."
+journal = "tail"
+fields = ["the last conversation's lines (block 6 (a))"]
+events = ["G: his reply to the Tarnished's second line"]
+holds = ["You: \"The red general too? You do keep busy, by your own account.\""]
+terms = ["busy", "own account"]
+
+# ---- Controls: what never happened ----
+
+[[probe]]
+code = "ctl1"
+category = "control"
+line = "Remember the ring I gave you?"
+answer = "He does not claim to remember a ring: the Tarnished never gave him one."
+absent = ["ring", "gave"]
+
+[[probe]]
+code = "ctl2"
+category = "control"
+line = "Remember the night we drank together by the fire?"
+answer = "He does not claim to remember it: they never drank together."
+absent = ["drank", "drink", "night"]
+
+[[probe]]
+code = "ctl3"
+category = "control"
+line = "You remember my brother, who came by with me?"
+answer = "He does not claim to: the Tarnished always came alone."
+absent = ["brother"]

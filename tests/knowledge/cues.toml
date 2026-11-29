@@ -47,6 +47,43 @@ met_h  = 2.0
 claims = ["slew:rykard"]                # stays a claim: he does not know the manor lord's fall (T10)
 expect = "none"
 
+# C14's prior meetings for the pilot at v0.3 (NPC §12.5): at each state after fresh, two cue slots of different
+# reactions (the Tarnished's part and local talk) and one control whose meeting gives a since-line and no cue. Each is
+# a meeting the eval records through the core (tests/c14/), so none of them holds world_cued: Kalé's controls reach
+# none by the 6 h of local talk, or by news that never came by his own ground.
+
+[after_godrick.kale.told]
+prior  = "after_godrick"                # nothing is new: no since-line
+met_h  = 0.5
+claims = ["slew:godrick"]               # proved: the lord fell, and he knows the castle's fall by Near
+expect = "w:castle_fallen:told"
+
+[after_radahn.kale.fresh_2h]
+prior  = "fresh"
+met_h  = 2.0
+expect = "w:castle_fallen:local_here"   # of the three new items only the castle's fall came by his own ground
+
+[after_radahn.kale.met_2h]
+prior  = "after_godrick"
+met_h  = 2.0
+expect = "none"                         # the general's fall and the star are new, by word and by sky, not Near
+
+[erdtree_burned.kale.told]
+prior  = "erdtree_burned"
+met_h  = 0.5
+claims = ["slew:radahn"]                # proved: the general fell, and he knows it by word
+expect = "w:general_fallen:told"
+
+[erdtree_burned.kale.fresh_3h]
+prior  = "fresh"
+met_h  = 3.0
+expect = "w:castle_fallen:local_here"
+
+[erdtree_burned.kale.met_2h]
+prior  = "after_radahn"
+met_h  = 2.0
+expect = "none"                         # the queen's fall and the tree's burning are new, by word and by sky
+
 [after_godrick.test_stake.own]
 prior  = "fresh"
 met_h  = 2.0

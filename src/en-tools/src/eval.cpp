@@ -4,6 +4,10 @@
 //   eldennet-engine eval --set <x1.toml> --jobpack <folder>
 //   eldennet-engine eval --set <x1.toml> --jobrunner-results <results.jsonl> [--jobrunner-results ...]
 //                        [--report FILE] [--summary FILE] [--questions FILE]
+//   eldennet-engine eval --set <c11.toml | c14.toml> --jobpack <folder>
+//   eldennet-engine eval --set <c11.toml | c14.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
+//                        [--summary FILE]
+//   eldennet-engine eval --set <c11.toml | c14.toml> --score <sheet.csv>
 //   eldennet-engine mockllm --script <mock.toml> [--requests N]
 //
 // `eval` runs a scripted conversation (tests/scenarios/talk/) through the real core against a scripted model (mock)
@@ -19,9 +23,15 @@
 // their prompts (model text), each only where its flag says. What it prints is numbers and the servers' and models'
 // bounded names.
 //
-// Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused, or
-// the script is good (mockllm); 1 an expectation failed, a scripted run of the set did not hold our history, or a
-// result line was refused; 2 a usage error, or an input that cannot be read, parsed or loaded, or an output that
+// With a probe set (C11's memory set, C14's awareness set: eval_probes.hpp, whose `kind` says which), --jobpack writes
+// its one jobpack; --jobrunner-results reads Jobrunner's results back and writes the judging sheet (CSV, model text)
+// with --sheet and the numbers-only summary with --summary, printing the rule's part; --score reads the sheet back once
+// labelled and prints each metric with its n and Wilson 95% interval against its target, and the human sample's rows.
+//
+// Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,
+// every gated metric was met (--score), or the script is good (mockllm); 1 an expectation failed, a scripted run of
+// the set did not hold our history, a result line was refused, or a gated metric was not met; 2 a usage error, or an
+// input that cannot be read, parsed or loaded (a sheet with a row refused or unlabelled among them), or an output that
 // cannot be written.
 #include <cstdio>
 #include <filesystem>
@@ -31,6 +41,7 @@
 
 #include <vector>
 
+#include "eval_probes.hpp"
 #include "eval_run.hpp"
 #include "eval_x1.hpp"
 #include "golden_run.hpp"
@@ -46,6 +57,10 @@ void eval_usage() {
       "       eldennet-engine eval --set <x1.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <x1.toml> --jobrunner-results <results.jsonl> [--jobrunner-results ...]\n"
       "                            [--report FILE] [--summary FILE] [--questions FILE]\n"
+      "       eldennet-engine eval --set <c11.toml|c14.toml> --jobpack <folder>\n"
+      "       eldennet-engine eval --set <c11.toml|c14.toml> --jobrunner-results <results.jsonl> [...]\n"
+      "                            [--sheet FILE] [--summary FILE]\n"
+      "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv>\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
       "  --llm recorded  the scenario's recorded model events (its `recorded` file)\n"
       "  --arm FOLDER    an overrides folder after the scenario's (the positive-wording arm's former prompts)\n"
@@ -54,8 +69,10 @@ void eval_usage() {
       "  --jobpack DIR   write the set's jobpacks for LLM Jobrunner there, one <pack>.jobpack.json each\n"
       "  --jobrunner-results FILE  a results.jsonl from a Jobrunner zip, read back through the speech\n"
       "  --summary FILE  the numbers-only summary; --questions FILE the test questions' replies with their prompts\n"
-      "exit codes: 0 done; 1 an expectation failed, the set's history did not hold, or a result line was refused;\n"
-      "            2 usage, an input, or an output\n",
+      "  --sheet FILE    a probe set's judging sheet (CSV): it holds the replies, so keep it local\n"
+      "  --score FILE    a probe set's sheet, labelled: each metric with its n and Wilson 95% interval\n"
+      "exit codes: 0 done; 1 an expectation failed, the set's history did not hold, a result line was refused,\n"
+      "            or a gated metric was not met; 2 usage, an input (a sheet's row unlabelled), or an output\n",
       stderr);
 }
 
@@ -143,8 +160,72 @@ int run_x1(const std::string& set_path, const std::optional<std::string>& jobpac
   return import.refused.empty() ? 0 : 1;
 }
 
+int run_probes(const std::string& set_path, const std::string& text, const std::optional<std::string>& jobpack,
+               const std::vector<std::string>& results, const std::optional<std::string>& sheet,
+               const std::optional<std::string>& summary, const std::optional<std::string>& score) {
+  auto set = en::tools::parse_probe_set(text, fs::path(set_path).parent_path());
+  if (!set) {
+    std::fprintf(stderr, "eval: the set: %s\n", set.error().c_str());
+    return 2;
+  }
+  auto build = en::tools::build_probe_items(*set);
+  if (!build) {
+    std::fprintf(stderr, "eval: the set: %s\n", build.error().c_str());
+    return 1;
+  }
+  if (jobpack) {
+    auto pack = en::tools::probe_jobpack(*set, *build);
+    if (!pack) {
+      std::fprintf(stderr, "eval: %s\n", pack.error().c_str());
+      return 1;
+    }
+    std::error_code ec;
+    fs::create_directories(*jobpack, ec);
+    const std::string bytes = en::tools::jobpack_text(*pack);
+    if (!write_file(fs::path(*jobpack) / (pack->name + ".jobpack.json"), bytes)) {
+      std::fputs("eval: the jobpack cannot be written\n", stderr);
+      return 2;
+    }
+    std::printf("jobpack %s: %zu items, %zu runs per server, %zu bytes\n", pack->name.c_str(), pack->items, pack->runs,
+                bytes.size());
+    return 0;
+  }
+  if (score) {
+    const auto body = en::tools::read_file(*score, std::size_t{64} << 20);
+    if (!body) {
+      std::fputs("eval: the sheet cannot be read, or is larger than 64 MB\n", stderr);
+      return 2;
+    }
+    const en::tools::ProbeScore s = en::tools::score_probe_sheet(*set, *build, *body);
+    std::fputs(s.printed.c_str(), stdout);
+    if (!s.problems.empty()) return 2;
+    return s.gated_met() ? 0 : 1;
+  }
+  auto tap = en::tools::builtin_speech_tap();
+  if (!tap) {
+    std::fprintf(stderr, "eval: %s\n", tap.error().c_str());
+    return 2;
+  }
+  en::tools::X1Import import;
+  for (std::size_t f = 0; f < results.size(); ++f) {
+    const auto body = en::tools::read_file(results[f], en::tools::kResultsFileMax);
+    if (!body) {
+      std::fprintf(stderr, "eval: results file %zu cannot be read, or is larger than 64 MB\n", f + 1);
+      return 2;
+    }
+    en::tools::read_jobrunner_results(*body, f + 1, build->jobs, import);
+  }
+  const en::tools::ProbeOutputs out = en::tools::probe_sheet(*set, *build, import, **tap);
+  std::fputs(out.printed.c_str(), stdout);
+  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
 int run_eval(int argc, char** argv) {
-  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions;
+  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score;
   std::vector<std::string> results;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
@@ -169,6 +250,10 @@ int run_eval(int argc, char** argv) {
       summary = argv[++i];
     } else if (a == "--questions" && more && !questions) {
       questions = argv[++i];
+    } else if (a == "--sheet" && more && !sheet) {
+      sheet = argv[++i];
+    } else if (a == "--score" && more && !score) {
+      score = argv[++i];
     } else if (a.rfind("--", 0) == 0 || scenario) {
       eval_usage();
       return 2;
@@ -177,17 +262,27 @@ int run_eval(int argc, char** argv) {
     }
   }
   if (set) {
+    const bool single = scenario || llm || arm;
+    const auto text = en::tools::read_file(*set, 256 * 1024);
+    if (text && en::tools::probe_set_kind(*text)) {
+      // A probe set: exactly one of --jobpack, --jobrunner-results and --score; the sheet and summary with the import.
+      const int modes = (jobpack ? 1 : 0) + (results.empty() ? 0 : 1) + (score ? 1 : 0);
+      if (modes != 1 || single || report || questions || ((sheet || summary) && results.empty())) {
+        eval_usage();
+        return 2;
+      }
+      return run_probes(*set, *text, jobpack, results, sheet, summary, score);
+    }
     // X1: exactly one of --jobpack and --jobrunner-results, and none of the single scenario's flags.
     const bool one = jobpack.has_value() != !results.empty();
-    const bool single = scenario || llm || arm;
     const bool outputs = report || summary || questions;
-    if (!one || single || (jobpack && outputs)) {
+    if (!one || single || (jobpack && outputs) || sheet || score) {
       eval_usage();
       return 2;
     }
     return run_x1(*set, jobpack, results, report, summary, questions);
   }
-  if (jobpack || !results.empty() || summary || questions) {
+  if (jobpack || !results.empty() || summary || questions || sheet || score) {
     eval_usage();
     return 2;
   }

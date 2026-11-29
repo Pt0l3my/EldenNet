@@ -179,6 +179,7 @@ struct EvalTurn {
   std::vector<std::size_t> attempts;        // its reply attempts, by index into EvalRun::attempts, in order
   std::vector<proto::Message> prompt;       // its first request's messages, as the prompt rendered them
   std::string flags;                        // the fixture flag state the world was in, or "" for none
+  std::string cue;                          // the item its reply's request was cued with (MEM §12.13), or ""
   // Its reply's first try (the last attempt opened before any regeneration, after a Reset), and its regeneration.
   [[nodiscard]] std::optional<std::size_t> first_try(const std::vector<TapAttempt>& all) const;
   [[nodiscard]] std::optional<std::size_t> regeneration(const std::vector<TapAttempt>& all) const;
@@ -199,6 +200,7 @@ struct EvalRun {
   std::size_t background = 0;  // the memory job's requests (v0.3)
   std::vector<std::string> failed;  // each expectation that failed: "line 30: npc_lines is 0, expected 1"
   std::vector<std::int64_t> step_pt;  // each step's play time as it began, ms (the oracle's cuts, MEM §9.6)
+  std::int64_t end_pt = 0;            // the play time when the run ended, ms: where a save left then is loaded again
 };
 
 enum class EvalLlm : std::uint8_t { Mock, Recorded };
@@ -211,6 +213,9 @@ struct EvalOptions {
   // save's play time when the world first loads (600,000 ms when none).
   std::optional<std::filesystem::path> store_dir;
   std::optional<std::int64_t> start_pt;
+  // A scripted model's script given whole, in place of the scenario's `mock` file (the probe sets' runs, whose lines
+  // the tool writes: eval_probes.hpp).
+  std::optional<MockScript> script;
 };
 
 // Runs the scenario through a fresh core loaded with the built-in content, the scenario's overrides and the arm's, in

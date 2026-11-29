@@ -99,6 +99,7 @@ struct X1Item {
   std::string id, pack, kind, arm, persona, register_name, scenario, code, state;
   std::size_t turn = 0;  // from 1, in its scenario
   int repeat = 1;
+  std::optional<int> seed;       // its first run's seed (Jobrunner gives run r seed + r - 1); X1's items have none
   std::string player;            // the Tarnished's line, ours
   nlohmann::json messages;       // as a server is sent them
   ReplyContext context;          // the line's first try's, from the scripted run
@@ -127,6 +128,15 @@ struct X1Jobpack {
                                                                               const std::vector<X1Item>& items);
 // The bytes Jobrunner reads: the JSON in UTF-8, with a final newline.
 [[nodiscard]] std::string jobpack_text(const X1Jobpack& pack);
+// One jobpack of the items given, in their order, with the dialogue slot's sampling as its defaults and `server: "*"`:
+// each item its id, messages, and its repeat and seed where set; checked against JobpackCaps (X1's and the probe sets',
+// eval_probes.hpp).
+[[nodiscard]] proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name,
+                                                                   const std::string& description,
+                                                                   const std::vector<const X1Item*>& items);
+
+// The same words in the same order, whatever the spaces between them: a scripted reply shown whole, as written.
+[[nodiscard]] bool same_words(std::string_view a, std::string_view b);
 
 // ---- The import ----
 

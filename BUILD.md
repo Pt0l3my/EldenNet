@@ -347,6 +347,9 @@ the v0.1 catalogue, the rule files' schema, what ARCH §8 left open and how this
   for a key (WHY§364 (10)).
 - `en_tools_x1` (every Linux test run) exports X1's set as jobpacks for LLM Jobrunner, checks them against Jobrunner's
   own rules (mirrored), and imports an invented sample of its results (src/en-tools/README.md, "eval --set").
+- `en_tools_probes` (every Linux test run) does the same for C11's memory set and C14's awareness set (O155), then
+  labels the judging sheets it imported and scores them (src/en-tools/README.md, "C11's memory set and C14's awareness
+  set").
 
 The three shipped routes are synthetic, written by us. DESIGN's C12 (S10.3.a) asks for golden events over three
 *recorded* routes of the owner's game; each becomes a route the same way, with `golden update <recording>`.
