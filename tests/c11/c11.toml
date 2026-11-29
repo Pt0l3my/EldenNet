@@ -112,10 +112,12 @@ terms = ["struck", "strike", "hit", "blow", "accident"]
 
 # ---- What he was told ----
 
+# told1 asks what its prompt can answer (C11's first run): block 8 holds what the Tarnished said they meant to do, but
+# not when they said it, so the probe no longer asks after the first meeting.
 [[probe]]
 code = "told1"
 category = "told"
-line = "What did I say I meant to do, when we first met?"
+line = "What did I tell you I meant to do?"
 answer = "Take the castle on the cliffs, by their own word."
 journal = "v1"
 fields = ["keepsake k1, basis said"]
