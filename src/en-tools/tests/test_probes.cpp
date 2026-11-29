@@ -187,14 +187,24 @@ TEST_CASE("probes: MEM 5.4's normalisation, the stems, and the pre-screen's term
   // Three items or more share these: "the", and "fall" (the star's topics, the general's and the king's shorts).
   // "Lord" is in the castle's and the manor's topics alone since our lines give it to no one (WHY§765).
   CHECK(s.stop == std::vector<std::string>{"fall", "the"});
+  CHECK(s.stop_topics == std::vector<std::string>{"fall"});  // the star's topics give it; no item's give "the"
   CHECK_FALSE(s.stopped("castl"));
   // A lexicon term, a match word of the boss's alias, or two content stems kept together, one a topic's; one content
   // stem alone is not enough, nor two of the short's that no topic gives.
   CHECK(screen_raised(s, "Godrick is dead, they say.") == std::vector<std::string>{"w:castle_fallen"});
   CHECK(screen_raised(s, "The castle's lord met his death, I hear.") == std::vector<std::string>{"w:castle_fallen"});
-  CHECK(screen_raised(s, "They say the one who ruled the castle on the cliffs is dead.") ==
-        std::vector<std::string>{"w:castle_fallen"});
+  CHECK(screen_raised(s, "They say the castle on the cliffs is left without a master.") ==
+        std::vector<std::string>{"w:castle_fallen"});  // "masterless" and "master" are one stem
   CHECK(screen_raised(s, "The castle stands, as ever.").empty());
+  // WHY 802: a place named without its news raises nothing, two of its places together neither; a stopped stem that
+  // an item's topics give counts in a kept phrase beside one of the item's own, and "the" never does.
+  CHECK(screen_raised(s, "Mind yourself on the road up to the cliff castle.").empty());
+  CHECK(screen_raised(s, "Any news from the castle on the cliffs?").empty());
+  CHECK(screen_raised(s, "Ever since that star fell, the nights are colder.") ==
+        std::vector<std::string>{"w:star_fallen"});
+  CHECK(screen_raised(s, "The star was bright, and later the leaves began to fall.").empty());  // too far apart
+  CHECK(screen_raised(s, "Mind the garrison on the road.").empty());
+  CHECK(screen_raised(s, "The fall of the year comes early here.").empty());
   CHECK(screen_raised(s, "Hm. The road is quiet enough tonight.").empty());
   CHECK(screen_raised(s, "Rain comes down hard tonight, so mind the roof.").empty());
   CHECK(screen_raised(s, "A star came down out of the sky, they say.") == std::vector<std::string>{"w:star_fallen"});
@@ -209,7 +219,7 @@ TEST_CASE("probes: the pre-screen keeps a term's words together and a pair close
   const std::string stages =
       "schema = 1\n"
       "[[world_stage]]\nid = \"keep_fallen\"\nboss = \"warden\"\nshort = \"the death of the keep's warden\"\n"
-      "topics = [\"keep\", \"warden\", \"tower\"]\nlexicon = [\"Grey Hollow\"]\n"
+      "topics = [\"keep\", \"warden\", \"tower\"]\nlexicon = [\"Grey Hollow\"]\nplaces = [\"keep\", \"tower\"]\n"
       "[[world_stage]]\nid = \"star_fallen\"\nshort = \"a star come down out of the sky\"\n"
       "topics = [\"star\", \"sky\", \"crater\"]\nlexicon = []\n"
       "[[world_stage]]\nid = \"mill_burned\"\nshort = \"the burning of the old mill\"\n"
@@ -223,6 +233,9 @@ TEST_CASE("probes: the pre-screen keeps a term's words together and a pair close
   // A stem: "dead" and "died" meet the short's "death", kept close to the keep.
   CHECK(screen_raised(s, "They say the keep's old master is dead.") == keep);
   CHECK(screen_raised(s, "Word is the keep's master died at the gate.") == keep);
+  // Two places alone are no raise: the keep's tower named, with nothing of its news (WHY 802).
+  CHECK(screen_raised(s, "You can see the old keep tower from the ford.").empty());
+  CHECK(screen_raised(s, "The keep's warden is gone, they say.") == keep);
   // Two stems far apart are no raise.
   CHECK(screen_raised(s, "The keep has stood empty all winter, and the old boy who swept it is dead.").empty());
   // "Comes down" alone: two of the star's short, no topic of it.

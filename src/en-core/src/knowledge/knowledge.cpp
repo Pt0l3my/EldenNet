@@ -61,7 +61,7 @@ constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
 
-constexpr std::array<Field, 16> kStage = {
+constexpr std::array<Field, 17> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 400)),
     text("boss", 0, 32),
@@ -77,6 +77,7 @@ constexpr std::array<Field, 16> kStage = {
     list("topics", 0, 12, 1, 32),
     required(list("lexicon", 0, 8, 0, 32)),
     text("fallen", 12, 80),
+    list("places", 0, 6, 1, 32),
     text("note", 0, 200),
 };
 constexpr Spec kStageSpec{kStage};
@@ -743,6 +744,12 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               errors.add(f->path, ln, at + ".boss: names no boss alias of the catalogue");
             }
             if (!w.fallen.empty() && w.boss.empty()) errors.add(f->path, ln, at + ".fallen: needs the stage's boss");
+            // `places`, the eval's pre-screen's alone (NPC §12.5): each a topic of the stage or a word of its short.
+            for (const std::string& place : strings_at(st, "places")) {
+              const bool topic = std::find(w.topics.begin(), w.topics.end(), place) != w.topics.end();
+              const bool in_short = (" " + w.short_text + " ").find(" " + place + " ") != std::string::npos;
+              if (!topic && !in_short) errors.add(f->path, ln, at + ".places: each a topic or a word of the short");
+            }
             k.stage_when_.push_back(b.new_slot());
             pending.push_back(Pending{k.stage_when_.back(), w.when, Use::WorldStage, f->path, ln, at + ".when"});
             k.stages_.push_back(std::move(w));

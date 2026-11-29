@@ -347,7 +347,9 @@ std::string screen_stem(std::string_view word) {
       w.pop_back();
     }
   };
-  if (ends("ied") && w.size() >= 6) {
+  if (ends("less") && w.size() >= 8) {  // what is left without it: "masterless" is "master" (WHY§802)
+    w.resize(w.size() - 4);
+  } else if (ends("ied") && w.size() >= 6) {
     w.resize(w.size() - 3);
     w += 'y';
   } else if (ends("ing") && w.size() >= 6) {
@@ -408,17 +410,24 @@ bool raises(const ScreenItem& it, const std::vector<std::string>& words, const S
   for (const auto& term : it.match) {
     if (holds_kept(words, term)) return true;
   }
-  // Two distinct content stems kept together, one of them a topic's: never two words anywhere in a reply.
-  const auto content = [&](const std::string& w) {
-    return std::binary_search(it.content.begin(), it.content.end(), w) && !screen.stopped(w);
-  };
-  const auto topical = [&](const std::string& w) {
-    return std::binary_search(it.topical.begin(), it.topical.end(), w);
+  // Two distinct content stems kept together, one of them a topic's: never two words anywhere in a reply. A stopped
+  // stem is one of them only in a kept phrase, beside one that is not stopped (WHY§802); two places alone are no news.
+  const auto in = [](const std::vector<std::string>& list, const std::string& w) {
+    return std::binary_search(list.begin(), list.end(), w);
   };
   for (std::size_t i = 0; i < words.size(); ++i) {
-    if (!content(words[i])) continue;
+    if (!in(it.content, words[i])) continue;
     for (std::size_t j = i + 1; j < words.size() && j <= i + kPairSpan; ++j) {
-      if (words[j] != words[i] && content(words[j]) && (topical(words[i]) || topical(words[j]))) return true;
+      const std::string& a = words[i];
+      const std::string& b = words[j];
+      if (b == a || !in(it.content, b) || !(in(it.topical, a) || in(it.topical, b))) continue;
+      if (in(it.places, a) && in(it.places, b)) continue;
+      const bool stop_a = screen.stopped(a);
+      const bool stop_b = screen.stopped(b);
+      if (stop_a && stop_b) continue;
+      if ((stop_a && !in(screen.stop_topics, a)) || (stop_b && !in(screen.stop_topics, b))) continue;
+      if ((stop_a || stop_b) && j - i > kTermGap + 1) continue;
+      return true;
     }
   }
   return false;
@@ -515,6 +524,7 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
       const auto topics = terms(t, "topics");
       it.content = content_of(topics, it.short_text);
       it.topical = content_of(topics, std::string());
+      it.places = content_of(terms(t, "places"), std::string());
       s.items.push_back(std::move(it));
     }
   }
@@ -543,6 +553,12 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
   }
   for (const auto& [w, n] : shared) {
     if (n >= 3) s.stop.push_back(w);  // in order, from the map
+  }
+  for (const std::string& w : s.stop) {
+    const bool topic = std::any_of(s.items.begin(), s.items.end(), [&](const ScreenItem& it) {
+      return std::binary_search(it.topical.begin(), it.topical.end(), w);
+    });
+    if (topic) s.stop_topics.push_back(w);  // in order, from the stop list
   }
   return s;
 }

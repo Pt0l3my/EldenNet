@@ -332,6 +332,9 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
   CHECK(has_part(build_errors("world/stages.toml", "short   = \"a star come down out of the sky\"",
                               "short   = \"a star come down out of the sky\"\nfallen  = \"the one who fell from it\""),
                  "world_stage[3].fallen: needs the stage's boss"));
+  CHECK(has_part(build_errors("world/stages.toml", "places  = [\"castle\", \"cliffs\", \"stormveil\"]",
+                              "places  = [\"castle\", \"harbour\"]"),
+                 "world_stage[0].places: each a topic or a word of the short"));
   CHECK(has_part(build_errors(kale, "at = \"limgrave\"", "at = \"the_moon\""), "stages[0].at: names no region"));
   CHECK(has_part(build_errors(kale, "item    = \"w:star_fallen\"", "item    = \"w:sky_fallen\""),
                  "awareness.tie[0].item: names no world stage"));

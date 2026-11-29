@@ -144,7 +144,11 @@ inline constexpr std::string_view kPositiveArm = "positive";
 // `lexicon` or of its boss alias's `match` words, a term of several words as its words kept together in order (each
 // at most kTermGap words after the one before), or two distinct content stems of its `topics` and `short` kept
 // together (at most kPairSpan words apart), one of them a topic's: never two words anywhere in a reply. A content stem
-// has three letters or more; the stop list is the content stems three or more items share.
+// has three letters or more; the stop list is the content stems three or more items share. Since WHY§802 a stopped
+// stem that some item's topics give (a word of news such as "fall", never one such as "the") still counts as one of
+// the two inside a kept phrase, at most kTermGap words from one of the item's own stems that is not stopped ("that
+// star fell" raises the star), and two of the item's `places` alone raise nothing (a place named without its news:
+// "the cliff castle").
 inline constexpr std::size_t kTermGap = 2;   // other words allowed between two words of a term
 inline constexpr std::size_t kPairSpan = 4;  // the most positions two content stems may stand apart
 struct ScreenItem {
@@ -153,16 +157,19 @@ struct ScreenItem {
   std::vector<std::vector<std::string>> lexicon, match;  // stems
   std::vector<std::string> content;  // sorted, unique (not a std::set: Expected moves only what moves without throwing)
   std::vector<std::string> topical;  // sorted, unique: the content stems its topics give (a step has none)
+  std::vector<std::string> places;   // sorted, unique: the stems of its `places`, words that name a place
 };
 struct Screen {
   std::vector<ScreenItem> items;
-  std::vector<std::string> stop;  // sorted, unique
+  std::vector<std::string> stop;         // sorted, unique
+  std::vector<std::string> stop_topics;  // sorted, unique: the stopped stems some item's topics give
   [[nodiscard]] bool stopped(const std::string& word) const;
 };
 [[nodiscard]] std::vector<std::string> screen_words(std::string_view text);
 // A normalised word's stem: an irregular form's family (our own short list: die, fall, come, burn, strike, slay,
-// shake, bring, lose), else the word less -ied (to y), -ing or -ed (a doubled consonant undoubled, but l, s and z),
-// else less a final e; a word of three letters or fewer, and what a cut would leave shorter, stays as it is.
+// shake, bring, lose), else the word less -less (of eight letters or more), -ied (to y), -ing or -ed (a doubled
+// consonant undoubled, but l, s and z), else less a final e; a word of three letters or fewer, and what a cut would
+// leave shorter, stays as it is.
 [[nodiscard]] std::string screen_stem(std::string_view word);
 [[nodiscard]] std::vector<std::string> screen_stems(std::string_view text);  // screen_words, each to its stem
 // The items the reply raises, in the screen's order.

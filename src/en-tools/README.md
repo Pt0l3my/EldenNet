@@ -578,11 +578,15 @@ prompt rendered by the real core after a recorded history of ours, and each item
   lexicon, boss alias or two content words of an item's topics and short); for C11, the replies holding a probe's
   hint terms. Since WHY§765 the pre-screen reads stems and phrases kept together: after MEM §5.4's normalisation
   every word, the reply's and the terms', goes to its stem (`screen_stem`: an irregular family of our own, so dead,
-  death, died and dies are one, then -ied, -ing, -ed and a final e); a term of several words matches only as its
-  words in order, each at most two words after the one before; and the two content stems must stand at most four
+  death, died and dies are one, then -less, -ied, -ing, -ed and a final e); a term of several words matches only as
+  its words in order, each at most two words after the one before; and the two content stems must stand at most four
   words apart, one of them a topic's, never two words anywhere in a reply (so "comes down" alone is not the star).
-  The stop list is the content stems three or more items share: "the" and "fall" in the shipped content. A track
-  step, which has no topics, is raised by its lexicon alone.
+  The stop list is the content stems three or more items share: "the" and "fall" in the shipped content. Since
+  WHY§802 a stopped stem that some item's topics give ("fall", never "the") still counts as one of the two inside a
+  kept phrase, at most two words from one of the item's own stems that is not stopped (so "that star fell" raises the
+  star), and two of an item's `places` (world/stages.toml: the words of its topics and short that name a place) alone
+  raise nothing (so the castle named without its news is no raise). A track step, which has no topics, is raised by
+  its lexicon alone.
 - **The score** reads the labelled sheet back (each label one of its values; an unlabelled or mislabelled row is
   refused by its number), recomputes the rule's part from what would show, and prints per server and model each
   metric with k, n and a Wilson 95% interval against its target: C14's awareness (at least 90%), contradiction (at
@@ -654,9 +658,10 @@ for its cadence, and its own holds), an arm of more than prompts and its persona
 lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the eval cannot record, a
 slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice; MEM §5.4's normalisation,
 the stems and the pre-screen's stop list, and invented replies of the kinds the first run's judge found (a death told
-as "dead" against a short's "death", "comes down" with no star in it) on an invented screen, with a term of two words
-kept together; CSV; Wilson's intervals against known values; and results made by the test for two models apiece, one
-passing every gated metric and one failing each, imported, labelled and scored to the numbers worked out in it.
+as "dead" against a short's "death", "comes down" with no star in it) and the second's (a star that fell, a place
+named without its news) on the shipped and an invented screen, with a term of two words kept together; CSV; Wilson's
+intervals against known values; and results made by the test for two models apiece, one passing every gated metric and
+one failing each, imported, labelled and scored to the numbers worked out in it.
 
 Its `test_oracle.cpp` is MEM §9.6's oracle at the core's level, on `wren_and_kale` through the eval with its store kept
 (`EvalOptions::store_dir`, the save loaded at `start_pt`): T1 (conv C between its second reply's pages), T2 (after the
