@@ -3487,3 +3487,29 @@ unpromted, I would expect them around 20% unless the player asks or bring up the
 dialog, 2026-11-29).
 
 **Follows from.** O28; O29; O155; WHY§799.
+
+## O170
+
+**A dedicated session for knowledge, the playthrough and spoilers** · *2026-11-29 · Decided by the owner*
+
+**Question.** Put to the owner as the knowledge work took shape (proposal 0006, drafted the same day): whether the
+global lore library and each NPC's personal knowledge file, with their reviews and checks, get a dedicated session as
+GraceUI (Grace) and the address library (Lodestar) have. **Options:** (a) yes, once proposal 0006's open questions are
+decided, so that it writes to a settled format (recommended); (b) yes, at once, on research and the categories; (c) no,
+the Engine session does it after the slices in flight.
+
+**Decision.** (a), with its scope widened by the owner: the new session owns (1) the knowledge and lore system, with
+references and categories with subcategories; (2) the quest and progression (playthrough) system; (3) the criteria and
+spoiler system, which selects knowledge into each NPC's prompt and filters parts of it, or swaps a part for one of its
+pre-written versions, as the player progresses the story and its quests. It runs on the model and effort the owner
+named (recorded in the session, not here), with the privacy sweep and the environments and repositories it needs. The
+Engine session keeps the roadmap, the reasoning log and these decisions, and merges its branches.
+
+**Owner's words.** "Yes, after 0006 is decided, and also let's make this agent handle: knowledge/lore system with
+references and categories (with subcategories), quest and progression (playthough) system, criteria and spoiler system
+(for adding and/or filtering knowledge that goes into each NPC's prompt (knowledge gets selected and injected into
+NPC's profile, then parts of that can be filtered or rewritten (these parts could have more than one version
+pre-written, then spoiler system swaps them out as the player progresses story/quest) to prevent spoiler). [...] Make
+sure it gets the sweep tool and correct environments/repos." (question dialog, 2026-11-29; the model's name left out).
+
+**Follows from.** O43; O46; O51; O86; O169.
