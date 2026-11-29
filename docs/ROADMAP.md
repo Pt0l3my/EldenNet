@@ -2328,6 +2328,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     and the browser follows by seq. A fix: the menu's next wake is worked out after the layout, so a timer that the
     layout first shows no longer waits for the idle wake. Nothing for EldenNet: its live feeds take the tint as they
     are, a log tail none; the test build's menu state gains three fields at its end, taken at the next pin.
+- db Typing a slider's value on a pad (GraceUI 0.2.103) [done]
+  - refs: GraceUI:D326
+  - gives: GraceUI's D326, on main 2026-11-29 (protocol 1.26 and ABI 1.14 unchanged; GraceUI's
+    docs/eldennet-changes.md §130): on a pad, where Steam's floating keyboard can be shown, A on a focused slider
+    opens its type-a-value field with Steam's keyboard in numeric mode beside it ("A  Type" in the footer); if Steam
+    declines, A opens nothing on sliders for the rest of the session. Nothing for EldenNet: its number settings take
+    it as they are. Checked by GraceUI's harness alone, against its Steam stand-in: the owner tests with keyboard and
+    mouse only.
 
 ### S11.3 EldenNet v0.2
 
