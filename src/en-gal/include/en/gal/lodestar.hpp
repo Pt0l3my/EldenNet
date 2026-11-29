@@ -939,6 +939,15 @@ struct WorldRead {
   std::uint64_t lock_frames = 0;           // frames in which the lock's field was read
   std::vector<std::uint32_t> lock_set_by;
   std::vector<std::uint32_t> lock_fields_by, lock_near_by;
+  // The twenty-fourth round: looks with the focus or the stamina below its most, by the marks; the count of
+  // loading screens through the layout (frames that read it, rises by one and other changes by the marks); and
+  // the main player's ride state (frames that read it, frames not nothing by the marks, different values).
+  std::vector<std::uint32_t> fp_low_by, stamina_low_by;
+  std::uint64_t load_frames = 0;
+  std::vector<std::uint32_t> load_rose_by, load_other_by;
+  std::uint64_t ride_frames = 0;
+  std::vector<std::uint32_t> ride_set_by;
+  std::uint32_t ride_values = 0;
 };
 
 struct PairHit {
@@ -1094,6 +1103,36 @@ struct PhaseFound {
   std::vector<PhasePatternFound> patterns;
 };
 
+// The watch of listed fields (the twenty-fourth round): a few 32-bit fields, or single bits, of a static's object
+// or of the main player's, looked at often (ten times a second) or once a second. Of each: in how many looks it
+// read something, in how many it had changed, by the tester's spans; how many different values it took; and,
+// where the round says so, the values themselves (a state of the game's own, as a menu's) and when each change
+// came, in milliseconds since the watch's first look. Of a field of the main player's never a value.
+struct FieldTold {
+  std::uint32_t kind = 0;    // 0 a static's object, 1 the main player's
+  std::uint32_t id = 0;      // the catalogue's number, where the static has one
+  std::uint32_t rva = 0;     // the static
+  std::uint32_t offset = 0;  // of the 32-bit field in the object
+  std::uint32_t bit = 32;    // the one bit looked at, or 32: the whole field
+  bool fast = false;         // looked at ten times a second (once a second otherwise)
+  std::uint32_t looks = 0;   // looks that read it
+  std::uint32_t set = 0;     //   of them, not nothing
+  std::uint32_t changes = 0; //   and another value than the look before
+  std::uint32_t rose = 0;    //   of those, a rise by one
+  std::vector<std::uint32_t> looks_by, set_by, changes_by;  // by the marks passed
+  std::uint32_t values_seen = 0;           // how many different values (nine: more than eight)
+  std::vector<std::uint32_t> values;       // those values, where the round tells them
+  std::vector<std::uint32_t> change_ms;    // when the first changes came, where the round tells it
+  std::vector<std::uint32_t> change_to;    //   and to which value, where the values are told
+};
+struct FieldsFound {
+  std::uint32_t fast_passes = 0;
+  std::uint32_t slow_passes = 0;
+  std::uint32_t absent = 0;                // slow passes with no main player
+  std::vector<std::uint32_t> mark_ms;      // when each mark came, on the same clock as change_ms
+  std::vector<FieldTold> fields;
+};
+
 // What the round itself cost (the twenty-second round; the engine's question, with the owner's word, O151):
 // EldenNet's own megabytes on its heap, and the time its reader thread spent at work in its steps, by EldenNet's
 // own clock (no thread time is asked of Windows).
@@ -1130,6 +1169,7 @@ struct Found {
   std::optional<SurveyFound> survey;
   std::optional<SheetFound> sheet;
   std::optional<PhaseFound> phases;
+  std::optional<FieldsFound> fields;        // the watch of listed fields (the twenty-fourth round)
   std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
 };

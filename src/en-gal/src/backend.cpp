@@ -507,7 +507,10 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   pl.handle = proto::ChrHandle{p->u64(b_.field(Fld::ChrHandle)).value_or(0)};
   pl.block = proto::BlockId{static_cast<std::uint32_t>(p->integer(b_.field(Fld::ChrBlock)).value_or(0))};
   if (book_.live(Group::Combat)) {
-    if (const auto h = p->u64(b_.field(Fld::PlayerLockedOn)); h && *h != 0) pl.locked_on = proto::ChrHandle{*h};
+    // No lock reads all ones in the game (the twenty-third round), or nothing: neither is a handle.
+    if (const auto h = p->u64(b_.field(Fld::PlayerLockedOn)); h && *h != 0 && *h != ~std::uint64_t{0}) {
+      pl.locked_on = proto::ChrHandle{*h};
+    }
     if (const auto h = p->u64(b_.field(Fld::ChrLastHit)); h && *h != 0) pl.last_hit_by = proto::ChrHandle{*h};
   }
   if (const auto* ride = b_.table(Enum::Ride)) {
@@ -1050,6 +1053,13 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       }
     }
   }
+  if (d_.address(Item::Loading).has_value() && b_.field(Fld::LoadCounter) != nullptr) {
+    if (const auto loading = item_object(gt, Group::Ui, Item::Loading, false)) {
+      if (const auto n = loading->integer(b_.field(Fld::LoadCounter)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+        done.load_counter = static_cast<std::uint32_t>(*n);
+      }
+    }
+  }
   const bool has_deaths = d_.address(Item::SaveData).has_value() && b_.field(Fld::Deaths) != nullptr;
   if (has_play || has_sheet || has_deaths) {
     if (const auto save = item_object(gt, Group::Player, Item::SaveData, false)) {
@@ -1104,6 +1114,11 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         done.lock_read = true;
         done.lock_set = *lock != 0 && *lock != ~std::uint64_t{0};
         self_lock = *lock;
+      }
+      if (const FieldLayout* ride_field = b_.field(Fld::PlayerRide); chr && ride_field != nullptr) {
+        if (const auto ride = chr->integer(ride_field); ride && *ride >= 0 && *ride <= 0xFFFF'FFFF) {
+          done.ride = static_cast<std::uint32_t>(*ride);
+        }
       }
       if (chr && done.fields) {
         done.self_object = true;

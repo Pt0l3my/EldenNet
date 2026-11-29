@@ -362,6 +362,7 @@ void spawn() {
   w.player = make<FG::PlayerActor>();
   fill_actor(*w.player, 0, w.generation, make_parts(1200, 1100));
   if (w.levelled) w.player->a.parts->vitals->max_fp += 10;
+  if (w.levelled && fakegame::options().level_both) w.player->a.parts->vitals->max_stamina += 8;
   w.player->p.mount_state = 0;
   w.parts.push_back(w.player->a.parts);
   const std::uint32_t count = std::min<std::uint32_t>(options().actors, FG::kMaxNear - 1);
@@ -749,10 +750,29 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       // --level-at-s: a level gained: the sheet's level one more, the most of the focus ten more.
       if (w.player != nullptr && crossed(t.level_at_s)) {
         if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
-          ++ledger->f.hero->h.level;
+          ledger->f.hero->h.level += t.level_both ? 2 : 1;
         }
         w.player->a.parts->vitals->max_fp += 10;
+        if (t.level_both) w.player->a.parts->vitals->max_stamina += 8;
         w.levelled = true;
+      }
+      // --wide-leads: the same states again where the game was seen to keep them (program.hpp).
+      if (t.wide_leads) {
+        const auto put = [](void* object, std::size_t at, std::uint32_t value) {
+          std::memcpy(static_cast<char*>(object) + at, &value, sizeof value);
+        };
+        std::uint32_t kind = 0;
+        for (std::size_t i = 0; i + 1 < t.menu_spans.size(); i += 2) {
+          if (w.world_s >= static_cast<float>(t.menu_spans[i]) && w.world_s < static_cast<float>(t.menu_spans[i + 1])) {
+            kind = i / 2 < t.menu_kinds.size() ? t.menu_kinds[i / 2] : 1;
+          }
+        }
+        if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) put(menu, 0x1C, kind);
+        if (auto* veil = static_cast<FG::VeilKeeperImp*>(fg_get_veil())) put(veil, 0x44, veil->load_counter);
+        if (w.player != nullptr) {
+          put(w.player, 0x790, w.player->p.mount_state != 0 ? 1 : 0);
+          put(w.player, 0x538, w.player->a.parts->vitals->hp == 0 ? 1u << 28 : 0);
+        }
       }
       // --travels: the other place, the first, the other, ... in turn.
       for (std::size_t i = 0; i < t.travels.size(); ++i) {

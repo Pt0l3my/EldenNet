@@ -318,6 +318,9 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--exert-spans") ok = p.numbers(o.exert_spans) && o.exert_spans.size() % 2 == 0;
     else if (n == L"--travels") ok = p.numbers(o.travels);
     else if (n == L"--level-at-s") ok = p.number(o.level_at_s);
+    else if (n == L"--wide-leads") o.wide_leads = true;
+    else if (n == L"--level-both") o.level_both = true;
+    else if (n == L"--menu-kinds") ok = p.numbers(o.menu_kinds);
     else if (n == L"--wide-sheet") o.wide_sheet = true;
     else if (n == L"--retitle-at-s") ok = p.number(o.retitle_at_s);
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);

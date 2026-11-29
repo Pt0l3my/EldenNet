@@ -424,3 +424,36 @@ TEST_CASE("tasks: the states twice (plan 5): fifteen marks, each followed by ten
   CHECK(seconds == 205);
 }
 
+TEST_CASE("tasks: the menus (plan 6): fifteen marks, each followed by ten seconds or more of the same state") {
+  const std::vector<Task> tasks = read_tasks(6);
+  REQUIRE(tasks.size() == 32);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    const Task& t = tasks[i];
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    if (t.kind == TaskKind::Do) {
+      CHECK_FALSE(t.button.empty());
+      CHECK(t.mark);
+      // What follows a confirmation, but the last: a timed task of ten seconds or more, with no mark of its own,
+      // in which the state the tester confirmed still holds.
+      if (i + 2 < tasks.size()) {
+        CHECK(tasks[i + 1].kind == TaskKind::Wait);
+        CHECK(tasks[i + 1].seconds >= 10);
+        CHECK_FALSE(tasks[i + 1].mark);
+      }
+    } else {
+      CHECK_FALSE(t.mark);  // no timed task ends with a mark in this plan
+    }
+  }
+  CHECK(marks == 15);
+  CHECK(marks == en::proto::watch::kGatherMarks);  // all the round's word of verdicts holds
+  CHECK(seconds == 208);
+}
+

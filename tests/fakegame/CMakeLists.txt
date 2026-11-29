@@ -112,7 +112,9 @@ foreach(_en_case IN LISTS _en_cases)
   set_tests_properties(fakegame.${_en_case} PROPERTIES
     FIXTURES_REQUIRED en_wine_prefix RESOURCE_LOCK en_wine TIMEOUT 240)
 endforeach()
-# The states twice is thirty-four tasks at eight seconds each: the one case longer than the rest's four minutes.
-if(TEST fakegame.launcher-eldennet-read-twice)
-  set_tests_properties(fakegame.launcher-eldennet-read-twice PROPERTIES TIMEOUT 480)
-endif()
+# The states twice and the menus are some thirty tasks at eight seconds each: longer than the rest's four minutes.
+foreach(_en_long IN ITEMS launcher-eldennet-read-twice launcher-eldennet-read-menus)
+  if(TEST fakegame.${_en_long})
+    set_tests_properties(fakegame.${_en_long} PROPERTIES TIMEOUT 480)
+  endif()
+endforeach()
