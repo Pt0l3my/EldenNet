@@ -599,6 +599,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;
   w.self_awareness = behaviour_.features.self_awareness;
+  w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;  // O30
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.pages_held = backlog_.pages_held;
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;

@@ -29,8 +29,7 @@ const char* to_string(ProbeRound r) noexcept { return r == ProbeRound::Read ? "r
 namespace {
 
 // ARCH §11.5's top-level tables and keys for later increments: accepted, not read in this build.
-constexpr std::array<std::string_view, 10> kLater = {"autonomy", "pacing",  "ui",    "pools",     "budget",
-                                                      "safety",   "hotkeys", "augur", "reactions", "allow"};
+constexpr std::array<std::string_view, 5> kLater = {"ui", "budget", "safety", "hotkeys", "augur"};
 
 // The behaviour's switches and ranges by their keys (ARCH §11.5; en-core's behaviour.hpp).
 bool* feature(core::Features& f, std::string_view key) noexcept {
@@ -107,6 +106,12 @@ class Reader {
     return std::nullopt;
   }
 
+  // A whole number within `b`, both ends included.
+  std::optional<std::uint32_t> count(const toml::node& n, const std::string& where, core::WholeBounds b) {
+    if (const auto v = integer(n, where, b.lo, b.hi)) return static_cast<std::uint32_t>(*v);
+    return std::nullopt;
+  }
+
   const toml::table* table(const toml::node& n, const std::string& where) {
     if (const toml::table* t = n.as_table()) return t;
     problem(where, "must be a table");
@@ -157,6 +162,125 @@ void read_range(Reader& r, const toml::table& t, Settings& s) {
     } else {
       r.problem(where, "is not a key of settings.toml");
     }
+  }
+}
+
+// pacing (NPC §9.4): the two gaps in seconds, the window and the caps in whole numbers, within the core's bounds.
+void read_pacing(Reader& r, const toml::table& t, Settings& s) {
+  core::Pacing& p = s.behaviour.pacing;
+  for (const auto& [k, v] : t) {
+    const std::string key(k.str());
+    const std::string where = "pacing." + key;
+    if (key == "gap_s") {
+      if (const auto n = r.number(v, where, core::Pacing::kGap)) p.gap_s = *n;
+    } else if (key == "group_gap_s") {
+      if (const auto n = r.number(v, where, core::Pacing::kGroupGap)) p.group_gap_s = *n;
+    } else if (key == "window_s") {
+      if (const auto n = r.count(v, where, core::Pacing::kWindow)) p.window_s = *n;
+    } else if (key == "fight_max") {
+      if (const auto n = r.count(v, where, core::Pacing::kFightMax)) p.fight_max = *n;
+    } else if (key == "idle_max") {
+      if (const auto n = r.count(v, where, core::Pacing::kIdleMax)) p.idle_max = *n;
+    } else if (key == "talk_max") {
+      if (const auto n = r.count(v, where, core::Pacing::kTalkMax)) p.talk_max = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+// [reactions] (NPC §9.1): every catalogue id but autonomy, each { on, cooldown_s } in seconds of play.
+void read_reactions(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "reactions." + std::string(k.str());
+    const std::optional<core::Reaction> id = core::reaction_of(k.str());
+    if (!id) {
+      r.problem(where, "is not a key of settings.toml");
+      continue;
+    }
+    const toml::table* rt = r.table(v, where);
+    if (rt == nullptr) continue;
+    core::ReactionSetting& set = s.behaviour.reactions.at(*id);
+    for (const auto& [rk, rv] : *rt) {
+      const std::string at = where + "." + std::string(rk.str());
+      if (rk.str() == "on") {
+        if (const auto b = r.boolean(rv, at)) set.on = *b;
+      } else if (rk.str() == "cooldown_s") {
+        if (const auto n = r.count(rv, at, core::Reactions::kCooldown)) set.cooldown_s = *n;
+      } else {
+        r.problem(at, "is not a key of settings.toml");
+      }
+    }
+  }
+}
+
+void read_autonomy(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "autonomy." + std::string(k.str());
+    if (k.str() == "enabled") {
+      if (const auto b = r.boolean(v, where)) s.behaviour.autonomy.enabled = *b;
+    } else if (k.str() == "period_s") {
+      if (const auto n = r.count(v, where, core::Autonomy::kPeriod)) s.behaviour.autonomy.period_s = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+void read_pools(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "pools." + std::string(k.str());
+    if (k.str() == "max_jobs_per_session") {
+      if (const auto n = r.count(v, where, core::Pools::kMaxJobs)) s.behaviour.pools.max_jobs_per_session = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
+// [allow."<kind|type|slot>"] (NPC §1.4): each allowance key a boolean, `reactions` a boolean or a table of catalogue
+// ids; `actions` and `gestures` cannot be turned on. A key of the right form that names nothing of the content changes
+// nothing (the core's to see); one of the wrong form is refused, worded without itself.
+void read_allow(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string key(k.str());
+    if (!core::allow_key_form(key)) {
+      r.problem("allow", "has a key that is no kind, type or slot (kind:<kind>, card:<id>, persona:<id>, ...)");
+      continue;
+    }
+    const std::string where = "allow.\"" + key + "\"";
+    const toml::table* at = r.table(v, where);
+    if (at == nullptr) continue;
+    core::AllowSet set;
+    for (const auto& [ak, av] : *at) {
+      const std::string akey(ak.str());
+      const std::string path = where + "." + akey;
+      const std::optional<core::Allow> a = core::allow_of(akey);
+      if (!a) {
+        r.problem(path, "is not a key of settings.toml");
+        continue;
+      }
+      if (*a == core::Allow::Reactions && av.is_table()) {
+        for (const auto& [rk, rv] : *av.as_table()) {
+          const std::string rpath = path + "." + std::string(rk.str());
+          const std::optional<core::Reaction> id = core::reaction_of(rk.str());
+          if (!id) {
+            r.problem(rpath, "is not a key of settings.toml");
+          } else if (const auto b = r.boolean(rv, rpath)) {
+            set.reactions[*id] = *b;
+          }
+        }
+        continue;
+      }
+      const auto b = r.boolean(av, path);
+      if (!b) continue;
+      if ((*a == core::Allow::Actions || *a == core::Allow::Gestures) && *b) {
+        r.problem(path, "cannot be turned on in this version");
+        continue;
+      }
+      set.keys[static_cast<std::size_t>(*a)] = *b;
+    }
+    s.behaviour.allow[key] = std::move(set);
   }
 }
 
@@ -235,6 +359,16 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_features(r, *t, s);
         } else if (key == "range") {
           if (const toml::table* t = r.table(v, key)) read_range(r, *t, s);
+        } else if (key == "pacing") {
+          if (const toml::table* t = r.table(v, key)) read_pacing(r, *t, s);
+        } else if (key == "reactions") {
+          if (const toml::table* t = r.table(v, key)) read_reactions(r, *t, s);
+        } else if (key == "autonomy") {
+          if (const toml::table* t = r.table(v, key)) read_autonomy(r, *t, s);
+        } else if (key == "pools") {
+          if (const toml::table* t = r.table(v, key)) read_pools(r, *t, s);
+        } else if (key == "allow") {
+          if (const toml::table* t = r.table(v, key)) read_allow(r, *t, s);
         } else if (key == "probe" && probe_build) {
           if (const toml::table* t = r.table(v, key)) read_probe(r, *t, s);
         } else if (std::find(kLater.begin(), kLater.end(), key) != kLater.end()) {

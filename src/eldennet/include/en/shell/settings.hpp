@@ -3,10 +3,11 @@
 // %APPDATA%\EldenNet\config, read once on T1 in the Settings state (ARCH §3.2). Strict: a key no schema defines, a value of the wrong
 // type or out of its range refuses the whole file, and the defaults are used, with the problems for the log (never a
 // value of the file). `features` and `range` (ARCH §11.5's keys and bounds, en-core's behaviour.hpp) are read since the
-// first conversation's polish and handed to the core (WHY§476); the tables ARCH §11.5 defines for later increments
-// (autonomy, pacing, ui, pools, budget, safety, hotkeys, augur, reactions, allow) are accepted as tables and not read
-// yet. Two tables are this build's own: `gal` (the copy primitive, S0-D) and, in a probe build only (EN_PROBE), `probe`
-// (the read-only round and S0-D's fault injection).
+// first conversation's polish and handed to the core (WHY§476), and since v0.4 `pacing`, `reactions`, `autonomy`,
+// `pools` and `allow."<kind|type|slot>"` too, each within the core's bounds; the tables ARCH §11.5 defines for later
+// increments (ui, budget, safety, hotkeys, augur) are accepted as tables and not read yet. Two tables are this build's
+// own: `gal` (the copy primitive, S0-D) and, in a probe build only (EN_PROBE), `probe` (the read-only round and S0-D's
+// fault injection).
 #include <cstdint>
 #include <string>
 #include <string_view>
@@ -46,7 +47,7 @@ struct Settings {
   bool overlay_connect = true;    // overlay.connect: GraceUI's connect (part 12); false: headless, Connect skipped
   bool debug_panel = false;       // debug.panel: the F11 debug view (PAGES SP8: a developer view, off by default)
   CopyMode copy = CopyMode::Seh;  // gal.copy
-  core::Behaviour behaviour;      // features and range (ARCH §11.5), for Core::set_behaviour
+  core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour
   ProbeSettings probe;
 };
 
