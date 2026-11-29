@@ -756,6 +756,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 731 | 2026-11-29 | GraceUI's log files named to players | FACT | #engine #graceui #docs |
 | 732 | 2026-11-29 | C11's and C14's sets as Jobrunner jobpacks | DECIDED | #engine #memory #eval #awareness |
 | 733 | 2026-11-29 | What building the probe sets showed | FACT | #engine #eval |
+| 734 | 2026-11-29 | EldenNet's answer to GraceUI's map tiles: each level's own scale, per-map revisions, names at run time | DECIDED | #engine #map #graceui |
 
 ## Entries
 
@@ -10777,3 +10778,26 @@ GraceUI D254, D274, engine 889f763
   no-game-text lint reads the shipped catalogue, which matches "radahn" alone.
 - A pre-screen built on `std::set` failed clang-cl only: MSVC's `std::set` may throw when moved, which `Expected`
   refuses; sorted vectors replaced it. GCC and MinGW had accepted it.
+
+### 734. EldenNet's answer to GraceUI's map tiles: each level's own scale, per-map revisions, names at run time
+
+`2026-11-29` · DECIDED · `#engine` `#map` `#graceui` · refs: WHY§76, WHY§78, WHY§90, WHY§94, D90, D94, D98
+
+- GraceUI's proposal 0016 (main 2f6ad96) has a space declare its maps in page data and answer each tile a view asks
+  for (an RGBA8 256 × 256 image tile, a 65 × 65 int16 height tile in decimetres), masking staying ours (D90). It fits.
+- One fault, sent back before it is settled: it takes each level to cover the same fraction of the map. The game's
+  levels share the top-left corner but are 0.74857 and 0.19875 of level 0 (WHY§76), so level 1's 31 tiles overshoot its
+  true 7,857 px by 1% and level 2's 9 tiles its true 2,086 px by 10%. Each level should carry its scale against the
+  finest, the rest of its last tiles being margin; resampling ours would change the game's own pixels.
+- What EldenNet will do: three maps, one per sheet, each with its own revision, never reused within a session; heights
+  on level 0's grid (41 × 41 tiles, 256 m and 4 m a sample, the spacing measured in WHY§90), about 14 MB a sheet;
+  heights masked like the image (−32768 outside the shown pieces, NONE for a wholly unshown tile); NONE before the
+  cache is built, then a raised revision; tiles read on a worker.
+- Asked of GraceUI: per-map cache emptying, not per space; views dropping a space's tiles when it registers again (a
+  restarted session's revision could match an old one for another character); the map's name and its appearing at all
+  from the revision topic, since the sheets' names are game text read at run time and the underground's and
+  expansion's existence is a spoiler; `metres_per_px` for the relief's proportions (1.0 on all three sheets, WHY§78);
+  optional coarser height levels; holes under drawn pixels drawn flat rather than as gaps (water is not read yet).
+- Later (2026-11-29): GraceUI's own `metres: [width, height]` for a map with heights replaces the scale asked for:
+  10,496 m a side on all three sheets, margin included, from the world-to-map fit. Only levels 0 to 2 are offered:
+  the base map's and the underground's levels 3 and 4 are an older layout with no masks (WHY§73).

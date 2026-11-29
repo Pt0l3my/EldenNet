@@ -2809,7 +2809,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: O26
 - d The map of the journey: the map panel, the map projection and the Map page
   - needs: S7.9.c, S7.8.c
-  - refs: G24, GraceUI:DESIGN§4.13
+  - refs: G24, GraceUI:DESIGN§4.13, WHY§734
+  - gives: how the tiles travel is GraceUI's proposal 0016 (2026-11-29), answered by EldenNet in WHY§734: three maps,
+    each level with its own scale, heights on level 0's grid, masking and revisions ours, the names at run time.
 - e Content plugins: the plugins layer and its checks, the launcher's install step, and the Content packs page's plugin list, with the dashboard's drop zone through GraceUI's upload route (G28)
   - needs: S7.10.c
   - refs: O66, O67, G28, docs/proposals/0001-plugins.md
