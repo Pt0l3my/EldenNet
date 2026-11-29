@@ -801,6 +801,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 776 | 2026-11-29 | The cache and classify | DECIDED | #engine #identity #augur |
 | 777 | 2026-11-29 | C11 run on the owner's servers: the 31B model just meets 80%, the 26B not; controls played along | FACT | #eval #c11 #memory |
 | 778 | 2026-11-29 | C11's first fixes: memory's framing in a second arm, proved claims plainer, two probes re-aimed, wider hints | DECIDED | #eval #c11 #memory |
+| 779 | 2026-11-29 | A frequent reading is made at the start of the reader's step, by the clock | METHOD | #lodestar #harness |
+| 780 | 2026-11-29 | A phase's last pass may run past the window | METHOD | #lodestar #harness |
+| 781 | 2026-11-29 | The menu's state is not bound to 0x1C: its values are watched instead | DECIDED | #lodestar #l6 #input |
 
 ## Entries
 
@@ -11472,3 +11475,31 @@ GraceUI D254, D274, engine 889f763
   proved claim carried more plainly, as an arm of C11's set so one run of the owner's compares the two; meet2's key and
   told1's probe made answerable by their prompts; the hint terms widened in our own words. The shipped wording waits on
   that run. Then C11 and C14 go to the owner together.
+
+### 779. A frequent reading is made at the start of the reader's step, by the clock
+
+`2026-11-29` · METHOD · `#lodestar` `#harness` · refs: O168, WHY§760
+
+- Round 24's watch of listed fields (ten looks a second) is taken first in each step of the reader's thread, when the
+  steady clock says it is due, so the times of its changes are not pushed back by the step's other work (the sweep,
+  the scan by phases). A change's time is then good to about a tenth of a second against the marks on the same clock.
+
+### 780. A phase's last pass may run past the window
+
+`2026-11-29` · METHOD · `#lodestar` `#harness` · refs: WHY§762, O168
+
+- The scan by phases' window (1.5 to 7 seconds after a mark) bounds when a pass may begin, not when it ends: a pass
+  once begun runs to its end, some eight seconds with every static's object. A pass begun early is through inside the
+  12-second hold; one begun late, or still under way when the next mark comes, copies part of the next state.
+- Later (2026-11-29, the Engine session's review): such a pass is counted under the phase it began in with nothing to
+  tell it apart, so the report should count, by phase, the passes a mark overtook, and the analysis drop them.
+
+### 781. The menu's state is not bound to 0x1C: its values are watched instead
+
+`2026-11-29` · DECIDED · `#lodestar` `#l6` `#input` · refs: O168, WHY§760, GraceUI:D306
+
+- Round 23 narrowed "a game menu is open" to a handful of places in the menus object with one favourite at 0x1C, but
+  did not show that it tells every menu of the game's. Round 24 binds no field for it: the watch writes the values
+  0x1C and two other places take (eight at most) and the times of their changes, across the main menu, the map and
+  the grace's menu. Only two leads are bound in this round: the count of loading screens (0x44 in the loading object)
+  and the ride state (0x790 in the player's object, the reader's copy widened to 0x800 bytes).
