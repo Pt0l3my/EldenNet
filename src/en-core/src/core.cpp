@@ -661,7 +661,13 @@ BarkWorld Core::bark_world(Mono at) const {
     const Resolved r = identity_.resolve_now(tr.chr, seen, view_.build);
     a.combat_only = r.combat_only;
     a.slots = r.slots;
-    if (const auto* p = std::get_if<Target::Persona>(&r.target.v); p != nullptr && p->index < directory_.size()) {
+    if (seen.bar_holder && !std::holds_alternative<Target::Persona>(r.target.v)) {
+      // A bar holder that is no persona is its boss's kind, whatever card it fell back to, and has no voice until a
+      // character profile binds it (NPC §9.11; slice 6).
+      a.kind_key = "boss:" + std::to_string(types.boss_family(tr.chr.param));
+      a.scripted = types.boss_scripted(tr.chr.param);
+    } else if (const auto* p = std::get_if<Target::Persona>(&r.target.v);
+               p != nullptr && p->index < directory_.size()) {
       const Persona& persona = directory_.persona(p->index);
       a.voice = r.may_speak && !tr.subject.stage_muted;
       a.persona = p->index;
@@ -674,9 +680,6 @@ BarkWorld Core::bark_world(Mono at) const {
       a.kind_key = "card:" + a.card->id;
       a.scripted = a.card->scripted;
       a.voicer = a.card->scripted == Scripted::None ? Voicer::None : Voicer::Card;
-    } else if (seen.bar_holder) {
-      a.kind_key = "boss:" + std::to_string(types.boss_family(tr.chr.param));
-      a.scripted = types.boss_scripted(tr.chr.param);
     } else if (r.slots.live == NpcKind::Invader || r.slots.kind == NpcKind::Invader) {
       a.kind_key = "invader";
       a.voicer = Voicer::Invader;

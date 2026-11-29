@@ -1,0 +1,33 @@
+# The death gloat (NPC §9.6's player_death; DESIGN §1.4), in the core mode: the soldier that fought the Tarnished last
+# gloats within 1.2 s of PlayerDied; after a reload, a death whose banner is already up gets none. The gate holds the
+# first 5 s of each world, so the fights start after it. Our own numbers.
+route player-death
+mode core
+seeds 5
+step 250
+end 60000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+
+at 0     spawn player hp=300/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn brute card=godrick_soldier team=6 pos=0,0,12 hp=500/500
+at 6000  hit player -> brute dmg=10
+at 6500  hit brute -> player dmg=100
+at 9000  hit brute -> player dmg=100
+at 12000 kill player by=brute
+at 14500 banner 5
+at 18000 banner none
+at 20000 load over=3000 revive
+at 30000 hit player -> brute dmg=10
+at 30500 hit brute -> player dmg=100
+at 36000 banner 5
+at 36000 kill player by=brute
+at 40000 banner none
+
+expect count 2 PlayerDied
+expect line trigger=engaged count 2
+expect line trigger=player_fell count 1
+expect line trigger=player_fell of PlayerDied within 1200
+expect line trigger=player_fell speaker=brute within 12000..13200
+expect no line trigger=player_fell within 36000..60000

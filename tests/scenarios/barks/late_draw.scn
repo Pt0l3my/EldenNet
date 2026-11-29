@@ -1,0 +1,25 @@
+# A late draw (NPC §9.6's late_draw), in the core mode: the stand-in surface draws no frame for 3 s after a soldier
+# engages, so its line's first frame would come past the 2.5 s deadline: BarkDropped{Late}, and nothing shows late. A
+# second soldier, engaging later in a squad of its own, is drawn as usual. Our own numbers.
+route late-draw
+mode core
+seeds 5
+step 250
+end 30000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn first card=godrick_soldier team=6 pos=0,0,15 hp=500/500
+at 0     spawn second card=godrick_soldier team=6 pos=0,0,-35 hp=500/500
+at 5000  hit player -> first dmg=10
+at 5000  stall 3000
+at 20000 move second to=0,0,-12 over=0
+at 20000 hit player -> second dmg=10
+
+expect dropped why=late count 1
+expect no line within 5000..8000
+expect no line speaker=first
+expect line trigger=engaged speaker=second within 20000..21000
+expect lines expiry speaker=second

@@ -1,0 +1,19 @@
+# A sentry locked on from afar (NPC §9.6's sentry_lockon; #771), in the core mode: lock-on alone engages at 0.3, below
+# `engaged`'s 0.6, so no line. Our own positions and numbers.
+route sentry-lockon
+mode core
+seeds 5
+step 250
+end 20000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn sentry card=godrick_soldier team=6 pos=0,0,26 hp=500/500
+at 2000  lock sentry
+at 14000 unlock
+
+expect event Engaged subject=sentry via=LockOnly conf=0.3
+expect no Engaged subject=sentry via=Hit
+expect no line
