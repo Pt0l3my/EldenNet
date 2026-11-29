@@ -98,14 +98,15 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
-   **The twenty-fourth round** (package 0.1.0-lodestar.33, plan 6, engine 772bfe1; the record's "What was changed
+   **The twenty-fourth round** (package 0.1.0-lodestar.34, plan 6, engine 782c750; the record's "What was changed
    for the twenty-fourth round"; O168): three menus, two mounts, a travel and back, a fight that spends the focus
    and the stamina, two levels, one death; a watch of listed fields with the menu's values and each change's
    time; built and verified, with Engine for its read and then with the owner for their run. To review when the
    files come: the menus' three fields by their values (whether one tells any menu; which catalogue field they
    are, with Engine); the load counter and the ride state by WHY§614; a candidate the seat shares with riding
    (say so, pick none); the two "most" by WHY§745 and §761; the focus and the stamina below their most in the
-   fight; 0x53B's bit against the health at nothing; the change times for Grace.
+   fight; 0x53B's bit against the health at nothing; the change times for Grace; and the scan's `phase_late` and
+   `phase_overtaken` first: a phase with either was copied less than whole.
    **The twenty-third round, reviewed** (2026-11-29; the record's "The twenty-third round in game"): confirmed
    (WHY§614): `player_data.level` (WHY§708's run) and `player_character.locked_on` (37 fields). Leads: the count
    of loading screens (`loading` 0x44 and 0xD0, the only fits in 215 objects); a game menu open (`menus` 0x1C
