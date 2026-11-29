@@ -15,6 +15,12 @@
 //      alone; a lone one is taken out alone); a heading's '#', a bullet's '-', '+', '*' or '•' and a quote's '>' at a
 //      line's start; backticks; emoji, variation selectors and the joiner (Emoji); C0 and C1 controls (Control), where
 //      a newline, a carriage return or a tab becomes a space and counts nothing.
+//   5  Frame, on the whole text: quoted speech. A reply whose first character, after white space and a leading
+//      "Name:", is a double quotation mark (" “ ” „ « ») keeps what stands inside its marks alone: the narration
+//      between spans and after the last is Narration, every double mark Quotes; marks pair from the first, a quote
+//      within a quote is speech, a span left open runs to the end, and a span that loses narration after it ends in a
+//      full stop where a capital or nothing follows. A reply that opens with a word is untouched by it, and single
+//      marks are never a span's (sanitizer.cpp's comment holds the rule whole).
 //   7  Split (NPC §8.6): '.', '!', '?', "..." or "…" (a run of them), then closing quotes, then white space or the
 //      stream's end; "..." before a lower-case word is no boundary. The open fragment is held.
 //   5  Frame, per sentence: a leading "Name:" of the reply's first sentence (one of the context's names, any case, or

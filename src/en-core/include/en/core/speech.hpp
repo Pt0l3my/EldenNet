@@ -38,11 +38,12 @@ enum class Removed : std::uint8_t {
   Emoji,       // 4: Extended_Pictographic, variation selectors, ZWJ
   Control,     // 4: C0 and C1 controls (a newline becomes a space, and that counts nothing)
   NamePrefix,  // 5: a leading "Name:"
-  Quotes,      // 5: quotation marks around a whole sentence or reply
+  Quotes,      // 5: quotation marks around a whole sentence or reply, and every double one of quoted speech
   Character,   // 6: a character outside the whitelist
   LongToken,   // 6: a token of more than 24 chars
+  Narration,   // 5: in a reply that opens with a double quotation mark, the text outside its quoted speech
 };
-inline constexpr std::size_t kRemovedKinds = 11;
+inline constexpr std::size_t kRemovedKinds = 12;
 
 struct Removal {
   Removed what = Removed::Markup;
