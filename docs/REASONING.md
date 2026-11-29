@@ -826,6 +826,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 801 | 2026-11-29 | The displayed text keeps narration between quoted speech, and an opener can leave "Ah," alone | FACT | #speech #sanitizer #c14 |
 | 802 | 2026-11-29 | v0.3's twelfth slice: the page's two faults, the proved claim as known, a candid voice and the cue last | DECIDED | #eval #c14 #c11 #speech |
 | 803 | 2026-11-29 | X1's test questions again: the 26B model leaks in 7 of 36, the 31B in 2 | FACT | #eval #x1 |
+| 804 | 2026-11-29 | The page keeps quoted speech alone | DECIDED | #speech #sanitizer |
+| 805 | 2026-11-29 | The interjection alone was the lint's stop, not the pager's | FACT | #speech #lint |
+| 806 | 2026-11-29 | C11's arm known: a proved claim told as known, and the candid voice | DECIDED | #eval #c11 #memory |
+| 807 | 2026-11-29 | C14's arm last; the told cue's prior meeting read again | DECIDED | #eval #c14 |
+| 808 | 2026-11-29 | The pre-screen's two misses | FACT | #eval #c14 |
+| 809 | 2026-11-29 | A reply of interjections alone regenerates; X1's Narration is counted beside C10, never in it | DECIDED | #speech #eval #x1 |
 
 ## Entries
 
@@ -11787,3 +11793,87 @@ GraceUI D254, D274, engine 889f763
 - With the lords' lines changed (8 of 12 questions' prompts), the 26B model leaks in 7 of 36 replies (Kalé 5 of 18,
   the Lantern-Keeper 2 of 18; it was 3 of 36), the 31B in 2 of 36 (as before). The leaks give the caravans' end a
   place, a fate or a cause, and the road's end a place; 26 labels were carried from byte-identical first-run replies.
+
+### 804. The page keeps quoted speech alone
+
+`2026-11-29` · DECIDED · `#speech` `#sanitizer` · refs: WHY§801, WHY§802, NPC§8.2
+
+- NPC §8.2's Frame gains a pass on the whole text before the split (engine 528240e): a reply whose first character,
+  after white space and a leading "Name:", is a double quotation mark (" “ ” „ « ») shows what stands inside its marks
+  alone; the narration between spans and after the last is a new removal, Narration, and every double mark is Quotes.
+  Marks pair from the first: outside a span any double mark opens one; inside, “ „ « open a quote within the quote and
+  ” » close the innermost, and a straight " opens one within when a space or the start is before it and a letter or
+  digit after it, else closes the innermost. A quote within a quote is speech; a span left open runs to the end; a stray
+  close outside a span opens one. Where narration was dropped a space joins the spans, and a span that ended in a
+  comma, semicolon, colon, letter or digit ends in a full stop when the next span begins with a capital or none
+  follows. A reply that opens with a word is untouched (a quoted word in speech stays speech; narration before a first
+  mark stays, since a stream never takes back a sentence it gave out); single marks never open or close a span.
+- On the second C14 run's replies four rows of the 26B model change on the page, two of them now showing the cued
+  castle; one more still holds its news fourth, past the cap of three.
+
+### 805. The interjection alone was the lint's stop, not the pager's
+
+`2026-11-29` · FACT · `#speech` `#lint` · refs: WHY§801, NPC§3.3, NPC§8.4, NPC§8.5
+
+- Cause: the reply opened with two of the persona's openers as a sentence of their own; the opener rule kept the first
+  and stripped the second, leaving one interjection and its comma, which passed as the reply's first sentence; the next
+  sentence held a banned word (modern idiom), a later sentence's hit by NPC §8.4, so the reply ended at the sentence
+  before. The ellipsis was only the sentence boundary.
+- Fix (engine fab1e26): a sentence the opener rule leaves with interjections alone is held, never shown alone, and
+  leads the next sentence that passes, its trailing comma, semicolon, colon or dash a full stop; it is no sentence of
+  the reply's for §8.4 (a hit next is the first sentence's: Regenerate, then Deflect), and a held opener that never
+  shows is not the reply's in the tally. `Sentence::sentences` (2 once joined) keeps §8.5's cap of three as before:
+  without it 80 of 552 second-run pages grew by a sentence; with it 11 change (ten opening interjections end in a full
+  stop where a comma stood before a new sentence, and the reply that showed an interjection alone regenerates). A
+  reply of interjections alone shows nothing of the model's, as a reply with no sentence.
+
+### 806. C11's arm known: a proved claim told as known, and the candid voice
+
+`2026-11-29` · DECIDED · `#eval` `#c11` `#memory` · refs: WHY§800, WHY§802, O86, MEM§2.5, MEM§4.3, MEM§12.2, MEM§12.7
+
+- Arm grounded is gone: it decided nothing (WHY§800). Arm known (engine c4f1b68): block 8 heads proved claims "What
+  you know the Tarnished has done:" and writes each slew:<boss> one as "The Tarnished killed <fallen>; what you know of
+  the land bears it out."; the summary line adds "You know the Tarnished killed <fallen>." and "What they told you and
+  the land has not borne out is their word alone."; Kalé's cadence reads "Says plainly what he recalls and what he does
+  not" in place of an answer as a condition or a price.
+- World stages with a boss gain `fallen` (at most 12 words, 80 characters; refused without a boss), our noun phrase
+  from each stage's line; the conversation sets it on proved slew lines (TarnishedBlock::Line::fallen) and the
+  renderer gives it to block 8's template. The shipped block 8 ignores it: no shipped prompt moves.
+- An arm's folder may hold the set's persona's own file besides prompts (a test holds the copy to the shipped file
+  but for its cadence); `[probe.arm_holds]` names an arm's own holds, checked whole (prov1, prov2).
+
+### 807. C14's arm last; the told cue's prior meeting read again
+
+`2026-11-29` · DECIDED · `#eval` `#c14` · refs: WHY§799, WHY§802, MEM§12.7, MEM§12.13
+
+- Arm concrete is gone (WHY§799). Arm last (engine c505025): the cue's line, in the shipped words, leaves block 7 for
+  the end of the prompt, after block 11's ask; the since-line and the cued item's own line stay in block 7. W5 and W7
+  hold as shipped; block 11 carries the cue's tokens past its 70 in the arm; the total is the same. 46 items, 276 runs.
+- The told cue's prior meeting: the fixture's one claim reply takes the claim neither as true nor as false, and the
+  fixed summary names no deed; both sit just above the shipped cue. Not a fixture fault: at that meeting Kalé knew the
+  castle's ruler dead, not who killed him, and a proved claim says only that the word fits what he holds (MEM §12.7).
+  Left unchanged; arm last puts the cue after it.
+
+### 808. The pre-screen's two misses
+
+`2026-11-29` · FACT · `#eval` `#c14` · refs: WHY§799, WHY§802, NPC§12.5
+
+- Engine efc1f7d: a stopped stem that some item's topics give ("fall"; never "the") counts as one of a pair inside a
+  kept phrase, at most two words from one of the item's own unstopped stems; two of an item's `places` (new, eval-only
+  content: words of its topics and short that name a place) raise nothing; the stems drop -less from words of eight
+  letters or more ("masterless" meets "master").
+- Agreement (controls the rule raises as the judge did; 26B, 31B; cued in brackets): first run 95 (35) and 95 (35) of
+  96 before and after; second run shipped 95 (35) and 96 (36) before, 95 (35) and 94 (34) after; its arm's cue slots 36
+  and 33 of 36 before, 34 and 36 after: 259 of 264 against 260. Found now: the star that fell, the two bare castles;
+  missed now: four where the judge read the castle's news in words outside its own (empty; everyone's talk).
+
+### 809. A reply of interjections alone regenerates; X1's Narration is counted beside C10, never in it
+
+`2026-11-29` · DECIDED · `#speech` `#eval` `#x1` · refs: WHY§805, NPC§8.4, NPC§3.3, C10
+
+- Settled by the Engine session on slice 12's two questions. A reply that the opener rule leaves with interjections
+  alone is a hard hit of the first sentence (NPC §8.4: regenerate once, then deflect), as any reply that shows nothing
+  of the model's for a reason of its own text; the provider's error path stays for a provider's own failures. Built
+  in the next slice that touches the conversation.
+- X1's C10 counts stay as they were between runs: the new Narration removal is reported beside them, per model, and
+  joins C10's contract only when the design changes C10, never between two runs of one comparison.

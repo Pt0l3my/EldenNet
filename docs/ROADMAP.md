@@ -2822,6 +2822,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     (19% and 22%) and judged impossible knowledge (1.2% and 1.7%) not met by either model; C11 met by the 31B model
     (84.2%), not by the 26B (67.5%); neither new arm beat the shipped wording; the page keeps narration between quoted
     speech. Next: v0.3's twelfth slice (WHY§802), then C14 and C11 to the owner a third time.
+    The twelfth slice built and merged on 2026-11-29 (engine 528240e to efc1f7d, merged at cd7151c; WHY§804 to §809):
+    the page shows quoted speech alone; a held interjection leads the next sentence; C11's arm `known` (a proved claim
+    as known, a candid voice) and C14's arm `last` (the cue at the prompt's end) replace the two that decided nothing;
+    the pre-screen's two misses. C14 (276 runs a server) and C11 (240) sent to the owner for a third run on the same
+    two models; X1's jobpacks unchanged. Left: a reply of interjections alone to regenerate, and X1's Narration count
+    reported beside C10 (WHY§809), in the next slice that touches them.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
