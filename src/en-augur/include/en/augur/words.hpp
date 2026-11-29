@@ -25,6 +25,7 @@ using proto::to_string;
 [[nodiscard]] const char* to_string(AttackVia v) noexcept;      // "HpDrop", "HostilityBit"
 [[nodiscard]] const char* to_string(DisengageWhy v) noexcept;   // "Timeout", "Distance"
 [[nodiscard]] const char* to_string(LadderLevel v) noexcept;    // "Starting", "L1", ..., "L4"
+[[nodiscard]] const char* to_string(Motive v) noexcept;         // "reply", then the catalogue's ids, "autonomy"
 [[nodiscard]] const char* to_string(DetectorKind v) noexcept;   // "rising_edge", ..., "fact": rule files' words
 
 // The kind's name, NUL-terminated (kKindNames' own literal); "?" for an index outside the catalogue.

@@ -79,6 +79,17 @@ UiModel sample_model() {
                ChoiceBullet{ChoiceTone::Stage, "Oswin the Lamplighter's story would go back a step"}};
   c.answers = {"Forget what came after", "Keep everything", "This is a new character"};
   m.choice = c;
+  BarkView b;
+  b.id = 41;
+  b.speaker = ChrHandle{kBigHandle};
+  b.name = "Merrit of the Ferry";
+  b.text = "Mind the rope, it bites.";
+  b.surface = BarkSurface::Feed;
+  b.deadline_ms = (std::uint64_t{1} << 54) + 9;
+  b.epoch = 3;
+  b.hold_ms = 2440;
+  b.shown = true;
+  m.barks = {b, BarkView{}};
   return m;
 }
 
@@ -89,6 +100,8 @@ UiEvent event_of(UiEvent::Close e) { return UiEvent{std::move(e)}; }
 UiEvent event_of(UiEvent::Skip e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::Choose e) { return UiEvent{e}; }
 UiEvent event_of(UiEvent::ChoiceClosed e) { return UiEvent{std::move(e)}; }
+UiEvent event_of(UiEvent::BarkShown e) { return UiEvent{e}; }
+UiEvent event_of(UiEvent::BarkDropped e) { return UiEvent{e}; }
 
 }  // namespace
 
@@ -134,6 +147,9 @@ TEST_CASE("a whole model round-trips with its version; an empty one is the defau
   CHECK(empty["hint"].is_null());
   CHECK(empty["choice"].is_null());
   CHECK(m["choice"]["bullets"][1]["tone"] == "stage");
+  CHECK(m["barks"][0]["surface"] == "feed");
+  CHECK(m["barks"][0]["speaker"].get<std::uint64_t>() == kBigHandle);
+  CHECK(empty["barks"].empty());
   CHECK(empty["chat"]["view"] == "closed");
   CHECK(empty["chat"]["max_chars"] == kLineMaxChars);
   CHECK(empty["chat"]["max_bytes"] == kLineMaxBytes);
@@ -149,6 +165,9 @@ TEST_CASE("every event kind round-trips with its version, and holds exactly one 
   round_trip(event_of(UiEvent::Skip{PageId{3, 2, 0}}));
   round_trip(event_of(UiEvent::Choose{4, ChoiceAnswer::NewCharacter}));
   round_trip(event_of(UiEvent::ChoiceClosed{4, CloseReason::NotNow, "danger"}));
+  round_trip(event_of(UiEvent::BarkShown{41, (std::uint64_t{1} << 54) + 7}));
+  round_trip(event_of(UiEvent::BarkDropped{41, BarkDrop::Offscreen}));
+  CHECK(json(event_of(UiEvent::BarkDropped{41, BarkDrop::Late}))["bark_dropped"]["reason"] == "late");
   CHECK(json(event_of(UiEvent::Choose{4, ChoiceAnswer::Keep}))["choose"]["answer"] == "keep");
   round_trip(UiEvent{});
   for (const CloseReason r : {CloseReason::Escape, CloseReason::FocusLost, CloseReason::InputLost, CloseReason::Refused,
@@ -187,11 +206,11 @@ TEST_CASE("malformed forms are refused, naming the path and the problem") {
 
   // Exactly one kind.
   CHECK(refusal<UiEvent>(json{{"version", 1}}) ==
-        "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\" "
-        "and \"choice_closed\"");
+        "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
+        "\"choice_closed\", \"bark_shown\" and \"bark_dropped\"");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"skip", json::object()}, {"submit", json::object()}}) ==
-        "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\" "
-        "and \"choice_closed\"");
+        "UiEvent: needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
+        "\"choice_closed\", \"bark_shown\" and \"bark_dropped\"");
   CHECK(refusal<UiEvent>(json{{"version", 1}, {"typing", json::object()}}) == "UiEvent: has an unknown field \"typing\"");
 
   // Each field of its own type, by its path.

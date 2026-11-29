@@ -1,0 +1,193 @@
+// The bark scheduler in the core (core.hpp, barks.hpp; v0.4 slice 2): from a snapshot to Augur's Engaged to a BarkView
+// in the model, BarkShown back and a K NpcSaid with its audience; held where the checks record holds nothing (the
+// shipped cards, the game's realm); no line within 3 s of a conversation's end (NPC 9.6's conversation_end); nothing
+// after a loading screen. Invented characters, the stubs' speech, the eval's realm for the ci: records.
+#include <doctest.h>
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+#include <vector>
+
+#include "../identity/who_rig.hpp"
+#include "../snapshots.hpp"
+#include "en/core/stubs.hpp"
+
+using namespace en;
+using namespace en::core;
+using namespace en::core::test;
+
+namespace {
+
+constexpr std::uint64_t kSoldier = 0x700;
+constexpr std::uint64_t kOther = 0x710;
+
+proto::Chr soldier(std::uint64_t h, std::array<float, 3> pos, std::uint32_t hp) {
+  proto::Chr c;
+  c.handle = proto::ChrHandle{h};
+  c.param = 43110100;  // the castle soldiers' range, verified by a ci: record in these tests
+  c.team = kHostile;
+  c.pos = pos;
+  c.dist_m = std::sqrt(pos[0] * pos[0] + pos[1] * pos[1] + pos[2] * pos[2]);
+  c.hp = proto::Meter{hp, 500};
+  c.on_screen = true;
+  c.kind = 5;
+  return c;
+}
+
+// The castle soldiers verified (ci:) and recorded `scripted = "none"`, as S7's camps would.
+std::vector<ContentFile> camp_content() {
+  const std::string path = "archetypes/godrick_soldier.toml";
+  std::string card = with_replaced(shipped_text(path), "verified = false, evidence = []",
+                                   "verified = true, evidence = [\"ci: a fixture's range\"]");
+  card = with_replaced(card, "scripted = \"unknown\"", "scripted = \"none\"");
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(over(path, card));
+  return files;
+}
+
+struct Field {
+  stubs::StubSpeech speech;
+  Core core{speech.parts()};
+  Mono t = 0;
+  std::vector<augur::Event> events;
+  std::vector<BarkNote> notes;
+  std::vector<proto::BarkView> views;
+  std::vector<std::uint32_t> to_ack;
+  std::vector<proto::Chr> chars;
+  bool ack = true;
+  bool keeper = false;  // the Lantern-Keeper at 2 m
+
+  Outputs feed(CoreInput in) {
+    Outputs o = core.step(std::move(in), t);
+    events.insert(events.end(), o.events.begin(), o.events.end());
+    for (const BarkNote& n : o.barks) {
+      notes.push_back(n);
+      if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
+    }
+    views = o.ui.barks;
+    return o;
+  }
+  void start(const std::vector<ContentFile>& content, Realm realm = Realm::Eval) {
+    const auto errors = core.load_content(content, realm);
+    for (const ContentError& e : errors) MESSAGE(describe(e));
+    REQUIRE(errors.empty());
+    core.set_game_build("2.7.2.0-ww");
+    (void)feed(in(data_ready()));
+    (void)feed(CoreInput{proto::NetHealth{true}});
+    (void)feed(in(playthrough_ready()));
+    snaps(24);  // past the gate's 5 s hold: no longer dormant
+    REQUIRE(core.state().phase == Phase::InWorld);
+    REQUIRE_FALSE(core.state().dormant);
+  }
+  void snaps(int n) {
+    for (int i = 0; i < n; ++i) {
+      t += 250;
+      for (const std::uint32_t v : to_ack) (void)feed(CoreInput{proto::UiEvent{proto::UiEvent::BarkShown{v, t}}});
+      to_ack.clear();
+      proto::WorldSnapshot s = test::world(t);
+      s.player->handle = proto::ChrHandle{1};
+      s.player->hp = proto::Meter{400, 400};
+      s.ui.hud = proto::HudState::Default;
+      s.ui.subtitles_on = true;
+      if (keeper) {
+        proto::Chr k = soldier(0x500, {2, 0, 0}, 100);
+        k.param = 81100;
+        k.team = kFriendly;
+        (void)s.chars.try_push_back(k);
+      }
+      for (const proto::Chr& c : chars) (void)s.chars.try_push_back(c);
+      (void)feed(in(s));
+    }
+  }
+  // The Tarnished strikes: the character's HP drops, last hit by the Tarnished.
+  void strike(std::uint64_t h, std::uint32_t dmg) {
+    for (proto::Chr& c : chars) {
+      if (c.handle.raw == h) {
+        c.hp.cur -= dmg;
+        c.last_hit_by = proto::ChrHandle{1};
+      }
+    }
+  }
+  [[nodiscard]] std::size_t count(BarkNote::What w) const {
+    return static_cast<std::size_t>(
+        std::count_if(notes.begin(), notes.end(), [&](const BarkNote& n) { return n.what == w; }));
+  }
+};
+
+}  // namespace
+
+TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and heard as a K NpcSaid") {
+  Field f;
+  f.start(camp_content());
+  CHECK(f.core.triggers().rows().size() >= 9);
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.snaps(2);
+  f.strike(kSoldier, 40);
+  f.snaps(1);
+  REQUIRE(f.count(BarkNote::What::Admitted) == 1);
+  CHECK(f.notes[0].trigger == "engaged");
+  CHECK(f.notes[0].kind_key == "card:godrick_soldier");
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.views[0].speaker == proto::ChrHandle{kSoldier});
+  f.snaps(1);
+  CHECK(f.count(BarkNote::What::Shown) == 1);
+  const auto said = std::find_if(f.events.begin(), f.events.end(),
+                                 [](const augur::Event& e) { return std::holds_alternative<augur::NpcSaid>(e.kind); });
+  REQUIRE(said != f.events.end());
+  CHECK(std::get<augur::NpcSaid>(said->kind).motive == augur::Motive::Engaged);
+  CHECK(said->event_class == augur::Class::K);
+  CHECK(said->audience.empty());  // a card never enters an audience, and no persona is near
+  CHECK(said->subject->kind == augur::ActorRef::Kind::Card);
+  // A loading screen lets every line go, and the next world starts clean.
+  f.t += 250;
+  (void)f.feed(in(loading(f.t)));
+  CHECK(f.views.empty());
+}
+
+TEST_CASE("core barks: unknown means held: the shipped card, and the game's realm, say nothing") {
+  {
+    Field f;
+    f.start(verified_godrick());  // verified, but its card not recorded `scripted = "none"`
+    f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(4);
+    CHECK(f.notes.empty());
+  }
+  {
+    Field f;
+    f.start(camp_content(), Realm::Game);  // a ci: record never holds in the game's realm: the fallback card
+    f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(4);
+    CHECK(f.notes.empty());
+  }
+}
+
+TEST_CASE("core barks: no line within 3 s of a conversation's end (NPC 9.6's conversation_end)") {
+  Field f;
+  f.keeper = true;
+  f.start(camp_content());
+  f.chars.push_back(soldier(kSoldier, {20, 0, 0}, 500));  // 18 m from the Lantern-Keeper: past the 15 m rule
+  f.chars.push_back(soldier(kOther, {20, 4, 0}, 500));
+  f.snaps(2);
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::Close{proto::CloseReason::Escape, "", ""}}});
+  f.snaps(1);
+  REQUIRE(f.core.conversation().state() == proto::ConvState::Closed);
+  const Mono ended = f.t;
+  f.strike(kSoldier, 40);
+  f.snaps(1);
+  CHECK(f.notes.empty());  // the quiet: its Engaged comes within 3 s
+  f.snaps(12);
+  CHECK(f.notes.empty());  // and the engagement does not start again
+  // After the quiet, the other soldier's engagement speaks.
+  REQUIRE(f.t >= ended + 3000);
+  f.strike(kOther, 40);
+  f.snaps(1);
+  REQUIRE(f.count(BarkNote::What::Admitted) == 1);
+  CHECK(f.notes[0].speaker == proto::ChrHandle{kOther});
+}

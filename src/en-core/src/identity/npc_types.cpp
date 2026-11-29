@@ -365,6 +365,20 @@ const AllowSet* TypeTable::shipped(std::string_view kind_or_type) const noexcept
 Scripted TypeTable::boss_scripted(std::uint32_t param) const noexcept { return scripted_in(bosses_, param); }
 Scripted TypeTable::named_scripted(std::uint32_t param) const noexcept { return scripted_in(named_, param); }
 
+std::uint32_t TypeTable::boss_family(std::uint32_t param) const noexcept {
+  for (const ScriptedRecord& r : bosses_) {
+    if (param >= r.lo && param <= r.hi) return r.lo;
+  }
+  return param;
+}
+
+std::uint32_t TypeTable::named_family(std::uint32_t param) const noexcept {
+  for (const ScriptedRecord& r : named_) {
+    if (param >= r.lo && param <= r.hi) return r.lo;
+  }
+  return param;
+}
+
 bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
              std::optional<Reaction> reaction) {
   if (key == Allow::Actions || key == Allow::Gestures) return false;                              // seams (O41)

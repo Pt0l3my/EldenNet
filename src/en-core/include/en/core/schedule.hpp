@@ -117,6 +117,10 @@ class Pacer {
   [[nodiscard]] const std::vector<PaceRequest>& waiting_requests() const noexcept { return waiting_; }
   [[nodiscard]] std::optional<PlayMs> last_line() const noexcept { return last_line_; }
   [[nodiscard]] std::uint32_t cap(LineClass c) const noexcept;
+  // Step 3's parts that differ between speakers, for the speaker filter (NPC §9.2: "off its cooldown key; not in a
+  // group under its group gap"): the key neither cooling nor reserved, and the group's gap over.
+  [[nodiscard]] bool key_free(std::string_view key, PlayMs now) const noexcept;
+  [[nodiscard]] bool group_ready(std::uint64_t group, PlayMs now) const noexcept;
 
  private:
   struct Entry {
@@ -134,7 +138,6 @@ class Pacer {
   void record(const PaceRequest& r, PlayMs at);
   void prune(PlayMs now) const;
   [[nodiscard]] PlayMs window_ms() const noexcept { return PlayMs{pacing_.window_s} * 1000; }
-  [[nodiscard]] bool key_free(std::string_view key, PlayMs now) const noexcept;
   [[nodiscard]] bool gaps_met(const PaceRequest& r, PlayMs now) const noexcept;
 
   Pacing pacing_;

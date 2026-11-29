@@ -2,6 +2,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <string_view>
+#include <type_traits>
+#include <variant>
 
 #include "en/core/bark_world.hpp"
 
@@ -127,7 +130,9 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   }
   if (combat) {
     if (!scripted_ok(sp, ctx)) return Held::Scripted;
-    if (!sp.engaged || sp.dist_m > b.range.fight_m) return Held::NotInFight;
+    // The death gloat's speaker was in the fight within the last 30 s (its rule); every other combat line's is in it.
+    const bool lately = gloat && sp.engaged_last != 0 && w.now.mono - sp.engaged_last <= kEngagedRecentMs;
+    if ((!sp.engaged && !lately) || sp.dist_m > b.range.fight_m) return Held::NotInFight;
   }
   if (t.reaction == Reaction::Idle) {
     if (sp.card != nullptr && !sp.card->ambient) return Held::Voice;

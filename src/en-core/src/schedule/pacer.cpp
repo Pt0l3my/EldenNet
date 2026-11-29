@@ -83,6 +83,12 @@ bool Pacer::key_free(std::string_view key, PlayMs now) const noexcept {
                       [&](const auto& r) { return r.second.request.key == key; });
 }
 
+bool Pacer::group_ready(std::uint64_t group, PlayMs now) const noexcept {
+  if (group == 0) return true;
+  const auto it = groups_.find(group);
+  return it == groups_.end() || now - it->second >= ms_of(pacing_.group_gap_s);
+}
+
 bool Pacer::gaps_met(const PaceRequest& r, PlayMs now) const noexcept {
   if (r.exempt) return true;
   if (last_line_ && now - *last_line_ < ms_of(pacing_.gap_s)) return false;

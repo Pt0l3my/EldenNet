@@ -576,6 +576,17 @@ behind its in-game check, as the shipped checks record holds nothing.
   conversation and its 3 s), the speaker's (alive, awake, a voice, allowed), the fight's range and an idle remark's
   ring. Each reads the checks record: unknown means held. The speaker rules of NPC §9.2, ties within 2 m to the one on
   screen, then the lower handle. Augur's squads, AllyDied's side and the stance's `ally` are by card (NPC §9.3).
+- **Serving** (`serving.hpp`): NPC §9.5's `pick_line`: generated lines (none until the pools), then seeds; never the
+  key's ring of 6, the speaker's set or the squad's last line; then the ring's oldest the speaker has not said; then the
+  speaker's least recently said (O31). The rng is BLAKE3 over the event, the speaker, the journey and a seed root (0 in
+  game). Rings, sets and squads' last lines live in RAM and clear on loading.
+- **The scheduler** (`barks.hpp`): each event against the triggers, the speaker by its rule among those the gates and
+  the pacer's key and group let speak, a request, one admission a step, the line picked, a `BarkView` in
+  `UiModel::barks` (deadline, epoch, the label's hold); `UiEvent::BarkShown` makes a K `NpcSaid` (6 s; `motive` the
+  catalogue's id; never stored), `BarkDropped` lets it go. Lines not yet shown meet the gates again each step; shown
+  ones only the interrupts (epoch, native talk within 20 m, loading, a conversation, a fight near an ambient line), and
+  go after the feed's 4 s. Pool-only triggers ask for nothing yet. `Core` steps it after the conversation, builds its
+  world from Augur's and who.hpp, gives the NpcSaid its id and audience, and lists its notes in `Outputs::barks`.
 
 ## Tests
 
