@@ -10,8 +10,8 @@ rail: Behaviour: absent
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.report, tools.workshop
 rail: Settings (icon gear): settings.developer
-rail: Docs: docs
-rail: Content packs: content
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
@@ -700,8 +700,8 @@ rail: Behaviour: absent
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.report
 rail: Settings (icon gear): settings.developer
-rail: Docs: docs
-rail: Content packs: content
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
@@ -1229,8 +1229,8 @@ rail: Behaviour: absent
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.report
 rail: Settings (icon gear): settings.developer
-rail: Docs: docs
-rail: Content packs: content
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI

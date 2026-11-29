@@ -3,7 +3,9 @@
 # label of the game's (MEM §7.6). Every entry is a lead, `verified = false`, until S6 records it in game with evidence
 # (MEM §6.3): an unverified alias evaluates Unknown whatever its bit says, so it can hide content, never show it
 # (MEM §6.4). `id = 0` is unresolved: never watched, always Unknown. The aliases are the ones v0.2's content uses: the
-# nine world stages (MEM §12.4), the great runes, Tanith's track and the pilot's block (NPC §3.4).
+# nine world stages (MEM §12.4), the great runes, Tanith's track and the pilot's block (NPC §3.4). A boss's `match`
+# words, which offer `slew:<boss>` to the memory job (MEM §2.5), are its name and the one-word title our own world
+# stages give it, where they give one that is its alone: "lord" is the castle's, the manor's and the blood lord's.
 schema = 1
 
 [[block]]                              # Kalé's 20-flag block in the merchant states (ER07 §4.2)
@@ -39,7 +41,7 @@ ng = "unknown"
 src = ["ER05 §7"]
 verified = false
 spoiler = 1
-match = ["rennala"]
+match = ["rennala", "queen"]           # queen_fallen: "the queen of the academy brought low"
 note = "The academy's queen defeated: a global kill flag."
 
 [[flag]]
@@ -50,7 +52,7 @@ ng = "unknown"
 src = ["ER05 §7"]
 verified = false
 spoiler = 1
-match = ["radahn"]
+match = ["radahn", "general"]          # general_fallen: "the fall of the red general"
 note = "The red general defeated: a global kill flag."
 
 [[flag]]
@@ -72,7 +74,7 @@ ng = "unknown"
 src = ["ER05 §7"]
 verified = false
 spoiler = 2
-match = ["morgott"]
+match = ["morgott", "king"]            # capital_king_fallen: "the fall of the capital's king"
 note = "The capital's king defeated: a global kill flag."
 
 [[flag]]

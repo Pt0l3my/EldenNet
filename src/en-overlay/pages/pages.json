@@ -90,6 +90,7 @@
     {
       "id": "docs",
       "name": "Docs",
+      "icon": "book",
       "pages": [
         "docs"
       ],
@@ -98,6 +99,7 @@
     {
       "id": "content",
       "name": "Content packs",
+      "icon": "cube",
       "pages": [
         "content"
       ],

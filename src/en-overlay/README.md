@@ -11,7 +11,8 @@ box, the hint and the toasts. Later increments add the call-out box (v0.6) and t
 
 It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 157cbf2, GraceUI
 0.2.82, ABI 1.11, protocol 1.23, whose uploads, on_present, pad_keyboard, set_hotkey_enabled and flows it does not
-use; its floor, 0.2.70, for
+use; built and tested against GraceUI 0.2.93, f172c13, whose ABI 1.12 adds a map's tiles, D298, and 1.13 page keys,
+D306, which it does not take until it declares a map and registers its map key; its floor, 0.2.70, for
 the rail's icons (D277), with 0.2.67's memory pages' Forget that waits 1 s and their private topics (D274), with
 0.2.57's pc_only marks for Workshop (D264), which an older GraceUI does not read, 0.2.56's Copy (D263), 0.2.55's Logs'
 Level filter with its own
@@ -95,7 +96,7 @@ The view takes no input (D142): F11 shows it and hides it.
   with a shadow; the card's "…"; no ground, as NPC §10.1 has it), the box (its header "Speak to … — heard by: …", the
   history strip's newest lines, the Tarnished's in the italic where GraceUI has it and upright otherwise, a
   waiting line greyed, the input with its selection and caret, scrolled so the caret shows, or the strip alone), and
-  the hint ("[V] Speak — …", V the talk key's default since O152, its key boxed in the words describe_hotkey gives,
+  the hint ("[B] Speak — …", B the talk key's default since O153, its key boxed in the words describe_hotkey gives,
   under the marker's diamond, at (0.50 W, 0.68 H): no render feed yet). The fades are stepped at T6's pace (120 ms in, a
   120 ms cross-fade, 350 ms out), and a Speech page's first submitted frame, never transparent, is the one PageShown
   names (WHY§364 (3)). Toasts are GraceUI notices under EldenNet's keys 3 and 4, each id posted once and let go when the
@@ -523,7 +524,7 @@ table in PAGES' columns, a time not known left out; nothing published without fa
 path or SteamID in any frame of either), and in the Linux builds the five fixture states'
 `tests/pages/<state>/topics.json` (EN_UPDATE_FIXTURES=1 writes them anew). In the
 Windows builds, under Wine, the connection against a fake GraceUI of our own (`tests/fake_grace.hpp`; graceui-sys has no
-C mock): ABI 1.11's table, answering as GraceUI 0.2.82 answers and checking as it checks (connect's answers, notices
+C mock): ABI 1.11's table, answering as GraceUI 0.2.93 answers and checking as it checks (connect's answers, notices
 under keys, the registration window, hidden panels, hotkeys, poll's events by the event's size, the space's slots, and
 submit's draw-list checks: counts, bounds, ranges, indices, clip rectangles inside the panel, known textures, the
 stride). The cases: the space registered once for its views, or not without the cap or beside anti-cheat; watched

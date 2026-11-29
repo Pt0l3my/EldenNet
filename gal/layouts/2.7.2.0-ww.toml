@@ -134,6 +134,9 @@
 #   each read the same as the sheet's in 123 of 123 passes and never changed. Of the characters near, in 1,218
 #   sightings: the stamina's pair read as one in all, with a most of nothing in one; the focus read nothing of
 #   nothing in all (no character near had a focus).
+#   A lead from the same round's scan by phases: the main player's lock, the eight bytes 0x6B0 into its object
+#   (both halves read one thing in the phase of the lock and another, not nothing, in the quiet phases, and fit
+#   no other state the round set). The reader copies the main player's object to 0x6B8 for it.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -337,6 +340,12 @@ parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
 on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
 dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world" }
 entity_id = { off = 0x1E8, ty = "u32", group = "world", status = "confirmed" }
+
+[class.player_character]
+copy_size = 0x6B8
+status = "lead"
+[class.player_character.fields]
+locked_on = { off = 0x6B0, ty = "handle", group = "combat" }
 
 [class.character_parts]
 copy_size = 0x70

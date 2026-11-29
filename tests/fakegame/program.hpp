@@ -70,6 +70,12 @@ struct Options {
   bool tour_noise = false;
   std::uint32_t menu_from_s = 0, menu_to_s = 0, exert_from_s = 0, exert_to_s = 0, mount_from_s = 0, mount_to_s = 0,
                 lock_from_s = 0, lock_to_s = 0, travel_at_s = 0, travel_back_at_s = 0;
+  // The states twice (the twenty-third round): the same states by lists of the world's seconds, a pair a span
+  // (from, to, from, to, ...): the menu open, mounted, locked on, the focus and the stamina spent. `travels`: at
+  // each second in turn the player is at the other place, at the first, at the other, ... (a loading screen each
+  // time). At level_at_s the hero gains a level: the sheet's level is one more, and the most of its focus ten.
+  std::vector<std::uint32_t> menu_spans, mount_spans, lock_spans, exert_spans, travels;
+  std::uint32_t level_at_s = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game

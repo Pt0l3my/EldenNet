@@ -413,7 +413,7 @@ def find(a):
 
 # The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 4, the
 # tour (the twenty-second round: the menu, sprints and a spell, the horse, two travels, a lock, one death).
-READ_PLAN = 4
+READ_PLAN = 5
 
 
 def read_cmd(label):

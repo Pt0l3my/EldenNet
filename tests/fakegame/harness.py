@@ -2799,11 +2799,11 @@ def check_graceui_ai(r):
 # The first conversation (S11.3, part C; WHY§364) on the fake game, end to end: the test persona bound to the fake
 # game's invented row 81100 through the tests' overrides folder (tests/scenarios/talk/overrides), in the tests' realm
 # (ELDENNET_TEST_REALM, which only the probe build takes); a calm world (--calm); a local model server of the tests' own
-# (tests/pages/fake_models.py, on its keyless path) with a scripted reply; V pressed (the talk key, O152), a line typed
+# (tests/pages/fake_models.py, on its keyless path) with a scripted reply; B pressed (the talk key, O153), a line typed
 # and sent, the reply shown in the lower third and committed, Esc. Invented words throughout.
 TALK_REPLY = ["Evening, traveller. ", "The lamp burns low tonight, ", "but it still burns."]
 TALK_TYPED = "Good evening"
-TALK_KEYS = "1500:v,1700:return,2400:escape"
+TALK_KEYS = "1500:b,1700:return,2400:escape"
 TALK_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2460"
 # The lower third's text on the frame (960 by 540, a content scale of 0.5): the page panel, bottom centre, its block's
 # bottom at 0.80 H; the text's ink, #E8E2D0.
@@ -2862,11 +2862,11 @@ def check_talk(r):
                             ("ELDENNET", "content_load", {"ok": 1, "personas": 1, "bound": 1}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
-    # V: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
+    # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
     failures += any_line(r, "ELDENNET", "chat", what="open_key", via="talk_key")
     opened = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
-    keys = [e for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x56"]
-    need(opened and keys, "no box opened (%d) or no V pressed (%d)" % (len(opened), len(keys)), failures)
+    keys = [e for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"]
+    need(opened and keys, "no box opened (%d) or no B pressed (%d)" % (len(opened), len(keys)), failures)
     if opened and keys:
         latency = int(opened[0]["submitted_ms"]) - int(keys[0]["qpc_ms"])
         print("talk key to the box's first submitted frame: %d ms (T6's part %s ms)" % (latency, opened[0].get("ms")))
@@ -2906,7 +2906,7 @@ def check_talk(r):
 # which the probe build alone takes, pauses AI from the start, and the first conversation's set-up then sends nothing.
 # The ladder stays at L2 though the model is ready, the talk key reaches EldenNet and opens no box, and the fake model
 # server is asked nothing at all, neither a chat nor a model list.
-PAUSED_KEYS = "1500:v,1700:return"
+PAUSED_KEYS = "1500:b,1700:return"
 
 
 def check_talk_paused(r):
@@ -3603,7 +3603,7 @@ def check_store_crash(r):
 
 
 case("launcher-eldennet-graceui-store-crash", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", "1500:v,1700:return",
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", "1500:b,1700:return",
           "--type-at", "1560:" + TALK_TYPED, "--crash", "av-read", "--crash-at", "2100", frames=2700),
      again=[LGAME + ["--dll", "{eldennetdll}", "--console"] +
             game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S + 300), frames=900)],
@@ -3675,7 +3675,7 @@ case("launcher-eldennet-graceui-store-rollback", LGAME + ["--dll", "{eldennetdll
 # typing and F11 while it holds input, and the game's window gets none of it; the player's exit (the menu key twice)
 # ends the box's holder with its draft kept, which the box opened again gives back; Esc closes the box and never reaches
 # the game; after it, typing reaches the game and F11 opens the view.
-LEAK_KEYS = "1500:v,1620:f11,1680:f5,1700:f5,1800:escape,1900:v,1960:return,2000:escape,2200:f11"
+LEAK_KEYS = "1500:b,1620:f11,1680:f5,1700:f5,1800:escape,1900:b,1960:return,2000:escape,2200:f11"
 LEAK_REPORTS = "1440,1540,1660,1690,1760,1860,1940,1990,2040,2160,2260"
 LEAK_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = false, log_level = "debug" }\n'
 
@@ -3691,7 +3691,7 @@ def check_talk_leaks(r):
     failures += check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
                             ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
-    # The box holds input: the V, the typing and F11 reach neither the game's window nor the view.
+    # The box holds input: the B, the typing and F11 reach neither the game's window nor the view.
     failures += want_grace(r, 1540, holder=2) + want_grace(r, 1660, holder=2)
     need(keys(1660) == keys(1440) and chars(1660) == chars(1440),
          "keys or characters reached the game while the box held input: %s %s, %s %s" %
@@ -3725,7 +3725,7 @@ case("launcher-eldennet-graceui-talk-leaks", LGAME + ["--dll", "{eldennetdll}", 
 # The talk hotkey's pad chord (S11.4.c; GraceUI D204, ABI 1.3, "pad-chords"), D-pad Up then View, against GraceUI's real
 # test build: the fake game reads pad 0 through GraceUI's XInput filter once a frame (--pad-chord-at; Wine has no pad):
 # Up alone for 250 ms, then Up and View for 650 ms. The game sees Up (the anchor) and never View; the hotkey fires once,
-# and EldenNet opens the box as for V, by the chord (`via=pad_chord`: GraceUI 0.2.38's hotkey_by, D243, says the chord
+# and EldenNet opens the box as for B, by the chord (`via=pad_chord`: GraceUI 0.2.38's hotkey_by, D243, says the chord
 # alone pressed it; `via=talk_key` from an older GraceUI, whose event does not say); no key is pressed. Then a line
 # typed and sent, and Esc closing the box.
 CHORD_KEYS = "1700:return,2400:escape"
@@ -3747,7 +3747,7 @@ def check_talk_chord(r):
     # The chord as the game read it: the anchor seen, View held 650 ms and never seen, the packet number moved when
     # GraceUI hid both (the fire), so that the game reads the change.
     failures += want(r, "FAKEGAME", "pad_chord", up_seen=(1, 1e9), view_reads=(20, 1e9), packets=(1, 1e9))
-    need(not [e for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x56"], "V was pressed", failures)
+    need(not [e for e in r.events("FAKEGAME", "key_down") if e.get("key") == "0x42"], "B was pressed", failures)
     # The hotkey's event, by the chord where GraceUI says so: the box opened by the core, input held.
     version, _ = graceui_version(r)
     by_chord = tuple(int(n) for n in version.split(".")) >= (0, 2, 38)
@@ -3786,7 +3786,7 @@ case("launcher-eldennet-graceui-talk-chord", LGAME + ["--dll", "{eldennetdll}", 
 # 1700 to 1900; T during it (1800) reopens the box in the core, whose rules see no danger, and GraceUI answers not now
 # (danger): the conversation ends with no line said, and the draft stays kept (WHY§586); T again after it (2000) gives
 # the draft back, which is sent; nothing typed reaches the game.
-DANGER_KEYS = "1500:v,1800:v,2000:v,2100:return,2400:escape"
+DANGER_KEYS = "1500:b,1800:b,2000:b,2100:return,2400:escape"
 DANGER_REPORTS = "1440,1540,1680,1760,1860,1960,2060,2460"
 
 
@@ -3848,7 +3848,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",),
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_ai_shows}"), timeout=300,
      prepare=install_eldennet(AI_SETTINGS, then=install_ai), during=browse_ai, check=check_graceui_ai,
-     what="EldenNet's AI pages through GraceUI 0.2.82 against a fake model server on loopback: AI › Models as one "
+     what="EldenNet's AI pages through GraceUI 0.2.93 against a fake model server on loopback: AI › Models as one "
           "card per job with its chip and live status, a provider added from its preset (No key yet), a wrong key on "
           "its row refused (Refused; the cards Failing) and the right one set (Ready), a server of the case's own "
           "on this PC from the form (Not needed, no key), the self-test and the model lists, a job given that server "
@@ -3857,7 +3857,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
           "the self-test; then the picks reset (a fallback by its picker's Default), no row changed, a new preset, and "
           "the unused providers removed; either key in no topic, log line, recording, report or file, and drawn "
           "nowhere in the menu")
-# The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.82 with its listener at home on
+# The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.93 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
 # own settings). A browser of the tests' own on this PC reads Characters › Named NPCs (the shipped pilot's row, its
 # general profile and the editor's document at revision 0), checks notes holding a banned word (a warning), saves them
@@ -3870,7 +3870,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # commands and settings ("Only on the PC the game runs on.") but may read the pages and check a profile; Tools › Workshop
 # is not in its page data and its watch of a Workshop topic is refused (pc_only, GraceUI 0.2.57's D264), while this PC's
 # page data holds the page. No player's text, notes or draft in the log.
-# The menu's presses, by the stops GraceUI 0.2.82 gives: F5 on Home; Page Down past AI's four pages and Playthrough to
+# The menu's presses, by the stops GraceUI 0.2.93 gives: F5 on Home; Page Down past AI's four pages and Playthrough to
 # Named NPCs, its
 # list's row (the pilot's) chosen; → into the detail, on the Profile tab; nine ↓ past the General profile and Your notes
 # sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing
@@ -4106,7 +4106,7 @@ case("launcher-eldennet-graceui-editor", LGAME + ["--also", "{gracedll}", "--dll
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",),
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_editor_shows}"), timeout=300,
      prepare=install_eldennet(EDITOR_SETTINGS, then=install_editor), during=browse_editor, check=check_graceui_editor,
-     what="EldenNet's profile editor through GraceUI 0.2.82: Characters › Named NPCs read and the pilot's notes "
+     what="EldenNet's profile editor through GraceUI 0.2.93: Characters › Named NPCs read and the pilot's notes "
           "checked, saved as a layer of the player's own, a stale save and an out-of-range length refused, and a draft "
           "from a local model server; in game, the notes typed and saved from F5's menu; a device paired at home "
           "refused EldenNet's sensitive commands and settings")
@@ -4773,7 +4773,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 23, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 24, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -5337,7 +5337,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 23,
+    need(d["report"] == "lodestar" and d["schema"] == 24,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -5464,7 +5464,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 23,
+    need(d["report"] == "lodestar" and d["schema"] == 24,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -5602,7 +5602,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 23,
+    need(d["report"] == "lodestar" and d["schema"] == 24,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -5736,7 +5736,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 23,
+    need(d["report"] == "lodestar" and d["schema"] == 24,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -5853,6 +5853,145 @@ case("launcher-eldennet-read-tour", LBASE + ["--no-steam-check", "--game", "{gam
           "lock, the count of loading screens and the place lie, and never a value; the reader reads the focus, the "
           "stamina and the count of deaths through the layout; the survey counts the others' focus and stamina; the "
           "round says its own cost and the window's flags; and a state's verdict is given once and stays")
+
+
+def check_read_twice(result):
+    """The states twice (--read-plan 5; the twenty-third read-only round): thirty-four tasks and fifteen marks, with
+    forty characters near so that the survey's and the sheet scan's passes are as long as the game's. The hero gains
+    a level; the fake game's menu is open twice, the player mounted twice, at the other place twice, locked on twice
+    (the second time spending its focus and stamina), and dies once. The scan by phases goes before the survey and
+    the sheet scan and copies in every phase; each state is told where the fake game keeps it, with few other fits;
+    the reader tells the level's change, the lock by the near characters' handles, and the focus and the stamina
+    spent in the fight alone."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=34, plan=5)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=5, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="phase_scan", made=1, player=1, mark=1)
+    failures += any_line(result, "ELDENNET", "read", stage="gathered", word=0x15555555, mark=15)
+    failures += any_line(result, "LAUNCHER", "gathered", word=0x15555555)
+    failures += any_line(result, "LAUNCHER", "gathered", line=1, usable=1, report_failed=0)
+    said = {}
+    for e in result.events("ELDENNET", "read"):
+        if e.get("stage") != "gathered":
+            continue
+        word = int(e.get("word", "0"))
+        for mark in range(1, 16):
+            verdict = (word >> (2 * (mark - 1))) & 3
+            if verdict != 0:
+                need(said.setdefault(mark, verdict) == verdict,
+                     "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures + ["no lodestar-found.json in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 24,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
+    targets = scan["phase_targets"]
+    patterns = {p["phase_pattern"]: p for p in scan["patterns"]}
+
+    def rows(word):
+        out = []
+        for r in (patterns.get(word) or {}).get("fit_rows", []):
+            t = targets[r >> 26] if (r >> 26) < len(targets) else {}
+            out.append({"target_is": t.get("target_is"), "id": t.get("id"), "offset": (r >> 9) & 0x1FFFF,
+                        "bit": (r >> 4) & 31, "whole_field": bool(r & 1), "off_zero": bool(r & 4)})
+        return out
+
+    def fits(word, **want):
+        return [row for row in rows(word) if all(row.get(k) == v for k, v in want.items())]
+    # The scan went before the survey and the sheet scan, with forty characters near: two passes or more in each of
+    # its fourteen phases, the menu's among them (in the twenty-second round, in the game, it made none there).
+    copies = scan.get("phase_copies") or [0] * 16
+    one = min(c for c in copies[:14]) if copies else 0
+    survey = d.get("survey") or {}
+    need(survey.get("most_listed", 0) >= 40 and all(c >= 30 for c in copies[:14]) and copies[2] >= 2 * copies[0] // 4 and
+         one > 0 and copies[14] == 0,
+         "the scan's copies by phase with a crowd near: %s (listed %s)" % (copies, survey.get("most_listed")), failures)
+    need(fits("menu_open", id=1010, offset=0xC, whole_field=True) and patterns["menu_open"]["whole_fits"] <= 3,
+         "the menu's state: %s" % rows("menu_open")[:8], failures)
+    need(fits("mounted", target_is="player", offset=0x68, whole_field=True, off_zero=True) and
+         patterns["mounted"]["whole_fits"] <= 3,
+         "the mount's state: %s" % rows("mounted")[:8], failures)
+    need(fits("locked_on", target_is="player", offset=0x60, whole_field=True, off_zero=True) and
+         fits("locked_on", target_is="player", offset=0x64, whole_field=True, off_zero=True) and
+         patterns["locked_on"]["whole_fits"] <= 6,
+         "the lock: %s" % rows("locked_on")[:8], failures)
+    need(fits("loadings", id=1011, offset=0x8, whole_field=True) and patterns["loadings"]["whole_fits"] <= 2,
+         "the count of loading screens: %s" % rows("loadings")[:8], failures)
+    need(fits("place", target_is="static", offset=0x1C, whole_field=True, off_zero=False) and
+         patterns["place"]["whole_fits"] <= 3 and patterns["place"]["fits_cut"] is False,
+         "the place: %s" % rows("place")[:8], failures)
+    # The same two looked for in every static's object, copied in the menu's phases too.
+    need(fits("menu_open_elsewhere", target_is="static", offset=0xC, whole_field=True) and
+         (patterns.get("menu_open_elsewhere") or {}).get("whole_fits", 99) <= 3,
+         "the menu's state among the statics: %s" % rows("menu_open_elsewhere")[:8], failures)
+    need(fits("loadings_elsewhere", target_is="static", offset=0x8, whole_field=True) and
+         (patterns.get("loadings_elsewhere") or {}).get("whole_fits", 99) <= 2,
+         "the count of loading screens among the statics: %s" % rows("loadings_elsewhere")[:8], failures)
+    text = open(report).read()
+    need("6100100" not in text and "6100200" not in text, "a place's id is written in the report", failures)
+    # EldenNet's own reader, by the marks' spans. The level one more once, in the span before the second mark, and
+    # the focus's most with it (the health's and the stamina's not). The lock: a handle in the two locked spans
+    # (13, 14) and in no other, and in every frame that read the near characters' fields one of their handles. The
+    # focus and the stamina spent in the fight (14) and in no quiet span.
+    world = d.get("world") or {}
+    by = {k: world.get(k) or [0] * 16 for k in (
+        "level_changes_by", "hp_most_changes_by", "fp_most_changes_by", "stamina_most_changes_by", "lock_set_by",
+        "lock_fields_by", "lock_near_by", "fp_changes_by", "stamina_changes_by")}
+    need(all(len(v) == 16 for v in by.values()) and sum(by["level_changes_by"]) == 1 and by["level_changes_by"][1] == 1 and
+         sum(by["fp_most_changes_by"]) == 1 and by["fp_most_changes_by"][1] == 1 and
+         sum(by["hp_most_changes_by"]) + sum(by["stamina_most_changes_by"]) == 0,
+         "the reader on the level gained: %s" % {k: by[k] for k in ("level_changes_by", "fp_most_changes_by",
+                                                                    "hp_most_changes_by", "stamina_most_changes_by")},
+         failures)
+    locked = by["lock_set_by"]
+    need(world.get("lock_frames", 0) >= 100 and locked[13] >= 5 and locked[14] >= 5 and
+         sum(locked) - locked[12] - locked[13] - locked[14] == 0 and by["lock_fields_by"][13] >= 2 and
+         by["lock_near_by"] == by["lock_fields_by"] and sum(by["lock_near_by"]) >= 4,
+         "the reader on the lock: frames %s set %s fields %s near %s" %
+         (world.get("lock_frames"), locked, by["lock_fields_by"], by["lock_near_by"]), failures)
+    need(by["stamina_changes_by"][14] >= 2 and by["fp_changes_by"][14] >= 2 and
+         sum(by["stamina_changes_by"][2:13]) == 0 and sum(by["fp_changes_by"][2:13]) == 0,
+         "the focus and the stamina, in the fight and in quiet: %s %s" % (by["fp_changes_by"], by["stamina_changes_by"]),
+         failures)
+    need(world.get("deaths_rose") == 1 and world.get("deaths_other") == 0 and world.get("hp_falls") == 1,
+         "the reader on the death: %s" % {k: world.get(k) for k in ("deaths_rose", "deaths_other", "hp_falls")}, failures)
+    size = os.path.getsize(report)
+    need(size < 1024 * 1024, "the report: %d bytes" % size, failures)
+    failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
+         "the round could not write its report at some time", failures)
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-twice", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                              "--read", "--read-plan", "5", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--level-at-s", "14", "--menu-spans", "34,50,67,84", "--mount-spans", "89,107,123,140",
+          "--travels", "146,164,180,197", "--lock-spans", "213,229,235,255", "--exert-spans", "242,249",
+          "--die-at-s", "250", "--retitle-at-s", "272", "--retitle-for-s", "100", frames=17400),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
+     # The fake game's seconds of the world against the launcher's tasks. A task of eight seconds takes the launcher
+     # some 8.1 (it looks five times a second), the same in every build, so the marks come, in the world's seconds,
+     # at about 5.6, 21.7, 37.8, 54.4, 70.6, 94.8, 111.0, 127.2, 151.4, 167.5, 184.2, 200.4, 216.5, 240.8 and 256.9.
+     # The scan copies a phase from 1.5 to 7.5 s after its mark, so each state changes in the middle of the time
+     # between the last copy of one phase and the first of the next: the level at 14; the menu open at 34, closed
+     # at 50, open at 67, closed at 84; mounted at 89, on foot at 107, mounted at 123, on foot at 140; the other
+     # place at 146, the first at 164, the other at 180, the first at 197; locked on at 213, let go at 229, locked
+     # on again from 235 with the focus and the stamina spent from 242 to 249; the death at 250, after the
+     # fourteenth phase's last copy, and back some three seconds on, before the fifteenth mark.
+     prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
+     check=check_read_twice,
+     what="the twenty-third round: the states twice, with forty characters near. The scan by phases copies in every "
+          "phase before the survey and the sheet scan; each state is told where the fake game keeps it, with few "
+          "other fits; the reader tells the level gained, the lock by the near characters' handles, and the focus and "
+          "the stamina spent in the fight alone")
 
 
 def report_in_the_way(paths):
