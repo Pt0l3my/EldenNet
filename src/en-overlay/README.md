@@ -134,17 +134,17 @@ The view takes no input (D142): F11 shows it and hides it.
   three lines, "Name: line" (the name in gold, the line in ink), the newest at the bottom, from 0.03 W with its bottom
   at 0.70 H and 0.30 W wide, each held 4 s from its first frame and faded over 350 ms; it needs no camera. A line whose
   surface is Label also gets a label while the render feed is fresh, has the camera and has its speaker's head (it waits
-  up to 250 ms for the head): at most two at once, none while a page is up, its anchor the head plus 2.0 m up, projected
-  by the camera (the reading of the matrix the header states, until S1 confirms it), on screen within |ndc.x| <= 0.97
-  and |ndc.y| <= 0.95 with a switch held 150 ms first, scaled and faded by NPC §10.3's distance steps with 0.75 m of
-  hysteresis, laid out once at 32 characters and two lines, smoothed with τ = 60 ms in whole pixels, nearest first with
-  an overlapping one moved up by 6 px, held its `hold_ms` and faded over 350 ms, and never naming its speaker. Off
+  up to 250 ms for the head, and for a first render feed while the camera group reads, since the task stamps one only
+  while the core tracks someone): at most two at once, none while a page is up, its anchor the head plus 2.0 m up,
+  projected by the camera (the reading of the matrix the header states, until S1 confirms it), on screen within |ndc.x|
+  <= 0.97 and |ndc.y| <= 0.95 with a switch held 150 ms first, scaled and faded by NPC §10.3's distance steps with 0.75
+  m of hysteresis, laid out once at 32 characters and two lines, smoothed with τ = 60 ms in whole pixels, nearest first
+  with an overlapping one moved up by 6 px, held its `hold_ms` and faded over 350 ms, and never naming its speaker. Off
   screen within 12 m it is an edge chevron with the name, 3% in; beyond 12 m at the line's first frame the line is
   dropped (`BarkDropped{Offscreen}`), and later only its label is hidden. A first frame past the deadline is never drawn
   (`BarkDropped{Late}`); a line let go of while shown fades over 300 ms, and one let go of unshown goes at once and is
-  never taken again. Every size is times the display's content scale, and the colours are sRGB, which GraceUI
-  composites in HDR (NPC §10.7). After warm-up a frame allocates nothing: a line's text is laid out once, as it
-  arrives.
+  never taken again. Every size is times the display's content scale, and the colours are sRGB, which GraceUI composites
+  in HDR (NPC §10.7). After warm-up a frame allocates nothing: a line's text is laid out once, as it arrives.
 - **Drawn through GraceUI** (`chat.hpp`, Windows): `Overlay::show(model, now, camera)` draws them on a panel of their
   own, the whole display on the hud layer, made at the first line and again for a new display, submitted at most every
   100 ms as the other panels are, and hidden when no line is left. A line's first submitted frame raises its

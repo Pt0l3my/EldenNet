@@ -53,6 +53,7 @@ struct Field {
   std::vector<augur::Event> events;
   std::vector<BarkNote> notes;
   std::vector<proto::BarkView> views;
+  std::vector<proto::GameCommand::SetTracked> tracked;  // every SetTracked the core sent, in order
   std::vector<std::uint32_t> to_ack;
   std::vector<proto::Chr> chars;
   bool ack = true;
@@ -66,6 +67,9 @@ struct Field {
       if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
     }
     views = o.ui.barks;
+    for (const proto::GameCommand& c : o.game) {
+      if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
+    }
     return o;
   }
   void start(const std::vector<ContentFile>& content, Realm realm = Realm::Eval) {
@@ -130,7 +134,15 @@ TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and
   CHECK(f.notes[0].kind_key == "card:godrick_soldier");
   REQUIRE(f.views.size() == 1);
   CHECK(f.views[0].speaker == proto::ChrHandle{kSoldier});
+  CHECK(f.views[0].name == "Castle soldier");  // the card's label_fallback, for the feed and the chevron
+  CHECK(f.views[0].surface == proto::BarkSurface::Label);
+  // Its speaker's head asked of the render feed, once.
+  REQUIRE_FALSE(f.tracked.empty());
+  REQUIRE(f.tracked.back().handles.size() == 1);
+  CHECK(f.tracked.back().handles[0] == proto::ChrHandle{kSoldier});
+  const std::size_t sent = f.tracked.size();
   f.snaps(1);
+  CHECK(f.tracked.size() == sent);
   CHECK(f.count(BarkNote::What::Shown) == 1);
   const auto said = std::find_if(f.events.begin(), f.events.end(),
                                  [](const augur::Event& e) { return std::holds_alternative<augur::NpcSaid>(e.kind); });
@@ -139,10 +151,31 @@ TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and
   CHECK(said->event_class == augur::Class::K);
   CHECK(said->audience.empty());  // a card never enters an audience, and no persona is near
   CHECK(said->subject->kind == augur::ActorRef::Kind::Card);
+  // The feed's 4 s over, the line goes, and so does its head.
+  f.snaps(17);
+  CHECK(f.views.empty());
+  REQUIRE(f.tracked.size() == sent + 1);
+  CHECK(f.tracked.back().handles.size() == 0);
   // A loading screen lets every line go, and the next world starts clean.
   f.t += 250;
   (void)f.feed(in(loading(f.t)));
   CHECK(f.views.empty());
+}
+
+TEST_CASE("core barks: floating labels off: the feed's line alone, and no head asked of the render feed") {
+  Field f;
+  f.start(camp_content());
+  Behaviour b = f.core.behaviour();
+  b.features.labels = false;
+  REQUIRE_FALSE(f.core.set_behaviour(b).has_value());
+  f.chars.push_back(soldier(kSoldier, {6, 0, 0}, 500));
+  f.snaps(2);
+  f.strike(kSoldier, 40);
+  f.snaps(1);
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.views[0].surface == proto::BarkSurface::Feed);
+  CHECK(std::none_of(f.tracked.begin(), f.tracked.end(),
+                     [](const proto::GameCommand::SetTracked& t) { return t.handles.size() != 0; }));
 }
 
 TEST_CASE("core barks: unknown means held: the shipped card, and the game's realm, say nothing") {

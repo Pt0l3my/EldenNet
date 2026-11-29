@@ -334,8 +334,11 @@ void Stage::update(std::span<const proto::BarkView> barks, const Camera& camera,
         continue;
       }
       if (l.mode == Mode::Waiting) {
-        if (l.view.surface == proto::BarkSurface::Feed || !camera.usable(now) || page_up) {
+        if (l.view.surface == proto::BarkSurface::Feed || page_up) {
           l.mode = Mode::Feed;
+        } else if (!camera.usable(now)) {
+          // No camera: the feed line alone, unless the group reads and a first render feed is on its way.
+          if (!camera.coming(now) || now >= l.arrived + kHeadWaitMs) l.mode = Mode::Feed;
         } else if (const proto::Head* head = head_of(camera, l.view.speaker); head == nullptr || !head->present) {
           if (now >= l.arrived + kHeadWaitMs) l.mode = Mode::Feed;  // no head came: the feed line alone
         } else {

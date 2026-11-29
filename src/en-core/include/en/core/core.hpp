@@ -190,7 +190,9 @@ struct Change {
 [[nodiscard]] const char* to_string(Change::What w) noexcept;
 
 struct Outputs {
-  std::vector<proto::GameCommand> game;  // C4: SetTracked{} when the gate closes and when a world is left (§5.2, §9)
+  // C4: SetTracked{} when the gate closes and when a world is left (§5.2, §9); and the speakers of the lines a label
+  // may show (v0.4), at most eight, whenever they change, so that the render feed carries their heads (ARCH §7.4).
+  std::vector<proto::GameCommand> game;
   bool ai_allowed = false;               // C15: network calls allowed (the gate open, and L2 or above)
   State state;
   std::vector<Change> changes;
@@ -361,6 +363,7 @@ class Core {
   void set_level(Level to, Mono at, Outputs& out);
   void raise_banner(BannerReason r, Mono at, Outputs& out);
   void track_none(Outputs& out);
+  void track_barks(Outputs& out);
   bool ready_for_playthrough(const proto::WorldSnapshot& s) const noexcept;
   void start_playthrough(const proto::WorldSnapshot& s, Outputs& out);
   void settle(Mono at, Outputs& out);
@@ -394,6 +397,7 @@ class Core {
   std::string banner_detail_;
   bool paused_multiplayer_ = false;  // the gate closed in a world for a session reason
   bool tracked_none_sent_ = false;   // one SetTracked{} per step
+  proto::GameCommand::SetTracked tracked_;  // the handles the last SetTracked named
   std::uint16_t groups_tripped_ = 0;  // the groups whose GroupTripped Augur has had, one bit each (once per session)
 
   Predicates predicates_;

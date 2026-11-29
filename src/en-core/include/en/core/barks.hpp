@@ -114,7 +114,7 @@ class Barks {
   };
   void request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
                const BarkContext& ctx);
-  void admit(const PaceRequest& r, const BarkWorld& w, BarksOut& out);
+  void admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
   void answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out);
   void sweep(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, BarksOut& out);
   void drop(std::size_t i, Mono at, std::string why, BarksOut& out);

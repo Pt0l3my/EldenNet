@@ -122,13 +122,19 @@ struct Projection {
 // The panel the feed and the labels share: the whole display, on the hud layer, no input.
 [[nodiscard]] GraceUiPanelDesc barks_panel(const Display& d) noexcept;
 
-// The newest render feed, with its stamp on the mono clock (its qpc_us in ms), or none.
+// The newest render feed, with its stamp on the mono clock (its qpc_us in ms), or none; and whether the camera group
+// reads (the newest snapshot's health): the task stamps a render feed only while the core tracks someone, and the core
+// tracks a speaker from its line's admission, so a label line waits up to 250 ms for a first feed while the group
+// reads, and takes its feed line alone at once when it does not, or when a fresh feed says the camera is down.
 struct Camera {
   const proto::RenderFeed* feed = nullptr;
   std::uint64_t at_ms = 0;
-  [[nodiscard]] bool usable(std::uint64_t now) const noexcept {
-    return feed != nullptr && feed->camera_ok && now <= at_ms + kFeedFreshMs;
+  bool expected = false;
+  [[nodiscard]] bool fresh(std::uint64_t now) const noexcept {
+    return feed != nullptr && now <= at_ms + kFeedFreshMs;
   }
+  [[nodiscard]] bool usable(std::uint64_t now) const noexcept { return fresh(now) && feed->camera_ok; }
+  [[nodiscard]] bool coming(std::uint64_t now) const noexcept { return expected && !(fresh(now) && !feed->camera_ok); }
 };
 
 // What a line came to at its first frame, for the log (no text).

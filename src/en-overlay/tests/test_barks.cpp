@@ -329,6 +329,40 @@ TEST_CASE("barks: a label line waits 250 ms for its head, then takes its feed li
   CHECK(t.shown(1) == 0);
 }
 
+TEST_CASE("barks: with the camera group reading, a label line waits for the render feed's first frame") {
+  Rig r;
+  const std::vector<proto::BarkView> m = {line(1, kA, "Here!")};
+  Camera none;
+  none.expected = true;  // the group reads, and no head was tracked before this line
+  r.frame(m, none, 1000);
+  CHECK(r.shown(1) == 0);
+  CHECK(r.look(1, 1000).waiting);
+  proto::RenderFeed cam = camera_feed();
+  head(cam, kA, 0, 0, 4);
+  Camera first{&cam, 1040, true};
+  r.frame(m, first, 1100);
+  CHECK(r.shown(1) == 1);
+  CHECK(r.notes.at(0).label);
+  // No render feed within 250 ms: the feed line alone.
+  Rig s;
+  s.frame(m, none, 1000);
+  s.frame(m, none, 1250);
+  CHECK(s.shown(1) == 1);
+  CHECK_FALSE(s.notes.at(0).label);
+  // A fresh render feed that says the camera is down: the feed line alone at once, the group reading or not.
+  Rig t;
+  proto::RenderFeed down = camera_feed();
+  down.camera_ok = false;
+  head(down, kA, 0, 0, 4);
+  t.frame(m, Camera{&down, 1000, true}, 1000);
+  CHECK(t.shown(1) == 1);
+  CHECK_FALSE(t.notes.at(0).label);
+  // The group not reading: at once.
+  Rig u;
+  u.frame(m, Camera{}, 1000);
+  CHECK(u.shown(1) == 1);
+}
+
 TEST_CASE("barks: off screen within 12 m, an edge chevron with the name; beyond, the line is dropped") {
   Rig r;
   proto::RenderFeed cam = camera_feed();
