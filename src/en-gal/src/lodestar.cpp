@@ -973,6 +973,8 @@ constexpr auto kKeys = std::to_array<Key>({
     U("sheet_frames"), U("level_frames"), U("level_changes"), U("name_frames"), U("name_changes"),
     U("fp_frames"), U("fp_over"), AU("fp_changes_by"), U("stamina_frames"), U("stamina_over"),
     AU("stamina_changes_by"), U("deaths_frames"), U("deaths_rose"), U("deaths_other"), U("hp_falls"),
+    AU("level_changes_by"), AU("hp_most_changes_by"), AU("fp_most_changes_by"), AU("stamina_most_changes_by"),
+    U("lock_frames"), AU("lock_set_by"), AU("lock_fields_by"), AU("lock_near_by"),
     // The sheet scan (in game). `first` and `last` under `numbers` are numbers of the tester's own character,
     // written with the owner's word (O122); no key holds a text, and a run that reads as one is told by its place.
     O("sheet"), B("sheet_classed"), B("sheet_is_first"), B("sheet_is_second"), AO("sheets"), W("sheet_of", kSheetOf),
@@ -1000,7 +1002,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 23, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 24, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2022,6 +2024,14 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("deaths_rose", f.deaths_rose);
     w.number("deaths_other", f.deaths_other);
     w.number("hp_falls", f.hp_falls);
+    numbers(w, "level_changes_by", f.level_changes_by);
+    numbers(w, "hp_most_changes_by", f.hp_most_changes_by);
+    numbers(w, "fp_most_changes_by", f.fp_most_changes_by);
+    numbers(w, "stamina_most_changes_by", f.stamina_most_changes_by);
+    w.number("lock_frames", f.lock_frames);
+    numbers(w, "lock_set_by", f.lock_set_by);
+    numbers(w, "lock_fields_by", f.lock_fields_by);
+    numbers(w, "lock_near_by", f.lock_near_by);
     w.end_object();
   }
 

@@ -421,6 +421,6 @@ TEST_CASE("tasks: the states twice (plan 5): fifteen marks, each followed by ten
   }
   CHECK(marks == 15);
   CHECK(marks == en::proto::watch::kGatherMarks);  // all the round's word of verdicts holds
-  CHECK(seconds == 200);
+  CHECK(seconds == 205);
 }
 

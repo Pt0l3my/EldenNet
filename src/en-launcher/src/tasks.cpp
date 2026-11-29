@@ -356,7 +356,11 @@ std::vector<Task> twice_tasks() {
        ""},
       {K::Do, "Lock on again", "Lock on to an enemy once more. Press Pause while you are locked on.", 0, true,
        "I am locked on again"},
-      {K::Wait, "Stay locked on", "Keep the lock until the time is up.", 10, false, ""},
+      // The owner, 2026-11-29: "probably we would need to try certain things in and out of combat to know." The
+      // first lock is held in quiet; this one is a fight, so that the reader's spans set the two side by side.
+      {K::Wait, "Fight it, locked on",
+       "Attack, roll and sprint around the enemy, keeping the lock, until the time is up. If you die, carry on.",
+       15, false, ""},
       {K::Do, "Let an enemy kill you, once",
        "Release the lock and let an enemy kill you. Wait until you are back in the world and can move, then "
        "press Pause.",
