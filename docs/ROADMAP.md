@@ -2786,6 +2786,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     with the cue in two arms; C11's results still to come.
     C11 run the same day (WHY§777, §778): the 31B model 80.8% (met by two rows), the 26B 67.5% (not met), the controls
     played along with by both; its fixes join the eleventh slice, with memory's framing in a second arm.
+    The eleventh slice built and merged on 2026-11-29 (engine 49ddef4 to 1d9cdc6, merged at 5ef246c; WHY§782 to
+    §786): probes checked against their prompts (e02 re-aimed to the castle), the three lords told apart by place and
+    deed, the pre-screen by stems and kept phrases, arms for both sets (C14's cue `concrete`, C11's memory framing
+    `grounded`), meet2 and told1 made answerable. C14 (276 runs a server), C11 (240) and X1's questions (36) exported
+    again and sent to the owner; X1's voice jobpacks unchanged. Next: the owner's runs decide the arms and the gates.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
