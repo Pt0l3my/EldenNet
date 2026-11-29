@@ -2235,8 +2235,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     `graceui::Api::register_page_key`, default G, a pad chord refused; armed only while the page is among the game's
     view's pages, from the spaces' registry; the second press reaches the game and stays shown to DirectInput until
     released (invariant 8's one exception, named in GraceUI's CLAUDE.md). The hold is not built until our in-game check.
-- cx The map's layers: marks, trails, areas and labels (GraceUI's proposal 0018) [active]
-  - refs: GraceUI:D91, GraceUI:D89, GraceUI:D95, GraceUI:D96, WHY§740
+- cx The map's layers: marks, trails, areas and labels (GraceUI's proposal 0018; GraceUI 0.2.88) [done]
+  - refs: GraceUI:D91, GraceUI:D89, GraceUI:D95, GraceUI:D96, GraceUI:D307, GraceUI:D312, WHY§740
   - gives: GraceUI's proposal 0018 (2026-11-29, protocol 1.25), D91's remaining part: layers declared in page data
     under each map, their items in state topics (points in level 0's pixels, `t` in play seconds), a tooltip, a detail
     pane as a topic family's member (D215), a timeline filtered by GraceUI under `now_topic`, and `new` with a
@@ -2245,6 +2245,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     All six answers taken by GraceUI on 2026-11-29, to be built as protocol 1.25: a lines layer's topic may be a family
     (up to a million points across a layer), `seen_command` carries `{map, shown_ms}`, and a point over a height not
     shown sits flat at the datum, with a test.
+    Built in GraceUI 0.2.88 (2026-11-29, main be72e94; protocol 1.25; D307 to D312; GraceUI's eldennet-changes.md
+    §117, its modders' guide's "A map's layers"): a lines layer's `family` takes a body of `parts` (at most 64 member
+    keys, each under 256 KiB), and an id seen before in a layer is left out, so each stretch's lines need ids of their
+    own; a section holding only blocks bound to a `detail_family` stays hidden until an item is chosen, so the map goes
+    in a section of its own; `seen_command` fires whenever the map stops being shown. In game, until marks become atlas
+    quads, only the walked item draws its line icon and glow, the rest discs of their tone; a new thing keeps a still
+    ring until the map is first moved; areas are flat, outlined up to 64 corners; past 4,200 vertices the farthest
+    items are left out. Glow's level (D95's full, soft or off) reaches the map as a setting key on the map (WHY§740).
 
 ### S11.3 EldenNet v0.2
 

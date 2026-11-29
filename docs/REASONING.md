@@ -10922,6 +10922,8 @@ GraceUI D254, D274, engine 889f763
   would hint at relief the player has not been shown.
 - Later (2026-11-29): all six taken by GraceUI, to be built as protocol 1.25; the trail's family allows up to a
   million points across a layer (4096 lines of up to 256 points).
+- Later (2026-11-29): built in GraceUI 0.2.88 (D307 to D312). Glow's level, asked of us: a setting key on the map,
+  as `shown` is on a layer, naming EldenNet's `map.glow` (full, soft or off; full where the key is absent).
 
 ### 741. The twenty-second round in game: the hour, the deaths, the focus and the stamina confirmed; the keys free
 
@@ -11000,6 +11002,8 @@ GraceUI D254, D274, engine 889f763
   until a map is declared.
 - GraceUI refuses `maps` only from a space connected below 1.12, so ours registers as before: every golden unchanged
   (in game and in the browser at 0.2.83), and the fake-game suite against 0.2.83's own `graceui.dll` 155 of 155.
+- Later (2026-11-29): GraceUI agrees (its modders' guide, versions.md): a mod may build with any `graceui.h` at least
+  as new as what it calls, and stay on the one it tested; the minor it sends says what it understands.
 
 ### 747. The rail's foot takes book and cube (O156)
 
