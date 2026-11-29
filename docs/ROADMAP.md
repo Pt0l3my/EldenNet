@@ -2788,9 +2788,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 
 ### S13.2 EldenNet v0.4
 
-- S13.2.a Six archetype cards with seeds, rules, the scheduler, the feed then labels, and pools
-  - refs: O15, O23, O24
-- b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file
+- S13.2.a Six archetype cards with seeds, rules, the scheduler, the feed then labels, and pools [active]
+  - refs: O15, O23, O24, O161, O162, O166, WHY§752
+  - gives: v0.4's first slice, built offline on 2026-11-29 (engine d870ff6, merged at ddee3a3; WHY§766 to §776): the six
+    cards and the fallback in our own words (243 seed lines, `review = "pending"` for O166's sheet), their loader,
+    `card_hash` and variants, the seed rules as load lints, the coined words as fingerprints only (O161), and a hostile
+    soldier on the fallback card until S1 verifies its range (O162). Next: the scheduler and barks from seeds (slice 2).
+- b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
+  - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
+    the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
+    strictly, `reactions.news.cooldown_s` replacing the 60 s constant. The classes and their pacing come in slice 2.
   - refs: O33, O38
 - c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind
   - refs: O34, O42, DESIGN§9.10

@@ -788,6 +788,17 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 763 | 2026-11-29 | X1 and C14 run on the owner's servers: X1's C10 met by both models; C14's gate not met | FACT | #eval #x1 #c14 |
 | 764 | 2026-11-29 | Why C14 failed: a probe its prompt cannot answer, three lords alike, a weak cue and a loose pre-screen | FACT | #eval #c14 #knowledge |
 | 765 | 2026-11-29 | C14's first fixes: probes of what the prompt holds, the lords told apart, stems, the cue in two arms | DECIDED | #eval #c14 #knowledge |
+| 766 | 2026-11-29 | speech.toml's base values: `[default]` holds only for a character that resolved to nothing | DECIDED | #engine #identity |
+| 767 | 2026-11-29 | The checks record: one file per game build, unknown means held | DECIDED | #engine #identity #checks |
+| 768 | 2026-11-29 | O162 as built: a card's `match` carries its verification | DECIDED | #engine #cards |
+| 769 | 2026-11-29 | Before S1, an invader or a spirit summon is known to no rule | DECIDED | #engine #identity |
+| 770 | 2026-11-29 | card_hash, canonical TOML and the variant pick | DECIDED | #engine #cards |
+| 771 | 2026-11-29 | The game's coined words: the signature list's form | DECIDED | #engine #lexicon |
+| 772 | 2026-11-29 | The seed rules as lints: the readings | DECIDED | #engine #cards |
+| 773 | 2026-11-29 | The design's own example seeds fail its lints; the shipped cards are new words | FACT | #engine #cards #content |
+| 774 | 2026-11-29 | types.toml and the allowances: the readings | DECIDED | #engine #allowances |
+| 775 | 2026-11-29 | settings.toml's v0.4 tables, read strictly in the shell | DECIDED | #engine #settings |
+| 776 | 2026-11-29 | The cache and classify | DECIDED | #engine #identity #augur |
 
 ## Entries
 
@@ -11273,3 +11284,161 @@ GraceUI D254, D274, engine 889f763
 - The cue gets a second wording, and C14's jobpack carries both as arms (as X1's wordings are), so one run of the
   owner's compares them. The gate's targets stay as the design sets them until that run says otherwise.
 - Then C14 is exported again, and the owner runs it once more (about four minutes on two servers).
+
+### 766. speech.toml's base values: `[default]` holds only for a character that resolved to nothing
+
+`2026-11-29` · DECIDED · `#engine` `#identity` · refs: NPC§1.3, DESIGN§7.5, O45
+
+- NPC §1.3's `[default]` is "anything unlisted and unresolved". So with no entry a persona is perceived, speaks and
+  remembers (as in v0.3), a card is perceived and speaks as its `speech` says and never remembers (DESIGN §10.2), and
+  only an unresolved character takes `[default]`. Any entry that matches applies to every character, whatever it
+  resolved to, so a persona inside a silent family speaks only through an entry of its own (DESIGN §7.5).
+- An entry's `may_speak` is AND-ed with the card's `speech`; its `may_remember` never reaches a card.
+- A `persona` entry naming no enabled persona is a warning (disable.toml may have turned it off), not an error; a
+  `persona_row` whose form the persona has no row of is an error. Two ranges of the same width that overlap are "equal
+  specificity for the same key"; ranges of different widths may overlap (the narrowest wins).
+
+### 767. The checks record: one file per game build, unknown means held
+
+`2026-11-29` · DECIDED · `#engine` `#identity` `#checks` · refs: WHY§689, WHY§752, MEM§6.3
+
+- The plan's S1 as built: `content/eldenring/checks/<build>.toml`, the file's stem gal/builds.toml's key
+  ("2.7.2.0-ww") and its `build` key the same. Sections `[s3]` (`observer`, `detector` by kind key), `[s7]`
+  (`npc_last_hit_by`, `team_pairs`, `turned`), `[s8]` (`status` by DESIGN §9.9's names, `sleep` by kind key),
+  `[conceal]` (`crouching`, `invisible`) and `[s1]` (`invader`, `spirit_summon`, each with the `chr_type` values S1
+  found). An entry holds only when `verified = true` with its evidence; an item of evidence starting "ci:" holds in the
+  Eval realm alone, as the flag catalogue's aliases do. A missing entry, a missing file or a check the record has no
+  place for reads not passed. `Checks::passed(build, "s3.detector.card:godrick_soldier", realm)` is the one interface.
+- S1's two kind signals (the invader class, spirit-summon membership) are kept here too: NPC §1.4 says S1 settles them,
+  and both are facts of a build. The per-kind `scripted` result, the card ranges' verification and the bindings stay
+  where the design puts them.
+- The shipped record for 2.7.2.0 WW holds every entry unverified. The core chooses the record by
+  `Core::set_game_build`; the DLL does not call it yet (slice 3), so in game every check reads unknown.
+
+### 768. O162 as built: a card's `match` carries its verification
+
+`2026-11-29` · DECIDED · `#engine` `#cards` · refs: O162, NPC§2.2, NPC§4.1, MEM§6.3
+
+- A card's `match` table holds `verified` and `evidence` beside `params`, `ranges` and `models`. An unverified match
+  never resolves; a `ci:` one resolves in the Eval realm alone. So before S1 every hostile humanoid is the fallback card
+  and every friendly one is unresolved (a test shows it on a castle soldier's row), and the eval's scenarios can verify
+  a range in a test overrides folder.
+- The shipped six ship `verified = false` with their leads' ranges; the demi-human range is cut to 41000000–41099999 so
+  that no persona's row lies in it (NPC §2.2's lint, which now runs on every load).
+
+### 769. Before S1, an invader or a spirit summon is known to no rule
+
+`2026-11-29` · DECIDED · `#engine` `#identity` · refs: NPC§1.3, NPC§1.4, O158, O162
+
+- Rules (b) and (d) need S1's signals. Until the checks record verifies them, they match no one, so an NPC invader
+  resolves as any hostile humanoid does: the fallback card, whose combat lines its `scripted = "unknown"` holds anyway;
+  a spirit summon of a humanoid model is on the Tarnished's team, so it resolves to nothing.
+- Rejected: treating every `chr_type` not verified as a plain NPC as a possible invader. It would mute the fallback
+  card until S1 too, against O162, which gives hostile soldiers the fallback's lines before S1.
+- Rule (b) mutes a persona in an invader's class as well; the fighting personas' combat lines (v0.5) will need a look
+  at it. The mount is known by its model (8000, a FACT) whatever S1 says.
+
+### 770. card_hash, canonical TOML and the variant pick
+
+`2026-11-29` · DECIDED · `#engine` `#cards` · refs: NPC§4.1, NPC§2.3, NPC§9.5
+
+- Canonical TOML: every value as a dotted key, the keys sorted (byte order), arrays inline and the tables inside them
+  inline tables with sorted keys, strings in basic form with escapes, integers in decimal, one line each and "\n" after
+  each. card_hash = BLAKE3 (en-proto's) of it over the card's record without `seed`, `subjects` and `review`, the first
+  4 bytes as 8 lower-case hex digits ("[..8]" read as the pool key's example, `vulgar_militia@3fa9c2d1`).
+- `review` (O166's sign-off) is left out of the hash with the seeds and subjects: it reaches no prompt, so signing the
+  sheet must not retire the generated lines.
+- The variant (the plan's S7): BLAKE3 of "eldennet.variant.v1:", the entity id (else the handle's raw value) as 8 bytes
+  little-endian and the card_hash text; its first 8 bytes little-endian, modulo the weights' sum, walked over the
+  variants in file order. A placed soldier keeps its temperament across respawns; a changed card may change it.
+- The player's card layers (NPC §4.7) come with slice 6; until then a card's hash is its file's.
+
+### 771. The game's coined words: the signature list's form
+
+`2026-11-29` · DECIDED · `#engine` `#lexicon` · refs: O161, O107, NPC§4.4, NPC§9.5
+
+- `lexicon/signature.toml`, format 1, `words`: fingerprints, SHA-256 in 64 lower-case hex digits of
+  "eldennet.signature.v1:" and one word normalised as the safety list's words are (the same hash family and form, its
+  own domain). A line holds a coined word when any of its words, so normalised, is listed.
+- `eldennet-engine lexicon fingerprint --signature` prints them, one word a line, refusing a line of more than one word
+  by its number and writing the words nowhere; `lexicon check` reads the list. It ships empty: filling it is the
+  owner's step on their PC (O161). The squeeze of repeated letters can make a coinage catch an ordinary word, so the
+  list is to be checked against the shipped cards before it ships.
+
+### 772. The seed rules as lints: the readings
+
+`2026-11-29` · DECIDED · `#engine` `#cards` · refs: NPC§4.4, NPC§9.5, O166
+
+- Rule 1 runs over every field a prompt or a player reads (labels, what they are, allegiance, home, knows, never,
+  subjects, temperaments, yields, instructions), not the seeds alone ("cards are written gender-neutral", §4.1):
+  he, him, his, she, her, hers, himself, herself, man, men, woman, women, lad(s), lass(es), sir(s), madam, boy(s),
+  girl(s), lady, ladies, brother(s), sister(s), gentleman, gentlemen, son(s), daughter.
+- Rule 2 is the design's list taken literally (again, remember*, last time, back for more, you return, this time,
+  before): an innocent "before the crows come" fails too, which is cheaper than a reader of meaning.
+- Rule 3: "Tarnished" never in a key whose lines serve any opponent or the speaker's own side (engaged, struck_hard,
+  low_hp, ally_fell, foe_fell, answer, status_self, status_warn, greet_npc: §9.5 step 11's opponent-neutral combat seeds
+  and rule 8's own-side lines), and in at most one of the three in player_fell, idle and addressed.
+- Rule 4: a capitalised word that does not begin a sentence (the line's first, or after '.', '!', '?' or an ellipsis)
+  must be in the card's lexicon; "I" and its contractions and "Tarnished" (rule 3's) aside.
+- Rule 6: words are runs between spaces; a sentence ends at '.', '!', '?' or an ellipsis followed by a space and a
+  capital, so "Can't... keep standing..." is one.
+- Rule 7: `lexicon/context_words.toml`, ours, with `[exempt]` by card id for its home's constants (the road for the
+  brigands, the wind for the cliffside garrison).
+- Rule 8: outside `greet_npc`, no friendly greeting (hello, greetings, welcome, well met, good day, good morning, good
+  evening, hail); no entry of banned.toml's hard lists or `promise.hard` in any seed.
+- Rule 9: the three lines of a key differ, no line stands under two keys of a card, and no two cards share one, all
+  after normalisation. "They differ in form" is left to the review (O166).
+- All are load errors: a card that fails refuses the pack, as a persona's schema does. The errors name the card's file
+  and the line's key and index, never its text.
+
+### 773. The design's own example seeds fail its lints; the shipped cards are new words
+
+`2026-11-29` · FACT · `#engine` `#cards` `#content` · refs: NPC§4.2, NPC§4.3, DESIGN§7.4, O166
+
+- DESIGN §7.4's castle soldier has "Rations are late again." (rule 2) and a lexicon of the game's names; NPC §4.2's
+  brigand has "Strip it before the crows come." (rule 2). The shipped cards keep NPC §4.2's brigand and §4.3's fallback
+  where their lines pass, rewrite the rest, and write the other five cards anew, all with empty lexicons and labels in
+  our words ("Castle soldier", "Road brigand", "Mounted sellsword", "Academy soldier", "Capital soldier", "Feral
+  raider", "Stranger"). The mount's brief is "a ghostly horse", not NPC §1.3's example, which echoes an item's name.
+- 243 seed lines (NPC §9.5's count), every card `review = "pending"`, on one sheet for the owner (O166).
+
+### 774. types.toml and the allowances: the readings
+
+`2026-11-29` · DECIDED · `#engine` `#allowances` · refs: NPC§1.4, DESIGN§7.6, ARCH§11.5, O38, O41
+
+- Card types are listed like the others, `match = { card = id }`, one per enabled card (a lint); a type for a card
+  turned off is dropped. No type matches a persona: a persona's type is its slot.
+- Shipped defaults are keyed by a kind or a type (`[default."summon:npc"]`, since NPC §1.4's table splits the summon
+  kind) and looked up by the type, then the live kind, then the base kind. Precedence for the player's tables as the
+  design gives it; `reactions` per id, then that level's `reactions` as a whole. Nothing set reads off (fail closed);
+  `unknown` is locked; `actions` and `gestures` are refused as true in types.toml and settings.toml alike.
+- `[[boss]]` and `[[named]]` take `match` (a param or a range) and `scripted` only; the narrowest record holding a row
+  answers; none ships, so every one reads `unknown`.
+
+### 775. settings.toml's v0.4 tables, read strictly in the shell
+
+`2026-11-29` · DECIDED · `#engine` `#settings` · refs: ARCH§11.5, NPC§9.1, NPC§9.4, O30
+
+- `pacing`'s gaps are numbers, its window and caps whole numbers; `reactions.<id>` is `{ on, cooldown_s }` for the
+  twenty catalogue ids (`autonomy` refused there: it has its own table); `autonomy.period_s` 30–1800;
+  `pools.max_jobs_per_session` 0–600, the upper bound ours (impl; the design gives none).
+- `allow."<key>"`'s keys are checked by form only (the shell has no content): `kind:` and a kind but unknown, a slot's
+  or type's prefix and an id (`named:` a row number), or boss, invader, mount. One that names nothing loaded is kept and
+  changes nothing.
+- `reactions.news.cooldown_s` is now the cue's cooldown (the conversation's `news_cooldown_ms`), replacing the 60 s
+  constant (S13.2.b). The pages' edits keep these tables as written (toml++ writes them again).
+
+### 776. The cache and classify
+
+`2026-11-29` · DECIDED · `#engine` `#identity` `#augur` · refs: NPC§2.3, ARCH§8.1, MEM§1.2
+
+- IdCache's key adds `chr_type` (rules (b), (c), (d) read it) and rule (e)'s inputs to the design's; a linear vector of
+  256 with a use counter (deterministic order, ARCH §2.4). Cleared on Loading and Title, at every load (the
+  generation is in the key too) and when the game build changes.
+- `AugurView::classify` returns `Card{index, variant}`; a persona's `chat` is off when its voice is taken
+  (speech.toml or rule (c)); before any load personas alone resolve, as in v0.3, so the Augur goldens (no content
+  loaded) do not move.
+  `persona_may_perceive` also asks the persona's own speech.toml entry (perceivable and may remember); audiences hold
+  personas only, so a card never enters one.
+- The Content packs page still counts no cards (`content_view`: "v0.2 ships no card"): left for slice 10, with the
+  pages, so no page golden moves now.
