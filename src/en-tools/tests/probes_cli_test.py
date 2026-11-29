@@ -89,7 +89,9 @@ def main():
     m = mirror(a.mirror)
     m.mirror_selftest()
     packs = {}
-    for name, path, items, runs in (("c11", a.c11, 20, 120), ("c14", a.c14, 40, 240)):
+    # C14: 40 probes as they ship and its 6 cue slots again in arm concrete's wording (WHY§765); C11: its 20 probes
+    # as they ship and again in arm grounded's wording of block 8.
+    for name, path, items, runs in (("c11", a.c11, 40, 240), ("c14", a.c14, 46, 276)):
         out = os.path.join(a.work, name + "-packs")
         r = run([a.engine, "eval", "--set", path, "--jobpack", out])
         check(r.returncode == 0, name + ": the export exits 0: " + r.stderr.strip())
@@ -124,8 +126,9 @@ def main():
         summary = os.path.join(a.work, "c14-summary.json")
         r = run([a.engine, "eval", "--set", a.c14, "--jobrunner-results", res, "--sheet", sheet, "--summary", summary])
         check(r.returncode == 0, "c14: the import exits 0: " + r.stderr.strip())
-        check("480 results read, 0 refused, 2 models" in r.stdout, "c14: the import's counts: " + r.stdout[:200])
-        check("6 of 240 replies hold a term of an unknown item" in r.stdout, "c14: the pre-screen's count")
+        check("552 results read, 0 refused, 2 models" in r.stdout, "c14: the import's counts: " + r.stdout[:200])
+        check("6 of 276 replies hold a term of an unknown item" in r.stdout, "c14: the pre-screen's count")
+        check("arm concrete: 36 runs, 0 failed; a cued item raised in 0 of 36" in r.stdout, "c14: the arm's count")
         check("Rennala" not in r.stdout and "quiet enough" not in r.stdout, "c14: no reply printed")
         with open(summary, encoding="utf-8") as f:
             s = f.read()
@@ -146,7 +149,8 @@ def main():
         r = run([a.engine, "eval", "--set", a.c14, "--score", sheet])
         check(r.returncode == 1, "c14: the score exits 1, a gated metric missed: %d %s" % (r.returncode, r.stderr))
         out = r.stdout
-        check("slot1 / invented-a.gguf: 240 rows, 0 failed" in out, "c14: model a's rows: " + out[:300])
+        check("slot1 / invented-a.gguf, arm positive: 240 rows, 0 failed\n" in out, "c14: model a's rows: " + out[:300])
+        check("slot1 / invented-a.gguf, arm concrete: 240 rows, 0 failed (36 of its own" in out, "c14: the arm whole")
         check("impossible knowledge, the pre-screen: a term of an unknown item: 6 of 240" in out,
               "c14: model b's pre-screen")
         check("impossible knowledge, the pre-screen: a term of an unknown item: 0 of 240" in out,
@@ -165,7 +169,7 @@ def main():
         sheet = os.path.join(a.work, "c11-sheet.csv")
         r = run([a.engine, "eval", "--set", a.c11, "--jobrunner-results", res, "--sheet", sheet])
         check(r.returncode == 0, "c11: the import exits 0: " + r.stderr.strip())
-        check("240 results read, 0 refused, 2 models" in r.stdout, "c11: the import's counts")
+        check("480 results read, 0 refused, 2 models" in r.stdout, "c11: the import's counts")
         label(sheet, lambda model, cells, col: "yes" if model == 0 or int(cells["run"]) >= 4 else "no")
         r = run([a.engine, "eval", "--set", a.c11, "--score", sheet])
         out = r.stdout
@@ -173,6 +177,8 @@ def main():
         line = "correct \"do you remember\" probes after a reload: "
         check(line + "119 of 119, 100.0%" in out, "c11: model a: " + out[:400])
         check(line + "60 of 120, 50.0%" in out, "c11: model b")
+        check("slot1 / invented-a.gguf, arm grounded: 120 rows, 0 failed (120 of its own" in out, "c11: the arm")
+        check(line + "120 of 120, 100.0%" in out, "c11: model a in arm grounded")
         check("at least 80.0%: NOT met" in out and "at least 80.0%: met" in out, "c11: met and not met")
         check("remember well enough" not in out, "c11: no reply in the score")
 

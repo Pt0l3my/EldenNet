@@ -76,7 +76,7 @@ line    = "Something came down out of the sky and shook the land. Nobody on the 
 item    = "w:castle_fallen"
 spoiler = 1
 lexicon = []
-line    = "Travellers off the castle road say its lord is dead and his soldiers are left without a master."
+line    = "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead."
 
 [[stages]]
 id = "at_the_church"

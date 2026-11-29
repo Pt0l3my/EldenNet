@@ -3,6 +3,8 @@
 # lead, unverified until S6 (flags/catalog.toml): an unverified flag keeps its stage Unknown, and Unknown is silent.
 # `line` and `short` are impersonal, name no doer and never say who saw it (MEM §12.5); `lexicon` lists the proper
 # nouns they introduce (MEM §7.2). `clears` (W10's, lint only) waits for the personas whose flags it names (v0.5).
+# The castle's, the manor's and the blood rites' fallen are told apart by place and by deed, each line and short built
+# its own way, and no two bosses share a title ("lord" is no one's: WHY§748, §764, §765).
 schema = 1
 
 [[world_stage]]
@@ -14,8 +16,8 @@ regions = ["stormveil", "stormhill", "limgrave"]
 near    = "rumour"
 rank    = 40
 spoiler = 1
-short   = "the death of the castle's lord"
-line    = "The lord of the castle on the cliffs is dead, and his garrison has lost its head."
+short   = "the castle on the cliffs left masterless"
+line    = "The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head."
 topics  = ["castle", "lord", "garrison", "cliffs", "godrick", "stormveil"]
 lexicon = ["Godrick", "Stormveil"]
 note    = "The castle's lord's kill flag. Our words."
@@ -71,8 +73,8 @@ regions = ["volcano_manor", "gelmir"]
 near    = "fact"
 rank    = 50
 spoiler = 2
-short   = "the death of the manor's lord"
-line    = "The lord who ruled the manor from inside the burning mountain has been slain."
+short   = "a slaying in the burning mountain's manor"
+line    = "Inside the burning mountain, the one the manor served has been slain."
 topics  = ["manor", "mountain", "volcano", "rykard", "lord"]
 lexicon = ["Rykard"]
 note    = "The manor lord's kill flag. Our words."
@@ -99,8 +101,8 @@ boss    = "mohg_lord"
 reach   = "linked"
 rank    = 50
 spoiler = 2
-short   = "the blood lord struck down"
-line    = "The lord of blood has been struck down in his hidden palace."
+short   = "the hidden palace's blood rites cut short"
+line    = "The blood rites of a hidden palace below the earth are over, and the one who led them has been struck down."
 topics  = ["blood", "palace", "mohg"]
 lexicon = ["Mohg"]
 note    = "The blood lord's kill flag. Reaches no one but by a tie or a stage. Our words."
