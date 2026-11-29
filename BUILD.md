@@ -566,8 +566,9 @@ found. An exception that escapes is a finding too, so the targets' `LLVMFuzzerTe
 (roadmap S8.1.k): until then a template's loops may run for as long as they like.
 
 GraceUI's fuzzer of a mod's page data (D292) takes EldenNet's space too: build `grace_registration_fuzz` in a GraceUI
-tree as its BUILD.md says (`fuzz_seeds.py --from` is in GraceUI's main after our pin, a tool change alone), seed it
-with the two space folders `en_pages_browser` lays out (`<build>/src/en-overlay/pages-browser/world` and `developer`)
-by `python3 -I tools/protocol/fuzz_seeds.py --space-seeds <seeds> --from <world> --from <developer>`, and run its
-command with `-max_len=262144 -timeout=120` for its own two: our seeds are 138 KB, which a `-max_len` of 65536 would
-cut to the page data and settings, and one takes about 18 s in that build.
+tree at the pinned commit as its BUILD.md says, seed it with the two space folders `en_pages_browser` lays out
+(`<build>/src/en-overlay/pages-browser/world` and `developer`) by `python3 -I tools/protocol/fuzz_seeds.py
+--space-seeds <seeds> --from <world> --from <developer>`, and run its command with `-max_len=262144 -timeout=120`, its
+BUILD.md's flags for a large space, of which `fuzz_seeds.py` warns: our seeds are 138 KB, which a `-max_len` of 65536
+would cut to the page data and settings. One takes about 2 s in that build at GraceUI 0.2.87 (18 s at 0.2.82, before
+its faster wrap and its laying out only a page's own tabs).
