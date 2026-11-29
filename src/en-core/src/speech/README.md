@@ -32,7 +32,8 @@ const en::core::SpeechPager pager;
 - **Flow**: `IntentOnly` after a trailer (keep reading for `intent()`, no sentence follows), `Stop` after a run-on or
   the cap (cancel). Feeds after `Stop` are ignored.
 - **The lint's verdicts**: `Regenerate` and `Deflect` come only while no sentence of the reply has passed (a sentence
-  the opener rule emptied is dropped, so the next is still the first); after a verdict that ends the reply, every later
+  the opener rule emptied is dropped, and one it left with an interjection alone is dropped too and leads the next
+  that passes, so the next is still the first); after a verdict that ends the reply, every later
   sentence answers `Stop` with the same list. `check()` may change the sentence's text (a stripped opener).
 - **`Take::Over`** means the sentence was left out **and** the reply is full: cancel the stream on `Full` or `Over`,
   whichever comes first (a crossing sentence past the cap + 10 words, or past 600 bytes, answers `Over` without a

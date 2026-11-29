@@ -57,6 +57,9 @@ struct Sentence {
   std::string text;
   std::uint8_t index = 0;        // its place among the reply's sentences, from 0
   std::vector<Removal> removed;  // what steps 1 to 6 took out of the raw text it came from, by reason
+  // How many of the reply's sentences it holds: 2 once the lint has joined a held interjection to it (NPC §3.3's
+  // opener rule, WHY§801), so that the pager's cap of three counts both as before.
+  std::uint8_t sentences = 1;
 
   friend bool operator==(const Sentence&, const Sentence&) = default;
 };

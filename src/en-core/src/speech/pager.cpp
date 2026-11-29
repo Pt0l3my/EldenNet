@@ -145,7 +145,7 @@ class Reply final : public ReplyPager {
     }
     bytes_ += (sentences_ > 0 ? 1 : 0) + text.size();
     words_ += w;
-    ++sentences_;
+    sentences_ += std::max<std::size_t>(1, sentence.sentences);  // a held interjection joined to it counts too
     queue_.push_back(std::move(text));
     if (words_ > cap_ || sentences_ >= kReplySentences) full_ = true;
     return full_ ? Take::Full : Take::Kept;
