@@ -298,6 +298,10 @@ class Reply final : public ReplyLint {
 
 }  // namespace
 
+bool lexicon_matches(const std::vector<std::string>& words, const std::vector<LexiconEntry>& list) {
+  return any_of(words, list);
+}
+
 SpeechLint::SpeechLint(Lexicon lexicon) : lexicon_(std::make_shared<const Lexicon>(std::move(lexicon))) {}
 
 std::unique_ptr<ReplyLint> SpeechLint::open(const LintContext& context) const {

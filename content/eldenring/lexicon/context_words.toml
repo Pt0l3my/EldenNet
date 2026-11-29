@@ -1,0 +1,37 @@
+# Context words (NPC §4.4 rule 7; §9.5 validation step 7): our own list of words that tie a line to a time of day, the
+# daylight, the weather or a place. A card's seeds serve every context, so none of them holds one, unless the word is a
+# constant of the card's `home` (`[exempt]`, by card id: wind on a cliff path). Generated lines in a key whose bucket
+# is `-` are held to the same list (slice 9). An entry matches whole words in any case, accents ignored; a last word
+# ending in '*' matches any word it begins. Extend it when a validated batch shows a miss.
+format = 1
+
+time = [
+  "dawn", "dawns", "daybreak", "sunrise", "morning", "mornings", "noon", "midday", "afternoon", "afternoons",
+  "evening", "evenings", "dusk", "sunset", "twilight", "nightfall", "night", "nights", "nighttime", "tonight",
+  "midnight", "overnight",
+]
+daylight = [
+  "daylight", "sunlight", "sunshine", "sun", "suns", "sunny", "sunlit", "moon", "moons", "moonlight", "moonlit",
+  "stars", "starlight", "starry", "starlit",
+]
+weather = [
+  "rain", "rains", "raining", "rained", "rainy", "drizzle", "downpour", "snow", "snows", "snowing", "snowy", "sleet",
+  "blizzard", "fog", "foggy", "mist", "misty", "storm", "storms", "stormy", "thunder", "lightning", "wind", "winds",
+  "windy", "breeze", "gale", "gales", "cloud", "clouds", "cloudy", "overcast", "frost", "frosty",
+]
+place = [
+  "castle", "castles", "fortress", "fort", "tower", "towers", "ruins", "cave", "caves", "cavern", "catacomb*",
+  "tunnel", "tunnels", "swamp", "marsh", "bog", "lake", "lakes", "sea", "seas", "shore", "beach", "coast", "river",
+  "rivers", "bridge", "bridges", "forest", "forests", "woods", "mountain", "mountains", "cliff", "cliffs", "valley",
+  "village", "villages", "town", "towns", "city", "cities", "capital", "academy", "manor", "church", "chapel",
+  "cathedral", "palace", "road", "roads", "roadside", "camp", "camps", "graveyard", "cemetery", "harbour", "port",
+]
+
+# The constants of each card's home (NPC §4.4 rule 7): words its seeds may hold.
+[exempt]
+godrick_soldier = ["castle", "wind", "cliff", "cliffs"]
+vulgar_militia = ["road", "roads", "roadside", "camp", "camps", "cliff", "ruins"]
+kaiden_sellsword = ["road", "roads", "camp", "camps"]
+raya_lucaria_soldier = ["academy", "bridge", "bridges", "lake"]
+leyndell_soldier = ["capital", "city"]
+demi_human = ["cave", "caves", "camp", "camps"]
