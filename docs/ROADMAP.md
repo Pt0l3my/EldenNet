@@ -2266,6 +2266,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     `[[map]]`, its choices full, soft and off (the lint checks them); a change redraws the map at once in both views.
     Next, 0.2.91: every sized test export fills up to the caller's own `size`, so an older `graceui_test.h` keeps
     working against a newer test DLL (WHY§749).
+    Built in GraceUI 0.2.91 (D315, main fcf4a74; §120): each sized test export writes as far as the caller's `size`
+    reaches and refuses only a size below its struct's first form; the release build has no test exports.
 
 ### S11.3 EldenNet v0.2
 
