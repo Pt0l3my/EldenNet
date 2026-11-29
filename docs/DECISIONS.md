@@ -3137,3 +3137,37 @@ tables (WHY§720). Until then `V` stays the built default (O152), and the questi
 **Owner's words.** "Decide after round 22" (question dialog, 2026-11-28).
 
 **Follows from.** O152; O94; WHY§706; WHY§720; GraceUI D280.
+
+## O154
+
+**Naming GraceUI's log files to players** · *2026-11-29 · Decided by the owner, as recommended*
+
+**Question.** GraceUI 0.2.74 (D282) keeps its own log in the game's `GraceUI\user` folder, `graceui.log` and
+`graceui-previous.log`. Should EldenNet's troubleshooting help and Tools › Bug report name them, and in which words?
+**Options:** (a) yes, as drafted (recommended); (b) yes, in other words; (c) not yet.
+
+**Decision.** (a): both places say "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this
+session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong." The
+crash watcher's advice may point at them too.
+
+**Owner's words.** "Yes, as written (Recommended)" (question dialog, 2026-11-29).
+
+**Follows from.** GraceUI D282; O71; WHY§727.
+
+## O155
+
+**C11's memory probes, and C14's since-line, claim and cue probes, run through Jobrunner** · *2026-11-29 · Decided by the
+owner, as recommended*
+
+**Question.** C11 asks for at least 80% correct "do you remember" probes after a reload, judged with the journal as the
+key, but the design fixed no set (v0.3's plan, Q8). **Options:** (a) 20 probes on Kalé after `wren_and_kale`'s journey
+and a reload, 6 seeds, 120 replies, exported as Jobrunner jobpacks and run on the owner's own servers as X1 is (O140),
+the judge checked against hand labels first; C14's since-line, claim and cue probes the same way (recommended); (b) the
+same set on a cloud model under O141's cap; (c) later.
+
+**Decision.** (a). Scoring as X1's (O142) until a judge model passes its check: the Engine session judges, sorts and
+presents the results; the replies stay local, never in a commit.
+
+**Owner's words.** "Jobrunner on my PC (Recommended)" (question dialog, 2026-11-29).
+
+**Follows from.** DESIGN §1.3 (C11, C14); O139 to O142; S12.3.a.

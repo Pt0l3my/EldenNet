@@ -2073,6 +2073,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     action's `opens` for Run setup again (PAGES §4.6.10's dated note). Page data minor 23. And WHY§705's point:
     `check:space --increment 0.3` welcomes EldenNet's space at its own increment, so the browser check's 0.2 stand-in
     goes at the next pin. For EldenNet's First light when it is built.
+    Taken on 2026-11-28 with the pin of 0.2.75 (engine efc3c05, merged at 2fec0cb; WHY§727): the 0.2 stand-in is gone;
+    no flow is used until First light is built.
 - cf Talk key paused while a game menu is open (GraceUI 0.2.72, ABI 1.11) [done]
   - refs: GraceUI:D280, WHY§706, O152
   - gives: GraceUI's D280, built on 2026-11-28 (GraceUI main 322dffa; GraceUI's docs/eldennet-changes.md §105), as
@@ -2080,11 +2082,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     stays whole. A paused hotkey neither fires nor keeps its key from the game, so V reaches the game's menus as
     typed; GraceUI reads no menu state, so EldenNet pins it once the layout confirms one (Lodestar's menu_open scan
     in the twenty-second round). The Modifier drop-down (D279) stays postponed on its own branch (O150).
+    Pinned with 0.2.75 (engine efc3c05; WHY§727), unused until the menu state is confirmed.
 - cg The controls notice names the menu's own key (GraceUI 0.2.73) [done]
   - refs: GraceUI:D281
   - gives: GraceUI's D281, built on 2026-11-28 (GraceUI main dc81f03): the notice at the menu key's first press while
     a mod holds input names the key the player chose, as the Hotkeys page shows it, not F5 always. EldenNet's chat
     box, as a holder, gains it at the next pin; nothing to change. GraceUI's modders' guide is complete the same day.
+    Taken with the pin of 0.2.75 (WHY§727).
 - ch GraceUI's scrubbed log in a file (GraceUI 0.2.74) [done]
   - refs: GraceUI:D282, GraceUI:D84
   - gives: GraceUI's D282, built on 2026-11-28 (GraceUI main 2b57391): GraceUI's own lines, as the debugger gets them,
@@ -2092,6 +2096,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     line that seems to name a place on the PC left out (PV3), and no session's log lost when the previous file is held
     open. Mods' ids only, never their text. EldenNet's crash watcher (O71) and Bug report may point players at the two
     files for GraceUI's part, at the next pin.
+    Taken with the pin of 0.2.75 (WHY§727); naming the files on EldenNet's pages waits for the owner's words.
+    The owner's words on 2026-11-29 (O154): troubleshooting and Bug report name both files; built in the next slice.
 - ci Any mod's space compiled by GraceUI's page tool, and a fourth example mod (GraceUI 0.2.75) [done]
   - refs: GraceUI:D283
   - gives: GraceUI's D283, built on 2026-11-28 (GraceUI main b51b5e6): `tools/pages/build.py --build` compiles a mod's
@@ -2109,6 +2115,32 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: GraceUI's D286, on main 2026-11-28 (GraceUI's docs/eldennet-changes.md §108): `publish` from a mod that has
     not registered its space answers GRACEUI_NOT_YET, as graceui.h always said, not GRACEUI_REFUSED. Nothing to do if
     eldennet.dll registers before it publishes; checked at the pin after 0.2.75's.
+- cl An accessibility audit of the browser view (GraceUI 0.2.77) [done]
+  - refs: GraceUI:D287
+  - gives: GraceUI's D287, on main 2026-11-28 (430699e; GraceUI's docs/eldennet-changes.md §109): check:space also
+    audits names, roles and their states, references, landmarks, headings and 32 px targets at the default Menu size,
+    in both themes; switches, sliders and some links on EldenNet's pages grow to 32 px in the browser. The dump's text
+    is unchanged. At the pin that takes it, EldenNet runs the check on its space: a finding in page data is EldenNet's
+    to fix (a heading's level, for one), one in GraceUI's drawing goes to Grace. The in-game half follows.
+- cm The in-game menu's 32 px targets, and taller rows in pad mode (GraceUI 0.2.78) [done]
+  - refs: GraceUI:D288
+  - gives: GraceUI's D288, on main 2026-11-28 (29510b8; GraceUI's docs/eldennet-changes.md §110): each control's
+    hit area grows to 32 x 32 px without moving what is drawn, and in pad mode the rail's rows and search's results
+    are 44 px tall until a key or the mouse is used. Nothing for EldenNet to change; keyboard-mode goldens stay, a
+    pad-mode one would take the taller rows.
+- cn The Menu size set for a Steam Deck on the first run (GraceUI 0.2.79) [done]
+  - refs: GraceUI:D289
+  - gives: GraceUI's D289, on main 2026-11-28 (51b32ab; GraceUI's docs/eldennet-changes.md §111), building G6: on a
+    first run with no settings yet, GraceUI asks Steam whether it runs on a Deck and, if so, sets the Menu size to 1.35
+    through its own setting, sent to mods in the display event. Nothing changes once the player chose a size. For
+    EldenNet: First light shows the scale and lets the player change it (G6), when First light is built; the
+    subtitles already follow the Menu size through the display event, and may see 1.25 and then 1.35 on a Deck's first
+    run.
+- co Compact table rows, a setting of GraceUI's (GraceUI 0.2.80) [done]
+  - refs: GraceUI:D290
+  - gives: GraceUI's D290, on main 2026-11-28 (4ebdb8f; GraceUI's docs/eldennet-changes.md §112): GraceUI › Menu's Table
+    rows, Comfortable (the default) or Compact, which draws every space's table rows 36 px tall in the browser and in
+    game, pad mode excepted. Nothing for EldenNet to change; its goldens stay at the default.
 
 ### S11.3 EldenNet v0.2
 
@@ -2536,7 +2568,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 
 - needs: S12.1, S12.2
 - S12.3.a Memory; the trim, world trim, NG+ and cue tests; the since-line, claim and cue probes [active]
-  - refs: DESIGN§16.3, MEM§12, WHY§715, WHY§716
+  - refs: DESIGN§16.3, MEM§12, WHY§715, WHY§716, WHY§728
   - gives: begun on 2026-11-28 (engine 4f31229): the trim oracle at the store's level, by the silent path and by
     Forget, with en-store's crash child and the DLL's store-crash case. Next: the oracle at the core's level (T1 to T3
     on `wren_and_kale`, Keep, New character, the world, the lived layer, `star_falls`), the eval's crash mid-reply at
@@ -2546,6 +2578,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     level (T1 to T3 by three paths, Keep, New character), `star_falls` with the world trims and NG+, the crash
     mid-reply at page boundaries and seeded moments, and the scan of the eval's files. Left: the probes' export (a
     slice of its own), a test of a Keep epoch's proofs under a later crash trim (WHY§715), and the checks in game.
+    The Keep test built on 2026-11-28 in v0.3's fifth slice (engine ef8dc8a, merged at 2fec0cb; WHY§728): it failed
+    as WHY§715 said, and found a second loss; a claim's proof now goes with the version that promoted it. The fake
+    game's suite under Wine: 155 of 155. Left: the probes' export (a slice of its own) and the checks in game.
+    The probes' set decided on 2026-11-29 (O155): 20 on Kalé after a reload, 6 seeds, through Jobrunner on the owner's
+    servers, C14's the same way; built in v0.3's sixth slice.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
