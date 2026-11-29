@@ -1320,6 +1320,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     settled; the lock's unlocked value is all ones, and `read_player` takes it as no lock.
     Round 24 decided on 2026-11-29 (O168): three menus, a mount, a travel, a longer fight, a death and two levels;
     plan 6; the menu's, the load counter's and the ride state's leads read through the reader as counts by span.
+    Round 24 built and verified on 2026-11-29 (package 0.1.0-lodestar.33, plan 6; engine feat/lodestar 772bfe1;
+    WHY§779 to §781): three menus, two mounts, a travel and back, a fight that spends the focus and the stamina, two
+    levels and one death; a watch of listed fields with the menu's values and the changes' times; the menu's state
+    watched, not bound; its README read by the Engine session. Next: the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -2198,7 +2202,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     foot, Docs and Content packs, gets `book` and `cube` (O156, 2026-11-29), in v0.3's eighth slice.
     Built in the eighth slice (engine fb09967, merged at 6ee5cd4; WHY§747).
 - cs How a map's tiles reach the views: GraceUI's half of the map, settled and built for the browser (GraceUI 0.2.83)
-  [active]
+  [done]
   - refs: GraceUI:D295, GraceUI:D296, GraceUI:D297, GraceUI:D298, GraceUI:D299, GraceUI:D300, WHY§734
   - gives: GraceUI's proposal 0016, settled on 2026-11-29 as D295 to D300 with EldenNet's answer (main 79b8e16;
     GraceUI's docs/eldennet-changes.md §115): `maps` in page data (protocol 1.24), each level with its scale; tiles asked
@@ -2213,6 +2217,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     map (one texture per map, at most 2048 × 2048, composed from our tiles, each upload counted, G26 (a)) is next on
     GraceUI's side and needs nothing new of ours. The C mock can push a tile request and read the answer.
     Pinned in v0.3's eighth slice (WHY§746), with the vendored headers kept at ABI 1.11 until a map is declared.
+    Done on GraceUI's side by 2026-11-29 with ct, cu, cw and cx; what is left is EldenNet's own, S17.1.d.
 - ct The map in the game's menu, from our tiles (GraceUI 0.2.84) [done]
   - refs: GraceUI:D301, GraceUI:D302, GraceUI:D303, GraceUI:D304, G26
   - gives: GraceUI's D301 to D304, on main 2026-11-29 (GraceUI's docs/eldennet-changes.md §115's note): the in-game
@@ -2303,12 +2308,24 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     ResizeBuffers; the test state reports `buffer_format`; the spike observer and report.py record them; run A1 gains
     an optional last step on an HDR display (`hdr_menu=yes|no`). For EldenNet: take 0.2.99's test build and
     `tools/grace-spike/` at the next repack of the spike package, and ask the owner then whether their display has HDR.
+    GraceUI 0.2.101 (D324; §128), a review's fixes: on auto, a float buffer on a display not in HDR is drawn at
+    sRGB's 80 nits; the display's colour space is read again at the next ResizeBuffers after Windows' HDR switch; the
+    test build publishes a new format only with the path drawn for it. Nothing for EldenNet.
 - cz A mod's lines in GraceUI's log (GraceUI 0.2.100) [done]
   - refs: GraceUI:D323
   - gives: GraceUI's D323, on main 2026-11-29 (ABI 1.14, cap `log`; GraceUI's docs/eldennet-changes.md §127): the log
     slot, typed since ABI 1.0, writes a mod's line into GraceUI's log through its ring and scrub, within a budget (32
     lines at once, then 8 a second). Nothing for EldenNet: it keeps its own log (`eldennet.log` and its Logs page), and
     its fake GraceUI's stub of the slot is its own; that stub follows the mock's answer at the next pin.
+- da Reveal fades and new rows' tints (GraceUI 0.2.102) [done]
+  - refs: GraceUI:D325
+  - gives: GraceUI's D325, on main 2026-11-29 (protocol 1.26 and ABI 1.14 unchanged; GraceUI's
+    docs/eldennet-changes.md §129): in game a section's body, a row's drawer, Quick switches, the capture modal and a
+    sheet fade in over 100 ms and close at once, with no fade under Reduce motion; a live feed's rows that arrive after
+    the view's first answer get a tint for a second, fading over 300 ms (never a feed's history, never a log_tail),
+    and the browser follows by seq. A fix: the menu's next wake is worked out after the layout, so a timer that the
+    layout first shows no longer waits for the idle wake. Nothing for EldenNet: its live feeds take the tint as they
+    are, a log tail none; the test build's menu state gains three fields at its end, taken at the next pin.
 
 ### S11.3 EldenNet v0.2
 
@@ -2767,6 +2784,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     impossible knowledge 2.1% and 2.5%, cued raise 11% and 22%), for causes of ours: a probe its prompt cannot answer,
     three lords alike, a weak cue, a loose pre-screen. Next: v0.3's eleventh slice fixes them and exports C14 again,
     with the cue in two arms; C11's results still to come.
+    C11 run the same day (WHY§777, §778): the 31B model 80.8% (met by two rows), the 26B 67.5% (not met), the controls
+    played along with by both; its fixes join the eleventh slice, with memory's framing in a second arm.
+    The eleventh slice built and merged on 2026-11-29 (engine 49ddef4 to 1d9cdc6, merged at 5ef246c; WHY§782 to
+    §786): probes checked against their prompts (e02 re-aimed to the castle), the three lords told apart by place and
+    deed, the pre-screen by stems and kept phrases, arms for both sets (C14's cue `concrete`, C11's memory framing
+    `grounded`), meet2 and told1 made answerable. C14 (276 runs a server), C11 (240) and X1's questions (36) exported
+    again and sent to the owner; X1's voice jobpacks unchanged. Next: the owner's runs decide the arms and the gates.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -2905,6 +2929,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     0.2.0, GraceUI's own space last and a switcher once two mods have spaces (GraceUI's D171), and Workshop is in
     the browser alone (PAGES §4.6.8; GraceUI's D258). Left for 0.6: the menu's fonts and the menu in game for the
     pages v0.6 adds, as GraceUI's DESIGN §10 gives its 0.6 row.
+    Noted on 2026-11-29 (Grace): the menu's fonts have shipped since GraceUI 0.2 (its fonts folder), so only the menu
+    in game for the pages v0.6 adds is left.
 - b Settings, First light, the home-network switch and pairing, the call-out page, and the WIP pages
   - refs: G9, G7
 

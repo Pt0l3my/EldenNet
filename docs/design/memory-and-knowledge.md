@@ -1684,8 +1684,8 @@ lexicon = ["Tanith"]
 id      = "vigil"
 when    = "flag('tanith.devouring')"     # 3109 lead, +9 in her own talk file (ER04 §4.4; ER07 §5): label FACT, meaning LIKELY
 spoiler = 3
-short   = "the lady's vigil beside her dead lord"
-heard   = "The lady of the manor has shut herself away with her dead lord."
+short   = "the lady's vigil beside the one she served"
+heard   = "The lady of the manor has shut herself away with the body of the one she served."
 lexicon = ["Tanith"]
 ```
 
@@ -1800,17 +1800,17 @@ Nine world stages. Six reuse boss aliases already in S6's scope (9101, 9104, 911
 | `erdtree_burned` | `flag('story.erdtree_burned')` | 118 (300–302 cross-check) | 118 and 300: FACT labels (ER05 §5, §7); 301 and 302: FACT labels, 302's use SPECULATION (ER07 §2.3); their order and persistence are owed to S6 | everywhere | 2 | 90 |
 | `capital_ashen` | `boss('maliketh') && world('erdtree_burned')` | 9116 | lead (ER07 §3), LIKELY, owed to S6; that Maliketh's death brings the ash is LIKELY (ER04 §4.4; ER07 §2.5) | region (`leyndell`, `altus`; fact); `supersedes = ["w:erdtree_burned"]` | 3 | 95 |
 
-Common lines, shorts and lexicons (our own words):
+Common lines, shorts and lexicons (our own words; the castle's, the manor's and the blood rites' fallen told apart by place and deed, with no shared title, since 2026-11-29: WHY§783):
 
 | Stage | `line` | `short` | `lexicon` |
 |---|---|---|---|
-| `castle_fallen` | "The lord of the castle on the cliffs is dead, and his garrison has lost its head." | the death of the castle's lord | Godrick, Stormveil |
+| `castle_fallen` | "The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head." | the castle on the cliffs left masterless | Godrick, Stormveil |
 | `queen_fallen` | "The queen who kept to the great library by the lake has been brought low in her own hall." | the queen of the academy brought low | Rennala |
 | `general_fallen` | "The red general who held the eastern wastes has fallen at last." | the fall of the red general | Radahn |
 | `star_fallen` | "A star came down out of the sky and struck the land, and the shock of it was felt far and wide." | a star come down out of the sky | — |
-| `manor_lord_fallen` | "The lord who ruled the manor from inside the burning mountain has been slain." | the death of the manor's lord | Rykard |
+| `manor_lord_fallen` | "Inside the burning mountain, the one the manor served has been slain." | a slaying in the burning mountain's manor | Rykard |
 | `capital_king_fallen` | "The king who held the royal capital against all comers has been cut down in his own city." | the fall of the capital's king | Morgott |
-| `blood_lord_fallen` | "The lord of blood has been struck down in his hidden palace." | the blood lord struck down | Mohg |
+| `blood_lord_fallen` | "The blood rites of a hidden palace below the earth are over, and the one who led them has been struck down." | the hidden palace's blood rites cut short | Mohg |
 | `erdtree_burned` | "The great tree has gone up in flames." | the burning of the great tree | — |
 | `capital_ashen` | "The great tree has burned, and the royal capital lies buried under grey ash." | the royal capital buried in ash | — |
 
