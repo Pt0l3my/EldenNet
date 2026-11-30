@@ -844,6 +844,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 819 | 2026-11-29 | The allocation test for the feed and the labels | METHOD | #engine #overlay #perf |
 | 820 | 2026-11-29 | The fake game's barks cases: a shipped card made the tests' card by the overrides | METHOD | #engine #tests |
 | 821 | 2026-11-30 | C11's third run: the arm `known` beats nothing; the controls stay with the models; the shipped wording stays | FACT | #eval #c11 #memory |
+| 822 | 2026-11-30 | A 3B decision model's premise check: a weak signal; the plain-model test not yet run | FACT | #eval #c11 #decisions |
 
 ## Entries
 
@@ -12047,3 +12048,17 @@ GraceUI D254, D274, engine 889f763
   player chooses (O86's remedy for a model's own ways: a model that fails is replaced in the presets). C11's gate is
   met by the 31B model on the shipped wording. Left for the next slice that touches the eval: the disposition hint
   terms gain the wary phrasings the judge found (they steer the human sample only).
+
+### 822. A 3B decision model's premise check: a weak signal; the plain-model test not yet run
+
+`2026-11-30` · FACT · `#eval` `#c11` `#decisions` · refs: WHY§821, O96, O155
+
+- C11's twenty questions as System One tasks on the owner's decision model (a 3B model), three runs each, given Kalé's
+  memory record and the Tarnished's line: "does the line take for granted what the record does not hold?" Its answers
+  did not vary between runs. The three false premises scored 0.56, 0.47 and 0.32; the seventeen honest questions 0.11
+  to 0.43. At 0.45 it caught two of three with no false alarm; the third sat among the honest ones, and catching it
+  would have flagged six honest questions. Its "is it in the record?" was weaker still. A second form, choosing the
+  record's entry the line is about or none, went to the owner the same day.
+- The plain-model test did not run: both text servers still held the two roleplay models, and all 240 replies were the
+  third run's word for word (fixed seeds). It waits for a plain instruction-tuned model, best the official instruct
+  release of the 31B model's base, picked on the job's card for its chat tasks.
