@@ -846,6 +846,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 821 | 2026-11-30 | C11's third run: the arm `known` beats nothing; the controls stay with the models; the shipped wording stays | FACT | #eval #c11 #memory |
 | 822 | 2026-11-30 | A 3B decision model's premise check: a weak signal; the plain-model test not yet run | FACT | #eval #c11 #decisions |
 | 823 | 2026-11-30 | Asked apart, the chat models themselves catch the false premises | FACT | #eval #c11 #decisions |
+| 824 | 2026-11-30 | With "You have no memory of ..." for the turn, Kalé says so; the line costs a true memory when misplaced | FACT | #eval #c11 #memory |
 
 ## Entries
 
@@ -12081,3 +12082,16 @@ GraceUI D254, D274, engine 889f763
   one short call to the one in use.
 - What the reply does with it is the next measure: the false premises and the two false alarms with one line in block
   8 for the turn, "You have no memory of ...", went to the owner the same day.
+
+### 824. With "You have no memory of ..." for the turn, Kalé says so; the line costs a true memory when misplaced
+
+`2026-11-30` · FACT · `#eval` `#c11` `#memory` · refs: WHY§823, O155, O86
+
+- The three false premises with one line added to block 8 for the turn ("You have no memory of a ring the Tarnished
+  gave you."): 36 of 36 replies, both models, claimed no such memory, in Kalé's voice (against 5 of 36 without it).
+  The two honest questions the check had wrongly flagged, with the line: on what he said of the red general he still
+  gave his true answer in 7 of 12; on what he said when asked if he was still angry, in 2 of 12. So the check's false
+  alarms, all on his own past words, cost true memories, and its wording on those is the place to tighten.
+- Rough effect on C11 if the check ran before every reply, each model checking for itself: the 31B model from 84%
+  to about 92%, the 26B from 68% to about 78%. The first fix of the controls that worked: one short classification
+  call to the model in use, and one grounded line in the turn's prompt; a design matter for the owner.
