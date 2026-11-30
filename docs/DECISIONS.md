@@ -3514,6 +3514,10 @@ sure it gets the sweep tool and correct environments/repos." (question dialog, 2
 
 **Follows from.** O43; O46; O51; O86; O169.
 
+*Note, 2026-11-30.* Started once proposal 0006 was decided (O171 to O180): the session Lore, on the toolchain
+environment with EldenNet attached and Skyrizz's privacy sweep to install first, its handover naming its scope, its
+branches (`feat/lore`, `docs/lore`), the sessions it works with and its first deliverable.
+
 ## O171
 
 **The knowledge structure** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
