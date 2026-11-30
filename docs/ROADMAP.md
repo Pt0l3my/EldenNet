@@ -2837,6 +2837,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     C11's third run (2026-11-30; WHY§821): the arm `known` beat nothing and the controls stayed where three wordings
     have left them, so the shipped wording stays and the controls are the models' measure; C11 met by the 31B model.
     C14's third run is not needed (its shipped prompts and replies are the second run's; O169 settled the cue).
+    C11's premise tests (2026-11-30; WHY§822 to §825) and the owner's O181: a Recall line before every reply, in the
+    same call, dropped by the speech pipeline (NPC §7.3 block 11, §8.2 step 1). Next: built with the next
+    conversation slice (block 11's ask, the pipeline's drop, its trace, C11 scored with it), then the prompt's
+    design and structure reviewed whole, as O181 asks.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
