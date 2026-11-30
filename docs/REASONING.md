@@ -833,6 +833,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 808 | 2026-11-29 | The pre-screen's two misses | FACT | #eval #c14 |
 | 809 | 2026-11-29 | A reply of interjections alone regenerates; X1's Narration is counted beside C10, never in it | DECIDED | #speech #eval #x1 |
 | 810 | 2026-11-30 | A new session starts from the app with EldenNet and Skyrizz; no session spawns one | METHOD | #sessions #privacy |
+| 811 | 2026-11-29 | The feed and the labels share one panel the size of the display, submitted at T6's pace | DECIDED | #engine #overlay #graceui |
+| 812 | 2026-11-29 | The camera matrix as the overlay reads it, until S1 confirms it | LIKELY | #engine #overlay #s1 |
+| 813 | 2026-11-29 | A label line has its feed line too; the feed alone without the camera or with labels off | DECIDED | #engine #overlay |
+| 814 | 2026-11-29 | A card's name in the feed and on the chevron: its label_fallback | DECIDED | #engine #overlay |
+| 815 | 2026-11-29 | A label line's first frame waits for its head; the core tracks the label lines' speakers | DECIDED | #engine #overlay |
+| 816 | 2026-11-29 | The drops and the caps as the overlay keeps them | DECIDED | #engine #overlay |
+| 817 | 2026-11-29 | C4 for the bark slots: the DLL's own refusal and its counters | DECIDED | #engine #c4 |
+| 818 | 2026-11-29 | clang-cl's MSVC library: maps move by allocating | FACT | #engine #build |
+| 819 | 2026-11-29 | The allocation test for the feed and the labels | METHOD | #engine #overlay #perf |
+| 820 | 2026-11-29 | The fake game's barks cases: a shipped card made the tests' card by the overrides | METHOD | #engine #tests |
 
 ## Entries
 
@@ -11891,3 +11901,122 @@ GraceUI D254, D274, engine 889f763
 - From now on (CLAUDE.md, 2026-11-30): the owner starts every new session from the app with EldenNet and Skyrizz both
   selected, on the toolchain environment where it builds; the session that asks for it writes the brief for the owner
   to paste, saying which branches to fetch by name. DataPiler is public and may be cloned read-only once commands run.
+
+### 811. The feed and the labels share one panel the size of the display, submitted at T6's pace
+
+`2026-11-29` · DECIDED · `#engine` `#overlay` `#graceui` · refs: NPC§10.1, NPC§10.3, DESIGN§9.5, ARCH§1.2 (T3), WHY§364
+
+- GraceUI's panels cannot move or grow, so the labels (anywhere on screen) and the feed (bottom left) are drawn on one
+  panel of the display's size on the hud layer, made at the first line and again for a new display, hidden once no
+  line is left. It takes no input, and what is out of a list costs nothing (D256).
+- It is submitted at most every 100 ms, like the conversation's panels (WHY§364 (3)): EldenNet still registers no
+  `on_present` callback, so the labels follow the camera at ten frames a second, smoothed (τ = 60 ms) and snapped to
+  whole pixels at that pace. ARCH §1.2's T3 callback is the design's way to follow the camera every frame; it waits
+  for labels in game (the camera group verified), and is a question for Grace about budgets, not a gap in the pin.
+
+### 812. The camera matrix as the overlay reads it, until S1 confirms it
+
+`2026-11-29` · LIKELY · `#engine` `#overlay` `#s1` · refs: ARCH§6.1, ARCH§7.4, NPC§10.3, DESIGN§4.1
+
+- The render feed's `view` is taken as the camera's own transform with row vectors: rows 0 to 2 its right, up and
+  forward axes in the world, row 3 its position (en-gal's bearing already reads row 2 as forward). A point's camera
+  space is its offset from row 3 dotted with each axis; `fov_rad` is the vertical field of view; the aspect is the
+  display's (ARCH §7.4: the overlay projects with the swap chain's size), the feed's only without a display. A clip w
+  (the forward depth) of 0.1 or less is behind. The anchor is the head plus 2.0 m on y (NPC §10.3's default height,
+  up as S1 is to confirm). Distances for the steps and the 12 m are the camera's.
+- If S1 finds the matrix the other way round (world to camera) or the field of view horizontal, `project` is the one
+  place to change, with its unit test.
+
+### 813. A label line has its feed line too; the feed alone without the camera or with labels off
+
+`2026-11-29` · DECIDED · `#engine` `#overlay` · refs: DESIGN§9.5, NPC§10.4, NPC§7.8 (line 1722)
+
+- DESIGN §9.5 has the labels "join" the feed once the camera passes, and NPC §7.8 shows a persona's line "as a label
+  and a feed line": so a line whose surface is Label draws both while the camera reads, and NPC §10.4's "the feed is
+  the surface" means the feed alone when the camera is down or `features.labels` is off. The core now sets the
+  surface from `features.labels` (Feed when off); the camera is the overlay's to judge.
+
+### 814. A card's name in the feed and on the chevron: its label_fallback
+
+`2026-11-29` · DECIDED · `#engine` `#overlay` · refs: NPC§10.3, NPC§10.4, NPC§4.1, ER03§3.2
+
+- Slice 2 left a card's BarkView name empty ("labels carry no name"), but NPC §10.3 keeps the name off on-screen labels
+  only: "The chevron and the feed show the name", and the feed's lines are "Name: line". A card's name is its
+  `label_fallback`, NPC §4.1's "used when NpcName is missing", which is every time until the runtime NpcName reaches
+  the core (S2's text in game). Our own words, pending O166's review with the cards. A line with no name still shows
+  alone.
+
+### 815. A label line's first frame waits for its head; the core tracks the label lines' speakers
+
+`2026-11-29` · DECIDED · `#engine` `#overlay` · refs: ARCH§7.4, NPC§9.4, C3
+
+- The task stamps a render feed only while the core tracks someone (SetTracked), and the core tracks a speaker from
+  its line's admission, so the first render feed with its head comes a reader step after the line (about 33 ms) and
+  reaches T6 at its next wake. A label line therefore waits up to 250 ms (impl) for its head, and, while the camera
+  group reads in the newest snapshot, for a first render feed; a fresh feed that says the camera is down, or a group
+  that does not read, gives it its feed line alone at once. Its deadline still runs (a late first frame is Late).
+- The core's SetTracked names the speakers of the model's Label lines, each once, at most eight, the oldest line's
+  first, whenever they change, and SetTracked{} once none is left; the gate's and the world's SetTracked{} reset it.
+- A render feed older than 500 ms counts as no camera (impl).
+
+### 816. The drops and the caps as the overlay keeps them
+
+`2026-11-29` · DECIDED · `#engine` `#overlay` · refs: NPC§10.3, NPC§10.4, NPC§9.4, DESIGN§1.3 (C6)
+
+- `BarkDropped{Offscreen}` is decided at a line's first frame only: off screen beyond 12 m then, nobody in sight to
+  say it, and the whole line goes, its feed line with it. Later, a label whose speaker passes off screen beyond 12 m is
+  only hidden (it comes back within 12 m or on screen); its feed line stays.
+- `BarkDropped{Late}`: a first frame past `deadline_ms`, including a line still waiting for its head.
+- At most two labels at once, in arrival order: a third line has its feed line alone (C6's "≤ 2 labels visible"). The
+  feed draws the three newest lines; a fourth takes the oldest's place at once (motion is fades only: no slide), and
+  each line wraps to two rows of 0.30 W at most (impl).
+- A line the model lets go of unshown goes at once and its id is never taken again (a ring of 32); one let go of while
+  shown and within its 4 s fades over 300 ms (an interrupt); past them, its own 350 ms fade ends it.
+- A page in the lower third outranks every label (NPC §9.4's display caps): none is drawn while one is up, and a line
+  that arrives then has its feed line alone.
+
+### 817. C4 for the bark slots: the DLL's own refusal and its counters
+
+`2026-11-29` · DECIDED · `#engine` `#c4` · refs: DESIGN§1.3 (C4), DESIGN§16.3, ARCH§11.3
+
+- C4's 0 requests are widened to `bark_live` and `bark_pool` at v0.4. Two walls already hold for every request: the
+  core clears its requests while AI is not allowed, and the model client ends one submitted while its gate is closed
+  (GateClosed) without sending it. The DLL adds a third for the bark slots (en_shell's `c4.hpp`): `ai_submit` refuses
+  a request on either slot, a chat or a decision call, while the core's last step was dormant or gated, and counts the
+  slots' requests sent and refused; the status line carries `bark_sent=` and `bark_refused=`, which the fake game's
+  online case reads. No path makes a bark request yet (slices 4, 5, 9), so both stay 0 in every case today.
+
+### 818. clang-cl's MSVC library: maps move by allocating
+
+`2026-11-29` · FACT · `#engine` `#build` · refs: ARCH§2.6, src/en-proto/include/en/proto/expected.hpp
+
+- MSVC's `std::map` allocates a head node of its own in its move constructor, which is therefore not noexcept, and a
+  class holding one by value is not nothrow movable there; `Expected` requires both sides to be. Slices 1 and 2 were
+  built on GCC and MinGW alone (libstdc++'s map moves are noexcept), so the DLL's first clang-cl build in slice 3 met
+  it in `CardSet` (`SeedWords::exempt`), `Checks` (`ChecksRecord`'s maps), `TypeTable` and `Identity`: each now
+  declares its moves `noexcept = default` (C++20 lets a defaulted function's exception specification differ), as
+  en-gal's `Discovery` does. A failed allocation in such a move ends the process, as any out-of-memory does.
+- The same build found a function-local static with a destructor in `gates.cpp` (en_dll_module's rule: the defaults
+  are now made only where a context has none) and an unused constant in `speech_table.cpp` (Clang's
+  -Wunused-const-variable, which GCC's -Wall leaves out).
+
+### 819. The allocation test for the feed and the labels
+
+`2026-11-29` · METHOD · `#engine` `#overlay` `#perf` · refs: GraceUI invariant 10, ARCH§10.1 (R6)
+
+- en_overlay_tests replaces the program's operator new and delete with counting ones (`tests/alloc_count.cpp`, as
+  en_gal_tests does) and arms them for one thread; the stage's update, paint, submit and drop calls over 16 frames of a
+  moving camera with two labels and their feed lines, after the lines arrived, allocate nothing. A line's text is laid
+  out once, when it arrives (and again for a new display); frames only move, scale and fade it into the painter's kept
+  buffers. T6 draws it, so this is T6's own bound, kept as invariant 10 asks of a present callback.
+
+### 820. The fake game's barks cases: a shipped card made the tests' card by the overrides
+
+`2026-11-29` · METHOD · `#engine` `#tests` · refs: NPC§9.6, O162, WHY§689
+
+- The cases copy the shipped castle soldiers' card into the case's overrides folder with its `match` replaced by the
+  fake game's invented row 81300 with a `ci:` record (which holds in the eval's realm alone) and `scripted = "none"`
+  (or left `unknown`), as the core mode's `card … verified` and `scripted=none` do (scn_core.cpp): no second card's
+  worth of seeds to keep, and the lints run on the shipped words. The foe is the third character, 10 m from the
+  player, beyond Augur's 8 m of nearness, so only the player's hit engages it (Hit, 0.9). The fake game's build has no
+  checks record, so every check of it is unknown; the card's own record is the one that holds.

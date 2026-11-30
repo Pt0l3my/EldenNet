@@ -2862,7 +2862,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     triggers checked against Augur's registry, the speaker rules and squads by card, every gate of NPC §9.4 on the
     checks record (so nothing plays in game yet), serving from the seeds, `BarkView`, `BarkShown` and `BarkDropped`,
     IdleNear behind S8's calm gate, `.scn`'s core mode with eight scenarios, and C7 and C8 in the eval (`eval --barks`).
-    Next: slice 3, the DLL and the overlay's feed and labels through GraceUI.
+    Slice 3 built and merged on 2026-11-30 (engine 6a14550 to 61e38c0, merged at 1918366; WHY§811 to §820): the feed
+    and up to two labels on one panel of the display's size through GraceUI's panels at the 0.2.93 pin, submitted at
+    T6's pace; the core's tracked heads and the DLL's render feed; `BarkShown` and `BarkDropped`; C4 for the bark
+    slots; the first clang-cl build of v0.4's code fixed; the fake game's four barks cases (161 of 161 under Wine).
+    Labels in game wait for S1's camera group, and every card line for S7 and S3's records. Next: slice 4, own lines
+    of profiled NPCs (the pilot's half).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
