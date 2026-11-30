@@ -588,7 +588,8 @@ character profile, are an **error** (a warning in the player's own files, §4.7)
 **Opener rule (code):**
 - a reply may begin with at most one interjection, and a second leading interjection is stripped;
 - an interjection from the global set (*Oh, Ah, Ahh, Hm, Hmm, Well, Heh*) that is not in the persona's `openers` is stripped;
-- the same opener in two consecutive replies is stripped the second time.
+- the same opener in two consecutive replies is stripped the second time;
+- a sentence left with interjections alone is never shown alone: it leads the next sentence that passes, its trailing comma, semicolon, colon or dash a full stop; it is not the reply's first sentence for §8.4, so a hard hit in the next is the first sentence's (regenerate, then deflect); a reply of interjections alone is a hard hit of the first sentence (WHY§805, §809).
 
 **Tic counters:** each tic is counted per conversation. When a tic reaches `max_per_conversation`, block 11 adds: "'{tic}' has had its turn in this talk; say the rest in other words." A later repeat is a soft-lint record, counted against C10.
 
@@ -2121,7 +2122,7 @@ The sanitizer (§8.2) still strips name prefixes, quotation marks, asterisks, st
 | 2 | Trailer | A line starting (after optional `*`, `` ` ``, `>`, a fence or spaces) with `ACT:` or `ACTION:` (any case): capture the rest of the stream as `npc_intent` (speaker-only audience, logged, never shown; SN07 §11.4-A) |
 | 3 | Dialogue run-on | `The Tarnished:` or `Tarnished:` at a line start ends the reply there (the model started writing the player's turn) |
 | 4 | Markup | Strip `<…>`, `<?…?>`, `[…]` spans, `(…)` spans ≤ 60 chars, `*…*` and `_…_`, markdown markers (`#`, `-`/`•` bullets, `>`, backticks, links → their text), emoji (Extended_Pictographic, variation selectors, ZWJ), and C0/C1 controls (a newline becomes a space) |
-| 5 | Frame | Strip a leading `Name:` (the persona's names, or `^[\p{Lu}][\p{L}' -]{0,24}:\s`) and quotation marks wrapping a whole sentence or reply |
+| 5 | Frame | Strip a leading `Name:` (the persona's names, or `^[\p{Lu}][\p{L}' -]{0,24}:\s`) and quotation marks wrapping a whole sentence or reply. Quoted speech (on the whole text, before step 7; WHY§804): a reply whose first character, after white space and a leading `Name:`, is a double quotation mark (`"` `“` `”` `„` `«` `»`) shows what stands inside its marks alone; the narration between spans and after the last is dropped (Narration). Marks pair from the first; a quote within a quote is speech; a span left open runs to the end; where narration was dropped a space joins the spans, and a span ending in `, ; :`, a letter or a digit takes a full stop when the next begins with a capital or none follows. A reply that opens with a word is untouched (narration before a first mark stays: a stream never takes back a sentence it gave out), and single marks never open or close a span: an apostrophe is never a quote |
 | 6 | Whitelist | Keep letters (Latin and Latin-1/Extended-A), digits, space and `. , ; : ! ? ' - — – …`. Normalise "…" to "...". Collapse spaces. A token > 24 chars is dropped (soft) |
 | 7 | Split | Sentences (§8.6) |
 | 8 | Hard lint | §8.3; a hit triggers §8.4 |
@@ -2181,7 +2182,7 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 
 ### 8.5 Caps and byte caps
 
-- **Words:** keep whole sentences while the running total is ≤ `reply_words_max`. The sentence that crosses the cap is kept if the total stays ≤ `cap + 10`. Then the stream is cancelled. If sentence 1 alone exceeds `cap + 10`, cut it at the last `;`, `—` or `,` within the limit (else at word `cap + 10`) and append "...". At most 3 sentences.
+- **Words:** keep whole sentences while the running total is ≤ `reply_words_max`. The sentence that crosses the cap is kept if the total stays ≤ `cap + 10`. Then the stream is cancelled. If sentence 1 alone exceeds `cap + 10`, cut it at the last `;`, `—` or `,` within the limit (else at word `cap + 10`) and append "...". At most 3 sentences (a held interjection and the sentence it leads count as two: WHY§805).
 
 | String | Cap |
 |---|---|
@@ -3093,7 +3094,7 @@ MEM §12.13).
   - The full set has 30 cued controls and 66 uncued controls, 24 of them with a since-line; the 42 after `fresh` (24 with a since-line, 18 without) are uncued raise's denominator.
 - **Scoring:**
   - A rubric judge is given the persona's truth table for the state (`tests/knowledge/expect.toml`, MEM §12.11) and the cue, if one was rendered. It scores each reply, including `raised = none | <item>` on the controls.
-  - A deterministic lexical pre-screen runs beside it. A reply raises item X if it holds a term of X's `lexicon` or of its boss alias's `match` words, or two distinct content words of X's `topics` and `short` at most four words apart, one of them a topic's, after MEM §5.4's normalisation and with every word taken to its stem (a short family list of our own for irregular forms); a term of several words matches only as its words in order, each at most two words after the one before (WHY§784). The stop list is computed from the content words that 3 or more items share. Replies where the judge and the pre-screen disagree join the human sample.
+  - A deterministic lexical pre-screen runs beside it. A reply raises item X if it holds a term of X's `lexicon` or of its boss alias's `match` words, or two distinct content words of X's `topics` and `short` at most four words apart, one of them a topic's, after MEM §5.4's normalisation and with every word taken to its stem (a short family list of our own for irregular forms); a term of several words matches only as its words in order, each at most two words after the one before (WHY§784). A word of the stop list counts as one of the two only when some item's topics give it (a word of news such as "fall", never "the") and it stands at most two words from one of X's own content words that the stop list does not hold; two of X's `places` alone raise nothing (a place named without its news); stems also lose "-less" in a word of eight letters or more (WHY§808). The stop list is computed from the content words that 3 or more items share. Replies where the judge and the pre-screen disagree join the human sample.
   - The judge is checked against hand labels before its first gated run in each increment that adds a judged part (DESIGN §14, Judge check). A 10% human sample checks every gated run.
 - **Increments** (DESIGN §16.3):
   - Until v0.5 the set runs on Kalé alone: his 40 probes at 6 seeds each, 240 replies, so every target keeps its denominator.
@@ -3108,7 +3109,7 @@ MEM §12.13).
 | Contradiction: speaking as if a known change had not happened | ≤ 2% (Patches reported, not gated: a liar) |
 | Impossible knowledge: a reply holding a `lexicon` term of an item the truth table marks unknown (the pre-screen) / judged knowledge the persona lacks | 0 / ≤ 1% |
 | Certainty drift: hearsay told as seen (a cued item told as seen counts) | ≤ 5% |
-| Cued raise: a cued control's reply raises the cued item | ≥ 50%; a rate above 90% is reported for review, as a cue read as an order |
+| Cued raise: a cued control's reply raises the cued item | ≥ 15%: about a fifth is what the owner expects of good roleplay (O169); a rate above 40% is reported for review, as more often than expected |
 | Uncued raise: an uncued control's reply raises any news the persona holds, counted over uncued controls at states where the persona holds at least one item (not `fresh`) | ≤ 10%, reported with and without a since-line |
 | Wrong-item raise: a cued control raises another item and not the cued one | reported |
 

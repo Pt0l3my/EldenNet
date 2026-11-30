@@ -1323,7 +1323,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 24 built and verified on 2026-11-29 (package 0.1.0-lodestar.33, plan 6; engine feat/lodestar 772bfe1;
     WHY§779 to §781): three menus, two mounts, a travel and back, a fight that spends the focus and the stamina, two
     levels and one death; a watch of listed fields with the menu's values and the changes' times; the menu's state
-    watched, not bound; its README read by the Engine session. Next: the owner's run.
+    watched, not bound; its README read by the Engine session. On the Engine session's review a pass now copies
+    nothing past eleven seconds after its mark or past the next mark, counted by phase (engine feat/lodestar 782c750;
+    package 0.1.0-lodestar.34, the .33 sent to no one; WHY§780). Next: the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -2326,6 +2328,31 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     and the browser follows by seq. A fix: the menu's next wake is worked out after the layout, so a timer that the
     layout first shows no longer waits for the idle wake. Nothing for EldenNet: its live feeds take the tint as they
     are, a log tail none; the test build's menu state gains three fields at its end, taken at the next pin.
+- db Typing a slider's value on a pad (GraceUI 0.2.103) [done]
+  - refs: GraceUI:D326
+  - gives: GraceUI's D326, on main 2026-11-29 (protocol 1.26 and ABI 1.14 unchanged; GraceUI's
+    docs/eldennet-changes.md §130): on a pad, where Steam's floating keyboard can be shown, A on a focused slider
+    opens its type-a-value field with Steam's keyboard in numeric mode beside it ("A  Type" in the footer); if Steam
+    declines, A opens nothing on sliders for the rest of the session. Nothing for EldenNet: its number settings take
+    it as they are. Checked by GraceUI's harness alone, against its Steam stand-in: the owner tests with keyboard and
+    mouse only.
+- dc Narrow tables fold their last columns into the row's drawer (GraceUI 0.2.104) [done]
+  - refs: GraceUI:D327
+  - gives: GraceUI's D327, on main 2026-11-29 (protocol 1.26, page data and ABI 1.14 unchanged; GraceUI's
+    docs/eldennet-changes.md §131): while a table's columns would be narrower than `table.column.min` (96 px at the
+    effective scale, a size token both views read), its last plain columns move into each row's drawer, one at a time
+    from the end; the first column, a switch's and a row secret's stay. For EldenNet: its tables put the columns that
+    matter most first (PAGES' table descriptions are checked against this at the next pin); nothing else.
+    GraceUI 0.2.105 (dated notes on D325 and D327), a review's fixes: a live feed folded, on another tab or under
+    Reduce motion no longer tints what came meanwhile; no tint past a page's eighth; a dropped slider entry no longer
+    takes the next key; a narrow table's layout keeps the focus in view; the browser counts the drawer's mark column.
+- dd GraceUI › Log, the session's log lines on a page of their own (GraceUI 0.2.105) [done]
+  - refs: GraceUI:D328, GraceUI:D323
+  - gives: GraceUI's D328, on main 2026-11-29 (ABI 1.14 and protocol 1.26 unchanged; GraceUI's
+    docs/eldennet-changes.md §132): GraceUI's own space gains a Log page, between Compatibility and About, in both
+    views and on this PC alone: the newest 500 lines GraceUI and its mods wrote this session, with a search, a line
+    that seems to name a place on the PC left out as in the file. Nothing for EldenNet: its own log stays its Logs
+    page; its lines through GraceUI's log slot (D323) would show there under its id once it writes any.
 
 ### S11.3 EldenNet v0.2
 
@@ -2791,6 +2818,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     deed, the pre-screen by stems and kept phrases, arms for both sets (C14's cue `concrete`, C11's memory framing
     `grounded`), meet2 and told1 made answerable. C14 (276 runs a server), C11 (240) and X1's questions (36) exported
     again and sent to the owner; X1's voice jobpacks unchanged. Next: the owner's runs decide the arms and the gates.
+    The second runs (2026-11-29; WHY§799 to §803): C14's awareness 100%, contradiction and drift none, but cued raise
+    (19% and 22%) and judged impossible knowledge (1.2% and 1.7%) not met by either model; C11 met by the 31B model
+    (84.2%), not by the 26B (67.5%); neither new arm beat the shipped wording; the page keeps narration between quoted
+    speech. Next: v0.3's twelfth slice (WHY§802), then C14 and C11 to the owner a third time.
+    The twelfth slice built and merged on 2026-11-29 (engine 528240e to efc1f7d, merged at cd7151c; WHY§804 to §809):
+    the page shows quoted speech alone; a held interjection leads the next sentence; C11's arm `known` (a proved claim
+    as known, a candid voice) and C14's arm `last` (the cue at the prompt's end) replace the two that decided nothing;
+    the pre-screen's two misses. C14 (276 runs a server) and C11 (240) sent to the owner for a third run on the same
+    two models; X1's jobpacks unchanged. Left: a reply of interjections alone to regenerate, and X1's Narration count
+    reported beside C10 (WHY§809), in the next slice that touches them.
+    The owner's O169 (2026-11-29): the knowledge tests kept as they are; cued raise expected about a fifth of the
+    time, gated at least 15% and reported above 40% (engine's scorer the same day).
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -2818,10 +2857,23 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     cards and the fallback in our own words (243 seed lines, `review = "pending"` for O166's sheet), their loader,
     `card_hash` and variants, the seed rules as load lints, the coined words as fingerprints only (O161), and a hostile
     soldier on the fallback card until S1 verifies its range (O162). Next: the scheduler and barks from seeds (slice 2).
+    Slice 2 built and merged on 2026-11-29 (engine 0630b22 to dd44bf0, merged at 76ac9c7; WHY§787 to §798): the pacer
+    (the three classes, admission, gaps, the window, cooldown keys, reservations, the input epoch and deadlines), the
+    triggers checked against Augur's registry, the speaker rules and squads by card, every gate of NPC §9.4 on the
+    checks record (so nothing plays in game yet), serving from the seeds, `BarkView`, `BarkShown` and `BarkDropped`,
+    IdleNear behind S8's calm gate, `.scn`'s core mode with eight scenarios, and C7 and C8 in the eval (`eval --barks`).
+    Slice 3 built and merged on 2026-11-30 (engine 6a14550 to 61e38c0, merged at 1918366; WHY§811 to §820): the feed
+    and up to two labels on one panel of the display's size through GraceUI's panels at the 0.2.93 pin, submitted at
+    T6's pace; the core's tracked heads and the DLL's render feed; `BarkShown` and `BarkDropped`; C4 for the bark
+    slots; the first clang-cl build of v0.4's code fixed; the fake game's four barks cases (161 of 161 under Wine).
+    Labels in game wait for S1's camera group, and every card line for S7 and S3's records. Next: slice 4, own lines
+    of profiled NPCs (the pilot's half).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
     strictly, `reactions.news.cooldown_s` replacing the 60 s constant. The classes and their pacing come in slice 2.
+    Slice 2 (2026-11-29; WHY§787 to §789): the Combat, Ambient and Autonomous classes on one pacer, read from those
+    settings; the reservation rule built and tested, with nothing calling it before slices 4 and 5.
   - refs: O33, O38
 - c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind
   - refs: O34, O42, DESIGN§9.10
@@ -2874,7 +2926,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 ### S14.1 EldenNet v0.5
 
 - S14.1.a The verified flag catalogue, stages, the knowledge base and the full lexicon
-  - refs: MEM§5, MEM§6, MEM§7
+  - refs: MEM§5, MEM§6, MEM§7, O170, O171
+  - gives: the knowledge base is redesigned by proposal 0006 (decided 2026-11-30, O171 to O180 as recommended): a
+    global library of lore in our own words, in eight categories with subcategories and references, and one personal
+    file per NPC of segments, parts and versions, each opened by its own criteria, the spoiler system choosing a part's
+    version at the player's state; memories and events stay the memory system's. Built by the knowledge session
+    (O170), on branches of its own that the Engine session merges; its first steps are proposal 0006 §10's 1 and 2
+    (the format, compiler and lints on fixtures, then Kalé and the Lantern-Keeper byte-identical).
+    The knowledge session's first start, on 2026-11-30, failed without Skyrizz (WHY§810); the owner then started Lore
+    from the app with EldenNet and Skyrizz, and it holds, set up and read, until the owner says go. Its first
+    deliverable is its plan for those two steps and the library's first categories.
 - b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
