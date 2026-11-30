@@ -12062,3 +12062,8 @@ GraceUI D254, D274, engine 889f763
 - The plain-model test did not run: both text servers still held the two roleplay models, and all 240 replies were the
   third run's word for word (fixed seeds). It waits for a plain instruction-tuned model, best the official instruct
   release of the 31B model's base, picked on the job's card for its chat tasks.
+- Later (2026-11-30): the second form, choosing the record's entry a line is about or none. The false premises chose
+  none at 0.84, 0.85 and 0.75, but so did 12 of the 17 honest questions, up to 0.78 ("do you remember my name?" among
+  them, its answer the record's first line): at 0.80 two of three are caught with no false alarm; all three only with
+  one. A 3B decision model reads the record too loosely to gate a reply on; a larger one, or the chat model asked
+  apart as a plain classification, is the next thing to measure.
