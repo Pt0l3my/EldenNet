@@ -847,6 +847,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 822 | 2026-11-30 | A 3B decision model's premise check: a weak signal; the plain-model test not yet run | FACT | #eval #c11 #decisions |
 | 823 | 2026-11-30 | Asked apart, the chat models themselves catch the false premises | FACT | #eval #c11 #decisions |
 | 824 | 2026-11-30 | With "You have no memory of ..." for the turn, Kalé says so; the line costs a true memory when misplaced | FACT | #eval #c11 #memory |
+| 825 | 2026-11-30 | Check first in the same call beats two calls: a "Recall:" line before the reply | FACT | #eval #c11 #memory #prompt |
 
 ## Entries
 
@@ -12095,3 +12096,21 @@ GraceUI D254, D274, engine 889f763
 - Rough effect on C11 if the check ran before every reply, each model checking for itself: the 31B model from 84%
   to about 92%, the 26B from 68% to about 78%. The first fix of the controls that worked: one short classification
   call to the model in use, and one grounded line in the turn's prompt; a design matter for the owner.
+
+### 825. Check first in the same call beats two calls: a "Recall:" line before the reply
+
+`2026-11-30` · FACT · `#eval` `#c11` `#memory` `#prompt` · refs: WHY§823, WHY§824, O155, O86
+
+- Three forms on the owner's two models, C11's prompts as assembled (2026-11-30). One call that first writes a line
+  beginning "Recall:" (what the Tarnished's line takes for granted, and whether his memory holds it), then the reply:
+  all 240 well formed; every Recall line on the three false premises named what was missing; the reply then claimed
+  no such memory in 18 of 18 (31B) and 14 of 18 (26B), against 4 and 1 without it. The two questions the separate
+  check had wrongly flagged were answered right in 24 of 24, and the Recall line misread only 2 of 204 honest rows;
+  C11's hint terms held as before (57 and 60 of 66, against 60 and 56). Cost: about 20 tokens and 0.16 s a reply.
+- Two calls on one prompt (a check call, then a note at the prompt's end where the server's cache keeps it): the
+  check with the whole persona prompt caught 3 of 3 on both models but wrongly flagged 1 (31B) and 4 (26B) of 17; the
+  note made Kalé claim none of the false memories (36 of 36) but, where the check was wrong, cost his true answer in
+  21 of 24, more than the note inside block 8 had (15 of 24).
+- So the design to propose is the single call: the assembled dialogue prompt ends by asking for the Recall line, and
+  the speech pipeline drops it before anything is shown, as it drops a reasoning block. One request; no second
+  prompt; nothing filtered after the reply (O86): the model checks its own record first.
