@@ -11913,6 +11913,13 @@ GraceUI D254, D274, engine 889f763
   `on_present` callback, so the labels follow the camera at ten frames a second, smoothed (τ = 60 ms) and snapped to
   whole pixels at that pace. ARCH §1.2's T3 callback is the design's way to follow the camera every frame; it waits
   for labels in game (the camera group verified), and is a question for Grace about budgets, not a gap in the pin.
+- Later (2026-11-30, Grace's answer): an `on_present` callback on that panel fits with room to spare (GraceUI:D259,
+  `GraceUiPresentHook`): reserve about 2,048 vertices with their indices and a few commands at `set_on_present`;
+  GraceUI copies, checks and draws them each frame on its own side, allocating nothing and waiting on nothing; the
+  0.5 ms budget times EldenNet's callbacks alone (a small one took 1.2 µs in the harness). Inside the callback
+  invariant 10 is EldenNet's: arrays held from set time, no lock (the camera read from a seqlock or a double buffer),
+  no logging, allocation or exception, the frame's delta for motion, KEEP when nothing moved; the frame struct reports
+  the callbacks' cost for the Performance page. Wired once labels can play in game.
 
 ### 812. The camera matrix as the overlay reads it, until S1 confirms it
 
