@@ -2933,9 +2933,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     version at the player's state; memories and events stay the memory system's. Built by the knowledge session
     (O170), on branches of its own that the Engine session merges; its first steps are proposal 0006 §10's 1 and 2
     (the format, compiler and lints on fixtures, then Kalé and the Lantern-Keeper byte-identical).
-    The knowledge session's first start, on 2026-11-30, failed without Skyrizz (WHY§810); the owner starts Lore from the
-    app with EldenNet and Skyrizz selected. Its first deliverable is its plan for those two steps and the library's
-    first categories.
+    The knowledge session's first start, on 2026-11-30, failed without Skyrizz (WHY§810); the owner then started Lore
+    from the app with EldenNet and Skyrizz, and it holds, set up and read, until the owner says go. Its first
+    deliverable is its plan for those two steps and the library's first categories.
 - b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes

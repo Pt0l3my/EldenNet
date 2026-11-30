@@ -3522,6 +3522,9 @@ branches (`feat/lore`, `docs/lore`), the sessions it works with and its first de
 privacy sweep could not be installed, so the session could run no command (WHY§810). Nothing was changed or sent. The
 owner starts Lore from the app with EldenNet and Skyrizz selected, with the brief the Engine session wrote.
 
+*Note, 2026-11-30, later still.* Started so by the owner the same day; Lore installed the sweep, made its branches
+`feat/lore` and `docs/lore` locally, read its sources, and holds until the owner says go (the week's usage).
+
 ## O171
 
 **The knowledge structure** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
