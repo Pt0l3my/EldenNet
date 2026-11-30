@@ -3513,3 +3513,120 @@ pre-written, then spoiler system swaps them out as the player progresses story/q
 sure it gets the sweep tool and correct environments/repos." (question dialog, 2026-11-29; the model's name left out).
 
 **Follows from.** O43; O46; O51; O86; O169.
+
+## O171
+
+**The knowledge structure** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §2 to §5):
+(a) **Recommended.** §2 to §5: a library written once and linked, one file per NPC of segments, parts and versions,
+each level with its own criteria; a link never opens lore before the library allows; stages keep where an NPC stands,
+the file what it knows. (b) Personal files only in v1, the library after v1.0, shared lore copied into each file until
+then. (c) Today's design: KB entries, ties, stage fields and `knows_when`, spread as they are.
+
+**Recommendation.** (a), as marked.
+
+## O172
+
+**Which version of a part holds?** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §3.2):
+(a) **Recommended.** The last in file order whose criteria hold: the rule of stages and track steps, so one rule for
+authors and the core; it needs no stage track (library entries and roster NPCs have none) and follows a world stage, a
+flag or a stage alike; an unverified later version leaves an earlier one, stale, never a leak. (b) Ordered by the
+NPC's stage, each version naming a stage of its own track: personas only. (c) Versions with exclusive criteria, any
+overlap refused: an early version would need `!knows()`, which strict mode cannot carry (W11), or `!world()`, which an
+unverified flag leaves Unknown, so both versions would go silent.
+
+**Recommendation.** (a), as marked.
+
+## O173
+
+**Several criteria, and verified-only unlock** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §4.4):
+(a) **Recommended.** Each criterion on its own: at spoiler 2 or more, a criterion with an unverified flag never opens,
+and another in the list still may; each is a route the author wrote and the reviewer read. (b) The list read as one
+`||`, every branch verified (MEM §7.4 as written): an unverified route then keeps a verified one shut.
+
+**Recommendation.** (a), as marked.
+
+## O174
+
+**The library's categories** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §3.1):
+(a) **Recommended.** Eight, each with subcategories (§3.1): places (by region), peoples, figures, history, powers,
+beasts, things, customs; ids `lore.<category>.<subcategory>.<slug>`; a category is added by decision only. (b) Four
+broad ones (places, peoples, history, powers), subcategories free. (c) No fixed categories: free tags on each entry.
+
+**Recommendation.** (a), as marked.
+
+## O175
+
+**World stages: beside the library, or its events category?** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §6):
+(a) **Recommended.** Beside it, in `world/stages.toml` as today, named from the library with `world()` and from
+segments with `knows()` and `news` (§6). (b) The library's events category, carrying reach, regions, line, short and
+the rest. (c) Ordinary library entries, with `known(P)`'s spread of news by sky, ground and road dropped.
+
+**Recommendation.** (a), as marked.
+
+## O176
+
+**One library per game?** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §3.1):
+(a) **Recommended.** One library for Elden Ring, entries marked `base` or `dlc` (as the roster index, O46), the
+expansion's read only where the player has it; content plugins (O65, from 1.1) add entries under their own id prefix,
+checked by the same lints, and never change EldenNet's. (b) One library per content pack (the base game, the
+expansion, each plugin), merged at load. (c) One library for every game EldenNet may serve later, entries tagged by
+game.
+
+**Recommendation.** (a), as marked.
+
+## O177
+
+**One knowledge file per NPC, or per NPC and region?** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §4.1):
+(a) **Recommended.** One per NPC: one place to read, review and diff; what changes with place is a `region()`
+criterion or a stage's `during()`. (b) One per NPC and region, for NPCs whose stages take them across regions. (c) One
+per NPC, split by region only past the 16 KB cap.
+
+**Recommendation.** (a), as marked.
+
+## O178
+
+**Quest knowledge: in the NPC's file, or the quest's?** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §6):
+(a) **Recommended.** The NPC's own part in its questline in its own file (its stage track in its persona file); what
+others know of a questline from the track's `heard` lines (MEM §12.2) and from library entries they link. (b) One file
+per questline holding every NPC's segments about it. (c) Everything in the NPCs' files, the tracks' `heard` lines
+copied to each listener.
+
+**Recommendation.** (a), as marked.
+
+## O179
+
+**A segment several NPCs share** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §4.3):
+(a) **Recommended.** A library entry, linked by each NPC with its own criteria and certainty: one place to fix it.
+(b) Group files (`knowledge/groups/<id>.toml`, such as the grassland's merchants), included by their members. (c) A
+copy in each file, with a lint for drift.
+
+**Recommendation.** (a), as marked.
+
+## O180
+
+**An NPC's mistaken belief** · *2026-11-29 · Open (proposal 0006 §12)*
+
+**Question and options** (proposal 0006, §4.3):
+(a) **Recommended.** A personal segment `over` the library entry or part, held as `belief`, with its own text (§4.3);
+a mistake many share is a library entry of its own, linked as belief. (b) A belief mark on the link, with a short note
+added to the library's text. (c) The library holds each common error beside the truth, and links choose between them.
+
+**Recommendation.** (a), as marked.
