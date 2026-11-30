@@ -680,6 +680,13 @@ bool ai_submit(Shell& s, en::proto::LlmRequest request) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
     const llm::RequestId id = request.id;
     const std::uint64_t at = since_ms();
+    // C4 for own-initiative lines (c4.hpp): a bark slot's request while dormant or gated is refused before it leaves,
+    // and counted; the core sends none then, and the model client would send none.
+    if (!s.bark_requests.admit(request, s.gate_open, s.dormant)) {
+      s.calls.withdraw(id);
+      log(Line("llm").word("what", "submit").word("result", "dormant").num("id", id), LogLevel::Warn);
+      return false;
+    }
     // Pause AI (D15): refused before it leaves; it was no call, so the record keeps no row of it.
     if (s.ai_paused) {
       s.calls.withdraw(id);

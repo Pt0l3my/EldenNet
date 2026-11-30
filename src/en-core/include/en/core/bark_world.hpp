@@ -75,7 +75,8 @@ struct BarkActor {
   Voicer voicer = Voicer::None;
   const Card* card = nullptr;  // a card speaker's card
   std::size_t persona = 0;     // a persona's index (ref.kind == Persona)
-  std::string name;            // a persona's name for the feed; empty for a card (labels carry no name)
+  std::string name;            // the feed's and the chevron's name: a persona's, or a card's label_fallback (an
+                               // on-screen label carries none, ER03 §3.2)
 
   [[nodiscard]] bool is_persona() const noexcept { return ref.kind == augur::ActorRef::Kind::Persona; }
   [[nodiscard]] bool is_card() const noexcept { return ref.kind == augur::ActorRef::Kind::Card; }

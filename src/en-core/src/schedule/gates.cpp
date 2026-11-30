@@ -31,9 +31,10 @@ bool suppressor(const BarkActor& a) {
          a.voicer == Voicer::Invader;
 }
 
-const Behaviour& settings(const BarkContext& ctx) {
-  static const Behaviour kDefaults;
-  return ctx.behaviour != nullptr ? *ctx.behaviour : kDefaults;
+// The player's settings, or the defaults where the context has none (the scheduler's own tests), made in `none`: no
+// static object, which the DLL's modules may not hold with a destructor (en_dll_module).
+const Behaviour& settings(const BarkContext& ctx, std::optional<Behaviour>& none) {
+  return ctx.behaviour != nullptr ? *ctx.behaviour : none.emplace();
 }
 
 }  // namespace
@@ -74,7 +75,8 @@ bool concealed(const BarkActor&, const BarkWorld&, const BarkContext& ctx) {
 }
 
 bool speaker_allowed(const BarkActor& speaker, Reaction r, const BarkContext& ctx) {
-  const Behaviour& b = settings(ctx);
+  std::optional<Behaviour> none;
+  const Behaviour& b = settings(ctx, none);
   if (!b.reactions.at(r).on) return false;
   if (ctx.types == nullptr) return false;  // no types loaded: nothing is allowed
   return allowed(*ctx.types, b.allow, speaker.slots, allowance_of(r), r);
@@ -82,7 +84,8 @@ bool speaker_allowed(const BarkActor& speaker, Reaction r, const BarkContext& ct
 
 Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const BarkContext& ctx, GateAt at) {
   const Trigger& t = *ask.trigger;
-  const Behaviour& b = settings(ctx);
+  std::optional<Behaviour> none;
+  const Behaviour& b = settings(ctx, none);
   const bool combat = t.cls == LineClass::Combat;
   const bool gloat = t.reaction == Reaction::PlayerFell;
   // The line's world.

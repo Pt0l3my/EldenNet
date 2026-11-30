@@ -129,6 +129,15 @@ struct SeedWords {
 };
 
 struct CardSet {
+  // Moves that never throw, as an Expected's value needs (expected.hpp): MSVC's map makes a node of its own when it is
+  // moved, so its move constructor is not noexcept there, and a defaulted one of ours would not be either.
+  CardSet() = default;
+  CardSet(const CardSet&) = default;
+  CardSet& operator=(const CardSet&) = default;
+  CardSet(CardSet&&) noexcept = default;
+  CardSet& operator=(CardSet&&) noexcept = default;
+  ~CardSet() = default;
+
   std::vector<Card> cards;              // enabled, in archetypes.toml's order
   std::optional<std::size_t> fallback;  // the nameless card's index, unless turned off
   std::vector<HumanoidModel> humanoid;  // humanoid_models.toml

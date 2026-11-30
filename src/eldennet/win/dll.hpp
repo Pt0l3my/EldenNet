@@ -38,6 +38,7 @@
 #include "en/proto/ui.hpp"
 #include "en/proto/watch.hpp"
 #include "en/proto/workshop.hpp"
+#include "en/shell/c4.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/rings.hpp"
 #include "en/shell/settings.hpp"
@@ -204,6 +205,7 @@ struct Shell {
   bool game_version_known = false;  // from the gate, or the fingerprint of a build the gate refused
   std::string_view region = "none";
   bool build_supported = false;     // gal/builds.toml knows the build (the gate passed)
+  std::string build_key;            // ... and its key there ("2.7.2.0-ww"), which chooses the checks record (v0.4)
   bool settings_refused = false;    // settings.toml was refused at Settings: the defaults are in use
   bool logger_started = false;      // T11
   std::atomic<bool> watcher_started{false};  // T10, set by T1 once it is made
@@ -231,6 +233,11 @@ struct Shell {
   en::gal::Histogram core_us;
   // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.
   std::vector<en::core::CoreInput::Forget> forgets_asked;
+  // T6's: the core's gate and dormancy after its last step, and the own-initiative lines' requests the DLL let through
+  // or refused for them (C4, widened to bark_live and bark_pool at v0.4; c4.hpp).
+  bool gate_open = false;
+  bool dormant = true;
+  en::shell::BarkRequests bark_requests;
 };
 // The one Shell, made on T1 (never destroyed), or null before.
 [[nodiscard]] Shell* shell() noexcept;
@@ -252,9 +259,12 @@ void connect_overlay(Shell& s, bool banner_path) noexcept;
 // appended to `ui` for the core. `latest` is the newest snapshot the core judged, or null before the first.
 void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSnapshot* latest, std::uint64_t tripped,
                   std::uint64_t now, std::vector<en::proto::UiEvent>& ui) noexcept;
-// T6, after the core took those events: the newest model drawn by the conversation's surfaces, and the events that
-// raised (PageShown, Close) for the core; nothing without GraceUI.
-std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now) noexcept;
+// T6, after the core took those events: the newest model drawn by the conversation's surfaces and the own-initiative
+// lines' (with the newest render feed for the labels, or null, and whether the camera group reads in the newest
+// snapshot), and the events that raised (PageShown, Close, BarkShown, BarkDropped) for the core; nothing without
+// GraceUI. Each line's BarkShown and BarkDropped is logged by its id, its surface and its reason, never its text.
+std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
+                                             const en::proto::RenderFeed* feed, bool camera_up) noexcept;
 // T6: GraceUI's wait handle for EldenNet's events (ABI 1.5), or null before the connect or without it.
 [[nodiscard]] HANDLE overlay_wake(Shell& s) noexcept;
 // T6: one of the core's changes, by its words (static ones: an enum's name), for the view's list.

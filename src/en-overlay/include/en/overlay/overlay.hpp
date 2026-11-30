@@ -168,9 +168,11 @@ class Overlay {
   // it. A frame past ABI 1's bounds is not submitted: the view keeps its last list.
   Step step(const ViewStatus& status, Space* space = nullptr, const SpaceFacts* facts = nullptr,
             std::uint64_t now_ms = 0);
-  // After the core took the step's events: the newest model drawn by the surfaces (chat.hpp), and the events that
-  // raised (PageShown, Close). Nothing without the surfaces, or once GraceUI has gone.
-  [[nodiscard]] std::vector<proto::UiEvent> show(const proto::UiModel& model, std::uint64_t now_ms);
+  // After the core took the step's events: the newest model drawn by the surfaces (chat.hpp), with the newest render
+  // feed for the labels, and the events that raised (PageShown, Close, BarkShown, BarkDropped). Nothing without the
+  // surfaces, or once GraceUI has gone.
+  [[nodiscard]] std::vector<proto::UiEvent> show(const proto::UiModel& model, std::uint64_t now_ms,
+                                                 const barks::Camera& camera = {});
   // The answers the space has for commands it answers later (the profile editor's, characters.hpp), each handed to
   // GraceUI with its reply handle, once: step does it every wake, and the DLL once it has made a request, so that an
   // answer is not held until the next wake. Its count; nothing once GraceUI has gone.

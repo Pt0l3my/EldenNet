@@ -217,7 +217,7 @@ void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t orde
   pacer_.add(std::move(r));
 }
 
-void Barks::admit(const PaceRequest& r, const BarkWorld& w, BarksOut& out) {
+void Barks::admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& ctx, BarksOut& out) {
   const auto it = pending_.find(r.id);
   if (it == pending_.end()) return;
   const Pending p = it->second;
@@ -235,7 +235,10 @@ void Barks::admit(const PaceRequest& r, const BarkWorld& w, BarksOut& out) {
   d.view.speaker = sp->handle;
   d.view.name = sp->name;
   d.view.text = line->text;
-  d.view.surface = proto::BarkSurface::Label;
+  // A label over the speaker with its feed line, where the overlay has the camera; the feed alone when the player has
+  // floating labels off (NPC §10.4; features.labels).
+  d.view.surface = ctx.behaviour == nullptr || ctx.behaviour->features.labels ? proto::BarkSurface::Label
+                                                                              : proto::BarkSurface::Feed;
   d.view.deadline_ms = r.deadline;
   d.view.epoch = r.epoch;
   d.view.hold_ms = label_hold_ms(line->text);
@@ -403,7 +406,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
     const LineAsk ask{it->second.trigger, it->second.confidence, r.epoch, false};
     return gate(ask, *sp, w, ctx) == Held::None;
   };
-  if (const auto r = pacer_.step(w.now, holds)) admit(*r, w, out);
+  if (const auto r = pacer_.step(w.now, holds)) admit(*r, w, ctx, out);
   // The requests the pacer let go.
   std::erase_if(pending_, [&](const auto& p) {
     const auto& waiting = pacer_.waiting_requests();

@@ -89,6 +89,7 @@ struct Fight {
     a.slots.kind = NpcKind::Humanoid;
     a.kind_key = "card:" + std::string(card_id);
     a.scripted = Scripted::None;  // as S7's camps would record it
+    a.name = a.card->label_fallback;  // as the core names a card for the feed
     actors.push_back(a);
     return actors.back();
   }
@@ -193,7 +194,8 @@ TEST_CASE("barks: an engaged card says a seed of its card, shown, heard as a K N
   CHECK(std::find(seeds.begin(), seeds.end(), line.text) != seeds.end());
   REQUIRE(f.views.size() == 1);
   CHECK(f.views[0].deadline_ms == 2500);
-  CHECK(f.views[0].name.empty());  // a card's label and feed line carry no name
+  CHECK(f.views[0].name == "Castle soldier");  // the feed's name, its label_fallback (an on-screen label has none)
+  CHECK(f.views[0].surface == proto::BarkSurface::Label);
   CHECK_FALSE(f.views[0].shown);
   f.run_to(100);
   REQUIRE(f.said.size() == 1);

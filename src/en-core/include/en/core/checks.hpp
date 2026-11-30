@@ -69,6 +69,13 @@ struct ChecksRecord {
 class Checks {
  public:
   Checks() = default;
+  // Moves that never throw, as an Expected's value needs (expected.hpp): MSVC's map makes a node of its own when it is
+  // moved, so its move constructor is not noexcept there, and a defaulted one of ours would not be either.
+  Checks(const Checks&) = default;
+  Checks& operator=(const Checks&) = default;
+  Checks(Checks&&) noexcept = default;
+  Checks& operator=(Checks&&) noexcept = default;
+  ~Checks() = default;
   // Every `checks/*.toml` of the pack's other files. Errors name the file, the line and the key, never a value.
   [[nodiscard]] static proto::Expected<Checks, std::vector<ContentError>> parse(std::span<const ContentFile> others);
 

@@ -802,6 +802,14 @@ std::map<std::string, std::vector<std::string>> item_texts(
 }
 
 struct Loaded {
+  // Moves that never throw, as an Expected's value needs: MSVC's map allocates when it is moved (clang-cl's build).
+  Loaded() = default;
+  Loaded(const Loaded&) = default;
+  Loaded& operator=(const Loaded&) = default;
+  Loaded(Loaded&&) noexcept = default;
+  Loaded& operator=(Loaded&&) noexcept = default;
+  ~Loaded() = default;
+
   EvalScenario scenario;
   MockScript script;  // its mock's, when it has one
   Screen screen;      // of the content the runs load: the pre-screen's

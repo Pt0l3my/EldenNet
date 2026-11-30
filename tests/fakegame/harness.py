@@ -22,6 +22,7 @@ import struct
 import subprocess
 import sys
 import threading
+import tomllib
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pages"))
@@ -3414,6 +3415,136 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
           "realm, the talk key opening the chat box within 50 ms, a line typed and sent with the key's own character "
           "swallowed, a scripted reply from a local model server shown in the lower third, acknowledged on its first "
           "frame and committed on display, and Esc closing the box; no chat text in the log")
+# ---- Own-initiative lines in the DLL (v0.4 slice 3; S13.2.a; NPC §9.4, §10.3, §10.4; DESIGN §9.5, §1.3's C4) -------
+# The fake game's third character near (its invented row 81300, 10 m from the player, beyond Augur's 8 m of nearness)
+# on a hostile team (--foe-actor 3), struck by the player at frame 1500 (--hit-foe-at), in a calm world (--calm: no
+# boss bar, no strike of the game's own, no native talk), with the probe DLL in the tests' realm
+# (ELDENNET_TEST_REALM=eval) and an overrides folder of the case's own: the shipped castle soldiers' card made the
+# tests' card, matched to row 81300 by a ci: record (which holds in the eval's realm alone) and recorded
+# `scripted = "none"` there, as S7's camps would record it. Its `engaged` seed shows in the feed, acknowledged on its
+# first frame, with a label while the camera reads; with the card left `unknown`, nothing shows; with a camera that
+# holds no view (--no-camera), the feed's line alone, and no label; online, nothing shows and no request goes on
+# bark_live or bark_pool (C4's counters, at zero). Invented numbers and our own words throughout; no line's text in the
+# log.
+BARK_HIT = 1500
+BARK_REPORTS = "1440,1530,1560,1620,1700,1920"
+# The feed on the frame (960 by 540, a content scale of 0.5): from 0.03 W (29 px), its bottom at 0.70 H (378 px), its
+# lines EB Garamond at 10 px: the line's ink, #E8E2D0, within 72 a channel; the name's gold, #C8B27A, within 60 (the
+# ink is 86 from it in blue, the fake game's ground (16, 40, 32) far from both).
+BARK_INK_PROBE = "24,340,330,384,232,226,208,72"
+BARK_GOLD_PROBE = "24,340,330,384,200,178,122,60"
+BARK_SETTINGS = 'schema = 2\ndebug = { panel = false, record_sessions = false }\n'
+BARK_GAME = ("--d3d12", "--calm", "--foe-actor", "3", "--hit-foe-at", str(BARK_HIT), "--grace-report", BARK_REPORTS,
+             "--grace-probe", BARK_INK_PROBE, "--grace-probe", BARK_GOLD_PROBE)
+
+
+def castle_card():
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "..", "content", "eldenring", "archetypes", "godrick_soldier.toml"),
+              encoding="utf-8") as f:
+        return f.read()
+
+
+def install_barks(scripted):
+    """GraceUI's folder, and an overrides folder of the case's own holding the shipped castle soldiers' card matched to
+    the fake game's row 81300 by a ci: record, its scripted lines recorded as `scripted` says."""
+    def prepare(paths):
+        install_graceui(paths)
+        card, matched = re.subn(r"^match = \{[^\n]*\}", 'match = { params = [81300], verified = true, evidence = '
+                                '["ci: the fake game\'s invented row 81300"] }', castle_card(), count=1, flags=re.M)
+        card, recorded = re.subn(r'^scripted = "unknown"', 'scripted = "%s"' % scripted, card, count=1, flags=re.M)
+        assert matched == 1 and recorded == 1, "the castle soldiers' card has changed its form"
+        folder = os.path.join(paths["appdata"], "EldenNet", "overrides", "archetypes")
+        os.makedirs(folder)
+        with open(os.path.join(folder, "godrick_soldier.toml"), "w", encoding="utf-8") as f:
+            f.write(card)
+    return prepare
+
+
+def check_barks(kind):
+    """`shows`: the seed in the feed, with a label; `held`: nothing; `no_camera`: the feed's line alone; `online`:
+    nothing, and no request on a bark slot."""
+    def check(r):
+        failures = check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main"}),
+                               ("ELDENNET", "surfaces", {"state": "ready"}),
+                               ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
+                               ("ELDENNET", "content", {"overrides": 1, "files": 1, "realm": "eval"}),
+                               ("ELDENNET", "content_load", {"ok": 1}),
+                               ("ELDENNET", "checks", {"build": "3.14.15.0-ww"}),
+                               ("LAUNCHER", "end", {"kind": "clean"}))(r)
+        failures += any_line(r, "FAKEGAME", "foe_hit", frame=BARK_HIT, actor=3)
+        shown = [e for e in r.events("ELDENNET", "bark") if e.get("what") == "shown"]
+        admitted = [e for e in r.events("ELDENNET", "bark_note") if e.get("what") == "admitted"]
+        reports = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
+        ink = [f for f in ("1530", "1560", "1620", "1700") if reports.get(f, {}).get("probe") not in (None, "0")]
+        gold = [f for f in ("1530", "1560", "1620", "1700") if reports.get(f, {}).get("probe2") not in (None, "0")]
+        before = reports.get("1440", {})
+        after = reports.get("1920", {})
+        print("the feed's region: ink %s, gold %s, at frames %s" % (
+            [reports.get(f, {}).get("probe") for f in sorted(reports)],
+            [reports.get(f, {}).get("probe2") for f in sorted(reports)], sorted(reports)))
+        need(before.get("probe") == "0", "the feed's region holds ink before the hit: %s" % before, failures)
+        need(after.get("probe") == "0", "the feed's line outlived its 4 s: %s" % after, failures)
+        if kind in ("shows", "no_camera"):
+            need(len(admitted) == 1 and admitted[0].get("trigger") == "engaged" and admitted[0].get("seed") == "1",
+                 "the lines admitted: %s" % admitted, failures)
+            need(len(shown) == 1, "the lines shown: %s" % shown, failures)
+            need(ink and gold, "the feed's line (its ink on %s, its name's gold on %s) of %s" %
+                 (ink, gold, [(e.get("frame"), e.get("probe"), e.get("probe2")) for e in reports.values()]), failures)
+            if shown and admitted:
+                need(shown[0].get("id") == admitted[0].get("id"), "shown %s for admitted %s" % (shown, admitted),
+                     failures)
+            if kind == "shows":
+                # The camera reads: the core tracked the speaker, the render feed carried its head, and it had a label.
+                need(shown and shown[0].get("label") == "1" and shown[0].get("render") == "1",
+                     "no label with the camera: %s" % shown, failures)
+                need(any(int(e.get("renders", "0")) > 0 for e in r.events("ELDENNET", "status")),
+                     "no render feed while the foe's line was up", failures)
+            else:
+                need(shown and shown[0].get("label") == "0" and shown[0].get("chevron") == "0" and
+                     shown[0].get("render") == "0", "a label without the camera: %s" % shown, failures)
+        else:
+            need(not shown and not admitted, "a line with the card %s: %s %s" % (kind, admitted, shown), failures)
+            need(not ink and not gold, "the feed's region holds a line: %s" % [(e.get("frame"), e.get("probe"))
+                                                                               for e in reports.values()], failures)
+            need(all(e.get("renders") == "0" for e in r.events("ELDENNET", "status")),
+                 "a render feed with nobody tracked: %s" % [e.get("renders") for e in r.events("ELDENNET", "status")],
+                 failures)
+        if kind == "online":
+            failures += any_line(r, "ELDENNET", "change", what="gate_closed", to="not_solo")
+            failures += any_line(r, "ELDENNET", "change", what="badge", to="up")
+        # C4 for own-initiative lines: no request on bark_live or bark_pool, none refused (none was made), none at all.
+        statuses = [e for e in r.events("ELDENNET", "status") if "bark_sent" in e]
+        need(statuses and all(e.get("bark_sent") == "0" and e.get("bark_refused") == "0" for e in statuses),
+             "C4's counters for the bark slots: %s" % [(e.get("bark_sent"), e.get("bark_refused")) for e in statuses],
+             failures)
+        need(not [e for e in r.events("ELDENNET", "llm") if e.get("what") == "submit"], "a request was submitted",
+             failures)
+        # No line's text in the log: none of the card's engaged seeds.
+        seeds = tomllib.loads(castle_card())["seed"]["engaged"]
+        text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
+        for seed in seeds:
+            need(seed not in text, "the log holds a seed's text", failures)
+        return failures + en_log_is_clean(r)
+    return check
+
+
+for _kind, _what, _extra, _scripted in (
+        ("shows", "a struck foe's engaged seed in the feed for the tests' card recorded scripted = \"none\", "
+                  "acknowledged on its first frame, with a label over it while the camera reads", (), "none"),
+        ("held", "the same with the card's scripted lines left unknown: nothing shows", (), "unknown"),
+        ("no_camera", "the same with a camera that holds no view: the feed's line alone, no label",
+         ("--no-camera",), "none"),
+        ("online", "the session online before the hit: dormant, nothing shows, and no request on bark_live or "
+                   "bark_pool (C4)", ("--online-at", "1400"), "none")):
+    case("launcher-eldennet-graceui-barks" + ("" if _kind == "shows" else "-" + _kind.replace("_", "-")),
+         LGAME + ["--dll", "{eldennetdll}", "--console"] + game(*(BARK_GAME + _extra), frames=2100),
+         program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+         env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+         prepare=install_eldennet(BARK_SETTINGS, probe=True, then=install_barks(_scripted)),
+         check=check_barks(_kind), what="Own-initiative lines on the fake game (v0.4): " + _what)
+
+
 # ---- The store in the DLL (v0.3; MEM §8.2, §8.6, §9.1; ARCH §1.2's T9) -----------------------------------------------
 # The talk case's conversation, with a folder of the case's own standing for %APPDATA%\EldenRing (ELDENNET_TEST_SAVES,
 # a probe build's switch): two invented account folders, the newer save's chosen (MEM §8.2), its playthrough file made

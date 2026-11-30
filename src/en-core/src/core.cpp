@@ -609,6 +609,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
   run_barks(at, bark_ui, out);
+  track_barks(out);
   run_memory(at, out);
   return out;
 }
@@ -677,6 +678,9 @@ BarkWorld Core::bark_world(Mono at) const {
                c != nullptr && c->index < identity_.cards().cards.size()) {
       a.card = &identity_.cards().cards[c->index];
       a.voice = r.may_speak;
+      // The feed's name for a card (NPC §10.3, §10.4): its label_fallback, our own words, until the runtime NpcName
+      // reaches the core (S2's text in game).
+      a.name = a.card->label_fallback;
       a.kind_key = "card:" + a.card->id;
       a.scripted = a.card->scripted;
       a.voicer = a.card->scripted == Scripted::None ? Voicer::None : Voicer::Card;
@@ -1184,7 +1188,23 @@ void Core::raise_banner(BannerReason r, Mono at, Outputs& out) {
 void Core::track_none(Outputs& out) {
   if (tracked_none_sent_) return;
   tracked_none_sent_ = true;
+  tracked_ = proto::GameCommand::SetTracked{};
   out.game.push_back(proto::GameCommand{proto::GameCommand::SetTracked{}});
+}
+
+// The render feed's heads (ARCH §7.4): the speakers of the lines in the model a label may show (surface Label), each
+// once, at most eight, the oldest line's first; a SetTracked whenever they change, and SetTracked{} once none is left.
+void Core::track_barks(Outputs& out) {
+  proto::GameCommand::SetTracked want;
+  for (const proto::BarkView& v : out.ui.barks) {
+    if (v.surface != proto::BarkSurface::Label) continue;
+    if (std::find(want.handles.begin(), want.handles.end(), v.speaker) != want.handles.end()) continue;
+    if (!want.handles.try_push_back(v.speaker)) break;
+  }
+  if (want == tracked_) return;
+  tracked_ = want;
+  if (want.handles.size() == 0) tracked_none_sent_ = true;
+  out.game.push_back(proto::GameCommand{std::move(want)});
 }
 
 void Core::on_lifecycle(const proto::Lifecycle& l, Mono now, Outputs& out) {
