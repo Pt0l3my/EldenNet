@@ -1,0 +1,193 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0045-key-layout",
+ "title": "The game's key layout (DP37, O152, WHY§706): its default keys and buttons, checked and read",
+ "about": "EldenNet's own keys (talk V, skip Tab, its menu on F5) must not clash with the keys the game uses. The game keeps its default keyboard, mouse and pad assignments, in the field and the menus, in its key tables: KeyAssignParam_TypeA, _TypeB and _TypeC, and KeyAssignMenuItemParam. This job checks that the fields it names are there and what type each is, then reads every row of the four tables with them, and shares them under the key_layout label (DP37): numbers only, for EldenNet's research, never published. If a table or a field is not there, the job stops and says which; nothing is shared then.",
+ "needs": "0.2.42",
+ "ops": [
+  {
+   "op": "check_fields",
+   "as": "ct_keys_a",
+   "param": "KeyAssignParam_TypeA",
+   "fields": [
+    "padKeyId",
+    "keyboardModifyKey",
+    "keyboardKeyId",
+    "mouseModifyKey",
+    "mouseKeyId"
+   ]
+  },
+  {
+   "op": "check_fields",
+   "as": "ct_keys_b",
+   "param": "KeyAssignParam_TypeB",
+   "fields": [
+    "padKeyId",
+    "keyboardModifyKey",
+    "keyboardKeyId",
+    "mouseModifyKey",
+    "mouseKeyId"
+   ]
+  },
+  {
+   "op": "check_fields",
+   "as": "ct_keys_c",
+   "param": "KeyAssignParam_TypeC",
+   "fields": [
+    "padKeyId",
+    "keyboardModifyKey",
+    "keyboardKeyId",
+    "mouseModifyKey",
+    "mouseKeyId"
+   ]
+  },
+  {
+   "op": "check_fields",
+   "as": "ct_menu",
+   "param": "KeyAssignMenuItemParam",
+   "fields": [
+    "textID",
+    "key",
+    "enableUnassign",
+    "enablePadConfig",
+    "enableMouseConfig",
+    "group",
+    "mappingTextID",
+    "viewPad",
+    "viewKeyboardMouse"
+   ]
+  },
+  {
+   "op": "fetch_rows",
+   "as": "t_keys_a",
+   "param": "KeyAssignParam_TypeA",
+   "fields": [
+    "id",
+    "padKeyId",
+    "keyboardModifyKey",
+    "keyboardKeyId",
+    "mouseModifyKey",
+    "mouseKeyId"
+   ]
+  },
+  {
+   "op": "fetch_rows",
+   "as": "t_keys_b",
+   "param": "KeyAssignParam_TypeB",
+   "fields": [
+    "id",
+    "padKeyId",
+    "keyboardModifyKey",
+    "keyboardKeyId",
+    "mouseModifyKey",
+    "mouseKeyId"
+   ]
+  },
+  {
+   "op": "fetch_rows",
+   "as": "t_keys_c",
+   "param": "KeyAssignParam_TypeC",
+   "fields": [
+    "id",
+    "padKeyId",
+    "keyboardModifyKey",
+    "keyboardKeyId",
+    "mouseModifyKey",
+    "mouseKeyId"
+   ]
+  },
+  {
+   "op": "fetch_rows",
+   "as": "t_menu",
+   "param": "KeyAssignMenuItemParam",
+   "fields": [
+    "id",
+    "textID",
+    "key",
+    "enableUnassign",
+    "enablePadConfig",
+    "enableMouseConfig",
+    "group",
+    "mappingTextID",
+    "viewPad",
+    "viewKeyboardMouse"
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "key-layout",
+   "tables": [
+    "ct_keys_a",
+    "ct_keys_b",
+    "ct_keys_c",
+    "ct_menu",
+    "t_keys_a",
+    "t_keys_b",
+    "t_keys_c",
+    "t_menu"
+   ],
+   "columns": {
+    "ct_keys_a": [
+     "field",
+     "present",
+     "type"
+    ],
+    "ct_keys_b": [
+     "field",
+     "present",
+     "type"
+    ],
+    "ct_keys_c": [
+     "field",
+     "present",
+     "type"
+    ],
+    "ct_menu": [
+     "field",
+     "present",
+     "type"
+    ],
+    "t_keys_a": [
+     "id",
+     "padKeyId",
+     "keyboardModifyKey",
+     "keyboardKeyId",
+     "mouseModifyKey",
+     "mouseKeyId"
+    ],
+    "t_keys_b": [
+     "id",
+     "padKeyId",
+     "keyboardModifyKey",
+     "keyboardKeyId",
+     "mouseModifyKey",
+     "mouseKeyId"
+    ],
+    "t_keys_c": [
+     "id",
+     "padKeyId",
+     "keyboardModifyKey",
+     "keyboardKeyId",
+     "mouseModifyKey",
+     "mouseKeyId"
+    ],
+    "t_menu": [
+     "id",
+     "textID",
+     "key",
+     "enableUnassign",
+     "enablePadConfig",
+     "enableMouseConfig",
+     "group",
+     "mappingTextID",
+     "viewPad",
+     "viewKeyboardMouse"
+    ]
+   },
+   "notes": [
+    "key_layout",
+    "vanilla_rows"
+   ]
+  }
+ ]
+}
