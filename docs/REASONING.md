@@ -843,6 +843,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 818 | 2026-11-29 | clang-cl's MSVC library: maps move by allocating | FACT | #engine #build |
 | 819 | 2026-11-29 | The allocation test for the feed and the labels | METHOD | #engine #overlay #perf |
 | 820 | 2026-11-29 | The fake game's barks cases: a shipped card made the tests' card by the overrides | METHOD | #engine #tests |
+| 821 | 2026-11-30 | C11's third run: the arm `known` beats nothing; the controls stay with the models; the shipped wording stays | FACT | #eval #c11 #memory |
 
 ## Entries
 
@@ -12027,3 +12028,22 @@ GraceUI D254, D274, engine 889f763
   worth of seeds to keep, and the lints run on the shipped words. The foe is the third character, 10 m from the
   player, beyond Augur's 8 m of nearness, so only the player's hit engages it (Hit, 0.9). The fake game's build has no
   checks record, so every check of it is unknown; the card's own record is the one that holds.
+
+### 821. C11's third run: the arm `known` beats nothing; the controls stay with the models; the shipped wording stays
+
+`2026-11-30` · FACT · `#eval` `#c11` `#memory` · refs: WHY§800, WHY§806, O155, O86
+
+- 480 runs, none failed, none refused; 238 of the 240 shipped rows were byte-identical to the second run's (fixed
+  seeds), so their labels carried; the Engine session's judge read the 242 others. Shipped wording, as before: the
+  31B model 101 of 120 (84.2%), met; the 26B 81 (67.5%), not met. Arm `known`: 96 (80.0%) and 89 (74.2%), each within
+  the shipped wording's interval.
+- The controls did not move in either model (4 and 1 of 18 right in both arms): asked of a ring, a night by the fire
+  or a brother he was never told of, he remembers it, often tying it to the real blow. Three wordings of the memory
+  block (shipped, `grounded`, `known`) have now left them where they were, so this is the models' way with a premise
+  in a question, not our framing. The proved claims moved within the intervals (26B 1 to 3 of 12, 31B 10 to 8): the
+  land's word was read as bearing out the fall, not the Tarnished's part in it; one 26B reply believed an unproved
+  claim because another was proved.
+- So the shipped wording stays, C11's wording is left as it is, and the controls are a measure of the model the
+  player chooses (O86's remedy for a model's own ways: a model that fails is replaced in the presets). C11's gate is
+  met by the 31B model on the shipped wording. Left for the next slice that touches the eval: the disposition hint
+  terms gain the wary phrasings the judge found (they steer the human sample only).

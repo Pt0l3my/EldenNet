@@ -2830,6 +2830,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     reported beside C10 (WHY§809), in the next slice that touches them.
     The owner's O169 (2026-11-29): the knowledge tests kept as they are; cued raise expected about a fifth of the
     time, gated at least 15% and reported above 40% (engine's scorer the same day).
+    C11's third run (2026-11-30; WHY§821): the arm `known` beat nothing and the controls stayed where three wordings
+    have left them, so the shipped wording stays and the controls are the models' measure; C11 met by the 31B model.
+    C14's third run is not needed (its shipped prompts and replies are the second run's; O169 settled the cue).
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
