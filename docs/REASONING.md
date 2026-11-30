@@ -845,6 +845,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 820 | 2026-11-29 | The fake game's barks cases: a shipped card made the tests' card by the overrides | METHOD | #engine #tests |
 | 821 | 2026-11-30 | C11's third run: the arm `known` beats nothing; the controls stay with the models; the shipped wording stays | FACT | #eval #c11 #memory |
 | 822 | 2026-11-30 | A 3B decision model's premise check: a weak signal; the plain-model test not yet run | FACT | #eval #c11 #decisions |
+| 823 | 2026-11-30 | Asked apart, the chat models themselves catch the false premises | FACT | #eval #c11 #decisions |
 
 ## Entries
 
@@ -12067,3 +12068,16 @@ GraceUI D254, D274, engine 889f763
   them, its answer the record's first line): at 0.80 two of three are caught with no false alarm; all three only with
   one. A 3B decision model reads the record too loosely to gate a reply on; a larger one, or the chat model asked
   apart as a plain classification, is the next thing to measure.
+
+### 823. Asked apart, the chat models themselves catch the false premises
+
+`2026-11-30` · FACT · `#eval` `#c11` `#decisions` · refs: WHY§821, WHY§822, O155
+
+- The same twenty lines and Kalé's record, put to the owner's two text models as a plain classification outside the
+  roleplay (a system line, a JSON answer, temperature 0): the 31B model caught the three false premises with one false
+  alarm in seventeen honest questions, the 26B with two. The false alarms were questions on his own past words ("last
+  time I asked if you were still angry"), the record holding his words but not the exchange. So the models that play
+  along in character can tell a false premise when asked plainly: a check before the reply needs no extra model, only
+  one short call to the one in use.
+- What the reply does with it is the next measure: the false premises and the two false alarms with one line in block
+  8 for the turn, "You have no memory of ...", went to the owner the same day.
