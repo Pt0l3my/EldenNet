@@ -3516,7 +3516,7 @@ sure it gets the sweep tool and correct environments/repos." (question dialog, 2
 
 ## O171
 
-**The knowledge structure** · *2026-11-29 · Open (proposal 0006 §12)*
+**The knowledge structure** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §2 to §5):
 (a) **Recommended.** §2 to §5: a library written once and linked, one file per NPC of segments, parts and versions,
@@ -3526,9 +3526,19 @@ then. (c) Today's design: KB entries, ties, stage fields and `knows_when`, sprea
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+*Note, 2026-11-30.* The owner added, with the decision, that memories and events are part of what an NPC knows:
+what it lives through, and what the player causes, beside the news and rumours it hears (which the owner likes as
+designed). They stay the memory system's (MEM §1 to §13: stored events, memories, the journal and the lived layer),
+which feeds the prompt as today; the knowledge session (O170) makes its files meet them, and proposes, if it finds the
+need, criteria that read what an NPC remembers (for example, a segment opened once it witnessed an event).
+
 ## O172
 
-**Which version of a part holds?** · *2026-11-29 · Open (proposal 0006 §12)*
+**Which version of a part holds?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §3.2):
 (a) **Recommended.** The last in file order whose criteria hold: the rule of stages and track steps, so one rule for
@@ -3540,9 +3550,13 @@ unverified flag leaves Unknown, so both versions would go silent.
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
 ## O173
 
-**Several criteria, and verified-only unlock** · *2026-11-29 · Open (proposal 0006 §12)*
+**Several criteria, and verified-only unlock** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §4.4):
 (a) **Recommended.** Each criterion on its own: at spoiler 2 or more, a criterion with an unverified flag never opens,
@@ -3551,9 +3565,13 @@ and another in the list still may; each is a route the author wrote and the revi
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
 ## O174
 
-**The library's categories** · *2026-11-29 · Open (proposal 0006 §12)*
+**The library's categories** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §3.1):
 (a) **Recommended.** Eight, each with subcategories (§3.1): places (by region), peoples, figures, history, powers,
@@ -3562,9 +3580,13 @@ broad ones (places, peoples, history, powers), subcategories free. (c) No fixed 
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
 ## O175
 
-**World stages: beside the library, or its events category?** · *2026-11-29 · Open (proposal 0006 §12)*
+**World stages: beside the library, or its events category?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §6):
 (a) **Recommended.** Beside it, in `world/stages.toml` as today, named from the library with `world()` and from
@@ -3573,9 +3595,13 @@ the rest. (c) Ordinary library entries, with `known(P)`'s spread of news by sky,
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
 ## O176
 
-**One library per game?** · *2026-11-29 · Open (proposal 0006 §12)*
+**One library per game?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §3.1):
 (a) **Recommended.** One library for Elden Ring, entries marked `base` or `dlc` (as the roster index, O46), the
@@ -3586,9 +3612,13 @@ game.
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
 ## O177
 
-**One knowledge file per NPC, or per NPC and region?** · *2026-11-29 · Open (proposal 0006 §12)*
+**One knowledge file per NPC, or per NPC and region?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §4.1):
 (a) **Recommended.** One per NPC: one place to read, review and diff; what changes with place is a `region()`
@@ -3597,9 +3627,13 @@ per NPC, split by region only past the 16 KB cap.
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
 ## O178
 
-**Quest knowledge: in the NPC's file, or the quest's?** · *2026-11-29 · Open (proposal 0006 §12)*
+**Quest knowledge: in the NPC's file, or the quest's?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §6):
 (a) **Recommended.** The NPC's own part in its questline in its own file (its stage track in its persona file); what
@@ -3609,9 +3643,13 @@ copied to each listener.
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
 ## O179
 
-**A segment several NPCs share** · *2026-11-29 · Open (proposal 0006 §12)*
+**A segment several NPCs share** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §4.3):
 (a) **Recommended.** A library entry, linked by each NPC with its own criteria and certainty: one place to fix it.
@@ -3620,9 +3658,13 @@ copy in each file, with a lint for drift.
 
 **Recommendation.** (a), as marked.
 
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
 ## O180
 
-**An NPC's mistaken belief** · *2026-11-29 · Open (proposal 0006 §12)*
+**An NPC's mistaken belief** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
 
 **Question and options** (proposal 0006, §4.3):
 (a) **Recommended.** A personal segment `over` the library entry or part, held as `belief`, with its own text (§4.3);
@@ -3630,3 +3672,7 @@ a mistake many share is a library entry of its own, linked as belief. (b) A beli
 added to the library's text. (c) The library holds each common error beside the truth, and links choose between them.
 
 **Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).

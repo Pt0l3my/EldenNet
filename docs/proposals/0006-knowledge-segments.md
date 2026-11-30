@@ -1,6 +1,7 @@
 # Proposal 0006: Knowledge, global and personal, unlocked by the playthrough
 
-**Status: proposal, 2026-11-29, drafted for the Engine session after C14's second run (WHY§799), and widened the same
+**Status: decided 2026-11-30, O171 to O180 all as recommended, with the owner's note on memories and events (§2);
+proposed 2026-11-29, drafted for the Engine session after C14's second run (WHY§799), and widened the same
 day by the owner: a global library beside each NPC's own knowledge, versions of a part, and a session of its own to
 build it (O170, decided). Its questions are O171 to O180 (§12).** Where this text and the designs differ, the designs
 hold. A bare §n is a section of this proposal; DESIGN, MEM and NPC are EldenNet's design documents. Evidence: the
@@ -40,6 +41,13 @@ In chat on 2026-11-29, after C14's second run:
 `gist`, `where`, `mood`); its knowledge file says what it knows, any number of pieces, each opened by its own criteria.
 The library holds the world's lore once, for every NPC that links it. Nothing is filtered after the model writes: the
 filter is on what is given (§8).
+
+**Memories and events** (the owner, 2026-11-30, with the decision: "there will be memories and event that happen,
+which are something the NPC lives through or player causes them, I also like that there is news and rumors"). Beside
+the library and the personal file, what an NPC lives through and what the player causes reach it as memories and
+events, and what happens elsewhere as news and rumour: the memory system (MEM §1 to §13) and `known(P)` (MEM §12), as
+designed. This proposal changes neither; the knowledge session makes its files meet them, and proposes, if it finds
+the need, criteria that read what an NPC remembers.
 
 ## 3. The global library
 

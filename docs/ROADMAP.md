@@ -2921,7 +2921,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 ### S14.1 EldenNet v0.5
 
 - S14.1.a The verified flag catalogue, stages, the knowledge base and the full lexicon
-  - refs: MEM§5, MEM§6, MEM§7
+  - refs: MEM§5, MEM§6, MEM§7, O170, O171
+  - gives: the knowledge base is redesigned by proposal 0006 (decided 2026-11-30, O171 to O180 as recommended): a
+    global library of lore in our own words, in eight categories with subcategories and references, and one personal
+    file per NPC of segments, parts and versions, each opened by its own criteria, the spoiler system choosing a part's
+    version at the player's state; memories and events stay the memory system's. Built by the knowledge session
+    (O170), on branches of its own that the Engine session merges; its first steps are proposal 0006 §10's 1 and 2
+    (the format, compiler and lints on fixtures, then Kalé and the Lantern-Keeper byte-identical).
 - b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
