@@ -3518,6 +3518,10 @@ sure it gets the sweep tool and correct environments/repos." (question dialog, 2
 environment with EldenNet attached and Skyrizz's privacy sweep to install first, its handover naming its scope, its
 branches (`feat/lore`, `docs/lore`), the sessions it works with and its first deliverable.
 
+*Note, 2026-11-30, later.* That start failed: the session-creation tool attached EldenNet alone, and without Skyrizz the
+privacy sweep could not be installed, so the session could run no command (WHY§810). Nothing was changed or sent. The
+owner starts Lore from the app with EldenNet and Skyrizz selected, with the brief the Engine session wrote.
+
 ## O171
 
 **The knowledge structure** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*

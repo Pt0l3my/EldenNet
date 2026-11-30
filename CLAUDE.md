@@ -28,6 +28,10 @@ lines; there are no NPC actions beyond dialogue.
   `python3 -I tools/privsweep/privsweep.py install` in the Skyrizz checkout first: a session on this repository
   needs Skyrizz attached. Sweep by hand anything the gate doesn't cover, such as a message to another session or a
   file sent to the owner.
+- New sessions for this project are started by the owner from the app, with EldenNet and Skyrizz both selected as
+  repositories (owner, 2026-11-30). A session started with EldenNet alone can run no command until the sweep is
+  installed, so it cannot clone Skyrizz to install it. No session spawns another with the session-creation tool,
+  which takes one repository: it writes the brief, and the owner starts the session and pastes it (WHY§810).
 - Never bypass it: no `--no-verify`, no change to `core.hooksPath`, no HOME or GIT_CONFIG override. Remove what
   it finds, or allow a generic false positive with a narrow, commented line in its `allow.txt`, in Skyrizz. A personal hit
   is never allowed.

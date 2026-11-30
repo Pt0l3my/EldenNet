@@ -832,6 +832,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 807 | 2026-11-29 | C14's arm last; the told cue's prior meeting read again | DECIDED | #eval #c14 |
 | 808 | 2026-11-29 | The pre-screen's two misses | FACT | #eval #c14 |
 | 809 | 2026-11-29 | A reply of interjections alone regenerates; X1's Narration is counted beside C10, never in it | DECIDED | #speech #eval #x1 |
+| 810 | 2026-11-30 | A new session starts from the app with EldenNet and Skyrizz; no session spawns one | METHOD | #sessions #privacy |
 
 ## Entries
 
@@ -11877,3 +11878,16 @@ GraceUI D254, D274, engine 889f763
   in the next slice that touches the conversation.
 - X1's C10 counts stay as they were between runs: the new Narration removal is reported beside them, per model, and
   joins C10's contract only when the design changes C10, never between two runs of one comparison.
+
+### 810. A new session starts from the app with EldenNet and Skyrizz; no session spawns one
+
+`2026-11-30` · METHOD · `#sessions` `#privacy` · refs: O170, CLAUDE.md (privacy and safety)
+
+- The Engine session created the knowledge session Lore with the session-creation tool, which takes one repository:
+  EldenNet alone. The project's privacy-sweep hook refuses every command until the sweep is installed from a Skyrizz
+  checkout, and cloning Skyrizz is itself a command, so the session could do nothing; attaching Skyrizz afterwards did
+  not clone it, and the checkout held `main` alone. Nothing was changed, committed, pushed or sent. It had happened
+  before, and the owner asked that it stop.
+- From now on (CLAUDE.md, 2026-11-30): the owner starts every new session from the app with EldenNet and Skyrizz both
+  selected, on the toolchain environment where it builds; the session that asks for it writes the brief for the owner
+  to paste, saying which branches to fetch by name. DataPiler is public and may be cloned read-only once commands run.
