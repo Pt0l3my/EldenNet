@@ -19,7 +19,8 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikerun.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steamid.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/spill.cpp)
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/spill.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp)
 en_dll_module(en_shell)
 target_include_directories(en_shell PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_shell PUBLIC en_core en_gal en_proto PRIVATE en_third_party)
@@ -34,7 +35,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spikerun.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_steamid.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp)
   target_link_libraries(en_shell_tests PRIVATE en_shell en_doctest)
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()

@@ -55,6 +55,14 @@ inline constexpr float kWitnessM = 20.0f;   // AllyDied's witnesses; an unseen a
 inline constexpr float kTalkWithM = 3.0f;   // a native talk's persona (DESIGN §6.5)
 inline constexpr float kFoughtBesideM = 40.0f;  // FoughtBeside: a persona within the combat radius at a Victory
 inline constexpr float kConfGate = 0.6f;     // gating and barks use only engagements of this confidence or more
+// IdleNear's check (DESIGN §6.5; ARCH §8.2's Timer; v0.4): `idle_due` is true for a card in the whole second of its
+// phase, once every 30 s (the phase its handle's splitmix64 mod 30), while it is alive, unengaged (below the gate's
+// confidence), on screen and 8 to 30 m from the Tarnished: 30 m is range.hear_m's upper bound, and the scheduler holds
+// the line to the player's setting. Any other character is not sampled.
+inline constexpr std::uint64_t kIdlePeriodS = 30;
+inline constexpr float kIdleNearM = 8.0f;
+inline constexpr float kIdleFarM = 30.0f;
+[[nodiscard]] std::uint64_t idle_phase(ChrHandle h) noexcept;
 
 // A small ring of the newest N items, oldest first.
 template <class T, std::size_t N>
@@ -148,7 +156,7 @@ struct WorldTrack {
 
 struct Squad {
   SquadId id = 0;
-  std::uint8_t team = 0;
+  SideId side;  // the same card, or the same live team for a character that is no card (§8.7)
   std::vector<ChrHandle> members;
 };
 
@@ -201,6 +209,9 @@ class WorldModel {
   [[nodiscard]] Value sample_world(SignalId id) const noexcept;
 
   [[nodiscard]] bool hostile(const proto::Chr& c) const noexcept;
+  // A character's side (§8.7): its card, or its live team when it is no card. The Tarnished's side holds the Tarnished
+  // alone until S7 shows which live teams fight beside it.
+  [[nodiscard]] static SideId side_of(const Tracker& t) noexcept;
   [[nodiscard]] bool in_combat() const noexcept;
   // A character's combat: engaged with the Tarnished at the gate's confidence or more.
   [[nodiscard]] static bool combatant(const Tracker& t) noexcept { return t.eng.on && t.eng.conf >= kConfGate; }

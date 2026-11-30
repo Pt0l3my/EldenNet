@@ -15,7 +15,7 @@ namespace {
 
 constexpr std::array<const char*, core::kRemovedKinds> kRemovedNames = {
     "over_limit", "reasoning", "trailer", "run_on", "markup", "emoji",
-    "control",    "name_prefix", "quotes", "character", "long_token"};
+    "control",    "name_prefix", "quotes", "character", "long_token", "narration"};
 constexpr std::array<const char*, kSoftKinds> kSoftNames = {
     "opener", "repeated_opener", "duplicate", "tic_over_cap", "name_twice",
     "wider_promise", "unknown_noun", "archaic", "third_person"};

@@ -35,6 +35,7 @@
 
 #include "en/augur/augur.hpp"
 #include "en/augur/bus.hpp"
+#include "en/core/barks.hpp"
 #include "en/core/behaviour.hpp"
 #include "en/core/content.hpp"
 #include "en/core/conversation.hpp"
@@ -46,6 +47,7 @@
 #include "en/core/memory_job.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/store_path.hpp"
+#include "en/core/triggers.hpp"
 #include "en/core/who.hpp"
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
@@ -188,7 +190,9 @@ struct Change {
 [[nodiscard]] const char* to_string(Change::What w) noexcept;
 
 struct Outputs {
-  std::vector<proto::GameCommand> game;  // C4: SetTracked{} when the gate closes and when a world is left (§5.2, §9)
+  // C4: SetTracked{} when the gate closes and when a world is left (§5.2, §9); and the speakers of the lines a label
+  // may show (v0.4), at most eight, whenever they change, so that the render feed carries their heads (ARCH §7.4).
+  std::vector<proto::GameCommand> game;
   bool ai_allowed = false;               // C15: network calls allowed (the gate open, and L2 or above)
   State state;
   std::vector<Change> changes;
@@ -206,6 +210,9 @@ struct Outputs {
   std::optional<EndReason> ended;  // a conversation ended on this step
   // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
   std::vector<proto::DbRequest> db;
+  // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so
+  // never for a log file, a recording or a numbers-only report (PV rules). The scenarios and the eval read them.
+  std::vector<BarkNote> barks;
 };
 
 // What en-core supplies Augur (ARCH §8.1). The Tarnished classifies as Player; every other character by who.hpp's
@@ -337,6 +344,14 @@ class Core {
   [[nodiscard]] const IdCache& id_cache() const noexcept { return id_cache_; }
   void set_game_build(std::string key);
   [[nodiscard]] const std::string& game_build() const noexcept { return view_.build; }
+  // Own-initiative lines (barks.hpp; v0.4 slice 2): the triggers loaded with the content (their errors refuse the pack)
+  // and the scheduler, stepped on every step after the conversation; its lines are in Outputs::ui's barks, its K
+  // NpcSaid events in Outputs::events with their audiences, its notes in Outputs::barks. Every line, request, ring and
+  // key goes on loading, at the title and at a content load; the generic keys at the Tarnished's death. The seed root
+  // of line choice is 0 in game; the scenarios set theirs (NPC §9.6).
+  [[nodiscard]] const Triggers& triggers() const noexcept { return triggers_; }
+  [[nodiscard]] const Barks& barks() const noexcept { return barks_; }
+  void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
 
  private:
   void on_flags(const proto::WorldSnapshot& s);
@@ -348,12 +363,15 @@ class Core {
   void set_level(Level to, Mono at, Outputs& out);
   void raise_banner(BannerReason r, Mono at, Outputs& out);
   void track_none(Outputs& out);
+  void track_barks(Outputs& out);
   bool ready_for_playthrough(const proto::WorldSnapshot& s) const noexcept;
   void start_playthrough(const proto::WorldSnapshot& s, Outputs& out);
   void settle(Mono at, Outputs& out);
   void run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, Mono now, Outputs& out);
   void climb(Mono at, Outputs& out);
   void run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
+  void run_barks(Mono at, const proto::UiEvent* ui, Outputs& out);
+  [[nodiscard]] BarkWorld bark_world(Mono at) const;
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
@@ -379,6 +397,7 @@ class Core {
   std::string banner_detail_;
   bool paused_multiplayer_ = false;  // the gate closed in a world for a session reason
   bool tracked_none_sent_ = false;   // one SetTracked{} per step
+  proto::GameCommand::SetTracked tracked_;  // the handles the last SetTracked named
   std::uint16_t groups_tripped_ = 0;  // the groups whose GroupTripped Augur has had, one bit each (once per session)
 
   Predicates predicates_;
@@ -448,6 +467,8 @@ class Core {
   Identity identity_;
   IdCache id_cache_;
   std::uint32_t content_gen_ = 0;  // +1 at every load: the cache's key
+  Triggers triggers_;
+  Barks barks_;
 };
 
 }  // namespace en::core

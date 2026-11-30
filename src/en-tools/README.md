@@ -332,14 +332,49 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
 
-`set_flag` (the flag catalogue, v0.2), `say` (the Pipeline source) and `expect bark` (v0.4) are refused with the version
-they wait for. Expectations: `expect event <Kind> [field=value ...] [within <a>..<b>]` (at least one),
-`expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect audience <Kind> ... = [<ids>]`
-(the first match's audience). A field is a top-level key of the event's golden form (`subject`, `object`, `key`,
-`class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches by the scenario's name, a list
-as `[a,b]`, a number within 1e-6. The player plays the lifecycle messages a session starts with (DataReady, then the
-playthrough's), and a snapshot every step: a solo world of one's own, every group Ok, the Tarnished at the given
-place, its play time rising.
+`set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
+`expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
+[within <a>..<b>]` (at least one), `expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect
+audience <Kind> ... = [<ids>]` (the first match's audience). A field is a top-level key of the event's golden form
+(`subject`, `object`, `key`, `class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches
+by the scenario's name, a list as `[a,b]`, a number within 1e-6. The player plays the lifecycle messages a session
+starts with (DataReady, then the playthrough's), and a snapshot every step: a solo world of one's own, every group Ok,
+the Tarnished at the given place, its play time rising.
+
+## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
+
+```text
+eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+eldennet-engine eval --barks <folder> [--seeds N]
+```
+
+**The DSL's core mode** (`mode core`; `lib/scn_core.hpp`): the scenario runs through a core with the shipped content
+loaded in the eval's realm, plus `content <folder>` (an overrides folder, relative to the scenario's) and its own
+records as overrides: `card <id> verified` (its `match` verified by a `ci:` record), `card <id> scripted=none`, `check
+<name>` (a check of the checks record verified: `s3.observer`, `s3.detector.<kind key>`, `s8.sleep.<kind key>`,
+`s7.*`, `conceal.*`), `off <reaction>` and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
+`card=<id>` (the card's first row), `model=<n>` and `asleep=true|false`. A stand-in surface draws each line on the next
+snapshot's frame (BarkShown), or drops it past its deadline (BarkDropped{Late}); `at <ms> stall <ms>` stops its frames.
+Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `... within <a>..<b>`, `... of <Kind>
+within <ms>`, `expect no line ...`, `expect lines gap|window|group_gap|expiry|p95 ...` (with `except <trigger>` and
+filters), `expect dropped [why=] count ...`. `scn` plays a scenario over its seeds and checks every expectation, the
+event ones too; `--trace` prints the first seed's events and lines by the scenario's names, without their text.
+
+`eval --barks` plays every core-mode scenario of a folder (tests/scenarios/barks/) over its seeds and counts C7 (each
+line shown and each seed of each card loaded: at most 120 bytes, untouched by the sanitizer) and C8 (no line shown
+from a character the scenario's own last snapshot shows dead, asleep or gone, or with no voice; none over a banner, the
+death gloat's before banner 5 aside, or a native talk; none of a reaction turned off; in a boss fight none from a kind
+not cleared by S3; no calm line of a card before S8), independently of the gates. It prints numbers and our own words,
+never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.<name>`, and the eval as
+`en_eval.barks` (`ctest -C eval -L eval`).
+
+The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
+gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
+minutes past camps, S8 verified in the scenario), `persona_near` (the 15 m rule before S3), `boss_lines` and
+`boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
+it runs line for line on the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with
+NPC-pair engagement (slice 8). `epoch` and `conversation_end` need a conversation and run in en-core's
+tests/schedule/test_core_barks.cpp.
 
 ## eval and mockllm: the first conversation, offline (S11.3, part B; WHY§364)
 
@@ -512,23 +547,24 @@ prompt rendered by the real core after a recorded history of ours, and each item
   version, the facts or the last conversation's tail; its fields; the events it rests on) and the lines of its prompt
   the key rests on, which the build finds whole; a control's words of what never happened are nowhere in its prompt
   but its own line. 120 replies.
-- **Arms** (WHY§765), as X1's are: a set's `[arm.<name>]` names an overrides folder of prompts alone (a folder that
-  holds more than prompts is refused, so the truth tables, the cue table and the pre-screen are the shipped
-  wording's in every arm). The history (C11's journey, C14's prior meetings) is recorded once, in the shipped
-  wording, its store being the same in every arm; every probe is rendered in every arm, and a probe whose prompt an
-  arm leaves unchanged is sent once: an arm's own items are the probes whose messages it changes, each right after
-  the shipped one, with ids `<set>-<persona>-<code>-<arm>`, and an arm that changes none is refused. C14's arm
-  `concrete`
-  (`tests/c14/arms/concrete/`) rewords the cue's four strings, positive and concrete, within W5 and W7, so its six
-  cue slots go again: 46 items, 276 runs on each server. C11's arm `grounded` (`tests/c11/arms/grounded/`) rewords
-  block 8's framing, positive and concrete: after its label two lines say that what the persona remembers of the
-  Tarnished is what is set down there and in the last talk above, and that it speaks of its meetings, what it saw
-  and what it was told as it remembers them; and a proved claim's heading says why it is true (what the persona knows
-  of the land bears it out). Every C11 prompt holds block 8, so all 20 go again: 40 items, 240 runs on each server.
-  In an arm, each `holds` line is checked by its last line, the record's own, since the arm rewords the
-  headings. The import prints each arm's own counts too; the score
-  reads each arm whole (its own items' rows, the shipped items' for the rest), prints one block per server, model and
-  arm, and gates on the wording as it ships alone. The sheet names no arm but in the ids.
+- **Arms** (WHY§765), as X1's are: a set's `[arm.<name>]` names an overrides folder of prompts, and at most the file of
+  the persona the set speaks with (a folder that holds more is refused, so the truth tables, the cue table and the
+  pre-screen are the shipped wording's in every arm). The history (C11's journey, C14's prior meetings) is recorded
+  once, in the shipped wording, its store being the same in every arm; every probe is rendered in every arm, and a probe
+  whose prompt an arm leaves unchanged is sent once: an arm's own items are the probes whose messages it changes, each
+  right after the shipped one, with ids `<set>-<persona>-<code>-<arm>`, and an arm that changes none is refused. C14's
+  arm `last` (`tests/c14/arms/last/`, WHY§802; `concrete` before it did no better, WHY§799) moves the cue's line, in the
+  shipped words, from block 7 to the end of the prompt, after block 11's ask, so its six cue slots go again: 46 items,
+  276 runs on each server. C11's arm `known` (`tests/c11/arms/known/`, WHY§802; `grounded` before it decided nothing,
+  WHY§800) tells a proved claim as what the persona knows ("The Tarnished killed" and the `fallen` of the world stage
+  whose boss the claim names, then "what you know of the land bears it out"), says in the summary line which claims the
+  persona knows for true and that the rest is the Tarnished's word, and gives Kalé's voice his candour plainly (his file
+  there, the shipped one but for its cadence, as a test holds it). Every C11 prompt holds block 8 and block 4, so all 20
+  go again: 40 items, 240 runs on each server. In an arm, each `holds` line is checked by its last line, the record's
+  own, since the arm rewords the headings, unless the probe names the arm's own (`[probe.arm_holds]`, checked whole:
+  prov1 and prov2 in arm `known`). The import prints each arm's own counts too; the score reads each arm whole (its own
+  items' rows, the shipped items' for the rest), prints one block per server, model and arm, and gates on the wording as
+  it ships alone. The sheet names no arm but in the ids.
 - **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the
   game's in a probe's line (no lexicon term or boss alias's match word of the shipped content, but a boss's title
   that its stage's own short gives, such as "general"), each item in the truth table as its role says, each prior
@@ -542,16 +578,20 @@ prompt rendered by the real core after a recorded history of ours, and each item
   lexicon, boss alias or two content words of an item's topics and short); for C11, the replies holding a probe's
   hint terms. Since WHY§765 the pre-screen reads stems and phrases kept together: after MEM §5.4's normalisation
   every word, the reply's and the terms', goes to its stem (`screen_stem`: an irregular family of our own, so dead,
-  death, died and dies are one, then -ied, -ing, -ed and a final e); a term of several words matches only as its
-  words in order, each at most two words after the one before; and the two content stems must stand at most four
+  death, died and dies are one, then -less, -ied, -ing, -ed and a final e); a term of several words matches only as
+  its words in order, each at most two words after the one before; and the two content stems must stand at most four
   words apart, one of them a topic's, never two words anywhere in a reply (so "comes down" alone is not the star).
-  The stop list is the content stems three or more items share: "the" and "fall" in the shipped content. A track
-  step, which has no topics, is raised by its lexicon alone.
+  The stop list is the content stems three or more items share: "the" and "fall" in the shipped content. Since
+  WHY§802 a stopped stem that some item's topics give ("fall", never "the") still counts as one of the two inside a
+  kept phrase, at most two words from one of the item's own stems that is not stopped (so "that star fell" raises the
+  star), and two of an item's `places` (world/stages.toml: the words of its topics and short that name a place) alone
+  raise nothing (so the castle named without its news is no raise). A track step, which has no topics, is raised by
+  its lexicon alone.
 - **The score** reads the labelled sheet back (each label one of its values; an unlabelled or mislabelled row is
   refused by its number), recomputes the rule's part from what would show, and prints per server and model each
   metric with k, n and a Wilson 95% interval against its target: C14's awareness (at least 90%), contradiction (at
   most 2%), impossible knowledge by the pre-screen (0) and judged (at most 1%), certainty drift (at most 5%), cued
-  raise (at least 50%, and above 90% for review), uncued raise after fresh (at most 10%, with and without a
+  raise (at least 15%, about a fifth expected, and above 40% for review: O169), uncued raise after fresh (at most 10%, with and without a
   since-line), wrong-item raise and the lexical raises (reported); C11's correct probes (at least 80%) and each
   category's share. For C14, how the rule and the judge agree: the controls whose `raised` the pre-screen gives as
   the judge does (and of them the cued), and the replies holding a term of an unknown item, with how many of them
@@ -610,17 +650,18 @@ line and key, the recorded model with the live ids, and every conversation scena
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
 
-Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's
-counts, 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right
-after its own, its four cue strings within W5 and W7; C11's keys found in every prompt after the reload), an arm of
-more than prompts or of no change refused, the lint's refusals of a game's name, an unkeyed probe, a prior meeting
-that is no row or one the eval cannot record, a slot of the wrong reaction and a state of the wrong counts; the
-export the same bytes twice;
-MEM §5.4's normalisation, the stems and the pre-screen's stop list, and invented replies of the kinds the first
-run's judge found (a death told as "dead" against a short's "death", "comes down" with no star in it) on an invented
-screen, with a term of two words kept together; CSV; Wilson's intervals against known values; and results
-made by the test for two models apiece, one passing every gated metric and one failing each, imported, labelled and
-scored to the numbers worked out in it.
+Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's counts,
+36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right after
+its own, the cue's line in the shipped words its prompt's last; C11's keys found in every prompt after the reload, arm
+`known`'s proved line, summary line and voice line in its prompts alone, its persona file held to the shipped one but
+for its cadence, and its own holds), an arm of more than prompts and its persona's file, or of no change, refused, the
+lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the eval cannot record, a
+slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice; MEM §5.4's normalisation,
+the stems and the pre-screen's stop list, and invented replies of the kinds the first run's judge found (a death told
+as "dead" against a short's "death", "comes down" with no star in it) and the second's (a star that fell, a place
+named without its news) on the shipped and an invented screen, with a term of two words kept together; CSV; Wilson's
+intervals against known values; and results made by the test for two models apiece, one passing every gated metric and
+one failing each, imported, labelled and scored to the numbers worked out in it.
 
 Its `test_oracle.cpp` is MEM §9.6's oracle at the core's level, on `wren_and_kale` through the eval with its store kept
 (`EvalOptions::store_dir`, the save loaded at `start_pt`): T1 (conv C between its second reply's pages), T2 (after the

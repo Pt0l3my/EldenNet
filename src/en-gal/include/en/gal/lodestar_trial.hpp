@@ -780,6 +780,10 @@ class PhaseScan {
   // the player takes a second or two in the game and one with every static's object some eight (the twenty-third
   // round), and the tester's tasks hold a state for ten seconds or more.
   static constexpr std::uint64_t kWindowFromUs = 1'500'000, kWindowToUs = 7'000'000;
+  // A pass copies nothing later than this after its phase's mark, nor once the next mark has come: it ends there,
+  // and the round is told (PhaseFound's late_by and overtaken_by), so that no copy of the next state is folded
+  // into a phase unseen (Engine, 2026-11-29).
+  static constexpr std::uint64_t kPassEndUs = 11'000'000;
   enum : std::uint32_t { kStatic = 0, kPlayer = 1, kPart = 2 };
   enum : std::uint32_t { kLevel = 0, kCount = 1 };
 

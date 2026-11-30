@@ -2,6 +2,7 @@
 // T1's banners, C2's lifecycle messages and C1's newest snapshot in that order, steps en-core's slice on each (and on
 // a 100 ms tick, C16), sends its game commands on C4, and keeps the status block, the log and the recording.
 // Nothing here runs on the game thread but Io's TaskIo calls, which never wait and never allocate (R6).
+#include <algorithm>
 #include <deque>
 
 #include "dll.hpp"
@@ -36,14 +37,17 @@ class Io final : public en::gal::TaskIo {
   bool retire(std::shared_ptr<const std::vector<std::uint32_t>>& list) noexcept override {
     return retired.try_push(list);
   }
-  void push_render(const en::proto::RenderFeed&) noexcept override {
-    renders.fetch_add(1, std::memory_order_relaxed);  // no surface draws the render feed yet: counted only
+  // C3: the newest render feed, for the labels (T6 takes it each wake, never waited for).
+  void push_render(const en::proto::RenderFeed& feed) noexcept override {
+    render.publish(feed);
+    renders.fetch_add(1, std::memory_order_relaxed);
   }
 
   en::shell::SnapSlot snaps;
   en::shell::SpscRing<en::proto::Lifecycle, 64> life;
   en::shell::SpscRing<en::proto::GameCommand, 64> cmds;
   en::shell::SpscRing<std::shared_ptr<const std::vector<std::uint32_t>>, 64> retired;
+  en::shell::Latest<en::proto::RenderFeed> render;
   std::atomic<bool> overflow{false};
   std::atomic<std::uint64_t> renders{0};
 
@@ -135,6 +139,15 @@ class Recorder {
   std::uint64_t refused_ = 0;
 };
 
+// One of the bark scheduler's notes (en-core's BarkNote), by its words and numbers alone: never its text (PV rules).
+void log_note(const en::core::BarkNote& n) {
+  std::string why = n.why.empty() ? std::string("none") : n.why;
+  std::replace(why.begin(), why.end(), ':', '.');  // "gate:scripted" as a word
+  log(Line("bark_note").word("what", en::core::to_string(n.what)).num("id", n.id)
+          .word("trigger", n.trigger.empty() ? std::string_view("none") : std::string_view(n.trigger))
+          .word("class", en::core::to_string(n.cls)).flag("seed", n.seed).word("why", why));
+}
+
 const char* change_word(const en::core::Change& c) {
   switch (c.what) {
     case en::core::Change::What::Phase: return en::core::to_string(static_cast<en::core::Phase>(c.to));
@@ -162,6 +175,10 @@ DWORD WINAPI core_main(void* param) noexcept {
       }
     };
     behaviour(s.settings.behaviour, "settings");
+    // The game build's key chooses the checks record (v0.4; WHY§689's record per build): before it, and for a build
+    // with no record, every check is unknown, so every line that rests on one stays held.
+    if (!s.build_key.empty()) core->set_game_build(s.build_key);
+    log(Line("checks").word("build", s.build_key.empty() ? std::string_view("none") : std::string_view(s.build_key)));
     auto latest = std::make_unique<en::proto::WorldSnapshot>();
     Recorder rec(s);
     // An S0 session (s0b, s0c, s0d) records whatever settings.toml says: its rules read the recording (spike.cpp).
@@ -209,6 +226,9 @@ DWORD WINAPI core_main(void* param) noexcept {
     // The first conversation (WHY§364, part C): the newest model for the surfaces (C6), the model client's health as
     // last told to the core, and the events of the surfaces (C7) and of the model client (C10) waiting for the core.
     en::proto::UiModel ui_model;
+    // The newest render feed (C3), for the labels; none until the task has stamped one.
+    auto render = std::make_unique<en::proto::RenderFeed>();
+    bool have_render = false;
     en::proto::NetHealth net{};
     bool net_told = false;
     std::vector<en::proto::UiEvent> ui_in;
@@ -222,6 +242,9 @@ DWORD WINAPI core_main(void* param) noexcept {
       const std::uint64_t began = mono_us();
       en::core::Outputs out = core->step(std::move(in), now);
       s.core_us.record(mono_us() - began);
+      s.gate_open = out.state.gate_open;  // for the DLL's own C4 refusals (ai_submit)
+      s.dormant = out.state.dormant;
+      for (const en::core::BarkNote& n : out.barks) log_note(n);
       for (auto& c : out.game) {
         if (rec.on()) rec.put(en::shell::command_line(c, now));
         outbox.push_back(std::move(c));
@@ -391,9 +414,13 @@ DWORD WINAPI core_main(void* param) noexcept {
       profiles_tick(s, *core);  // the profile editor's writes answered, and the content loaded again after one
       // What the player did goes to the core in the same wake, and the newest model to the surfaces; what they raise
       // (PageShown, Close) goes to the core at once, and the model is drawn again (a few rounds at most).
+      if (io.render.take(*render)) have_render = true;
+      // Whether the camera group reads (the newest snapshot's health): a label line waits for a first render feed.
+      const bool camera_up = cs.snapshots > 0 && latest->health.of(en::proto::Group::Camera).state ==
+                                                     en::proto::GroupState::Ok;
       for (int round = 0; round < 4; ++round) {
         for (en::proto::UiEvent& e : ui_in) step(en::core::CoreInput{std::move(e)}, now);
-        ui_in = overlay_show(s, ui_model, now);
+        ui_in = overlay_show(s, ui_model, now, have_render ? render.get() : nullptr, camera_up);
         if (ui_in.empty()) break;
       }
       if (now - last_status >= 10'000) {
@@ -405,6 +432,8 @@ DWORD WINAPI core_main(void* param) noexcept {
         l.num("recorded", rec.lines()).num("refused", rec.refused()).num("log_dropped", log_dropped());
         l.num("events", overlay_events_seen());
         l.flag("ai_paused", s.ai_paused).num("calls", s.calls.view().usage.calls);  // Pause AI, the calls' record
+        // C4 for own-initiative lines: the bark slots' requests sent, and refused while dormant or gated.
+        l.num("bark_sent", s.bark_requests.sent).num("bark_refused", s.bark_requests.refused);
         log(l);
         if (task != nullptr) {
           const en::gal::GuardedReader& reader = task->backend().reader();

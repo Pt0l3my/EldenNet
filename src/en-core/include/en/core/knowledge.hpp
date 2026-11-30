@@ -114,6 +114,9 @@ struct WorldStage {
   std::string short_text;
   std::string line;
   std::vector<std::string> topics;
+  // A stage with a boss: the one who fell, a noun phrase in our own words by place and deed ("the one who ruled
+  // ..."), for block 8's template to tell a proved slew:<boss> claim as known (MEM §2.5, §12.7; WHY§802). Empty: none.
+  std::string fallen;
   std::size_t source_line = 0;
 };
 

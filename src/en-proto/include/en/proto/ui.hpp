@@ -171,6 +171,39 @@ struct ChoicePanel {
   bool operator==(const ChoicePanel&) const = default;
 };
 
+// ---- Own-initiative lines: the feed and the labels (NPC §9.4, §10; DESIGN §9.5; v0.4) ----
+
+enum class BarkSurface : std::uint8_t {
+  Label,  // a floating label over the speaker once the camera group passes, with its feed line; the feed alone before
+  Feed,   // the bottom-left feed alone
+};
+
+// One own-initiative line the core admitted (NPC §9.4 step 7). The overlay draws it from its first frame if that comes
+// before `deadline_ms`, on the process-wide mono clock the core and the overlay share, and sends BarkShown on that
+// frame; past the deadline it drops it and sends BarkDropped{Late}. Once shown it holds its full time: the core lists
+// it until the feed's 4 s are over, and takes it out at once on an interrupt (a newer input epoch, a native talk within
+// 20 m, a loading screen), which the overlay fades over 300 ms. The display caps (at most 2 labels, the feed's 3 lines)
+// are the overlay's.
+struct BarkView {
+  std::uint32_t id = 0;  // the core's, unique in the session
+  ChrHandle speaker;     // the label's head, from the render feed
+  std::string name;      // the feed's name for a persona's line; empty for a card's (labels carry no name, ER03 §3.2)
+  std::string text;      // the line, at most 120 bytes
+  BarkSurface surface = BarkSurface::Label;
+  std::uint64_t deadline_ms = 0;  // its event's time plus the type's expiry
+  std::uint64_t epoch = 0;        // the input epoch it was admitted in
+  std::uint32_t hold_ms = 0;      // the label's hold: clamp(1.0 s + 0.06 s a character, 1.8 s, 3.5 s)
+  bool shown = false;             // BarkShown came back: it holds its full time
+
+  bool operator==(const BarkView&) const = default;
+};
+
+// Why the overlay dropped a line it never showed.
+enum class BarkDrop : std::uint8_t {
+  Late,       // its first frame would come after its deadline
+  Offscreen,  // its speaker is off screen beyond the edge chevron's 12 m
+};
+
 // ---- What the core publishes after each step (C6) ----
 
 struct UiModel {
@@ -182,6 +215,8 @@ struct UiModel {
   std::vector<Toast> toasts;
   // The rollback choice, while it waits and the moment is safe (MEM §9.1); the surfaces hold input for it.
   std::optional<ChoicePanel> choice;
+  // The own-initiative lines admitted and not yet let go, oldest first (v0.4).
+  std::vector<BarkView> barks;
 
   bool operator==(const UiModel&) const = default;
 };
@@ -260,8 +295,24 @@ struct UiEvent {
     friend bool operator==(const ChoiceClosed&, const ChoiceClosed&) = default;
   };
 
+  // An own-initiative line's first frame drawn (NPC §9.4): `t_ms` that frame's time on the shared mono clock; a
+  // duplicate is ignored (v0.4).
+  struct BarkShown {
+    std::uint32_t id = 0;
+    std::uint64_t t_ms = 0;
+
+    friend bool operator==(const BarkShown&, const BarkShown&) = default;
+  };
+  // A line the overlay dropped unshown (v0.4).
+  struct BarkDropped {
+    std::uint32_t id = 0;
+    BarkDrop reason = BarkDrop::Late;
+
+    friend bool operator==(const BarkDropped&, const BarkDropped&) = default;
+  };
+
   // A default UiEvent is an OpenChat by the talk key, as a default Lifecycle is a DataReady.
-  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed> event;
+  std::variant<OpenChat, Submit, PageShown, Close, Skip, Choose, ChoiceClosed, BarkShown, BarkDropped> event;
 
   bool operator==(const UiEvent&) const = default;
 };
@@ -279,14 +330,16 @@ const char* to_string(OpenVia v);      // talk_key, pad_chord
 const char* to_string(CloseReason v);  // escape, focus_lost, input_lost, refused, not_now, fault, shut
 const char* to_string(ChoiceTone v);   // save, memory, undone, stage, note
 const char* to_string(ChoiceAnswer v);  // forget, keep, new_character
+const char* to_string(BarkSurface v);   // label, feed
+const char* to_string(BarkDrop v);      // late, offscreen
 
 // ---- JSON forms (ui_json.cpp) ----
 //
 // As the model client's messages (llm.hpp): every field under its own name, an absent optional as null; read strictly,
 // with a field left out keeping its default and anything else refused with ProtoError, naming the path and the
 // problem. A UiModel and a UiEvent also carry "version", which must be there and be kUiVersion; a UiEvent holds
-// exactly one of "open_chat", "submit", "page_shown", "close", "skip", "choose" and "choice_closed". A handle is an
-// integer.
+// exactly one of "open_chat", "submit", "page_shown", "close", "skip", "choose", "choice_closed", "bark_shown" and
+// "bark_dropped". A handle is an integer.
 //
 //   {"version": 1, "page_shown": {"page": {"conv": 3, "reply": 2, "index": 0}, "t_ms": 81234}}
 
@@ -312,6 +365,10 @@ void to_json(nlohmann::json& j, ChoiceTone v);
 void from_json(const nlohmann::json& j, ChoiceTone& v);
 void to_json(nlohmann::json& j, ChoiceAnswer v);
 void from_json(const nlohmann::json& j, ChoiceAnswer& v);
+void to_json(nlohmann::json& j, BarkSurface v);
+void from_json(const nlohmann::json& j, BarkSurface& v);
+void to_json(nlohmann::json& j, BarkDrop v);
+void from_json(const nlohmann::json& j, BarkDrop& v);
 
 void to_json(nlohmann::json& j, const PageId& v);
 void from_json(const nlohmann::json& j, PageId& v);
@@ -329,6 +386,8 @@ void to_json(nlohmann::json& j, const ChoiceBullet& v);
 void from_json(const nlohmann::json& j, ChoiceBullet& v);
 void to_json(nlohmann::json& j, const ChoicePanel& v);
 void from_json(const nlohmann::json& j, ChoicePanel& v);
+void to_json(nlohmann::json& j, const BarkView& v);
+void from_json(const nlohmann::json& j, BarkView& v);
 void to_json(nlohmann::json& j, const UiModel& v);
 void from_json(const nlohmann::json& j, UiModel& v);
 void to_json(nlohmann::json& j, const UiEvent::OpenChat& v);
@@ -345,6 +404,10 @@ void to_json(nlohmann::json& j, const UiEvent::Choose& v);
 void from_json(const nlohmann::json& j, UiEvent::Choose& v);
 void to_json(nlohmann::json& j, const UiEvent::ChoiceClosed& v);
 void from_json(const nlohmann::json& j, UiEvent::ChoiceClosed& v);
+void to_json(nlohmann::json& j, const UiEvent::BarkShown& v);
+void from_json(const nlohmann::json& j, UiEvent::BarkShown& v);
+void to_json(nlohmann::json& j, const UiEvent::BarkDropped& v);
+void from_json(const nlohmann::json& j, UiEvent::BarkDropped& v);
 void to_json(nlohmann::json& j, const UiEvent& v);
 void from_json(const nlohmann::json& j, UiEvent& v);
 

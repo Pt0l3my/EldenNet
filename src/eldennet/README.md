@@ -124,6 +124,17 @@ spikes.
   crash request (S0-D's `s0d-crash`) on this thread.
 - **T10, the watcher**, repeats the anti-cheat module check every 60 s and notes `ersc.dll` (C14). Hot reload waits
   for content.
+- **Own-initiative lines** (v0.4 slice 3): T2's `push_render` publishes each render feed into a triple buffer
+  (en_shell's `Latest`, C3), which T6 takes each wake and hands, with whether the newest snapshot's camera group reads,
+  to the surfaces (`overlay_show`), which draw the model's barks in the feed and as labels and answer `BarkShown` and
+  `BarkDropped` on T6's mono clock, the one the core and the render feed's stamp share. The core is given the game
+  build's key (`gal/builds.toml`'s, from the gate) at T6's start (`checks build=…`), which chooses the checks record.
+  Each of the scheduler's notes is logged by its words and numbers (`bark_note what=admitted|shown|dropped id= trigger=
+  class= seed= why=`), each first frame with what it had (`bark what=shown id= t_ms= label= chevron= render=`), each
+  drop with its reason (`bark what=dropped id= reason=late|offscreen`), never a line's text. C4 for the bark slots
+  (en_shell's `c4.hpp`): `ai_submit` refuses a `bark_live` or `bark_pool` request while the core's last step was dormant
+  or gated (`llm what=submit result=dormant`), and the status line counts the slots' requests sent and refused
+  (`bark_sent=`, `bark_refused=`).
 - **T11, the log writer**: any thread pushes a fixed line onto a ring of 512 and never waits (a full ring drops and
   counts); T11 writes `ELDENNET <event> key=value ... t=<ms since T1's start>` to `logs\eldennet.log`, rotated past
   1 MiB with one older file kept. A line holds numbers and words only (`[A-Za-z0-9_.+-]`, at most 48 characters):
@@ -378,7 +389,9 @@ no task of ours.
 v0.1 reads, `features` and `range` within the core's bounds, a pages' change of a behaviour key, the later tables, each
 refusal without its value, the size cap, the probe table only in a probe build), the
 log lines (scrubbing a path and a name, a cut line), the rings (order and capacity, C1's newest and gap, C1 under two
-threads, the log's ring from four threads), the safety checks' names, every kind of recording line linting clean
+threads, C3's triple buffer giving the newest value once and never a torn one, under two threads, the log's ring from
+four threads), C4 for the bark slots (a request on `bark_live` or `bark_pool` refused while dormant or gated, and
+counted), the safety checks' names, every kind of recording line linting clean
 alone and as a file with no name, text or param value in it, and an S0 run's report, ready or waiting, linting clean
 with its words.
 

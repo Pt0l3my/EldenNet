@@ -38,11 +38,12 @@ enum class Removed : std::uint8_t {
   Emoji,       // 4: Extended_Pictographic, variation selectors, ZWJ
   Control,     // 4: C0 and C1 controls (a newline becomes a space, and that counts nothing)
   NamePrefix,  // 5: a leading "Name:"
-  Quotes,      // 5: quotation marks around a whole sentence or reply
+  Quotes,      // 5: quotation marks around a whole sentence or reply, and every double one of quoted speech
   Character,   // 6: a character outside the whitelist
   LongToken,   // 6: a token of more than 24 chars
+  Narration,   // 5: in a reply that opens with a double quotation mark, the text outside its quoted speech
 };
-inline constexpr std::size_t kRemovedKinds = 11;
+inline constexpr std::size_t kRemovedKinds = 12;
 
 struct Removal {
   Removed what = Removed::Markup;
@@ -56,6 +57,9 @@ struct Sentence {
   std::string text;
   std::uint8_t index = 0;        // its place among the reply's sentences, from 0
   std::vector<Removal> removed;  // what steps 1 to 6 took out of the raw text it came from, by reason
+  // How many of the reply's sentences it holds: 2 once the lint has joined a held interjection to it (NPC §3.3's
+  // opener rule, WHY§801), so that the pager's cap of three counts both as before.
+  std::uint8_t sentences = 1;
 
   friend bool operator==(const Sentence&, const Sentence&) = default;
 };

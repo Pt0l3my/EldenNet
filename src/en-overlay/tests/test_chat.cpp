@@ -7,6 +7,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
@@ -577,6 +578,83 @@ TEST_CASE("chat: a page's PageShown on its first submitted frame; Tab skips it; 
   c.page->kind = proto::PageKind::Card;
   s.now += 1000;
   CHECK(!find<proto::UiEvent::PageShown>(s.show(c)).has_value());
+}
+
+TEST_CASE("chat: own-initiative lines on a panel of their own: BarkShown on the first frame, BarkDropped unshown") {
+  Session s;
+  (void)s.show(proto::UiModel{});  // the conversation's panels made
+  const std::size_t before = s.g.panels.size();
+  proto::UiModel m;
+  proto::BarkView v;
+  v.id = 7;
+  v.speaker = proto::ChrHandle{0xA1};
+  v.name = "Castle soldier";  // a card's label_fallback, our own words
+  v.text = "Over there!";
+  v.deadline_ms = s.now + 2500;
+  v.hold_ms = 1800;
+  m.barks.push_back(v);
+  // No render feed: the feed's line alone, on a new panel the size of the display, on the hud layer.
+  auto ev = s.show(m);
+  auto shown = find<proto::UiEvent::BarkShown>(ev);
+  REQUIRE(shown);
+  CHECK(shown->id == 7);
+  CHECK(shown->t_ms == s.now);
+  REQUIRE(s.g.panels.size() == before + 1);
+  const fake::Panel& panel = std::prev(s.g.panels.end())->second;
+  CHECK(panel.shown);
+  CHECK(panel.desc.layer == GRACEUI_LAYER_HUD);
+  CHECK(panel.desc.width == 1920.0f);
+  CHECK(panel.desc.height == 1080.0f);
+  CHECK(s.g.refused_lists == 0);
+  auto notes = s.o->surfaces()->take_bark_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK_FALSE(notes[0].label);
+  CHECK(s.o->surfaces()->take_bark_notes().empty());
+  // Shown once; the feed's line holds without a submit until its fade.
+  s.now += 200;
+  CHECK(!find<proto::UiEvent::BarkShown>(s.show(m)).has_value());
+  const std::uint64_t submits = s.g.submits;
+  s.now += 1000;
+  CHECK(s.show(m).empty());
+  CHECK(s.g.submits == submits);
+  // With a render feed holding the speaker's head in sight: a label too, on the same panel.
+  proto::RenderFeed feed;
+  feed.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+  feed.fov_rad = 0.9f;
+  feed.aspect = 16.0f / 9.0f;
+  feed.camera_ok = true;
+  (void)feed.heads.try_push_back(proto::Head{proto::ChrHandle{0xB2}, {0, -2, 5}, true});
+  proto::BarkView w = v;
+  w.id = 8;
+  w.speaker = proto::ChrHandle{0xB2};
+  w.deadline_ms = s.now + 2500;
+  m.barks.push_back(w);
+  ev = s.o->show(m, s.now, barks::Camera{&feed, s.now});
+  shown = find<proto::UiEvent::BarkShown>(ev);
+  REQUIRE(shown);
+  CHECK(shown->id == 8);
+  notes = s.o->surfaces()->take_bark_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].label);
+  CHECK(s.g.panels.size() == before + 1);
+  CHECK(s.o->surfaces()->bark_counts().labelled == 1);
+  // A line whose first frame would be late: dropped, never drawn.
+  proto::BarkView late = v;
+  late.id = 9;
+  late.deadline_ms = s.now - 1;
+  m.barks.push_back(late);
+  s.now += 100;
+  ev = s.show(m);
+  const auto dropped = find<proto::UiEvent::BarkDropped>(ev);
+  REQUIRE(dropped);
+  CHECK(dropped->id == 9);
+  CHECK(dropped->reason == proto::BarkDrop::Late);
+  // Every line let go of and faded: the panel hidden.
+  m.barks.clear();
+  s.now += 5000;
+  (void)s.show(m);
+  CHECK_FALSE(std::prev(s.g.panels.end())->second.shown);
+  CHECK(s.g.refused_lists == 0);
 }
 
 TEST_CASE("chat: toasts as notices under EldenNet's keys, withdrawn when no longer listed") {

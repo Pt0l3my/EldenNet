@@ -1,0 +1,89 @@
+# A camp of five castle soldiers (NPC §9.6's camp_of_five; DESIGN C6), in the core mode: our own positions and
+# numbers. The Tarnished walks up to 12 m and trades blows; each soldier strikes back every 4 s, so no engagement times
+# out; the Tarnished cuts one down every 12 s. At the defaults the fight gives three lines: `engaged` at the first
+# exchange, then `ally_fell` at the first and third kills (the second and fourth fall inside the squad's 20 s
+# ally_fell cooldown; the fifth has no witness left). The card's range is verified and its scripted lines recorded
+# "none" by the scenario's own ci: records, as S1 and S7's camps would.
+route camp-of-five
+mode core
+seeds 5
+step 250
+end 72000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+
+at 0     spawn player hp=1000/1000 pos=0,0,45
+at 0     place 61001
+at 0     spawn s1 card=godrick_soldier team=6 pos=0,0,3 hp=500/500
+at 0     spawn s2 card=godrick_soldier team=6 pos=3,0,1 hp=500/500
+at 0     spawn s3 card=godrick_soldier team=6 pos=-3,0,1 hp=500/500
+at 0     spawn s4 card=godrick_soldier team=6 pos=2,0,-3 hp=500/500
+at 0     spawn s5 card=godrick_soldier team=6 pos=-2,0,-3 hp=500/500
+at 0     move player to=0,0,12 over=6000
+at 6000  hit player -> s1 dmg=10
+at 6500  hit s1 -> player dmg=5
+at 7000  hit s2 -> player dmg=5
+at 7500  hit s3 -> player dmg=5
+at 8000  hit s4 -> player dmg=5
+at 8500  hit s5 -> player dmg=5
+at 10500 hit s1 -> player dmg=5
+at 11000 hit s2 -> player dmg=5
+at 11500 hit s3 -> player dmg=5
+at 12000 hit s4 -> player dmg=5
+at 12500 hit s5 -> player dmg=5
+at 14500 hit s1 -> player dmg=5
+at 15000 hit s2 -> player dmg=5
+at 15500 hit s3 -> player dmg=5
+at 16000 hit s4 -> player dmg=5
+at 16500 hit s5 -> player dmg=5
+at 18000 kill s1 by=player
+at 19000 hit s2 -> player dmg=5
+at 19500 hit s3 -> player dmg=5
+at 20000 hit s4 -> player dmg=5
+at 20500 hit s5 -> player dmg=5
+at 23000 hit s2 -> player dmg=5
+at 23500 hit s3 -> player dmg=5
+at 24000 hit s4 -> player dmg=5
+at 24500 hit s5 -> player dmg=5
+at 27000 hit s2 -> player dmg=5
+at 27500 hit s3 -> player dmg=5
+at 28000 hit s4 -> player dmg=5
+at 28500 hit s5 -> player dmg=5
+at 30000 kill s2 by=player
+at 31500 hit s3 -> player dmg=5
+at 32000 hit s4 -> player dmg=5
+at 32500 hit s5 -> player dmg=5
+at 35500 hit s3 -> player dmg=5
+at 36000 hit s4 -> player dmg=5
+at 36500 hit s5 -> player dmg=5
+at 39500 hit s3 -> player dmg=5
+at 40000 hit s4 -> player dmg=5
+at 40500 hit s5 -> player dmg=5
+at 42000 kill s3 by=player
+at 44000 hit s4 -> player dmg=5
+at 44500 hit s5 -> player dmg=5
+at 48000 hit s4 -> player dmg=5
+at 48500 hit s5 -> player dmg=5
+at 52000 hit s4 -> player dmg=5
+at 52500 hit s5 -> player dmg=5
+at 54000 kill s4 by=player
+at 56500 hit s5 -> player dmg=5
+at 60500 hit s5 -> player dmg=5
+at 64500 hit s5 -> player dmg=5
+at 66000 kill s5 by=player
+
+expect event Engaged subject=s1 via=Hit
+expect no AllyDied victim=s5                         # the fifth falls with no witness left
+expect line class=combat count 2..4
+expect line count 3..3
+expect line trigger=engaged count 1
+expect line trigger=ally_fell count 2
+expect line trigger=ally_fell within 18000..18500
+expect line trigger=ally_fell within 42000..42500
+expect line trigger=engaged of Engaged within 1000
+expect no line trigger=engaged within 8500..72000     # none after 2.5 s
+expect lines window 60000 max 6 except player_fell
+expect lines gap 2500 except player_fell
+expect lines group_gap 8000
+expect lines expiry
+expect lines p95 500

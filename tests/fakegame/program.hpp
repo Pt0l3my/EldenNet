@@ -168,6 +168,13 @@ struct Options {
   std::vector<std::uint64_t> grace_copy_at;
   std::vector<std::uint64_t> pad_chord_at;
   std::vector<std::uint64_t> lock_on_at;
+  // Own-initiative lines (v0.4 slice 3; the barks' cases): --foe-actor I puts the I-th character near (from 1) on a
+  // hostile team, 6 (a number of ours that EldenNet's core counts hostile, as its teams.toml would); --hit-foe-at F has
+  // the player strike it at frame F (its health a tenth of its most lower, its last hit the player's), with one
+  // `foe_hit` line; --no-camera leaves the camera's view unset, so that the camera group reads nothing.
+  std::uint32_t foe_actor = 0;
+  std::uint64_t hit_foe_at = 0;
+  bool no_camera = false;
   struct Probe {
     std::uint32_t rect[4] = {0, 0, 0, 0};  // x0, y0, x1, y1 in the back buffer's pixels
     std::uint32_t colour[3] = {0, 0, 0};

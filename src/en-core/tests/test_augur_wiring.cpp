@@ -35,12 +35,12 @@ proto::Chr soldier(std::uint64_t h, float dist, std::uint32_t hp = 400) {
   return c;
 }
 
-TEST_CASE("the built-in rule set loads: v0.1's rule files and v0.3's persona rules are all of it") {
+TEST_CASE("the built-in rule set loads: v0.1's rule files, v0.3's persona rules and v0.4's idle check are all of it") {
   Core core;
   CHECK(core.rule_errors().empty());
   REQUIRE(core.augur().rules());
   CHECK(core.augur().rules()->rules().size() >= 20);
-  CHECK(builtin_rule_files().size() == 4);
+  CHECK(builtin_rule_files().size() == 5);
 }
 
 TEST_CASE("Augur reads the slice's lifecycle changes of the same step") {

@@ -994,6 +994,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("stamina_ok"), U("stamina_none"), U("stamina_changed"),
     // The scan by phases (in game): where a field or a bit fits a pattern of the tester's phases; no value.
     O("phase_scan"), U("targets_total"), U("targets_copied"), AU("phase_copies"), AU("phase_once"),
+    AU("phase_overtaken"), AU("phase_late"),
     AO("phase_targets"), W("target_is", kPhaseTarget),
     U("part_word"), U("group"), U("copied_times"), U("phases_seen"), AO("patterns"), W("phase_pattern", kPhasePattern),
     // `fit_rows`: one number a fit, so that thousands fit the report: from its lowest bits up, the notes (4 bits:
@@ -2132,6 +2133,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("targets_copied", f.targets_copied);
     numbers(w, "phase_copies", f.copies_by);
     numbers(w, "phase_once", f.once_by);
+    numbers(w, "phase_overtaken", f.overtaken_by);
+    numbers(w, "phase_late", f.late_by);
     w.begin_array("phase_targets");
     for (const PhaseTarget& t : f.targets) {
       w.begin_object();

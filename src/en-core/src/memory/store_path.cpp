@@ -152,7 +152,7 @@ json payload_of(const augur::Event& ev, const Directory& cast, const KnowledgeVi
           [&](const augur::PlayerSaid& e) { j["source"] = e.input == augur::InputSource::Voice ? "voice" : "typed"; },
           [&](const augur::NpcSaid& e) {
             j["to"] = e.to ? json(actor_key(*e.to, cast)) : json(nullptr);
-            j["motive"] = "reply";
+            j["motive"] = augur::to_string(e.motive);
             j["cue"] = nullptr;
             j["pages"] = json::array({json{{"end", 0}, {"pt", ev.t_play_ms}}});  // its end set at the commit, below
           },

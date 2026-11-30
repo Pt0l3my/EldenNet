@@ -81,7 +81,9 @@ What is read and written differently from the last round, as you agreed on 29 No
   - The scan by phases as in the last round, with the game's main objects (some 220, their first 4 KiB) copied after
     ten of your confirmations. In the last round I wrote "two to four times" each; in the game it was once, because
     one pass over all of them takes most of ten seconds. So: once after each of ten confirmations, about 9 MiB in all.
-    A pass now begins no later than seven seconds after you press Pause, so that it is through before you move on.
+    A pass now begins soon after you press Pause and is usually through before the hold ends; it copies nothing
+    later than eleven seconds after it, nor once you have pressed Pause again, and the report says when a pass
+    ended so.
   - Not in this round: the place you are in (the scan cannot pick it without writing values, and EldenNet already
     tells a change of place by the block you stand in).
 
@@ -434,7 +436,9 @@ What it does
     and another in every other stretch (looked for in the named objects; and in all the main objects against the
     stretches they are copied in); the same for mounted and for locked on, in your character's object and its parts
     and again in the named objects; and a count that is one more at the other grace and two more back at the first
-    (named objects, and again all main objects). Never a value. Up to 4,096 fits a pattern.
+    (named objects, and again all main objects). Never a value. Up to 4,096 fits a pattern. A pass that is still under
+    way eleven seconds after its confirmation, or when the next one comes, ends there with nothing more copied; the
+    report counts such passes, phase by phase.
   - The watch of listed fields, new in this round, from the same thread, at the start of its steps. About ten times a
     second: the first 176 bytes of the menus object and the first 216 bytes of the loading object. Once a second: your
     character's address from the character manager (8 bytes) and the first 2,000 bytes of your character's object. Of

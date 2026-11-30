@@ -123,6 +123,22 @@ const char* to_string(ChoiceAnswer v) {
   return "forget";
 }
 
+const char* to_string(BarkSurface v) {
+  switch (v) {
+    case BarkSurface::Label: return "label";
+    case BarkSurface::Feed: return "feed";
+  }
+  return "label";
+}
+
+const char* to_string(BarkDrop v) {
+  switch (v) {
+    case BarkDrop::Late: return "late";
+    case BarkDrop::Offscreen: return "offscreen";
+  }
+  return "late";
+}
+
 // ---- Readers ----
 
 namespace detail {
@@ -148,6 +164,9 @@ void read(const json& j, const At& at, TalkHint& out);
 void read(const json& j, const At& at, Toast& out);
 void read(const json& j, const At& at, ChoiceBullet& out);
 void read(const json& j, const At& at, ChoicePanel& out);
+void read(const json& j, const At& at, BarkSurface& out);
+void read(const json& j, const At& at, BarkDrop& out);
+void read(const json& j, const At& at, BarkView& out);
 void read(const json& j, const At& at, UiModel& out);
 void read(const json& j, const At& at, UiEvent::OpenChat& out);
 void read(const json& j, const At& at, UiEvent::Submit& out);
@@ -156,6 +175,8 @@ void read(const json& j, const At& at, UiEvent::Close& out);
 void read(const json& j, const At& at, UiEvent::Skip& out);
 void read(const json& j, const At& at, UiEvent::Choose& out);
 void read(const json& j, const At& at, UiEvent::ChoiceClosed& out);
+void read(const json& j, const At& at, UiEvent::BarkShown& out);
+void read(const json& j, const At& at, UiEvent::BarkDropped& out);
 void read(const json& j, const At& at, UiEvent& out);
 
 constexpr std::array kConvStates = {ConvState::Closed,    ConvState::Open, ConvState::Awaiting, ConvState::Streaming,
@@ -173,6 +194,8 @@ constexpr std::array kCloseReasons = {CloseReason::Escape,  CloseReason::FocusLo
 constexpr std::array kChoiceTones = {ChoiceTone::Save, ChoiceTone::Memory, ChoiceTone::Undone, ChoiceTone::Stage,
                                      ChoiceTone::Note};
 constexpr std::array kChoiceAnswersAll = {ChoiceAnswer::Forget, ChoiceAnswer::Keep, ChoiceAnswer::NewCharacter};
+constexpr std::array kBarkSurfaces = {BarkSurface::Label, BarkSurface::Feed};
+constexpr std::array kBarkDrops = {BarkDrop::Late, BarkDrop::Offscreen};
 
 void read(const json& j, const At& at, ConvState& out) { read_enum(j, at, kConvStates, out); }
 void read(const json& j, const At& at, PageKind& out) { read_enum(j, at, kPageKinds, out); }
@@ -185,6 +208,15 @@ void read(const json& j, const At& at, OpenVia& out) { read_enum(j, at, kOpenVia
 void read(const json& j, const At& at, CloseReason& out) { read_enum(j, at, kCloseReasons, out); }
 void read(const json& j, const At& at, ChoiceTone& out) { read_enum(j, at, kChoiceTones, out); }
 void read(const json& j, const At& at, ChoiceAnswer& out) { read_enum(j, at, kChoiceAnswersAll, out); }
+void read(const json& j, const At& at, BarkSurface& out) { read_enum(j, at, kBarkSurfaces, out); }
+void read(const json& j, const At& at, BarkDrop& out) { read_enum(j, at, kBarkDrops, out); }
+
+void read(const json& j, const At& at, BarkView& out) {
+  out = BarkView{};
+  Fields(j, at)("id", out.id)("speaker", out.speaker)("name", out.name)("text", out.text)("surface", out.surface)(
+      "deadline_ms", out.deadline_ms)("epoch", out.epoch)("hold_ms", out.hold_ms)("shown", out.shown)
+      .done();
+}
 
 void read(const json& j, const At& at, PageId& out) {
   out = PageId{};
@@ -252,7 +284,7 @@ void read(const json& j, const At& at, UiModel& out) {
   check_version(j, at);
   std::uint32_t version = 0;
   Fields(j, at)("version", version)("page", out.page)("chat", out.chat)("hint", out.hint)("toasts", out.toasts)(
-      "choice", out.choice)
+      "choice", out.choice)("barks", out.barks)
       .done();
 }
 
@@ -291,6 +323,16 @@ void read(const json& j, const At& at, UiEvent::ChoiceClosed& out) {
   Fields(j, at)("panel", out.panel)("reason", out.reason)("detail", out.detail).done();
 }
 
+void read(const json& j, const At& at, UiEvent::BarkShown& out) {
+  out = UiEvent::BarkShown{};
+  Fields(j, at)("id", out.id)("t_ms", out.t_ms).done();
+}
+
+void read(const json& j, const At& at, UiEvent::BarkDropped& out) {
+  out = UiEvent::BarkDropped{};
+  Fields(j, at)("id", out.id)("reason", out.reason).done();
+}
+
 void read(const json& j, const At& at, UiEvent& out) {
   check_version(j, at);
   std::uint32_t version = 0;
@@ -301,15 +343,18 @@ void read(const json& j, const At& at, UiEvent& out) {
   std::optional<UiEvent::Skip> skip;
   std::optional<UiEvent::Choose> choose;
   std::optional<UiEvent::ChoiceClosed> choice_closed;
+  std::optional<UiEvent::BarkShown> bark_shown;
+  std::optional<UiEvent::BarkDropped> bark_dropped;
   Fields(j, at)("version", version)("open_chat", open_chat)("submit", submit)("page_shown", page_shown)(
-      "close", close)("skip", skip)("choose", choose)("choice_closed", choice_closed)
+      "close", close)("skip", skip)("choose", choose)("choice_closed", choice_closed)("bark_shown", bark_shown)(
+      "bark_dropped", bark_dropped)
       .done();
   const int kinds = int{open_chat.has_value()} + int{submit.has_value()} + int{page_shown.has_value()} +
                     int{close.has_value()} + int{skip.has_value()} + int{choose.has_value()} +
-                    int{choice_closed.has_value()};
+                    int{choice_closed.has_value()} + int{bark_shown.has_value()} + int{bark_dropped.has_value()};
   if (kinds != 1) {
-    fail(at, "needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\" "
-             "and \"choice_closed\"");
+    fail(at, "needs exactly one of \"open_chat\", \"submit\", \"page_shown\", \"close\", \"skip\", \"choose\", "
+             "\"choice_closed\", \"bark_shown\" and \"bark_dropped\"");
   }
   if (open_chat) {
     out.event = *open_chat;
@@ -323,8 +368,12 @@ void read(const json& j, const At& at, UiEvent& out) {
     out.event = *skip;
   } else if (choose) {
     out.event = *choose;
-  } else {
+  } else if (choice_closed) {
     out.event = std::move(*choice_closed);
+  } else if (bark_shown) {
+    out.event = *bark_shown;
+  } else {
+    out.event = *bark_dropped;
   }
 }
 
@@ -372,15 +421,30 @@ json write(const ChoicePanel& v) {
   return {{"id", v.id}, {"title", v.title}, {"lead", v.lead}, {"bullets", std::move(bullets)}, {"answers", v.answers}};
 }
 
+json write(const BarkView& v) {
+  return {{"id", v.id},
+          {"speaker", v.speaker.raw},
+          {"name", v.name},
+          {"text", v.text},
+          {"surface", to_string(v.surface)},
+          {"deadline_ms", v.deadline_ms},
+          {"epoch", v.epoch},
+          {"hold_ms", v.hold_ms},
+          {"shown", v.shown}};
+}
+
 json write(const UiModel& v) {
   json toasts = json::array();
   for (const Toast& t : v.toasts) toasts.push_back(write(t));
+  json barks = json::array();
+  for (const BarkView& b : v.barks) barks.push_back(write(b));
   return {{"version", kUiVersion},
           {"page", v.page ? write(*v.page) : json(nullptr)},
           {"chat", write(v.chat)},
           {"hint", v.hint ? write(*v.hint) : json(nullptr)},
           {"toasts", std::move(toasts)},
-          {"choice", v.choice ? write(*v.choice) : json(nullptr)}};
+          {"choice", v.choice ? write(*v.choice) : json(nullptr)},
+          {"barks", std::move(barks)}};
 }
 
 json write(const UiEvent::OpenChat& v) { return {{"via", to_string(v.via)}}; }
@@ -394,6 +458,8 @@ json write(const UiEvent::Choose& v) { return {{"panel", v.panel}, {"answer", to
 json write(const UiEvent::ChoiceClosed& v) {
   return {{"panel", v.panel}, {"reason", to_string(v.reason)}, {"detail", v.detail}};
 }
+json write(const UiEvent::BarkShown& v) { return {{"id", v.id}, {"t_ms", v.t_ms}}; }
+json write(const UiEvent::BarkDropped& v) { return {{"id", v.id}, {"reason", to_string(v.reason)}}; }
 
 json write(const UiEvent& v) {
   json out = {{"version", kUiVersion}};
@@ -409,8 +475,12 @@ json write(const UiEvent& v) {
     out["skip"] = write(*skip);
   } else if (const auto* choose = std::get_if<UiEvent::Choose>(&v.event)) {
     out["choose"] = write(*choose);
+  } else if (const auto* closed = std::get_if<UiEvent::ChoiceClosed>(&v.event)) {
+    out["choice_closed"] = write(*closed);
+  } else if (const auto* shown = std::get_if<UiEvent::BarkShown>(&v.event)) {
+    out["bark_shown"] = write(*shown);
   } else {
-    out["choice_closed"] = write(std::get<UiEvent::ChoiceClosed>(v.event));
+    out["bark_dropped"] = write(std::get<UiEvent::BarkDropped>(v.event));
   }
   return out;
 }
@@ -440,6 +510,11 @@ void from_json(const json& j, ChoiceTone& v) { detail::read_root(j, "ChoiceTone"
 void to_json(json& j, ChoiceAnswer v) { j = to_string(v); }
 void from_json(const json& j, ChoiceAnswer& v) { detail::read_root(j, "ChoiceAnswer", v); }
 
+void to_json(json& j, BarkSurface v) { j = to_string(v); }
+void from_json(const json& j, BarkSurface& v) { detail::read_root(j, "BarkSurface", v); }
+void to_json(json& j, BarkDrop v) { j = to_string(v); }
+void from_json(const json& j, BarkDrop& v) { detail::read_root(j, "BarkDrop", v); }
+
 void to_json(json& j, const PageId& v) { j = write(v); }
 void from_json(const json& j, PageId& v) { detail::read_root(j, "PageId", v); }
 void to_json(json& j, const PageView& v) { j = write(v); }
@@ -456,6 +531,8 @@ void to_json(json& j, const ChoiceBullet& v) { j = write(v); }
 void from_json(const json& j, ChoiceBullet& v) { detail::read_root(j, "ChoiceBullet", v); }
 void to_json(json& j, const ChoicePanel& v) { j = write(v); }
 void from_json(const json& j, ChoicePanel& v) { detail::read_root(j, "ChoicePanel", v); }
+void to_json(json& j, const BarkView& v) { j = write(v); }
+void from_json(const json& j, BarkView& v) { detail::read_root(j, "BarkView", v); }
 void to_json(json& j, const UiModel& v) { j = write(v); }
 void from_json(const json& j, UiModel& v) { detail::read_root(j, "UiModel", v); }
 void to_json(json& j, const UiEvent::OpenChat& v) { j = write(v); }
@@ -472,6 +549,10 @@ void to_json(json& j, const UiEvent::Choose& v) { j = write(v); }
 void from_json(const json& j, UiEvent::Choose& v) { detail::read_root(j, "Choose", v); }
 void to_json(json& j, const UiEvent::ChoiceClosed& v) { j = write(v); }
 void from_json(const json& j, UiEvent::ChoiceClosed& v) { detail::read_root(j, "ChoiceClosed", v); }
+void to_json(json& j, const UiEvent::BarkShown& v) { j = write(v); }
+void from_json(const json& j, UiEvent::BarkShown& v) { detail::read_root(j, "BarkShown", v); }
+void to_json(json& j, const UiEvent::BarkDropped& v) { j = write(v); }
+void from_json(const json& j, UiEvent::BarkDropped& v) { detail::read_root(j, "BarkDropped", v); }
 void to_json(json& j, const UiEvent& v) { j = write(v); }
 void from_json(const json& j, UiEvent& v) { detail::read_root(j, "UiEvent", v); }
 

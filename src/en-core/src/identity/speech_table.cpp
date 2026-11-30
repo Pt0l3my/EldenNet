@@ -31,7 +31,6 @@ constexpr std::array<Field, 7> kEntry = {required(table("match", nullptr)),
 
 constexpr std::array<Field, 3> kTop = {required(integer("schema", 1, 1)), table("default", &kDefaultSpec),
                                        tables("entry", 0, 255, nullptr)};
-constexpr Spec kTopSpec{kTop};
 
 int rank(SpeechMatch::Kind k) { return static_cast<int>(k); }  // the enum's order is the precedence
 

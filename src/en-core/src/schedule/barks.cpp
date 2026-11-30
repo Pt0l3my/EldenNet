@@ -1,0 +1,419 @@
+// The bark scheduler (barks.hpp; NPC §9, DESIGN §9.4).
+#include "en/core/barks.hpp"
+
+#include <algorithm>
+#include <cstdio>
+
+#include "en/augur/golden.hpp"
+
+namespace en::core {
+
+namespace {
+
+constexpr std::uint64_t kTarnishedGroup = 0xFFFF'FFFF'0000'0000ull;  // the Tarnished's side counts as one group
+constexpr std::uint64_t kLoneGroup = 0x8000'0000'0000'0000ull;       // a speaker in no squad: a group of its own
+constexpr std::size_t kMaxRemembered = 512;
+
+std::string hex(std::uint64_t v) {
+  char buf[20];
+  std::snprintf(buf, sizeof buf, "%llx", static_cast<unsigned long long>(v));
+  return buf;
+}
+
+// Whether the trigger's boolean fields hold for the event, as the golden form writes its payload.
+bool matches(const Trigger& t, const augur::Event& ev) {
+  if (t.match.empty()) return true;
+  const augur::HandleNamer namer = [](augur::ChrHandle h) { return hex(h.raw); };
+  const nlohmann::ordered_json j = augur::event_json(ev, namer);
+  const auto& payload = j["payload"];
+  for (const auto& [field, want] : t.match) {
+    if (!payload.contains(field) || !payload[field].is_boolean() || payload[field].get<bool>() != want) return false;
+  }
+  return true;
+}
+
+// The actor the event's own other side is: whether it is the Tarnished (the pool key's opponent bucket).
+bool against_other(const augur::Event& ev) {
+  using augur::ActorRef;
+  const auto other = [](const ActorRef& a) { return a.kind != ActorRef::Kind::Player; };
+  if (const auto* e = std::get_if<augur::Engaged>(&ev.kind)) return other(e->opponent) && other(e->subject);
+  if (const auto* e = std::get_if<augur::Struck>(&ev.kind)) return e->att && other(*e->att) && other(e->vic);
+  if (const auto* e = std::get_if<augur::FoeKilled>(&ev.kind)) return other(e->by) && other(e->victim);
+  return false;
+}
+
+std::string_view time_word(const std::optional<proto::Clock>& c) {
+  if (!c) return "-";
+  const int h = c->h;
+  if (h >= 5 && h < 7) return "dawn";
+  if (h >= 7 && h < 17) return "day";
+  if (h >= 17 && h < 20) return "dusk";
+  return "night";
+}
+
+}  // namespace
+
+std::uint32_t label_hold_ms(std::string_view text) noexcept {
+  std::size_t chars = 0;
+  for (const char c : text) {
+    if ((static_cast<unsigned char>(c) & 0xC0) != 0x80) ++chars;
+  }
+  const std::uint64_t ms = 1000 + 60 * chars;
+  return static_cast<std::uint32_t>(std::clamp<std::uint64_t>(ms, 1800, 3500));
+}
+
+augur::Motive motive_of(Reaction r) noexcept { return static_cast<augur::Motive>(1 + static_cast<std::size_t>(r)); }
+
+const char* to_string(BarkNote::What w) noexcept {
+  switch (w) {
+    case BarkNote::What::Admitted:
+      return "admitted";
+    case BarkNote::What::Shown:
+      return "shown";
+    case BarkNote::What::Dropped:
+      return "dropped";
+  }
+  return "admitted";
+}
+
+void Barks::set_content(const Triggers* triggers, const Directory* personas) noexcept {
+  triggers_ = triggers;
+  personas_ = personas;
+}
+
+void Barks::clear() {
+  pacer_.clear_generic();
+  pending_.clear();
+  displays_.clear();
+  state_.clear();
+  engaged_at_.clear();
+  squad_of_.clear();
+  native_was_ = false;
+  native_ended_.reset();
+}
+
+void Barks::clear_generic() {
+  pacer_.clear_generic();
+  pending_.clear();
+}
+
+std::uint64_t Barks::group_of(const BarkActor& sp) noexcept {
+  if (sp.squad != 0) return sp.squad;
+  if (sp.side.kind == augur::SideId::Kind::Tarnished) return kTarnishedGroup;
+  return kLoneGroup | sp.handle.raw;
+}
+
+std::string Barks::key_of(const Trigger& t, const augur::Event& ev, const BarkActor& sp) const {
+  const std::string speaker = t.id + "|s:" + hex(sp.handle.raw);
+  switch (t.scope) {
+    case Scope::Global:
+      return t.id;
+    case Scope::Speaker:
+      return speaker;
+    case Scope::Squad: {
+      // The victim's side for a death (its own squad: it has left it), else the speaker's.
+      augur::SquadId squad = sp.squad;
+      std::optional<augur::ChrHandle> victim;
+      if (const auto* d = std::get_if<augur::AllyDied>(&ev.kind)) victim = d->victim.handle;
+      if (const auto* k = std::get_if<augur::FoeKilled>(&ev.kind)) victim = k->victim.handle;
+      if (victim) {
+        if (const auto it = squad_of_.find(victim->raw); it != squad_of_.end()) squad = it->second;
+      }
+      if (const auto* e = std::get_if<augur::Engaged>(&ev.kind); e != nullptr && e->squad != 0) squad = e->squad;
+      return squad != 0 ? t.id + "|q:" + std::to_string(squad) : speaker;
+    }
+    case Scope::SpeakerOther:
+    case Scope::SpeakerSubject: {
+      std::string other = "player";
+      if (ev.object && ev.object->kind != augur::ActorRef::Kind::Player) other = hex(ev.object->handle.raw);
+      if (ev.subject && ev.subject->handle != sp.handle && ev.subject->kind != augur::ActorRef::Kind::Player) {
+        other = hex(ev.subject->handle.raw);
+      }
+      return speaker + "/o:" + other;
+    }
+    case Scope::SpeakerStatus: {
+      std::string status = "-";
+      if (const auto* s = std::get_if<augur::StatusStarted>(&ev.kind)) status = proto::to_string(s->status);
+      if (const auto* s = std::get_if<augur::StatusBurst>(&ev.kind)) status = proto::to_string(s->status);
+      return speaker + "/st:" + status;
+    }
+    case Scope::PersonaStage:
+    case Scope::PersonaItem:
+      return t.id + "|p:" + std::to_string(sp.persona);
+  }
+  return speaker;
+}
+
+Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
+  Lines out;
+  const bool seeds = t.lines != LineSource::Pool;
+  std::string ctx = vs_other ? "vs:other" : "vs:tarnished";
+  if (t.reaction == Reaction::Idle) {
+    const std::string region = w.region.empty() ? std::string("-") : std::string(w.region.view());
+    ctx = region + ":" + std::string(time_word(w.clock)) + ":-";  // weather waits for S6's flags
+  }
+  if (sp.card != nullptr) {
+    const Card& c = *sp.card;
+    const std::string variant = sp.ref.variant < c.variants.size() ? c.variants[sp.ref.variant].id : std::string("-");
+    out.key = c.id + "@" + c.hash + "/" + variant + "/" + t.id + "/" + ctx;
+    if (seeds) {
+      if (const auto it = c.seed.find(t.id); it != c.seed.end()) {
+        for (std::size_t i = 0; i < it->second.size(); ++i) {
+          out.seeds.push_back(LineRef{seed_line_id(c.id, t.id, i), it->second[i], false});
+        }
+      }
+    }
+    return out;
+  }
+  if (sp.is_persona() && personas_ != nullptr && sp.persona < personas_->size()) {
+    const Persona& p = personas_->persona(sp.persona);
+    out.key = "persona:" + p.id + "@" + p.hash + "/-/" + t.id + "/" + ctx;
+    if (!seeds) return out;
+    const auto seed = p.record.find("seed");
+    if (seed == p.record.end() || !seed->is_object()) return out;
+    const auto lines = seed->find(t.id);
+    if (lines == seed->end() || !lines->is_array()) return out;
+    for (std::size_t i = 0; i < lines->size(); ++i) {
+      if ((*lines)[i].is_string()) {
+        out.seeds.push_back(LineRef{seed_line_id("persona:" + p.id, t.id, i), (*lines)[i].get<std::string>(), false});
+      }
+    }
+  }
+  return out;
+}
+
+void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
+                    const BarkContext& ctx) {
+  if (!t.reaction || !matches(t, ev)) return;
+  const bool vs_other = against_other(ev);
+  const LineAsk ask{&t, ev.confidence, w.epoch, false};
+  const Eligible eligible = [&](const BarkActor& a) {
+    if (gate(ask, a, w, ctx) != Held::None) return false;
+    if (!pacer_.key_free(key_of(t, ev, a), w.now.play)) return false;
+    if (t.cls == LineClass::Combat && !t.bypass_gap && !pacer_.group_ready(group_of(a), w.now.play)) return false;
+    return lines_of(t, a, vs_other, w).any();
+  };
+  const auto speaker = pick_speaker(t, ev, w, eligible);
+  if (!speaker) return;
+  const BarkActor* sp = w.find(*speaker);
+  if (sp == nullptr) return;
+  const Behaviour defaults;
+  const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
+  PaceRequest r;
+  r.id = next_request_++;
+  r.cls = t.cls;
+  r.priority = t.priority;
+  r.event_mono = ev.t_mono_ms;
+  r.order = order;
+  r.deadline = ev.t_mono_ms + static_cast<Mono>(t.expiry_s * 1000.0f + 0.5f);
+  r.key = key_of(t, ev, *sp);
+  r.generic_key = !sp->is_persona();
+  r.cooldown_ms = PlayMs{b.reactions.at(*t.reaction).cooldown_s} * 1000;
+  r.group = group_of(*sp);
+  r.speaker = sp->handle.raw;
+  r.exempt = t.bypass_gap;
+  r.epoch = w.epoch;
+  pending_[r.id] = Pending{&t, sp->handle, ev.id, ev.t_mono_ms, ev.confidence, vs_other};
+  pacer_.add(std::move(r));
+}
+
+void Barks::admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& ctx, BarksOut& out) {
+  const auto it = pending_.find(r.id);
+  if (it == pending_.end()) return;
+  const Pending p = it->second;
+  pending_.erase(it);
+  const BarkActor* sp = w.find(p.speaker);
+  if (sp == nullptr) return;
+  const Lines lines = lines_of(*p.trigger, *sp, p.vs_other, w);
+  LineRng rng = line_rng(p.event, sp->handle.raw, w.journey, root_);
+  const auto line =
+      pick_line(lines.key, sp->handle.raw, state_.squad_last(sp->squad), state_, lines.generated, lines.seeds, rng);
+  if (!line) return;
+  state_.served(lines.key, sp->handle.raw, sp->squad, line->id, w.now.mono);
+  Display d;
+  d.view.id = next_view_++;
+  d.view.speaker = sp->handle;
+  d.view.name = sp->name;
+  d.view.text = line->text;
+  // A label over the speaker with its feed line, where the overlay has the camera; the feed alone when the player has
+  // floating labels off (NPC §10.4; features.labels).
+  d.view.surface = ctx.behaviour == nullptr || ctx.behaviour->features.labels ? proto::BarkSurface::Label
+                                                                              : proto::BarkSurface::Feed;
+  d.view.deadline_ms = r.deadline;
+  d.view.epoch = r.epoch;
+  d.view.hold_ms = label_hold_ms(line->text);
+  d.info = p;
+  d.cls = r.cls;
+  d.group = r.group;
+  d.seed = !line->generated;
+  d.kind_key = sp->kind_key;
+  out.notes.push_back(note_of(d, BarkNote::What::Admitted, w.now.mono));
+  displays_.push_back(std::move(d));
+}
+
+BarkNote Barks::note_of(const Display& d, BarkNote::What what, Mono at) const {
+  BarkNote n;
+  n.what = what;
+  n.id = d.view.id;
+  n.trigger = d.info.trigger != nullptr ? d.info.trigger->id : std::string();
+  n.speaker = d.view.speaker;
+  n.kind_key = d.kind_key;
+  n.cls = d.cls;
+  n.group = d.group;
+  n.event_mono = d.info.event_mono;
+  n.deadline = d.view.deadline_ms;
+  n.at = at;
+  n.text = d.view.text;
+  n.seed = d.seed;
+  return n;
+}
+
+void Barks::drop(std::size_t i, Mono at, std::string why, BarksOut& out) {
+  BarkNote n = note_of(displays_[i], BarkNote::What::Dropped, at);
+  n.why = std::move(why);
+  out.notes.push_back(std::move(n));
+  displays_.erase(displays_.begin() + static_cast<std::ptrdiff_t>(i));
+}
+
+void Barks::answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out) {
+  if (const auto* s = std::get_if<proto::UiEvent::BarkShown>(&ui.event)) {
+    for (Display& d : displays_) {
+      if (d.view.id != s->id || d.shown) continue;
+      d.shown = true;
+      d.shown_at = s->t_ms;
+      d.view.shown = true;
+      out.notes.push_back(note_of(d, BarkNote::What::Shown, s->t_ms));
+      const BarkActor* sp = w.find(d.view.speaker);
+      augur::Event ev;
+      const augur::ActorRef who = sp != nullptr ? sp->ref : augur::ActorRef::mute(d.view.speaker);
+      ev.kind =
+          augur::NpcSaid{who,
+                         std::nullopt,
+                         std::make_shared<const std::string>(d.view.text),
+                         std::nullopt,
+                         1,
+                         d.info.trigger != nullptr && d.info.trigger->reaction ? motive_of(*d.info.trigger->reaction)
+                                                                               : augur::Motive::Autonomy,
+                         std::nullopt};
+      ev.event_class = augur::Class::K;
+      ev.t_mono_ms = s->t_ms;
+      ev.t_play_ms = static_cast<augur::Mono>(std::max<PlayMs>(w.now.play, 0));
+      ev.journey = w.journey;
+      ev.subject = who;
+      ev.source = augur::SourceId::Subscriber;
+      ev.key = std::make_shared<const std::string>("said:#" + hex(d.view.speaker.raw));
+      ev.ttl_ms =
+          triggers_ != nullptr ? static_cast<std::uint32_t>(triggers_->limits().heard_ttl_s * 1000.0f + 0.5f) : 6000u;
+      ev.radius = augur::Radius::Speech;
+      out.said.push_back(std::move(ev));
+    }
+    return;
+  }
+  if (const auto* x = std::get_if<proto::UiEvent::BarkDropped>(&ui.event)) {
+    for (std::size_t i = 0; i < displays_.size(); ++i) {
+      if (displays_[i].view.id == x->id) {
+        drop(i, w.now.mono, proto::to_string(x->reason), out);
+        return;
+      }
+    }
+  }
+}
+
+void Barks::sweep(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, BarksOut& out) {
+  for (std::size_t i = displays_.size(); i-- > 0;) {
+    Display& d = displays_[i];
+    const BarkActor* sp = w.find(d.view.speaker);
+    if (d.shown) {
+      // Once shown, a line holds for its full time (P2 §2.3): only the interrupts take it down.
+      bool interrupted = !w.active || w.conversation_open;
+      if (w.native_talk && w.player_pos && sp != nullptr && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
+        interrupted = true;
+      }
+      if (d.cls != LineClass::Combat && sp != nullptr) {
+        for (const BarkActor& a : w.actors) {
+          if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp->pos) <= kIdleCalmM) interrupted = true;
+        }
+      }
+      if (new_epoch) {
+        drop(i, w.now.mono, "epoch", out);
+      } else if (interrupted) {
+        drop(i, w.now.mono, "interrupted", out);
+      } else if (w.now.mono >= d.shown_at + kFeedHoldMs) {
+        displays_.erase(displays_.begin() + static_cast<std::ptrdiff_t>(i));
+      }
+      continue;
+    }
+    if (w.now.mono >= d.view.deadline_ms + kLateGraceMs) {
+      drop(i, w.now.mono, "late", out);
+      continue;
+    }
+    if (sp == nullptr) {
+      drop(i, w.now.mono, "gone", out);
+      continue;
+    }
+    const LineAsk ask{d.info.trigger, d.info.confidence, d.view.epoch, false};
+    if (const Held h = gate(ask, *sp, w, ctx, GateAt::Display); h != Held::None) {
+      drop(i, w.now.mono, h == Held::Epoch ? std::string("epoch") : std::string("gate:") + to_string(h), out);
+    }
+  }
+}
+
+BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
+  BarksOut out;
+  BarkWorld& w = in.world;
+  pacer_.set(ctx.behaviour != nullptr ? ctx.behaviour->pacing : Pacing{});
+  // A native talk's end, for persona lines' 3 s.
+  if (native_was_ && !w.native_talk) native_ended_ = w.now.mono;
+  native_was_ = w.native_talk;
+  if (!w.native_talk_ended) w.native_talk_ended = native_ended_;
+  // Who has been in a fight lately, and each handle's squad.
+  for (BarkActor& a : w.actors) {
+    if (a.engaged) engaged_at_[a.handle.raw] = std::max<Mono>(w.now.mono, 1);
+    if (const auto it = engaged_at_.find(a.handle.raw); it != engaged_at_.end()) {
+      a.engaged_last = std::max(a.engaged_last, it->second);
+    }
+    if (a.squad != 0) squad_of_[a.handle.raw] = a.squad;
+  }
+  while (engaged_at_.size() > kMaxRemembered) engaged_at_.erase(engaged_at_.begin());
+  while (squad_of_.size() > kMaxRemembered) squad_of_.erase(squad_of_.begin());
+  // The input epoch.
+  const bool new_epoch = w.epoch != epoch_;
+  epoch_ = w.epoch;
+  pacer_.set_epoch(w.epoch);
+  // The Tarnished's death clears the generic keys (enemies come back); its gloat is still asked for below.
+  if (in.events != nullptr) {
+    for (const augur::Event& ev : *in.events) {
+      if (std::holds_alternative<augur::PlayerDied>(ev.kind) || std::holds_alternative<augur::GraceRested>(ev.kind)) {
+        clear_generic();
+        break;
+      }
+    }
+  }
+  if (in.ui != nullptr) answer(*in.ui, w, out);
+  sweep(w, ctx, new_epoch, out);
+  if (in.events != nullptr && triggers_ != nullptr) {
+    std::uint32_t order = 0;
+    for (const augur::Event& ev : *in.events) {
+      for (const Trigger* t : triggers_->on(ev.kind.index())) request(*t, ev, order, w, ctx);
+      ++order;
+    }
+  }
+  const Pacer::Holds holds = [&](const PaceRequest& r) {
+    const auto it = pending_.find(r.id);
+    if (it == pending_.end()) return false;
+    const BarkActor* sp = w.find(it->second.speaker);
+    if (sp == nullptr) return false;
+    const LineAsk ask{it->second.trigger, it->second.confidence, r.epoch, false};
+    return gate(ask, *sp, w, ctx) == Held::None;
+  };
+  if (const auto r = pacer_.step(w.now, holds)) admit(*r, w, ctx, out);
+  // The requests the pacer let go.
+  std::erase_if(pending_, [&](const auto& p) {
+    const auto& waiting = pacer_.waiting_requests();
+    return std::none_of(waiting.begin(), waiting.end(), [&](const PaceRequest& r) { return r.id == p.first; });
+  });
+  for (const Display& d : displays_) out.views.push_back(d.view);
+  return out;
+}
+
+}  // namespace en::core

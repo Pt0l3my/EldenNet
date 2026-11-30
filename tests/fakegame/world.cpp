@@ -324,6 +324,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | index;
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
+  if (index != 0 && index == options().foe_actor) a.a.team = 6;  // --foe-actor: a hostile team (program.hpp)
   a.a.flags = static_cast<std::uint8_t>(1u << FG::kActorOnScreenBit);
   a.a.parts = parts;
 }
@@ -488,6 +489,7 @@ void world_create_singletons() {
   for (int i = 0; i < 4; ++i) eye->view->matrix[i * 5] = 1.0f;  // identity rotation
   eye->view->fov = 0.9f;
   eye->view->aspect = 16.0f / 9.0f;
+  if (options().no_camera) eye->view = nullptr;  // --no-camera: the camera holds no view, so its group reads nothing
   fg_static_eye = eye;
   fg_static_tables = make_table_vault();
   fg_static_phrases = make_phrase_book();
@@ -723,6 +725,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
     if (!w.npcs.empty() && crossed(fakegame::options().kill_at_s)) {
       w.npcs[0]->a.parts->vitals->hp = 0;
       w.npcs[0]->a.flags = static_cast<std::uint8_t>(w.npcs[0]->a.flags | (1u << FG::kActorDeadBit));
+    }
+    // --hit-foe-at F: the player strikes the hostile actor (--foe-actor): its health down a tenth, its last hit the
+    // player's (the barks' cases).
+    if (const fakegame::Options& o = fakegame::options();
+        o.hit_foe_at != 0 && frame->frame == o.hit_foe_at && w.player != nullptr && o.foe_actor != 0 &&
+        o.foe_actor <= w.npcs.size()) {
+      FG::Actor* foe = w.npcs[o.foe_actor - 1];
+      foe->a.parts->vitals->hp -= foe->a.parts->vitals->max_hp / 10;
+      foe->a.last_hit_by = w.player->a.handle;
+      fakegame::status("foe_hit frame=%llu actor=%u", static_cast<unsigned long long>(frame->frame), o.foe_actor);
     }
     // --block-at-s: the player crosses into another block.
     if (w.player != nullptr && crossed(fakegame::options().block_at_s)) w.player->a.block_id = 0x0A1C0000u;

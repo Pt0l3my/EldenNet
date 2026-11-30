@@ -6,12 +6,15 @@
 //   Ready one, copies it out and frees it. The game thread never waits and never allocates (R6).
 // - LogRing: the logger's queue of fixed lines, any thread to T11, never blocking; when full a line is dropped and
 //   counted.
+// - Latest<T>: C3, the render feed, a triple buffer of a trivially copyable value: the writer publishes whole values
+//   and never waits, the reader takes the newest one published since its last take.
 #include <array>
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 #include "en/proto/snapshot.hpp"
@@ -48,6 +51,38 @@ class SpscRing {
   std::array<T, N> slots_{};
   std::atomic<std::size_t> head_{0};
   std::atomic<std::size_t> tail_{0};
+};
+
+template <class T>
+class Latest {
+  static_assert(std::is_trivially_copyable_v<T>, "copied whole, on a thread that never allocates");
+
+ public:
+  // The writer's: `v` copied into the writer's own slot, which is then swapped with the middle one, marked new.
+  void publish(const T& v) noexcept {
+    slots_[back_] = v;
+    back_ = static_cast<std::uint8_t>(middle_.exchange(static_cast<std::uint8_t>(back_ | kNew),
+                                                        std::memory_order_acq_rel) &
+                                      kIndex);
+    published_.fetch_add(1, std::memory_order_relaxed);
+  }
+  // The reader's: the newest value published since the last take, into `out`; false when none is new.
+  bool take(T& out) noexcept {
+    if ((middle_.load(std::memory_order_acquire) & kNew) == 0) return false;
+    front_ = static_cast<std::uint8_t>(middle_.exchange(front_, std::memory_order_acq_rel) & kIndex);
+    out = slots_[front_];
+    return true;
+  }
+  [[nodiscard]] std::uint64_t published() const noexcept { return published_.load(std::memory_order_relaxed); }
+
+ private:
+  static constexpr std::uint8_t kIndex = 3;
+  static constexpr std::uint8_t kNew = 4;
+  std::array<T, 3> slots_{};
+  std::atomic<std::uint8_t> middle_{1};
+  std::uint8_t back_ = 0;   // the writer's
+  std::uint8_t front_ = 2;  // the reader's
+  std::atomic<std::uint64_t> published_{0};
 };
 
 class SnapSlot {

@@ -53,9 +53,9 @@ std::string with(const std::string& from, const std::string& to) {
   return s;
 }
 
-TEST_CASE("the shipped rule files load, and hold v0.1's catalogue and v0.3's persona rules") {
+TEST_CASE("the shipped rule files load, and hold v0.1's catalogue, v0.3's persona rules and v0.4's idle check") {
   const auto files = test::shipped_files();
-  REQUIRE(files.size() == 4);
+  REQUIRE(files.size() == 5);
   auto set = RuleSet::load(files, kCompiler);
   for (const RuleError& e : set ? std::vector<RuleError>{} : set.error()) MESSAGE(describe(e));
   REQUIRE(set);
@@ -66,11 +66,11 @@ TEST_CASE("the shipped rule files load, and hold v0.1's catalogue and v0.3's per
                         "AllyDied", "CritLanded", "JourneyChanged", "DataReady", "PlaythroughReady", "LoadingStarted",
                         "LoadingEnded", "TitleReached", "GateChanged", "GroupTripped", "LadderChanged",
                         "PersonaSeen", "PersonaApproached", "PersonaAttacked", "PersonaDied", "FoughtBeside",
-                        "KilledNear"}) {
+                        "KilledNear", "IdleNear"}) {
     CAPTURE(k);
     CHECK(kinds.count(k) == 1);
   }
-  CHECK(kinds.size() == 29);  // NativeTalkStarted and Ended are the world's and a persona's: one kind each
+  CHECK(kinds.size() == 30);  // NativeTalkStarted and Ended are the world's and a persona's: one kind each
   // O147: the pacing core is v0.4's, so the rules that only arm own-initiative lines wait for it.
   CHECK(kinds.count("CameNear") == 0);
   CHECK(kinds.count("AutonomyTick") == 0);
