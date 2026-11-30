@@ -3707,3 +3707,9 @@ wrong); (c) a question on the target selector's decision call (a 3B decision mod
 **Owner's words.** "then we will go with route A and improve prompt design and structure." (in chat, 2026-11-30).
 
 **Follows from.** O86; O155; WHY§821 to §825.
+
+*Note, 2026-11-30, later.* The owner keeps route A as tested, with no further tuning now: "I'd say those figures we have
+for route A prompt are pretty good for now, after lore and other systems we implement, the prompts will expand, so we
+will need to make more adjustments in future anyway." The Recall line is built as tested; C11 and C14 are measured
+again when the prompt grows (Lore's move of the pilot to segments, the assembly by schemas and decorators), and the
+prompt's design and structure are reviewed then.
