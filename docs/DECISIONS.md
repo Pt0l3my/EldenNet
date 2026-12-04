@@ -3924,3 +3924,27 @@ the same basics. **Recommended:** (b) now, and (c) asked again with the roster's
 the constant, its lint message and test, and proposal 0006 §5's number.
 
 **Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
+
+## O193
+
+**What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question)*
+
+**Question.** The game has no faction system (SN03 §11), so race and faction are our own labels. Three places hold
+them now. The type catalogue (`identity/types.toml`, O38) tags eight of its fourteen types with a race and a faction
+for the settings page's allowances; its game matches stay leads until spike S1. Every generic card carries
+`what_they_are` and `allegiance` in our own words, loaded and linted, and read by no prompt until generic lines are
+built (S13.2.c). A named character's persona has neither: what it is and whom it serves live only in the prose of
+`public.role`, `public.summary` and `private.ties`, and its links to the library's peoples entries say what it knows
+of a people, not what it is. **Options:** (a) leave it: the prose is enough, and the tags stay for generic types; (b)
+give the persona the cards' two fields, in our own words under the cards' lints: what it is in the first-meeting
+layer, as a stranger sees it, and whom it serves in its own prompts, as it would say it to a stranger; where the truth
+differs (a disguise, a hidden loyalty), the truth waits in the revealed layer behind a verified stage, as proposal
+0004 §3.2 does for any later truth. Add a code-only race and faction tag from the catalogue's words, which no prompt
+reads, so the settings page can group named characters with the types; (c) the code-only tags alone. **Recommended:**
+(b). It costs a line or two per prompt, gives the model and NPC-to-NPC exchanges a firm footing, and keeps spoilers
+where proposal 0004 puts them. If (b), the work splits as the owner suggested: the Engine session builds the fields,
+their lints, the prompt line and the tag check against the catalogue; the Lore session writes the values for Kalé and
+the lantern keeper now, and for every later persona and roster bio with its knowledge file, on its review sheets.
+
+**Follows from.** O38 (types and allowances); O43 and O46 (the roster and the bio's layers, proposal 0004); O86
+(positive grounding); npcs-and-dialogue §1.4.
