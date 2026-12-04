@@ -1326,6 +1326,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     watched, not bound; its README read by the Engine session. On the Engine session's review a pass now copies
     nothing past eleven seconds after its mark or past the next mark, counted by phase (engine feat/lodestar 782c750;
     package 0.1.0-lodestar.34, the .33 sent to no one; WHY§780). Next: the owner's run.
+    Round 24 run and reviewed on 2026-12-04 (WHY§826 to §833): the count of loading screens and the focus's and the
+    stamina's most confirmed (40 fields); the menus' number told as a set of bits by kind of menu, named
+    `menus.open_kinds`, a lead to read through the layout; the ride state's lead moved to 0x7C8. Next: round 25 in
+    v0.4's order (WHY§833): the menus' bits and the ride state through the layout, the camera's matrix, a spirit
+    summon's chr_type and the summoned set, an NPC invader if within reach.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates

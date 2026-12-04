@@ -848,6 +848,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 823 | 2026-11-30 | Asked apart, the chat models themselves catch the false premises | FACT | #eval #c11 #decisions |
 | 824 | 2026-11-30 | With "You have no memory of ..." for the turn, Kalé says so; the line costs a true memory when misplaced | FACT | #eval #c11 #memory |
 | 825 | 2026-11-30 | Check first in the same call beats two calls: a "Recall:" line before the reply | FACT | #eval #c11 #memory #prompt |
+| 826 | 2026-12-04 | The twenty-fourth round in game: the loading count and the focus's and stamina's most confirmed, 40 fields | FACT | #lodestar #l6 |
+| 827 | 2026-12-04 | The menus' number at 0x1C is a set of bits, one bit a kind of menu | FACT | #lodestar #l6 #input |
+| 828 | 2026-12-04 | The count of loading screens rises at a travel, at the reload after a death and at the quit, not at a rest | FACT | #lodestar #l6 |
+| 829 | 2026-12-04 | The stamina is back at its most within about a second; the focus does not come back by itself | FACT | #lodestar #design |
+| 830 | 2026-12-04 | The field at 0x790 is no ride state; 0x7C8 is the lead | FACT | #lodestar #l6 |
+| 831 | 2026-12-04 | Read the candidates side by side before binding one | METHOD | #lodestar #method |
+| 832 | 2026-12-04 | A pass over every static's object takes more than 9.5 s; with a hold of twelve seconds it is cut | METHOD | #lodestar #harness |
+| 833 | 2026-12-04 | The menus' bits and the summoned set: their names in the catalogue, and round 25's order for v0.4 | DECIDED | #lodestar #gal #v04 |
 
 ## Entries
 
@@ -11030,6 +11038,8 @@ GraceUI D254, D274, engine 889f763
   times in two minutes of play. So a character's stamina tells nothing of its exertion outside a fight; a line that
   reads exertion from it (O136) can only do so in one. The round's verdict asked for three changed frames, and now
   asks for one.
+  *Later (2026-12-04):* round 24 found the stamina back at its most within about a second (WHY§829): at one look a
+  second most dips fall between two looks, so the quiet grace's sprints and rolls were likely missed, not unspent.
 
 ### 743. A part of the reader starved another, a third time: the chain's order is a claim about the game's sizes
 
@@ -11244,6 +11254,8 @@ GraceUI D254, D274, engine 889f763
   *Later (2026-11-29):* the owner fought two enemies, with normal attacks and locked on, yet the reader saw no change
   of the stamina in 72 looks at one a second; not explained yet. Round 24 counts looks below the most, with a longer
   fight that spends both (O168).
+  *Later (2026-12-04):* explained by round 24 (WHY§829): the stamina is back within about a second, so at one look
+  a second a few plain attacks can all fall between two looks.
 - The player's own death bit (0x53B) was not sighted: no survey pass met the player at a health of nothing.
 - The cost, as in round 22: EldenNet's own memory 4 MB at the start and 91 MB at its most; the reader's steps 254 s of
   537 s by its own clock. One pass of the statics a phase, not the two to four the README said: less reading than the
@@ -12114,3 +12126,103 @@ GraceUI D254, D274, engine 889f763
 - So the design to propose is the single call: the assembled dialogue prompt ends by asking for the Recall line, and
   the speech pipeline drops it before anything is shown, as it drops a reasoning block. One request; no second
   prompt; nothing filtered after the reply (O86): the model checks its own record first.
+
+### 826. The twenty-fourth round in game: the loading count and the focus's and stamina's most confirmed, 40 fields
+
+`2026-12-04` · FACT · `#lodestar` `#l6` · refs: WHY§614, WHY§745, WHY§758, WHY§761, O168
+
+- The owner ran package 0.1.0-lodestar.34 once (454 s, all fifteen marks gathered, a report of 639 KB with nothing
+  shed, lint clean, the game closed with no error code; Lodestar's message 119; feat/lodestar e715b0b, the layout
+  only, and docs/lodestar 68469a1, the record "The twenty-fourth round in game"). Confirmed by WHY§614's rule, 40
+  fields in the layout: `loading.load_counter` (0x44), read through the layout in 407 frames, up by one four times
+  and never changed otherwise, the watch of listed fields and the scan telling the same four rises (WHY§828); and
+  `vitals.max_fp` (0x14C) and `vitals.max_stamina` (0x158) by WHY§745, each another in one frame of the levels' span
+  and in no other, a loading screen included (unlike the health's most, WHY§761), never below its number, the sheet
+  scan's match beside each changing with it once. The Engine session agrees the three.
+- The player's bit at 0x53B was set in 10 of the 13 looks with the health at nothing and in none of the other 394;
+  the survey met the player at a health of nothing twice, the bit set both times. Seen in three runs; no field of the
+  layout holds it, and the death stays read from the health.
+- The cost: EldenNet's own memory 4 MB at the start and 92 MB at its most; the reader's steps 278 s of 454 s by its
+  own clock. No pass was overtaken; each of the ten phases with the statics was cut at eleven seconds (WHY§832).
+
+### 827. The menus' number at 0x1C is a set of bits, one bit a kind of menu
+
+`2026-12-04` · FACT · `#lodestar` `#l6` `#input` · refs: WHY§760, WHY§826, ARCH§6.3
+
+- In round 24 the menus object's 32-bit number at 0x1C (build 2.7.2.0, WW) was looked at 3,752 times (some eight a
+  second in the game): 31 changes, nine values. 0x10 with the game's own menu (opened in the field, not the title
+  screen); 0x100 with the map; 0x1000 with a grace's menu (the levels gained there); 0x8000 beside 0x10 on that
+  menu's system page (on the way to the quit); 0x4 beside any of them while a prompt stands on top; 0x80004 through a
+  fade (1.7 s sitting down at a grace, 2.6 s getting up, 2.0 s at the death, 0.07 s as the map closes). Nothing
+  whenever no menu was up. So "a game menu is open" is this number not being nothing, and which menu is its bits.
+- It is set at the first look after a menu opens and cleared at the first look after it closes; at a travel the
+  count of loading screens rose 0.17 and 0.20 s before it cleared (sent to Grace too).
+- Not understood yet: in the task "Sit at the grace" it read 0x80004 for all 19.6 s and never 0x1000, where the same
+  rest earlier went on to 0x1000 after 1.7 s. Lodestar asks the owner what the screen showed.
+
+### 828. The count of loading screens rises at a travel, at the reload after a death and at the quit, not at a rest
+
+`2026-12-04` · FACT · `#lodestar` `#l6` · refs: WHY§826, ARCH§7.6
+
+- In round 24 `loading.load_counter` rose by one four times: after each of two travels, at the reload that follows
+  the player's death and at the quit to the title. It stood through three rests at a grace: a rest is no loading
+  screen. The watch saw the same four rises at 0x44 and at 0xD0, each at one time.
+
+### 829. The stamina is back at its most within about a second; the focus does not come back by itself
+
+`2026-12-04` · FACT · `#lodestar` `#design` · refs: WHY§742, WHY§758, O136
+
+- In round 24's fight (80 looks at about one a second) the focus stood below its most in 37 looks; the stamina changed
+  in 7 and stood below its most in only 4. Most dips fall between two looks, and a few plain attacks can all be
+  missed, as in round 23 (WHY§758) and likely round 22 (WHY§742). v1's reader looks ten times a second and sees them.
+- So a line that depends on the stamina asks "was it below its most lately", over a short window, not "is it now".
+
+### 830. The field at 0x790 is no ride state; 0x7C8 is the lead
+
+`2026-12-04` · FACT · `#lodestar` `#l6` · refs: WHY§758, WHY§831, O168
+
+- Read through the layout in round 24, the player's field at 0x790 held something in the mounted spans and also while
+  seated at a grace, at the levels' rest and in the fight, with nine values or more: not the ride state, and none of
+  its values is picked on that evidence.
+- 0x7C8 read nothing on foot and one mounted, in the watch (the two mounts' spans, two values, each change a step of
+  one; and two looks in the fight's span not yet explained, asked of the owner) and in the scan (one of three fields of
+  the player's object that fit both mounts against every other phase, the seat and the fight among them); 0x7B8
+  changes with it. The layout's lead is 0x7C8; a round reads it through the layout before it is confirmed.
+
+### 831. Read the candidates side by side before binding one
+
+`2026-12-04` · METHOD · `#lodestar` `#method` · refs: WHY§614, WHY§830
+
+- A candidate read through the layout as the reader's lead can turn out wrong (0x790 in round 24). The watch of
+  listed fields beside it, counting each candidate by span, told which of the others to read next. A round that binds
+  a lead also watches the next candidates, counted by span.
+
+### 832. A pass over every static's object takes more than 9.5 s; with a hold of twelve seconds it is cut
+
+`2026-12-04` · METHOD · `#lodestar` `#harness` · refs: WHY§762, WHY§780, WHY§826
+
+- In round 24 each of the ten phases with the statics was cut at eleven seconds (phase_late 1), with 172 to 244 of 258
+  targets copied; 129 of the 215 statics' objects (4 KiB each) were copied in every phase the menu's pattern names.
+  The named objects, the player and its parts come first, and were whole in every phase. The counts by phase
+  (WHY§780) told the cut; without them those phases would have read as whole.
+- A round that needs the statics whole reads them in a phase with a longer hold, or half of them a phase. Round 25 does
+  not need them: the menu's number and the count of loading screens are found.
+
+### 833. The menus' bits and the summoned set: their names in the catalogue, and round 25's order for v0.4
+
+`2026-12-04` · DECIDED · `#lodestar` `#gal` `#v04` · refs: WHY§812, WHY§827, WHY§830, ARCH§6.3, NPC§10.3
+
+- The number at 0x1C goes in the catalogue as `menus.open_kinds`: a 32-bit set of bits (group ui, optional), with
+  our own names for the six seen: `modal` 0x4 (something stands over the menus and takes the input: a prompt, or a
+  fade), `main` 0x10 (the game's own menu in the field, not the title screen), `map` 0x100, `grace` 0x1000, `system`
+  0x8000 (the main menu's system page), `fade` 0x80000. A bit without a name is kept by its number and reported, never
+  a failed read; names are added as rounds meet them (a shop, a dialogue, the inventory's pages). `menus.screen_state`
+  (the research's InGame, Loading and Title) stays in the catalogue, unbound: nothing has found it, and v0.4 reads a
+  menu open from `open_kinds` and the title from no main player.
+- The set the game keeps of the characters summoned for the player goes in as `characters.summons`: a list of
+  handles (group world, optional), whatever kinds it turns out to hold.
+- Round 25's order, by what v0.4 needs: (1) the menus' bits and the ride state's lead (0x7C8) through the layout, both
+  gates of the scheduler; (2) the camera's matrix, on which the labels already drawn rest (WHY§812, LIKELY); (3) a
+  spirit summon's chr_type and the summoned set, the sides of a fight's lines and the `summon:spirit` tag; (4) an NPC
+  invader's chr_type, only if one is within reach offline without a long detour. Crouching and an invisibility effect
+  wait: what a character sees is not v0.4's.
