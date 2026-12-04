@@ -13,3 +13,14 @@ section. Ids are `lore-note:beasts.vermin.<section>`. Everything here is level 0
 - **Leaves out:** nothing later.
 - **Test questions:** none that spoil.
 - **Lexicon:** none.
+
+### Later (2026-12-04): the singing bats, checked
+- The Engine session could not place singing bats in the base game and asked for a source. The claim is general
+  knowledge and nothing in our research documents holds it: among the great bats of the first regions' cliffs and
+  ruins there is a larger winged kind with a woman's features that sings, met by night, from the grassland's hill
+  country on. A player meets the song before the singer, which is how the unit tells it.
+- The first wording said "the oldest of them sing". That they are the oldest was ours, not held by anything, so
+  the text now says only what is heard: "Some are heard singing after dark, in something like a woman's voice."
+- Label and level stand: [GK s0]. If the owner's data or a run in game shows the singers only in later regions,
+  the sentence becomes a part of its own at level 1.
+
