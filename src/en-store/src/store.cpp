@@ -295,6 +295,12 @@ Result<db::Opened> StoreCore::finish_open(db::Opened opened) {
   auto stale = meta_get(pt_->db, "facts_stale");
   if (!stale) return Unexpected{stale.error()};
   opened.facts_stale = stale->value_or("0") == "1";
+  auto frame = first_frame(pt_->db, pt_->journey);
+  if (!frame) return Unexpected{frame.error()};
+  opened.first_frame = *frame;
+  auto forgot = forgotten_latest(pt_->db, pt_->journey);
+  if (!forgot) return Unexpected{forgot.error()};
+  opened.forgotten = std::move(*forgot);
   opened.next_event_id = pt_->next_event_id;
   opened.next_conv_id = pt_->next_conv_id;
   opened.journey = pt_->journey;
@@ -538,6 +544,7 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         [&](const db::CommitJournal& c) { return write([&] { return commit_journal(*pt_, c); }); },
                         [&](const db::CommitLived& c) { return write([&] { return commit_lived(*pt_, c); }); },
                         [&](const db::PutFacts& f) { return write([&] { return put_facts(*pt_, f); }); },
+                        [&](const db::PutFirstFrame& f) { return write([&] { return put_first_frame(*pt_, f); }); },
                         [&](const db::Forget& f) -> proto::DbResult {
                           if (!pt_ || choice_) return failed(seq, Fault::NotOpen);
                           pt_->wall = wall();

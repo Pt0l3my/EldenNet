@@ -96,6 +96,14 @@ class StorePath {
   // `persona` is empty; the store takes a backup first. What the core holds of it goes with it (facts, bundles, open
   // jobs, news). False, and nothing sent, unless the file is open on that journey.
   bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt);
+  // Speaking up's two inputs the file keeps (MEM §12.14; WHY§847). The session's first flag frame of a journey, noted
+  // whenever the core sees one: written when the file, open on that journey, has none (or over it with `replace`, a
+  // JourneyChanged's); noted before the file opens, it goes out once the open answers.
+  void note_first_frame(std::uint16_t journey, proto::FirstFrame frame, bool replace);
+  // While the file is open: the journey's first frame as kept, and a persona's latest Forget (its own, or the whole
+  // journey's, whichever is later); none when there is none.
+  [[nodiscard]] const std::optional<proto::FirstFrame>& first_frame() const noexcept { return first_frame_; }
+  [[nodiscard]] std::optional<proto::Pt> forgot_at(std::string_view persona) const;
 
   // What a result means for the core: the world may go on (the open answered, whichever way), and what to toast.
   struct Effect {
@@ -188,6 +196,15 @@ class StorePath {
   std::uint16_t journey_ = 1;
   std::optional<proto::db::RollbackSummary> choice_;
   std::map<std::string, proto::PersonaFacts> facts_;  // the journey's, by profile id
+  std::optional<proto::FirstFrame> first_frame_;      // the journey's, as kept (or as this session wrote it)
+  std::map<std::string, proto::Pt, std::less<>> forgotten_;  // the journey's latest Forget per persona ("": all)
+  struct NotedFrame {
+    std::uint16_t journey = 1;
+    proto::FirstFrame frame;
+    bool replace = false;
+  };
+  std::optional<NotedFrame> noted_frame_;  // the session's, until the file open on its journey has taken it
+  void take_frame();                       // writes the noted frame if the open file wants it
   std::map<proto::ConvId, proto::RowId> convs_;
   std::map<std::pair<proto::ConvId, proto::ReplyId>, proto::EventId> replies_;  // each NpcSaid, for its pages
   std::map<std::string, MemoryBundle, std::less<>> bundles_;

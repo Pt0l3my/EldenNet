@@ -321,6 +321,22 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
     // The cut lies before every epoch: the timeline starts again at the cut.
     if (auto r = new_epoch(pt, 1, plan.cut, "open"); !r) return Unexpected{r.error()};
   }
+  // Speaking up's first frames (MEM §12.14; PutFirstFrame): a journey with no epoch left takes its own with it, and the
+  // current journey's moves back to the cut when it came after it, since the timeline is recorded again from there.
+  // Whether it came at the journey's start stays as it was. Not counted among the rows removed.
+  if (auto r = run_counting(pt.db, "DELETE FROM meta WHERE k GLOB 'first_frame.*' AND "
+                                   "CAST(substr(k, 13) AS INTEGER) NOT IN (SELECT journey FROM epochs)");
+      !r) {
+    return Unexpected{r.error()};
+  }
+  {
+    auto f = first_frame(pt.db, pt.journey);
+    if (!f) return Unexpected{f.error()};
+    if (*f && (*f)->pt > plan.cut) {
+      const proto::db::PutFirstFrame put{pt.journey, proto::FirstFrame{plan.cut, (*f)->at_start}, true};
+      if (auto r = put_first_frame(pt, put); !r) return Unexpected{r.error()};
+    }
+  }
   // The facts are a cache of the events' fold: the core refolds them (WHY§689). Event ids are never reused: the
   // counter stays where it was.
   if (auto r = meta_set(pt.db, "facts_stale", "1"); !r) return Unexpected{r.error()};

@@ -535,6 +535,83 @@ TEST_CASE("store path: StageChanged carries the stages' ids; JourneyChanged star
   CHECK(p.facts().empty());
 }
 
+TEST_CASE("store path (P1): the first frame noted before the open goes out once open; the file's own stands") {
+  // Opens the file on journey 1 with `opened`, then answers the refold: the path is open.
+  const auto open = [](StorePath& p, db::Opened opened) {
+    p.attach(kAccount);
+    p.open(the_key(), 600000, 1, 0);
+    std::vector<proto::DbRequest> out;
+    p.pump(0, out);
+    REQUIRE(out.size() == 1);
+    (void)p.on_result(proto::DbResult{out[0].seq, opened});
+    out.clear();
+    p.pump(1, out);
+    REQUIRE(out.size() == 1);
+    (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+    REQUIRE(p.mode() == StorePath::Mode::Open);
+  };
+  std::vector<proto::DbRequest> out;
+  {
+    StorePath p;
+    p.note_first_frame(1, proto::FirstFrame{20000, true}, false);  // the first flag frame came before the file opened
+    open(p, db::Opened{});
+    p.pump(300, out);
+    REQUIRE(out.size() == 1);
+    const auto* put = std::get_if<db::PutFirstFrame>(&out[0].op);
+    REQUIRE(put != nullptr);
+    CHECK(put->journey == 1);
+    CHECK(put->frame == proto::FirstFrame{20000, true});
+    CHECK_FALSE(put->replace);
+    REQUIRE(p.first_frame());
+    CHECK(*p.first_frame() == proto::FirstFrame{20000, true});
+    p.note_first_frame(1, proto::FirstFrame{900000, false}, false);  // a later load's: the journey has one
+    out.clear();
+    p.pump(600, out);
+    CHECK(out.empty());
+    CHECK(p.first_frame()->pt == 20000);
+  }
+  {
+    StorePath p;
+    db::Opened opened;
+    opened.first_frame = proto::FirstFrame{20000, true};
+    opened.forgotten = {{"", 650000}, {"kale", 700000}};
+    p.note_first_frame(1, proto::FirstFrame{900000, false}, false);
+    open(p, opened);
+    out.clear();
+    p.pump(300, out);
+    CHECK(out.empty());  // the file's own stands
+    CHECK(p.first_frame()->pt == 20000);
+    CHECK(p.forgot_at("kale") == 700000);
+    CHECK(p.forgot_at("lantern_keeper") == 650000);  // the whole journey's Forget counts for every persona
+    CHECK(p.forget(1, "lantern_keeper", 720000));
+    CHECK(p.forgot_at("lantern_keeper") == 720000);
+    CHECK(p.forgot_at("kale") == 700000);
+    // NG+: the JourneyChanged's frame replaces, on the next journey, once its event goes out.
+    augur::Event ng;
+    ng.kind = augur::JourneyChanged{1};
+    ng.event_class = augur::Class::P;
+    ng.journey = 1;
+    ng.t_play_ms = 800000;
+    p.note_first_frame(2, proto::FirstFrame{800000, true}, true);
+    auto pack = load_content(content_with_overrides());
+    REQUIRE(pack.has_value());
+    Predicates predicates;
+    const Directory cast = Directory::build(std::move(*pack), Realm::Eval, predicates);
+    p.write({ng}, cast, nullptr, 700);
+    out.clear();
+    p.pump(1000, out);
+    REQUIRE(out.size() == 3);  // the Forget, the JourneyChanged, then its frame
+    CHECK(std::holds_alternative<db::Forget>(out[0].op));
+    CHECK(std::get<db::Append>(out[1].op).event.journey == 2);
+    const auto* put = std::get_if<db::PutFirstFrame>(&out[2].op);
+    REQUIRE(put != nullptr);
+    CHECK(put->journey == 2);
+    CHECK(put->replace);
+    CHECK(p.first_frame()->pt == 800000);
+    CHECK_FALSE(p.forgot_at("kale"));  // the journey's own
+  }
+}
+
 TEST_CASE("store path: the shell's spill ring: behind toasts as it turns on; a full ring holds the reply's pages") {
   TempDir dir;
   Session s(dir.path() / "saves");
