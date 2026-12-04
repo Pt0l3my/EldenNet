@@ -108,5 +108,11 @@ if(EN_BUILD_TESTS AND NOT WIN32)
         --engine $<TARGET_FILE:eldennet-engine> --c11 ${PROJECT_SOURCE_DIR}/tests/c11/c11.toml
         --c14 ${PROJECT_SOURCE_DIR}/tests/c14/c14.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
         --work ${CMAKE_CURRENT_BINARY_DIR}/probes_cli)
+    # The knowledge files (proposal 0006): the fixtures' lints and unlock golden, the shipped content's lints, a slip
+    # and a changed criterion on copies of the fixtures.
+    add_test(NAME en_tools_knowledge
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/knowledge_cli_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR}
+        --work ${CMAKE_CURRENT_BINARY_DIR}/knowledge_cli)
   endif()
 endif()

@@ -61,7 +61,7 @@ block   = "news"
 when    = ["true"]
 news    = "w:star_fallen"
 spoiler = 1
-text    = "You saw the star come down beyond the hills, and no cart crossed that day."
+text    = "A star came down beyond the hills, and no cart crossed the bridge that day."
 
 [[segment]]
 id        = "stranger_road"

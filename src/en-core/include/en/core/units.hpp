@@ -57,7 +57,9 @@ enum class UnitMode : std::uint8_t { Topic, Always };       // a `known` segment
 struct Criteria {
   std::vector<std::string> source;     // as written; never rendered
   std::vector<std::size_t> programs;   // Knowledge's compiled programs, one per criterion, once it has built
-  std::vector<std::uint8_t> reads;     // per criterion: the highest spoiler of the flags and world stages it reads
+  // Per criterion: the highest spoiler of the flags it reads positively (never under `!`) and of the world stages it
+  // names (MEM §5.1's rule for a spoiler).
+  std::vector<std::uint8_t> reads;
   bool given = false;                  // the file set it: a part without one takes ["true"]
   std::size_t line = 0;
 };

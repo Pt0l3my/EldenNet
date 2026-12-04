@@ -194,7 +194,12 @@ int golden_prompt(const fs::path& in, bool update, const std::optional<std::stri
 
 }  // namespace
 
+int run_golden_unlock(int argc, char** argv);  // knowledge.cpp: the unlock golden (proposal 0006 §9.4)
+
 int run_golden(int argc, char** argv) {
+  for (int i = 1; i < argc; ++i) {
+    if (std::string_view(argv[i]) == "--unlock") return run_golden_unlock(argc, argv);
+  }
   bool update = false;
   std::optional<std::string> input, golden, changes, content;
   for (int i = 1; i < argc; ++i) {

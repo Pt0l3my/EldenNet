@@ -1162,33 +1162,48 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     if (n.linked.size() > kLinkedUnitsMax) errors.add(n.file, 0, "links more than 64 units of the library");
   }
   if (errors.count() == 0) b.check_cycles(where);
-  // What each criterion reads: the highest spoiler of its flags and world stages, through stage().
+  // What each criterion reads: the highest spoiler of the flags that stand positively in it (never under `!`) and of
+  // the world stages it names, through stage() (MEM §5.1).
   if (errors.count() == 0) {
-    std::function<std::uint8_t(std::size_t, int)> reads = [&](std::size_t slot, int depth) -> std::uint8_t {
-      std::uint8_t most = 0;
+    using Read = std::pair<std::uint8_t, std::uint8_t>;  // positively, and under `!`
+    std::function<Read(std::size_t, int)> read = [&](std::size_t slot, int depth) -> Read {
+      std::vector<Read> st;
       for (const KnowledgeOp& op : k.programs_[slot]) {
         switch (op.code) {
           case KnowledgeOp::Code::Flag:
-            most = std::max(most, k.catalogue_.flags[op.a].spoiler);
+            st.emplace_back(k.catalogue_.flags[op.a].spoiler, 0);
             break;
-          case KnowledgeOp::Code::Runes:
-            if (const auto i = op.a > 0 ? k.catalogue_.find("runes.ge" + std::to_string(op.a)) : std::nullopt) {
-              most = std::max(most, k.catalogue_.flags[*i].spoiler);
-            }
+          case KnowledgeOp::Code::Runes: {
+            const auto i = op.a > 0 ? k.catalogue_.find("runes.ge" + std::to_string(op.a)) : std::nullopt;
+            st.emplace_back(i ? k.catalogue_.flags[*i].spoiler : std::uint8_t{0}, 0);
             break;
+          }
           case KnowledgeOp::Code::World:
           case KnowledgeOp::Code::Knows:
-            most = std::max(most, k.stages_[op.a].spoiler);
+            st.emplace_back(k.stages_[op.a].spoiler, 0);
             break;
           case KnowledgeOp::Code::Stage:
-            if (depth < 8) most = std::max(most, reads(op.a, depth + 1));
+            st.push_back(depth < 8 ? read(op.a, depth + 1) : Read{3, 3});
             break;
+          case KnowledgeOp::Code::Not:
+            if (!st.empty()) std::swap(st.back().first, st.back().second);
+            break;
+          case KnowledgeOp::Code::And:
+          case KnowledgeOp::Code::Or: {
+            if (st.size() < 2) return Read{3, 3};
+            const Read b = st.back();
+            st.pop_back();
+            st.back() = Read{std::max(st.back().first, b.first), std::max(st.back().second, b.second)};
+            break;
+          }
           default:
+            st.emplace_back(0, 0);
             break;
         }
       }
-      return most;
+      return st.size() == 1 ? st.back() : Read{3, 3};
     };
+    const auto reads = [&](std::size_t slot, int depth) { return read(slot, depth).first; };
     for (Criteria* c : compiled) {
       for (const std::size_t slot : c->programs) c->reads.push_back(reads(slot, 0));
     }
@@ -1662,6 +1677,49 @@ std::optional<std::size_t> Knowledge::subject(std::string_view id) const noexcep
   return std::nullopt;
 }
 
+std::string_view Knowledge::subject_id(std::size_t subject) const noexcept {
+  const KnowledgePersona* who = subject_at(subject);
+  return who != nullptr ? std::string_view(who->id) : std::string_view();
+}
+
+std::vector<std::size_t> Knowledge::flags_read(const Criteria& c, std::size_t i) const {
+  std::set<std::size_t> out;
+  std::function<void(std::size_t, int)> walk = [&](std::size_t slot, int depth) {
+    if (slot >= programs_.size() || depth > 8) return;
+    for (const KnowledgeOp& op : programs_[slot]) {
+      switch (op.code) {
+        case KnowledgeOp::Code::Flag:
+          out.insert(op.a);
+          break;
+        case KnowledgeOp::Code::Runes:
+          if (const auto f = op.a > 0 ? catalogue_.find("runes.ge" + std::to_string(op.a)) : std::nullopt) out.insert(*f);
+          break;
+        case KnowledgeOp::Code::Stage:
+          walk(op.a, depth + 1);
+          break;
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+          walk(stage_when_[op.a], depth + 1);
+          break;
+        default:
+          break;
+      }
+    }
+  };
+  if (i < c.programs.size()) walk(c.programs[i], 0);
+  return std::vector<std::size_t>(out.begin(), out.end());
+}
+
+std::vector<std::size_t> Knowledge::stages_read(const Criteria& c, std::size_t i) const {
+  std::set<std::size_t> out;
+  if (i < c.programs.size() && c.programs[i] < programs_.size()) {
+    for (const KnowledgeOp& op : programs_[c.programs[i]]) {
+      if (op.code == KnowledgeOp::Code::World || op.code == KnowledgeOp::Code::Knows) out.insert(op.a);
+    }
+  }
+  return std::vector<std::size_t>(out.begin(), out.end());
+}
+
 const KnowledgePersona* Knowledge::subject_at(std::size_t subject) const noexcept {
   if (subject < personas_.size()) return &personas_[subject];
   if (subject - personas_.size() < characters_.size()) return &characters_[subject - personas_.size()];
@@ -1684,7 +1742,14 @@ struct KnowledgeUnits {
     if (subject < k.personas_.size() && subject < view.personas.size()) {
       settle_content(npc, k.personas_[subject], view.personas[subject], e);
     }
-    lines = k.known_lines(subject, fs, view, seen);
+    if (subject == Knowledge::kLand) {
+      // The land's own view: every piece of news that holds, as fact.
+      for (std::size_t x = 0; x < k.stages_.size(); ++x) {
+        if (e.world_stage(x) == Tri::T) npc.knows[x] = Certainty::Fact;
+      }
+    } else {
+      lines = k.known_lines(subject, fs, view, seen);
+    }
     for (const KnownLine& l : lines) {
       if (l.known.item.rfind("w:", 0) != 0) continue;
       for (std::size_t x = 0; x < k.stages_.size(); ++x) {

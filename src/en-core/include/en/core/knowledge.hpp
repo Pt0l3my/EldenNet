@@ -360,6 +360,14 @@ class Knowledge {
   // criteria() take a subject; a character has no stage track, hears everything and stands where it was named.
   [[nodiscard]] std::size_t subjects() const noexcept { return personas_.size() + characters_.size(); }
   [[nodiscard]] std::optional<std::size_t> subject(std::string_view id) const noexcept;
+  [[nodiscard]] std::string_view subject_id(std::size_t subject) const noexcept;  // empty past the last
+  // The land's own view, for criteria() alone: a reader that has every piece of news that holds, as fact. The lints
+  // read the library through it, since the library knows no NPC.
+  static constexpr std::size_t kLand = static_cast<std::size_t>(-1);
+  // What one criterion reads, through stage(), world() and knows(): its flags (indices of the catalogue's), and the
+  // world stages it names itself.
+  [[nodiscard]] std::vector<std::size_t> flags_read(const Criteria& c, std::size_t i) const;
+  [[nodiscard]] std::vector<std::size_t> stages_read(const Criteria& c, std::size_t i) const;
 
   // A flag state with no frame: every alias Unknown.
   [[nodiscard]] FlagState unread() const;
