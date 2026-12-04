@@ -179,6 +179,33 @@
 #   system 0x8000, fade 0x80000. A bit with no name is told by its number.
 #   The bit at 0x53B (bit 4) was set in 10 of the 13 looks in which the main player's health read nothing, and in
 #   no other look of 407: seen in three runs now. The main player's death is still read from its health.
+# - the twenty-fifth read-only round (2026-12-04; one run of the camera's plan). Confirmed by the rule below: the
+#   menus' open kinds (the reader read the number in 433 frames: something in the spans of the three menus the
+#   tester opened, of the maps of two travels and of the quit, and nothing in the eight spans between, mounted, on
+#   foot and through the camera's steps; the watch of listed fields read the same number 4,102 times, from the
+#   title screen on, and saw the tester's menus one by one); and the main player's ride state (the reader read it
+#   in 425 frames: something in the stretch the run began mounted, in the two mounts' spans and on the ride to
+#   the invader, nothing in the eight spans on foot; the watch beside it agrees span by span). The ride state
+#   took five values in all, nothing on foot among them: what the others say (getting on, getting off) is not
+#   known, and no table of its values is written yet.
+#   The open kinds' bits by this run, beside the six of the twenty-fourth: 0x1 beside 0x10 on the Equipment page
+#   (a page of the main menu), and 0x20 alone for some eight seconds, which the tester has been asked about. At
+#   the title screen and through the first load the number read nothing.
+#   Leads for the camera, from the search by what a camera's transform must be: the camera's object points, at 0x8
+#   and again at 0x10, at an object that holds sixteen fractions at 0x10 which read, by rows, as the camera's own
+#   transform: three unit axes at right angles and a position (the first cross the second is the third; the
+#   third pointed at the main player in 46 looks of 46; the position lay 2 to 20 m from it in 43; in the turn's
+#   span the third axis's heading grew twelve times, never shrank, and went once round; in the look's span its
+#   height rose and fell and swung by half; in the walk's span the position moved with the player in 6 looks of
+#   6). Read by columns, or as the inverse, the same block failed a statement each time. Just after it, at 0x50,
+#   a fraction between 0.6 and 1.2 that never changed, and at 0x54 one above 1.2: the field of view and, likely,
+#   the picture's width over its height. Bound below as leads through the pointer at 0x8; the object behind 0x10
+#   holds the same at the same places, and the one behind 0x8 holds the transform again at 0x70.
+#   Not found: how a summoned spirit and an NPC invader are told. Of 9,649 sightings of the 48 nearest characters
+#   all read type 5 but four, of type 7, in two frames; with a spirit beside the tester and an invader that killed
+#   the main player, no character of another type stood among them. They are likely not in the near list at all.
+#   The search for where they are listed read the manager's first 4 KiB and 48 objects behind it and found
+#   nothing; the manager's known fields lie far beyond that (0x10EF8 to 0x1F1E8).
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -388,7 +415,7 @@ copy_size = 0x800
 status = "lead"
 [class.player_character.fields]
 locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed" }
-ride_state = { off = 0x7C8, ty = "u32", group = "player" }
+ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed" }
 
 [class.character_parts]
 copy_size = 0x70
@@ -433,7 +460,20 @@ distance = { off = 0x8, ty = "f32", group = "world", status = "confirmed" }
 copy_size = 0x100
 status = "lead"
 [class.menus.fields]
-open_kinds = { off = 0x1C, ty = "u32", group = "ui" }
+open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed" }
+
+[class.camera]
+copy_size = 0x18
+status = "lead"
+[class.camera.fields]
+view = { off = 0x8, ty = "ptr", group = "camera" }
+
+[class.view]
+copy_size = 0x58
+status = "lead"
+[class.view.fields]
+matrix = { off = 0x10, ty = "mat4f", group = "camera" }
+fov = { off = 0x50, ty = "f32", group = "camera" }
 
 [class.loading]
 copy_size = 0x100
