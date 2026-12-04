@@ -84,7 +84,7 @@ TEST_CASE("K3: the open units equal tests/knowledge/unlock.toml for each fixture
       CHECK(std::set<std::string>(given.begin(), given.end()).size() == open.size());
     }
   }
-  CHECK(rows == 9 * (14 + 7));
+  CHECK(rows == 9 * (15 + 8));
 }
 
 TEST_CASE("K3: a unit carries its segment's route, the library's topics and the text of the version given") {

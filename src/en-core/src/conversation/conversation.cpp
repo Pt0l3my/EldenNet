@@ -203,6 +203,9 @@ struct Active {
   };
   std::vector<ShownUnit> shown_units;
   std::vector<std::string> knowledge_last;
+  // What the persona remembers of the Tarnished, for its file's memory criteria (proposal 0008 §3 rule 4): the four
+  // counts as the store held them when the conversation opened, the same to its last line.
+  Recall recall;
   bool framed = false;
 };
 
@@ -552,9 +555,9 @@ struct Conversation::Impl {
       talk.cued = cue->second;
       talk.topic_slots = kTopicLinesMax - 1;
     }
-    t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen);
+    t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
     for (const KnowledgeLine& l : t.lines) t.texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
-    t.self = model->self_lines(conv->persona, fs, k->world, seen);
+    t.self = model->self_lines(conv->persona, fs, k->world, seen, conv->recall);
     return t;
   }
 
@@ -766,6 +769,11 @@ struct Conversation::Impl {
     a.box_open = true;
     a.box_draft = kept_draft(p.id);
     a.idle_from = now;
+    if (const StorePath* st = in->world.store) {
+      const auto f = st->facts().find(p.id);
+      const auto counts = recall_counts(f != st->facts().end() ? &f->second : nullptr);
+      a.recall = Recall{counts[0], counts[1], counts[2], counts[3], false};
+    }
     // Rule 0: the persona's own line, already committed as its own NpcSaid, is the conversation's first NPC turn.
     // The box's history strip shows it too, as the line the Tarnished answers.
     if (answering != nullptr) {

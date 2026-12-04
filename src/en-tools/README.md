@@ -363,12 +363,17 @@ and `home`) until the content has its index of characters.
   `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN10; errors, warnings and reports), then a line of counts.
   No finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry or an NPC's
   knowledge file whose `review` is empty or `pending` is refused for a release (PL12), so text nobody has reviewed
-  never ships. KN8 allows the words of `lexicon/public.toml` beside a text's own lexicon. Exit codes: 0 no error
-  (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
+  never ships. KN8 allows the words of `lexicon/public.toml` beside a text's own lexicon. Every rule reads a memory
+  term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of memory terms alone for no criterion.
+  Exit codes: 0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
   or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with
-  the shipped content it is laid over. The shipped content's own is `tests/knowledge/golden/unlock.txt`. A difference is printed as the lines one side lacks, under their NPC, state and unit.
+  the shipped content it is laid over. The shipped content's own is `tests/knowledge/golden/unlock.txt`. A
+  difference is printed as the lines one side lacks, under their NPC, state and unit. Each state lists a stranger's
+  reading first; a line that starts with `~` is a unit only what the NPC remembers of the Tarnished opens (a memory
+  term of proposal 0008: `met`, `attacked`, `beside`, `saw_fall`), shown as it stands with every such term read in
+  its favour, so a reviewer sees the most familiarity can add at each state.
   Exit codes: 0 it agrees or was written, 1 it differs, 2 usage or an input that cannot be read.
 
 The lint also reports what the build accepted and says so (KN1): a tie to the track of a persona the player has

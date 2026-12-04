@@ -283,6 +283,47 @@ TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarn
   CHECK(shown_after("Do the moths trouble your lamp?") == "crossroads:fact moths:rumour");
 }
 
+TEST_CASE("store path: a memory term reads the facts as they stood when the conversation opened (proposal 0008)") {
+  // The keeper's file with one invented unit it tells only one it has spoken with before.
+  std::vector<ContentFile> files = content_with_overrides();
+  bool added = false;
+  for (ContentFile& f : files) {
+    if (f.path != "knowledge/npcs/lantern_keeper.toml") continue;
+    f.text += "\n[[segment]]\nid = \"moths\"\nwhen = [\"met >= 1\"]\ncertainty = \"rumour\"\ntopics = [\"moth\", \"wick\"]\n"
+              "text = \"An invented line of moths at the wick.\"\n";
+    added = true;
+  }
+  REQUIRE(added);
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  REQUIRE(s.core.load_content(files, Realm::Eval).empty());
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.state().gate_open);
+  // A first talk: nothing is remembered, and the unit stays shut though its topic is named.
+  s.talk("Do the moths trouble your lamp?", "Hm.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));  // a loading screen ends the conversation
+  s.world(4);
+  // A later talk, past the ten minutes that would make the two one occasion: they have spoken once before.
+  s.world(11 * 60 * 4);
+  s.talk("And the moths, still?", "Hm.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(4);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  const auto shown = [&](const char* which) {
+    return one(*d, std::string("SELECT group_concat(json_extract(c.value, '$.unit'), ' ') FROM conversations, "
+                               "json_each(conversations.shown_context) AS c WHERE json_extract(c.value, '$.unit') IS NOT NULL "
+                               "AND conversations.id = (SELECT ") + which + "(id) FROM conversations)");
+  };
+  REQUIRE(one(*d, "SELECT count(*) FROM conversations") == "2");
+  CHECK(shown("min") == "crossroads");
+  CHECK(shown("max") == "crossroads moths");
+}
+
 TEST_CASE("store path: a reply's pages end where their text does, counted as SQLite counts it (code points)") {
   // The trim cuts a reply across the cut at its last kept page's end with SQLite's substr() (MEM §9.6's T1), so each
   // end, the first page's included, is the text's length in code points to that page: an accent counts once.

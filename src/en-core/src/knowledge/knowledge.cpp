@@ -306,6 +306,24 @@ struct KnowledgeBuilder {
         prog.push_back(Op{runes ? Op::Code::Runes : Op::Code::Journey, static_cast<std::uint32_t>(n)});
         return;
       }
+      if (t.text == "met" || t.text == "attacked" || t.text == "beside" || t.text == "saw_fall") {
+        // A memory term (proposal 0008): one of four counts the engine folds, against a number. Only where 0008 §3
+        // rule 3 allows it: a `known` or `self` segment of an NPC's own file.
+        const std::uint32_t which = t.text == "met" ? 0u : t.text == "attacked" ? 1u : t.text == "beside" ? 2u : 3u;
+        if (use != Use::Segment && use != Use::SelfSegment) {
+          fail(t.col, "a memory term stands only in a known or self segment of an NPC's own file (proposal 0008)");
+        }
+        if (!expect(Token::Kind::Ge, "a memory term takes >= and a number")) return;
+        if (peek().kind != Token::Kind::Int) {
+          fail(peek().col, "a memory term takes >= and a number");
+          return;
+        }
+        const long n = std::stol(take().text);
+        if (n < 1 || n > 999) fail(t.col, "a memory term takes 1 to 999");
+        prog.push_back(Op{Op::Code::Recall, (static_cast<std::uint32_t>(n) & kRecallCountMask) |
+                                                (which << kRecallWhichShift) | (negated % 2 != 0 ? kRecallNegated : 0u)});
+        return;
+      }
       const std::string name = t.text;
       if (name == "flag" || name == "boss") {
         const auto a = string_arg();
@@ -513,7 +531,17 @@ struct NpcEval {
   std::size_t content = 0;       // its content stage: the last stage up to the active one that shows and whose when holds
   std::size_t content_when = 0;  // that stage's program, for MEM §7.4
   std::vector<std::optional<Certainty>> knows;  // per world stage
+  Recall recall;                                // what it remembers of the Tarnished (proposal 0008)
 };
+
+// A memory term for an NPC (proposal 0008). In the favouring reading the term holds where it stands plainly and
+// fails where it stands under `!`, so the criterion reads as its most open; with no NPC, nothing is remembered.
+Tri recall_term(std::uint32_t a, const Recall& r) {
+  if (r.favour) return (a & kRecallNegated) != 0 ? Tri::F : Tri::T;
+  const std::uint32_t n = a & kRecallCountMask;
+  const std::uint32_t have[4] = {r.met, r.attacked, r.beside, r.saw_fall};
+  return have[(a >> kRecallWhichShift) & 3u] >= n ? Tri::T : Tri::F;
+}
 
 struct KnowledgeEval {
   const std::vector<std::vector<KnowledgeOp>>& programs;
@@ -580,6 +608,9 @@ struct KnowledgeEval {
           break;
         case KnowledgeOp::Code::Since:
           st.push_back(npc != nullptr && npc->tracked && npc->content >= op.a ? Tri::T : Tri::F);
+          break;
+        case KnowledgeOp::Code::Recall:
+          st.push_back(recall_term(op.a, npc != nullptr ? npc->recall : Recall{}));
           break;
         case KnowledgeOp::Code::Not:
           if (!st.empty()) st.back() = kleene_not(st.back());
@@ -1709,11 +1740,12 @@ struct KnowledgeUnits {
   std::vector<KnownLine> lines;  // known(P), with the news segments that give each item
 
   KnowledgeUnits(const Knowledge& knowledge, std::size_t subject, const FlagState& fs, const WorldView& view,
-                 std::span<const Seen> seen)
+                 std::span<const Seen> seen, const Recall& recall = {})
       : k(knowledge),
         e{k.programs_, k.stage_when_, k.stages_, k.regions_, k.catalogue_, fs, std::vector<std::optional<Tri>>(k.stages_.size())} {
     for (std::size_t x = 0; x < k.stages_.size() && x < view.stages.size(); ++x) e.world[x] = view.stages[x];
     npc.knows.assign(k.stages_.size(), std::nullopt);
+    npc.recall = recall;
     if (subject < k.personas_.size() && subject < view.personas.size()) {
       settle_content(npc, k.personas_[subject], view.personas[subject], e);
     }
@@ -1767,9 +1799,41 @@ struct KnowledgeUnits {
 };
 
 CriteriaView Knowledge::criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
-                                 std::uint8_t spoiler, std::span<const Seen> seen) const {
-  KnowledgeUnits u(*this, subject, fs, view, seen);
+                                 std::uint8_t spoiler, std::span<const Seen> seen, const Recall& recall) const {
+  KnowledgeUnits u(*this, subject, fs, view, seen, recall);
   return u.level(c, spoiler);
+}
+
+bool Knowledge::unconditional(const Criteria& c, std::size_t i) const {
+  if (i >= c.programs.size() || c.programs[i] >= programs_.size()) return false;
+  // The program over what no playthrough decides: a constant, and a memory term in the unit's favour; every other
+  // term is Unknown.
+  std::vector<Tri> st;
+  for (const KnowledgeOp& op : programs_[c.programs[i]]) {
+    switch (op.code) {
+      case KnowledgeOp::Code::Const:
+        st.push_back(op.a != 0 ? Tri::T : Tri::F);
+        break;
+      case KnowledgeOp::Code::Recall:
+        st.push_back(recall_term(op.a, kRecallFavour));
+        break;
+      case KnowledgeOp::Code::Not:
+        if (!st.empty()) st.back() = kleene_not(st.back());
+        break;
+      case KnowledgeOp::Code::And:
+      case KnowledgeOp::Code::Or: {
+        if (st.size() < 2) return false;
+        const Tri b = st.back();
+        st.pop_back();
+        st.back() = op.code == KnowledgeOp::Code::And ? kleene_and(st.back(), b) : kleene_or(st.back(), b);
+        break;
+      }
+      default:
+        st.push_back(Tri::U);
+        break;
+    }
+  }
+  return st.size() == 1 && st.back() == Tri::T;
 }
 
 namespace {
@@ -1791,12 +1855,12 @@ void append(std::vector<std::string>& to, const std::vector<std::string>& from) 
 }  // namespace
 
 std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                            std::span<const Seen> seen) const {
+                                            std::span<const Seen> seen, const Recall& recall) const {
   std::vector<OpenUnit> out;
   const KnowledgePersona* who = subject_at(subject);
   const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
   if (file == nullptr) return out;
-  KnowledgeUnits u(*this, subject, fs, view, seen);
+  KnowledgeUnits u(*this, subject, fs, view, seen, recall);
 
   // The version of `part` that holds under the levels above it: the last in file order whose whole chain holds at
   // its own effective spoiler (O172). None: the part is silent.

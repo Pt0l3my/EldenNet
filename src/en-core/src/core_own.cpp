@@ -152,9 +152,13 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   }
   // Block 7's knowledge lines and block 3's later truths, as a reply's (MEM §5.4; proposal 0006 §5), with no talk: the
   // `always` lines alone, no line by topic and no offer, and what the store holds the persona to have been told.
+  // An own line is no conversation: what the persona remembers is read as the store holds it now (proposal 0008).
   std::vector<Seen> seen;
+  Recall recall;
   if (store_.mode() == StorePath::Mode::Open) {
     if (const auto f = store_.facts().find(p.id); f != store_.facts().end()) {
+      const auto counts = recall_counts(&f->second);
+      recall = Recall{counts[0], counts[1], counts[2], counts[3], false};
       for (const auto& [item, word] : fact_pairs(f->second, fact::kWorldSeen)) {
         const Certainty c = word == "fact" ? Certainty::Fact : word == "belief" ? Certainty::Belief : Certainty::Rumour;
         seen.push_back(Seen{item, c});
@@ -162,12 +166,12 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     }
   }
   const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, TurnTalk{},
-                                                                            seen);
+                                                                            seen, recall);
   std::vector<KnowledgeText> known_texts;
   for (const KnowledgeLine& l : known_lines) {
     known_texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
   }
-  const std::vector<std::string> self = knowledge_.self_lines(persona, flags_, known_.world, seen);
+  const std::vector<std::string> self = knowledge_.self_lines(persona, flags_, known_.world, seen, recall);
   ctx.knowledge = known_texts;
   ctx.self_lines = self;
   ctx.unasked = &task;
