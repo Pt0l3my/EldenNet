@@ -373,6 +373,10 @@ find it ready (0006 §10 step 3 waits for S6 and for the personas themselves):
   gained lines (270, none changed); 56 of 56 tests, with no prompt golden, T2 table, cue table or scenario moved.
 - **The sheet's generator** (kept outside the repository) takes `--pending` and lists only what waits for a review.
 
-Still open with the owner: the review of the B3 sheet. Next in the library, when the personas of v0.5 are in hand:
+**The owner's answer on B3 (the same day):** accepted as written, with the remark that these batches are an example
+on selected content and that many more creatures and places are to come, which is so (the kit's §5). The seven
+entries and Kalé's file record `review = "B3-first-meetings"`, and a release passes the knowledge lints again.
+
+Nothing is open with the owner. Next in the library, when the personas of v0.5 are in hand:
 their own files, and with them `places/liurnia`, `places/caelid`, `places/roundtable` and `peoples/recusants`.
 
