@@ -690,3 +690,7 @@ and the Shattering. What is left at these levels is thin without names (the hous
 `history`) or without the game's item names (`things`): both are questions for the owner when the roster needs
 them, not ground to write around. The next batches are better spent on the roster's first characters, once the
 personas arrive, than on more unlinked ground.
+
+**A seventh rewording in B8, after its merge.** The Engine session asked what holds "Few priests are left ... those
+who still pray do it alone" (`churches#priests`); nothing does, so the line says what is seen: most churches have no
+priest now, and stand open to whoever passes. The review's question caught six such clauses and missed this one.
