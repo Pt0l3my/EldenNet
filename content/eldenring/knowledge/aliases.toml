@@ -24,7 +24,7 @@ says  = ["highway", "path", "way north"]
 topic = "road"
 
 [[alias]]
-says  = ["money", "cost", "costs"]
+says  = ["money", "cost"]
 topic = "runes"
 
 [[alias]]

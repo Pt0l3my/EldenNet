@@ -175,7 +175,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // B2 to B7: thirty-nine entries in thirty-one files, by path; each drafted with help, none above spoiler 1, and
   // none of them a fixture's. B2's to B5's carry the owner's review by their sheets' names (PL12): B4's six and B5's
   // five by their own, the seven whose texts N1 reworded with the map's names (O191) by N1's, and of B2's nine and
-  // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six wait for theirs.
+  // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six carry Lore's, as the
+  // owner delegated the review of descriptions on 2026-12-04, by their sheet's name too.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
@@ -190,7 +191,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
                     in(".misbegotten.") || in(".shattering.");
     const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
-    const char* sheet = b7   ? "pending"
+    const char* sheet = b7   ? "B7-tarnished-ground"
                         : b6 ? "B6-basics"
                         : n1 ? "N1-names"
                         : b3 ? "B3-first-meetings"

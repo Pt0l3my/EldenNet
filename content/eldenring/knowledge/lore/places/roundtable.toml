@@ -1,8 +1,8 @@
 # The library: places / roundtable (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
 # roads). Our own words, written from the research note docs/authoring/lore/places/roundtable.md and never from the
 # game's text. The Hold as Tarnished speak of it, with no one in it named; what the Fingers ask there is spoiler 1 and
-# waits until the journey is under way (one Great Rune held). Its later changes wait for verified flags. Every field
-# waits for the owner's review (PL12).
+# waits until the journey is under way (one Great Rune held). Its later changes wait for verified flags. Reviewed by
+# Lore on 2026-12-04, as the owner delegated that day (docs/lore/reviews/B7-tarnished-ground.md; PL12).
 schema = 1
 
 [[entry]]
@@ -15,7 +15,7 @@ src     = ["lore-note:places.roundtable.hold"]
 lexicon = ["Roundtable", "Hold", "Two", "Fingers"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B7-tarnished-ground"
 text    = "Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them."
 
   [[entry.part]]

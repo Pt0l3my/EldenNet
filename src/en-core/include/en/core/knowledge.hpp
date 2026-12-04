@@ -385,6 +385,7 @@ struct TurnTalk {
 struct TopicAlias {
   std::vector<std::string> says;  // the words or phrases that stand for it
   std::string topic;
+  std::size_t line = 0;           // its table's line in the file, for the lint (KN11)
 };
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
@@ -554,6 +555,8 @@ class Knowledge {
 [[nodiscard]] std::vector<std::string> topic_words(std::string_view text);
 [[nodiscard]] bool topic_in(std::string_view term, std::span<const std::string> words,
                             std::span<const TopicAlias> aliases = {});
+// Whether two words or phrases are one to that matching (`mage` and `mages` are): KN11 reads the aliases by it.
+[[nodiscard]] bool same_topic(std::string_view a, std::string_view b);
 
 // The "you, now" line of block 9 (NPC §7.3; O35): the words after "You, now:", or empty when the persona is unhurt,
 // not fighting and not afflicted, so a calm prompt pays nothing. The wounds from its HP by DESIGN §5.5's bands (at 75,
