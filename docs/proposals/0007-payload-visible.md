@@ -1,8 +1,8 @@
 # Proposal 0007: A call's payload visible to the player
 
-**Status: proposed 2026-12-04, from the owner's answer to O183. Its questions are O184 to O187 (§7).** Where this text
-and the designs differ, the designs hold. A bare §n is a section of this proposal; PAGES, NPC, ARCH and DESIGN are
-EldenNet's design documents. Evidence: AI › Requests (PAGES §4.6.2), Workshop (PAGES §4.7), the pages' invariant 1
+**Status: decided 2026-12-04: O184 (a), O185 (b), O186 (a) and O187 (a); folded into PAGES the same day (§8).** Where
+this text and the designs differ, the designs hold. A bare §n is a section of this proposal; PAGES, NPC, ARCH and DESIGN
+are EldenNet's design documents. Evidence: AI › Requests (PAGES §4.6.2), Workshop (PAGES §4.7), the pages' invariant 1
 (PAGES §3), the spoiler rules SP1 and SP8 (PAGES §4.8), the privacy rules PV4 and PV5 (PAGES §4.9), the calls record
 (`calls.hpp`), and O181's Recall line (NPC §8.2 step 1; WHY§843).
 
@@ -79,3 +79,10 @@ too": the prompt and the Recall line visible to every player in a call's details
   long text reads more easily.
 - **O187. The answer as it came.** (a) the whole answer as it arrived, the Recall line and every removal marked, beside
   what was shown (recommended); (b) only the Recall line beside what was shown.
+
+## 8. Decided (2026-12-04)
+
+The owner answered the same day: every call (O184 a); no guard, in the owner's words "the payloads are supposed to he
+seen 100%, the user can show now the check" (O185 b); both views (O186 a); the whole answer as it came (O187 a). So §4's
+confirmation and ribbon are dropped: the section opens like any other part of the drawer, and §6's second risk is the
+owner's to take. PAGES §3 invariant 1, §4.6.2, SP1 and PV4 carry it, by dated notes; roadmap S13.2.k builds it.

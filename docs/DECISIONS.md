@@ -3770,17 +3770,20 @@ are decided the build keeps slice 13's Developer-only drawer column, and PAGES' 
 
 ## O184
 
-**Proposal 0007: which calls show their payload?** · *2026-12-04 · Open*
+**Proposal 0007: which calls show their payload?** · *2026-12-04 · Decided by the owner*
 
 **Question.** Proposal 0007 §4 shows a call's payload in AI › Requests' row drawer. **Options:** (a) every call:
 conversation replies, own lines, barks and their pools, memory jobs, decisions and the self-test; (b) conversation
 replies alone. **Recommended:** (a), the owner's "or another payload": every call the record lists is a payload.
 
+**Owner's words.** "Every call (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): every call the record
+lists shows what was sent and what came back.
+
 **Follows from.** O183; proposal 0007 §2, §4.
 
 ## O185
 
-**Proposal 0007: the spoiler guard on a payload** · *2026-12-04 · Open*
+**Proposal 0007: the spoiler guard on a payload** · *2026-12-04 · Decided by the owner*
 
 **Question.** A prompt is grounded on the playthrough (O86), but it also carries what the NPC keeps from the Tarnished:
 its private self (block 3), its affairs and what it knows (blocks 5b and 7), and the unlock text of a stage the player
@@ -3788,23 +3791,32 @@ has reached without hearing it. **Options:** (a) a "may contain spoilers" confir
 Spoilers ribbon while the section is open, as Workshop's (SP8); (b) no guard; (c) with Developer views alone, as
 today. **Recommended:** (a): the player sees it whenever they wish, and is told once what it may hold.
 
+**Owner's words.** "No guard, the payloads are supposed to he seen 100%, the user can show now the check." (question
+dialog, 2026-12-04). **Outcome.** (b): no confirmation and no Spoilers ribbon; the section opens like any other part of
+the drawer.
+
 **Follows from.** O183; proposal 0007 §4, §6; SP8.
 
 ## O186
 
-**Proposal 0007: in which views?** · *2026-12-04 · Open*
+**Proposal 0007: in which views?** · *2026-12-04 · Decided by the owner*
 
 **Question.** **Options:** (a) both, in game and in the browser, as every page of EldenNet's; (b) the browser alone,
 where long text reads more easily. **Recommended:** (a), since the pages are one set in both views (PAGES §3).
+
+**Owner's words.** "In game and browser (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): both views.
 
 **Follows from.** O183; proposal 0007 §4; PAGES §3.
 
 ## O187
 
-**Proposal 0007: the answer as it came, or only its Recall line?** · *2026-12-04 · Open*
+**Proposal 0007: the answer as it came, or only its Recall line?** · *2026-12-04 · Decided by the owner*
 
 **Question.** **Options:** (a) the whole answer as it arrived, with the Recall line and each removal of the speech
 pipeline marked, beside what was shown; (b) only the Recall line beside what was shown. **Recommended:** (a): it is
 the payload that came back, and it shows why a line was cut or regenerated.
+
+**Owner's words.** "Whole reply (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): the whole answer as it
+arrived, the Recall line and each removal marked, beside what was shown.
 
 **Follows from.** O183; proposal 0007 §2, §4; NPC §8.2.
