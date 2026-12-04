@@ -698,3 +698,19 @@ priest now, and stand open to whoever passes. The review's question caught six s
 **Three more in B9, the same way.** "Sends few of them out", "Some Tarnished ride" and "Common folk cast them
 out" each claimed more than is held; the sheet lists what they say now. Two of the three came from the primer:
 a primer claim labelled GK is still to be asked "what holds this?" before it becomes a line.
+
+## 25. The five personas after Kalé: what waits on what (2026-12-04)
+
+The Engine session named the next work: knowledge files for Boc, Alexander, Blaidd, Patches and Varré, Boc first.
+Three things stand before a file can land:
+
+1. **The names** (a question to the owner, asked 2026-12-04): whether lines may use the six personas' names, plain
+   and without the game's epithets (recommended), with epithets, or not at all.
+2. **A persona file for each** (the Engine session's): the loader reads a knowledge file only for an id that has a
+   profile. Stubs are asked for; the full files follow O193's answer.
+3. **A stage track** for anything that changes with a character's steps. Until then a file holds only what is true
+   of the character at every stage; the rest is listed in each note under "Waits". Later steps need S6.
+
+Boc's note and draft are in `docs/authoring/lore/npcs/boc.md`: his craft and his kin in his own words, nine links
+as fact and five as rumour (nineteen units), and what waits. Notes for NPC files live under `npcs/` beside the
+library's categories.
