@@ -64,3 +64,25 @@ topic = "demi-human"
 [[alias]]
 says  = ["seashore", "sands"]
 topic = "shore"
+
+# ---- B4 ----
+
+[[alias]]
+says  = ["mausoleum", "crypt"]
+topic = "tomb"
+
+[[alias]]
+says  = ["peasants", "townsfolk", "ordinary folk"]
+topic = "commoners"
+
+[[alias]]
+says  = ["nobility", "aristocrat", "lords and ladies"]
+topic = "noble"
+
+[[alias]]
+says  = ["sellsword", "hired sword"]
+topic = "mercenary"
+
+[[alias]]
+says  = ["revolt", "rebellion", "rebelled"]
+topic = "uprising"

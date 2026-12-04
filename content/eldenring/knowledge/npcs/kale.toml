@@ -1,16 +1,17 @@
 # Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout. The owner
 # reviewed it on 2026-12-04, first on the grassland sheet and then, with the links B3 added (the hill road, the river,
-# the shore, the tower, the demi-humans), on docs/lore/reviews/B3-first-meetings.md. First his own lines for two
-# pieces of news (moved from his persona file's ties, word for word); then what block 7 gives him: three things always
-# (his trade, what a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona
-# file named map so: kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
-# kb.limgrave.east_woods_howl a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`,
-# kb.kale.road_trade `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's
-# account is his own.
+# the shore, the tower, the demi-humans), on docs/lore/reviews/B3-first-meetings.md. The links B4 added since
+# (soldiers, common folk and nobles as he sees them on the road; the southern headland and the misbegotten as rumour)
+# wait for the next review, so the file is pending again. First his own lines for two pieces of news (moved from his
+# persona file's ties, word for word); then what block 7 gives him: three things always (his trade, what a Tarnished
+# is, the roads) and the rest only when the talk touches it. The six keys his persona file named map so: kb.kale.self
+# is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`, kb.limgrave.east_woods_howl a link of
+# `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`, kb.kale.road_trade `road_trade`. He
+# links nothing that tells of the road traders as a stranger would: his people's account is his own.
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "B3-first-meetings"
+review  = "pending"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -71,7 +72,8 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.places.limgrave.roads#lie", "lore.places.limgrave.roads#soldiers",
              "lore.places.limgrave.castle#base", "lore.powers.grace.tarnished#claim",
-             "lore.powers.grace.tarnished#returning", "lore.places.stormhill.hill"]
+             "lore.powers.grace.tarnished#returning", "lore.places.stormhill.hill",
+             "lore.peoples.soldiery.hosts", "lore.peoples.commoners.folk", "lore.peoples.nobles.wandering"]
 
 # What the road says: held as rumour, and the castle's later versions only once the news of its fall has reached him.
 [[segment]]
@@ -82,7 +84,8 @@ priority  = 40
 link      = ["lore.places.limgrave.east_woods", "lore.places.limgrave.castle#lord",
              "lore.places.limgrave.castle#warden", "lore.places.limgrave.roads#dragon",
              "lore.powers.grace.tarnished#hunters", "lore.places.limgrave.river", "lore.places.limgrave.shore",
-             "lore.places.stormhill.tower", "lore.peoples.demi_humans.packs"]
+             "lore.places.stormhill.tower", "lore.peoples.demi_humans.packs",
+             "lore.places.weeping_peninsula.headland", "lore.peoples.misbegotten.servants"]
 
 # How he trades, and what the land pays in.
 [[segment]]
