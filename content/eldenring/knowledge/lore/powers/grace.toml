@@ -42,7 +42,7 @@ text    = "The Tarnished follow a gold light that others cannot see, and call it
 
   [[entry.part]]
   id      = "rest"
-  topics  = ["rest", "resting", "gathers"]
+  topics  = ["resting", "to rest", "can rest", "site of grace"]
   text    = "Grace gathers at certain places, where a Tarnished can rest, and points onward from them."
 
   [[entry.part]]
