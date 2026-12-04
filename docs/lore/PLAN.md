@@ -242,8 +242,8 @@ pre-screen's wider lexicon (§9.4); the F11 World tab's units; plugins' entries 
   a text's own lexicon, and PL6 can read the same list.
 - **Differs from the design, for D1:** the aliases file is a list of `[[alias]]` tables (`says`, `topic`), so that
   several words and a phrase can stand for one topic, where MEM §5.4 sketches a flat map.
-- **Point 6** (criteria that read what an NPC remembers): drafted as `docs/lore/drafts/memory-criteria.md`, four
-  atoms over the facts the engine folds, narrowing only; it waits for its proposal number and the owner.
+- **Point 6** (criteria that read what an NPC remembers): proposal 0008 (`docs/proposals/0008-memory-criteria.md`), four
+  atoms over the facts the engine folds, narrowing only; its questions are O188 to O190, for the owner.
 - **From the Engine session's v0.4 slice 4** (speaking up; merged into `feat/lore` at e721f76): two inputs of MEM
   §12.14's `fold_trusted` are kept in RAM only, the journey's first flag frame (with whether it came under 60 s of
   play) and the time of "Forget this NPC". After a reload the base stage is untrusted until its next change, and a
