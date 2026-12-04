@@ -283,6 +283,11 @@ the conversation part B's (above); the core holds both.
   order from v0.3); `Stop` (a hit later) cancels it, and the reply ends at the sentence before. The sanitizer's
   `Flow::Stop` (a run-on, the 4 KB cap) cancels too; `IntentOnly` (a trailer) ends the sentences and reads on for the
   intent. The pager's `Take::Full` or `Take::Over`, whichever comes first, fills the reply and cancels the stream.
+  The reply's Recall line (O181), which the sanitizer drops, goes to the calls' record once whole (a `CallNote` of
+  kind `RecallLine`, for the reply's trace; nothing else keeps it); a reply whose stream ends with a closed Recall line
+  and no sentence after it regenerates once with no reminder, then deflects, as a first sentence's hard hit does; so
+  does one the opener rule left with interjections alone (the lint's `end()`, WHY§809). The provider's path stays
+  for a provider's own failures, and for a reply that gave no sentence for no reason of its own text.
 - **Pages.** Each step pumps the reply: page 1 is asked for once a sentence is in (the pager may wait 250 ms for a
   second that fits), and the next when a page's hold ends (`clamp(1200 + 55 × chars, 2000, 6500)`, 400 ms more after
   "..."; Tab's Skip no sooner than 300 ms after its first frame). `Page::last` is set only on a page sealed after the
@@ -293,7 +298,8 @@ the conversation part B's (above); the core holds both.
   (commit on display).
 - **The tally.** Whenever a reply ends (its last page, a cut-off, a failure, a hold dropped), the conversation keeps
   its lint's tally (the opener used, each tic's count, the tic spent most recently, the told name's uses) and hands it
-  to the next reply's lint and prompt: block 11 notes that one tic, the newest, beside the reminder (70 tokens at most).
+  to the next reply's lint and prompt: block 11 notes that one tic, the newest, beside the reminder, after its Recall
+  ask (O181; 130 tokens at most).
 - **The stubs** (`stubs.hpp`) stay for the tests that want a reply's path without the real rules: the conversation's
   rig and `test_core_wiring.cpp` build a `Conversation` or `Core(SpeechParts)` on `StubSpeech`.
 

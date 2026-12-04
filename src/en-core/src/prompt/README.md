@@ -58,7 +58,10 @@ hard cap). Engine's ruling on the two blocks whose fields could pass their caps 
   speech_content.hpp): past its cap it is an error for shipped and test content, and a warning for the player's own
   files, which still render under the hard cap. The prompt goldens' fixtures are held to it too (`golden check`).
 - **Block 11** rose from 40 to 70 tokens and carries one tic note at most, the newest, beside the reminder: the ask
-  (about 26), a note (about 20) and a reminder (about 12) fit.
+  (about 26), a note (about 20) and a reminder (about 12) fit. Since O181 it opens with the Recall ask (one line
+  beginning "Recall:", what the Tarnished's line takes for granted and whether the memory above holds it, then the
+  reply; about 56 tokens more), and its cap is 130; block 6's falls from 900 to 840, so the caps still sum to 3,490.
+  The sanitizer drops the Recall line before anything shows (NPC §8.2 step 1).
 
 **An own line** (v0.4; NPC §7.8): a context with `unasked` set renders blocks 1 to 9 as a reply does, nothing for block
 10, and `prompts/dialogue/11_unasked.j2` for block 11, against its own cap of 120 tokens. That part is optional at load

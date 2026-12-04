@@ -182,7 +182,7 @@ TEST_CASE("block_tokens: one block's estimate, rendered alone; the cap table's s
   none.record = nullptr;
   CHECK(prompt->block_tokens(none, Block::Identity).error().why == PromptRefusal::NoRecord);
   CHECK(kBlocks[static_cast<std::size_t>(Block::Identity)].cap == 120);
-  CHECK(kBlocks[static_cast<std::size_t>(Block::Task)].cap == 70);
+  CHECK(kBlocks[static_cast<std::size_t>(Block::Task)].cap == 130);  // the Recall ask (O181)
   CHECK(kBlockCapsSum == 3490);
 }
 
@@ -257,8 +257,8 @@ TEST_CASE("the trim: block 6's oldest first, keeping the last two exchanges, the
   auto r = prompt->report(c);
   REQUIRE(r);
   CHECK(r->earlier_trimmed == 6);
-  CHECK(r->exchanges_trimmed == 4);  // block 6 to its 900 tokens: 4 exchanges of ~192 tokens remain
-  CHECK(r->blocks[static_cast<std::size_t>(Block::History)].tokens <= 900);
+  CHECK(r->exchanges_trimmed == 4);  // block 6 to its 840 tokens: 4 exchanges of ~192 tokens remain
+  CHECK(r->blocks[static_cast<std::size_t>(Block::History)].tokens <= 840);
   CHECK(!r->blocks[static_cast<std::size_t>(Block::History)].over_cap);
   CHECK(r->nearby_trimmed == 0);
   const std::string text = all_text(r->prompt);

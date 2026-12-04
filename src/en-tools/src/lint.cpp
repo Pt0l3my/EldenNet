@@ -52,7 +52,9 @@ const en::gal::report::Vocabulary& spike_vocabulary();
 namespace {
 
 void lint_usage() {
-  std::fputs("usage: eldennet-engine lint --report <file> | --recording <file> | --gal <folder>\n", stderr);
+  std::fputs("usage: eldennet-engine lint --report <file> | --recording <file> | --gal <folder>\n"
+             "       eldennet-engine lint --knowledge <content folder> --states DIR [--release] (knowledge.cpp)\n",
+             stderr);
 }
 
 constexpr std::uintmax_t kMaxRecordingBytes = 512ull << 20;
@@ -177,7 +179,12 @@ int lint_gal(const std::filesystem::path& dir) {
 
 }  // namespace
 
+int run_lint_knowledge(int argc, char** argv);  // knowledge.cpp: the knowledge files' lints (proposal 0006 §9.3)
+
 int run_lint(int argc, char** argv) {
+  for (int i = 1; i < argc; ++i) {
+    if (std::string_view(argv[i]) == "--knowledge") return run_lint_knowledge(argc, argv);
+  }
   std::string path;
   bool recording = false;
   bool gal = false;

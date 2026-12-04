@@ -136,7 +136,7 @@ class PromptRenderer {
   [[nodiscard]] virtual proto::Expected<RenderedPrompt, PromptError> render(const DialogueContext& context) const = 0;
 };
 
-// The chat request for a rendered dialogue prompt: the dialogue slot, a reply, the two stop sequences; max_tokens (140)
+// The chat request for a rendered dialogue prompt: the dialogue slot, a reply, the two stop sequences; max_tokens (180)
 // and the temperature (0.8) are left to the slot's budget (en-llm's config.hpp).
 [[nodiscard]] inline proto::ChatRequest dialogue_request(RenderedPrompt prompt) {
   proto::ChatRequest request;

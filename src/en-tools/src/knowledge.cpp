@@ -1,0 +1,276 @@
+// eldennet-engine lint --knowledge and golden --unlock: the knowledge files' lints and the unlock golden (proposal
+// 0006 §9.3, §9.4; en-core's units_lint.hpp), over a content folder and the fixture flag states.
+//
+//   eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
+//   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [layers]
+//
+// Layers, for test content (each may be given more than once, read in order):
+//   --overrides DIR     a folder laid over the content as the player's overrides are (a test catalogue, the fixtures)
+//   --bind ID=FILE      a test-only persona: its row joins the index, its file is personas/ID.toml
+//   --characters FILE   profiles with no stage track, until the content has its index of characters: a TOML file of
+//                       [[character]] tables (id, at, home)
+//
+// lint prints every finding ("KN4 warn <file>:<line>: <key>: ...") and the errors of the content's own load; golden
+// compares the unlock golden with FILE, or rewrites it.
+//
+// Exit codes: 0 no error (warnings and reports are printed), or the golden agrees or was written; 1 an error, or the
+// golden differs; 2 a usage error, or an input that cannot be read.
+#include <algorithm>
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <toml.hpp>
+
+#include "en/core/content.hpp"
+#include "en/core/knowledge.hpp"
+#include "en/core/units_lint.hpp"
+#include "eval_run.hpp"    // read_content_folder
+#include "golden_run.hpp"  // read_file
+
+namespace {
+
+namespace fs = std::filesystem;
+using namespace en;
+using tools::read_content_folder;
+using tools::read_file;
+
+void knowledge_usage(bool golden) {
+  std::fputs(golden ? "usage: eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE\n"
+                      "                              [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n"
+                    : "usage: eldennet-engine lint --knowledge <content folder> --states DIR [--release]\n"
+                      "                            [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
+             stderr);
+}
+
+struct Args {
+  std::string content, states, golden, characters;
+  std::vector<std::string> overrides;
+  std::vector<std::pair<std::string, std::string>> binds;
+  bool release = false;
+  bool update = false;
+};
+
+struct World {
+  core::Knowledge knowledge;
+  std::vector<core::LintState> states;
+};
+
+// The content with its layers, built; its states read. Prints what fails and returns the exit code.
+std::optional<World> build(const Args& a, int& code) {
+  code = 2;
+  auto files = read_content_folder(a.content, core::ContentOrigin::Shipped);
+  if (!files) {
+    std::fprintf(stderr, "knowledge: %s\n", files.error().c_str());
+    return std::nullopt;
+  }
+  for (const std::string& dir : a.overrides) {
+    auto extra = read_content_folder(dir, core::ContentOrigin::Override);
+    if (!extra) {
+      std::fprintf(stderr, "knowledge: --overrides: %s\n", extra.error().c_str());
+      return std::nullopt;
+    }
+    for (core::ContentFile& f : *extra) files->push_back(std::move(f));
+  }
+  for (const auto& [id, file] : a.binds) {
+    const auto text = read_file(file, core::kContentFileMaxBytes);
+    if (!text) {
+      std::fputs("knowledge: --bind: the persona file cannot be read\n", stderr);
+      return std::nullopt;
+    }
+    // Its row joins the last index given (an overrides folder's, else a copy of the content's laid over it).
+    const std::string row = "\n[[persona]]\nid = \"" + id + "\"\nfile = \"personas/" + id + ".toml\"\n"
+                            "npc_params = [ { param = 81900, form = \"default\", expect_name_id = 0, verified = true } ]\n"
+                            "test_only = true\n";
+    core::ContentFile* index = nullptr;
+    for (core::ContentFile& f : *files) {
+      if (f.path == core::kPersonaIndexPath) index = &f;
+    }
+    if (index == nullptr) {
+      std::fputs("knowledge: --bind: the content has no index of personas\n", stderr);
+      return std::nullopt;
+    }
+    if (index->origin == core::ContentOrigin::Shipped) {
+      files->push_back(core::ContentFile{std::string(core::kPersonaIndexPath), index->text + row, core::ContentOrigin::Override});
+    } else {
+      index->text += row;
+    }
+    files->push_back(core::ContentFile{"personas/" + id + ".toml", *text, core::ContentOrigin::Override});
+  }
+  std::vector<core::KnowledgeSubject> characters;
+  if (!a.characters.empty()) {
+    const auto text = read_file(a.characters, core::kContentFileMaxBytes);
+    toml::parse_result parsed = text ? toml::parse(*text) : toml::parse("");
+    const toml::array* list = text && parsed ? parsed["character"].as_array() : nullptr;
+    if (list == nullptr) {
+      std::fputs("knowledge: --characters: a TOML file of [[character]] tables (id, at, home)\n", stderr);
+      return std::nullopt;
+    }
+    for (const toml::node& n : *list) {
+      const toml::table* t = n.as_table();
+      if (t == nullptr) continue;
+      core::KnowledgeSubject c;
+      c.id = (*t)["id"].value_or(std::string());
+      c.at = (*t)["at"].value_or(std::string());
+      if (const toml::array* home = (*t)["home"].as_array()) {
+        for (const toml::node& h : *home) c.home.push_back(h.value_or(std::string()));
+      }
+      characters.push_back(std::move(c));
+    }
+  }
+  code = 1;
+  auto pack = core::load_content(*files);
+  if (!pack) {
+    for (const core::ContentError& e : pack.error()) std::printf("error %s\n", core::describe(e).c_str());
+    return std::nullopt;
+  }
+  auto knowledge = core::Knowledge::build(*pack, characters);
+  if (!knowledge) {
+    for (const core::ContentError& e : knowledge.error()) std::printf("error %s\n", core::describe(e).c_str());
+    return std::nullopt;
+  }
+  World w{std::move(*knowledge), {}};
+  code = 2;
+  std::error_code ec;
+  std::vector<fs::path> state_files;
+  for (fs::directory_iterator it(a.states, ec), end; !ec && it != end; it.increment(ec)) {
+    if (it->is_regular_file(ec) && it->path().extension() == ".toml") state_files.push_back(it->path());
+  }
+  if (ec || state_files.empty()) {
+    std::fputs("knowledge: --states: a folder of fixture flag states (*.toml)\n", stderr);
+    return std::nullopt;
+  }
+  std::sort(state_files.begin(), state_files.end());
+  for (const fs::path& f : state_files) {
+    const auto text = read_file(f.string(), core::kContentFileMaxBytes);
+    auto fs_state = text ? w.knowledge.fixture(*text) : proto::Expected<core::FlagState, std::string>(proto::Unexpected{std::string()});
+    if (!fs_state) {
+      std::fprintf(stderr, "knowledge: --states: %s is no fixture flag state\n", f.filename().string().c_str());
+      return std::nullopt;
+    }
+    w.states.push_back(core::LintState{f.stem().string(), std::move(*fs_state)});
+  }
+  code = 0;
+  return w;
+}
+
+std::optional<Args> parse(int argc, char** argv, bool golden) {
+  Args a;
+  for (int i = 1; i < argc; ++i) {
+    const std::string s = argv[i];
+    const bool more = i + 1 < argc;
+    if (s == "--help" || s == "-h") return std::nullopt;
+    if ((s == "--knowledge" || s == "--unlock") && more && a.content.empty()) {
+      a.content = argv[++i];
+    } else if (s == "--states" && more && a.states.empty()) {
+      a.states = argv[++i];
+    } else if (s == "--golden" && more && golden && a.golden.empty()) {
+      a.golden = argv[++i];
+    } else if (s == "--characters" && more && a.characters.empty()) {
+      a.characters = argv[++i];
+    } else if (s == "--overrides" && more) {
+      a.overrides.emplace_back(argv[++i]);
+    } else if (s == "--bind" && more) {
+      const std::string bind = argv[++i];
+      const auto eq = bind.find('=');
+      if (eq == std::string::npos || eq == 0 || eq + 1 == bind.size()) return std::nullopt;
+      a.binds.emplace_back(bind.substr(0, eq), bind.substr(eq + 1));
+    } else if (s == "--release" && !golden) {
+      a.release = true;
+    } else if (golden && (s == "check" || s == "update" || s == "--update")) {
+      a.update = s != "check";
+    } else {
+      return std::nullopt;
+    }
+  }
+  if (a.content.empty() || a.states.empty() || (golden && a.golden.empty())) return std::nullopt;
+  return a;
+}
+
+}  // namespace
+
+int run_lint_knowledge(int argc, char** argv) {
+  const auto args = parse(argc, argv, false);
+  if (!args) {
+    knowledge_usage(false);
+    return 2;
+  }
+  int code = 0;
+  const auto world = build(*args, code);
+  if (!world) return code;
+  core::UnitLintOptions options;
+  options.release = args->release;
+  std::size_t errors = 0, warnings = 0, reports = 0;
+  for (const core::UnitFinding& f : core::lint_units(world->knowledge, world->states, options)) {
+    std::printf("%s\n", core::describe(f).c_str());
+    (f.level == core::LintLevel::Error ? errors : f.level == core::LintLevel::Warn ? warnings : reports) += 1;
+  }
+  const core::KnowledgeFiles& files = world->knowledge.knowledge_files();
+  std::printf("knowledge: %zu entries, %zu NPC files, %zu states: %zu errors, %zu warnings, %zu reports\n", files.entries.size(),
+              files.npcs.size(), world->states.size(), errors, warnings, reports);
+  return errors == 0 ? 0 : 1;
+}
+
+int run_golden_unlock(int argc, char** argv) {
+  const auto args = parse(argc, argv, true);
+  if (!args) {
+    knowledge_usage(true);
+    return 2;
+  }
+  int code = 0;
+  const auto world = build(*args, code);
+  if (!world) return code;
+  const std::string now = core::unlock_golden(world->knowledge, world->states);
+  if (args->update) {
+    std::ofstream out(args->golden, std::ios::binary | std::ios::trunc);
+    out << now;
+    if (!out) {
+      std::fputs("golden: the golden file cannot be written\n", stderr);
+      return 2;
+    }
+    std::printf("golden: wrote %s\n", args->golden.c_str());
+    return 0;
+  }
+  const auto before = read_file(args->golden, 4u * 1024 * 1024);
+  if (!before) {
+    std::fputs("golden: the golden file cannot be read (golden update --unlock writes it)\n", stderr);
+    return 2;
+  }
+  if (*before == now) {
+    std::printf("golden: %s agrees\n", args->golden.c_str());
+    return 0;
+  }
+  // Our own diff: the lines of one side the other lacks, under the header (and, for a text, the unit) they stand below.
+  const auto lines = [](const std::string& text) {
+    std::vector<std::string> out;
+    std::string header, unit;
+    std::size_t at = 0;
+    while (at < text.size()) {
+      const std::size_t end = std::min(text.find('\n', at), text.size());
+      const std::string line = text.substr(at, end - at);
+      at = end + 1;
+      if (line.empty() || line[0] == '#') continue;
+      if (line.rfind("== ", 0) == 0) {
+        header = line;
+      } else if (line[0] != ' ') {
+        unit = line.substr(line.rfind(' ') + 1);
+        out.push_back(header + "  " + line);
+      } else {
+        out.push_back(header + "  " + unit + ":" + line);
+      }
+    }
+    return out;
+  };
+  const std::vector<std::string> a = lines(*before), b = lines(now);
+  for (const std::string& l : a) {
+    if (std::find(b.begin(), b.end(), l) == b.end()) std::printf("- %s\n", l.c_str());
+  }
+  for (const std::string& l : b) {
+    if (std::find(a.begin(), a.end(), l) == a.end()) std::printf("+ %s\n", l.c_str());
+  }
+  std::puts("golden: the unlock golden differs (read the diff; golden update --unlock rewrites it)");
+  return 1;
+}

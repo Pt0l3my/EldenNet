@@ -4,10 +4,10 @@
 //   eldennet-engine eval --set <x1.toml> --jobpack <folder>
 //   eldennet-engine eval --set <x1.toml> --jobrunner-results <results.jsonl> [--jobrunner-results ...]
 //                        [--report FILE] [--summary FILE] [--questions FILE]
-//   eldennet-engine eval --set <c11.toml | c14.toml> --jobpack <folder>
+//   eldennet-engine eval --set <c11.toml | c14.toml> --jobpack <folder> [--no-arms]
 //   eldennet-engine eval --set <c11.toml | c14.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
-//                        [--summary FILE]
-//   eldennet-engine eval --set <c11.toml | c14.toml> --score <sheet.csv>
+//                        [--summary FILE] [--no-arms]
+//   eldennet-engine eval --set <c11.toml | c14.toml> --score <sheet.csv> [--no-arms]
 //   eldennet-engine eval --barks <folder> [--seeds N]
 //   eldennet-engine mockllm --script <mock.toml> [--requests N]
 //
@@ -31,6 +31,8 @@
 // its one jobpack; --jobrunner-results reads Jobrunner's results back and writes the judging sheet (CSV, model text)
 // with --sheet and the numbers-only summary with --summary, printing the rule's part; --score reads the sheet back once
 // labelled and prints each metric with its n and Wilson 95% interval against its target, and the human sample's rows.
+// --no-arms leaves the set's arms out, in each of the three, so it is the wording as it ships alone (O181: the owner
+// measures the arms later, when the prompt grows); a pack exported so is read back and scored so.
 //
 // Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,
 // every gated metric was met (--score), or the script is good (mockllm); 1 an expectation failed, a scripted run of
@@ -64,10 +66,10 @@ void eval_usage() {
       "       eldennet-engine eval --set <x1.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <x1.toml> --jobrunner-results <results.jsonl> [--jobrunner-results ...]\n"
       "                            [--report FILE] [--summary FILE] [--questions FILE]\n"
-      "       eldennet-engine eval --set <c11.toml|c14.toml> --jobpack <folder>\n"
+      "       eldennet-engine eval --set <c11.toml|c14.toml> --jobpack <folder> [--no-arms]\n"
       "       eldennet-engine eval --set <c11.toml|c14.toml> --jobrunner-results <results.jsonl> [...]\n"
-      "                            [--sheet FILE] [--summary FILE]\n"
-      "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv>\n"
+      "                            [--sheet FILE] [--summary FILE] [--no-arms]\n"
+      "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv> [--no-arms]\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
       "  --llm recorded  the scenario's recorded model events (its `recorded` file)\n"
@@ -79,6 +81,7 @@ void eval_usage() {
       "  --summary FILE  the numbers-only summary; --questions FILE the test questions' replies with their prompts\n"
       "  --sheet FILE    a probe set's judging sheet (CSV): it holds the replies, so keep it local\n"
       "  --score FILE    a probe set's sheet, labelled: each metric with its n and Wilson 95% interval\n"
+      "  --no-arms       a probe set's wording as it ships alone, its arms left out (the same in all three)\n"
       "  --barks DIR     the core-mode scenarios there over their seeds: C7, C8 and their expectations\n"
       "exit codes: 0 done; 1 an expectation failed, the set's history did not hold, a result line was refused,\n"
       "            or a gated metric was not met; 2 usage, an input (a sheet's row unlabelled), or an output\n",
@@ -171,12 +174,13 @@ int run_x1(const std::string& set_path, const std::optional<std::string>& jobpac
 
 int run_probes(const std::string& set_path, const std::string& text, const std::optional<std::string>& jobpack,
                const std::vector<std::string>& results, const std::optional<std::string>& sheet,
-               const std::optional<std::string>& summary, const std::optional<std::string>& score) {
+               const std::optional<std::string>& summary, const std::optional<std::string>& score, bool no_arms) {
   auto set = en::tools::parse_probe_set(text, fs::path(set_path).parent_path());
   if (!set) {
     std::fprintf(stderr, "eval: the set: %s\n", set.error().c_str());
     return 2;
   }
+  if (no_arms) set->arms.resize(1);  // "positive", the wording as it ships, is always the first
   auto build = en::tools::build_probe_items(*set);
   if (!build) {
     std::fprintf(stderr, "eval: the set: %s\n", build.error().c_str());
@@ -237,6 +241,7 @@ int run_eval(int argc, char** argv) {
   std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, barks;
   std::optional<std::size_t> seeds;
   std::vector<std::string> results;
+  bool no_arms = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     const bool more = i + 1 < argc;
@@ -264,6 +269,8 @@ int run_eval(int argc, char** argv) {
       sheet = argv[++i];
     } else if (a == "--score" && more && !score) {
       score = argv[++i];
+    } else if (a == "--no-arms" && !no_arms) {
+      no_arms = true;
     } else if (a == "--barks" && more && !barks) {
       barks = argv[++i];
     } else if (a == "--seeds" && more && !seeds) {
@@ -282,7 +289,7 @@ int run_eval(int argc, char** argv) {
   }
   if (barks || seeds) {
     if (!barks || scenario || llm || arm || set || report || jobpack || !results.empty() || summary || questions ||
-        sheet || score) {
+        sheet || score || no_arms) {
       eval_usage();
       return 2;
     }
@@ -298,18 +305,18 @@ int run_eval(int argc, char** argv) {
         eval_usage();
         return 2;
       }
-      return run_probes(*set, *text, jobpack, results, sheet, summary, score);
+      return run_probes(*set, *text, jobpack, results, sheet, summary, score, no_arms);
     }
     // X1: exactly one of --jobpack and --jobrunner-results, and none of the single scenario's flags.
     const bool one = jobpack.has_value() != !results.empty();
     const bool outputs = report || summary || questions;
-    if (!one || single || (jobpack && outputs) || sheet || score) {
+    if (!one || single || (jobpack && outputs) || sheet || score || no_arms) {
       eval_usage();
       return 2;
     }
     return run_x1(*set, jobpack, results, report, summary, questions);
   }
-  if (jobpack || !results.empty() || summary || questions || sheet || score) {
+  if (jobpack || !results.empty() || summary || questions || sheet || score || no_arms) {
     eval_usage();
     return 2;
   }

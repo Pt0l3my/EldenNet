@@ -72,7 +72,8 @@
 // unchanged is sent once: the arm's own items are the probes whose messages it changes, each right after the shipped
 // one, and an arm that changes none is refused. The sheet holds each row as it came; the score reads each arm whole,
 // its own items with the shipped items of the probes it does not change (the same prompt), and gates on the shipped
-// wording alone.
+// wording alone. The command's --no-arms keeps "positive" alone (`arms` cut to its first), in the export, the import
+// and the score alike: the shipped items, the same bytes (O181: the arms wait until the prompt grows).
 //
 // An item's id is `<set>-<persona>-<code>`, with `-<arm>` for an arm's own; Jobrunner's result lines name it and
 // their run (run r is seed + r - 1).

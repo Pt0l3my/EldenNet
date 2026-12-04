@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <optional>
 #include <random>
@@ -33,6 +34,7 @@ struct Run {
   std::vector<Sentence> sentences;
   Flow flow = Flow::More;
   std::optional<std::string> intent;
+  std::optional<RecallLine> recall;
 };
 
 std::vector<std::string> names_none;
@@ -44,6 +46,7 @@ Run whole(std::string_view text, const std::vector<std::string>& names = names_n
   r.flow = stream->feed(text, r.sentences);
   stream->finish(r.sentences);
   r.intent = stream->intent();
+  r.recall = stream->recall_line();
   return r;
 }
 
@@ -63,6 +66,7 @@ Run pieces(std::string_view text, const std::vector<std::size_t>& cuts,
   if (f != Flow::More) r.flow = f;
   stream->finish(r.sentences);
   r.intent = stream->intent();
+  r.recall = stream->recall_line();
   return r;
 }
 
@@ -172,6 +176,64 @@ TEST_CASE("step 1: reasoning tags, any case, to their own close; an unclosed one
   CHECK(texts(whole("A <thinker> stays a tag.")) == V{"A stays a tag."});  // not a reasoning tag: markup
   // Split inside the tags.
   CHECK(texts(pieces("<think>x</think>Cold.", {2, 9, 12})) == V{"Cold."});
+}
+
+TEST_CASE("step 1: a first line beginning Recall: is dropped to its line break, its text kept for the trace (O181)") {
+  const std::string line = "Recall: they take the ford for safe; nothing above holds it.\n";
+  const Run r = whole(line + "The ford is high tonight. Wait.");
+  CHECK(texts(r) == V{"The ford is high tonight.", "Wait."});
+  CHECK(r.sentences[0].index == 0);
+  CHECK(removed(r.sentences[0], Removed::RecallLine) == line.size());  // with the first sentence, its break included
+  REQUIRE(r.recall);
+  CHECK(*r.recall == RecallLine{"they take the ford for safe; nothing above holds it.", true});
+  // Any case, after white space or emphasis, emphasis before the colon, and each kind of break.
+  CHECK(texts(whole("**Recall:** none of it.\nAye.")) == V{"Aye."});
+  CHECK(whole("**Recall:** none of it.\nAye.").recall->text == "none of it.");
+  CHECK(texts(whole("*recall*: a tide\r\nAye.")) == V{"Aye."});
+  CHECK(whole("*recall*: a tide\r\nAye.").recall->text == "a tide");
+  CHECK(texts(whole("\n  _RECALL_: x\rAye.")) == V{"Aye."});
+  CHECK(texts(whole("<think>a plan</think>\nRecall: x\nAye.")) == V{"Aye."});  // after reasoning
+  CHECK(texts(whole("Recall: x\n\"Low water,\" she says.")) == V{"Low water."});  // then quoted speech
+  CHECK(texts(whole("Recall: x\nAye.\nACT: nods")) == V{"Aye."});  // then a trailer
+  // A stream that ends inside it is all Recall line: no sentence, and the line not closed.
+  const Run open = whole("Recall: the ford, and nothing above.");
+  CHECK(open.sentences.empty());
+  CHECK(*open.recall == RecallLine{"the ford, and nothing above.", false});
+  // A line with nothing after it: closed, and no sentence.
+  const Run alone = whole("Recall: the ford.\n");
+  CHECK(alone.sentences.empty());
+  CHECK(alone.recall->closed);
+  // Not a Recall line: another word, no colon, or later in the reply.
+  CHECK(texts(whole("Recalled it all. Aye.")) == V{"Recalled it all.", "Aye."});
+  CHECK(texts(whole("Recall the ford? Aye.")) == V{"Recall the ford?", "Aye."});
+  CHECK(texts(whole("Aye. Recall: the ford.\nNo.")) == V{"Aye.", "Recall: the ford.", "No."});
+  CHECK(!whole("Aye. Recall: the ford.\nNo.").recall);
+  // Its text: controls and runs of spaces collapsed, cut within its cap at a character's end.
+  std::string longer = "Recall: ";
+  while (longer.size() < 700) longer += "caf\xC3\xA9 ";
+  CHECK(whole(longer + "\nAye.").recall->text.size() <= kRecallLineMaxBytes);
+  CHECK(whole(longer + "\nAye.").recall->text.back() != '\xC3');
+}
+
+TEST_CASE("step 1: nothing after a Recall line is given out until its break; withdraw() forgets it") {
+  const SpeechSanitizer s;
+  auto stream = s.open(SanitizeContext{});
+  std::vector<Sentence> out;
+  stream->feed("Recall: the ford. It holds. ", out);
+  CHECK(out.empty());
+  CHECK(!stream->recall_line());
+  stream->feed("Nothing more.\r", out);
+  CHECK(!stream->recall_line());  // a "\n" may yet follow its "\r"
+  stream->feed("\nThe weir holds. ", out);
+  CHECK(out.empty());  // the next sentence has not begun
+  REQUIRE(stream->recall_line());
+  CHECK(stream->recall_line()->text == "the ford. It holds. Nothing more.");
+  stream->feed("Go", out);
+  REQUIRE(out.size() == 1);
+  CHECK(out[0].text == "The weir holds.");
+  CHECK(out[0].index == 0);
+  stream->withdraw();
+  CHECK(!stream->recall_line());
 }
 
 TEST_CASE("step 2: the trailer, at a line's start, ends the speech and keeps the intent") {
@@ -427,6 +489,7 @@ void same(const Run& a, const Run& b) {
   for (std::size_t i = 0; i < a.sentences.size(); ++i) CHECK(a.sentences[i] == b.sentences[i]);
   CHECK(a.flow == b.flow);
   CHECK(a.intent == b.intent);
+  CHECK(a.recall == b.recall);
 }
 
 }  // namespace
@@ -435,9 +498,14 @@ TEST_CASE("property: a stream split at every byte, or at random, gives what the 
   std::mt19937 rng(20261122);
   const std::vector<std::string> names = {"Brannoch"};
   for (int round = 0; round < 400; ++round) {
-    // Every other reply opens with a double mark, so that quoted speech's step meets random streams too.
-    const std::string text = (round % 2 == 1 ? std::string(round % 4 == 1 ? "\"" : "Brannoch: \xE2\x80\x9C") : "") +
-                             random_stream(rng);
+    // Every other reply opens with a double mark, so that quoted speech's step meets random streams too, and every
+    // fourth with a Recall line (O181), its break each of the three kinds.
+    static const std::array<std::string, 3> kRecall = {"Recall: the weir; nothing above.\n", "**RECALL:** tide\r\n",
+                                                       " _recall_: none\r"};
+    const std::string lead = round % 4 == 2 ? kRecall[static_cast<std::size_t>(round / 4) % kRecall.size()] : "";
+    const std::string text =
+        lead + (round % 2 == 1 ? std::string(round % 4 == 1 ? "\"" : "Brannoch: \xE2\x80\x9C") : "") +
+        random_stream(rng);
     CAPTURE(round);
     CAPTURE(text);
     const Run all = whole(text, names);

@@ -261,7 +261,7 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   // Own-initiative dialogue (ARCH §6.8): it yields to a reply, the input epoch cancels it, and past the call bound
   // the client answers BudgetSpent, which falls back to the seed.
   chat.purpose = proto::Purpose::OwnInitiative;
-  out.calls.push_back(CallNote{CallNote::What::Sent, r.id, 0, 0, chat.slot, a.name});
+  out.calls.push_back(CallNote{CallNote::What::Sent, r.id, 0, 0, chat.slot, a.name, {}});
   out.requests.push_back(proto::LlmRequest::chat(r.id, std::move(chat), w.epoch));
   return true;
 }

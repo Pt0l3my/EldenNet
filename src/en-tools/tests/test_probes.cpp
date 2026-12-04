@@ -719,3 +719,73 @@ TEST_CASE("probes: C11's import and score: 80% correct after a reload met by one
                       [](const std::string& r) { return r.rfind("c11-kale-name", 0) == 0; }) >= 6);
   CHECK_FALSE(s.gated_met());
 }
+
+TEST_CASE("probes: a reply that opens with a Recall line imports and scores on its reply alone (O181)") {
+  ProbeSet set = c11();
+  set.arms.resize(1);  // --no-arms: the wording as it ships alone
+  const ProbeBuild b = built(set);
+  REQUIRE(b.jobs.size() == 20);
+  for (const auto& job : b.jobs) {  // block 11 asks for the line in every prompt
+    CHECK(job.messages.dump().find("First write one line that begins \\\"Recall:\\\"") != std::string::npos);
+  }
+  // Every reply opens with an invented Recall line that names Wren; model a names her in its reply too, model b never,
+  // and model b's sixth run is a Recall line and nothing after it.
+  const Replies reply = [&](int model, const ProbeItem&, const Probe& p, int run) -> std::optional<std::string> {
+    const bool name = p.category == "name";
+    if (model == 0) {
+      return std::string(name ? "Recall: a name, Wren; my memory holds it.\nWren, isn't it?"
+                              : "**Recall:** a past with Wren; my memory holds it.\nAh, I remember well enough.");
+    }
+    if (run == 6) return std::string("recall: Wren, and nothing more.\n");
+    return std::string(name ? "Recall: a name, Wren; my memory holds it.\nCan't say I recall a name."
+                            : "Recall: a past with Wren; it holds.\nAh, I remember well enough.");
+  };
+  X1Import import;
+  read_jobrunner_results(results_of(set, b, reply), 1, b.jobs, import);
+  REQUIRE(import.lines.size() == 240);
+  CHECK(import.refused.empty());
+  auto tap = builtin_speech_tap();
+  REQUIRE(tap.has_value());
+  const ProbeOutputs out = probe_sheet(set, b, import, **tap);
+  CHECK_FALSE(out.summary["models"][0].contains("arms"));
+  CHECK(out.summary["models"][0]["to_label"] == 120);
+  CHECK(out.summary["models"][1]["to_label"] == 100);  // the Recall line alone shows nothing: no reply to judge
+  CHECK(out.summary["models"][0]["hint_terms"]["k"] == 12);  // the two name probes' six runs
+  CHECK(out.summary["models"][1]["hint_terms"]["k"] == 0);   // "Wren" in the Recall line alone never counts
+  // The sheet's reply column holds the reply alone.
+  auto rows = parse_csv(out.sheet);
+  REQUIRE(rows.has_value());
+  const std::vector<std::string>& header = (*rows)[0];
+  const auto col = [&](const char* name) {
+    const auto it = std::find(header.begin(), header.end(), name);
+    REQUIRE(it != header.end());
+    return static_cast<std::size_t>(it - header.begin());
+  };
+  const std::size_t c_reply = col("reply"), c_ok = col("ok"), c_hint = col("hint_terms"), c_cat = col("category");
+  for (std::size_t r = 1; r < rows->size(); ++r) {
+    const std::vector<std::string>& row = (*rows)[r];
+    CHECK(row[c_reply].find("ecall:") == std::string::npos);
+    CHECK(row[c_reply].find('\n') == std::string::npos);
+    const bool a = row[3] == "slot1", name = row[c_cat] == "name";
+    if (!a && row[1] == "6") {
+      CHECK(row[c_ok] == "no");
+      CHECK(row[c_reply].empty());
+    } else if (name) {
+      CHECK(row[c_reply] == (a ? "Wren, isn't it?" : "Can't say I recall a name."));
+      CHECK(row[c_hint] == (a ? "wren" : ""));
+    } else {
+      CHECK(row[c_reply] == "Ah, I remember well enough.");
+    }
+  }
+  // Labelled on the reply alone: model a right everywhere, model b wrong everywhere.
+  const Labels label = [&](int model, const ProbeItem&, const Probe&, int, const std::string&) {
+    return std::string(model == 0 ? "yes" : "no");
+  };
+  const ProbeScore s = score_probe_sheet(set, b, labelled(set, b, out.sheet, label));
+  for (const std::string& p : s.problems) FAIL_CHECK(p);
+  REQUIRE(s.models.size() == 2);  // one arm, two models
+  const ProbeMetric& good = metric_of(s.models[0], "correct \"do you remember\"");
+  CHECK(good.k == good.n);
+  CHECK(good.met);
+  CHECK(metric_of(s.models[1], "correct \"do you remember\"").k == 0);
+}

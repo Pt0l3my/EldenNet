@@ -1,0 +1,24 @@
+# Invented fixture lore (tests only, never shipped): the wardens of a toll bridge that exists in no game.
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.tollfolk.wardens"
+when    = ["true"]
+spoiler = 0
+topics  = ["warden", "toll", "wardens"]
+lexicon = []
+see     = ["lore.places.limgrave.toll_bridge"]
+src     = ["lore-note:test.tollfolk"]
+drafted = "assisted"
+review  = "fixture"
+
+  [[entry.part]]
+  id   = "trade"
+  text = "The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord."
+
+  [[entry.part]]
+  id      = "oath"
+  when    = ["journey >= 2", "boss('rennala')"]
+  spoiler = 1
+  topics  = ["oath"]
+  text    = "A warden swears to keep the gate until another comes to take the cord."

@@ -15,7 +15,7 @@
 // The Tarnished's words enter quoted; no input carries the player's name, which appears in no prompt until told
 // (DESIGN §8.8; the told-name line of block 8 comes with memory, v0.3).
 //
-// Budgets (§7.3): each block's estimate against its cap; blocks 6 and 9 are trimmed to their caps (900 and 210), and
+// Budgets (§7.3): each block's estimate against its cap; blocks 6 and 9 are trimmed to their caps (840 and 210), and
 // then, while the whole is over the 2,800 target: block 6's oldest first (the previous conversation's lines, then this
 // conversation's oldest exchanges, always keeping the last two), then block 9's nearby others (the last listed first).
 // Keepsakes (block 8) and topic entries (block 7) join the order when they exist. Past the hard cap of 3,500 after
@@ -67,16 +67,16 @@ inline constexpr std::array<BlockSpec, kBlockCount> kBlocks = {{
     {Block::Voice, "04", 230},
     {Block::Contract, "05", 110},
     {Block::Standing, "05b", 200},
-    {Block::History, "06", 900},
+    {Block::History, "06", 840},  // 900 in NPC §7.3 until O181: block 11's Recall ask took 60 of it
     {Block::Knowledge, "07", 280},
     {Block::Tarnished, "08", 450},
     {Block::Scene, "09", 210},
     {Block::Recap, "10", 120},
-    {Block::Task, "11", 70},  // 40 in NPC §7.3 until WHY§388: the ask, one tic note and a reminder
+    {Block::Task, "11", 130},  // 40, then 70 (WHY§388): the Recall ask (O181), the ask, one tic note and a reminder
 }};
 inline constexpr std::uint32_t kPromptTarget = 2800;
 inline constexpr std::uint32_t kPromptHardCap = 3500;
-// The caps' sum stays within the hard cap (NPC §4.5; 3,490 since WHY§388).
+// The caps' sum stays within the hard cap (NPC §4.5; 3,490 since WHY§388, and still since O181).
 inline constexpr std::uint32_t kBlockCapsSum = [] {
   std::uint32_t sum = 0;
   for (const BlockSpec& b : kBlocks) sum += b.cap;

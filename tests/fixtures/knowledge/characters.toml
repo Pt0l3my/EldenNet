@@ -1,0 +1,8 @@
+# The knowledge fixtures' characters (tests only): profiles with no stage track, named to the engine until the
+# content has its index of characters. Invented data.
+schema = 1
+
+[[character]]
+id   = "test_tollwarden"
+at   = "limgrave"
+home = ["limgrave"]

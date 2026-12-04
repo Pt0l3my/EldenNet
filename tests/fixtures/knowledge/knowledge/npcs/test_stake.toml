@@ -1,0 +1,37 @@
+# Invented fixture knowledge (tests only, never shipped) for the CI fixture persona `test_stake`
+# (tests/fixtures/personas/test_stake.toml). Our own words.
+schema = 1
+npc    = "test_stake"
+
+# The road it waits by; a part that opens with its own track, by since().
+[[segment]]
+id        = "road"
+when      = ["true"]
+certainty = "fact"
+topics    = ["road", "castle", "gate"]
+text      = "The castle road climbs from the crossroads to the gate, and few come back down it."
+  [[segment.part]]
+  id      = "quiet"
+  when    = ["since('castle_news')"]
+  spoiler = 1
+  text    = "The castle road has gone quiet, and no guard comes down it."
+
+# The bridge's watch and the ford, as rumour: the later versions reach it only with the news they tell of.
+[[segment]]
+id        = "bridge"
+when      = ["true"]
+certainty = "rumour"
+link      = ["lore.places.limgrave.toll_bridge#watch", "lore.places.limgrave.gully_ford"]
+
+[[segment]]
+id        = "smoke"
+when      = ["true"]
+certainty = "rumour"
+link      = ["lore.history.test_age.burning"]
+
+# A truth of its own that holds only while it still waits.
+[[segment]]
+id    = "hope"
+block = "self"
+when  = ["during('waiting')"]
+text  = "You still hope for word of the one who went up to the castle."

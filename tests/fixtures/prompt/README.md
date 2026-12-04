@@ -7,7 +7,7 @@ gives; `eldennet-engine golden check` renders it twice (T5) and compares it with
 changes `golden/CHANGES.md` records. Nothing here is a game's: the persona, its places and its words are ours.
 
 - `first_meeting`: a first talk, a quiet scene, one line said.
-- `long_talk`: the previous conversation's lines and ten exchanges, so block 6 is trimmed to its 900 tokens (the
+- `long_talk`: the previous conversation's lines and ten exchanges, so block 6 is trimmed to its 840 tokens (the
   earlier lines first, then the oldest exchanges) and a tic's note reaches block 11.
 - `crowded_regen`: four long nearby others, so block 9 is trimmed to its 210; the "you, now" line, the just-now
   lines, block 5b's lines in both parts, the promise reminder and two spent tics, of which block 11 notes the newest
