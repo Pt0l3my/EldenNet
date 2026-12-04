@@ -2223,7 +2223,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     GraceUI 0.2.106 (2026-11-30; GraceUI's docs/eldennet-changes.md §133), a review's fixes to the in-game map: a
     layer republished just before a press no longer reads past its items; a revision gained while the last composed
     no longer draws refused tiles as none; a new texture's copy waits for the frames still drawing the old one. When
-    S17.1.d builds EldenNet's map it pins 0.2.106 or later, not 0.2.83.
+    S17.1.d builds EldenNet's map it pins 0.2.106 or later, not 0.2.83. GraceUI 0.2.107 (2026-12-04; §134): with a
+    pad, the moving map's footer names the pad's whole-map button (X) instead of the keyboard's key; S17.1.d pins
+    0.2.107 or later.
 - ct The map in the game's menu, from our tiles (GraceUI 0.2.84) [done]
   - refs: GraceUI:D301, GraceUI:D302, GraceUI:D303, GraceUI:D304, G26
   - gives: GraceUI's D301 to D304, on main 2026-11-29 (GraceUI's docs/eldennet-changes.md §115's note): the in-game
