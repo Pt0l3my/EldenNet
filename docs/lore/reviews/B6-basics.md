@@ -32,6 +32,16 @@ hunt; what the academy's masters became.
 
 To answer: "all fine", or the unit's reference with the change wanted.
 
+## The owner's answer (2026-12-04)
+
+Told that this sheet was the one thing waiting on them:
+
+> yea that's fine, carry on
+
+Read as: every unit and Kalé's new segment are accepted as written. The six entries and Kalé's knowledge file
+record it as `review = "B6-basics"`, which is this sheet, and `lint --knowledge --release` passes on the shipped
+content again (KN10). The answer was short, and the owner was told how it was read.
+
 ## beasts/the_dead.toml
 
 - `lore.beasts.the_dead.risen` (spoiler 0)
