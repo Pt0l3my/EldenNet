@@ -7,10 +7,11 @@
 //
 // PV4: chat and model text only as it was shown. A row holds the displayed text of a reply whose pages reached the
 // screen, and nothing else of the model's or the player's text: never a prompt, an unshown reply, a key, a base URL or
-// a server's message (a call's failure is its error class and HTTP status alone). One exception, a reply's Recall line
-// (O181), is kept apart for Developer views alone (CallRow::recall_line). Ids are the configuration's:
-// providers.toml's provider ids and the models it names, a model id that looks like a path left out (PV5, as AI ›
-// Models' pickers leave one out).
+// a server's message (a call's failure is its error class and HTTP status alone). A call's payload, its prompt as sent
+// and its whole answer (a reply's Recall line among it, O181), lives apart, in payloads.hpp, kept by the DLL for the
+// rows kept here and shown on AI › Payloads alone (O183 to O187). Ids are the configuration's: providers.toml's
+// provider ids and the models it names, a model id that looks like a path left out (PV5, as AI › Models' pickers leave
+// one out).
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -82,10 +83,6 @@ struct CallRow {
   ErrorClass error = ErrorClass::None;
   int http_status = 0;               // with the error: the last attempt's (or the list's) HTTP status, 0 when none came
   std::string text;                  // the displayed text, once a page was shown (PV4): never anything else
-  // The reply's Recall line (O181; NPC §8.2 step 1): the model's own check before its reply, which the sanitizer
-  // dropped and nothing shows in game; the last request's, cut at kCallTextMaxBytes. PV4's one exception: AI ›
-  // Requests publishes it only with Developer views (debug.panel), as Workshop shows prompts (SP1's exception).
-  std::string recall_line;
   // System › Traces' two (traces.hpp; AI › Requests shows neither): from at_ms to its first request's first attempt
   // sent, -1 until that request ended or when none left; and, for a line, to its first page's showing, -1 before.
   std::int64_t queue_ms = -1;

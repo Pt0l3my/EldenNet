@@ -614,6 +614,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       // AI › Requests and Home's Model calls (the record, ai.cpp), and Pause AI's state as the core holds it (D15).
       facts.calls = &ai_calls(s);
       facts.ai_paused = ai_paused(s);
+      // AI › Payloads (O183): the kept rows' payloads, joined to the record as it stands now.
+      facts.payloads = &ai_payloads(s);
       // System › Traces (the same record's lines) and System › Performance (EldenNet's own steps and its log).
       facts.traces = &ai_traces(s);
       fill_perf(s, core, perf);

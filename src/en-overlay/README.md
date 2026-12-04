@@ -427,6 +427,45 @@ en-proto's `CallsView`, `ai_calls()`) and Pause AI as the core holds it (`SpaceF
   `models.list` are refused `not_now` in en-proto's words (kAiPausedSelfTest, kAiPausedModelList), the AI pages lead
   with the pause, and Requests is greyed at L1 with the other AI pages.
 
+## AI › Payloads (`ai.payloads`; PAGES §4.6.2; O183 to O187; proposal 0007 §9; S13.2.k)
+
+On GraceUI's master and detail (D215, as History › Conversations) and its document block (D251), from the payloads the
+DLL keeps beside the calls' record (`SpaceFacts::payloads`, en-proto's `PayloadsView`, en-shell's `Payloads`,
+`ai_payloads()`), in both views, with no gate, no ribbon and no Developer views needed (O185 b, O186 a):
+
+- **The list** (`payloads`, the page's master): a row per call the record keeps that has a payload (a model list has
+  none), newest first, keyed by the record's row id: Call ("1:00:55 · reply") and Speaker, model and outcome ("Old Bram
+  · talker-small · shown"), the record's own words; published at most twice a second.
+- **A call** (`payload/<row>`, a family, private, GraceUI D274): published only while watched, when its call changes,
+  at most four times a second while a reply streams; a member's last body is dropped when it is unwatched. One section,
+  Sent and received, holding one `document` block on the member, a document `{title, blocks}`:
+  - **Sent** (a level-2 heading; "Sent · First request" and "Sent · Regeneration" for a call of two requests): for each
+    attempt a "Settings" heading, the provider and how it went out in a line, and each field of the body as it carried
+    it in a code block, one a line ("name: value", a string as itself and anything else as compact JSON); then each
+    message under its place and role ("1. System"), its text in code blocks, line breaks kept.
+  - **Received** (the same headings): "Answer", the whole answer as it came (its <think> sections, Recall line and all
+    the speech pipeline removed) in code blocks; "Reasoning", what the provider sent beside it; then a list: the finish
+    reason, the model that answered, the tokens, the times, how it ended (en-proto's error words and the HTTP status)
+    and each attempt's end.
+  - A call the record no longer keeps, or a key that names none: a document of one line, "This call is no longer
+    kept." (`payload_gone()`; a document block has no empty words of its own), published once.
+- **What is never in it** (PV2, PV5): a configured key's value (the DLL's `ai_mask_keys`, `[key]`), a base URL, a
+  server's message or a header (none is in the facts), a model id shaped like a path (`[path]`, the keeper's), and, as
+  it is published (`payload_scrubbed`), a word shaped like a path (`[path]`), a URL or a local address (`[address]`) and
+  a SteamID64's shape (`[SteamID]`) in a message or an answer; a body field's value is masked of a SteamID's shape alone
+  (a compact JSON's `\n` is no path). The Tarnished's name is never masked: a payload is seen whole (O183).
+- **The size**: the keeper's bounds (64 KiB of a request's messages, 64 KiB of an answer and its reasoning, 8 KiB of an
+  attempt's fields, four attempts, two requests a call), then GraceUI's caps on a document (its document.h, which the
+  browser view's document.ts matches): 64 KiB of the member's published JSON, past which nothing of it is drawn; 400
+  blocks; 16 KiB a code block, 2000 characters a paragraph, a note or a list item, 120 a heading, a block past its cap
+  left out silently. So each text is split into code blocks of at most 15 KiB, at a line break in a block's second
+  half where there is one, and the member is kept within 60 KiB: what was sent is cut first (a message or an
+  attempt's settings, the longest first, down to 1 KiB), then the reasoning, then the answer, then the same again down
+  to nothing, each at a character's start and each cut said in a note of its own ("N bytes of this message left out,
+  to fit the page."). Only the page's view is cut: the keeper holds the whole of each.
+- **AI › Requests** loses slice 13's Recall line drawer column with Developer views: the line is the payload's, in the
+  whole answer. Related: AI › Requests, Tools › Workshop. Greyed at L1 with the other AI pages.
+
 ## System › Performance and System › Traces (`system.performance`, `system.traces`; PAGES §4.6.7; S11.4.a)
 
 Both live (D252), in System after Status (Status, Performance, Traces, Logs, as PAGES §4.2.1 has them), each on one

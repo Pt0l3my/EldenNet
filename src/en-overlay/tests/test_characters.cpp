@@ -75,8 +75,8 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(editor["editor"]["notes_max"] == 400);
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
-  // named and profiles; Docs' documents (docs.hpp); and the memory pages' six (memory.hpp)
-  CHECK(families == 9);
+  // named and profiles; Docs' documents (docs.hpp); the memory pages' six (memory.hpp); and AI › Payloads' payload
+  CHECK(families == 10);
   CHECK(pages["slow_commands"] == json{"profile.draft"});
   // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
   // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's

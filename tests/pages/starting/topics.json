@@ -854,6 +854,19 @@
     ],
     "rows": []
   },
+  "payloads": {
+    "columns": [
+      {
+        "id": "call",
+        "label": "Call"
+      },
+      {
+        "id": "detail",
+        "label": "Speaker, model and outcome"
+      }
+    ],
+    "rows": []
+  },
   "providers": {
     "checks": [],
     "columns": [
