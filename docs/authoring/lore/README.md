@@ -56,12 +56,21 @@ later notes agree with each other. A subcategory's note cites the primer's claim
 
 1. Write the note; label every claim.
 2. Draft the entry from the note (the roster's method, DESIGN §7.8): `text` at most 300 characters, impersonal,
-   standing alone; at most 8 parts and 4 versions to a part.
+   standing alone; at most 8 parts and 4 versions to a part. **A unit is one short sentence, about 110 characters:**
+   block 7 has 280 tokens for the since-line, the cue, the stage's lines and up to seven knowledge lines together,
+   so the entry's own text says the one thing everybody knows and each further thing is a part, found by its topics.
 3. Set `when` and `spoiler` from the note's "who would know it" and "versions" lines. A library entry reads no
-   region and no NPC: its `world('x')` means "the NPC that links it has that news".
-4. `eldennet-engine lint --knowledge` (KN1 to KN9), then read the unlock golden at each fixture state.
-5. The review (0006 §9.2): could this person, at this state and in this place, know and say it? A second reader
-   reads every unit of spoiler 2 or more. `drafted` and `review` record it.
+   region and no NPC: its `world('x')` means "the NPC that links it has that news". **What is open at every state is
+   spoiler 0** (KN5 refuses a linked unit of spoiler 1 or more whose chain has no criterion): a spoiler-1 unit names
+   what it waits for, such as a piece of news or a Great Rune held.
+4. Give each unit **topics that are specific**: the words a player would use for this thing and for little else. A
+   plural's ending is set aside when matching, so a short common word finds its unit in the wrong talk (`ring` in a
+   remembered gift, `goods` in "good evening"); use the phrase (`elden ring`) or leave the word out. Other forms of a
+   word (`wolves` for `wolf`, `fortress` for `castle`) go in `knowledge/aliases.toml`.
+5. `eldennet-engine lint --knowledge` (KN1 to KN10), then read the unlock golden at each fixture state.
+6. The review (0006 §9.2): could this person, at this state and in this place, know and say it? A second reader
+   reads every unit of spoiler 2 or more. `drafted` and `review` record it; until then `review = "pending"`, which
+   `lint --knowledge --release` refuses (KN10), so nothing unreviewed ships.
 
 ## 5. Subcategories
 

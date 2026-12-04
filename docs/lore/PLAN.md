@@ -16,8 +16,14 @@ differ, the designs hold. Nothing here changes a decision; what the proposal lea
   `lexicon/public.toml`, a content lint in `eldennet-engine lint`.
 - **Branches:** code and content on `feat/lore` (from `feat/engine`), documents on `docs/lore` (from
   `design/v1-proposal`); the Engine session merges both.
-- **Built, 2026-12-04:** step 1 (K1 to K6) on `feat/lore`, and B0 and B1 on `docs/lore`. Part 2 says what each
-  slice verified, part 6 what building it left open (points 7 to 12). Step 2 has not begun.
+- **Built, 2026-12-04:** step 1 (K1 to K6) on `feat/lore`, merged by the Engine session the same day; B0, B1 and
+  B2's research notes on `docs/lore` and its nine entries on `feat/lore`; and M1 on `feat/lore`, which lands after
+  the Engine session's v0.3 slice 13 (it changes every prompt golden), with the byte-identity checks run again on
+  the new goldens. Part 2 says what each
+  slice verified, part 6 what building it left open and how the Engine session answered (points 7 to 12).
+- **Built, 2026-12-04, later:** M2 on `feat/lore` (a2fcd74; part 9): block 7's knowledge lines and block 3's later
+  truths, Kalé's six `[knowledge]` keys and the Lantern-Keeper's one as segments and links, the public lexicon, the
+  topic aliases and the release's refusal of a pending review.
 
 ## 2. Step 1: the format, the compiler and the lints, on invented fixtures
 
@@ -135,7 +141,8 @@ nothing of why their caravans scattered), `powers/grace` (grace and the Tarnishe
 ## 5. Order, and what others read
 
 K1, K2, K3, K4, K5, K6, with B0 and B1 beside them (documents only); then M1, B2, M2, M3, and the designs folded
-(D1: MEM §5, §6.4, §6.5, §7.4, §12.2, §12.5 and §12.10, NPC §3.1 and §4.5, DESIGN §10.4, as built, on `docs/lore`).
+(D1: MEM §5, §6.4, §6.5, §7.4, §12.2, §12.5 and §12.10, NPC §3.1 and §4.5, DESIGN §10.4, as built, on
+`docs/lore`).
 Each slice is one or two commits; pushes at the end of step 1, after M1, and after M3.
 
 - Step 1 changes `src/en-core`'s knowledge part and adds files; it edits one file outside it, en-core's
@@ -181,3 +188,61 @@ Found while building step 1:
 
 The five other personas at v0.5 (§10 step 3); the roster batch by batch (step 4); C14's derived truth tables and the
 pre-screen's wider lexicon (§9.4); the F11 World tab's units; plugins' entries (O176).
+
+## 8. M1 as built, and the Engine session's answers (2026-12-04)
+
+- **M1.** Kalé's two tie lines are news segments of `knowledge/npcs/kale.toml`, word for word; his persona file and
+  the C11 arm's copy of it lose the two tables. No prompt golden, T2 table or cue table changed, and `known(P)`,
+  block 5b, the since-line and the cue are equal written either way at every fixture state and prior. The
+  Lantern-Keeper has no ties, so his file comes with M2, when it has something to hold. The shipped content has its
+  own unlock golden, `tests/knowledge/golden/unlock.txt`.
+- **Point 7** (a stage that shows only through its knowledge file): as recommended, with M3.
+- **Point 9** (the hash): done in M1. The pack's hash covers the knowledge files, the library's and the NPCs'.
+- **Point 10** (a tie to a persona that is turned off): what an author can fix stays an error; what the player can
+  change never refuses a load. Done in M1 for both forms: the tie is inert, the core warns once, and
+  `lint --knowledge` reports it. The same rule now covers a knowledge file whose NPC the index does not hold (an
+  index laid over the shipped one leaves it unread, as it leaves the persona file; the lint warns, since a slip in an
+  id reads the same).
+- **Point 12** (the probes): done in M1. They read an NPC's own news lines through the engine's reader.
+- **B2's entries** (built 2026-12-04, a2cea91 on `feat/lore`: nine entries, 24 units, in four files; the owner's
+  review sheet is `docs/lore/reviews/B2-grassland.md`) are drafted from the notes and committed as the pilot's
+  persona is: `drafted = "assisted"` and
+  `review = "pending"`, until the owner's review, field by field, gives each its record (PL12). A pending review
+  is no review record, and a release needs one; no lint checks that yet, for personas or for the library, so it is a
+  line for the release lints (K5's `--release`). No working draft is committed.
+
+## 9. M2 as built (2026-12-04)
+
+- **The selection** is MEM §5.4's, in `Knowledge::knowledge_lines`: up to four `always` units by priority and the
+  file's order, up to three the talk touches (a topic term in the Tarnished's newest line counts 2, in the two lines
+  before it or the NPC's last line 1, and a unit shown on the last turn a half more), an NPC's own text before the
+  library's at an equal score. The world topic offers (known news block 5b has no room for) share the three places,
+  their rank standing for a priority, and the cue's own line takes one. A match is on whole words and phrases, a
+  plural's and a possessive's ending aside, with `knowledge/aliases.toml` for other forms.
+- **Rendering** is MEM §5.5's: "You know:", "You have heard:", "You believe:", the always lines first in each. Block 3
+  gains the open `self` units. Block 7 is trimmed to its 280 tokens by the talk's lines, the last first; past the
+  2,800 target they go after the history and the keepsakes and before the nearby others. The always lines, the
+  since-line and the cue are never trimmed.
+- **What is shown is recorded by id**, with its version and certainty, in the conversation's `shown_context`; the
+  memory job reads the text from the content and gives it as a context line. Only what the prompt kept is recorded.
+- **Content.** Kalé's file holds three always units (his trade, the Tarnished, the roads) and three groups the talk
+  chooses from (the castle road, the road's talk as rumour, his wares); the Lantern-Keeper's holds one. The persona
+  files lose `[knowledge]`. Kalé's prompt grows by about 170 to 190 tokens; block 7 stands at 256 to 279 of 280 in
+  the pilot's three goldens, and in one of them the last of the talk's three lines is trimmed to keep the block within
+  its cap.
+- **Three lessons for the library** (now in the kit, `docs/authoring/lore/README.md` §4): a unit is one short
+  sentence, since the block's budget is shared; what is open at every state is spoiler 0, since KN5 refuses a linked
+  unit of spoiler 1 or more with no criterion; and topic words must be specific, since setting a plural's ending
+  aside makes a short common word match where it should not. B2's nine entries were reshaped so (32 units), and the
+  review sheet replaced.
+- **KN10** (new): `lint --knowledge --release` refuses a library entry or an NPC's knowledge file whose `review` is
+  empty or `pending`, and an NPC's file records `drafted` and `review` as an entry does. The Engine session adds the
+  same for personas (roadmap S14.4.a).
+- **`lexicon/public.toml`** holds the names any NPC may say at every state (five to start); KN8 allows them beside
+  a text's own lexicon, and PL6 can read the same list.
+- **Differs from the design, for D1:** the aliases file is a list of `[[alias]]` tables (`says`, `topic`), so that
+  several words and a phrase can stand for one topic, where MEM §5.4 sketches a flat map.
+- **Point 6** (criteria that read what an NPC remembers): drafted as `docs/lore/drafts/memory-criteria.md`, four
+  atoms over the facts the engine folds, narrowing only; it waits for its proposal number and the owner.
+- **Still open:** the owner's review of the sheet; M3 (the old keys retired, point 7's rule; its files are named to
+  the Engine session, which names the window); D1.
