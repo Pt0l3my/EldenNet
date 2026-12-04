@@ -947,6 +947,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 922 | 2026-12-04 | A word said of other things all day is no topic: use the phrase | METHOD | #lore #topics |
 | 923 | 2026-12-04 | K2: Kalé links 99 of 128 units, fact for what a man of the road meets and rumour for what travellers tell | FACT | #lore #kale |
 | 924 | 2026-12-04 | An NPC's subtitles are read at run time on the player's PC, never carried in a report | DECIDED | #lodestar #gal #native-talk |
+| 925 | 2026-12-04 | B8: seven entries of general ground, the land's ways and works; 46 entries in all | FACT | #lore #library |
+| 926 | 2026-12-04 | A review asks of every clause what holds it; B8's reworded six that added a cause, a count or a history | METHOD | #lore #review |
+| 927 | 2026-12-04 | One file at 114 of 128 after two batches of general ground: the case for O192's (c) | LIKELY | #lore #cap |
 
 ## Entries
 
@@ -13231,3 +13234,31 @@ WHY§883, WHY§885, S11.2.de
 - So round 26 seeks the talk's signal, the line's number if the game keeps one and, where it costs the owner no extra
   task, where a subtitle lies in memory and how long it is, as counts. Reading the words in game is a later feature,
   with the native talk's lines (S9, S10).
+
+### 925. B8: seven entries of general ground, the land's ways and works; 46 entries in all
+
+`2026-12-04` · FACT · `#lore` `#library` · refs: docs/lore/reviews/B8-ways-and-works.md, docs/lore/PLAN.md part 23
+
+- Trolls, the scarlet rot as a sickness, the Evergaols, smithing and the mine tunnels, the roads by night, the
+  roadside churches and the herds: 18 units at spoiler 0 and 1, two of them behind `runes >= 1` (how the rot came,
+  the trolls' side in the giants' war). No one is named; "Evergaol" is the map's word for the kind (O191).
+- Three alias tables (jail to gaol; blacksmith and smithy to smith; plague and pestilence to rot). customs/law and
+  beasts/grazers join the kit's plan of subcategories; things has its first file. Kalé links fifteen of them (99 to
+  114 of 128). Built on feat/lore c3104e3, merged at 38f8e01; no C11 or C14 item moves.
+
+### 926. A review asks of every clause what holds it; B8's reworded six that added a cause, a count or a history
+
+`2026-12-04` · METHOD · `#lore` `#review` · refs: docs/lore/reviews/B8-ways-and-works.md, WHY§907, O194
+
+- Before the build, Lore's review asks of every clause "what holds this?". B8's reworded six lines that each added
+  something of ours: trolls that "slipped their chains", gaols "on a lonely height", "few come back out", herds wild
+  "now that few are left to herd them", churches roofless "since the war", cellars with "the old household".
+- The same fault as B7's singing bats, caught this time before the push.
+
+### 927. One file at 114 of 128 after two batches of general ground: the case for O192's (c)
+
+`2026-12-04` · LIKELY · `#lore` `#cap` · refs: O192, docs/lore/PLAN.md part 23, WHY§919
+
+- Kalé links 114 of his 128 units after K2 and B8, nearly all of them general ground that any traveller would share.
+  That is the case for O192's option (c): a shared set of common units a file takes by one link. Lore puts it to the
+  owner with the roster's first batch; until then Kalé's remaining room is kept for what is his own.

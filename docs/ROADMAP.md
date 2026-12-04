@@ -3141,6 +3141,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     its research note keeps a fallback to spoiler 1 if a run in game shows the singers only in later regions.
     K2 the same day: O192's cap of 128 built (O192 decided; WHY§919); Kalé links 38 more general lines, 99 of 128,
     reviewed by Lore under O194 (feat/lore f7b6c37, merged at 6f2c947; WHY§920 to §923); no C11 or C14 item moves.
+    B8 the same day, the land's ways and works: seven entries of general ground (18 units; 46 entries), reviewed by
+    Lore under O194; Kalé links fifteen, 114 of 128 (feat/lore c3104e3, merged at 38f8e01; WHY§925 to §927); no C11 or
+    C14 item moves.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
