@@ -1,9 +1,9 @@
 # The library: history / shattering (proposal 0006 §3; B4). Our own words, written from the research note
-# docs/authoring/lore/history/shattering.md and never from the game's text: the one thing behind everything a
-# traveller sees, as anyone would tell it. It is the shared ground of every character (owner, 2026-12-04): the
-# library says what broke and that all live in its wake; how one person lives through it is that character's own
-# bio, and the model's to voice. Nothing here says who broke the Ring or why. Everything is spoiler 0. Every field
-# waits for the owner's review (PL12).
+# docs/authoring/lore/history/shattering.md and never from the game's text: the one thing behind everything a traveller
+# sees, as anyone would tell it. It is the shared ground of every character (owner, 2026-12-04): the library says what
+# broke and that all live in its wake; how one person lives through it is that character's own bio, and the model's to
+# voice. Nothing here says who broke the Ring or why. Everything is spoiler 0. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B4-neighbours.md; PL12).
 schema = 1
 
 [[entry]]
@@ -15,7 +15,7 @@ see     = ["lore.peoples.commoners.folk", "lore.peoples.soldiery.hosts"]
 src     = ["lore-note:history.shattering.war"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B4-neighbours"
 text    = "Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won."
 
   [[entry.part]]

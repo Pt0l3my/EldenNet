@@ -193,7 +193,6 @@ text    ink.body      932, 897  411x25   clip1 glyphs 39 "The Tarnished: "Is the
 text    gold          919, 958   75x28   clip1 glyphs 8 "Received"
 text    gold          919,1004   51x25   clip1 glyphs 6 "Answer"
 fill    ground.well   919,1036  936x51   r3 clip1
-text    ink.body      932,1050  315x25   clip1 glyphs 31 "Recall: the Tarnished asks about the"
 text    ink.mute      919,1100    9x28   clip1 glyphs 1 "•"
 text    ink.body      954,1100  281x28   clip1 glyphs 25 "Time: first words after 0.70 s"
 text    ink.mute      919,1133    9x28   clip1 glyphs 1 "•"

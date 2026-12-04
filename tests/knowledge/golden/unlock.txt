@@ -113,6 +113,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -242,6 +250,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -371,6 +387,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -500,6 +524,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -627,6 +659,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -756,6 +796,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -885,6 +933,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -1009,6 +1065,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -1136,6 +1200,14 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.

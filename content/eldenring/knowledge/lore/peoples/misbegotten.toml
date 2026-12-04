@@ -1,7 +1,7 @@
 # The library: peoples / misbegotten (proposal 0006 §3; B4). Our own words, written from the research note
 # docs/authoring/lore/peoples/misbegotten.md and never from the game's text: what the land says of the misbegotten.
-# Their rising at the southern castle is the headland's entry (places/weeping_peninsula). Everything here is spoiler
-# 0. Every field waits for the owner's review (PL12).
+# Their rising at the southern castle is the headland's entry (places/weeping_peninsula). Everything here is spoiler 0.
+# Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md; PL12).
 schema = 1
 
 [[entry]]
@@ -13,7 +13,7 @@ see     = ["lore.places.weeping_peninsula.headland"]
 src     = ["lore-note:peoples.misbegotten.servants"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B4-neighbours"
 text    = "The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants."
 
   [[entry.part]]

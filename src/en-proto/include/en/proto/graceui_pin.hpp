@@ -3,7 +3,7 @@
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
 // (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
 // one before where it changed them only for what EldenNet does not take (0.2.82's graceui.h and graceui_sys.hpp, under
-// 0.2.93's ABI 1.13; graceui_test.h, the fake game's alone, at the pin).
+// 0.2.111's ABI 1.14; graceui_test.h, the fake game's alone, at the pin).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -46,12 +46,18 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // (D301 to D305), the faster wrap (0.2.86, the same breaks) and page keys (D306, ABI 1.13), which EldenNet takes when
 // it registers its map key, and at 0.2.93 for a map's layers (D307 to D312, protocol 1.25), its marks in the atlas
 // (D313), its glow's level (D314, protocol 1.26), long trails in game (D316) and areas tessellated once (D317), which
-// EldenNet takes with its map, and the test build's sized structs (D315), which an older graceui_test.h reads too: none
-// of it needs anything of EldenNet's yet; what came after 0.2.22 but the pages is used only behind its has_cap, or,
-// for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines are
-// drawn upright.
+// EldenNet takes with its map, and the test build's sized structs (D315), which an older graceui_test.h reads too, and
+// at 0.2.111 for every area outlined in game (D318), long lines in the browser (D319) and the map route's review
+// (D320), which EldenNet takes with its map too, the menu and panels in HDR (D321, D322, D324), a mod's lines in
+// GraceUI's log (D323, ABI 1.14), which EldenNet does not write yet, the fades and a live feed's tint (D325), a
+// slider's value typed from a pad (D326), a narrow table's drawers (D327), GraceUI › Log (D328), the ABI's review
+// (D329: a mod's notices at most 4 of the mods' 16, and disconnect waiting for a mod's calls, which EldenNet never
+// makes: its overlay lives for the process, R14), the page lint's minors (D331) and
+// code wrapped to its block (D332): none of it needs anything of EldenNet's yet; what came after 0.2.22 but the pages
+// is used only behind its has_cap, or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file:
+// without it the Tarnished's lines are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 70};
-inline constexpr std::string_view kCommit = "f172c13";  // GraceUI's main (D169 to D317), GraceUI 0.2.93
+inline constexpr std::string_view kCommit = "aff589f";  // GraceUI's main (D169 to D332), GraceUI 0.2.111
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

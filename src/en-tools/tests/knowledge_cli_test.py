@@ -55,7 +55,7 @@ def main():
     # The fixtures: no error, no warning; the golden agrees.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("32 entries, 4 NPC files, 9 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("38 entries, 4 NPC files, 9 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
@@ -64,20 +64,17 @@ def main():
 
     # The shipped content: no error; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "27 entries, 2 NPC files, 9 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "33 entries, 2 NPC files, 9 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the shipped content: exit %d (%s)" % (code, err.strip()))
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--release")
-    # A release refuses a review that is still to come (KN10). B2's and B3's sixteen entries and the Lantern-Keeper's
-    # file carry the owner's review of 2026-12-04; B4's six entries and B5's five, and Kalé's file since it links them, wait.
-    # So do the seven of B2's and B3's whose texts N1 reworded with the map's names (O191): places/limgrave's and
-    # places/stormhill's. When a batch's sheet is answered this expects fewer; test_units_lint.cpp holds the refusal.
-    waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    b4 = ("weeping_peninsula", "soldiery", "commoners", "nobles", "misbegotten", "shattering", "npcs/kale",
-          "liurnia", "caelid", "beasts/", "places/limgrave", "places/stormhill")
-    need(code == 1 and len(waits) == 19 and "19 errors" in out and all(any(k in line for k in b4) for line in waits),
+    # A release refuses a review that is still to come (KN10). Every shipped entry and both NPC files carry the
+    # owner's review of 2026-12-04 by its sheet's name (B2-grassland, B3-first-meetings, B4-neighbours, B5-beyond,
+    # N1-names, B6-basics), so the shipped content passes; test_units_lint.cpp holds the refusal itself. A new batch
+    # waits here until its own sheet is answered.
+    need(code == 0 and "KN10" not in out and "0 errors" in out,
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]

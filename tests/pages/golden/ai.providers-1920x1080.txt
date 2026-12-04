@@ -164,35 +164,31 @@ stroke  rule          340, 351 1540x363  r5 w1 clip1
 text    gold          365, 371   86x20   clip1 glyphs 9 "Providers"
 text    ink.faint    1842, 371    8x25   clip1 glyphs 1 "-"
 text    ink.mute      365, 396  498x25   clip1 glyphs 48 "Each key is written to this PC only, and never shown again."
-text    ink.mute      365, 439   68x25   clip1 glyphs 8 "Provider"
+text    ink.mute      390, 439   68x25   clip1 glyphs 8 "Provider"
 text    ink.mute      862, 439   34x25   clip1 glyphs 4 "Kind"
-text    ink.mute      919, 439   84x25   clip1 glyphs 9 "Server type"
-text    ink.mute     1025, 439   59x25   clip1 glyphs 7 "Address"
-text    ink.mute     1131, 439   25x25   clip1 glyphs 3 "Key"
-text    ink.mute     1230, 439   84x25   clip1 glyphs 9 "Requests at once"
-text    ink.mute     1336, 439   84x25   clip1 glyphs 9 "JSON answers"
+text    ink.mute      919, 439   93x25   clip1 glyphs 10 "Server type"
+text    ink.mute     1077, 439   59x25   clip1 glyphs 7 "Address"
+text    ink.mute     1344, 439   25x25   clip1 glyphs 3 "Key"
 line    rule          365, 469 1490x1    clip1
-text    ink.hi        365, 485   94x28   clip1 glyphs 10 "openrouter"
+tri     ink.mute      365, 493   13x13   clip1 >
+text    ink.hi        390, 485   94x28   clip1 glyphs 10 "openrouter"
 fill    rot.fill     1774, 482   81x35   r3 clip1
 text    ink.hi       1789, 487   51x25   clip1 glyphs 6 "Remove"
 stroke  edge         1704, 482   55x35   r3 w1 clip1
 text    ink.hi       1719, 487   25x25   clip1 glyphs 3 "Set"
 text    ink.body      862, 487   34x25   clip1 glyphs 4 "Cloud"
-text    ink.body      919, 487   84x25   clip1 glyphs 10 "OpenAI-compatible"
-text    ink.body     1025, 487   84x25   clip1 glyphs 10 "https://router.example.invalid/api/v1"
-text    ink.body     1131, 487   25x25   clip1 glyphs 3 "Set"
-text    ink.body     1312, 487    8x25   clip1 glyphs 1 "2"
-text    ink.body     1336, 487   84x25   clip1 glyphs 9 "JSON schema"
+text    ink.body      919, 487  135x25   clip1 glyphs 16 "OpenAI-compatible"
+text    ink.body     1077, 487  245x25   clip1 glyphs 29 "https://router.example.invalid/api/v1"
+text    ink.body     1344, 487   25x25   clip1 glyphs 3 "Set"
 line    rule          365, 529 1490x1    clip1
-text    ink.hi        365, 545  103x28   clip1 glyphs 11 "lantern-box"
+tri     ink.mute      365, 553   13x13   clip1 >
+text    ink.hi        390, 545  103x28   clip1 glyphs 11 "lantern-box"
 fill    rot.fill     1774, 542   81x35   r3 clip1
 text    ink.hi       1789, 547   51x25   clip1 glyphs 6 "Remove"
 text    ink.body      862, 547   34x25   clip1 glyphs 4 "Local"
-text    ink.body      919, 547   84x25   clip1 glyphs 10 "OpenAI-compatible"
-text    ink.body     1025, 547   84x25   clip1 glyphs 10 "http://127.0.0.1:1234/v1"
-text    ink.body     1131, 547   76x25   clip1 glyphs 8 "Not needed"
-text    ink.body     1312, 547    8x25   clip1 glyphs 1 "1"
-text    ink.body     1336, 547   84x25   clip1 glyphs 9 "JSON schema"
+text    ink.body      919, 547  135x25   clip1 glyphs 16 "OpenAI-compatible"
+text    ink.body     1077, 547  202x25   clip1 glyphs 24 "http://127.0.0.1:1234/v1"
+text    ink.body     1344, 547   76x25   clip1 glyphs 8 "Not needed"
 line    rule          365, 589 1490x1    clip1
 text    ink.hi        365, 605   56x28   clip1 glyphs 6 "Preset"
 text    ink.mute      365, 639 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
@@ -277,4 +273,4 @@ stroke  edge          687,1044   42x28   r3 w1
 text    ink.body      695,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     736,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 597  356x44   r5 w3 clip1
-# 237 items, 8368 vertices, 24024 indices, 4 commands; check_draw_list: passes
+# 233 items, 8412 vertices, 24114 indices, 4 commands; check_draw_list: passes

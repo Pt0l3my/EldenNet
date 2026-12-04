@@ -1,0 +1,28 @@
+# The library: powers / erdtree (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
+# note docs/authoring/lore/powers/erdtree.md and never from the game's text. What anyone sees and says of the tree;
+# everything here is spoiler 0. Its roots and the dead are customs/burial's. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B6-basics.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.powers.erdtree.tree"
+when    = ["true"]
+spoiler = 0
+topics  = ["erdtree", "golden tree", "great tree"]
+see     = ["lore.powers.grace.guidance", "lore.customs.burial.rites"]
+src     = ["lore-note:powers.erdtree.tree"]
+lexicon = ["Minor", "Erdtrees"]
+content = "base"
+drafted = "assisted"
+review  = "B6-basics"
+text    = "The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road."
+
+  [[entry.part]]
+  id      = "faith"
+  topics  = ["worship", "pray", "prayer"]
+  text    = "The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here."
+
+  [[entry.part]]
+  id      = "minor"
+  topics  = ["minor erdtree", "lesser tree", "small tree"]
+  text    = "Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian."

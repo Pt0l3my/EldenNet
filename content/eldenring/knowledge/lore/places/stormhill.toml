@@ -2,8 +2,8 @@
 # research note docs/authoring/lore/places/stormhill.md and never from the game's text: what is seen on the hill road
 # between the gate and the castle. The castle and the warden of its bridge are the grassland's entries
 # (places/limgrave). Everything here is spoiler 0. Reviewed by the owner on 2026-12-04
-# (docs/lore/reviews/B3-first-meetings.md; PL12). N1 then put the map's names into the texts (O191): both entries wait
-# for their review again (docs/lore/reviews/N1-names.md).
+# (docs/lore/reviews/B3-first-meetings.md; PL12). N1 then put the map's names into the texts (O191), and the owner
+# reviewed both entries again on 2026-12-04 (docs/lore/reviews/N1-names.md).
 schema = 1
 
 [[entry]]
@@ -16,7 +16,7 @@ src     = ["lore-note:places.stormhill.hill"]
 lexicon = ["Stormgate", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "N1-names"
 text    = "North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs."
 
   [[entry.part]]
@@ -48,7 +48,7 @@ src     = ["lore-note:places.stormhill.tower"]
 lexicon = ["Divine", "Tower", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "N1-names"
 text    = "The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken in the middle."
 
   [[entry.part]]

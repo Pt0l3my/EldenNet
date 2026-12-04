@@ -1,7 +1,7 @@
 # The library: beasts / dragons (proposal 0006 §3; B5). Our own words, written from the research note
-# docs/authoring/lore/beasts/dragons.md and never from the game's text. What is seen of dragons is spoiler 0; the
-# eating of their hearts is spoiler 1 and waits until the journey is under way (one Great Rune held). The dragon
-# over the grassland's lake is that region's entry. Every field waits for the owner's review (PL12).
+# docs/authoring/lore/beasts/dragons.md and never from the game's text. What is seen of dragons is spoiler 0; the eating
+# of their hearts is spoiler 1 and waits until the journey is under way (one Great Rune held). The dragon over the
+# grassland's lake is that region's entry. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B5-beyond.md; PL12).
 schema = 1
 
 [[entry]]
@@ -13,7 +13,7 @@ see     = ["lore.places.limgrave.roads"]
 src     = ["lore-note:beasts.dragons.dragons"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B5-beyond"
 text    = "Dragons still live in the land, and each keeps a hunting ground of its own."
 
   [[entry.part]]
