@@ -2422,6 +2422,40 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     graceui.toml is not checked. GraceUI's own space publishes graceui.compatibility, EldenNet's line among the
     connected mods. For EldenNet: nothing to change; the launcher's check before start (D83) stays first, and the
     spike packager already copies GraceUI's folder whole with its graceui.toml and checks each file against it.
+
+- di The structure golden with published data, U6 (GraceUI 0.2.115) [done]
+  - refs: GraceUI:D336, GraceUI:D334
+  - gives: GraceUI's D336, on main 2026-12-04 (protocol 1.26, ABI 1.14 unchanged; eldennet-changes §142): a second
+    structure golden covers every published stop (table rows' controls, master lists, editors, document links,
+    reports and the map), and the game's menu and the browser agree on every one. For EldenNet: nothing to change;
+    Grace's offer of a published option for grace-dev and check:space --structure stays open until EldenNet's pages
+    need it.
+
+- dj The spike report reads each run's files for anything personal, and run C (GraceUI 0.2.116) [done]
+  - refs: GraceUI:D337
+  - gives: GraceUI's D337 (eldennet-changes §143): report.py's nothing_personal scans each run's report, log and faults
+    file for a path, a user's folder, an e-mail address, a SteamID, a key or a non-loopback address, and names a hit by
+    kind, file and line, never by its text (U8). Run C, optional and about three minutes, renames NOTICE.txt, reads the
+    notice and Compatibility, and renames it back (U9).
+
+- dk The menu's and the panels' frames measured in game; each holder's closes counted (GraceUI 0.2.117 to 0.2.119, 0.2.121) [done]
+  - refs: GraceUI:D338, GraceUI:D339, GraceUI:D340, GraceUI:D342
+  - gives: GraceUI's D338, D339, D340 and D342 (eldennet-changes §144 to §146 and §148), test build only. menu_cost
+    keeps the menu's frames apart (U4, menu open: A0 to A4's step 3 holds the menu open 20 s); exit_paths counts each
+    holder's closes by kind and way out (U3: run B gains step 8, quit moves to step 9; the F11 view's and the chat
+    box's closes are counted, and no rule reads them yet); panel_cost keeps the frames that drew a mod's panel with
+    the menu closed (1000 us for all panels together; step 4 holds the F11 view open 20 s); menu_opening keeps the
+    worst of the first five frames after F5 (1200 us, 2250 us on a Steam Deck). Under Wine's software renderer the
+    harness reads 1543 and 1651 us for those frames at 1920x1080, over the budget; the owner's run judges it, and a
+    failure there is GraceUI's work. For EldenNet: carry the newest test build and its
+    grace-spike.dll together at the next spikes repack, with GraceUI's spike README as it is.
+
+- dl The browser view in GraceUI's own faces (GraceUI 0.2.120) [done]
+  - refs: GraceUI:D341
+  - gives: GraceUI's D341 (eldennet-changes §147): the browser view loads Cinzel, EB Garamond and Noto as subset WOFF2
+    files (241 KiB, web/assets/) before it first draws; until then it drew in system fonts (WHY§931, §932). For
+    EldenNet: pages unchanged; if the launcher compiles the web app in (G29's memory-file route), it carries every file
+    of web/dist/, the faces among them.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard

@@ -953,6 +953,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 928 | 2026-12-04 | B9: six entries of peoples apart and the land at war; 52 entries in all, linked by nobody yet | FACT | #lore #library |
 | 929 | 2026-12-04 | General ground at spoiler 0 and 1 is nearly written out; the next batches serve the roster's characters | LIKELY | #lore #plan |
 | 930 | 2026-12-04 | A primer claim is asked what holds it like any other: the primer maps what to write, it holds no clause | METHOD | #lore #review #primer |
+| 931 | 2026-12-04 | Until GraceUI 0.2.120 the browser view never loaded a web font, and no test compared faces | FACT | #graceui #fonts #browser |
+| 932 | 2026-12-04 | A WOFF2 with every table under the null transform passes Chromium's sanitiser; a wasm subsetter needs no tool | METHOD | #graceui #fonts |
+| 933 | 2026-12-04 | Alt+Tab with the menu open runs the close routine though the menu stays open: focus_lost is the clean sign | FACT | #graceui #input #spike |
 
 ## Entries
 
@@ -13298,3 +13301,26 @@ WHY§883, WHY§885, S11.2.de
   them out").
 - So a primer claim labelled general knowledge is asked "what holds this?" before it becomes a line, as any other
   clause is. The primer is our map of what to write, not a source that holds a clause.
+
+### 931. Until GraceUI 0.2.120 the browser view never loaded a web font, and no test compared faces
+
+`2026-12-04` · FACT · `#graceui` `#fonts` `#browser` · refs: GraceUI:D341, GraceUI's eldennet-changes §147
+
+- The browser view's tokens named Cinzel, EB Garamond and Noto with no @font-face, so the page drew in system fonts
+  wherever those faces were not installed. GraceUI's tests compared text and structure, never faces, which is why
+  nothing caught it. 0.2.120 ships the faces as subset WOFF2 files and loads them before the first draw.
+
+### 932. A WOFF2 with every table under the null transform passes Chromium's sanitiser; a wasm subsetter needs no tool
+
+`2026-12-04` · METHOD · `#graceui` `#fonts` · refs: GraceUI:D341
+
+- A WOFF2 that stores every table with the null transform (glyf and loca at version 3, each under its own tag) passes
+  Chromium's font sanitiser. With HarfBuzz's subsetter as a wasm module that imports nothing, the faces are made with
+  no font tool installed beside the repository.
+
+### 933. Alt+Tab with the menu open runs the close routine though the menu stays open: focus_lost is the clean sign
+
+`2026-12-04` · FACT · `#graceui` `#input` `#spike` · refs: GraceUI:D233, GraceUI:D339
+
+- D233's Alt+Tab with the menu open runs the close routine (reason focus_lost) while the menu stays open. So in
+  exit_paths' in-game counts, focus_lost closes are the expected sign of a clean Alt+Tab, not a fault.
