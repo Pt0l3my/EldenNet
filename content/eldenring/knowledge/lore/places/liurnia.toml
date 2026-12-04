@@ -1,8 +1,8 @@
 # The library: places / liurnia (proposal 0006 §3; B5, what the grassland says of the lands beyond). Our own words,
-# written from the research note docs/authoring/lore/places/liurnia.md and never from the game's text: the lake
-# country as it is spoken of south of the castle, by people who have not been there. What is found inside it waits
-# for its own batch. Places are named as the map names them (O191). Everything here is spoiler 0. Every field waits
-# for the owner's review (PL12).
+# written from the research note docs/authoring/lore/places/liurnia.md and never from the game's text: the lake country
+# as it is spoken of south of the castle, by people who have not been there. What is found inside it waits for its own
+# batch. Places are named as the map names them (O191). Everything here is spoiler 0. Reviewed by the owner on
+# 2026-12-04 (docs/lore/reviews/B5-beyond.md; PL12).
 schema = 1
 
 [[entry]]
@@ -15,7 +15,7 @@ src     = ["lore-note:places.liurnia.lake_country"]
 lexicon = ["Castle"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B5-beyond"
 text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers."
 
   [[entry.part]]

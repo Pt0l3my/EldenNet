@@ -1,7 +1,7 @@
 # The library: peoples / soldiery (proposal 0006 §3; B4). Our own words, written from the research note
 # docs/authoring/lore/peoples/soldiery.md and never from the game's text: what holds of soldiers everywhere. The
 # castle's men at the gate are the grassland's (places/limgrave), and each lord's host by name waits for its region's
-# batch. Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+# batch. Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md; PL12).
 schema = 1
 
 [[entry]]
@@ -12,7 +12,7 @@ topics  = ["soldiers", "colours", "host"]
 src     = ["lore-note:peoples.soldiery.hosts"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B4-neighbours"
 text    = "Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there."
 
   [[entry.part]]

@@ -1,6 +1,6 @@
 # The library: peoples / commoners (proposal 0006 §3; B4). Our own words, written from the research note
-# docs/authoring/lore/peoples/commoners.md and never from the game's text: what a traveller sees of ordinary folk on
-# any road. Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+# docs/authoring/lore/peoples/commoners.md and never from the game's text: what a traveller sees of ordinary folk on any
+# road. Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md; PL12).
 schema = 1
 
 [[entry]]
@@ -12,7 +12,7 @@ see     = ["lore.history.shattering.war"]
 src     = ["lore-note:peoples.commoners.folk"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B4-neighbours"
 text    = "Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say where they are going."
 
   [[entry.part]]

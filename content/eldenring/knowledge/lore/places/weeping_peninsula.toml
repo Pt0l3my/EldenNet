@@ -2,7 +2,7 @@
 # from the research note docs/authoring/lore/places/weeping_peninsula.md and never from the game's text: the rainy
 # peninsula south of the long bridge. Places are named as the map names them (owner, 2026-12-04). Everything here is
 # spoiler 0: the castle's rising is under way before the Tarnished arrives, so it is open from the start (owner,
-# 2026-12-04). Every field waits for the owner's review (PL12).
+# 2026-12-04). Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md; PL12).
 schema = 1
 
 [[entry]]
@@ -15,7 +15,7 @@ src     = ["lore-note:places.weeping_peninsula.headland"]
 lexicon = ["Castle", "Morne"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B4-neighbours"
 text    = "South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small villages."
 
   [[entry.part]]

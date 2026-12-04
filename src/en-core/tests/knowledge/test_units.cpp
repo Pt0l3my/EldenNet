@@ -173,22 +173,22 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
   // B2 to B5: twenty-seven entries in nineteen files, by path; each drafted with help, none above spoiler 1, and none
-  // of them a fixture's. B2's nine and B3's seven carry the owner's review by their sheets' names (PL12); B4's six
-  // and B5's five wait for theirs, and so do the seven whose texts N1 reworded with the map's names (O191).
+  // of them a fixture's. Each carries the owner's review by its sheet's name (PL12): B4's six and B5's five by their
+  // own, the seven whose texts N1 reworded with the map's names (O191) by N1's, and of B2's nine and B3's seven the
+  // nine N1 left alone by their first sheets.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
     CHECK_MESSAGE(e.drafted == "assisted", e.id);
-    const bool b3 = e.id.find(".stormhill.") != std::string::npos || e.id.find(".demi_humans.") != std::string::npos ||
-                    e.id.find(".jars.") != std::string::npos || e.id.find(".fingers.") != std::string::npos ||
-                    e.id == "lore.places.limgrave.river" || e.id == "lore.places.limgrave.shore";
-    const bool waits = e.id.find(".weeping_peninsula.") != std::string::npos || e.id.find(".soldiery.") != std::string::npos ||
-                    e.id.find(".commoners.") != std::string::npos || e.id.find(".nobles.") != std::string::npos ||
-                    e.id.find(".misbegotten.") != std::string::npos || e.id.find(".shattering.") != std::string::npos ||
-                    e.id.find(".beasts.") != std::string::npos || e.id.find(".liurnia.") != std::string::npos ||
-                    e.id.find(".caelid.") != std::string::npos || e.id.find(".stormhill.") != std::string::npos ||
-                    (e.id.find(".places.limgrave.") != std::string::npos && e.id != "lore.places.limgrave.shore");
-    CHECK_MESSAGE(e.review == (waits ? "pending" : b3 ? "B3-first-meetings" : "B2-grassland"), e.id);
+    const auto in = [&e](const char* part) { return e.id.find(part) != std::string::npos; };
+    const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
+    const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
+    const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
+                    in(".misbegotten.") || in(".shattering.");
+    const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
+    const char* sheet =
+        n1 ? "N1-names" : b3 ? "B3-first-meetings" : b4 ? "B4-neighbours" : b5 ? "B5-beyond" : "B2-grassland";
+    CHECK_MESSAGE(e.review == sheet, e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     CHECK_MESSAGE(e.spoiler <= 1, e.id);
     for (const KnPart& p : e.parts) {
