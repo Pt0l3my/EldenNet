@@ -216,6 +216,11 @@ TEST_CASE("sentences, refusals, error bodies and Retry-After") {
   CHECK(looks_like_refusal("I'm sorry, but I can't help with this."));
   CHECK_FALSE(looks_like_refusal("I can't let you pass, Tarnished."));
   CHECK_FALSE(looks_like_refusal("Sorry, friend, the road is closed."));
+  // After a Recall line (O181), where the reply begins: an invented one, then an invented refusal.
+  CHECK(looks_like_refusal("Recall: they ask a favour; nothing of it above.\nI can't help with that request."));
+  CHECK(looks_like_refusal("**recall:** none\r\nAs an AI, I cannot answer."));
+  CHECK_FALSE(looks_like_refusal("Recall: As an AI, it says; my memory holds nothing of it.\nThe tide is out."));
+  CHECK_FALSE(looks_like_refusal("Recall: I can't help with that, it says."));  // all Recall line: no reply
 
   const std::string scrubbed = describe_error_body(R"({"error": {"message": "bad key sk-test used"}})", 400);
   CHECK(scrubbed.find("HTTP 400") == 0);

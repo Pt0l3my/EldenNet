@@ -146,6 +146,7 @@ class Reply final : public ReplyLint {
     if (leading_) openers(sentence, v);
     if (lint_words(sentence.text).empty()) {  // nothing left but the stripped interjections
       v.action = LintAction::Drop;
+      interjections_ = true;
       return v;
     }
     // Interjections alone, the opener kept ("Ah," of "Ah, hmm..."): never a page's end, so held for the next sentence
@@ -153,6 +154,7 @@ class Reply final : public ReplyLint {
     if (leading_) {
       held_ = held_text(sentence.text);
       v.action = LintAction::Drop;
+      interjections_ = true;
       return v;
     }
     const std::string key = lowered(sentence.text);
@@ -169,6 +171,15 @@ class Reply final : public ReplyLint {
       held_.reset();
     }
     ++passed_;
+    return v;
+  }
+
+  // WHY§809: interjections alone, nothing passed, is the first sentence's hard hit, with no list to remind of.
+  LintVerdict end() override {
+    if (terminal_ || passed_ > 0 || !interjections_) return {};
+    LintVerdict v;
+    v.action = regeneration_ ? LintAction::Deflect : LintAction::Regenerate;
+    terminal_ = LintVerdict{LintAction::Stop, std::nullopt, {}};
     return v;
   }
 
@@ -328,6 +339,7 @@ class Reply final : public ReplyLint {
   bool used_any_ = false;
   std::optional<std::uint8_t> opener_used_;
   std::optional<std::string> held_;  // a sentence of interjections alone, waiting to lead the next
+  bool interjections_ = false;       // the opener rule dropped a sentence of interjections alone
 };
 
 }  // namespace

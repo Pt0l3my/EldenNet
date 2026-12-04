@@ -352,7 +352,25 @@ std::string complete_sentences(std::string_view text) {
   return std::string(trim(text.substr(0, best)));
 }
 
+namespace {
+
+// A first line beginning "Recall:" (O181; NPC §8.2 step 1) is the reply's own check, never shown: what follows it is
+// where a refusal would begin. The whole text when it has none; nothing when it is all Recall line.
+std::string_view after_recall_line(std::string_view text) {
+  std::size_t i = 0;
+  while (i < text.size() && (is_space(text[i]) || text[i] == '*' || text[i] == '_')) ++i;
+  if (text.size() - i < 6 || ascii_lower(text.substr(i, 6)) != "recall") return text;
+  std::size_t j = i + 6;
+  while (j < text.size() && (text[j] == '*' || text[j] == '_')) ++j;
+  if (j >= text.size() || text[j] != ':') return text;
+  const std::size_t brk = text.find_first_of("\r\n", j);
+  return brk == std::string_view::npos ? std::string_view() : text.substr(brk + 1);
+}
+
+}  // namespace
+
 bool looks_like_refusal(std::string_view text) {
+  text = after_recall_line(text);
   static constexpr std::array<std::string_view, 22> kOpenings = {
       "as an ai",                    "as a language model",          "as an assistant",
       "i can't help with",           "i cannot help with",           "i can't assist with",

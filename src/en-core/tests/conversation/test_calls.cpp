@@ -79,7 +79,7 @@ proto::LlmEvent listed(std::uint64_t id, std::string provider, ErrorClass error 
 }
 
 CallNote sent_note(proto::RequestId id, proto::ConvId conv, proto::ReplyId reply) {
-  return CallNote{CallNote::What::Sent, id, conv, reply, "dialogue", "Lantern-Keeper"};
+  return CallNote{CallNote::What::Sent, id, conv, reply, "dialogue", "Lantern-Keeper", {}};
 }
 
 const proto::CallRow& only(const CallRecord& calls) {
@@ -290,11 +290,33 @@ TEST_CASE("a regeneration joins its reply's row: the attempts and tokens summed,
 TEST_CASE("an answer a check withheld reads not shown, and the persona's own line in its place is no text of it") {
   CallRecord calls;
   calls.note(sent_note(7, 1, 1), 0);
-  calls.note(CallNote{CallNote::What::Withheld, 7, 1, 1, {}, {}}, 300);  // the lint's deflection
+  calls.note(CallNote{CallNote::What::Withheld, 7, 1, 1, {}, {}, {}}, 300);  // the lint's deflection
   calls.event(ended(7, ErrorClass::Cancelled), 320);
   calls.shown(1, 1, "The persona's own deflection.", 400);
   CHECK(only(calls).outcome == CallOutcome::NotShown);
   CHECK(only(calls).text.empty());
+}
+
+TEST_CASE("a reply's Recall line: kept apart for its trace, never its text; the regeneration's own replaces it") {
+  // O181: the conversation's note of the line the sanitizer dropped (an invented one), for the request whose answer
+  // counts; a late one of an earlier request, or one of a request the record does not know, changes nothing.
+  CallRecord calls;
+  calls.note(sent_note(7, 1, 1), 1000);
+  calls.note(CallNote{CallNote::What::RecallLine, 7, 1, 1, {}, {}, "an invented first check"}, 1100);
+  CHECK(only(calls).recall_line == "an invented first check");
+  CHECK(only(calls).text.empty());
+  calls.note(sent_note(8, 1, 1), 1400);  // the regeneration: its own line, if it writes one
+  CHECK(only(calls).recall_line.empty());
+  calls.note(CallNote{CallNote::What::RecallLine, 7, 1, 1, {}, {}, "late"}, 1450);
+  CHECK(only(calls).recall_line.empty());
+  calls.note(CallNote{CallNote::What::RecallLine, 8, 1, 1, {}, {}, "an invented second check"}, 1500);
+  calls.note(CallNote{CallNote::What::RecallLine, 99, 1, 1, {}, {}, "unknown"}, 1500);
+  calls.event(ended(8, ErrorClass::None, {}, 340, 20), 2400);
+  calls.shown(1, 1, "A better answer.", 2500);
+  const proto::CallRow& r = only(calls);
+  CHECK(r.recall_line == "an invented second check");
+  CHECK(r.text == "A better answer.");  // the displayed text is the pages' alone
+  CHECK(r.outcome == CallOutcome::Shown);
 }
 
 TEST_CASE("the self-test, the model lists and a profile draft: answered, each by its purpose") {
@@ -526,7 +548,7 @@ TEST_CASE("a line with no page: no first page and no verdict, counted unshown un
 TEST_CASE("an answer withheld: the persona's own line's page is the first page, the row's text stays empty") {
   CallRecord calls;
   calls.note(sent_note(7, 1, 1), 0);
-  calls.note(CallNote{CallNote::What::Withheld, 7, 1, 1, {}, {}}, 300);
+  calls.note(CallNote{CallNote::What::Withheld, 7, 1, 1, {}, {}, {}}, 300);
   calls.event(ended_after(7, 0, ErrorClass::Cancelled), 320);
   calls.shown(1, 1, "The persona's own deflection.", 700);
   CHECK(only(calls).outcome == CallOutcome::NotShown);

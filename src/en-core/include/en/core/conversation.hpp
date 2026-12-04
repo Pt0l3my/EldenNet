@@ -180,13 +180,15 @@ struct ConversationInput {
 // the reply each is for and its speaker as the Tarnished sees them (the speaker card's name, SP3); and a reply whose
 // answer a check withheld (the lint's deflection: the persona's own line shows in its place, so the model's did not).
 struct CallNote {
-  enum class What : std::uint8_t { Sent, Withheld };
+  // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone.
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine };
   What what = What::Sent;
-  proto::RequestId request = 0;  // Sent: the request
+  proto::RequestId request = 0;  // Sent and RecallLine: the request
   proto::ConvId conv = 0;
   proto::ReplyId reply = 0;
   std::string slot;              // Sent: the request's slot
   std::string speaker;           // Sent: as shown
+  std::string text;              // RecallLine: its text (never shown, stored or committed)
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };

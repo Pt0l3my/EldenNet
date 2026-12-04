@@ -61,7 +61,7 @@ struct ModelRef {
 
 // One slot's budgets (ARCH §11.4). The same in every preset, so they are code, not configuration.
 struct SlotBudget {
-  int max_tokens = 140;
+  int max_tokens = 180;  // the dialogue row's (140 until O181's Recall line)
   double temperature = 0.8;
   Millis first_token{6000};
   Millis first_token_local{10000};

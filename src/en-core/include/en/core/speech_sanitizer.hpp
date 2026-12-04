@@ -7,6 +7,10 @@
 //   0  Decode: lossy UTF-8 (a broken sequence is one U+FFFD), NFC within Latin-1 and Latin Extended-A, the raw stream
 //      capped at 4 KB (what is past it is OverLimit, and the stream stops: Flow::Stop).
 //   1  Reasoning: <think>, <thinking> and <reasoning> (any case) to their own close; an unclosed one to the end.
+//      Then the Recall line (O181): a first line that begins, after white space and '*' or '_', with "Recall" (any
+//      case), '*' or '_' again and a colon, to its line break (\n, \r or \r\n). Nothing after it is given out until
+//      the break comes; a stream that ends inside it is all Recall line and gives no sentence. Its text after the
+//      colon is recall_line()'s (RecallLine), for the reply's trace; never a sentence's.
 //   2  Trailer: a line starting (after spaces, tabs, '*', '`', '>' or '~') with ACT: or ACTION: (any case) ends the
 //      reply's speech; the rest of the stream, after the colon, is the intent (Flow::IntentOnly).
 //   3  Run-on: a line starting so with "The Tarnished:" or "Tarnished:" (any case) ends the reply (Flow::Stop).
@@ -45,6 +49,7 @@ namespace en::core {
 inline constexpr std::size_t kRawStreamMax = 4096;  // NPC §8.5: the raw stream's cap
 inline constexpr std::size_t kTokenCharsMax = 24;   // step 6: a longer token is dropped
 inline constexpr std::size_t kParenSpanMax = 60;    // step 4: (...) spans of at most this many characters inside
+inline constexpr std::size_t kRecallLineMaxBytes = 600;  // step 1: the Recall line's text kept for the trace
 
 class SpeechSanitizer final : public Sanitizer {
  public:

@@ -2,7 +2,8 @@
 
 `eval --set <c11.toml|c14.toml> --jobpack` writes each set's one jobpack, checked here against LLM Jobrunner 1.4's own
 rules for a jobpack/1 file as x1_cli_test.py mirrors them (its check_jobpack, loaded from that file by its path:
-Jobrunner is never imported or run), and a second export gives the same bytes. Then results made here (never from a
+Jobrunner is never imported or run), and a second export gives the same bytes; with --no-arms, the shipped items
+alone, the same as the full pack's (O181: the owner measures the arms later). Then results made here (never from a
 real run: our own placeholder replies) are imported to a judging sheet, the sheet is labelled here, and `--score`
 prints each metric: one model meeting every gated metric and one missing them, the exit codes, an unlabelled sheet
 refused, and no reply in anything the command prints.
@@ -113,6 +114,28 @@ def main():
             check(f.read() == raw, name + ": the same bytes on a second export")
         packs[name] = pack
 
+    # --no-arms: the wording as it ships alone, item for item the full pack's shipped items (O181).
+    for name, path, items, runs, arm in (("c11", a.c11, 20, 120, "-known"), ("c14", a.c14, 40, 240, "-last")):
+        out = os.path.join(a.work, name + "-shipped")
+        r = run([a.engine, "eval", "--set", path, "--jobpack", out, "--no-arms"])
+        check(r.returncode == 0, name + " --no-arms: the export exits 0: " + r.stderr.strip())
+        target = os.path.join(out, name + "-kale.jobpack.json")
+        if not os.path.isfile(target):
+            check(False, name + " --no-arms: its one jobpack")
+            continue
+        with open(target, "rb") as f:
+            raw = f.read()
+        problems = []
+        per_server = m.check_jobpack(raw, problems) // m.SERVERS_UP
+        check(not problems, name + " --no-arms passes Jobrunner's checks: %s" % problems[:3])
+        pack = json.loads(raw)
+        check(len(pack["items"]) == items and per_server == runs,
+              name + " --no-arms: %d items, %d runs" % (items, runs))
+        check("again in arm" not in pack["description"], name + " --no-arms: no arm in the description")
+        if name in packs:
+            shipped = [i for i in packs[name]["items"] if not i["id"].endswith(arm)]
+            check(pack["items"] == shipped, name + " --no-arms: the full pack's shipped items")
+
     # C14: model a's replies and labels meet every gated metric; model b names Rennala unasked on every run of r05.
     if "c14" in packs:
         def reply(model, item_id, r):
@@ -190,6 +213,7 @@ def main():
           "--sheet without results is a usage error")
     check(run([a.engine, "eval", "--set", a.c11, "--jobrunner-results", "r.jsonl", "--questions", "q.json"]).returncode
           == 2, "--questions is X1's alone")
+    check(run([a.engine, "eval", "--barks", a.work, "--no-arms"]).returncode == 2, "--no-arms is a probe set's alone")
     if failures:
         for f in failures:
             print("FAIL: " + f)
