@@ -125,3 +125,21 @@ topic = "long bridge"
 [[alias]]
 says  = ["divine tower"]
 topic = "tower"
+
+# ---- B5 ----
+
+[[alias]]
+says  = ["raya lucaria", "school of sorcery", "mages"]
+topic = "academy"
+
+[[alias]]
+says  = ["scarlet rot", "rotted", "rotting"]
+topic = "rot"
+
+[[alias]]
+says  = ["dogs", "mutt"]
+topic = "hound"
+
+[[alias]]
+says  = ["shortcut", "side path", "way around"]
+topic = "cliff path"

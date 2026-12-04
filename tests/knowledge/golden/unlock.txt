@@ -104,6 +104,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -119,6 +127,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ after_mohg
 news - fact s1 text star
@@ -222,6 +232,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -237,6 +255,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ after_morgott
 news - fact s1 text star
@@ -340,6 +360,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -355,6 +383,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ after_radahn
 news - fact s1 text star
@@ -458,6 +488,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -473,6 +511,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ after_rykard
 news - rumour s1 text castle
@@ -574,6 +614,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -589,6 +637,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ ashen
 news - fact s1 text star
@@ -692,6 +742,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -707,6 +765,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ erdtree_burned
 news - fact s1 text star
@@ -810,6 +870,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -825,6 +893,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ fresh
 known always fact s0 text trade
@@ -923,6 +993,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -938,6 +1016,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ two_runes
 news - rumour s1 text castle
@@ -1039,6 +1119,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -1054,6 +1142,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == lantern_keeper @ after_godrick
 known always fact s0 text crossroads
