@@ -36,6 +36,9 @@ struct DetectorSpec {
   double value = 0;    // crossings: the threshold; windows: the fraction; enter_radius: m
   double rearm = 0;    // crossings: rearm_above / rearm_below; enter_radius: rearm_m
   Mono window_ms = 0;  // windows; enter_radius: dwell_ms
+  // enter_radius with `range = "talk_m"` (CameNear, DESIGN §6.5): m is the player's range.talk_m at each sample and
+  // `rearm` the metres added to it (`rearm_add_m`); Augur fills a copy before it detects.
+  bool talk_range = false;
   // changed_stable: the values that may fire (empty: any), and whether none may.
   std::vector<double> to;
   bool to_none = false;

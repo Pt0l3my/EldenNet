@@ -64,6 +64,20 @@ inline constexpr float kIdleNearM = 8.0f;
 inline constexpr float kIdleFarM = 30.0f;
 [[nodiscard]] std::uint64_t idle_phase(ChrHandle h) noexcept;
 
+// The player's settings Augur reads (DESIGN §6.5, §8.9; NPC §9.9): `range.talk_m` (CameNear's radius, an enter_radius
+// with `range = "talk_m"`, and AutonomyTick's ring for personas) and `autonomy.period_s`. The core passes them on every
+// step; the defaults are the settings' own.
+struct Tuning {
+  float talk_m = 8.0f;
+  std::uint32_t autonomy_period_s = 120;
+  friend constexpr bool operator==(const Tuning&, const Tuning&) = default;
+};
+// AutonomyTick's check (NPC §9.9; v0.4): `autonomy_due` is true for a persona in the whole second of its phase, once
+// every `autonomy.period_s` (the phase its handle's splitmix64 mod the period), while it is alive and within
+// `range.talk_m` of the Tarnished, whatever `autonomy.enabled` says (the scheduler reads the switch). Generics within
+// `range.hear_m` join with their autonomy (slice 5). Any other character is not sampled.
+[[nodiscard]] std::uint64_t autonomy_phase(ChrHandle h, std::uint32_t period_s) noexcept;
+
 // A small ring of the newest N items, oldest first.
 template <class T, std::size_t N>
 class Ring {
@@ -199,6 +213,8 @@ class WorldModel {
   [[nodiscard]] const std::optional<BossFight>& fight() const noexcept { return fight_; }
   [[nodiscard]] const WorldFacts& facts() const noexcept { return facts_; }
   [[nodiscard]] Mono now() const noexcept { return world_.t; }
+  void set_tuning(const Tuning& t) noexcept { tuning_ = t; }
+  [[nodiscard]] const Tuning& tuning() const noexcept { return tuning_; }
   // The persona a native talk is with at the last snapshot: the nearest present, living persona within 3 m while the
   // popup's talk id, the talk camera or the HUD's pop-up menu is up (DESIGN §6.5; S3 picks the signals).
   [[nodiscard]] const std::optional<ChrHandle>& talk_with() const noexcept { return talk_with_; }
@@ -248,6 +264,7 @@ class WorldModel {
   SquadId next_squad_ = 1;
   std::optional<Mono> last_combat_signal_;
   std::optional<ChrHandle> talk_with_;  // the persona a native talk is with (talking_with), at the last snapshot
+  Tuning tuning_;
   std::optional<BossFight> fight_;
   std::uint32_t fights_ = 0;
 };

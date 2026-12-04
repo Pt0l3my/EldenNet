@@ -489,6 +489,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
     view_.boss = s->boss;
   }
   augur::EventBatch batch;
+  augur_.set_tuning(augur::Tuning{behaviour_.range.talk_m, behaviour_.autonomy.period_s});
   augur_.step(augur::AugurInput{s, facts}, now, view_, batch);
   for (const auto& [persona, from, to] : stage_moves_) {
     augur::Event ev;

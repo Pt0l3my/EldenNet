@@ -69,6 +69,8 @@ class Augur {
   void set_rules(std::shared_ptr<const RuleSet> rules);
   [[nodiscard]] const std::shared_ptr<const RuleSet>& rules() const noexcept { return rules_; }
 
+  // The player's settings Augur reads (world.hpp's Tuning): the core sets them before each step.
+  void set_tuning(const Tuning& t) noexcept { world_.set_tuning(t); }
   // One step. The events are appended to `out` in dispatch order, with their ids, audiences and interrupts.
   void step(const AugurInput& input, Mono now, const AugurCtx& ctx, EventBatch& out);
 

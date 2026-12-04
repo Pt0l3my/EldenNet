@@ -116,7 +116,11 @@ What this build adds to the schema, each the smallest reading of a rule the cata
   §8.3's registry. `clock_bucket` is not registered (the seven words' hours are not set down), nor `flag:<alias>`
   (v0.2: a rule naming one is refused); `team_turned`, `crouching` and `invisible` are registered and never sampled
   until their spikes verify them. `idle_due` (v0.4) is a card's idle check: true in the second of its phase, once
-  every 30 s, while it is alive, unengaged, on screen and 8 to 30 m from the Tarnished.
+  every 30 s, while it is alive, unengaged, on screen and 8 to 30 m from the Tarnished. `autonomy_due` (v0.4) is a
+  persona's autonomy tick: true in the second of its phase, once every `autonomy.period_s`, while it is alive and
+  within `range.talk_m` (the core passes both settings with `Augur::set_tuning`).
+- `detect = { kind = "enter_radius", range = "talk_m", rearm_add_m, dwell_ms }`: the radius is the player's
+  `range.talk_m` at each sample, re-armed `rearm_add_m` beyond it (CameNear, DESIGN §6.5).
 
 `requires` compiles through en-core's predicates (`en/core/predicates.hpp`): v0.1 evaluates `true`, `false`, `!`,
 `&&`, `||`, parentheses and comparisons of `runes_held` (the runes held) and `journey`; `world()` and `knows()` are
