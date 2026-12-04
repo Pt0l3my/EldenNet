@@ -174,7 +174,9 @@
 #   the main menu, 0x100 with the map, 0x1000 with the grace's own menu, 0x8000 beside 0x10 on the main menu's
 #   system page, 0x4 beside any of them while a prompt stands on top, and 0x80004 through a fade (sitting down at
 #   a grace and getting up, the death's screen, the map as it closes). Nothing with no menu up. It is not the
-#   catalogue's screen_state (the game's stage) and has no label there yet; no field of this file holds it.
+#   catalogue's screen_state (the game's stage). Since 2026-12-04 it is the catalogue's menus.open_kinds (Engine's
+#   name, WHY§833), bound below as a lead; the bits' names of ours: modal 0x4, main 0x10, map 0x100, grace 0x1000,
+#   system 0x8000, fade 0x80000. A bit with no name is told by its number.
 #   The bit at 0x53B (bit 4) was set in 10 of the 13 looks in which the main player's health read nothing, and in
 #   no other look of 407: seen in three runs now. The main player's death is still read from its health.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
@@ -426,6 +428,12 @@ status = "lead"
 [class.near_entry.fields]
 chr = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
 distance = { off = 0x8, ty = "f32", group = "world", status = "confirmed" }
+
+[class.menus]
+copy_size = 0x100
+status = "lead"
+[class.menus.fields]
+open_kinds = { off = 0x1C, ty = "u32", group = "ui" }
 
 [class.loading]
 copy_size = 0x100

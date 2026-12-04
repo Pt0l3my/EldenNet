@@ -58,15 +58,24 @@ V3 cross(V3 a, V3 b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x
 float length(V3 a) { return std::sqrt(dot(a, a)); }
 bool finite(V3 a) { return std::isfinite(a.x) && std::isfinite(a.y) && std::isfinite(a.z); }
 
-// Sixteen fractions read as three axes and a position, by rows or by columns.
+// Sixteen fractions read as three axes and a position: by rows or by columns; and as the camera's own transform
+// or as its inverse (from the world to the camera), whose axes lie across the block and whose position is worked
+// out from the fourth row or column.
 struct Frame {
   V3 right, up, forward, at;
 };
-Frame frame_at(std::span<const std::byte> bytes, std::size_t offset, bool columns) {
+Frame frame_at(std::span<const std::byte> bytes, std::size_t offset, bool columns, bool inverse) {
   std::array<float, 16> m{};
   for (std::size_t i = 0; i < 16; ++i) m[i] = fraction_at(bytes, offset + i * 4);
-  if (columns) return {{m[0], m[4], m[8]}, {m[1], m[5], m[9]}, {m[2], m[6], m[10]}, {m[3], m[7], m[11]}};
-  return {{m[0], m[1], m[2]}, {m[4], m[5], m[6]}, {m[8], m[9], m[10]}, {m[12], m[13], m[14]}};
+  const V3 r0{m[0], m[1], m[2]}, r1{m[4], m[5], m[6]}, r2{m[8], m[9], m[10]};
+  const V3 c0{m[0], m[4], m[8]}, c1{m[1], m[5], m[9]}, c2{m[2], m[6], m[10]};
+  if (!inverse) return columns ? Frame{c0, c1, c2, {m[3], m[7], m[11]}} : Frame{r0, r1, r2, {m[12], m[13], m[14]}};
+  if (columns) {  // a point goes through the block's rows and then has the fourth column added
+    const V3 t{m[3], m[7], m[11]};
+    return {r0, r1, r2, {-dot(c0, t), -dot(c1, t), -dot(c2, t)}};
+  }
+  const V3 t{m[12], m[13], m[14]};  // a point goes through the block's columns and then has the fourth row added
+  return {c0, c1, c2, {-dot(t, r0), -dot(t, r1), -dot(t, r2)}};
 }
 bool shaped(const Frame& f) {
   if (!finite(f.right) || !finite(f.up) || !finite(f.forward) || !finite(f.at)) return false;
@@ -125,9 +134,12 @@ struct CameraSeek::Impl {
     return std::min(marks.load(std::memory_order_acquire), kSpans - 1);
   }
 
-  Kept* find(bool is_own, std::uint32_t via, std::uint32_t offset, bool columns) {
+  Kept* find(bool is_own, std::uint32_t via, std::uint32_t offset, bool columns, bool inverse) {
     for (Kept& k : kept) {
-      if (k.told.own == is_own && k.told.via == via && k.told.offset == offset && k.told.columns == columns) return &k;
+      if (k.told.own == is_own && k.told.via == via && k.told.offset == offset && k.told.columns == columns &&
+          k.told.inverse == inverse) {
+        return &k;
+      }
     }
     return nullptr;
   }
@@ -136,23 +148,28 @@ struct CameraSeek::Impl {
   void search_in(std::span<const std::byte> bytes, bool is_own, std::uint32_t via) {
     if (!has_player || bytes.size() < 64) return;
     for (std::size_t at = 0; at + 64 <= bytes.size(); at += 4) {
-      for (const bool columns : {false, true}) {
-        const Frame f = frame_at(bytes, at, columns);
+      for (int reading = 0; reading < 4; ++reading) {
+        const bool columns = (reading & 1) != 0, inverse = (reading & 2) != 0;
+        const Frame f = frame_at(bytes, at, columns, inverse);
         if (!shaped(f) || length(f.at - player) > 30.0f) continue;
         const std::lock_guard lock(mutex);
         const auto offset = static_cast<std::uint32_t>(at);
-        if (kept.size() >= kMaxCandidates || find(is_own, is_own ? 0 : via, offset, columns) != nullptr) continue;
+        if (kept.size() >= kMaxCandidates || find(is_own, is_own ? 0 : via, offset, columns, inverse) != nullptr) {
+          continue;
+        }
         Kept k;
         k.told.own = is_own;
         k.told.via = is_own ? 0 : via;
         k.told.offset = static_cast<std::uint32_t>(at);
         k.told.columns = columns;
+        k.told.inverse = inverse;
         for (auto* by : {&k.told.looks_by, &k.told.turn_plus_by, &k.told.turn_minus_by, &k.told.round_plus_by,
                          &k.told.round_minus_by, &k.told.rose_by, &k.told.fell_by, &k.told.swung_by, &k.told.moved_by,
                          &k.told.follows_by}) {
           by->assign(kSpans, 0);
         }
         k.told.still_fractions.reserve(kStill);
+        k.told.still_classes.reserve(kStill);
         kept.push_back(std::move(k));
       }
     }
@@ -162,7 +179,7 @@ struct CameraSeek::Impl {
   void look_at(Kept& k, std::span<const std::byte> bytes) {
     if (k.told.offset + 64 > bytes.size()) return;
     const std::uint32_t span = span_now();
-    const Frame f = frame_at(bytes, k.told.offset, k.told.columns);
+    const Frame f = frame_at(bytes, k.told.offset, k.told.columns, k.told.inverse);
     const std::lock_guard lock(mutex);
     ++k.told.looks;
     ++k.told.looks_by[span];
@@ -183,8 +200,11 @@ struct CameraSeek::Impl {
     }
     k.still_seen = true;
     k.told.still_fractions.clear();
+    k.told.still_classes.clear();
     for (std::size_t i = 0; i < kStill; ++i) {
-      if (k.still_ok[i]) k.told.still_fractions.push_back(static_cast<std::uint32_t>(k.told.offset + 64 + i * 4));
+      if (!k.still_ok[i]) continue;
+      k.told.still_fractions.push_back(static_cast<std::uint32_t>(k.told.offset + 64 + i * 4));
+      k.told.still_classes.push_back(k.still[i] < 0.6f ? 1u : k.still[i] <= 1.2f ? 2u : 3u);
     }
     if (!shaped(f)) {
       k.has_prev = false;
@@ -193,7 +213,7 @@ struct CameraSeek::Impl {
     ++k.told.shaped;
     const V3 to_player = (V3{player.x, player.y + 1.0f, player.z}) - f.at;
     const float distance = length(to_player);
-    if (distance >= 2.0f && distance <= 20.0f) ++k.told.near;
+    if (distance >= 2.0f && distance <= 20.0f) ++k.told.nearby;
     if (distance > 0.1f) {
       const float along = dot(f.forward, to_player) / distance;
       if (along > 0.7f) ++k.told.towards;

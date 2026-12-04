@@ -863,11 +863,12 @@ constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "addre
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
 // The scan by phases: what a target is, and the round's patterns (the twenty-second round's, in its order).
 constexpr std::array<std::string_view, 3> kPhaseTarget = {"static", "player", "part"};
-constexpr std::array<std::string_view, 10> kPhasePattern = {"menu_open",           "mounted",
+constexpr std::array<std::string_view, 12> kPhasePattern = {"menu_open",           "mounted",
                                                             "locked_on",           "loadings",
                                                             "place",               "mounted_elsewhere",
                                                             "locked_on_elsewhere", "menu_open_elsewhere",
-                                                            "loadings_elsewhere",  "other"};
+                                                            "loadings_elsewhere",  "summoned",
+                                                            "invaded",             "other"};
 constexpr std::array<std::string_view, 7> kCheck = {"is",         "equal",   "with_player", "block",
                                                     "bits_equal", "changed", "bit_at_zero"};
 constexpr std::array<std::string_view, 9> kRefusal = {"unreadable",    "static_section", "static_alignment",
@@ -1009,10 +1010,11 @@ constexpr auto kKeys = std::to_array<Key>({
     // The search for the camera's matrix (in game): where a candidate lies, and counts of looks; no axis, no
     // position, no angle.
     O("camera_seek"), U("searches"), U("objects_copied"), U("seek_looks"), U("without_player"),
-    AO("camera_candidates"), B("own"), U("via_word"), B("columns"), U("shaped"), U("near_player"), U("towards"),
+    AO("camera_candidates"), B("own"), U("via_word"), B("columns"), B("inverse"), U("shaped"), U("near_player"),
+    U("towards"),
     U("away"), U("up_level"), U("cross_plus"), U("cross_minus"), AU("seek_looks_by"), AU("turn_plus_by"),
     AU("turn_minus_by"), AU("round_plus_by"), AU("round_minus_by"), AU("rose_by"), AU("fell_by"), AU("swung_by"),
-    AU("moved_by"), AU("follows_by"), AU("still_fractions"),
+    AU("moved_by"), AU("follows_by"), AU("still_fractions"), AU("still_classes"),
     // The search for where some near characters are listed, and the near characters' types (in game): places,
     // counts, and the types' own values.
     O("handle_seek"), U("seeks"), AU("seeks_by"), AO("handle_candidates"), B("holds_address"), U("seek_hits"),
@@ -2232,9 +2234,10 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("via_word", t.via);
       w.number("offset", t.offset);
       w.boolean("columns", t.columns);
+      w.boolean("inverse", t.inverse);
       w.number("seek_looks", t.looks);
       w.number("shaped", t.shaped);
-      w.number("near_player", t.near);
+      w.number("near_player", t.nearby);
       w.number("towards", t.towards);
       w.number("away", t.away);
       w.number("up_level", t.up_level);
@@ -2251,6 +2254,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       numbers(w, "moved_by", t.moved_by);
       numbers(w, "follows_by", t.follows_by);
       numbers(w, "still_fractions", t.still_fractions);
+      numbers(w, "still_classes", t.still_classes);
       w.end_object();
     }
     w.end_array();

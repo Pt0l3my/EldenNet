@@ -3641,7 +3641,8 @@ TEST_CASE("in game: the search for the camera's matrix finds it by the player's 
   CHECK_FALSE(c.columns);
   CHECK(c.looks >= 38);
   CHECK(c.shaped == c.looks);
-  CHECK(c.near == c.looks);
+  CHECK(c.nearby == c.looks);
+  CHECK_FALSE(c.inverse);
   CHECK(c.towards == c.looks);
   CHECK(c.away == 0);
   CHECK(c.cross_plus == c.looks);
@@ -3661,6 +3662,37 @@ TEST_CASE("in game: the search for the camera's matrix finds it by the player's 
   CHECK(c.follows_by[3] == c.moved_by[3]);
   CHECK(c.moved_by[0] == 0);
   CHECK(c.still_fractions == std::vector<std::uint32_t>{0x50});  // the field of view; not the restless one
+  CHECK(c.still_classes == std::vector<std::uint32_t>{2});
+  // The same camera kept as the other transform, from the world to the camera, by rows: a second search finds it
+  // as an inverse, with the same axes and the same position.
+  {
+    const std::uint64_t camera2 = w.mem.alloc(0x100), view2 = w.mem.alloc(0x100);
+    w.mem.put<std::uint64_t>(w.at("st_camera"), camera2);
+    w.mem.put<std::uint64_t>(camera2 + 0x20, view2);
+    Seek other_way(Seek::Options{&w.sys->image(), rva(w.at("st_camera"))});
+    const float fx = std::sin(heading), fz = std::cos(heading), rx = std::cos(heading), rz = -std::sin(heading);
+    const float cx = player[0] - 5 * fx, cy = player[1] + 1.5f, cz = player[2] - 5 * fz;
+    // Rows of the inverse: the axes across the block; the fourth row is minus the position along each axis.
+    const float v[16] = {rx, 0, fx, 0, 0, 1, 0, 0, rz, 0, fz, 0, -(cx * rx + cz * rz), -cy, -(cx * fx + cz * fz), 1};
+    for (int i = 0; i < 16; ++i) w.mem.put<float>(view2 + 0x40 + static_cast<std::uint64_t>(i) * 4, v[i]);
+    for (int s2 = 0; s2 < 4; ++s2) {
+      now += 1'000'000;
+      other_way.position(player, now);
+      for (int i = 0; i < 40 && other_way.due(); ++i) {
+        reader.begin_tick();
+        other_way.step(gt, reader, now);
+      }
+    }
+    const lodestar::CameraFound g = other_way.found();
+    REQUIRE(g.candidates.size() == 1);
+    CHECK(g.candidates[0].inverse);
+    CHECK_FALSE(g.candidates[0].columns);
+    CHECK(g.candidates[0].via == 0x20);
+    CHECK(g.candidates[0].offset == 0x40);
+    CHECK(g.candidates[0].towards == g.candidates[0].looks);
+    CHECK(g.candidates[0].cross_plus == g.candidates[0].looks);
+    CHECK(g.candidates[0].nearby == g.candidates[0].looks);
+  }
   lodestar::Found found;
   found.camera = f;
   const auto text = lodestar::write_report(found);

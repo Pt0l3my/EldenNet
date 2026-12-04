@@ -1149,9 +1149,12 @@ struct CameraTold {
   std::uint32_t via = 0;
   std::uint32_t offset = 0;  // of the sixteen fractions in that object
   bool columns = false;      // the axes and the position in the columns, not the rows
+  // The block holds the other transform, from the world to the camera (Engine's WHY§812 names it as its
+  // fallback): the axes are then read across the block and the position worked out from its fourth row or column.
+  bool inverse = false;
   std::uint32_t looks = 0;
   std::uint32_t shaped = 0;      // looks with three unit axes at right angles
-  std::uint32_t near = 0;        //   the position 2 to 20 m from the main player
+  std::uint32_t nearby = 0;      //   the position 2 to 20 m from the main player
   std::uint32_t towards = 0;     //   the third axis pointing from the position towards the main player
   std::uint32_t away = 0;        //   or away from it
   std::uint32_t up_level = 0;    //   the second axis pointing up
@@ -1165,6 +1168,8 @@ struct CameraTold {
       swung_by, moved_by, follows_by;
   std::vector<std::uint32_t> still_fractions;  // places of fractions between 0.2 and 2.5 just after the block
                                                // that never changed (a field of view may be one)
+  std::vector<std::uint32_t> still_classes;    // of each: 1 below 0.6, 2 from 0.6 to 1.2, 3 above (a field of view
+                                               // in radians is of class 2 measured upright, mostly 3 across)
 };
 struct CameraFound {
   std::uint32_t searches = 0;         // passes over the camera's object and what it points to
