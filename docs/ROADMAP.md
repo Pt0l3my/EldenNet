@@ -3020,12 +3020,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     files; the release lint's KN10 refuses a pending review. Merged into feat/engine the same day (f238d65), where own
     lines take the always lines and the later truths too (8bd0948). Next: M3, then D1; the C11 and C14 packs are
     exported again for the owner's re-measure.
-- h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [waiting]
+- h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [planned]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
   - gives: four atoms (`met`, `attacked`, `beside`, `saw_fall`) over counts the engine folds by rule, in `known` and
-    `self` segments of an NPC's own file only, judged as holding by every spoiler rule; proposed by Lore on 2026-12-04,
-    waiting on the owner's O188 to O190; if adopted, slice K7 after M3.
+    `self` segments of an NPC's own file only, judged as holding by every spoiler rule; proposed by Lore on 2026-12-04
+    and decided by the owner the same day (O188 to O190, each as recommended); slice K7, after M3.
 
 ### S14.2 The roster's first batch
 

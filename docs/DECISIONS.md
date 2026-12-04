@@ -3840,7 +3840,7 @@ arrived, the Recall line and each removal marked, beside what was shown.
 
 ## O188
 
-**Proposal 0008: adopt memory criteria?** · *2026-12-04 · Open*
+**Proposal 0008: adopt memory criteria?** · *2026-12-04 · Decided by the owner*
 
 **Question.** Since proposal 0006 step 2 every criterion that opens an NPC's knowledge reads the playthrough; none reads
 what has passed between this NPC and this Tarnished, so a unit is as open at a first meeting as at a tenth. Proposal
@@ -3851,11 +3851,14 @@ and familiarity shows only in manner (block 8); (c) wider: criteria over keepsak
 (a): authors can write what an NPC confides, withholds or offers by what has passed between the two, and no spoiler rule
 is loosened; (c) would let a model's reading of the player's words open knowledge.
 
+**Owner's words.** "Yes, as proposed (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): memory criteria as
+proposal 0008 §2 and §3 have them; slice K7 after M3.
+
 **Follows from.** proposal 0006 §2 (the owner's note of 2026-11-30); proposal 0008 §1 to §3; MEM §2.2, §12.
 
 ## O189
 
-**Proposal 0008: with no memory to read, nothing remembered or never open?** · *2026-12-04 · Open*
+**Proposal 0008: with no memory to read, nothing remembered or never open?** · *2026-12-04 · Decided by the owner*
 
 **Question.** With memory off, while the save's choice is unanswered, after Forget and at the start of a new journey,
 there are no counts to read. **Options:** (a) nothing remembered: every count reads 0, and the NPC meets a stranger, as
@@ -3863,15 +3866,21 @@ block 8 already shows it; (b) never open: every unit a memory atom gates stays c
 with the rest of the prompt; (b) would also close `!(attacked >= 1)`, and with it everything an NPC offers a peaceable
 stranger.
 
+**Owner's words.** "Every count is 0 (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): with no memory to
+read, every count reads 0 and the NPC meets a stranger.
+
 **Follows from.** O188; proposal 0008 §3 rule 5.
 
 ## O190
 
-**Proposal 0008: the first set of memory atoms?** · *2026-12-04 · Open*
+**Proposal 0008: the first set of memory atoms?** · *2026-12-04 · Decided by the owner*
 
 **Question.** Proposal 0008 §2 lists four atoms, each on a fact the store holds today: `met` (talks this journey),
 `attacked` (times the Tarnished struck the NPC), `beside` (fights on the same side) and `saw_fall` (times the NPC
 watched the Tarnished fall). The set is closed; a new atom is added by a decision. **Options:** (a) the four; (b) only
 `met` and `attacked`, the others when a persona needs them. **Recommended:** (a): each has its fact in the store today.
+
+**Owner's words.** "All four (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): `met`, `attacked`, `beside`
+and `saw_fall`.
 
 **Follows from.** O188; proposal 0008 §2, §3 rule 6.
