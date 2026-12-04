@@ -379,7 +379,7 @@ bool PhaseScan::step(const proto::GameThread& gt, GuardedReader& reader, std::ui
           ++m.target_now;
           break;
         }
-        const int got = m.read(gt, reader, at, std::span<std::byte>(m.buffer.data(), k.span_now));
+        const int got = m.read(gt, reader, at + (k.t.skip & ~7u), std::span<std::byte>(m.buffer.data(), k.span_now));
         if (got == 2) return false;
         if (got == 1) {
           m.fold(k, k.span_now);
@@ -424,6 +424,7 @@ PhaseFound PhaseScan::found() const {
     t.kind = k.t.kind;
     t.id = k.t.id;
     t.rva = k.t.rva;
+    t.skip = k.t.skip & ~7u;
     t.part = k.t.part;
     t.group = k.t.group;
     t.bytes = s.targets[i].bytes;

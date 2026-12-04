@@ -796,6 +796,9 @@ class PhaseScan {
     std::uint32_t span = 0x400; // bytes copied, a multiple of 4 up to kMaxSpan; shortened where memory ends sooner
     std::uint32_t phases = 0;   // a bit a phase in which it is copied
     bool once = false;          // one copy a phase
+    // Where in the object the copy begins, a multiple of 8 (the twenty-sixth round: an object far longer than
+    // kMaxSpan is copied as windows, a target each). A fit's offset counts from here.
+    std::uint32_t skip = 0;
   };
   struct Pattern {
     std::uint32_t kind = kLevel;

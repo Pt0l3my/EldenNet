@@ -997,7 +997,8 @@ constexpr auto kKeys = std::to_array<Key>({
     O("phase_scan"), U("targets_total"), U("targets_copied"), AU("phase_copies"), AU("phase_once"),
     AU("phase_overtaken"), AU("phase_late"),
     AO("phase_targets"), W("target_is", kPhaseTarget),
-    U("part_word"), U("group"), U("copied_times"), U("phases_seen"), AO("patterns"), W("phase_pattern", kPhasePattern),
+    U("part_word"), U("group"), U("copied_times"), U("phases_seen"), U("window_at"), AO("patterns"),
+    W("phase_pattern", kPhasePattern),
     // `fit_rows`: one number a fit, so that thousands fit the report: from its lowest bits up, the notes (4 bits:
     // 1 the whole field fits, 2 the two values differ in one bit, 4 the value outside is nothing, 8 the value
     // inside is 1 to 255), the bit (5 bits), the offset (17 bits), and which of `phase_targets` (the rest).
@@ -2162,6 +2163,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("bytes", t.bytes);
       w.number("copied_times", t.copies);
       w.number("phases_seen", t.phases_seen);
+      w.number("window_at", t.skip);
       w.end_object();
     }
     w.end_array();

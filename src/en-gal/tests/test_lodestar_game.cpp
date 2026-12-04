@@ -3573,6 +3573,57 @@ TEST_CASE("in game: a pass of the scan by phases that a mark overtakes, or that 
   CHECK(text->find("\"phase_late\": [0, 0, 1") != std::string::npos);
 }
 
+TEST_CASE("in game: the scan by phases copies a long object as windows, and a fit's offset counts from its window") {
+  // An invented object of 0x4800 bytes behind a static, copied as three windows of 0x2000; the last reaches past
+  // its end and is copied shorter. A field at 0x4010 reads 3 in the middle phase of three.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t big = w.mem.alloc(0x4800);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), big);
+  using Scan = lodestar::PhaseScan;
+  Scan::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.image = &w.sys->image();
+  for (const std::uint32_t skip : {0u, 0x2000u, 0x4000u}) {
+    Scan::Target t{Scan::kStatic, 1006, rva(w.at("st_characters")), 0, 4, 0x2000, 0b111, true};
+    t.skip = skip;
+    o.targets.push_back(t);
+  }
+  o.patterns = {Scan::Pattern{Scan::kLevel, 4, 0b010, 0b101, {}}};
+  Scan scan(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 60'000'000;
+  for (std::uint32_t phase = 0; phase < 3; ++phase) {
+    w.mem.put<std::uint32_t>(big + 0x4010, phase == 1 ? 3 : 0);
+    scan.mark(now);
+    now += 2'000'000;
+    REQUIRE(scan.due(now));
+    for (int i = 0; i < 40 && scan.due(now); ++i) {
+      reader.begin_tick();
+      (void)scan.step(gt, reader, now);
+    }
+    now += 12'000'000;
+  }
+  const lodestar::PhaseFound f = scan.found();
+  REQUIRE(f.patterns.size() == 1);
+  CHECK(f.patterns[0].targets == 3);
+  REQUIRE(f.patterns[0].wholes == 1);
+  const lodestar::PhaseHit& hit = f.patterns[0].hits[0];
+  REQUIRE(hit.target < f.targets.size());
+  CHECK(f.targets[hit.target].skip == 0x4000);
+  CHECK(hit.offset == 0x10);
+  CHECK(f.targets[hit.target].bytes <= 0x800);  // the window past the object's end, copied shorter
+  CHECK(f.once_by[0] == 3);
+  lodestar::Found found;
+  found.phases = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"window_at\": 16384") != std::string::npos);
+}
+
 TEST_CASE("in game: the search for the camera's matrix finds it by the player's position and counts what it does") {
   // An invented camera: its object points, at 0x18, at an object that holds the camera's own transform at 0x10 as
   // rows (right, up, forward, position; y up) and a field of view just after it. The camera stands five metres

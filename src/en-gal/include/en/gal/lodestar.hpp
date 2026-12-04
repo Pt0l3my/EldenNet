@@ -1093,6 +1093,7 @@ struct PhaseTarget {
   std::uint32_t bytes = 0;        // the least a copy held
   std::uint32_t copies = 0;
   std::uint32_t phases_seen = 0;  // a bit a phase in which it was copied
+  std::uint32_t skip = 0;         // where in the object its copy begins (a fit's offset counts from here)
 };
 struct PhaseFound {
   std::uint32_t passes = 0;
