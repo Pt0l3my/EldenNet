@@ -2396,6 +2396,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     read a page at a time shows its filter bar first; both views' search field reads "Search pages and settings".
     For EldenNet: nothing to change; at the next pin, its in-game goldens and preview shots of rows whose effect is
     not now are checked for a crowded line. Next on GraceUI's side: the same check over any space, EldenNet's included.
+
+- dg The structure check over any space folder, EldenNet's pages included (GraceUI 0.2.113) [done]
+  - refs: GraceUI:D334, GraceUI:D333
+  - gives: GraceUI's D334, on main 2026-12-04 (protocol 1.26, ABI 1.14 and graceui.h unchanged; GraceUI's
+    docs/eldennet-changes.md §140): grace-dev's structure dump and the browser's check:space take a space folder. Grace
+    ran it over EldenNet's pages at feat/engine 382820f (19 pages, minor 22): both views agree line for line at
+    increments 0.2 and 1.0, 426 lines, so U6 holds for EldenNet's pages with nothing published; the pages are
+    unchanged at 12d54e9. Pages with published rows, cells and editors are not compared yet. For EldenNet: nothing to
+    change; at the next pin, the two commands join the pin's checks, with grace-dev's output as the golden.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
