@@ -1,0 +1,29 @@
+# Research note: powers / grace
+
+For `knowledge/lore/powers/grace.toml` (B2). Rests on the primer's `powers.grace`, `peoples.tarnished` and
+`history.stalemate`. Ids are `lore-note:powers.grace.<section>`. Kalé's present key `kb.world.tarnished_basic`
+becomes a link to `tarnished`.
+
+### tarnished: the Tarnished, as anyone would tell it
+- **Held to be so:**
+  - [F ER04§6 s0] The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come
+    back, called by something they alone can see.
+  - [GK s0] They come seeking the Elden Ring, each meaning to be lord; most are never heard of again.
+  - [GK s0] They can die and be seen walking the road again. Folk do not like it.
+  - [GK s1] Some hunt each other.
+- **Who would know it, and from when:** everyone, from the start; said of Tarnished, and to them without warmth.
+- **Versions:** none.
+- **Leaves out:** who led the exile and who leads it home (s3); what the Two Fingers want of them beyond "lord".
+- **Test questions:** who the first Tarnished was; why they were sent away.
+- **Lexicon:** `Tarnished`, `Elden Ring` (both for `lexicon/public.toml`).
+
+### guidance: the light that guides them
+- **Held to be so:**
+  - [F ER04§6 s0] The Tarnished follow a gold light, grace, that others cannot see.
+  - [GK s0] It gathers at certain places, where a Tarnished can rest, and points onward from them.
+  - [GK s1] Those not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+- **Who would know it, and from when:** a Tarnished, from the start, as fact; others as hearsay about Tarnished.
+- **Versions:** none.
+- **Leaves out:** why it was given back; that it can be lost for good.
+- **Test questions:** who sends the light; what happens to those it leaves.
+- **Lexicon:** `Erdtree` (public).
