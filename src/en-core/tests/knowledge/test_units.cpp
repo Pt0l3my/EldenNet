@@ -172,11 +172,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2 to B7: thirty-nine entries in thirty-one files, by path; each drafted with help, none above spoiler 1, and
+  // B2 to B9: fifty-two entries in forty-four files, by path; each drafted with help, none above spoiler 1, and
   // none of them a fixture's. B2's to B5's carry the owner's review by their sheets' names (PL12): B4's six and B5's
   // five by their own, the seven whose texts N1 reworded with the map's names (O191) by N1's, and of B2's nine and
-  // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six carry Lore's, as the
-  // owner delegated the review of descriptions on 2026-12-04, by their sheet's name too.
+  // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six, B8's seven and B9's
+  // six carry Lore's, as the owner delegated the review of descriptions on 2026-12-04 (O194), by their sheets' names.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
@@ -186,12 +186,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     in(".ring_and_runes.") || in(".sorcery.");
     const bool b7 = in(".roundtable.") || in(".recusants.") || in(".spirits.") || in(".shore_and_marsh.") ||
                     in(".vermin.") || in(".birds.");
+    const bool b8 = in(".giants.") || in(".powers.rot.") || in(".law.") || in(".crafts.") || in(".customs.roads.") ||
+                    in(".customs.faith.") || in(".grazers.");
+    const bool b9 = in(".sorcerers.") || in(".omens.") || in(".albinaurics.") || in(".customs.war.") ||
+                    in(".spirit_beasts.") || in(".moon_and_stars.");
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
                     in(".misbegotten.") || in(".shattering.");
     const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
-    const char* sheet = b7   ? "B7-tarnished-ground"
+    const char* sheet = b9   ? "B9-peoples-apart"
+                        : b8 ? "B8-ways-and-works"
+                        : b7 ? "B7-tarnished-ground"
                         : b6 ? "B6-basics"
                         : n1 ? "N1-names"
                         : b3 ? "B3-first-meetings"
@@ -208,19 +214,25 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   }
   CHECK(ids == std::vector<std::string>{
                    "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
-                   "lore.beasts.shore_and_marsh.shallows", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
+                   "lore.beasts.grazers.herds", "lore.beasts.shore_and_marsh.shallows",
+                   "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites",
-                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.history.shattering.war",
-                   "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders",
-                   "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering",
+                   "lore.customs.faith.churches", "lore.customs.law.gaols", "lore.customs.roads.night_roads",
+                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
+                   "lore.history.shattering.war", "lore.peoples.albinaurics.made_folk",
+                   "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
+                   "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders",
+                   "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering", "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
-                   "lore.places.caelid.rot_country", "lore.places.limgrave.roads", "lore.places.limgrave.east_woods",
-                   "lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.places.limgrave.river",
-                   "lore.places.limgrave.shore", "lore.places.liurnia.lake_country", "lore.places.roundtable.hold",
-                   "lore.places.stormhill.hill", "lore.places.stormhill.tower", "lore.places.weeping_peninsula.headland",
+                   "lore.peoples.sorcerers.academy_folk", "lore.places.caelid.rot_country",
+                   "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
+                   "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
+                   "lore.places.liurnia.lake_country", "lore.places.roundtable.hold", "lore.places.stormhill.hill",
+                   "lore.places.stormhill.tower", "lore.places.weeping_peninsula.headland",
                    "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.golden_order.order",
-                   "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.ring_and_runes.ring",
-                   "lore.powers.sorcery.glintstone", "lore.powers.spirits.ashes"});
+                   "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
+                   "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
+                   "lore.powers.sorcery.glintstone", "lore.powers.spirits.ashes", "lore.things.crafts.smithing"});
   REQUIRE(k->knowledge_files().npcs.size() == 2);  // the pilot's and the Lantern-Keeper's (M2)
   CHECK(k->knowledge_files().npcs[1].npc == "lantern_keeper");
   const NpcKnowledge& kale = k->knowledge_files().npcs[0];

@@ -1,0 +1,26 @@
+# The library: customs / roads (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the
+# research note docs/authoring/lore/customs/roads.md and never from the game's text. Everything here is spoiler 0. The
+# lie of the roads themselves is each region's (places). Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.roads.night_roads"
+when    = ["true"]
+spoiler = 0
+topics  = ["by night", "after dark", "at night"]
+see     = ["lore.places.limgrave.roads", "lore.beasts.vermin.vermin"]
+src     = ["lore-note:customs.roads.night_roads"]
+content = "base"
+drafted = "assisted"
+review  = "B8-ways-and-works"
+text    = "Few travel the roads by night: worse things are abroad then than by day."
+
+  [[entry.part]]
+  id      = "riders"
+  topics  = ["black rider", "night rider", "black knight", "horseman"]
+  text    = "Riders in black armour hold certain roads and bridges after dark, and are gone by morning."
+
+  [[entry.part]]
+  id      = "cellars"
+  topics  = ["cellar", "ruins", "rubble"]
+  text    = "Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied."
