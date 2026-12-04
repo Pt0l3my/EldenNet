@@ -1,8 +1,8 @@
 # The CI fixture persona `test_stake` (MEM §12.11; tests only, never shipped): close-mouthed, at home in the lake
-# country, waiting by the castle road. Its stage `castle_news` knows of the castle's fall, so the castle's fall is its
-# own stake (MEM §12.13's first reaction) before any shipped persona has one; being close, the Tarnished's part and
-# local talk are refused. It is bound only by the tests' own identity index, in the eval's realm. Our own words,
-# invented data.
+# country, waiting by the castle road. From its stage `castle_news` on it knows of the castle's fall (a news segment
+# of its knowledge file, test_stake.knowledge.toml beside this file), so the castle's fall is its own stake (MEM
+# §12.13's first reaction) before any shipped persona has one; being close, the Tarnished's part and local talk are
+# refused. It is bound only by the tests' own identity index, in the eval's realm. Our own words, invented data.
 id = "test_stake"
 schema = 1
 display_name_fallback = "Waiting Stranger"
@@ -26,10 +26,6 @@ cadence = "Short sentences, few words."
 diction = "Plain words."
 deflection = "Shrugs a question off."
 
-[knowledge]
-always = []
-topics = []
-
 [awareness]
 home = ["liurnia"]
 news = "close"
@@ -44,4 +40,3 @@ state = "awake"
 [[stages]]
 id = "castle_news"
 when = "world('castle_fallen')"
-knows = ["w:castle_fallen"]

@@ -88,11 +88,25 @@ std::optional<Beckon> Core::beckon_of(std::size_t persona) const {
     }
     in.talk_end_pt = s->second.talk_end_pt;
   }
-  if (journey_frame_) {
-    in.frame_pt = journey_frame_->pt;
-    in.frame_at_start = journey_frame_->at_start;
+  // The first frame and Forget's time likewise: the file's while it is open (P1; WHY§847), else this session's. A
+  // Forget of the whole journey (an empty persona) counts for every persona.
+  if (store_.mode() == StorePath::Mode::Open) {
+    if (const auto& f = store_.first_frame()) {
+      in.frame_pt = f->pt;
+      in.frame_at_start = f->at_start;
+    }
+    in.forgot_pt = store_.forgot_at(p.id);
+  } else {
+    if (journey_frame_) {
+      in.frame_pt = journey_frame_->pt;
+      in.frame_at_start = journey_frame_->at_start;
+    }
+    for (const std::string_view key : {std::string_view(p.id), std::string_view{}}) {
+      if (const auto f = forgot_.find(key); f != forgot_.end() && (!in.forgot_pt || f->second > *in.forgot_pt)) {
+        in.forgot_pt = f->second;
+      }
+    }
   }
-  if (const auto f = forgot_.find(p.id); f != forgot_.end()) in.forgot_pt = f->second;
   return beckons(in);
 }
 
@@ -152,9 +166,13 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   }
   // Block 7's knowledge lines and block 3's later truths, as a reply's (MEM §5.4; proposal 0006 §5), with no talk: the
   // `always` lines alone, no line by topic and no offer, and what the store holds the persona to have been told.
+  // An own line is no conversation: what the persona remembers is read as the store holds it now (proposal 0008).
   std::vector<Seen> seen;
+  Recall recall;
   if (store_.mode() == StorePath::Mode::Open) {
     if (const auto f = store_.facts().find(p.id); f != store_.facts().end()) {
+      const auto counts = recall_counts(&f->second);
+      recall = Recall{counts[0], counts[1], counts[2], counts[3], false};
       for (const auto& [item, word] : fact_pairs(f->second, fact::kWorldSeen)) {
         const Certainty c = word == "fact" ? Certainty::Fact : word == "belief" ? Certainty::Belief : Certainty::Rumour;
         seen.push_back(Seen{item, c});
@@ -162,12 +180,12 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     }
   }
   const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, TurnTalk{},
-                                                                            seen);
+                                                                            seen, recall);
   std::vector<KnowledgeText> known_texts;
   for (const KnowledgeLine& l : known_lines) {
     known_texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
   }
-  const std::vector<std::string> self = knowledge_.self_lines(persona, flags_, known_.world, seen);
+  const std::vector<std::string> self = knowledge_.self_lines(persona, flags_, known_.world, seen, recall);
   ctx.knowledge = known_texts;
   ctx.self_lines = self;
   ctx.unasked = &task;
@@ -203,6 +221,8 @@ void Core::speak_record(const std::vector<augur::Event>& events) {
       // A new journey (NG+): spoke_pt and the rest start empty, and its first frame is the journey's start.
       speak_seen_.clear();
       journey_frame_ = JourneyFrame{static_cast<proto::Pt>(ev.t_play_ms), true};
+      store_.note_first_frame(static_cast<std::uint16_t>(ev.journey + 1),
+                              proto::FirstFrame{static_cast<proto::Pt>(ev.t_play_ms), true}, true);
     }
   }
 }

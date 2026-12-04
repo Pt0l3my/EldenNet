@@ -283,6 +283,47 @@ TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarn
   CHECK(shown_after("Do the moths trouble your lamp?") == "crossroads:fact moths:rumour");
 }
 
+TEST_CASE("store path: a memory term reads the facts as they stood when the conversation opened (proposal 0008)") {
+  // The keeper's file with one invented unit it tells only one it has spoken with before.
+  std::vector<ContentFile> files = content_with_overrides();
+  bool added = false;
+  for (ContentFile& f : files) {
+    if (f.path != "knowledge/npcs/lantern_keeper.toml") continue;
+    f.text += "\n[[segment]]\nid = \"moths\"\nwhen = [\"met >= 1\"]\ncertainty = \"rumour\"\ntopics = [\"moth\", \"wick\"]\n"
+              "text = \"An invented line of moths at the wick.\"\n";
+    added = true;
+  }
+  REQUIRE(added);
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  REQUIRE(s.core.load_content(files, Realm::Eval).empty());
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.state().gate_open);
+  // A first talk: nothing is remembered, and the unit stays shut though its topic is named.
+  s.talk("Do the moths trouble your lamp?", "Hm.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));  // a loading screen ends the conversation
+  s.world(4);
+  // A later talk, past the ten minutes that would make the two one occasion: they have spoken once before.
+  s.world(11 * 60 * 4);
+  s.talk("And the moths, still?", "Hm.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(4);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  const auto shown = [&](const char* which) {
+    return one(*d, std::string("SELECT group_concat(json_extract(c.value, '$.unit'), ' ') FROM conversations, "
+                               "json_each(conversations.shown_context) AS c WHERE json_extract(c.value, '$.unit') IS NOT NULL "
+                               "AND conversations.id = (SELECT ") + which + "(id) FROM conversations)");
+  };
+  REQUIRE(one(*d, "SELECT count(*) FROM conversations") == "2");
+  CHECK(shown("min") == "crossroads");
+  CHECK(shown("max") == "crossroads moths");
+}
+
 TEST_CASE("store path: a reply's pages end where their text does, counted as SQLite counts it (code points)") {
   // The trim cuts a reply across the cut at its last kept page's end with SQLite's substr() (MEM §9.6's T1), so each
   // end, the first page's included, is the text's length in code points to that page: an accent counts once.
@@ -492,6 +533,86 @@ TEST_CASE("store path: StageChanged carries the stages' ids; JourneyChanged star
   CHECK(journey.journey == 2);
   CHECK(p.journey() == 2);
   CHECK(p.facts().empty());
+}
+
+TEST_CASE("store path (P1): the first frame noted before the open goes out once open; the file's own stands") {
+  // Opens the file on journey 1 with `opened`, then answers the refold: the path is open. `before` runs between the
+  // open and its answer, as the core's first flag frame does: an open (the core's start of a playthrough) forgets a
+  // frame noted before it, as the core forgets its own then.
+  const auto open = [](StorePath& p, db::Opened opened, const auto& before) {
+    p.attach(kAccount);
+    p.open(the_key(), 600000, 1, 0);
+    std::vector<proto::DbRequest> out;
+    p.pump(0, out);
+    REQUIRE(out.size() == 1);
+    before();
+    (void)p.on_result(proto::DbResult{out[0].seq, opened});
+    out.clear();
+    p.pump(1, out);
+    REQUIRE(out.size() == 1);
+    (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+    REQUIRE(p.mode() == StorePath::Mode::Open);
+  };
+  std::vector<proto::DbRequest> out;
+  {
+    StorePath p;
+    p.note_first_frame(1, proto::FirstFrame{5000, true}, false);  // before the open: the open forgets it
+    // The first flag frame came while the file was opening.
+    open(p, db::Opened{}, [&] { p.note_first_frame(1, proto::FirstFrame{20000, true}, false); });
+    p.pump(300, out);
+    REQUIRE(out.size() == 1);
+    const auto* put = std::get_if<db::PutFirstFrame>(&out[0].op);
+    REQUIRE(put != nullptr);
+    CHECK(put->journey == 1);
+    CHECK(put->frame == proto::FirstFrame{20000, true});
+    CHECK_FALSE(put->replace);
+    REQUIRE(p.first_frame());
+    CHECK(*p.first_frame() == proto::FirstFrame{20000, true});
+    p.note_first_frame(1, proto::FirstFrame{900000, false}, false);  // a later load's: the journey has one
+    out.clear();
+    p.pump(600, out);
+    CHECK(out.empty());
+    CHECK(p.first_frame()->pt == 20000);
+  }
+  {
+    StorePath p;
+    db::Opened opened;
+    opened.first_frame = proto::FirstFrame{20000, true};
+    opened.forgotten = {{"", 650000}, {"kale", 700000}};
+    open(p, opened, [&] { p.note_first_frame(1, proto::FirstFrame{900000, false}, false); });
+    out.clear();
+    p.pump(300, out);
+    CHECK(out.empty());  // the file's own stands
+    CHECK(p.first_frame()->pt == 20000);
+    CHECK(p.forgot_at("kale") == 700000);
+    CHECK(p.forgot_at("lantern_keeper") == 650000);  // the whole journey's Forget counts for every persona
+    CHECK(p.forget(1, "lantern_keeper", 720000));
+    CHECK(p.forgot_at("lantern_keeper") == 720000);
+    CHECK(p.forgot_at("kale") == 700000);
+    // NG+: the JourneyChanged's frame replaces, on the next journey, once its event goes out.
+    augur::Event ng;
+    ng.kind = augur::JourneyChanged{1};
+    ng.event_class = augur::Class::P;
+    ng.journey = 1;
+    ng.t_play_ms = 800000;
+    p.note_first_frame(2, proto::FirstFrame{800000, true}, true);
+    auto pack = load_content(content_with_overrides());
+    REQUIRE(pack.has_value());
+    Predicates predicates;
+    const Directory cast = Directory::build(std::move(*pack), Realm::Eval, predicates);
+    p.write({ng}, cast, nullptr, 700);
+    out.clear();
+    p.pump(1000, out);
+    REQUIRE(out.size() == 3);  // the Forget, the JourneyChanged, then its frame
+    CHECK(std::holds_alternative<db::Forget>(out[0].op));
+    CHECK(std::get<db::Append>(out[1].op).event.journey == 2);
+    const auto* put = std::get_if<db::PutFirstFrame>(&out[2].op);
+    REQUIRE(put != nullptr);
+    CHECK(put->journey == 2);
+    CHECK(put->replace);
+    CHECK(p.first_frame()->pt == 800000);
+    CHECK_FALSE(p.forgot_at("kale"));  // the journey's own
+  }
 }
 
 TEST_CASE("store path: the shell's spill ring: behind toasts as it turns on; a full ring holds the reply's pages") {

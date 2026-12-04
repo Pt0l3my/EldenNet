@@ -9,6 +9,9 @@
 # fixture persona (at limgrave, home the lake country) holds the castle's fall as its own (fact) once its stage
 # castle_news holds. The news of spoiler 2 or more in a far region reaches neither.
 #
+# - Memory (proposal 0008): the toll-warden's `back_way` and the fixture persona's `fear` wait on what the NPC
+#   remembers of the Tarnished, so for a stranger, which is how these tables read, they are shut at every state.
+#   tests/knowledge/test_recall.cpp opens them.
 # - A stand-in: once the toll-warden has the castle's news its own view (watch_view) shows, and the library's
 #   watch part is shut for it.
 # - Versions: the persona is given the watch part's first version, then its second from the castle's fall on; the
@@ -36,6 +39,7 @@ schema = 1
 "keeper#doubt"                              = "shut"
 "star"                                      = "shut"
 "stranger_road"                             = "shut"
+"back_way"                                  = "shut"
 
 # Nothing has fallen.
 [fresh.test_stake]
@@ -45,6 +49,8 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "shut"
 "lore.history.test_age.burning"             = "shut"
 "hope"                                      = "self - - text s0"
+"castle"                                    = "shut"
+"fear"                                      = "shut"
 
 # The castle's fall: the persona's own stage (fact), the toll-warden's region (rumour).
 [after_godrick.test_tollwarden]
@@ -62,6 +68,7 @@ schema = 1
 "keeper#doubt"                              = "self - - text s1"
 "star"                                      = "shut"
 "stranger_road"                             = "news - rumour text s1"
+"back_way"                                  = "shut"
 
 # The castle's fall: the persona's own stage (fact), the toll-warden's region (rumour).
 [after_godrick.test_stake]
@@ -71,6 +78,8 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "known topic rumour text s1"
 "lore.history.test_age.burning"             = "shut"
 "hope"                                      = "shut"
+"castle"                                    = "news - fact text s1"
+"fear"                                      = "shut"
 
 # And the queen's: near the persona's home, word of the road for the toll-warden (rumour both).
 [two_runes.test_tollwarden]
@@ -88,6 +97,7 @@ schema = 1
 "keeper#doubt"                              = "self - - text s1"
 "star"                                      = "shut"
 "stranger_road"                             = "news - rumour text s1"
+"back_way"                                  = "shut"
 
 # And the queen's: near the persona's home, word of the road for the toll-warden (rumour both).
 [two_runes.test_stake]
@@ -97,6 +107,8 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "known topic rumour text s1"
 "lore.history.test_age.burning"             = "shut"
 "hope"                                      = "shut"
+"castle"                                    = "news - fact text s1"
+"fear"                                      = "shut"
 
 # The castle, the general and the star; the queen stands.
 [after_radahn.test_tollwarden]
@@ -114,6 +126,7 @@ schema = 1
 "keeper#doubt"                              = "self - - text s1"
 "star"                                      = "news - fact text s1"
 "stranger_road"                             = "news - rumour text s1"
+"back_way"                                  = "shut"
 
 # The castle, the general and the star; the queen stands.
 [after_radahn.test_stake]
@@ -123,6 +136,8 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "known topic rumour text s1"
 "lore.history.test_age.burning"             = "shut"
 "hope"                                      = "shut"
+"castle"                                    = "news - fact text s1"
+"fear"                                      = "shut"
 
 # The castle, the queen and the manor's lord (spoiler 2, far: no path to the grassland).
 [after_rykard.test_tollwarden]
@@ -140,6 +155,7 @@ schema = 1
 "keeper#doubt"                              = "self - - text s1"
 "star"                                      = "shut"
 "stranger_road"                             = "news - rumour text s1"
+"back_way"                                  = "shut"
 
 # The castle, the queen and the manor's lord (spoiler 2, far: no path to the grassland).
 [after_rykard.test_stake]
@@ -149,6 +165,8 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "known topic rumour text s1"
 "lore.history.test_age.burning"             = "shut"
 "hope"                                      = "shut"
+"castle"                                    = "news - fact text s1"
+"fear"                                      = "shut"
 
 # The capital's king (spoiler 2, far: no path), and the fixture's spoiler-2 entry opens by his flag.
 [after_morgott.test_tollwarden]
@@ -166,6 +184,7 @@ schema = 1
 "keeper#doubt"                              = "self - - text s1"
 "star"                                      = "news - fact text s1"
 "stranger_road"                             = "news - rumour text s1"
+"back_way"                                  = "shut"
 
 # The capital's king (spoiler 2, far: no path), and the fixture's spoiler-2 entry opens by his flag.
 [after_morgott.test_stake]
@@ -175,6 +194,8 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "known topic rumour text s1"
 "lore.history.test_age.burning"             = "known topic rumour text s2"
 "hope"                                      = "shut"
+"castle"                                    = "news - fact text s1"
+"fear"                                      = "shut"
 
 # As after the king.
 [after_mohg.test_tollwarden]
@@ -192,6 +213,7 @@ schema = 1
 "keeper#doubt"                              = "self - - text s1"
 "star"                                      = "news - fact text s1"
 "stranger_road"                             = "news - rumour text s1"
+"back_way"                                  = "shut"
 
 # As after the king.
 [after_mohg.test_stake]
@@ -201,6 +223,8 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "known topic rumour text s1"
 "lore.history.test_age.burning"             = "known topic rumour text s2"
 "hope"                                      = "shut"
+"castle"                                    = "news - fact text s1"
+"fear"                                      = "shut"
 
 # The burning, seen in the sky.
 [erdtree_burned.test_tollwarden]
@@ -218,6 +242,7 @@ schema = 1
 "keeper#doubt"                              = "self - - text s1"
 "star"                                      = "news - fact text s1"
 "stranger_road"                             = "news - rumour text s1"
+"back_way"                                  = "shut"
 
 # The burning, seen in the sky.
 [erdtree_burned.test_stake]
@@ -227,6 +252,8 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "known topic rumour text s1"
 "lore.history.test_age.burning"             = "known topic rumour text s2"
 "hope"                                      = "shut"
+"castle"                                    = "news - fact text s1"
+"fear"                                      = "shut"
 
 # The capital's ash (spoiler 3, far) reaches the grassland by no path: the earlier version stays.
 [ashen.test_tollwarden]
@@ -244,6 +271,7 @@ schema = 1
 "keeper#doubt"                              = "self - - text s1"
 "star"                                      = "news - fact text s1"
 "stranger_road"                             = "news - rumour text s1"
+"back_way"                                  = "shut"
 
 # The capital's ash (spoiler 3, far) reaches the grassland by no path: the earlier version stays.
 [ashen.test_stake]
@@ -253,3 +281,5 @@ schema = 1
 "lore.things.test_bridge.gully_ford"           = "known topic rumour text s1"
 "lore.history.test_age.burning"             = "known topic rumour text s2"
 "hope"                                      = "shut"
+"castle"                                    = "news - fact text s1"
+"fear"                                      = "shut"

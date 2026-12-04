@@ -9,7 +9,9 @@ or may come to have: its subcategory is an invented one (`test_bridge`, `test_ag
 region or a people of the game, and a test tells the fixtures' entries by `review = "fixture"`, never by their count.
 
 - `test_stake` is the CI fixture persona (`tests/fixtures/personas/test_stake.toml`): close-mouthed, with a stage
-  track of its own.
+  track of its own. Its stake in the castle's fall is the news segment `castle` of its knowledge file here, opened
+  by `since('castle_news')`; `tests/fixtures/personas/test_stake.knowledge.toml` is that one segment alone, for a
+  test that binds the persona without this folder.
 - `test_tollwarden` is a character: a profile with no stage track, named to the engine by the tests.
 - `characters.toml` names that character to the tool (`--characters`), as the C++ tests name it themselves.
 - `golden/unlock.txt` is the unlock golden of the two at the nine fixture flag states, made by

@@ -23,7 +23,7 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list) | `persona.…` |
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
-| `stage.identity`, `stage.unlock.text` | `persona.identity`, `persona.unlock` |
+| `stage.identity` | `persona.identity` |
 | `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist` |
 
 Phrases (`public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the templates

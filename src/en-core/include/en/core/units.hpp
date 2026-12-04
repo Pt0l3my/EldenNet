@@ -38,7 +38,7 @@ inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
 inline constexpr std::size_t kVersionsMax = 4;
 inline constexpr std::size_t kCriteriaMax = 4;
-inline constexpr std::size_t kLinkedUnitsMax = 64;  // 0006 §5: what one NPC's file expands to
+inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file expands to
 inline constexpr std::size_t kAlwaysOpenMax = 4;    // MEM §5.4's lint, over units
 inline constexpr std::size_t kSelfWordsMax = 80;    // 0006 §5: the open `self` units together
 

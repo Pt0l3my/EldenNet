@@ -1,0 +1,22 @@
+# The library: beasts / vermin (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
+# roads). Our own words, written from the research note docs/authoring/lore/beasts/vermin.md and never from the game's
+# text. Everything here is spoiler 0. Reviewed by Lore on 2026-12-04, as the owner delegated that day
+# (docs/lore/reviews/B7-tarnished-ground.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.vermin.vermin"
+when    = ["true"]
+spoiler = 0
+topics  = ["rat", "vermin", "cellar"]
+see     = ["lore.customs.burial.rites"]
+src     = ["lore-note:beasts.vermin.vermin"]
+content = "base"
+drafted = "assisted"
+review  = "B7-tarnished-ground"
+text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
+
+  [[entry.part]]
+  id      = "bats"
+  topics  = ["bat", "singing", "night song"]
+  text    = "Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's voice."

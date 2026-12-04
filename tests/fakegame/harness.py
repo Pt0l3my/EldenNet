@@ -1721,7 +1721,7 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# four pages, Characters › Playthrough and Named NPCs (S7.2.b, S12.2.a) and History's two pages (S12.2.b, greyed at the
+# five pages, Characters › Playthrough and Named NPCs (S7.2.b, S12.2.a) and History's two pages (S12.2.b, greyed at the
 # title: "Load a character to see this.") to System › Status, then Performance and Traces (PAGES §4.6.7), and
 # once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar),
 # where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes before its rows,
@@ -1735,7 +1735,8 @@ def check_graceui_events(r):
 # commands, and gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no
 # file. The overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past
 # the four levels the DLL reads, which it leaves out.
-PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,990:next,"
+PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,925:next,"
+              "990:next,"
               "1050:next,1140:next,1160:down,"
               "1180:down,1200:down,1260:return,1380:right,1500:prior,1620:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
@@ -2013,15 +2014,15 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down ten times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
+# Page Down 14 times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
 # whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the menu has closed, the
 # browser turns Developer views off: each watched Workshop state topic is published empty, the events stream cleared
 # by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is off. The page and its
 # topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor case's paired device
 # checks that the device sees none of it. The gate drawn before the page and the ribbon at
 # its top are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Thirteen Page Downs from Home to Tools › Bug report: AI's four, Characters' two, History's two and System's four.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 35 * i) for i in range(13)) + ",1200:next,1320:f5"
+# Fourteen Page Downs from Home to Tools › Bug report: AI's five, Characters' two, History's two and System's four.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(14)) + ",1200:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -3046,7 +3047,7 @@ def check_graceui_pause(r):
                                  "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}],
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
-         ["home", "system.performance", "system.traces", "ai.requests", "characters.playthrough",
+         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.playthrough",
           "history.conversations", "history.memories", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
@@ -3979,7 +3980,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",),
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_ai_shows}"), timeout=300,
      prepare=install_eldennet(AI_SETTINGS, then=install_ai), during=browse_ai, check=check_graceui_ai,
-     what="EldenNet's AI pages through GraceUI 0.2.93 against a fake model server on loopback: AI › Models as one "
+     what="EldenNet's AI pages through GraceUI 0.2.111 against a fake model server on loopback: AI › Models as one "
           "card per job with its chip and live status, a provider added from its preset (No key yet), a wrong key on "
           "its row refused (Refused; the cards Failing) and the right one set (Ready), a server of the case's own "
           "on this PC from the form (Not needed, no key), the self-test and the model lists, a job given that server "
@@ -3988,7 +3989,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
           "the self-test; then the picks reset (a fallback by its picker's Default), no row changed, a new preset, and "
           "the unused providers removed; either key in no topic, log line, recording, report or file, and drawn "
           "nowhere in the menu")
-# The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.93 with its listener at home on
+# The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.111 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
 # own settings). A browser of the tests' own on this PC reads Characters › Named NPCs (the shipped pilot's row, its
 # general profile and the editor's document at revision 0), checks notes holding a banned word (a warning), saves them
@@ -4001,7 +4002,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # commands and settings ("Only on the PC the game runs on.") but may read the pages and check a profile; Tools › Workshop
 # is not in its page data and its watch of a Workshop topic is refused (pc_only, GraceUI 0.2.57's D264), while this PC's
 # page data holds the page. No player's text, notes or draft in the log.
-# The menu's presses, by the stops GraceUI 0.2.93 gives: F5 on Home; Page Down past AI's four pages and Playthrough to
+# The menu's presses, by the stops GraceUI 0.2.111 gives: F5 on Home; Page Down past AI's five pages and Playthrough to
 # Named NPCs, its
 # list's row (the pilot's) chosen; → into the detail, on the Profile tab; nine ↓ past the General profile and Your notes
 # sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing
@@ -4011,7 +4012,8 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
 # code.
-EDITOR_KEYS = ("600:f5,700:next,740:next,780:next,820:next,860:next,900:next,1020:right,1080:down,1110:down,1140:down,"
+EDITOR_KEYS = ("600:f5,700:next,740:next,780:next,820:next,860:next,900:next,940:next,1020:right,1080:down,1110:down,"
+               "1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,2340:next,2370:next,2400:next,"
                "2460:left,2520:down,2550:down,2580:down,"
@@ -4237,7 +4239,7 @@ case("launcher-eldennet-graceui-editor", LGAME + ["--also", "{gracedll}", "--dll
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",),
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_editor_shows}"), timeout=300,
      prepare=install_eldennet(EDITOR_SETTINGS, then=install_editor), during=browse_editor, check=check_graceui_editor,
-     what="EldenNet's profile editor through GraceUI 0.2.93: Characters › Named NPCs read and the pilot's notes "
+     what="EldenNet's profile editor through GraceUI 0.2.111: Characters › Named NPCs read and the pilot's notes "
           "checked, saved as a layer of the player's own, a stale save and an out-of-range length refused, and a draft "
           "from a local model server; in game, the notes typed and saved from F5's menu; a device paired at home "
           "refused EldenNet's sensitive commands and settings")

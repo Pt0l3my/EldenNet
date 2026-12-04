@@ -5,6 +5,12 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-04 `pilot_late` fnv1a64:3a1c5fe416ee41d2: block 7's knowledge lines carry the map's names (N1, O191): the
+  same six units as before, reworded (274/280, from 279); no other block moves.
+- 2026-12-04 `pilot_middle` fnv1a64:33cef64c68ced5f5: block 7's knowledge lines carry the map's names (N1): the same
+  six units as before, reworded (275/280, from 276); no other block moves.
+- 2026-12-04 `pilot_start` fnv1a64:9c75380a7eb36b5b: block 7's knowledge lines carry the map's names (N1): the same
+  units as before, reworded (251/280, from 256); no other block moves.
 - 2026-12-04 `pilot_late` fnv1a64:57d8c6a71c8440e9: block 7 gains its knowledge lines (proposal 0006 step 2, M2): the
   pilot's three `always` units and, for talk of the woods to the east, three by topic (279/280); no other block moves.
 - 2026-12-04 `pilot_middle` fnv1a64:50cb3db3d2ae9506: block 7 gains its knowledge lines (M2): three `always` units and

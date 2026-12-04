@@ -1,6 +1,6 @@
 # The library: powers / grace (proposal 0006 §3; B2). Our own words, written from the research note
 # docs/authoring/lore/powers/grace.md and never from the game's text: what anyone would say of the Tarnished and of
-# the light they follow. Every field waits for the owner's review (PL12).
+# the light they follow. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12).
 schema = 1
 
 [[entry]]
@@ -11,7 +11,7 @@ topics  = ["tarnished", "outlander", "outlanders", "exile"]
 src     = ["lore-note:powers.grace.tarnished"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B2-grassland"
 text    = "The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back."
 
   [[entry.part]]
@@ -37,12 +37,12 @@ topics  = ["grace", "guidance", "gold light"]
 src     = ["lore-note:powers.grace.guidance"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B2-grassland"
 text    = "The Tarnished follow a gold light that others cannot see, and call it grace."
 
   [[entry.part]]
   id      = "rest"
-  topics  = ["rest", "resting", "gathers"]
+  topics  = ["resting", "to rest", "can rest", "site of grace"]
   text    = "Grace gathers at certain places, where a Tarnished can rest, and points onward from them."
 
   [[entry.part]]

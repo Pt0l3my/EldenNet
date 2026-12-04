@@ -422,6 +422,16 @@ Result<void> commit_lived(Playthrough& pt, const proto::db::CommitLived& c) {
   return {};
 }
 
+Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f) {
+  const std::string key = "first_frame." + number_text(f.journey);
+  if (!f.replace) {
+    auto have = meta_get(pt.db, key);
+    if (!have) return Unexpected{have.error()};
+    if (*have) return {};  // the first one written stands
+  }
+  return meta_set(pt.db, key, number_text(f.frame.pt) + (f.frame.at_start ? " 1" : " 0"));
+}
+
 Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f) {
   // The journey's fold replaces the facts the events give; a fact no event gives (a claim's proof, `verified:*`, MEM
   // §3.6 step 7) is not in the fold and stays, as the trim left it.
@@ -641,6 +651,35 @@ Result<std::vector<proto::MemoryJob>> open_jobs(const Db& db) {
     if (!r) return Unexpected{r.error()};
     if (!*r) break;
     out.push_back(read_job(*s));
+  }
+  return out;
+}
+
+Result<std::optional<proto::FirstFrame>> first_frame(const Db& db, std::uint16_t journey) {
+  auto v = meta_get(db, "first_frame." + number_text(journey));
+  if (!v) return Unexpected{v.error()};
+  if (!*v) return std::optional<proto::FirstFrame>{};
+  const std::string_view text = **v;
+  const std::size_t gap = text.find(' ');
+  if (gap == std::string_view::npos) return std::optional<proto::FirstFrame>{};
+  const auto at = number_of(text.substr(0, gap));
+  const std::string_view start = text.substr(gap + 1);
+  if (!at || (start != "0" && start != "1")) return std::optional<proto::FirstFrame>{};  // unreadable: none
+  return std::optional<proto::FirstFrame>{proto::FirstFrame{*at, start == "1"}};
+}
+
+Result<std::vector<proto::ForgotRow>> forgotten_latest(const Db& db, std::uint16_t journey) {
+  auto s = Stmt::prepare(db,
+                         "SELECT coalesce(persona, ''), max(at_pt) FROM forgotten WHERE journey = ?1 "
+                         "GROUP BY coalesce(persona, '') ORDER BY 1");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, std::int64_t{journey});
+  std::vector<proto::ForgotRow> out;
+  for (;;) {
+    auto r = s->step();
+    if (!r) return Unexpected{r.error()};
+    if (!*r) break;
+    out.push_back(proto::ForgotRow{s->text(0), s->i64(1)});
   }
   return out;
 }

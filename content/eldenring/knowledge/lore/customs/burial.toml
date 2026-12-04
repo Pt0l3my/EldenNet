@@ -1,0 +1,35 @@
+# The library: customs / burial (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
+# note docs/authoring/lore/customs/burial.md and never from the game's text. How the land buries its dead, and what has
+# come of it; the older rites are spoiler 1 and wait until the journey is under way (one Great Rune held). Reviewed by
+# the owner on 2026-12-04 (docs/lore/reviews/B6-basics.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.burial.rites"
+when    = ["true"]
+spoiler = 0
+topics  = ["burial", "buried", "funeral", "graveyard"]
+see     = ["lore.powers.erdtree.tree", "lore.beasts.the_dead.risen"]
+src     = ["lore-note:customs.burial.rites"]
+content = "base"
+drafted = "assisted"
+review  = "B6-basics"
+text    = "The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it."
+
+  [[entry.part]]
+  id      = "catacombs"
+  topics  = ["catacomb", "stone guardian"]
+  text    = "Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should lie still."
+
+  [[entry.part]]
+  id      = "unrest"
+  topics  = ["open graves", "no rest", "unburied"]
+  text    = "Since the Ring broke the dead find no rest: graves lie open, and few keep the rites."
+
+  # Hints at a death older than the faith's, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "old_rites"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["old rites", "pale flame", "grave keeper"]
+  text    = "Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves."

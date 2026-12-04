@@ -32,10 +32,6 @@ deflection = "Turns an unwelcome question toward the dogs."
 openers = []
 tics = [ { text = "Dogs know", max_per_conversation = 1 } ]
 
-[knowledge]
-always = []
-topics = []
-
 [seed]                                    # shown directly, never prompted (NPC §9.5)
 greet  = ["You. Slow. Dogs watching.", "Hm. Stranger. Stay there.", "Come. No running."]
 beckon = ["You. Come here.", "Stranger. A word.", "Here. Quick."]

@@ -37,3 +37,22 @@ id    = "hope"
 block = "self"
 when  = ["during('waiting')"]
 text  = "You still hope for word of the one who went up to the castle."
+
+# Its own stake (MEM §12.2's Own path): from the stage that has the news on, it knows of the castle's fall as its own
+# affair. Naming the stage here is what makes the stage show (proposal 0006 §4.4).
+[[segment]]
+id      = "castle"
+block   = "news"
+by      = "own"
+when    = ["since('castle_news')"]
+news    = "w:castle_fallen"
+spoiler = 1
+
+# A truth it keeps for one who has fought beside it, once the news is in (proposal 0008): a memory term only narrows,
+# so the stage's criterion is what answers for its spoiler.
+[[segment]]
+id      = "fear"
+block   = "self"
+when    = ["since('castle_news') && beside >= 1"]
+spoiler = 1
+text    = "You fear the one you wait for died when the castle fell, and you have said so to no one."

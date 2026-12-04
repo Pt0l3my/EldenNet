@@ -74,6 +74,8 @@ class ReplyAssembler {
   const std::string& stream_error_message() const { return stream_error_message_; }
   int bad_chunks() const { return bad_chunks_; }
   bool saw_reasoning() const { return reasoning_chars_ > 0; }
+  // The reasoning fields' text exactly as it came, in order, cut at kReasoningMaxBytes (AI › Payloads, O183).
+  const std::string& reasoning() const { return reasoning_; }
   // The visible text passed max_text: the stream is to be cancelled, and the text is what fitted.
   bool overflowed() const { return overflowed_; }
   // Why a chunk or body was not parsed (past the JSON caps), in our own words; empty when none was refused.
@@ -96,6 +98,7 @@ class ReplyAssembler {
   std::string stream_error_message_;
   int bad_chunks_ = 0;
   long reasoning_chars_ = 0;
+  std::string reasoning_;
   std::size_t max_text_ = kMaxReplyText;
   bool overflowed_ = false;
   std::string refused_;

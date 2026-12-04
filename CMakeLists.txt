@@ -83,13 +83,14 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at f172c13 (0.2.93;
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at aff589f (0.2.111;
 # graceui_pin.hpp's kCommit). The four of the connection are 157cbf2's (GraceUI 0.2.82, protocol 1.23, ABI 1.11;
-# graceui-sys's three unchanged since beca859, graceui.h last changed at a0160dd): f172c13 changes graceui.h and
-# graceui_sys.hpp only for ABI 1.12's map tiles (D298) and 1.13's page keys (D306), so they stay 157cbf2's until
-# EldenNet declares a map (S17.1.d) or registers its map key, and it connects at ABI 1.11. graceui_test.h is f172c13's
-# (last changed at 61a2df3, 0.2.91, D315), taken with each pin: since 0.2.91 the test build's sized exports fill as far
-# as the caller's size reaches, so an older one would read every field it knows.
+# graceui-sys's three unchanged since beca859, graceui.h last changed at a0160dd): aff589f changes graceui.h and
+# graceui_sys.hpp only for ABI 1.12's map tiles (D298), 1.13's page keys (D306) and 1.14's log (D323, graceui.h alone),
+# so they stay 157cbf2's until EldenNet declares a map (S17.1.d), registers its map key or writes to GraceUI's log, and
+# it connects at ABI 1.11. graceui_test.h is aff589f's (last changed at 6a359ff, 0.2.102, D325), taken with each pin:
+# since 0.2.91 (D315) the test build's sized exports fill as far as the caller's size reaches, so an older one would
+# read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
     "LICENSE|8cdd091310968c1af65a292fad858fb4a13509d829e4d1e5594f3a391028a4e0"
@@ -97,7 +98,7 @@ foreach(pin IN ITEMS
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
     "graceui_sys.hpp|2b42e2db6d4c8fd35852a22049bd009a05a75f50bb88e7c7870adb57697b548f"
     "graceui_imgui.hpp|4206f176a70cda7a7fe78af0d75b8a1d015f4dd0fb3a1451164320a4e4ac7786"
-    "graceui_test.h|1a6fb901377e8921c7911124ac0aefa02180e3a966ffdc672bf4353e2cc31bd2")
+    "graceui_test.h|0710547882a1f32120a9cc562ebb8c2b6a9570218a751f56c312363027950850")
   string(REPLACE "|" ";" pin "${pin}")
   list(GET pin 0 _en_path)
   list(GET pin 1 _en_sha256)

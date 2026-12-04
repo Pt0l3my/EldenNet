@@ -1,0 +1,21 @@
+# The library: peoples / nobles (proposal 0006 §3; B4). Our own words, written from the research note
+# docs/authoring/lore/peoples/nobles.md and never from the game's text: the nobles a traveller meets on the road. No
+# house is named. Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md;
+# PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.nobles.wandering"
+when    = ["true"]
+spoiler = 0
+topics  = ["noble", "finery", "highborn"]
+src     = ["lore-note:peoples.nobles.wandering"]
+content = "base"
+drafted = "assisted"
+review  = "B4-neighbours"
+text    = "Nobles in faded finery walk the roads in slow files, as lost as the common folk."
+
+  [[entry.part]]
+  id      = "houses"
+  topics  = ["noble house", "houses", "heir"]
+  text    = "A few noble houses still keep a name and a claim to land. Most keep only the claim."

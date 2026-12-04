@@ -84,7 +84,7 @@ TEST_CASE("K3: the open units equal tests/knowledge/unlock.toml for each fixture
       CHECK(std::set<std::string>(given.begin(), given.end()).size() == open.size());
     }
   }
-  CHECK(rows == 9 * (14 + 6));
+  CHECK(rows == 9 * (15 + 8));
 }
 
 TEST_CASE("K3: a unit carries its segment's route, the library's topics and the text of the version given") {
@@ -150,7 +150,12 @@ TEST_CASE("K3: one part, three versions: the last that holds is given, and a lat
   // A persona that has the capital's news is given the third: the same file, with the news as its own.
   const UnitsWorld knowing = units_world_with([](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {
-      if (f.path == "personas/test_stake.toml") f.text += "\n[[stages]]\nid = \"ash_news\"\nwhen = \"world('capital_ashen')\"\nknows = [\"w:capital_ashen\"]\n";
+      // The stage shows nothing in the persona file: the knowledge file naming it is what makes it one (M3, point 7).
+      if (f.path == "personas/test_stake.toml") f.text += "\n[[stages]]\nid = \"ash_news\"\nwhen = \"world('capital_ashen')\"\n";
+      if (f.path == "knowledge/npcs/test_stake.toml") {
+        f.text += "\n[[segment]]\nid = \"ash\"\nblock = \"news\"\nby = \"own\"\nwhen = [\"since('ash_news')\"]\n"
+                  "news = \"w:capital_ashen\"\nspoiler = 3\n";
+      }
     }
   });
   const std::vector<OpenUnit> open = open_at(knowing, "test_stake", units_state(knowing, "ashen"));
@@ -244,23 +249,36 @@ TEST_CASE("K3: the links' own rules are refused in fixed words") {
   errors = units_errors_with("knowledge/npcs/test_stake.toml", "link      = [\"lore.history.test_age.burning\"]",
                              "link      = [\"lore.history.test_age.burning\", \"lore.figures.strangers.waiting_stranger\"]");
   CHECK_MESSAGE(any_has(errors, "segment[2].link[1]: an NPC never links the entry that tells of it"), joined(errors));
-  // At most 64 units of the library to one NPC: nine entries of eight parts each.
-  std::string library = "schema = 1\n";
-  std::string links;
-  for (int e = 0; e < 9; ++e) {
-    const std::string id = "lore.customs.many.e" + std::to_string(e);
-    library += "\n[[entry]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ntopics = [\"many\", \"more\"]\n"
-               "drafted = \"hand\"\nreview = \"fixture\"\n";
-    for (int p = 0; p < 8; ++p) library += "  [[entry.part]]\n  id = \"p" + std::to_string(p) + "\"\n  text = \"One of many.\"\n";
-    links += std::string(e == 0 ? "" : ", ") + "\"" + id + "\"";
-  }
-  errors = units_errors([&](std::vector<ContentFile>& files) {
-    files.push_back(ContentFile{"knowledge/lore/customs/many.toml", library, ContentOrigin::Shipped});
-    for (ContentFile& f : files) {
-      if (f.path == "knowledge/npcs/test_stake.toml") {
-        f.text += "\n[[segment]]\nid = \"many\"\nwhen = [\"true\"]\ncertainty = \"rumour\"\nlink = [" + links + "]\n";
+  // At most 128 units of the library to one NPC (O192). The fixture links a few already: fifteen more entries of
+  // eight parts each stay within the cap, and seventeen pass it. A segment links at most sixteen, so the entries go
+  // in two segments.
+  const auto linking = [&](int entries) {
+    std::string library = "schema = 1\n";
+    std::array<std::string, 2> links;
+    for (int e = 0; e < entries; ++e) {
+      const std::string id = "lore.customs.many.e" + std::to_string(e);
+      library += "\n[[entry]]\nid = \"" + id + "\"\nwhen = [\"true\"]\nspoiler = 0\ntopics = [\"many\", \"more\"]\n"
+                 "drafted = \"hand\"\nreview = \"fixture\"\n";
+      for (int p = 0; p < 8; ++p) {
+        library += "  [[entry.part]]\n  id = \"p" + std::to_string(p) + "\"\n  text = \"One of many.\"\n";
       }
+      std::string& l = links[e < 9 ? 0 : 1];
+      l += std::string(l.empty() ? "" : ", ") + "\"" + id + "\"";
     }
-  });
-  CHECK_MESSAGE(any_has(errors, "knowledge/npcs/test_stake.toml:0: links more than 64 units of the library"), joined(errors));
+    return units_errors([&](std::vector<ContentFile>& files) {
+      files.push_back(ContentFile{"knowledge/lore/customs/many.toml", library, ContentOrigin::Shipped});
+      for (ContentFile& f : files) {
+        if (f.path != "knowledge/npcs/test_stake.toml") continue;
+        for (std::size_t i = 0; i < links.size(); ++i) {
+          f.text += "\n[[segment]]\nid = \"many" + std::to_string(i) + "\"\nwhen = [\"true\"]\ncertainty = \"rumour\"\nlink = [" +
+                    links[i] + "]\n";
+        }
+      }
+    });
+  };
+  REQUIRE(kLinkedUnitsMax == 128);
+  errors = linking(17);
+  CHECK_MESSAGE(any_has(errors, "knowledge/npcs/test_stake.toml:0: links more than 128 units of the library"), joined(errors));
+  errors = linking(15);
+  CHECK_MESSAGE(!any_has(errors, "units of the library"), joined(errors));
 }

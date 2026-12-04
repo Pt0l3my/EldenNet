@@ -229,7 +229,6 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   p["claims"] = r.text("private.claims");
   p["seeks"] = r.texts("private.seeks");
   p["ties"] = r.texts("private.ties");
-  p["unlock"] = r.text("stage.unlock.text");
   p["cadence"] = r.text("voice.cadence");
   p["diction"] = r.text("voice.diction");
   p["deflection"] = r.text("voice.deflection");

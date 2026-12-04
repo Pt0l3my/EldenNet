@@ -3,7 +3,7 @@
 schema = 1
 npc    = "lantern_keeper"
 drafted = "assisted"
-review  = "pending"
+review  = "B2-grassland"
 
 [[segment]]
 id        = "crossroads"

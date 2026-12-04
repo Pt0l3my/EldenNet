@@ -8,8 +8,12 @@ says  = ["forest", "trees"]
 topic = "woods"
 
 [[alias]]
-says  = ["wolves", "howls", "howled"]
+says  = ["howls", "howled"]
 topic = "howl"
+
+[[alias]]
+says  = ["wolves"]
+topic = "wolf"
 
 [[alias]]
 says  = ["fortress", "keep", "stronghold"]
@@ -20,7 +24,7 @@ says  = ["highway", "path", "way north"]
 topic = "road"
 
 [[alias]]
-says  = ["money", "cost", "costs"]
+says  = ["money", "cost"]
 topic = "runes"
 
 [[alias]]
@@ -34,3 +38,128 @@ topic = "soldiers"
 [[alias]]
 says  = ["wyrm", "drake"]
 topic = "dragon"
+
+# ---- B3 ----
+
+[[alias]]
+says  = ["troll", "ogre"]
+topic = "giant"
+
+[[alias]]
+says  = ["ravine", "gully", "canyon"]
+topic = "gorge"
+
+[[alias]]
+says  = ["pot", "urn"]
+topic = "jar"
+
+[[alias]]
+says  = ["cart", "coach"]
+topic = "carriage"
+
+[[alias]]
+says  = ["demihuman", "demi human"]
+topic = "demi-human"
+
+[[alias]]
+says  = ["seashore", "sands"]
+topic = "shore"
+
+# ---- B4 ----
+
+[[alias]]
+says  = ["mausoleum", "crypt"]
+topic = "tomb"
+
+[[alias]]
+says  = ["peasants", "townsfolk", "ordinary folk"]
+topic = "commoners"
+
+[[alias]]
+says  = ["nobility", "aristocrat", "lords and ladies"]
+topic = "noble"
+
+[[alias]]
+says  = ["sellsword", "hired sword"]
+topic = "mercenary"
+
+[[alias]]
+says  = ["revolt", "rebellion", "rebelled"]
+topic = "uprising"
+
+# Place names as the map has them (O191). Since N1 the texts carry the names themselves; these tables stay so that
+# a name finds a line whose topic is the plain word (the castle, the woods, the church).
+
+[[alias]]
+says  = ["stormveil"]
+topic = "castle"
+
+[[alias]]
+says  = ["mistwood"]
+topic = "woods"
+
+[[alias]]
+says  = ["elleh"]
+topic = "church"
+
+[[alias]]
+says  = ["stormhill"]
+topic = "hill"
+
+[[alias]]
+says  = ["stormgate"]
+topic = "gate"
+
+[[alias]]
+says  = ["agheel"]
+topic = "lake"
+
+[[alias]]
+says  = ["murkwater"]
+topic = "river"
+
+[[alias]]
+says  = ["bridge of sacrifice"]
+topic = "long bridge"
+
+[[alias]]
+says  = ["divine tower"]
+topic = "tower"
+
+# ---- B5 ----
+
+[[alias]]
+says  = ["raya lucaria", "school of sorcery", "mages"]
+topic = "academy"
+
+[[alias]]
+says  = ["scarlet rot", "rotted", "rotting"]
+topic = "rot"
+
+[[alias]]
+says  = ["dogs", "mutt"]
+topic = "hound"
+
+[[alias]]
+says  = ["shortcut", "side path", "way around"]
+topic = "cliff path"
+
+[[alias]]
+says  = ["spell", "magic", "wizard"]
+topic = "sorcery"
+
+[[alias]]
+says  = ["demigod"]
+topic = "shardbearer"
+
+[[alias]]
+says  = ["religion", "creed"]
+topic = "faith"
+
+[[alias]]
+says  = ["cemetery", "burying", "bury"]
+topic = "burial"
+
+[[alias]]
+says  = ["falcon"]
+topic = "hawk"

@@ -185,7 +185,7 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on an unverified flag
   CHECK_MESSAGE(finds(found, {"KN6 report knowledge/lore/history/test_age.toml", "entry[0].when[0]: inert until its flags are verified"}),
                 joined(found));
   for (const std::string& f : found) {
-    // KN10: the shipped entries and files wait for the owner's review; a fixture's review is "fixture".
+    // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
     CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
@@ -205,6 +205,30 @@ TEST_CASE("KN10: a release refuses a review that is still to come, in the librar
               {"KN10 error knowledge/lore/things/test_bridge.toml", "entry[0].review: is still to come (PL12)"}));
   CHECK(finds(lint("knowledge/npcs/test_stake.toml", "review  = \"fixture\"", "review  = \"pending\""),
               {"KN10 error knowledge/npcs/test_stake.toml:0: review: is still to come (PL12)"}));
+}
+
+TEST_CASE("KN11: one word under two alias tables is an error for two topics, and a warning for one") {
+  const std::string path(kAliasesPath);
+  const auto lint = [&](const std::string& tables) { return lint_with({{path, "schema = 1", "schema = 1\n" + tables}}); };
+  // Compared as the matcher compares it: `spans` is `span`. Two topics: the word would find both.
+  const auto two = lint("[[alias]]\nsays = [\"span\"]\ntopic = \"bridge\"\n[[alias]]\nsays = [\"old ford\", \"spans\"]\n"
+                        "topic = \"ford\"\n");
+  CHECK_MESSAGE(finds(two, {"KN11 error knowledge/aliases.toml:", "alias[1].says[1]: stands for another topic in alias[0]"}),
+                joined(two));
+  CHECK_FALSE(finds(two, {"KN11 warn"}));
+  // One topic, written `bridge` and `bridges`: only said twice.
+  const auto one = lint("[[alias]]\nsays = [\"span\"]\ntopic = \"bridge\"\n[[alias]]\nsays = [\"spans\"]\n"
+                        "topic = \"bridges\"\n");
+  CHECK_MESSAGE(finds(one, {"KN11 warn knowledge/aliases.toml:", "alias[1].says[0]: is said already for this topic, in alias[0]"}),
+                joined(one));
+  CHECK_FALSE(finds(one, {"KN11 error"}));
+  // Twice in one table.
+  const auto twice = lint("[[alias]]\nsays = [\"span\", \"stone arch\", \"spans\"]\ntopic = \"bridge\"\n");
+  CHECK_MESSAGE(finds(twice, {"KN11 warn", "alias[0].says[2]: is said already for this topic, in alias[0]"}), joined(twice));
+  // A finding holds no word of the file, and tables that share no word are left alone.
+  CHECK_FALSE(finds(two, {"KN11", "span"}));
+  const auto apart = lint("[[alias]]\nsays = [\"span\"]\ntopic = \"bridge\"\n[[alias]]\nsays = [\"old ford\"]\ntopic = \"ford\"\n");
+  CHECK_FALSE(finds(apart, {"KN11"}));
 }
 
 TEST_CASE("KN7: at most four always units open at a state, and the open self units within 80 words") {

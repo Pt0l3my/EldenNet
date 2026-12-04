@@ -265,10 +265,10 @@ void read(const json& j, const At& at, AttemptInfo& out) {
 void read(const json& j, const At& at, ChatResult& out) {
   out = ChatResult{};
   Fields(j, at)("error", out.error)("message", out.message)("text", out.text)("raw_text", out.raw_text)(
-      "finish_reason", out.finish_reason)("provider", out.provider)("model", out.model)("served_model",
-                                                                                         out.served_model)(
-      "usage", out.usage)("logprobs", out.logprobs)("used_schema", out.used_schema)("used_logprobs", out.used_logprobs)(
-      "streamed", out.streamed)("first_token_ms", out.first_token)("total_ms", out.total)("attempts", out.attempts)
+      "reasoning", out.reasoning)("finish_reason", out.finish_reason)("provider", out.provider)("model", out.model)(
+      "served_model", out.served_model)("usage", out.usage)("logprobs", out.logprobs)("used_schema", out.used_schema)(
+      "used_logprobs", out.used_logprobs)("streamed", out.streamed)("first_token_ms", out.first_token)(
+      "total_ms", out.total)("attempts", out.attempts)
       .done();
 }
 
@@ -422,6 +422,7 @@ json write(const ChatResult& v) {
           {"message", v.message},
           {"text", v.text},
           {"raw_text", v.raw_text},
+          {"reasoning", v.reasoning},
           {"finish_reason", v.finish_reason},
           {"provider", v.provider},
           {"model", v.model},
