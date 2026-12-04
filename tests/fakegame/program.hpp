@@ -83,6 +83,14 @@ struct Options {
   // nothing (bit 4 of 0x53B). level_both: the level gained is two, and the most of the stamina is eight more too.
   bool wide_leads = false, level_both = false;
   std::vector<std::uint32_t> menu_kinds;
+  // The camera (the twenty-fifth round). camera_follow: the eye rig's view holds the camera's own transform as
+  // rows (right, up, forward, position; y up), five metres behind the player and looking at it; over cam_turn
+  // (from, to) it turns once round to the right and a little more, over cam_look it looks up, then down, then
+  // level. summon_span and invader_span (from, to): every other character near is of type 5; the sixth is of
+  // type 19 over the first span, and its handle stands in the roster's list of summons then; the seventh is of
+  // type 8 over the second.
+  bool camera_follow = false;
+  std::vector<std::uint32_t> cam_turn, cam_look, summon_span, invader_span;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game

@@ -605,10 +605,10 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   };
   const std::string layout = cut({"characters", "near_entry", "character", "player_character", "character_parts",
                                   "vitals", "motion", "game_state", "event_flags", "flag_node", "world_clock",
-                                  "save_data", "player_data", "item_id", "loading"});
+                                  "save_data", "player_data", "item_id", "loading", "menus", "popup"});
   REQUIRE(layout.find("[class.vitals]") != std::string::npos);
   REQUIRE(layout.find("[class.player_character]") != std::string::npos);  // since the twenty-third round: the lock
-  REQUIRE(layout.find("[class.menus]") == std::string::npos);
+  REQUIRE(layout.find("[class.menus]") != std::string::npos);  // since the twenty-fifth round: the open kinds
   auto gated = gate_image(*w.sys, w.builds);
   REQUIRE(gated.has_value());
   DiscoveryOptions options;
@@ -760,8 +760,27 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   REQUIRE(riding.ride.has_value());
   CHECK(*riding.ride == 1);
   w.mem.put<std::uint8_t>(w.player + 0x88, 0);
+  // Which kinds of menus are up (the twenty-fifth round), as read; and the near characters one by one, in a call
+  // that reads their fields: as many as were copied, each with its handle, its place and its type.
+  REQUIRE(timed.open_kinds.has_value());
+  CHECK(*timed.open_kinds == 0);
+  w.mem.put<std::uint32_t>(w.instance("menus") + 0x18, 0x1004);
+  const WA menus_up = backend.world_alone(gt, true);
+  REQUIRE(menus_up.open_kinds.has_value());
+  CHECK(*menus_up.open_kinds == 0x1004);
+  w.mem.put<std::uint32_t>(w.instance("menus") + 0x18, 0);
+  CHECK(menus_up.near_one_n == menus_up.near_object);
+  REQUIRE(menus_up.near_one_n >= 3);
+  for (std::uint32_t i = 0; i < menus_up.near_one_n; ++i) {
+    const WA::NearOne& one = menus_up.near_ones[i];
+    CHECK(std::find(w.npcs.begin(), w.npcs.end(), one.at) != w.npcs.end());
+    CHECK(one.handle == w.mem.get<std::uint64_t>(one.at + 0x8));
+    CHECK(one.has_type);
+  }
+  CHECK(backend.world_alone(gt, false).near_one_n == 0);  // only with the near characters' fields
   // A layout that binds neither the count, nor the ride state, nor the lock (the player's own class left out, as
-  // before the twenty-third round): none of them is read, and the rest reads as it does with them.
+  // before the twenty-third round), nor the open kinds: none of them is read, and the rest reads as it does with
+  // them.
   {
     const std::string bare = cut({"characters", "near_entry", "character", "character_parts", "vitals", "motion",
                                   "game_state", "event_flags", "flag_node", "world_clock", "save_data",
@@ -775,6 +794,8 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
     const WA with = backend.world_alone(gt, true);
     const WA without = plain.world_alone(gt, true);
     CHECK_FALSE(without.load_counter.has_value());
+    CHECK_FALSE(without.open_kinds.has_value());
+    REQUIRE(bare.find("[class.menus]") == std::string::npos);
     CHECK_FALSE(without.ride.has_value());
     CHECK_FALSE(without.lock_read);
     CHECK(without.lacks == with.lacks);

@@ -91,7 +91,7 @@ enum class Fld : std::uint8_t {
   Level, Archetype, Body, Keepsake, Runes, Name, Role, MyWorld, Gear, ItemValue,
   SaveSlot, TalkCam, PlaceId, Lobby,
   HudState, Banner, BossBars, BarHandle, BarNameId, BarDamage,
-  Screen, Popup, PopupTalk, LoadCounter, Hour, Minute,
+  Screen, OpenKinds, Popup, PopupTalk, LoadCounter, Hour, Minute,
   View, ViewMatrix, ViewFov, ViewAspect,
   Divisor, FlagMap, HolderBase, NodeLeft, NodeParent, NodeRight, NodeKey, NodeMode, NodeValue,
   MsgTables, MsgCount, FmgGroupCount, FmgGroupsOff, FmgOffsetsOff, FgOffsetIndex, FgFirst, FgLast,

@@ -650,6 +650,8 @@ struct ActorRosterFields {    // from +0x08
   std::uint32_t player_count; // 0x38
   std::uint32_t spare2;       // 0x3C
   Actor* main_player;         // 0x40: null at the title and while loading
+  std::uint64_t* summons;     // 0x48: the handles of the characters the player has summoned (--summon-span)
+  std::uint64_t summon_count; // 0x50
 };
 class ActorRosterImp {
  public:

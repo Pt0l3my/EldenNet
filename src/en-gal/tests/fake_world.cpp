@@ -297,7 +297,7 @@ rtti = "W::Menus"
 singleton = "Menus"
 copy_size = 0x20
 status = "confirmed"
-fields = { screen_state = { off = 0x8, ty = "i32", group = "ui", enum = "screen" }, popup = { off = 0x10, ty = "ptr", group = "ui" } }
+fields = { screen_state = { off = 0x8, ty = "i32", group = "ui", enum = "screen" }, popup = { off = 0x10, ty = "ptr", group = "ui" }, open_kinds = { off = 0x18, ty = "u32", group = "ui" } }
 
 [class.popup]
 copy_size = 0x8

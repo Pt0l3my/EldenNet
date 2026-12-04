@@ -1053,6 +1053,13 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       }
     }
   }
+  if (d_.address(Item::Menus).has_value() && b_.field(Fld::OpenKinds) != nullptr) {
+    if (const auto menus = item_object(gt, Group::Ui, Item::Menus, false)) {
+      if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
+        done.open_kinds = static_cast<std::uint32_t>(*n);
+      }
+    }
+  }
   if (d_.address(Item::Loading).has_value() && b_.field(Fld::LoadCounter) != nullptr) {
     if (const auto loading = item_object(gt, Group::Ui, Item::Loading, false)) {
       if (const auto n = loading->integer(b_.field(Fld::LoadCounter)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
@@ -1217,6 +1224,15 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
             }
             if (const auto t = c->integer(team_field)) teams[team_n++] = static_cast<std::uint64_t>(*t);
             if (const auto t = c->integer(type_field)) types[type_n++] = static_cast<std::uint64_t>(*t);
+            if (done.near_one_n < WorldAlone::kNearOnes) {
+              WorldAlone::NearOne& one = done.near_ones[done.near_one_n++];
+              one.handle = c->u64(handle_field).value_or(0);
+              one.at = chr;
+              if (const auto t = c->integer(type_field); t && *t >= 0 && *t <= 0xFFFF'FFFF) {
+                one.type = static_cast<std::uint32_t>(*t);
+                one.has_type = true;
+              }
+            }
             if (const auto block = block_of(c->integer(block_field))) {
               ++done.near_block;
               done.near_block_self += done.self_block == block ? 1 : 0;

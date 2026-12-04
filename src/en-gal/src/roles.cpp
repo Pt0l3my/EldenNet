@@ -110,6 +110,9 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::BossBar, "name_id", Kind::Int, kUi, false},
     {Cls::BossBar, "damage_taken", Kind::Int, kUi, false},
     {Cls::Menus, "screen_state", Kind::Int, kUi, false},
+    // Which kinds of the game's menus are up, a bit a kind (the twenty-fourth round; Engine's name, WHY§833):
+    // nothing with none up. The bits' names are the layout's to give, a build at a time.
+    {Cls::Menus, "open_kinds", Kind::Int, kUi, true},
     {Cls::Menus, "popup", Kind::Ptr, kUi, true},
     {Cls::Popup, "talk_id", Kind::Int, kUi, true},
     {Cls::Loading, "load_counter", Kind::Int, kUi, true},
