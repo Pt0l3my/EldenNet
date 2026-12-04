@@ -3713,3 +3713,30 @@ for route A prompt are pretty good for now, after lore and other systems we impl
 will need to make more adjustments in future anyway." The Recall line is built as tested; C11 and C14 are measured
 again when the prompt grows (Lore's move of the pilot to segments, the assembly by schemas and decorators), and the
 prompt's design and structure are reviewed then.
+
+## O182
+
+**The twenty-fifth read round: the menus' bits, the mount, the camera, a spirit and an NPC invader** · *2026-12-04 ·
+Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-fifth read-only round (relayed in its message
+120), after round 24 (WHY§826 to §833) and in the order WHY§833 set for v0.4: the round's tasks; new readings and new
+numbers in the report; and whether an NPC invader is within easy reach offline.
+
+**Decision.** As recommended, with the invader:
+- **The tasks** (about 15 minutes, no death and no level): stand at a grace where a spirit can be summoned nearby; the
+  main menu, the map and the Equipment page, each opened and closed; mount and dismount twice; four camera steps of 10
+  to 15 s (stand still with the camera untouched; turn the camera slowly one full circle to the right; look up as far
+  as it goes, then down; walk straight ahead with the camera untouched); summon a spirit and stay near it for 15 s;
+  stand near an NPC invader for 15 s once it has appeared, the player stationed near one beforehand; quit.
+- **New reading and new numbers:** the camera's object and what it points to, up to some 64 KiB, once a second in the
+  camera's steps, for its matrix; the first 4 KiB of the characters manager, for where a summoned spirit is listed; in
+  the report where the matrix and the summon's entry lie, yes-or-no counts that test WHY§812's reading, and the kind
+  number of the characters near as counts by kind; never a position or a direction.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read and write it (Recommended)" (the readings
+and numbers); "yes I can do that, I'll station the player character near to one such location so I won't spend much
+time with the task." (the invader) (question dialogs, 2026-12-04). On round 24's seat at a grace, asked what the
+screen showed: "what was task 24 about?"; Lodestar explained, and the reading stays open (WHY§827).
+
+**Follows from.** O111; O143; O168; WHY§812; WHY§827; WHY§830; WHY§833.

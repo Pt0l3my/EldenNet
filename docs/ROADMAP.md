@@ -1331,6 +1331,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     `menus.open_kinds`, a lead to read through the layout; the ride state's lead moved to 0x7C8. Next: round 25 in
     v0.4's order (WHY§833): the menus' bits and the ride state through the layout, the camera's matrix, a spirit
     summon's chr_type and the summoned set, an NPC invader if within reach.
+    Round 25 decided on 2026-12-04 (O182): the menus and the Equipment page, two mounts, four camera steps, a spirit
+    summoned and an NPC invader, no death and no level; plan 7 (the camera); the camera's matrix found and WHY§812's
+    reading tested by counts; the summoned set's place; the near characters' kinds counted.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
