@@ -1,0 +1,24 @@
+# The library: peoples / recusants (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
+# roads). Our own words, written from the research note docs/authoring/lore/peoples/recusants.md and never from the
+# game's text. Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held): at the start
+# the hunters of Tarnished are only a rumour (powers/grace). No one of the Manor is named. Every field waits for the
+# owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.recusants.hunters_of_kin"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["recusant", "volcano manor", "hunt tarnished"]
+see     = ["lore.powers.grace.tarnished"]
+src     = ["lore-note:peoples.recusants.hunters_of_kin"]
+lexicon = ["Recusants", "Volcano", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor."
+
+  [[entry.part]]
+  id      = "letters"
+  topics  = ["manor's letter", "quarry", "bounty"]
+  text    = "A recusant is sent after a quarry by letter, and is rewarded when it is done."
