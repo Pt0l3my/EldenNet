@@ -41,6 +41,11 @@ and say it? Then each of Kalé's new links by the same question asked of him, an
 - **No doubt for the owner.** No first use of a character's name, nothing of spoiler 2 or more, no disputed lore
   stated as fact, no rule bent, no change of format or cap.
 
+One more line changed after the review, on the Engine session's question: `lore.customs.faith.churches#priests`
+said "Few priests are left. The churches stand empty, and those who still pray do it alone." The count and the claim
+about how folk pray were ours and held by nothing, and "stand empty" sat oddly with a trader who camps in one. It now
+says only what is seen. The research note records the check (`customs/faith.md`, Later).
+
 ## What Kalé takes of it
 
 Fifteen lines. As fact, what a man of the road meets: the herds, the trolls (not their war), the roads by night with
@@ -76,7 +81,7 @@ are unchanged. The unlock golden gains his fifteen lines at each state and loses
   > Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
   Found by: church, chapel, ruined church.
 - `lore.customs.faith.churches#priests` (spoiler 0)
-  > Few priests are left. The churches stand empty, and those who still pray do it alone.
+  > Most churches have no priest now, and stand open to whoever passes.
   Found by: priest, clergy, preacher.
 
 ## customs/law.toml
