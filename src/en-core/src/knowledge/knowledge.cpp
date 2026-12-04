@@ -851,7 +851,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {
             const toml::table& at = *as->get(i)->as_table();
-            TopicAlias a{strings_at(at, "says"), at["topic"].value_or(std::string())};
+            TopicAlias a{strings_at(at, "says"), at["topic"].value_or(std::string()), line_of(*as->get(i))};
             const bool worded = !topic_words(a.topic).empty() &&
                                 std::none_of(a.says.begin(), a.says.end(),
                                              [](const std::string& w) { return topic_words(w).empty(); });

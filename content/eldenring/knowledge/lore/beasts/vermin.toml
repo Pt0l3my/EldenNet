@@ -1,6 +1,7 @@
 # The library: beasts / vermin (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
 # roads). Our own words, written from the research note docs/authoring/lore/beasts/vermin.md and never from the game's
-# text. Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+# text. Everything here is spoiler 0. Reviewed by Lore on 2026-12-04, as the owner delegated that day
+# (docs/lore/reviews/B7-tarnished-ground.md; PL12).
 schema = 1
 
 [[entry]]
@@ -12,7 +13,7 @@ see     = ["lore.customs.burial.rites"]
 src     = ["lore-note:beasts.vermin.vermin"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B7-tarnished-ground"
 text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
 
   [[entry.part]]

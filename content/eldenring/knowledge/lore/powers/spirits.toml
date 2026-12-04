@@ -1,8 +1,8 @@
 # The library: powers / spirits (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
 # roads). Our own words, written from the research note docs/authoring/lore/powers/spirits.md and never from the game's
 # text. The calling of ashes is spoiler 0; the tuner's craft is spoiler 1 and waits until the journey is under way (one
-# Great Rune held). The shades that linger where people died are beasts/the_dead's. Every field waits for the owner's
-# review (PL12).
+# Great Rune held). The shades that linger where people died are beasts/the_dead's. Reviewed by Lore on 2026-12-04, as
+# the owner delegated that day (docs/lore/reviews/B7-tarnished-ground.md; PL12).
 schema = 1
 
 [[entry]]
@@ -14,7 +14,7 @@ see     = ["lore.beasts.the_dead.risen"]
 src     = ["lore-note:powers.spirits.ashes"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B7-tarnished-ground"
 text    = "The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell."
 
   # Names a craft met later, so it waits until the journey is under way: one Great Rune held.

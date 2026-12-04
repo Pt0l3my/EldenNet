@@ -360,7 +360,7 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 and `home`) until the content has its index of characters.
 
 - **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as
-  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN10; errors, warnings and reports), then a line of counts.
+  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN11; errors, warnings and reports), then a line of counts.
   No finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry or an NPC's
   knowledge file whose `review` is empty or `pending` is refused for a release (PL12), so text nobody has reviewed
   never ships. KN8 allows the words of `lexicon/public.toml` beside a text's own lexicon. Every rule reads a memory
