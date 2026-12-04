@@ -873,4 +873,66 @@ class FieldWatch {
   std::unique_ptr<Impl> impl_;
 };
 
+// The search for the camera's matrix (lodestar.hpp's CameraFound; the twenty-fifth round). The round hands it the
+// main player's position each time its reader has read one; a look at the candidates follows, and now and then a
+// search of the camera's object and what it points to for new ones. A few copies a step; everything is allocated
+// when it is made. The position, the axes and every angle stay on the stepping thread.
+class CameraSeek {
+ public:
+  static constexpr std::size_t kMaxObjects = 63, kMaxCandidates = 16, kStill = 16;
+  static constexpr std::uint32_t kSpans = 16, kSpan = 0x400, kNoVia = 0xFFFF'FFFF;
+  static constexpr std::uint64_t kSearchEveryUs = 15'000'000;
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint32_t camera_slot = 0;  // the camera's static
+  };
+  explicit CameraSeek(Options options);
+  ~CameraSeek();
+  CameraSeek(const CameraSeek&) = delete;
+  CameraSeek& operator=(const CameraSeek&) = delete;
+
+  void mark() noexcept;                                                 // the next span begins; any thread
+  void position(const std::array<float, 3>& at, std::uint64_t now_us);  // the stepping thread's
+  [[nodiscard]] bool due() const noexcept;                              // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] CameraFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The search for where some near characters are listed (lodestar.hpp's HandleFound; the twenty-fifth round). The
+// round hands it the handles and the addresses of the near characters whose type is not the commonest; while it
+// holds any, it copies the characters manager's object and, one a step, the objects that one points to, and notes
+// where one of those numbers stands.
+class HandleSeek {
+ public:
+  static constexpr std::size_t kMaxWanted = 8, kMaxPointers = 48, kMaxCandidates = 48;
+  static constexpr std::uint32_t kSpans = 16, kOwnSpan = 0x1000, kInnerSpan = 0x400;
+  static constexpr std::uint64_t kEveryUs = 2'000'000;
+  struct Wanted {
+    std::uint64_t handle = 0;
+    std::uint64_t at = 0;
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint32_t manager_slot = 0;  // the characters manager's static
+  };
+  explicit HandleSeek(Options options);
+  ~HandleSeek();
+  HandleSeek(const HandleSeek&) = delete;
+  HandleSeek& operator=(const HandleSeek&) = delete;
+
+  void mark() noexcept;                                           // any thread
+  void wanted(std::span<const Wanted> now_near);                  // the stepping thread's; empty: none is near
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;    // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] HandleFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
 }  // namespace en::gal::lodestar

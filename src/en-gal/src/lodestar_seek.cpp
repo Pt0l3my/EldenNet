@@ -1,0 +1,533 @@
+// The searches of the twenty-fifth read-only round (lodestar.hpp's CameraFound and HandleFound): the camera's
+// matrix, and where the game lists some of the characters near.
+#include "en/gal/lodestar_trial.hpp"
+
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <cmath>
+#include <cstring>
+#include <mutex>
+
+namespace en::gal::lodestar {
+
+namespace {
+
+std::uint64_t word_at(std::span<const std::byte> bytes, std::size_t at) {
+  std::uint64_t v = 0;
+  std::memcpy(&v, bytes.data() + at, 8);
+  return v;
+}
+float fraction_at(std::span<const std::byte> bytes, std::size_t at) {
+  float v = 0;
+  std::memcpy(&v, bytes.data() + at, 4);
+  return v;
+}
+bool plausible(std::uint64_t at) { return at % 8 == 0 && at >= kLowestAddress && at <= kAddressEnd; }
+
+std::uint64_t slot_value(const ByteSource* image, std::uint32_t rva) {
+  if (image == nullptr || rva == 0) return 0;
+  std::array<std::byte, 8> raw{};
+  if (!image->read(rva, raw)) return 0;
+  const std::uint64_t at = word_at(raw, 0);
+  return plausible(at) ? at : 0;
+}
+
+// A copy of up to `bytes` at `address`: the whole, or as much as half, a quarter, ... down to `least`; 0 where
+// nothing of that length reads. `spent`: the reader's share of the step ran out (try again at the next step).
+std::uint32_t copy(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t address, std::span<std::byte> out,
+                   std::uint32_t bytes, std::uint32_t least, bool& spent) {
+  spent = false;
+  if (!plausible(address)) return 0;
+  for (std::uint32_t n = bytes; n >= least; n /= 2) {
+    if (reader.copy_into(gt, proto::Group::Session, address, out.first(n), 8).has_value()) return n;
+    if (reader.spent()) {
+      spent = true;
+      return 0;
+    }
+  }
+  return 0;
+}
+
+struct V3 {
+  float x = 0, y = 0, z = 0;
+};
+V3 operator-(V3 a, V3 b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+float dot(V3 a, V3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+V3 cross(V3 a, V3 b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+float length(V3 a) { return std::sqrt(dot(a, a)); }
+bool finite(V3 a) { return std::isfinite(a.x) && std::isfinite(a.y) && std::isfinite(a.z); }
+
+// Sixteen fractions read as three axes and a position, by rows or by columns.
+struct Frame {
+  V3 right, up, forward, at;
+};
+Frame frame_at(std::span<const std::byte> bytes, std::size_t offset, bool columns) {
+  std::array<float, 16> m{};
+  for (std::size_t i = 0; i < 16; ++i) m[i] = fraction_at(bytes, offset + i * 4);
+  if (columns) return {{m[0], m[4], m[8]}, {m[1], m[5], m[9]}, {m[2], m[6], m[10]}, {m[3], m[7], m[11]}};
+  return {{m[0], m[1], m[2]}, {m[4], m[5], m[6]}, {m[8], m[9], m[10]}, {m[12], m[13], m[14]}};
+}
+bool shaped(const Frame& f) {
+  if (!finite(f.right) || !finite(f.up) || !finite(f.forward) || !finite(f.at)) return false;
+  const auto unit = [](V3 a) { return std::fabs(length(a) - 1.0f) < 0.02f; };
+  const auto square = [](V3 a, V3 b) { return std::fabs(dot(a, b)) < 0.02f; };
+  return unit(f.right) && unit(f.up) && unit(f.forward) && square(f.right, f.up) && square(f.right, f.forward) &&
+         square(f.up, f.forward);
+}
+
+}  // namespace
+
+// ---------------------------------------------------------------------------------------------------------------
+// The camera.
+
+struct CameraSeek::Impl {
+  enum class Phase : std::uint8_t { Idle, SearchOwn, SearchInner, LookOwn, LookInner };
+
+  struct Kept {
+    CameraTold told;
+    bool has_prev = false;
+    std::uint32_t prev_span = 0;
+    float prev_heading = 0, prev_height = 0;
+    V3 prev_at, prev_player;
+    std::array<float, kSpans> turned{};
+    std::array<float, kSpans> lowest{}, highest{};
+    std::array<bool, kSpans> height_seen{};
+    std::array<float, kStill> still{};
+    std::array<bool, kStill> still_ok{};
+    bool still_seen = false;
+  };
+
+  Options o;
+  std::vector<std::byte> own, inner;   // the camera's object, and one it points to
+  std::vector<Kept> kept;
+  std::atomic<std::uint32_t> marks{0};
+  Phase phase = Phase::Idle;
+  bool look_wanted = false;
+  bool has_player = false;
+  V3 player;
+  std::uint64_t search_due_us = 0;
+  std::uint32_t own_bytes = 0;
+  std::array<std::uint32_t, kMaxObjects> pointers{};   // their places in the camera's object
+  std::size_t pointer_n = 0, pointer_now = 0;
+  std::size_t look_now = 0;
+  std::uint32_t objects_now = 0;
+  mutable std::mutex mutex;            // what found() reads
+  std::uint32_t searches = 0, objects = 0, looks = 0, without_player = 0;
+
+  explicit Impl(Options options) : o(options) {
+    own.resize(kSpan);
+    inner.resize(kSpan);
+    kept.reserve(kMaxCandidates);
+  }
+
+  [[nodiscard]] std::uint32_t span_now() const {
+    return std::min(marks.load(std::memory_order_acquire), kSpans - 1);
+  }
+
+  Kept* find(bool is_own, std::uint32_t via, std::uint32_t offset, bool columns) {
+    for (Kept& k : kept) {
+      if (k.told.own == is_own && k.told.via == via && k.told.offset == offset && k.told.columns == columns) return &k;
+    }
+    return nullptr;
+  }
+
+  // New candidates in one copied object: every place where sixteen fractions read as a frame near the player.
+  void search_in(std::span<const std::byte> bytes, bool is_own, std::uint32_t via) {
+    if (!has_player || bytes.size() < 64) return;
+    for (std::size_t at = 0; at + 64 <= bytes.size(); at += 4) {
+      for (const bool columns : {false, true}) {
+        const Frame f = frame_at(bytes, at, columns);
+        if (!shaped(f) || length(f.at - player) > 30.0f) continue;
+        const std::lock_guard lock(mutex);
+        const auto offset = static_cast<std::uint32_t>(at);
+        if (kept.size() >= kMaxCandidates || find(is_own, is_own ? 0 : via, offset, columns) != nullptr) continue;
+        Kept k;
+        k.told.own = is_own;
+        k.told.via = is_own ? 0 : via;
+        k.told.offset = static_cast<std::uint32_t>(at);
+        k.told.columns = columns;
+        for (auto* by : {&k.told.looks_by, &k.told.turn_plus_by, &k.told.turn_minus_by, &k.told.round_plus_by,
+                         &k.told.round_minus_by, &k.told.rose_by, &k.told.fell_by, &k.told.swung_by, &k.told.moved_by,
+                         &k.told.follows_by}) {
+          by->assign(kSpans, 0);
+        }
+        k.told.still_fractions.reserve(kStill);
+        kept.push_back(std::move(k));
+      }
+    }
+  }
+
+  // One look at a candidate in a fresh copy of its object.
+  void look_at(Kept& k, std::span<const std::byte> bytes) {
+    if (k.told.offset + 64 > bytes.size()) return;
+    const std::uint32_t span = span_now();
+    const Frame f = frame_at(bytes, k.told.offset, k.told.columns);
+    const std::lock_guard lock(mutex);
+    ++k.told.looks;
+    ++k.told.looks_by[span];
+    // The fractions just after the block that never change (a field of view may be one of them).
+    for (std::size_t i = 0; i < kStill; ++i) {
+      const std::size_t at = k.told.offset + 64 + i * 4;
+      if (at + 4 > bytes.size()) {
+        k.still_ok[i] = false;
+        continue;
+      }
+      const float v = fraction_at(bytes, at);
+      if (!k.still_seen) {
+        k.still[i] = v;
+        k.still_ok[i] = std::isfinite(v) && v > 0.2f && v < 2.5f;
+      } else if (k.still_ok[i] && v != k.still[i]) {
+        k.still_ok[i] = false;
+      }
+    }
+    k.still_seen = true;
+    k.told.still_fractions.clear();
+    for (std::size_t i = 0; i < kStill; ++i) {
+      if (k.still_ok[i]) k.told.still_fractions.push_back(static_cast<std::uint32_t>(k.told.offset + 64 + i * 4));
+    }
+    if (!shaped(f)) {
+      k.has_prev = false;
+      return;
+    }
+    ++k.told.shaped;
+    const V3 to_player = (V3{player.x, player.y + 1.0f, player.z}) - f.at;
+    const float distance = length(to_player);
+    if (distance >= 2.0f && distance <= 20.0f) ++k.told.near;
+    if (distance > 0.1f) {
+      const float along = dot(f.forward, to_player) / distance;
+      if (along > 0.7f) ++k.told.towards;
+      if (along < -0.7f) ++k.told.away;
+    }
+    if (f.up.y > 0.7f) ++k.told.up_level;
+    const float handed = dot(cross(f.right, f.up), f.forward);
+    if (handed > 0.9f) ++k.told.cross_plus;
+    if (handed < -0.9f) ++k.told.cross_minus;
+    // Against the look before, within one span: the heading, the height, and the position against the player's.
+    const float heading = std::atan2(f.forward.x, f.forward.z);
+    const float height = f.forward.y;
+    if (!k.height_seen[span]) {
+      k.height_seen[span] = true;
+      k.lowest[span] = k.highest[span] = height;
+    } else {
+      k.lowest[span] = std::min(k.lowest[span], height);
+      k.highest[span] = std::max(k.highest[span], height);
+    }
+    k.told.swung_by[span] = k.highest[span] - k.lowest[span] >= 0.5f ? 1 : 0;
+    if (k.has_prev && k.prev_span == span) {
+      float turn = heading - k.prev_heading;
+      const float pi = 3.14159265f;
+      if (turn > pi) turn -= 2 * pi;
+      if (turn < -pi) turn += 2 * pi;
+      if (turn > 0.01f) ++k.told.turn_plus_by[span];
+      if (turn < -0.01f) ++k.told.turn_minus_by[span];
+      k.turned[span] += turn;
+      k.told.round_plus_by[span] = k.turned[span] > 5.5f ? 1 : 0;
+      k.told.round_minus_by[span] = k.turned[span] < -5.5f ? 1 : 0;
+      if (height - k.prev_height > 0.005f) ++k.told.rose_by[span];
+      if (height - k.prev_height < -0.005f) ++k.told.fell_by[span];
+      const V3 walked = player - k.prev_player;
+      const float steps = length(walked);
+      if (steps > 0.3f) {
+        ++k.told.moved_by[span];
+        if (length((f.at - k.prev_at) - walked) < 0.5f + 0.3f * steps) ++k.told.follows_by[span];
+      }
+    }
+    k.has_prev = true;
+    k.prev_span = span;
+    k.prev_heading = heading;
+    k.prev_height = height;
+    k.prev_at = f.at;
+    k.prev_player = player;
+  }
+};
+
+CameraSeek::CameraSeek(Options options) : impl_(std::make_unique<Impl>(options)) {}
+CameraSeek::~CameraSeek() = default;
+
+void CameraSeek::mark() noexcept { impl_->marks.fetch_add(1, std::memory_order_release); }
+
+void CameraSeek::position(const std::array<float, 3>& at, std::uint64_t now_us) {
+  Impl& m = *impl_;
+  m.player = {at[0], at[1], at[2]};
+  m.has_player = true;
+  m.look_wanted = true;
+  if (m.search_due_us == 0) m.search_due_us = now_us;  // the first search, as soon as a position is there
+}
+
+bool CameraSeek::due() const noexcept {
+  const Impl& m = *impl_;
+  return m.phase != Impl::Phase::Idle || m.look_wanted;
+}
+
+void CameraSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us) {
+  Impl& m = *impl_;
+  using Phase = Impl::Phase;
+  for (int copies = 0; copies < 3; ++copies) {  // a few copies a step
+    switch (m.phase) {
+      case Phase::Idle: {
+        if (!m.look_wanted) return;
+        m.look_wanted = false;
+        if (!m.has_player) {
+          const std::lock_guard lock(m.mutex);
+          ++m.without_player;
+          return;
+        }
+        // A search when one is due (and while nothing is found yet), else a look at the candidates.
+        const bool search = now_us >= m.search_due_us && m.search_due_us != 0;
+        if (search) m.search_due_us = now_us + (m.kept.empty() ? kSearchEveryUs / 5 : kSearchEveryUs);
+        m.phase = search ? Phase::SearchOwn : Phase::LookOwn;
+        break;
+      }
+      case Phase::SearchOwn:
+      case Phase::LookOwn: {
+        bool spent = false;
+        m.own_bytes = copy(gt, reader, slot_value(m.o.image, m.o.camera_slot), m.own, kSpan, 0x40, spent);
+        if (spent) return;
+        if (m.own_bytes == 0) {
+          m.phase = Phase::Idle;
+          return;
+        }
+        const std::span<const std::byte> own(m.own.data(), m.own_bytes);
+        if (m.phase == Phase::SearchOwn) {
+          m.search_in(own, true, 0);
+          m.pointer_n = 0;
+          for (std::uint32_t at = 0; at + 8 <= m.own_bytes && m.pointer_n < kMaxObjects; at += 8) {
+            if (plausible(word_at(own, at))) m.pointers[m.pointer_n++] = at;
+          }
+          m.pointer_now = 0;
+          m.objects_now = 1;
+          m.phase = Phase::SearchInner;
+        } else {
+          for (Impl::Kept& k : m.kept) {
+            if (k.told.own) m.look_at(k, own);
+          }
+          m.look_now = 0;
+          m.phase = Phase::LookInner;
+        }
+        break;
+      }
+      case Phase::SearchInner: {
+        if (m.pointer_now >= m.pointer_n) {
+          {
+            const std::lock_guard lock(m.mutex);
+            ++m.searches;
+            m.objects = m.objects_now;
+          }
+          m.phase = Phase::LookOwn;  // and a look at once, at what was found
+          break;
+        }
+        const std::uint32_t via = m.pointers[m.pointer_now];
+        bool spent = false;
+        const std::span<const std::byte> own(m.own.data(), m.own_bytes);
+        const std::uint32_t got = copy(gt, reader, word_at(own, via), m.inner, kSpan, 0x40, spent);
+        if (spent) return;
+        ++m.pointer_now;
+        if (got != 0) {
+          ++m.objects_now;
+          m.search_in(std::span<const std::byte>(m.inner.data(), got), false, via);
+        }
+        break;
+      }
+      case Phase::LookInner: {
+        // The candidates behind one pointer of the camera's object, in one copy; then the next pointer's.
+        while (m.look_now < m.kept.size() && m.kept[m.look_now].told.own) ++m.look_now;
+        if (m.look_now >= m.kept.size()) {
+          {
+            const std::lock_guard lock(m.mutex);
+            ++m.looks;
+          }
+          m.phase = Phase::Idle;
+          return;
+        }
+        const std::uint32_t via = m.kept[m.look_now].told.via;
+        bool already = false;
+        for (std::size_t i = 0; i < m.look_now; ++i) {
+          already = already || (!m.kept[i].told.own && m.kept[i].told.via == via);
+        }
+        if (already) {
+          ++m.look_now;
+          break;
+        }
+        bool spent = false;
+        const std::span<const std::byte> own(m.own.data(), m.own_bytes);
+        const std::uint64_t at = via + 8 <= m.own_bytes ? word_at(own, via) : 0;
+        const std::uint32_t got = copy(gt, reader, at, m.inner, kSpan, 0x40, spent);
+        if (spent) return;
+        if (got != 0) {
+          const std::span<const std::byte> fresh(m.inner.data(), got);
+          for (std::size_t i = m.look_now; i < m.kept.size(); ++i) {
+            if (!m.kept[i].told.own && m.kept[i].told.via == via) m.look_at(m.kept[i], fresh);
+          }
+        }
+        ++m.look_now;
+        break;
+      }
+    }
+  }
+}
+
+CameraFound CameraSeek::found() const {
+  const Impl& m = *impl_;
+  CameraFound out;
+  const std::lock_guard lock(m.mutex);
+  out.searches = m.searches;
+  out.objects = m.objects;
+  out.looks = m.looks;
+  out.without_player = m.without_player;
+  out.candidates.reserve(m.kept.size());
+  for (const Impl::Kept& k : m.kept) out.candidates.push_back(k.told);
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Where some near characters are listed.
+
+struct HandleSeek::Impl {
+  enum class Phase : std::uint8_t { Idle, Own, Inner };
+
+  Options o;
+  std::vector<std::byte> own, inner;
+  std::array<Wanted, kMaxWanted> want{};
+  std::size_t want_n = 0;
+  std::atomic<std::uint32_t> marks{0};
+  Phase phase = Phase::Idle;
+  std::uint64_t due_us = 0;
+  std::uint32_t own_bytes = 0;
+  std::array<std::uint32_t, kMaxPointers> pointers{};
+  std::size_t pointer_n = 0, pointer_now = 0;
+  std::uint32_t objects_now = 0;
+  mutable std::mutex mutex;
+  std::vector<HandleTold> told;
+  std::uint32_t seeks = 0, objects = 0;
+  std::array<std::uint32_t, kSpans> seeks_by{};
+
+  explicit Impl(Options options) : o(options) {
+    own.resize(kOwnSpan);
+    inner.resize(kInnerSpan);
+    told.reserve(kMaxCandidates);
+  }
+
+  [[nodiscard]] std::uint32_t span_now() const {
+    return std::min(marks.load(std::memory_order_acquire), kSpans - 1);
+  }
+
+  void scan(std::span<const std::byte> bytes, bool is_own, std::uint32_t via) {
+    const std::uint32_t span = span_now();
+    for (std::size_t at = 0; at + 8 <= bytes.size(); at += 8) {
+      const std::uint64_t v = word_at(bytes, at);
+      if (v == 0) continue;
+      for (std::size_t i = 0; i < want_n; ++i) {
+        const bool handle = want[i].handle != 0 && v == want[i].handle;
+        const bool address = want[i].at != 0 && v == want[i].at;
+        if (!handle && !address) continue;
+        const std::lock_guard lock(mutex);
+        HandleTold* hit = nullptr;
+        for (HandleTold& t : told) {
+          if (t.own == is_own && t.via == (is_own ? 0 : via) && t.offset == at && t.address == address) hit = &t;
+        }
+        if (hit == nullptr) {
+          if (told.size() >= kMaxCandidates) continue;
+          HandleTold t;
+          t.own = is_own;
+          t.via = is_own ? 0 : via;
+          t.offset = static_cast<std::uint32_t>(at);
+          t.address = address;
+          t.hits_by.assign(kSpans, 0);
+          told.push_back(std::move(t));
+          hit = &told.back();
+        }
+        ++hit->hits;
+        ++hit->hits_by[span];
+        break;
+      }
+    }
+  }
+};
+
+HandleSeek::HandleSeek(Options options) : impl_(std::make_unique<Impl>(options)) {}
+HandleSeek::~HandleSeek() = default;
+
+void HandleSeek::mark() noexcept { impl_->marks.fetch_add(1, std::memory_order_release); }
+
+void HandleSeek::wanted(std::span<const Wanted> now_near) {
+  Impl& m = *impl_;
+  m.want_n = std::min(now_near.size(), kMaxWanted);
+  std::copy_n(now_near.begin(), m.want_n, m.want.begin());
+}
+
+bool HandleSeek::due(std::uint64_t now_us) const noexcept {
+  const Impl& m = *impl_;
+  return m.phase != Impl::Phase::Idle || (m.want_n != 0 && now_us >= m.due_us);
+}
+
+void HandleSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us) {
+  Impl& m = *impl_;
+  using Phase = Impl::Phase;
+  for (int copies = 0; copies < 2; ++copies) {
+    switch (m.phase) {
+      case Phase::Idle: {
+        if (m.want_n == 0 || now_us < m.due_us) return;
+        m.due_us = now_us + kEveryUs;
+        m.phase = Phase::Own;
+        break;
+      }
+      case Phase::Own: {
+        bool spent = false;
+        m.own_bytes = copy(gt, reader, slot_value(m.o.image, m.o.manager_slot), m.own, kOwnSpan, 0x100, spent);
+        if (spent) return;
+        if (m.own_bytes == 0 || m.want_n == 0) {
+          m.phase = Phase::Idle;
+          return;
+        }
+        const std::span<const std::byte> own(m.own.data(), m.own_bytes);
+        m.scan(own, true, 0);
+        m.pointer_n = 0;
+        for (std::uint32_t at = 0; at + 8 <= m.own_bytes && m.pointer_n < kMaxPointers; at += 8) {
+          const std::uint64_t v = word_at(own, at);
+          bool wanted_itself = false;
+          for (std::size_t i = 0; i < m.want_n; ++i) wanted_itself = wanted_itself || v == m.want[i].at;
+          if (plausible(v) && !wanted_itself) m.pointers[m.pointer_n++] = at;
+        }
+        m.pointer_now = 0;
+        m.objects_now = 1;
+        m.phase = Phase::Inner;
+        break;
+      }
+      case Phase::Inner: {
+        if (m.pointer_now >= m.pointer_n || m.want_n == 0) {
+          const std::lock_guard lock(m.mutex);
+          ++m.seeks;
+          ++m.seeks_by[m.span_now()];
+          m.objects = m.objects_now;
+          m.phase = Phase::Idle;
+          return;
+        }
+        const std::uint32_t via = m.pointers[m.pointer_now];
+        bool spent = false;
+        const std::uint32_t got = copy(gt, reader, word_at(std::span<const std::byte>(m.own.data(), m.own_bytes), via),
+                                       m.inner, kInnerSpan, 0x40, spent);
+        if (spent) return;
+        ++m.pointer_now;
+        if (got != 0) {
+          ++m.objects_now;
+          m.scan(std::span<const std::byte>(m.inner.data(), got), false, via);
+        }
+        break;
+      }
+    }
+  }
+}
+
+HandleFound HandleSeek::found() const {
+  const Impl& m = *impl_;
+  HandleFound out;
+  const std::lock_guard lock(m.mutex);
+  out.seeks = m.seeks;
+  out.seeks_by.assign(m.seeks_by.begin(), m.seeks_by.end());
+  out.objects = m.objects;
+  out.candidates = m.told;
+  return out;
+}
+
+}  // namespace en::gal::lodestar
