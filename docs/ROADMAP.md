@@ -2971,8 +2971,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
     --knowledge` (KN1 to KN9) and `golden --unlock`; the hand-written unlock table (9 states by 20 units) matched; known(P)
     equal for ties and own lines written the old way and as news segments. Nothing shipped changed. Built by Lore
-    (feat/lore e50f9e4), merged into feat/engine on 2026-12-04; pushed once the Engine session's builds pass (GCC,
-    MinGW under Wine, clang-cl).
+    (feat/lore e50f9e4), merged into feat/engine on 2026-12-04 and checked by the Engine session: GCC 55 of 55 CTest
+    entries; MinGW Release and clang-cl with no warning, en_core_tests 362 of 362 under Wine in each.
 - f The lore authoring kit and the primer: six research notes over the base game, every claim labelled [done]
   - refs: O171, O174
   - gives: docs/authoring/lore/ (the kit and the primer) and docs/lore/PLAN.md, merged on 2026-12-04 (docs/lore
