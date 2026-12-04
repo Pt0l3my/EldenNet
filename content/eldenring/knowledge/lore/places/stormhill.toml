@@ -1,0 +1,53 @@
+# The library: places / stormhill (proposal 0006 §3; B3, the first meetings' ground). Our own words, written from the
+# research note docs/authoring/lore/places/stormhill.md and never from the game's text: what is seen on the hill road
+# between the gate and the castle. The castle and the warden of its bridge are the grassland's entries
+# (places/limgrave). Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.places.stormhill.hill"
+when    = ["true"]
+spoiler = 0
+topics  = ["hill", "hill road", "gale", "wind"]
+see     = ["lore.places.limgrave.roads", "lore.places.limgrave.castle"]
+src     = ["lore-note:places.stormhill.hill"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "North of the gate the road climbs through bare, windy hill country to the castle on the cliffs."
+
+  [[entry.part]]
+  id      = "shack"
+  topics  = ["shack", "hut"]
+  text    = "A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale."
+
+  [[entry.part]]
+  id      = "wolves"
+  topics  = ["wolf", "wolf pack"]
+  text    = "Wolves come down on the hill road in packs when the wind is up."
+
+  [[entry.part]]
+  id      = "giant"
+  topics  = ["giant", "gate"]
+  text    = "A giant keeps watch above the gate with the soldiers, and comes down on those who force it."
+
+  [[entry.part]]
+  id      = "carriages"
+  topics  = ["carriage", "wagon", "chained"]
+  text    = "Great carriages are hauled along the hill road by chained giants, under guard."
+
+[[entry]]
+id      = "lore.places.stormhill.tower"
+when    = ["true"]
+spoiler = 0
+topics  = ["tower", "broken bridge"]
+src     = ["lore-note:places.stormhill.tower"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle."
+
+  [[entry.part]]
+  id      = "reach"
+  topics  = ["crossing", "way across"]
+  text    = "No one on the road can say how the tower beyond the broken bridge is reached."

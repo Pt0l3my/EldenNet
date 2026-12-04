@@ -172,13 +172,16 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2: nine entries in four files, by path; each drafted with help and waiting for the owner's review (PL12), none
-  // above spoiler 1, and none of them a fixture's.
+  // B2 and B3: sixteen entries in eight files, by path; each drafted with help, none above spoiler 1, and none of
+  // them a fixture's. B2's nine carry the owner's review on the grassland sheet (PL12); B3's seven wait for theirs.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
     CHECK_MESSAGE(e.drafted == "assisted", e.id);
-    CHECK_MESSAGE(e.review == "pending", e.id);
+    const bool b3 = e.id.find(".stormhill.") != std::string::npos || e.id.find(".demi_humans.") != std::string::npos ||
+                    e.id.find(".jars.") != std::string::npos || e.id.find(".fingers.") != std::string::npos ||
+                    e.id == "lore.places.limgrave.river" || e.id == "lore.places.limgrave.shore";
+    CHECK_MESSAGE(e.review == (b3 ? "pending" : "B2-grassland"), e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     CHECK_MESSAGE(e.spoiler <= 1, e.id);
     for (const KnPart& p : e.parts) {
@@ -187,9 +190,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     }
   }
   CHECK(ids == std::vector<std::string>{
-                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.peoples.merchants.road_traders",
-                   "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
-                   "lore.places.limgrave.church", "lore.powers.grace.tarnished", "lore.powers.grace.guidance"});
+                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.peoples.demi_humans.packs",
+                   "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders", "lore.places.limgrave.roads",
+                   "lore.places.limgrave.east_woods", "lore.places.limgrave.castle", "lore.places.limgrave.church",
+                   "lore.places.limgrave.river", "lore.places.limgrave.shore", "lore.places.stormhill.hill",
+                   "lore.places.stormhill.tower", "lore.powers.fingers.two_fingers", "lore.powers.grace.tarnished",
+                   "lore.powers.grace.guidance"});
   REQUIRE(k->knowledge_files().npcs.size() == 2);  // the pilot's and the Lantern-Keeper's (M2)
   CHECK(k->knowledge_files().npcs[1].npc == "lantern_keeper");
   const NpcKnowledge& kale = k->knowledge_files().npcs[0];
