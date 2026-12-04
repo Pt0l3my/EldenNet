@@ -8,8 +8,12 @@ says  = ["forest", "trees"]
 topic = "woods"
 
 [[alias]]
-says  = ["wolves", "howls", "howled"]
+says  = ["howls", "howled"]
 topic = "howl"
+
+[[alias]]
+says  = ["wolves"]
+topic = "wolf"
 
 [[alias]]
 says  = ["fortress", "keep", "stronghold"]
@@ -34,3 +38,29 @@ topic = "soldiers"
 [[alias]]
 says  = ["wyrm", "drake"]
 topic = "dragon"
+
+# ---- B3 ----
+
+[[alias]]
+says  = ["troll", "ogre"]
+topic = "giant"
+
+[[alias]]
+says  = ["ravine", "gully", "canyon"]
+topic = "gorge"
+
+[[alias]]
+says  = ["pot", "urn"]
+topic = "jar"
+
+[[alias]]
+says  = ["cart", "coach"]
+topic = "carriage"
+
+[[alias]]
+says  = ["demihuman", "demi human"]
+topic = "demi-human"
+
+[[alias]]
+says  = ["seashore", "sands"]
+topic = "shore"

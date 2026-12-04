@@ -110,3 +110,38 @@ text    = "A ruined church stands beside the coast road, the first shelter north
   id      = "fire"
   topics  = ["merchant", "trader"]
   text    = "A road trader has kept a fire in the ruined church of late."
+
+# ---- B3: the river and the shore. These two entries wait for the owner's review (PL12). ----
+
+[[entry]]
+id      = "lore.places.limgrave.river"
+when    = ["true"]
+spoiler = 0
+topics  = ["river", "gorge"]
+src     = ["lore-note:places.limgrave.river"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "A shallow river runs out of the lake in a gorge, between rock walls with caves in them."
+
+  [[entry.part]]
+  id      = "waylaid"
+  topics  = ["river cave", "robber", "robbed", "waylaid"]
+  text    = "Travellers have been waylaid in a cave on the river, and come out the lighter for it."
+
+[[entry]]
+id      = "lore.places.limgrave.shore"
+when    = ["true"]
+spoiler = 0
+topics  = ["shore", "beach", "tide"]
+see     = ["lore.peoples.demi_humans.packs"]
+src     = ["lore-note:places.limgrave.shore"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches."
+
+  [[entry.part]]
+  id      = "dens"
+  topics  = ["shore cave", "demi-human", "dusk"]
+  text    = "Demi-humans den in the shore caves and come up towards the road at dusk."

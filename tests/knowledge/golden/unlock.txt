@@ -24,6 +24,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -38,6 +48,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -76,6 +106,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -90,6 +130,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -128,6 +188,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -142,6 +212,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -180,6 +270,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -194,6 +294,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -230,6 +350,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -244,6 +374,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -282,6 +432,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -296,6 +456,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -334,6 +514,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -348,6 +538,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -382,6 +592,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -395,6 +615,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -431,6 +671,16 @@ known topic fact s0 text lore.powers.grace.tarnished#claim
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.places.stormhill.hill
+    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#shack
+    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the hill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the hill road by chained giants, under guard.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -445,6 +695,26 @@ known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over the lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.river
+    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+known topic rumour s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+known topic rumour s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic rumour s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the shore caves and come up towards the road at dusk.
+known topic rumour s0 text lore.places.stormhill.tower
+    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the tower beyond the broken bridge is reached.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
+    A demi-human pack follows its biggest: a chief, or in some places a tall queen.
+known topic rumour s0 text lore.peoples.demi_humans.packs#dark
+    Demi-humans keep to their dens by day and are bolder after dark.
+known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
+    A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
