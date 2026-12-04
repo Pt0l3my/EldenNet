@@ -21,9 +21,9 @@ differ, the designs hold. Nothing here changes a decision; what the proposal lea
   the Engine session's v0.3 slice 13 (it changes every prompt golden), with the byte-identity checks run again on
   the new goldens. Part 2 says what each
   slice verified, part 6 what building it left open and how the Engine session answered (points 7 to 12).
-- **Built, 2026-12-04, later:** M2 on `feat/lore` (a2fcd74; part 9): block 7's knowledge lines and block 3's later truths,
-  Kalé's six `[knowledge]` keys and the Lantern-Keeper's one as segments and links, the public lexicon, the topic
-  aliases and the release's refusal of a pending review.
+- **Built, 2026-12-04, later:** M2 on `feat/lore` (a2fcd74; part 9): block 7's knowledge lines and block 3's later
+  truths, Kalé's six `[knowledge]` keys and the Lantern-Keeper's one as segments and links, the public lexicon, the
+  topic aliases and the release's refusal of a pending review.
 
 ## 2. Step 1: the format, the compiler and the lints, on invented fixtures
 
