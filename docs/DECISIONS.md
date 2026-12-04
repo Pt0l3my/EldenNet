@@ -3976,3 +3976,34 @@ format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5).
 
 **Follows from.** PL12 and KN10 (a review record before release); proposal 0006 §9.2; O191 and O192 (questions that
 still go to the owner). Amends who reviews; the rule that nothing unreviewed ships is unchanged.
+
+## O195
+
+**The twenty-sixth read round: the camera through the layout, the player set, a spirit, native talk and the invader**
+· *2026-12-04 · Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-sixth read-only round (relayed in its message
+124), after round 25 (WHY§910 to §918) and in the order WHY§917 set: the round's tasks; new readings and new numbers in
+the report; the NPC invader again; and an NPC to talk to, for the native talk's signals.
+
+**Decision.** As recommended, with the invader and a native talk:
+- **The tasks** (about 12 minutes, no death and no level): stand beside a grace with a summoning spot by it; the four
+  camera steps as in round 25; summon a spirit and stay near it 15 s; rest at the grace and stand up, which sends the
+  spirit away, and stand 15 s; mount once for 12 s; talk to an NPC within a short walk; the NPC invader as the last
+  step; quit.
+- **New reading and new numbers:** the characters manager's whole object (about 128 KiB) once after each of about
+  eight confirmations; the first 1 KiB of the manager's player set once a second, and the characters listed in it, up
+  to 8 at 496 bytes each; in the report where things changed with the spirit, how many characters the player set holds
+  and their kind numbers by task, and the ride state's own numbers by task; never a position, a name or anything of
+  the character sheet.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read and write it (Recommended)" (the readings
+and numbers); "Yes, include it (Recommended)" (the invader); "yes let's do it and if possible also read their subtitles
+(what they say)." (the native talk) (question dialogs to the Lodestar session, 2026-12-04).
+
+**As applied.** The words an NPC says are the game's text and go into no report (O111's condition: nothing of the game
+is uploaded or shipped). Round 26 reads the talk's signal and the line's number if the game keeps one; where a subtitle
+lies in memory and how long it is, never a letter, is sought too where it costs the owner no extra task, so that
+EldenNet can later read a subtitle at run time on the player's PC, as it reads names (WHY§924).
+
+**Follows from.** O182 (round 25); WHY§917 (the order); O111 (research and what leaves the PC).

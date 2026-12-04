@@ -1345,6 +1345,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     first reading holding in 46 looks; a spirit's and an invader's type and the summoned set not found (most likely
     not in the near list); no retry button yet (WHY§916). Next: round 26 in WHY§917's order, the camera through the
     layout, the set of players and the summoned set, then the native talk's signals.
+    Round 26 decided on 2026-12-04 (O195): the camera's four steps, a spirit summoned and sent away by a rest, a mount,
+    a native talk and the NPC invader, no death and no level; the manager's whole object by phases and the player set
+    read; a subtitle's place and length sought as counts, never its words (WHY§924). Next: the round's README.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates

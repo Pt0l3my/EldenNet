@@ -2816,4 +2816,5 @@ and a later decision amends an earlier one by a note, never by rewriting it.
 | [O192](../DECISIONS.md#o192) | The cap on a character's library links: keep 64, raise it to 128, or common units by topic? | (b) 128, as recommended; (c) asked again with the roster's first batch | Decided 2026-12-04 |
 | [O193](../DECISIONS.md#o193) | A named character's race and allegiance: prose only, the cards' two fields with code-only tags, or tags alone? | Recommended: (b) the cards' fields and tags; Engine builds, Lore writes | Open |
 | [O194](../DECISIONS.md#o194) | Who reviews the library's descriptions? | Lore reviews them; the owner is asked only about doubts and complex decisions | Decided 2026-12-04 |
+| [O195](../DECISIONS.md#o195) | The twenty-sixth read round's tasks and readings, the invader and a native talk? | As recommended, with the invader and a talk; no subtitle's words in a report | Decided 2026-12-04 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

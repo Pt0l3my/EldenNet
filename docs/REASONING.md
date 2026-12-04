@@ -946,6 +946,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 921 | 2026-12-04 | A segment of general ground ranks at or below the one holding the local line or the entry's first line | METHOD | #lore #authoring |
 | 922 | 2026-12-04 | A word said of other things all day is no topic: use the phrase | METHOD | #lore #topics |
 | 923 | 2026-12-04 | K2: Kalé links 99 of 128 units, fact for what a man of the road meets and rumour for what travellers tell | FACT | #lore #kale |
+| 924 | 2026-12-04 | An NPC's subtitles are read at run time on the player's PC, never carried in a report | DECIDED | #lodestar #gal #native-talk |
 
 ## Entries
 
@@ -13219,3 +13220,14 @@ WHY§883, WHY§885, S11.2.de
 - Fact: beasts, the walking dead, the church, burial, prayer, grace as the blessing. Rumour: the Hold, the Fingers,
   the gold light, ashes, recusants, sorcery, lesser trees, dragons, jars. Two spoiler-1 lines wait behind
   `runes >= 1` by their entries' own criteria. Reviewed by Lore under O194; no C11 or C14 item moves.
+
+### 924. An NPC's subtitles are read at run time on the player's PC, never carried in a report
+
+`2026-12-04` · DECIDED · `#lodestar` `#gal` `#native-talk` · refs: O195, O111, WHY§848
+
+- The owner, on round 26's native talk: "yes let's do it and if possible also read their subtitles (what they say)."
+  A subtitle is the game's text: like a name, EldenNet may read it at run time from the player's own game, and no
+  report, record or file of ours carries a letter of it (O111's condition).
+- So round 26 seeks the talk's signal, the line's number if the game keeps one and, where it costs the owner no extra
+  task, where a subtitle lies in memory and how long it is, as counts. Reading the words in game is a later feature,
+  with the native talk's lines (S9, S10).
