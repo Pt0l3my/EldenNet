@@ -706,13 +706,6 @@ const ContentFile* other(const ContentPack& pack, std::string_view path) {
   return nullptr;
 }
 
-std::optional<Certainty> certainty_of(std::string_view s) {
-  for (std::size_t i = 0; i < kCertaintyNames.size(); ++i) {
-    if (kCertaintyNames[i] == s) return static_cast<Certainty>(i);
-  }
-  return std::nullopt;
-}
-
 std::vector<std::string> json_strings(const nlohmann::json& j, const char* key) {
   std::vector<std::string> out;
   if (const auto it = j.find(key); it != j.end() && it->is_array()) {
@@ -985,7 +978,6 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     const nlohmann::json& rec = p.record;
     const auto rs = rec.find("stages");
     std::string at, hears = "all", road;
-    std::vector<std::string> knows;
     if (rs != rec.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
         const nlohmann::json& st = (*rs)[i];
@@ -994,22 +986,15 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (st.contains("at")) at = json_string(st, "at");
         if (st.contains("hears")) hears = json_string(st, "hears");
         if (st.contains("road")) road = json_string(st, "road");
-        if (st.contains("knows")) knows = json_strings(st, "knows");
         si.at = at;
         si.hears = hears;
         si.road = road;
         si.heard = json_string(st, "heard");
-        si.knows = knows;
         si.shows = i < p.stages.size() && p.stages[i].shows;
         const std::size_t ln = i < p.stages.size() ? p.stages[i].line : 0;
         const std::string sat = "stages[" + std::to_string(i) + "]";
         if (!k.regions_.empty() && st.contains("at") && !b.region_index(at)) {
           errors.add(p.file, ln, sat + ".at: names no region of regions.toml");
-        }
-        for (const std::string& x : json_strings(st, "knows")) {
-          if (x.rfind("w:", 0) != 0 || !b.world_index(std::string_view(x).substr(2))) {
-            errors.add(p.file, ln, sat + ".knows: names no world stage");
-          }
         }
         if (st.contains("awaits")) {
           const std::string x = json_string(st, "awaits");
@@ -1028,74 +1013,8 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (const std::string& h : info.home) {
         if (!k.regions_.empty() && !b.region_index(h)) errors.add(p.file, 0, "awareness.home: names no region of regions.toml");
       }
-      if (const auto ties = aw->find("tie"); ties != aw->end() && ties->is_array()) {
-        for (std::size_t i = 0; i < ties->size(); ++i) {
-          const nlohmann::json& tj = (*ties)[i];
-          const std::string tat = "awareness.tie[" + std::to_string(i) + "]";
-          KnowledgePersona::TieInfo ti;
-          ti.tie.item = json_string(tj, "item");
-          if (const std::string c = json_string(tj, "certainty"); !c.empty()) ti.tie.certainty = certainty_of(c);
-          ti.tie.when = json_string(tj, "when");
-          ti.tie.from = json_string(tj, "from");
-          ti.tie.line = json_string(tj, "line");
-          if (const auto sp = tj.find("spoiler"); sp != tj.end() && sp->is_number_integer()) {
-            ti.tie.spoiler = static_cast<std::uint8_t>(sp->get<std::int64_t>());
-          }
-          const std::string basis = json_string(tj, "basis");
-          ti.tie.played = basis == "played";
-          ti.tie.evidence = !json_strings(tj, "evidence").empty();
-          if (!basis.empty() && basis != "flag" && basis != "played") errors.add(p.file, 0, tat + ".basis: must be flag or played");
-          const std::string& item = ti.tie.item;
-          const bool world_item = item.rfind("w:", 0) == 0;
-          const bool track_item = item.rfind("q:", 0) == 0;
-          if (world_item) {
-            if (!b.world_index(std::string_view(item).substr(2))) errors.add(p.file, 0, tat + ".item: names no world stage");
-          } else if (track_item) {
-            const std::string t = item.substr(2);
-            const bool track = std::any_of(k.tracks_.begin(), k.tracks_.end(), [&](const Track& x) { return x.id == t; });
-            const bool persona = pack.persona(t) != nullptr;
-            // A persona the player turned off: its track is silent, and the tie with it (a note, never a refusal).
-            const bool off = !track && !persona &&
-                             std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == t; });
-            if (t == p.id) errors.add(p.file, 0, tat + ".item: never the persona's own track (W8)");
-            if (!track && !persona && !off) errors.add(p.file, 0, tat + ".item: names no track");
-            if (!ti.tie.certainty) errors.add(p.file, 0, tat + ".certainty: a track tie needs one");
-            if (!ti.tie.line.empty()) errors.add(p.file, 0, tat + ".line: only a world-stage tie has its own line");
-            if (off) {
-              k.notes_.push_back(Note{ContentError{p.file, 0, tat + ".item: its persona is turned off: the tie is inert"}, false});
-              continue;
-            }
-          } else {
-            errors.add(p.file, 0, tat + ".item: must be w:<world stage> or q:<track>");
-          }
-          if (!ti.tie.line.empty() && (!tj.contains("spoiler") || !tj.contains("lexicon"))) {
-            errors.add(p.file, 0, tat + ".line: needs its spoiler and its lexicon");
-          }
-          if (world_item && !ti.tie.from.empty()) errors.add(p.file, 0, tat + ".from: a track tie's only");
-          if (world_item && tj.contains("spoiler")) {
-            if (const auto x = b.world_index(std::string_view(item).substr(2)); x && ti.tie.spoiler < k.stages_[*x].spoiler) {
-              errors.add(p.file, 0, tat + ".spoiler: at least its item's");
-            }
-          }
-          if (!ti.tie.when.empty()) {
-            ti.when = b.new_slot();
-            pending.push_back(Pending{*ti.when, ti.tie.when, Use::Tie, p.file, 0, tat + ".when"});
-          }
-          info.ties.push_back(std::move(ti));
-        }
-      }
     }
     k.personas_.push_back(std::move(info));
-  }
-  // A track tie's `from` names a step of its track; a persona's track is its stages.
-  for (std::size_t pi = 0; pi < k.personas_.size(); ++pi) {
-    for (std::size_t ti = 0; ti < k.personas_[pi].ties.size(); ++ti) {
-      const Tie& tie = k.personas_[pi].ties[ti].tie;
-      if (tie.from.empty() || tie.item.rfind("q:", 0) != 0) continue;
-      if (!b.stage_slot.contains({tie.item.substr(2), tie.from})) {
-        errors.add(pack.personas[pi].file, 0, "awareness.tie[" + std::to_string(ti) + "].from: names no step of its track");
-      }
-    }
   }
   // The knowledge files (units.hpp): the library and each NPC's own file.
   {
@@ -1313,16 +1232,8 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       }
       const std::string line = seg.parts.empty() ? std::string() : seg.parts.front().versions.front().text;
       if (news.own) {
-        const bool stage_knows = std::any_of(who->stages.begin(), who->stages.end(), [&](const KnowledgePersona::StageInfo& st) {
-          return std::find(st.knows.begin(), st.knows.end(), item) != st.knows.end();
-        });
-        if (stage_knows) errors.add(n.file, seg.line, seg.at + ".news: a stage of its persona file knows the same item: give it one way");
         who->owns.push_back(KnowledgePersona::OwnInfo{item, seg.id, seg.when.programs, seg.when.reads, seg.spoiler, line});
       } else {
-        const bool tied = std::any_of(who->ties.begin(), who->ties.end(), [&](const KnowledgePersona::TieInfo& t) {
-          return t.segment.empty() && t.tie.item == item;
-        });
-        if (tied) errors.add(n.file, seg.line, seg.at + ".news: its persona file ties the same item: give it one way");
         KnowledgePersona::TieInfo ti;
         ti.tie.item = item;
         ti.tie.certainty = seg.certainty;
@@ -1548,12 +1459,7 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
   };
   // An active tie: its when holds, it passes MEM §7.4 at spoiler ≥ 2, and a played tie cites its evidence (W8).
   const auto active = [&](const KnowledgePersona::TieInfo& t, std::uint8_t item_spoiler) {
-    if (!t.any.empty()) {
-      if (!any_holds(e, t.any, t.reads, std::max(t.tie.spoiler, item_spoiler))) return false;
-    } else if (t.when) {
-      if (e.run(*t.when) != Tri::T) return false;
-      if (std::max(t.tie.spoiler, item_spoiler) >= 2 && !e.atoms_ok(*t.when)) return false;
-    }
+    if (!t.any.empty() && !any_holds(e, t.any, t.reads, std::max(t.tie.spoiler, item_spoiler))) return false;
     return !t.tie.played || t.tie.evidence;
   };
 
@@ -1591,10 +1497,6 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
   for (const Item& it : items) {
     std::vector<std::pair<Certainty, Path>> paths;
     bool own = false;
-    if (std::find(s.knows.begin(), s.knows.end(), it.id) != s.knows.end()) {
-      paths.emplace_back(Certainty::Fact, Path::Own);
-      own = true;
-    }
     std::vector<std::string> segments;
     std::string own_line;
     for (const auto& o : p.owns) {

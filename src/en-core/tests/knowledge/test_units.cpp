@@ -144,7 +144,7 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
 
   const NpcKnowledge* stake = files.npc("test_stake");
   REQUIRE(stake != nullptr);
-  CHECK(stake->segments.size() == 4);
+  CHECK(stake->segments.size() == 5);
   CHECK(std::string(to_string(UnitBlock::Self)) == "self");
   CHECK(std::string(to_string(UnitMode::Always)) == "always");
 }

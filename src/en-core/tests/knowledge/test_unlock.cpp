@@ -84,7 +84,7 @@ TEST_CASE("K3: the open units equal tests/knowledge/unlock.toml for each fixture
       CHECK(std::set<std::string>(given.begin(), given.end()).size() == open.size());
     }
   }
-  CHECK(rows == 9 * (14 + 6));
+  CHECK(rows == 9 * (14 + 7));
 }
 
 TEST_CASE("K3: a unit carries its segment's route, the library's topics and the text of the version given") {
@@ -150,7 +150,12 @@ TEST_CASE("K3: one part, three versions: the last that holds is given, and a lat
   // A persona that has the capital's news is given the third: the same file, with the news as its own.
   const UnitsWorld knowing = units_world_with([](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {
-      if (f.path == "personas/test_stake.toml") f.text += "\n[[stages]]\nid = \"ash_news\"\nwhen = \"world('capital_ashen')\"\nknows = [\"w:capital_ashen\"]\n";
+      // The stage shows nothing in the persona file: the knowledge file naming it is what makes it one (M3, point 7).
+      if (f.path == "personas/test_stake.toml") f.text += "\n[[stages]]\nid = \"ash_news\"\nwhen = \"world('capital_ashen')\"\n";
+      if (f.path == "knowledge/npcs/test_stake.toml") {
+        f.text += "\n[[segment]]\nid = \"ash\"\nblock = \"news\"\nby = \"own\"\nwhen = [\"since('ash_news')\"]\n"
+                  "news = \"w:capital_ashen\"\nspoiler = 3\n";
+      }
     }
   });
   const std::vector<OpenUnit> open = open_at(knowing, "test_stake", units_state(knowing, "ashen"));

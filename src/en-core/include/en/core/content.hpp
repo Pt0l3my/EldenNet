@@ -175,9 +175,10 @@ struct PersonaStage {
   std::optional<Approach> approach;
   ChatMode chat = ChatMode::Allowed;  // never inherits; `allowed` unless the stage says otherwise
   bool own_chat = false;              // the stage sets `chat` itself
-  // The stage unlocks or shows something of its own (§3.2: `unlock`, `identity`, `beckon`, `gist`, `where`, `mood`,
-  // `road`, `at`, `hears`, `knows`, `heard`, `short`, or `chat = allowed`): with an Unknown `when` it is inactive.
-  // Otherwise it only restricts, and an Unknown `when` leaves it active.
+  // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `hears`,
+  // `heard`, `short` or `chat = allowed`; or the NPC's knowledge file names it in a during() or since(), proposal
+  // 0006 §4.4): with an Unknown `when` it is inactive. Otherwise it only restricts, and an Unknown `when` leaves it
+  // active.
   bool shows = false;
   std::size_t line = 0;
 

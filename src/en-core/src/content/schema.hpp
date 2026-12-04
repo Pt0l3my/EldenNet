@@ -95,6 +95,7 @@ struct Field {
   const Spec* sub = nullptr;    // a table's, or a table list's
   bool required = false;
   bool one_word = false;        // each item is one word
+  std::string_view moved{};     // a retired key: refused with these fixed words, which say where its content went
 };
 
 struct Spec {
@@ -178,6 +179,12 @@ constexpr Field required(Field f) {
   f.required = true;
   return f;
 }
+// A key the schema held once: its presence is an error whose words name the file that holds its content now.
+constexpr Field moved(std::string_view key, std::string_view to) {
+  Field f = text(key);
+  f.moved = to;
+  return f;
+}
 
 inline bool is_region(std::string_view s) { return is_slug(s, 32); }
 
@@ -215,6 +222,10 @@ class Checker {
       const toml::node* n = t.get(f.key);
       if (n == nullptr) {
         if (f.required) errors_.add(file_, line_of(t), path + ": is missing");
+        continue;
+      }
+      if (!f.moved.empty()) {
+        error(*n, path, std::string(f.moved));
         continue;
       }
       check_value(*n, f, path);

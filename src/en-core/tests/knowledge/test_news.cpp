@@ -46,6 +46,9 @@ World world() {
   files.push_back(ContentFile{"personas/test_stake.toml",
                               std::string(test_file("tests/fixtures/personas/test_stake.toml")),
                               ContentOrigin::Override});
+  files.push_back(ContentFile{"knowledge/npcs/test_stake.toml",
+                              std::string(test_file("tests/fixtures/personas/test_stake.knowledge.toml")),
+                              ContentOrigin::Override});
   auto pack = load_content(files);
   REQUIRE_MESSAGE(pack.has_value(), (pack ? std::string() : describe(pack.error().front())));
   auto k = Knowledge::build(*pack);
