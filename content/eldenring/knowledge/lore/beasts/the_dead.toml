@@ -1,0 +1,30 @@
+# The library: beasts / the_dead (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
+# note docs/authoring/lore/beasts/the_dead.md and never from the game's text. What is met of the dead who do not lie
+# still; their name and the hunt are spoiler 1 and wait until the journey is under way (one Great Rune held). Every
+# field waits for the owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.the_dead.risen"
+when    = ["true"]
+spoiler = 0
+topics  = ["skeleton", "walking dead", "undead"]
+see     = ["lore.customs.burial.rites", "lore.history.shattering.war"]
+src     = ["lore-note:beasts.the_dead.risen"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they stir."
+
+  [[entry.part]]
+  id      = "shades"
+  topics  = ["ghost", "pale shade", "phantom"]
+  text    = "Pale shades linger where people died, murmuring. They answer no one and harm no one."
+
+  # Names them as the faith does, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "live_in_death"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["live in death", "deathless", "risen dead"]
+  text    = "The risen dead and those who tend them are called those who live in death, and the faith hunts them."

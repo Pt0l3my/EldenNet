@@ -143,3 +143,19 @@ topic = "hound"
 [[alias]]
 says  = ["shortcut", "side path", "way around"]
 topic = "cliff path"
+
+[[alias]]
+says  = ["spell", "magic", "wizard"]
+topic = "sorcery"
+
+[[alias]]
+says  = ["demigod"]
+topic = "shardbearer"
+
+[[alias]]
+says  = ["religion", "creed"]
+topic = "faith"
+
+[[alias]]
+says  = ["cemetery", "burying", "bury"]
+topic = "burial"
