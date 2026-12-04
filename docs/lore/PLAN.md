@@ -432,3 +432,34 @@ Open with the owner: the B4 sheet in its second form (`docs/lore/reviews/B4-neig
 ground, by nearness to the grassland: `places/liurnia` and `places/caelid` as rumour from afar, `beasts`, and
 `customs/roads`; the later personas' own files when spike S6 and their stage tracks are in hand.
 
+## 15. B5: the lands beyond and the beasts of the first roads (2026-12-04)
+
+Built while N1 waits for the Engine session's base commit, to go up with it as one milestone.
+
+| File | Entry | Units | Linked by |
+|---|---|---|---|
+| `places/liurnia.toml` | `lake_country` | 4 | Kalé: three as rumour; `cliff_path` as fact, for a customer come back |
+| `places/caelid.toml` | `rot_country` | 3 | Kalé: the first line, as rumour |
+| `beasts/wolves_and_hounds.toml` | `wolves` | 2 | nobody yet |
+| `beasts/bears.toml` | `bears` | 2 | nobody yet |
+| `beasts/dragons.toml` | `dragons` | 2 | nobody yet |
+
+- **A region told from afar is level 0** where it names no one and gives no cause: what the grassland says of
+  Liurnia and Caelid. One unit is level 1 (the eating of dragons' hearts, on `runes >= 1`).
+- **The first memory criterion in shipped content.** Kalé's segment `back_way` has `when = ["met >= 2"]` and links
+  the cliff path past the castle. The unlock golden lists it under `~` at every state, and the sheet's generator
+  now prints a segment's condition in words.
+- **The cap of 64 linked units per file (0006 §5) was met in practice.** With every B5 entry linked, Kalé reached
+  65 and the compile refused it. He now links 57: the first lines of the two regions, and no beasts. It is the
+  design working as meant, and it sets the method for what follows: the library grows ahead of the roster, and an
+  entry may wait for the character who would speak of it. KN9 already reports entries that nobody links.
+- **Beasts have no primer section**, so their notes rest on general knowledge alone and stay at level 0 but for the
+  one unit above.
+- **Verified by:** the KN lints with no error or warning; the unlock golden, which only gained lines (90); 56 of
+  56 tests; no prompt golden, T2 table, cue table or scenario moved.
+
+Twenty-seven entries in all: sixteen reviewed, eleven waiting on two sheets (B4's and B5's).
+
+Open with the owner: the B4 sheet in its second form and the B5 sheet (`docs/lore/reviews/B5-beyond.md`). Next:
+N1 on the Engine session's base commit.
+
