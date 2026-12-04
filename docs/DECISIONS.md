@@ -3908,7 +3908,7 @@ player's use of the map's names find them meanwhile.
 
 ## O192
 
-**The cap on a character's library links** · *Open since 2026-12-04 (asked by the Lore session)*
+**The cap on a character's library links** · *Open since 2026-12-04 (asked by the Lore session) · Decided by the owner 2026-12-04, as recommended*
 
 **Question.** Proposal 0006 §5 holds an NPC's knowledge file to at most 64 linked units of the library. After six
 batches of general ground Kalé links 61, and the library is 33 entries of a planned hundred files or so. A road trader
@@ -3922,6 +3922,12 @@ linking them ("what everyone knows"), with a persona's opt-out: a larger change,
 against O179's plain links, better judged with the roster's first batch, when 140 profiles would otherwise each link
 the same basics. **Recommended:** (b) now, and (c) asked again with the roster's first batch. If (b), Lore builds it:
 the constant, its lint message and test, and proposal 0006 §5's number.
+
+**Owner's words.** Told by the Lore session "As the next step I'll raise it from 64 to 128 library lines per character
+unless you say otherwise", the owner replied "carry on" (relayed by the Lore session, 2026-12-04). **Outcome.** (b),
+by the owner letting the recommendation stand: a file links at most 128 units of the library (`kLinkedUnitsMax`), built
+by Lore with K2 (feat/lore f7b6c37). (c), a common set every profile gets by topic, is not decided: Lore asks it
+again with the roster's first batch.
 
 **Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
 

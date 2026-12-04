@@ -941,6 +941,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 916 | 2026-12-04 | No retry button for a task that fails, until a task exists that a second try can mend | DECIDED | #lodestar #owner |
 | 917 | 2026-12-04 | Round 26's order: the camera through the layout, the players' and summoned sets, then native talk | DECIDED | #lodestar #gal |
 | 918 | 2026-12-04 | The open kinds' bit 0x20 is most likely the notice as an invader arrives, not a menu | LIKELY | #lodestar #gal |
+| 919 | 2026-12-04 | O192 answered: a character's file links at most 128 units of the library | DECIDED | #lore #knowledge #cap |
+| 920 | 2026-12-04 | A part answers to its entry's topics too, so on the entry's topic it ties with the entry's first line | FACT | #lore #knowledge #selection |
+| 921 | 2026-12-04 | A segment of general ground ranks at or below the one holding the local line or the entry's first line | METHOD | #lore #authoring |
+| 922 | 2026-12-04 | A word said of other things all day is no topic: use the phrase | METHOD | #lore #topics |
+| 923 | 2026-12-04 | K2: Kalé links 99 of 128 units, fact for what a man of the road meets and rumour for what travellers tell | FACT | #lore #kale |
 
 ## Entries
 
@@ -13173,3 +13178,44 @@ WHY§883, WHY§885, S11.2.de
 - If so it takes no input, and WHY§706's "a game menu is open" is `open_kinds` without 0x20 (Lodestar's name for the
   bit: `notice`). No gate reads `open_kinds` yet outside the probe, so nothing changes now; round 26 has an invader
   again and confirms it or not.
+
+### 919. O192 answered: a character's file links at most 128 units of the library
+
+`2026-12-04` · DECIDED · `#lore` `#knowledge` `#cap` · refs: O192, docs/proposals/0006-knowledge-segments.md §5
+
+- `kLinkedUnitsMax` is 128, 64 before; the loader's message is built from the constant. The owner let the
+  recommendation stand ("carry on", relayed by Lore). A common set every profile gets by topic (O192's c) is asked
+  again with the roster's first batch. Built by Lore with K2 (feat/lore f7b6c37, merged at 6f2c947).
+
+### 920. A part answers to its entry's topics too, so on the entry's topic it ties with the entry's first line
+
+`2026-12-04` · FACT · `#lore` `#knowledge` `#selection` · refs: unit_select.cpp, docs/lore/reviews/K2-kale-general.md
+
+- knowledge.cpp gives a part its entry's topics before its own, so priority, then id, decide a tie. Linked from a
+  segment of higher priority, a side line displaced the line the talk asked for: tree#minor (the lesser trees, in a
+  new segment at the default 50) took the Erdtree's own line in c14-kale-f04 and c14-kale-e01.
+- The Engine session leaves the selector as it is: the ranking rule (WHY§921) settles it, and a change would move
+  every pack. Reconsidered if a batch cannot be ranked round it.
+
+### 921. A segment of general ground ranks at or below the one holding the local line or the entry's first line
+
+`2026-12-04` · METHOD · `#lore` `#authoring` · refs: WHY§920, docs/authoring/lore/README.md §4 step 5
+
+- In an NPC's file, general ground (road_beasts 40, tarnished_talk and wonders 30) ranks at or below the segments
+  that hold the local line or an entry's first line, and every link batch is compared with the previous C11 and C14
+  packs, each moved item explained. No lint: the order is sometimes meant (Kalé's back_way). Drafted by Lore.
+
+### 922. A word said of other things all day is no topic: use the phrase
+
+`2026-12-04` · METHOD · `#lore` `#topics` · refs: docs/authoring/lore/README.md §4 step 4, WHY§907
+
+- guidance#rest lost `rest` and `gathers` for `resting`, `to rest`, `can rest` and `site of grace` before its first
+  link; text and review unchanged. Drafted by Lore.
+
+### 923. K2: Kalé links 99 of 128 units, fact for what a man of the road meets and rumour for what travellers tell
+
+`2026-12-04` · FACT · `#lore` `#kale` · refs: docs/lore/reviews/K2-kale-general.md, O194
+
+- Fact: beasts, the walking dead, the church, burial, prayer, grace as the blessing. Rumour: the Hold, the Fingers,
+  the gold light, ashes, recusants, sorcery, lesser trees, dragons, jars. Two spoiler-1 lines wait behind
+  `runes >= 1` by their entries' own criteria. Reviewed by Lore under O194; no C11 or C14 item moves.
