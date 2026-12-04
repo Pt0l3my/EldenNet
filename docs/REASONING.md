@@ -932,6 +932,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 907 | 2026-12-04 | Topics are tightened before the review, not at a character's first link | METHOD | #lore #topics |
 | 908 | 2026-12-04 | The review of descriptions is Lore's; the owner is asked about doubts and complex decisions | DECIDED | #lore #review |
 | 909 | 2026-12-04 | KN11 built: one alias word under two tables; its first run found one in the shipped file | FACT | #lore #topics |
+| 910 | 2026-12-04 | Round 25: `menus.open_kinds` confirmed; it reads nothing at the title screen and through the first load | FACT | #lodestar #gal |
+| 911 | 2026-12-04 | Round 25: the ride state at 0x7C8 confirmed as "not nothing"; it takes five values, nothing on foot | FACT | #lodestar #gal |
+| 912 | 2026-12-04 | The camera's own transform lies as rows (right, up, forward, position; y up), as WHY§812 first read it | FACT | #lodestar #gal #camera |
+| 913 | 2026-12-04 | A summoned spirit and an NPC invader are most likely not in the near list | FACT | #lodestar #gal #s1 |
+| 914 | 2026-12-04 | Before a search reads "the first N KiB" of an object, look at where its known fields lie | METHOD | #lodestar #method |
+| 915 | 2026-12-04 | A verdict of "seen after the mark" needs a span that ends with the task's own timed end | METHOD | #lodestar #method |
+| 916 | 2026-12-04 | No retry button for a task that fails, until a task exists that a second try can mend | DECIDED | #lodestar #owner |
+| 917 | 2026-12-04 | Round 26's order: the camera through the layout, the players' and summoned sets, then native talk | DECIDED | #lodestar #gal |
 
 ## Entries
 
@@ -13080,3 +13088,77 @@ WHY§883, WHY§885, S11.2.de
   names the file, the line and the indices, never a word of the file.
 - Its first run found `cost` beside `costs` in B2's money table, which a reader had missed since B2; `costs` went,
   and matching is unchanged. The suite is 420 cases. Drafted by Lore.
+
+### 910. Round 25: `menus.open_kinds` confirmed; it reads nothing at the title screen and through the first load
+
+`2026-12-04` · FACT · `#lodestar` `#gal` · refs: WHY§614, WHY§833, docs/ops/probes/2026-11-22-l5.md
+
+- Read through the layout in 433 frames: something in the spans of the three menus opened on purpose, the travels'
+  maps and the quit, nothing in the eight spans between; the watch read the same number 4,102 times from the title
+  screen on. So WHY§614's three conditions hold: confirmed on 2.7.2.0 WW, the forty-first field.
+- Nothing at the title screen or through the first load. On the Equipment page 0x1 stood beside 0x10 (Lodestar's
+  name for it, `page`: a page of the main menu is up, a lead). 0x20 stood alone for 8.3 s, unexplained.
+
+### 911. Round 25: the ride state at 0x7C8 confirmed as "not nothing"; it takes five values, nothing on foot
+
+`2026-12-04` · FACT · `#lodestar` `#gal` · refs: WHY§614, WHY§833
+
+- Read through the layout in 425 frames: something while mounted (the start, two mounts, the ride to the invader),
+  nothing in the eight spans on foot; the watch agrees span by span. Confirmed as zero or not, the forty-second field.
+- It took five values, so the catalogue's two names (OnFoot, Riding) do not cover it: read_player's "Riding" by name
+  stays a lead. v0.4's gate reads "not nothing": riding, or getting on or off.
+
+### 912. The camera's own transform lies as rows (right, up, forward, position; y up), as WHY§812 first read it
+
+`2026-12-04` · FACT · `#lodestar` `#gal` `#camera` · refs: WHY§812
+
+- One block, read by rows, held every statement in 46 looks: unit axes at right angles, right cross up is forward,
+  forward towards the main player, up up (44), the position 2 to 20 m away (43); the heading grew in the turn's step
+  (12 looks, shrank in none), forward's height swung in the look's step, the position followed the walk (6 of 6).
+- By columns, or as either inverse, it failed one statement each. The fraction at 0x50 kept between 0.6 and 1.2
+  (most likely a vertical field of view) and the next above 1.2 (most likely the aspect). Leads: camera.view 0x8,
+  view.matrix 0x10, view.fov 0x50; round 26 reads them through the layout.
+
+### 913. A summoned spirit and an NPC invader are most likely not in the near list
+
+`2026-12-04` · FACT · `#lodestar` `#gal` `#s1` · refs: WHY§833
+
+- 9,649 sightings of the 48 nearest characters: 9,645 of type 5, four of type 7 in two frames. With a spirit beside
+  the main player for 15 s and an invader that killed it, no other type stood among them. LIKELY: neither is in the
+  near list. The spirit's "gathered" rests on two frames anywhere in 147 s and proves nothing; the invader's "not
+  gathered" stands. Chr.kind 5 for an NPC stands; 19 was not seen.
+- The list search read the manager's first 4 KiB, while its known fields lie at 0x10EF8, 0x1E508 and 0x1F1E8.
+
+### 914. Before a search reads "the first N KiB" of an object, look at where its known fields lie
+
+`2026-12-04` · METHOD · `#lodestar` `#method` · refs: WHY§913
+
+- The characters manager's known fields are 68 to 127 KiB in; a search of its first 4 KiB looked in a corner of it.
+
+### 915. A verdict of "seen after the mark" needs a span that ends with the task's own timed end
+
+`2026-12-04` · METHOD · `#lodestar` `#method` · refs: WHY§913
+
+- Over an open-ended span, anything in it satisfies the verdict, so it proves nothing (round 25's spirit).
+
+### 916. No retry button for a task that fails, until a task exists that a second try can mend
+
+`2026-12-04` · DECIDED · `#lodestar` `#owner` · refs: WHY§913, round 25's record
+
+- The owner, with round 25's files: "Would it be okay that repeat task that fails? you could add a clickable button
+  for tasks that fail. the I could try again, and if it keeps failing I could just give up and let you know. The
+  question is though whether or not it's usually my error or yours, if the latter then it's better to not waste time
+  with tasks that are just not working by design yet."
+- Every "Not gathered" so far was the round's fault (round 21's stay, round 22's menu and sprints, round 25's
+  invader), never the owner's, so a retry would cost them time and change nothing. Lodestar's recommendation, taken:
+  no button now; one when such a task exists. If the owner wants it anyway, Lodestar brings its shape to the Engine.
+
+### 917. Round 26's order: the camera through the layout, the players' and summoned sets, then native talk
+
+`2026-12-04` · DECIDED · `#lodestar` `#gal` · refs: WHY§833, WHY§848, WHY§912, WHY§913
+
+- (1) The camera's three leads read through the layout, with round 25's statements repeated: it costs the owner only
+  the four steps. (2) characters.player_set (0x10EF8) and the manager's whole object scanned by phases (no spirit, a
+  spirit, none, in one place), for a fight's sides and the `summon:spirit` tag. (3) The native talk's signals, so a
+  native talk names its persona (WHY§848). Crouching and invisibility still wait: what a character sees is not v0.4's.
+- The ride state's five values may be written by span as numbers; names only where a span shows one value alone.

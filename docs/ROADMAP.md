@@ -1340,6 +1340,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     characters manager and 1 KiB of up to 48 objects, only while a character of an unusual kind is near, counts only;
     O182's Later note); its README read by the Engine session and merged into feat/engine (347a1e3). Next: the owner's
     run.
+    Round 25 run and reviewed on 2026-12-04 (WHY§910 to §916; Lodestar's record in docs/ops/probes/2026-11-22-l5.md):
+    the menus' open kinds and the ride state confirmed (42 fields); the camera's transform found as leads, WHY§812's
+    first reading holding in 46 looks; a spirit's and an invader's type and the summoned set not found (most likely
+    not in the near list); no retry button yet (WHY§916). Next: round 26 in WHY§917's order, the camera through the
+    layout, the set of players and the summoned set, then the native talk's signals.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
