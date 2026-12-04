@@ -918,6 +918,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 893 | 2026-12-04 | After a rewording, compare the units each prompt golden shows, not only its token counts | METHOD | #lore #knowledge #prompt |
 | 894 | 2026-12-04 | One always-shown library line reaches every prompt of its character: N1 moved all 86 C11 and C14 items | FACT | #lore #eval |
 | 895 | 2026-12-04 | A naming pass rewords library texts only; a character's own lines are its voice, left for the owner to rule on | DECIDED | #lore |
+| 896 | 2026-12-04 | The owner accepted B4's second form, B5 and N1 as written: every shipped library entry is reviewed | DECIDED | #lore #review |
 
 ## Entries
 
@@ -12918,3 +12919,14 @@ tests/fixtures/prompt/golden/CHANGES.md
   with the texts, lexicons and reviews left out (checked by Lore and again by Engine). The seven are `pending` again.
 - Characters' own lines are untouched: Kalé's news line still says "the castle on the cliffs". N1's sheet asks the
   owner whether to name those too.
+
+### 896. The owner accepted B4's second form, B5 and N1 as written: every shipped library entry is reviewed
+
+`2026-12-04` · DECIDED (owner) · `#lore` `#review` · refs: docs/lore/reviews/B4-neighbours.md, B5-beyond.md,
+N1-names.md; O191; proposal 0006 §9.2; WHY§887, §892, §895
+
+- The owner answered the three waiting sheets together, through Lore: "The docs look okay to me." Read as every unit
+  accepted as written, and the two questions the sheets asked left as built: Kalé's `back_way` opens at the second
+  meeting, and a naming pass does not rename a character's own lines (his news line keeps "the castle on the cliffs").
+- feat/lore 0b4abcd sets the review ids only (B4-neighbours, B5-beyond, N1-names); no text changed and no golden moved.
+  Twenty-seven library entries and two NPC files are all reviewed, and the release lint passes on the shipped content.

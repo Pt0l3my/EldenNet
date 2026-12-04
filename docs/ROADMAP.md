@@ -3066,8 +3066,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     07bbecb; WHY§893 to §895): 23 units of seven entries reworded, their texts, lexicons and reviews alone, so the seven
     wait for the owner's review again on N1's sheet; characters' own lines untouched, and the sheet asks about them.
     Every C11 and C14 item moved, in block 7 alone: the packs the owner ran stay M2's baseline.
-    Twenty-seven entries in all: nine reviewed, eighteen waiting on three sheets (B4, B5, N1). Next, with the
-    v0.5 personas: their own knowledge files, and places/roundtable, peoples/recusants.
+    Twenty-seven entries in all: nine reviewed, eighteen waiting on three sheets (B4, B5, N1).
+    B4, B5 and N1 reviewed by the owner the same day, as written (feat/lore 0b4abcd; WHY§896): all twenty-seven
+    entries and both NPC files are reviewed, and the shipped knowledge passes the release lint. Next for Lore, with
+    the v0.5 personas and spike S6: their knowledge files and the entries they need.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
