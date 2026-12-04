@@ -334,3 +334,48 @@ TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at Cam
   f.snaps(4);
   CHECK(f.requests.size() == 1);
 }
+
+TEST_CASE("core own lines: the Tarnished answers the Lantern-Keeper's greeting within 10 s: opened_by = Npc(line)") {
+  Field f;
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(over("checks/2.7.2.0-ww.toml",
+                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
+                                     "observer = { verified = false, evidence = [] }",
+                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
+  f.start(files);
+  f.keeper = true;
+  f.snaps(1);
+  REQUIRE(f.requests.size() == 1);
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = f.requests[0].id;
+  d.text = "Rest a while by the lamp.";
+  (void)f.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = d.id;
+  e.chat = proto::ChatResult{};
+  (void)f.feed(CoreInput{e});
+  f.snaps(6);
+  REQUIRE(f.page);
+  const std::uint32_t line = f.page->id.reply;
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{f.page->id, f.t}}});
+  f.snaps(8);  // the observer's 3 s since the keeper came near; still within the line's 10 s
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
+  const auto started = std::find_if(f.events.begin(), f.events.end(), [](const augur::Event& x) {
+    return std::holds_alternative<augur::ConversationStarted>(x.kind);
+  });
+  REQUIRE(started != f.events.end());
+  const auto& opener = std::get<augur::ConversationStarted>(started->kind).opened_by;
+  CHECK(opener.kind == augur::Opener::Kind::Npc);
+  CHECK(opener.line == line);
+  // The line is the conversation's first NPC turn in block 6, before the Tarnished's first line.
+  const std::size_t sent = f.requests.size();
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"What of the oil?"}}});
+  REQUIRE(f.requests.size() == sent + 1);
+  const std::vector<Turn>& history = f.speech.prompt.history;
+  REQUIRE(history.size() == 1);
+  CHECK(history[0].who == Turn::Who::Persona);
+  CHECK(history[0].text == "Rest a while by the lamp.");
+}

@@ -826,7 +826,12 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.world_model = &knowledge_;
     w.flags = &flags_;
   }
+  // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
+  if (const auto& a = barks_.own().answer(); a && at < a->until) {
+    w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
+  }
   ConversationOutput co = conversation_.step(in);
+  if (conversation_.state() != proto::ConvState::Closed) barks_.own().answered();  // the window closes
   for (const Commit& c : co.commits) log_.apply(c);  // in the same step (NPC §8.7 item 5), and to the store below
   store_.write(out.events, directory_, content_loaded_ ? &known_ : nullptr, at);
   speech_events(co.commits, at, out);
@@ -955,7 +960,9 @@ void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& o
     const auto conv = static_cast<augur::ConvId>(c.conv);
     switch (c.kind) {
       case Commit::Kind::Started:
-        ev.kind = augur::ConversationStarted{persona, conv, augur::Opener{}};
+        ev.kind = augur::ConversationStarted{
+            persona, conv,
+            c.opened_by ? augur::Opener{augur::Opener::Kind::Npc, *c.opened_by} : augur::Opener{}};
         ev.event_class = augur::Class::T;
         ev.subject = partner;
         ev.radius = augur::Radius::None;

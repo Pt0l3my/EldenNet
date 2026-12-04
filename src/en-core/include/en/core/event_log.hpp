@@ -64,6 +64,8 @@ struct Commit {
   // An NpcSaid with no conversation (a persona's own line or bark; v0.4 slice 4): its spoken key ("greet_player",
   // "stage_talk:<stage>", "autonomy", a bark's trigger id), stored as the payload's `scope` and folded into `spoke_pt`.
   std::string scope;
+  // Started: the own line it answers (target rule 0, NPC §5.9), its view id: `opened_by = Npc(line)`.
+  std::optional<std::uint32_t> opened_by;
   Mono at = 0;
 
   friend bool operator==(const Commit&, const Commit&) = default;
