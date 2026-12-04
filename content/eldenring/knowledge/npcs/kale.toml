@@ -8,17 +8,18 @@
 # docs/lore/reviews/B6-basics.md, the same day. Once a file could link 128 units (O192) he took the general ground he
 # had left for want of room (K2: the church he camps in, the beasts of the road, the dead and their rites, grace as
 # others see it, what his Tarnished customers tell, the far wonders); Lore reviewed the whole file on
-# docs/lore/reviews/K2-kale-general.md, as the owner delegated (O194). First his own lines for two pieces of news
-# (moved from his persona file's ties, word for word); then what block 7 gives him: three things always (his trade,
-# what a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona file named map
-# so: kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
-# kb.limgrave.east_woods_howl a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`,
-# kb.kale.road_trade `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's
-# account is his own.
+# docs/lore/reviews/K2-kale-general.md, as the owner delegated (O194), and again with B8's fifteen (the ways of the
+# road, the herds, the trolls, the churches, smithing and making; the stone gaols and the rot as rumour) on
+# docs/lore/reviews/B8-ways-and-works.md. First his own lines for two pieces of news (moved from his persona file's
+# ties, word for word); then what block 7 gives him: three things always (his trade, what a Tarnished is, the roads)
+# and the rest only when the talk touches it. The six keys his persona file named map so: kb.kale.self is `trade`,
+# kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`, kb.limgrave.east_woods_howl a link of `road_talk`,
+# kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`, kb.kale.road_trade `road_trade`. He links nothing
+# that tells of the road traders as a stranger would: his people's account is his own.
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "K2-kale-general"
+review  = "B8-ways-and-works"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -94,7 +95,18 @@ certainty = "fact"
 priority  = 40
 link      = ["lore.beasts.wolves_and_hounds.wolves", "lore.beasts.bears.bears", "lore.beasts.birds.birds",
              "lore.beasts.shore_and_marsh.shallows", "lore.beasts.vermin.vermin", "lore.beasts.the_dead.risen#base",
-             "lore.beasts.the_dead.risen#shades"]
+             "lore.beasts.the_dead.risen#shades", "lore.beasts.grazers.herds", "lore.peoples.giants.trolls#base",
+             "lore.peoples.giants.trolls#wild"]
+
+# The ways of the road and the works of those who walk it (B8): travel by night, the roadside churches, smithing and
+# what travellers make for themselves. The church he camps in and its anvil rank above these (`castle_road`).
+[[segment]]
+id        = "road_ways"
+when      = ["true"]
+certainty = "fact"
+priority  = 40
+link      = ["lore.customs.roads.night_roads", "lore.customs.faith.churches", "lore.things.crafts.smithing#base",
+             "lore.things.crafts.smithing#making"]
 
 # What the road says: held as rumour, and the castle's later versions only once the news of its fall has reached him.
 [[segment]]
@@ -109,15 +121,17 @@ link      = ["lore.places.limgrave.east_woods", "lore.places.limgrave.castle#lor
              "lore.places.weeping_peninsula.headland", "lore.peoples.misbegotten.servants",
              "lore.history.shattering.war#linger", "lore.history.shattering.war#queen"]
 
-# What the road says of the lands beyond, where he has not been: the first lines of each, and Caelid's beasts and
-# its fires since K2. A file links at most 128 units of the library (proposal 0006 §5, O192).
+# What the road says of the lands beyond, where he has not been: the first lines of each, and Caelid's beasts and its
+# fires since K2, and the rot as a sickness since B8 (not how it came). A file links at most 128 units of the library
+# (proposal 0006 §5, O192).
 [[segment]]
 id        = "far_talk"
 when      = ["true"]
 certainty = "rumour"
 priority  = 40
 link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
-             "lore.places.liurnia.lake_country#road", "lore.places.caelid.rot_country"]
+             "lore.places.liurnia.lake_country#road", "lore.places.caelid.rot_country",
+             "lore.powers.rot.scarlet_rot#base", "lore.powers.rot.scarlet_rot#sick"]
 
 # What his Tarnished customers tell him of their own business (K2): he is not one of them, so all of it is rumour.
 # Nothing of the Fingers' errand, and of the recusants only that they are.
@@ -133,14 +147,16 @@ link      = ["lore.places.roundtable.hold#base", "lore.places.roundtable.hold#pe
              "lore.powers.spirits.ashes#base",
              "lore.peoples.recusants.hunters_of_kin#base"]
 
-# The wonders travellers speak of (K2): sorcery and the faiths' art, the lesser trees, dragons, the living jars.
+# The wonders travellers speak of (K2): sorcery and the faiths' art, the lesser trees, dragons, the living jars; and
+# the stone gaols (B8).
 [[segment]]
 id        = "wonders"
 when      = ["true"]
 certainty = "rumour"
 priority  = 30
 link      = ["lore.powers.sorcery.glintstone", "lore.powers.erdtree.tree#minor", "lore.beasts.dragons.dragons",
-             "lore.peoples.jars.living_jars#base", "lore.peoples.jars.living_jars#warriors"]
+             "lore.peoples.jars.living_jars#base", "lore.peoples.jars.living_jars#warriors",
+             "lore.customs.law.gaols"]
 
 # What everyone knows of the order the land lived under (B6): the tree, the Ring and its shards, the faith. Nothing
 # of the faith's scorn or its hunters: he is no preacher. Since K2 also how folk pray, how the faith's dead are laid
