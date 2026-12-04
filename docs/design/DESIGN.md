@@ -2805,4 +2805,7 @@ and a later decision amends an earlier one by a note, never by rewriting it.
 | [O185](../DECISIONS.md#o185) | Proposal 0007: the spoiler guard on a payload? | (b) no guard: "the payloads are supposed to be seen 100%" | Decided 2026-12-04 |
 | [O186](../DECISIONS.md#o186) | Proposal 0007: in which views? | As recommended: (a) both, in game and in the browser | Decided 2026-12-04 |
 | [O187](../DECISIONS.md#o187) | Proposal 0007: the answer as it came, or only its Recall line? | As recommended: (a) the whole answer, removals marked | Decided 2026-12-04 |
+| [O188](../DECISIONS.md#o188) | Proposal 0008: adopt memory criteria? | Recommended: (a) yes, as §2 and §3 have them | Open |
+| [O189](../DECISIONS.md#o189) | Proposal 0008: with no memory to read, nothing remembered or never open? | Recommended: (a) every count reads 0 | Open |
+| [O190](../DECISIONS.md#o190) | Proposal 0008: the first set of memory atoms? | Recommended: (a) the four | Open |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |
