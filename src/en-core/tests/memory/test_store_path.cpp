@@ -536,13 +536,16 @@ TEST_CASE("store path: StageChanged carries the stages' ids; JourneyChanged star
 }
 
 TEST_CASE("store path (P1): the first frame noted before the open goes out once open; the file's own stands") {
-  // Opens the file on journey 1 with `opened`, then answers the refold: the path is open.
-  const auto open = [](StorePath& p, db::Opened opened) {
+  // Opens the file on journey 1 with `opened`, then answers the refold: the path is open. `before` runs between the
+  // open and its answer, as the core's first flag frame does: an open (the core's start of a playthrough) forgets a
+  // frame noted before it, as the core forgets its own then.
+  const auto open = [](StorePath& p, db::Opened opened, const auto& before) {
     p.attach(kAccount);
     p.open(the_key(), 600000, 1, 0);
     std::vector<proto::DbRequest> out;
     p.pump(0, out);
     REQUIRE(out.size() == 1);
+    before();
     (void)p.on_result(proto::DbResult{out[0].seq, opened});
     out.clear();
     p.pump(1, out);
@@ -553,8 +556,9 @@ TEST_CASE("store path (P1): the first frame noted before the open goes out once 
   std::vector<proto::DbRequest> out;
   {
     StorePath p;
-    p.note_first_frame(1, proto::FirstFrame{20000, true}, false);  // the first flag frame came before the file opened
-    open(p, db::Opened{});
+    p.note_first_frame(1, proto::FirstFrame{5000, true}, false);  // before the open: the open forgets it
+    // The first flag frame came while the file was opening.
+    open(p, db::Opened{}, [&] { p.note_first_frame(1, proto::FirstFrame{20000, true}, false); });
     p.pump(300, out);
     REQUIRE(out.size() == 1);
     const auto* put = std::get_if<db::PutFirstFrame>(&out[0].op);
@@ -575,8 +579,7 @@ TEST_CASE("store path (P1): the first frame noted before the open goes out once 
     db::Opened opened;
     opened.first_frame = proto::FirstFrame{20000, true};
     opened.forgotten = {{"", 650000}, {"kale", 700000}};
-    p.note_first_frame(1, proto::FirstFrame{900000, false}, false);
-    open(p, opened);
+    open(p, opened, [&] { p.note_first_frame(1, proto::FirstFrame{900000, false}, false); });
     out.clear();
     p.pump(300, out);
     CHECK(out.empty());  // the file's own stands

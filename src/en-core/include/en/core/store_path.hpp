@@ -98,7 +98,8 @@ class StorePath {
   bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt);
   // Speaking up's two inputs the file keeps (MEM §12.14; WHY§847). The session's first flag frame of a journey, noted
   // whenever the core sees one: written when the file, open on that journey, has none (or over it with `replace`, a
-  // JourneyChanged's); noted before the file opens, it goes out once the open answers.
+  // JourneyChanged's); noted while the file is opening, it goes out once the open answers. An open forgets a frame
+  // noted before it, as the core forgets its own at the start of a playthrough.
   void note_first_frame(std::uint16_t journey, proto::FirstFrame frame, bool replace);
   // While the file is open: the journey's first frame as kept, and a persona's latest Forget (its own, or the whole
   // journey's, whichever is later); none when there is none.
