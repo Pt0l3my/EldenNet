@@ -59,6 +59,7 @@ set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_parts.cpp src/lodestar_survey.cpp
   src/lodestar_phase.cpp
   src/lodestar_fields.cpp
+  src/lodestar_seek.cpp
   src/lodestar_sheet.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/probe.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/probe_memory.cpp)

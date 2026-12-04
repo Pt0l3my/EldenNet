@@ -475,6 +475,7 @@ void world_create_singletons() {
   roster->f.near_end = entries;
   roster->f.near_cap = entries + FG::kMaxNear;
   roster->f.players = static_cast<FG::PlayerSlot*>(alloc_block(sizeof(FG::PlayerSlot) * 4));
+  roster->f.summons = static_cast<std::uint64_t*>(alloc_block(sizeof(std::uint64_t) * 8));
   fg_static_roster = roster;
   fg_static_lobby = make<FG::LobbyWardenImp>();
   fg_static_marks = make_flag_store();
@@ -767,6 +768,42 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         w.player->a.parts->vitals->max_fp += 10;
         if (t.level_both) w.player->a.parts->vitals->max_stamina += 8;
         w.levelled = true;
+      }
+      // --summon-span, --invader-span: the near characters' types, and the roster's list of summons.
+      if (!t.summon_span.empty() || !t.invader_span.empty()) {
+        const auto in = [&](const std::vector<std::uint32_t>& span) {
+          return span.size() == 2 && w.world_s >= static_cast<float>(span[0]) && w.world_s < static_cast<float>(span[1]);
+        };
+        for (std::size_t i = 0; i < w.npcs.size(); ++i) w.npcs[i]->a.chr_type = 5;
+        const bool summoned = in(t.summon_span) && w.npcs.size() > 5;
+        if (summoned) w.npcs[5]->a.chr_type = 19;
+        if (in(t.invader_span) && w.npcs.size() > 6) w.npcs[6]->a.chr_type = 8;
+        if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster); roster != nullptr && roster->f.summons != nullptr) {
+          roster->f.summons[0] = summoned ? w.npcs[5]->a.handle : 0;
+          roster->f.summon_count = summoned ? 1 : 0;
+        }
+      }
+      // --camera-follow: the camera's own transform, behind the player and looking at it.
+      if (t.camera_follow && w.player != nullptr) {
+        const auto part = [&](const std::vector<std::uint32_t>& span) {  // how far through the span: 0 to 1
+          if (span.size() != 2 || span[1] <= span[0]) return -1.0f;
+          const float x = (w.world_s - static_cast<float>(span[0])) / static_cast<float>(span[1] - span[0]);
+          return x < 0.0f ? -1.0f : std::min(x, 1.0f);
+        };
+        float heading = 0.4f, pitch = 0.0f;
+        if (const float x = part(t.cam_turn); x >= 0.0f) heading += x * 2.2f * fakegame::kPi;
+        if (const float x = part(t.cam_look); x >= 0.0f && x < 1.0f) {
+          pitch = x < 1.0f / 3 ? 1.8f * x : x < 2.0f / 3 ? 0.6f - 3.6f * (x - 1.0f / 3) : -0.6f + 1.8f * (x - 2.0f / 3);
+        }
+        if (auto* eye = static_cast<FG::EyeRigImp*>(fg_static_eye); eye != nullptr && eye->view != nullptr) {
+          const float* pp = w.player->a.parts->motion->pos;
+          const float fx = std::sin(heading) * std::cos(pitch), fy = std::sin(pitch);
+          const float fz = std::cos(heading) * std::cos(pitch);
+          const float rx = std::cos(heading), ry = 0.0f, rz = -std::sin(heading);
+          const float m[16] = {rx, ry, rz, 0, fy * rz - fz * ry, fz * rx - fx * rz, fx * ry - fy * rx, 0, fx, fy, fz, 0,
+                               pp[0] - 5 * fx, pp[1] + 1.5f - 5 * fy, pp[2] - 5 * fz, 1};
+          std::memcpy(eye->view->matrix, m, sizeof m);
+        }
       }
       // --wide-leads: the same states again where the game was seen to keep them (program.hpp).
       if (t.wide_leads) {

@@ -3573,6 +3573,198 @@ TEST_CASE("in game: a pass of the scan by phases that a mark overtakes, or that 
   CHECK(text->find("\"phase_late\": [0, 0, 1") != std::string::npos);
 }
 
+TEST_CASE("in game: the search for the camera's matrix finds it by the player's position and counts what it does") {
+  // An invented camera: its object points, at 0x18, at an object that holds the camera's own transform at 0x10 as
+  // rows (right, up, forward, position; y up) and a field of view just after it. The camera stands five metres
+  // behind the player and looks at it. Beside it, a frame of unit axes far from the player, which is no candidate.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t camera = w.mem.alloc(0x100), view = w.mem.alloc(0x100), other = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_camera"), camera);
+  w.mem.put<std::uint64_t>(camera + 0x18, view);
+  w.mem.put<std::uint64_t>(camera + 0x28, other);
+  // (An identity, at the origin.)
+  for (int i = 0; i < 4; ++i) w.mem.put<float>(other + 0x20 + static_cast<std::uint64_t>(i) * 20, 1.0f);
+  using Seek = lodestar::CameraSeek;
+  Seek seek(Seek::Options{&w.sys->image(), rva(w.at("st_camera"))});
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 30'000'000;
+  std::array<float, 3> player{1000.0f, 50.0f, 2000.0f};
+  float heading = 0.3f, pitch = 0.0f;
+  const auto place = [&] {
+    const float fx = std::sin(heading) * std::cos(pitch), fy = std::sin(pitch);
+    const float fz = std::cos(heading) * std::cos(pitch);
+    const float rx = std::cos(heading), ry = 0.0f, rz = -std::sin(heading);
+    const float ux = fy * rz - fz * ry, uy = fz * rx - fx * rz, uz = fx * ry - fy * rx;  // forward cross right
+    const float m[16] = {rx, ry, rz, 0, ux, uy, uz, 0, fx, fy, fz, 0,
+                         player[0] - 5 * fx, player[1] + 1.5f - 5 * fy, player[2] - 5 * fz, 1};
+    for (int i = 0; i < 16; ++i) w.mem.put<float>(view + 0x10 + static_cast<std::uint64_t>(i) * 4, m[i]);
+    w.mem.put<float>(view + 0x50, 0.9f);  // the field of view
+    w.mem.put<float>(view + 0x54, 0.3f + static_cast<float>((now / 1'000'000) % 7) / 10.0f);  // one that never rests
+  };
+  // One second of the round: the reader's position, then the search's steps.
+  const auto second = [&] {
+    now += 1'000'000;
+    place();
+    seek.position(player, now);
+    for (int i = 0; i < 40 && seek.due(); ++i) {
+      reader.begin_tick();
+      seek.step(gt, reader, now);
+    }
+  };
+  CHECK_FALSE(seek.due());  // no position yet
+  for (int i = 0; i < 6; ++i) second();                          // span 0: nothing moves
+  seek.mark();
+  for (int i = 0; i < 12; ++i) { heading += 0.55f; second(); }  // span 1: once round to the right, and a little more
+  seek.mark();
+  for (int i = 0; i < 4; ++i) { pitch += 0.2f; second(); }      // span 2: up, then down
+  for (int i = 0; i < 8; ++i) { pitch -= 0.2f; second(); }
+  seek.mark();
+  pitch = 0.0f;
+  second();
+  for (int i = 0; i < 8; ++i) {                                 // span 3: the player walks, the camera with it
+    player[0] += 2.0f * std::sin(heading);
+    player[2] += 2.0f * std::cos(heading);
+    second();
+  }
+  const lodestar::CameraFound f = seek.found();
+  CHECK(f.searches >= 2);
+  CHECK(f.objects == 3);  // the camera's own, and the two it points to
+  CHECK(f.without_player == 0);
+  REQUIRE(f.candidates.size() == 1);
+  const lodestar::CameraTold& c = f.candidates[0];
+  CHECK_FALSE(c.own);
+  CHECK(c.via == 0x18);
+  CHECK(c.offset == 0x10);
+  CHECK_FALSE(c.columns);
+  CHECK(c.looks >= 38);
+  CHECK(c.shaped == c.looks);
+  CHECK(c.nearby == c.looks);
+  CHECK_FALSE(c.inverse);
+  CHECK(c.towards == c.looks);
+  CHECK(c.away == 0);
+  CHECK(c.cross_plus == c.looks);
+  CHECK(c.cross_minus == 0);
+  CHECK(c.up_level >= c.looks - 8);          // not while it looks far up or down
+  CHECK(c.turn_plus_by[0] == 0);
+  CHECK(c.turn_plus_by[1] >= 11);
+  CHECK(c.turn_minus_by[1] == 0);
+  CHECK(c.round_plus_by[1] == 1);
+  CHECK(c.round_minus_by[1] == 0);
+  CHECK(c.round_plus_by[0] == 0);
+  CHECK(c.rose_by[2] >= 3);
+  CHECK(c.fell_by[2] >= 7);
+  CHECK(c.swung_by[2] == 1);
+  CHECK(c.swung_by[1] == 0);
+  CHECK(c.moved_by[3] >= 7);
+  CHECK(c.follows_by[3] == c.moved_by[3]);
+  CHECK(c.moved_by[0] == 0);
+  CHECK(c.still_fractions == std::vector<std::uint32_t>{0x50});  // the field of view; not the restless one
+  CHECK(c.still_classes == std::vector<std::uint32_t>{2});
+  // The same camera kept as the other transform, from the world to the camera, by rows: a second search finds it
+  // as an inverse, with the same axes and the same position.
+  {
+    const std::uint64_t camera2 = w.mem.alloc(0x100), view2 = w.mem.alloc(0x100);
+    w.mem.put<std::uint64_t>(w.at("st_camera"), camera2);
+    w.mem.put<std::uint64_t>(camera2 + 0x20, view2);
+    Seek other_way(Seek::Options{&w.sys->image(), rva(w.at("st_camera"))});
+    const float fx = std::sin(heading), fz = std::cos(heading), rx = std::cos(heading), rz = -std::sin(heading);
+    const float cx = player[0] - 5 * fx, cy = player[1] + 1.5f, cz = player[2] - 5 * fz;
+    // Rows of the inverse: the axes across the block; the fourth row is minus the position along each axis.
+    const float v[16] = {rx, 0, fx, 0, 0, 1, 0, 0, rz, 0, fz, 0, -(cx * rx + cz * rz), -cy, -(cx * fx + cz * fz), 1};
+    for (int i = 0; i < 16; ++i) w.mem.put<float>(view2 + 0x40 + static_cast<std::uint64_t>(i) * 4, v[i]);
+    for (int s2 = 0; s2 < 4; ++s2) {
+      now += 1'000'000;
+      other_way.position(player, now);
+      for (int i = 0; i < 40 && other_way.due(); ++i) {
+        reader.begin_tick();
+        other_way.step(gt, reader, now);
+      }
+    }
+    const lodestar::CameraFound g = other_way.found();
+    REQUIRE(g.candidates.size() == 1);
+    CHECK(g.candidates[0].inverse);
+    CHECK_FALSE(g.candidates[0].columns);
+    CHECK(g.candidates[0].via == 0x20);
+    CHECK(g.candidates[0].offset == 0x40);
+    CHECK(g.candidates[0].towards == g.candidates[0].looks);
+    CHECK(g.candidates[0].cross_plus == g.candidates[0].looks);
+    CHECK(g.candidates[0].nearby == g.candidates[0].looks);
+  }
+  lodestar::Found found;
+  found.camera = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"camera_seek\"") != std::string::npos);
+  CHECK(text->find("1000") == std::string::npos);  // no position
+}
+
+TEST_CASE("in game: the search for where near characters are listed notes a handle's and an address's place") {
+  // An invented characters manager: at 0x40 a pointer to a list of handles, at 0x60 a pointer to a list of
+  // characters' addresses, and at 0x80 a handle kept in the manager's own object.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x200), handles = w.mem.alloc(0x100), addresses = w.mem.alloc(0x100);
+  const std::uint64_t summon = w.mem.alloc(0x100);
+  const std::uint64_t summon_handle = 0xFFF0'0001'0000'0123ull;
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x40, handles);
+  w.mem.put<std::uint64_t>(manager + 0x60, addresses);
+  using Seek = lodestar::HandleSeek;
+  Seek seek(Seek::Options{&w.sys->image(), rva(w.at("st_characters"))});
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 40'000'000;
+  const auto seconds = [&](int n) {
+    for (int s = 0; s < n * 30; ++s) {
+      now += 33'333;
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  seconds(4);  // nobody wanted: nothing is read
+  CHECK(seek.found().seeks == 0);
+  seek.mark();
+  // The summon appears: the game lists its handle, its address, and keeps its handle in the manager.
+  w.mem.put<std::uint64_t>(handles + 0x10, summon_handle);
+  w.mem.put<std::uint64_t>(addresses + 0x8, summon);
+  w.mem.put<std::uint64_t>(manager + 0x80, summon_handle);
+  const Seek::Wanted wanted[1] = {{summon_handle, summon}};
+  seek.wanted(wanted);
+  seconds(7);
+  seek.wanted({});
+  seek.mark();
+  seconds(4);
+  const lodestar::HandleFound f = seek.found();
+  CHECK(f.seeks >= 3);
+  CHECK(f.seeks <= 4);
+  CHECK(f.seeks_by[1] == f.seeks);
+  CHECK(f.seeks_by[0] == 0);
+  CHECK(f.seeks_by[2] == 0);
+  CHECK(f.objects == 3);  // the manager's own, and the two lists (the summon's own object is not followed)
+  REQUIRE(f.candidates.size() == 3);
+  const auto has = [&](bool own, std::uint32_t via, std::uint32_t offset, bool address) {
+    return std::any_of(f.candidates.begin(), f.candidates.end(), [&](const lodestar::HandleTold& t) {
+      return t.own == own && t.via == via && t.offset == offset && t.address == address && t.hits == f.seeks &&
+             t.hits_by[1] == f.seeks;
+    });
+  };
+  CHECK(has(false, 0x40, 0x10, false));
+  CHECK(has(false, 0x60, 0x8, true));
+  CHECK(has(true, 0, 0x80, false));
+  lodestar::Found found;
+  found.handles = f;
+  found.kinds.push_back({5, 40, std::vector<std::uint32_t>(16, 0)});
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"handle_seek\"") != std::string::npos);
+  CHECK(text->find("\"kind_value\": 5") != std::string::npos);
+  CHECK(text->find("18442521888681984291") == std::string::npos);  // no handle
+}
+
 TEST_CASE("in game: the watch of listed fields counts by span, and tells a value and a time only where asked") {
   // Invented objects: a menus' object whose field reads 1, then 2, as two menus open; a loading object with a
   // count; and a main player with a flag that is set while it rides and a bit that is set while it is dead.

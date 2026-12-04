@@ -948,6 +948,10 @@ struct WorldRead {
   std::uint64_t ride_frames = 0;
   std::vector<std::uint32_t> ride_set_by;
   std::uint32_t ride_values = 0;
+  // The twenty-fifth round: the open kinds through the layout (frames that read it, frames not nothing by the
+  // marks), and frames with a near character of a type that is not the commonest, by the marks.
+  std::uint64_t open_frames = 0;
+  std::vector<std::uint32_t> open_set_by, odd_kind_by;
 };
 
 struct PairHit {
@@ -1136,6 +1140,71 @@ struct FieldsFound {
   std::vector<FieldTold> fields;
 };
 
+// The search for the camera's matrix (the twenty-fifth round): in the camera's object and the objects it points
+// to, a block of sixteen fractions whose three axes are unit vectors at right angles and whose position lies near
+// the main player. Of each candidate: where it lies, and counts of looks in which a statement about it held, some
+// by the tester's spans. No position, no axis and no angle is told.
+struct CameraTold {
+  bool own = false;          // in the camera's own object (else behind the pointer at `via` in it)
+  std::uint32_t via = 0;
+  std::uint32_t offset = 0;  // of the sixteen fractions in that object
+  bool columns = false;      // the axes and the position in the columns, not the rows
+  // The block holds the other transform, from the world to the camera (Engine's WHY§812 names it as its
+  // fallback): the axes are then read across the block and the position worked out from its fourth row or column.
+  bool inverse = false;
+  std::uint32_t looks = 0;
+  std::uint32_t shaped = 0;      // looks with three unit axes at right angles
+  std::uint32_t nearby = 0;      //   the position 2 to 20 m from the main player
+  std::uint32_t towards = 0;     //   the third axis pointing from the position towards the main player
+  std::uint32_t away = 0;        //   or away from it
+  std::uint32_t up_level = 0;    //   the second axis pointing up
+  std::uint32_t cross_plus = 0;  //   the first axis cross the second is the third
+  std::uint32_t cross_minus = 0; //   or its opposite
+  // By the marks passed: looks; looks in which the third axis's heading (its x against its z) had grown, or
+  // shrunk, since the look before; whether it went once round, growing or shrinking (0 or 1); looks in which the
+  // third axis's height had risen or fallen; whether that height swung by half or more (0 or 1); looks in which
+  // the main player had moved since the look before, and of those the ones in which the position moved with it.
+  std::vector<std::uint32_t> looks_by, turn_plus_by, turn_minus_by, round_plus_by, round_minus_by, rose_by, fell_by,
+      swung_by, moved_by, follows_by;
+  std::vector<std::uint32_t> still_fractions;  // places of fractions between 0.2 and 2.5 just after the block
+                                               // that never changed (a field of view may be one)
+  std::vector<std::uint32_t> still_classes;    // of each: 1 below 0.6, 2 from 0.6 to 1.2, 3 above (a field of view
+                                               // in radians is of class 2 measured upright, mostly 3 across)
+};
+struct CameraFound {
+  std::uint32_t searches = 0;         // passes over the camera's object and what it points to
+  std::uint32_t objects = 0;          // objects copied in the last one
+  std::uint32_t looks = 0;            // looks at the candidates
+  std::uint32_t without_player = 0;   // looks skipped for want of the main player's position
+  std::vector<CameraTold> candidates;
+};
+
+// The search for where the game lists some of the characters near (the twenty-fifth round; a summoned spirit, an
+// invader): in the characters manager's object and the objects it points to, the places that held the handle or
+// the address of a near character whose type is not the commonest. Places and counts by span; no handle and no
+// address is told.
+struct HandleTold {
+  bool own = false;            // in the manager's own object (else behind the pointer at `via` in it)
+  std::uint32_t via = 0;
+  std::uint32_t offset = 0;    // of the eight bytes in that object
+  bool address = false;        // it held the character's address, not its handle
+  std::uint32_t hits = 0;
+  std::vector<std::uint32_t> hits_by;  // by the marks passed
+};
+struct HandleFound {
+  std::uint32_t seeks = 0;                 // passes made with such a character near
+  std::vector<std::uint32_t> seeks_by;     // by the marks passed
+  std::uint32_t objects = 0;               // objects copied in the last one
+  std::vector<HandleTold> candidates;
+};
+// The types of the characters near, as read through the layout (the twenty-fifth round): for each value seen (the
+// game's own small numbers), in how many sightings, by the marks passed.
+struct KindTold {
+  std::uint32_t value = 0;
+  std::uint32_t sightings = 0;
+  std::vector<std::uint32_t> sightings_by;
+};
+
 // What the round itself cost (the twenty-second round; the engine's question, with the owner's word, O151):
 // EldenNet's own megabytes on its heap, and the time its reader thread spent at work in its steps, by EldenNet's
 // own clock (no thread time is asked of Windows).
@@ -1173,6 +1242,9 @@ struct Found {
   std::optional<SheetFound> sheet;
   std::optional<PhaseFound> phases;
   std::optional<FieldsFound> fields;        // the watch of listed fields (the twenty-fourth round)
+  std::optional<CameraFound> camera;        // the search for the camera's matrix (the twenty-fifth round)
+  std::optional<HandleFound> handles;       // the search for where some near characters are listed
+  std::vector<KindTold> kinds;              // the near characters' types
   std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
 };

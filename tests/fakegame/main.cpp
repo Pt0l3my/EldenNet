@@ -321,6 +321,11 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--wide-leads") o.wide_leads = true;
     else if (n == L"--level-both") o.level_both = true;
     else if (n == L"--menu-kinds") ok = p.numbers(o.menu_kinds);
+    else if (n == L"--camera-follow") o.camera_follow = true;
+    else if (n == L"--cam-turn") ok = p.numbers(o.cam_turn) && o.cam_turn.size() == 2;
+    else if (n == L"--cam-look") ok = p.numbers(o.cam_look) && o.cam_look.size() == 2;
+    else if (n == L"--summon-span") ok = p.numbers(o.summon_span) && o.summon_span.size() == 2;
+    else if (n == L"--invader-span") ok = p.numbers(o.invader_span) && o.invader_span.size() == 2;
     else if (n == L"--wide-sheet") o.wide_sheet = true;
     else if (n == L"--retitle-at-s") ok = p.number(o.retitle_at_s);
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);
