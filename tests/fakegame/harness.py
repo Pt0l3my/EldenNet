@@ -6258,14 +6258,15 @@ def check_read_camera(result):
          "the camera's frame: %s" % {k: c.get(k) for k in ("seek_looks", "shaped", "near_player", "towards", "away",
                                                            "cross_plus", "cross_minus", "up_level",
                                                            "still_fractions")}, failures)
-    need(by["turn_plus_by"][8] >= 5 and by["turn_minus_by"][8] == 0 and by["round_plus_by"][8] == 1 and
+    need(by["turn_plus_by"][8] >= 4 and by["turn_minus_by"][8] == 0 and by["round_plus_by"][8] == 1 and
          sum(by["round_plus_by"]) == 1 and sum(by["round_minus_by"]) == 0 and by["turn_plus_by"][7] == 0,
          "the camera's turn: plus %s minus %s round %s" % (by["turn_plus_by"], by["turn_minus_by"], by["round_plus_by"]),
          failures)
     need(by["rose_by"][9] >= 1 and by["fell_by"][9] >= 2 and by["swung_by"][9] == 1 and sum(by["swung_by"]) == 1,
          "the camera's look up and down: rose %s fell %s swung %s" % (by["rose_by"], by["fell_by"], by["swung_by"]),
          failures)
-    need(by["moved_by"][10] >= 5 and by["follows_by"][10] == by["moved_by"][10] and by["moved_by"][7] == 0 and
+    need(by["moved_by"][10] >= 3 and by["follows_by"][10] == by["moved_by"][10] and by["moved_by"][7] == 0 and
+         by["moved_by"][9] == 0 and
          all(by["seek_looks_by"][k] >= 5 for k in (7, 8, 9, 10)),
          "the camera with the player's walk: moved %s follows %s looks %s" % (
              by["moved_by"], by["follows_by"], by["seek_looks_by"]), failures)
@@ -6324,15 +6325,16 @@ case("launcher-eldennet-read-camera", LBASE + ["--no-steam-check", "--game", "{g
                                                "--read", "--read-plan", "7", "--read-pace-s", "8"] +
      game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
           "--wide-leads", "--menu-spans", "18,34,42,58,66,82", "--menu-kinds", "16,256,80",
-          "--mount-spans", "91,106,115,131", "--camera-follow", "--cam-turn", "152,159", "--cam-look", "160,167",
-          "--walk-from-s", "168", "--walk-to-s", "175", "--summon-span", "181,198", "--invader-span", "196,214",
+          "--mount-spans", "91,106,115,131", "--camera-follow", "--cam-turn", "154,159", "--cam-look", "162,167",
+          "--walk-from-s", "171", "--walk-to-s", "175", "--summon-span", "181,198", "--invader-span", "196,214",
           "--retitle-at-s", "230", "--retitle-for-s", "100", frames=15000),
      program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
      # A task of eight seconds takes the launcher some 8.1, so the thirteen marks come, in the fake game's seconds
      # of the world, at about 5.6, 21.8, 46.2, 70.5, 94.8, 119.1, 143.5, 151.6, 159.7, 167.8, 175.9, 184.0 and
      # 200.3. The three menus are open from 18, 42 and 66 for sixteen seconds each; the player is mounted from 91
-     # and from 115 for fifteen; the camera turns from 152 to 159, looks up and down from 160 to 167, and the
-     # player walks from 168 to 175; the sixth character is a summon from 181 to 198 and the seventh an invader
+     # and from 115 for fifteen. The marks come up to a second and a half later than that from run to run (more in
+     # a Debug build), so each of the camera's steps keeps clear of its span's two marks by that and more: the
+     # camera turns from 154 to 159, looks up and down from 162 to 167, and the player walks from 171 to 175; the sixth character is a summon from 181 to 198 and the seventh an invader
      # from 196 to 214.
      prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
      check=check_read_camera,
