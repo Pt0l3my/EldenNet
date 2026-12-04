@@ -35,6 +35,18 @@ fall" is given only to an NPC that has that news.
 
 To answer: "all fine", or the unit's reference with the change wanted.
 
+## The owner's answer (2026-12-04)
+
+> They look fine to me, I know much less about keywords and overall references in Elden Ring and its system to
+> handle playthough/quest information and lore delivery. If it looks fine to you then carry on.
+
+Read as: every unit is accepted as written, and the topic words and the references to the game are left to the
+author's judgement. The author read each unit again against the six questions the same day and changed nothing; the
+sheet below was checked against the content as it stood (it is generated from it) and agrees line for line. The
+nine entries and the two NPC files record it as `review = "B2-grassland"`, which is this sheet, and
+`lint --knowledge --release` passes on them (KN10). The subcategory plan (the kit's §5) was accepted by the same
+answer. Kalé's persona file is not on this sheet and keeps its own pending review (PL11).
+
 ## customs/trade.toml
 
 - `lore.customs.trade.runes_as_coin` (spoiler 0)

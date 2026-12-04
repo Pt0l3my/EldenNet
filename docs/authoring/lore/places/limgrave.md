@@ -51,3 +51,26 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Leaves out:** who else comes there by night (questlines: ranni, step 1).
 - **Test questions:** whether anyone but the merchant has been seen there.
 - **Lexicon:** none.
+
+### river: the river gorge (B3)
+- **Held to be so:**
+  - [GK s0] A shallow river runs in a gorge out of the lake, between rock walls with caves in them.
+  - [F ER04§2.2 s1; here as rumour, s0] Travellers have been waylaid in a cave on the river and come out the
+    lighter for it. The entry says only that it happens, never who does it.
+- **Who would know it, and from when:** folk of the grassland and road traders, from the start; the waylaying as
+  rumour only.
+- **Versions:** none. (Whether the cave is still a robber's is its robber's road, not lore: questlines: patches.)
+- **Leaves out:** who the robber is, that he trades, and his trick with the chest (questlines: patches); the
+  hunters who fight in the gully (questlines: yura).
+- **Test questions:** who robs travellers by the river; what is in the cave.
+- **Lexicon:** none.
+
+### shore: the shore below the church (B3)
+- **Held to be so:**
+  - [GK s0] West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+  - [GK s0] Demi-humans den in the shore caves and come up towards the road at dusk (peoples: demi_humans).
+- **Who would know it, and from when:** folk of the grassland and anyone who camps near the church, from the start.
+- **Versions:** none.
+- **Leaves out:** what the shore cave leads to; whose things were taken into it (questlines: boc).
+- **Test questions:** where the shore cave comes out; who was robbed there.
+- **Lexicon:** none.
