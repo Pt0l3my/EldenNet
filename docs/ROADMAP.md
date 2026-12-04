@@ -3062,8 +3062,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     B5, Liurnia and Caelid as the grassland speaks of them and three beasts (five entries, 13 units, one at spoiler 1),
     built the same day (feat/lore 868a948, merged at 09958b0; WHY§892), pending the owner's review of its sheet;
     Kalé's back_way is the first shipped unit on a memory criterion (h in use), and he met the cap of 64 linked units.
-    Twenty-seven entries in all, sixteen reviewed. Next with the v0.5 personas: their own knowledge files, and
-    places/roundtable, peoples/recusants.
+    N1, the map's names in B2's and B3's library lines (O191), built the same day (feat/lore e97af93, merged at
+    07bbecb; WHY§893 to §895): 23 units of seven entries reworded, their texts, lexicons and reviews alone, so the seven
+    wait for the owner's review again on N1's sheet; characters' own lines untouched, and the sheet asks about them.
+    Every C11 and C14 item moved, in block 7 alone: the packs the owner ran stay M2's baseline.
+    Twenty-seven entries in all: nine reviewed, eighteen waiting on three sheets (B4, B5, N1). Next, with the
+    v0.5 personas: their own knowledge files, and places/roundtable, peoples/recusants.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

@@ -915,6 +915,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 890 | 2026-12-04 | The castle's rising is open from the start; the Shattering is the shared reason, as general context | DECIDED | #lore #content #owner |
 | 891 | 2026-12-04 | Reviewed texts are not reworded in passing: aliases carry a ruling's new words until a pass of their own | FACT | #lore #content #review |
 | 892 | 2026-12-04 | The cap of 64 linked units per NPC file was first met by Kalé at B5: the library grows ahead of the roster | FACT | #lore #content #caps |
+| 893 | 2026-12-04 | After a rewording, compare the units each prompt golden shows, not only its token counts | METHOD | #lore #knowledge #prompt |
+| 894 | 2026-12-04 | One always-shown library line reaches every prompt of its character: N1 moved all 86 C11 and C14 items | FACT | #lore #eval |
+| 895 | 2026-12-04 | A naming pass rewords library texts only; a character's own lines are its voice, left for the owner to rule on | DECIDED | #lore |
 
 ## Entries
 
@@ -12884,3 +12887,34 @@ docs/lore/reviews/B5-beyond.md
   would speak of it (KN9 reports it): a road trader takes the first line of a far region and no more.
 - B5 also ships the first memory criterion in content: Kalé's segment `back_way`, `when = ["met >= 2"]`, links the
   cliff path past the castle; the unlock golden lists it under `~` at every state (proposal 0008; S14.1.h in use).
+
+### 893. After a rewording, compare the units each prompt golden shows, not only its token counts
+
+`2026-12-04` · METHOD · `#lore` `#knowledge` `#prompt` · refs: proposal 0006 §9.2, O191,
+tests/fixtures/prompt/golden/CHANGES.md
+
+- N1 put the map's names into B2's and B3's library lines (feat/lore e97af93, merged at 07bbecb). A name is longer than
+  the description it replaces, and block 7 has a cap of 280: the first wording cost one topic line in two of the pilot's
+  three prompts. Three lines were tightened until each prompt showed the same units as before; block 7 now stands at
+  251, 275 and 274 (from 256, 276, 279), and no other block moved.
+- Rule for content: after any rewording, compare the units each prompt golden shows, not only its token counts.
+
+### 894. One always-shown library line reaches every prompt of its character: N1 moved all 86 C11 and C14 items
+
+`2026-12-04` · FACT · `#lore` `#eval` · refs: tests/c11, tests/c14, WHY§893
+
+- Kalé's `always` line carries lore.places.limgrave.roads, which now names the Stormgate and Stormveil Castle. Built at
+  09958b0 and at e97af93 and compared item by item, all 40 items of c11-kale and all 46 of c14-kale differ, in block 7
+  alone, with the same number of units in each; no probe, truth table, cue table or scenario changed.
+- So a probe run before a rewording and one after are different inputs, and a baseline is named with the content commit
+  it ran on. The packs the owner ran stay M2's baseline (WHY§891); the next re-measure uses N1's words.
+
+### 895. A naming pass rewords library texts only; a character's own lines are its voice, left for the owner to rule on
+
+`2026-12-04` · DECIDED (Lore, within O191) · `#lore` · refs: O191, docs/lore/reviews/N1-names.md
+
+- N1 reworded 23 units of seven entries (places/limgrave: roads, east_woods, castle, church, river; places/stormhill:
+  hill, tower); limgrave.shore keeps its review. Ids, topics, conditions, spoiler levels, sources and links are equal
+  with the texts, lexicons and reviews left out (checked by Lore and again by Engine). The seven are `pending` again.
+- Characters' own lines are untouched: Kalé's news line still says "the castle on the cliffs". N1's sheet asks the
+  owner whether to name those too.
