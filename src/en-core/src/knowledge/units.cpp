@@ -162,6 +162,7 @@ struct Reader {
     p.silent = t["silent"].value_or(false);
     p.link = strings_at(t, "link");
     p.line = line_of(t);
+    p.at = where;
     if (!is_slug(p.id, 32)) error(p.line, where + ".id", "must be a slug of at most 32 characters");
     if (p.id == "base") error(p.line, where + ".id", "base is the name of the parent's own text");
     if (p.spoiler < parent_spoiler) error(p.line, where + ".spoiler", "at least its parent's");
@@ -180,6 +181,7 @@ struct Reader {
       v.spoiler = p.spoiler;
       v.text = t["text"].value_or(std::string());
       v.line = p.line;
+      v.at = where;
       p.versions.push_back(std::move(v));
     }
     if (versions != nullptr) {
@@ -193,6 +195,7 @@ struct Reader {
         v.text = vt["text"].value_or(std::string());
         v.lexicon = strings_at(vt, "lexicon");
         v.line = line_of(vt);
+        v.at = vat;
         if (v.spoiler < p.spoiler) error(v.line, vat + ".spoiler", "at least its part's");
         check_text(vt, vat, cap);
         p.versions.push_back(std::move(v));
@@ -210,12 +213,14 @@ struct Reader {
     p.when.line = line_of(t);
     p.spoiler = spoiler;
     p.line = line_of(*t.get("text"));
+    p.at = where;
     KnVersion v;
     v.when.source = {"true"};
     v.when.line = p.line;
     v.spoiler = spoiler;
     v.text = t["text"].value_or(std::string());
     v.line = p.line;
+    v.at = where;
     p.versions.push_back(std::move(v));
     return p;
   }
@@ -266,6 +271,7 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     e.drafted = et["drafted"].value_or(std::string());
     e.review = et["review"].value_or(std::string());
     e.line = line_of(et);
+    e.at = where;
     const std::string prefix = "lore." + at.category + "." + at.subcategory + ".";
     if (e.id.rfind(prefix, 0) != 0 || !is_slug(std::string_view(e.id).substr(prefix.size()), 32)) {
       r.error(e.line, where + ".id", "must be lore.<category>.<subcategory>.<slug>, as its file is named");
@@ -314,6 +320,7 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
       s.link = strings_at(st, "link");
       s.over = st["over"].value_or(std::string());
       s.line = line_of(st);
+      s.at = where;
       if (!is_slug(s.id, 32)) r.error(s.line, where + ".id", "must be a slug of at most 32 characters");
       if (!ids.insert(s.id).second) r.error(s.line, where + ".id", "is not unique in its file");
       const auto only = [&](const char* key, const char* whose) {
@@ -486,25 +493,23 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   }
 
   // References, once every file is read: an entry or a part, never a version (a `#` names a part).
+  const char* const kNames = "]: names no entry or part of the library";
   for (const LoreEntry& e : out.entries) {
     for (std::size_t i = 0; i < e.see.size(); ++i) {
-      if (!resolves(out, e.see[i])) errors.add(e.file, e.line, "see[" + std::to_string(i) + "]: names no entry or part of the library");
+      if (!resolves(out, e.see[i])) errors.add(e.file, e.line, e.at + ".see[" + std::to_string(i) + kNames);
     }
   }
   for (const NpcKnowledge& n : out.npcs) {
     for (const Segment& s : n.segments) {
-      const std::string where = "segment " + s.id;  // an id is a slug of ours, safe to show
       for (std::size_t i = 0; i < s.link.size(); ++i) {
-        if (!resolves(out, s.link[i])) errors.add(n.file, s.line, where + ".link[" + std::to_string(i) + "]: names no entry or part of the library");
+        if (!resolves(out, s.link[i])) errors.add(n.file, s.line, s.at + ".link[" + std::to_string(i) + kNames);
       }
       for (const KnPart& p : s.parts) {
         for (std::size_t i = 0; i < p.link.size(); ++i) {
-          if (!resolves(out, p.link[i])) {
-            errors.add(n.file, p.line, where + ".part " + p.id + ".link[" + std::to_string(i) + "]: names no entry or part of the library");
-          }
+          if (!resolves(out, p.link[i])) errors.add(n.file, p.line, p.at + ".link[" + std::to_string(i) + kNames);
         }
       }
-      if (!s.over.empty() && !resolves(out, s.over)) errors.add(n.file, s.line, where + ".over: names no entry or part of the library");
+      if (!s.over.empty() && !resolves(out, s.over)) errors.add(n.file, s.line, s.at + ".over: names no entry or part of the library");
     }
   }
   return out;

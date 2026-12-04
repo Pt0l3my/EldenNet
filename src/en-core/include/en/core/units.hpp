@@ -56,6 +56,7 @@ enum class UnitMode : std::uint8_t { Topic, Always };       // a `known` segment
 struct Criteria {
   std::vector<std::string> source;     // as written; never rendered
   std::vector<std::size_t> programs;   // Knowledge's compiled programs, one per criterion, once it has built
+  std::vector<std::uint8_t> reads;     // per criterion: the highest spoiler of the flags and world stages it reads
   bool given = false;                  // the file set it: a part without one takes ["true"]
   std::size_t line = 0;
 };
@@ -66,6 +67,7 @@ struct KnVersion {
   std::string text;
   std::vector<std::string> lexicon;
   std::size_t line = 0;
+  std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
 };
 
 // A part of an entry or of a segment. `versions` is never empty once read: a part with one `text` holds it as its one
@@ -81,6 +83,7 @@ struct KnPart {
   bool silent = false;       // `silent = true`: a state with no version holding is meant (KN4)
   std::vector<std::string> link;  // a segment's part only: library references
   std::size_t line = 0;
+  std::string at;  // its key in its file; its parent's for `base`
 };
 
 struct LoreEntry {
@@ -99,6 +102,7 @@ struct LoreEntry {
   std::string drafted, review;    // provenance (PL12)
   std::vector<KnPart> parts;      // never empty
   std::size_t line = 0;
+  std::string at;                 // "entry[i]", its key in its file
 
   [[nodiscard]] const KnPart* part(std::string_view id) const noexcept;
 };
@@ -128,6 +132,7 @@ struct Segment {
   std::optional<NewsRef> news;     // news only
   std::string over;                // known only: the library unit it stands in for while it is open (O180)
   std::size_t line = 0;
+  std::string at;                  // "segment[i]", its key in its file
 };
 
 struct NpcKnowledge {

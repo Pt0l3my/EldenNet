@@ -167,7 +167,13 @@ std::vector<Token> lex(std::string_view s) {
 }
 
 // Where a predicate is used: what it may name (W1: a world stage's `when` uses outcome flags and world() alone).
-enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie };
+// The knowledge files' criteria (proposal 0006 §4.4): the library's (flag, boss, stage, world, runes, journey; its
+// world() reads as knows() for the NPC that links it), a personal file's (flag, boss, stage, knows, region, runes,
+// journey, during, since), a `self` segment's (no region(): it is in the cached prefix) and a `news` segment's (no
+// knows(): it feeds known(P) itself).
+enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment };
+
+constexpr bool personal(Use u) { return u == Use::Segment || u == Use::SelfSegment || u == Use::NewsSegment; }
 
 // An alias (MEM §6.1): ^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,3}$, checked by hand (no static object: ARCH §3.1).
 bool is_alias(std::string_view s) {
@@ -198,6 +204,8 @@ struct KnowledgeBuilder {
   // Program slots: each predicate is compiled into programs_[slot]; `stage()` names a slot.
   std::map<std::pair<std::string, std::string>, std::size_t> stage_slot;  // (track or persona, step or stage) -> slot
   std::vector<std::vector<std::size_t>> deps;                             // slot -> the slots it reads
+  // The persona whose knowledge file is being compiled, for during() and since(); none for a character or the library.
+  const KnowledgePersona* subject = nullptr;
 
   std::size_t new_slot() {
     k.programs_.emplace_back();
@@ -224,6 +232,7 @@ struct KnowledgeBuilder {
     std::vector<Token> toks = lex(expr);
     std::size_t pos = 0;
     std::size_t atoms = 0;
+    int negated = 0;  // how many `!` stand over the term being read
     std::vector<Op> prog;
     std::string problem;
     std::size_t at = 0;
@@ -306,17 +315,52 @@ struct KnowledgeBuilder {
         prog.push_back(Op{Op::Code::Flag, static_cast<std::uint32_t>(*i)});
         return;
       }
-      if (name == "world") {
+      if (name == "world" || (name == "knows" && (use == Use::Segment || use == Use::SelfSegment))) {
         const auto a = string_arg();
         if (!a) return;
         expect(Token::Kind::RParen, "a call is not closed");
+        if (name == "world" && personal(use)) fail(t.col, "a personal file reads knows(), never world()");
         const auto i = world_index(*a);
         if (!i) {
-          fail(t.col, "world() names no world stage");
+          fail(t.col, name == "world" ? "world() names no world stage" : "knows() names no world stage");
           return;
         }
         deps[slot].push_back(k.stage_when_[*i]);
+        if (use == Use::Library || name == "knows") {
+          // What an NPC has heard of is never read under `!`: not knowing is no fact of the land (W11).
+          if (negated > 0) {
+            fail(t.col, name == "world" ? "world() reads as knows() in the library, and never stands under ! (W11)"
+                                        : "knows() never stands under ! (W11)");
+          }
+          prog.push_back(Op{Op::Code::Knows, static_cast<std::uint32_t>(*i)});
+          return;
+        }
         prog.push_back(Op{Op::Code::World, static_cast<std::uint32_t>(*i)});
+        return;
+      }
+      if ((name == "during" || name == "since") && personal(use)) {
+        const auto a = string_arg();
+        if (!a) return;
+        expect(Token::Kind::RParen, "a call is not closed");
+        if (subject == nullptr) {
+          fail(t.col, "during() and since() read a persona's own stages, and this profile has none");
+          return;
+        }
+        std::optional<std::size_t> stage;
+        for (std::size_t i = 0; i < subject->stages.size(); ++i) {
+          if (subject->stages[i].id == *a) stage = i;
+        }
+        if (!stage) {
+          fail(t.col, "during() and since() name a stage of the file's own persona");
+          return;
+        }
+        // The stage must be one the strict rule settles (NPC §3.2): one that shows something of its own.
+        if (*stage != 0 && !subject->stages[*stage].shows) {
+          fail(t.col, "during() and since() name a stage that shows something of its own");
+          return;
+        }
+        deps[slot].push_back(subject->stages[*stage].when);
+        prog.push_back(Op{name == "during" ? Op::Code::During : Op::Code::Since, static_cast<std::uint32_t>(*stage)});
         return;
       }
       if (name == "region") {
@@ -324,6 +368,8 @@ struct KnowledgeBuilder {
         if (!a) return;
         expect(Token::Kind::RParen, "a call is not closed");
         if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        if (use == Use::Library) fail(t.col, "the library reads no region()");
+        if (use == Use::SelfSegment) fail(t.col, "a self segment is in the cached prefix, and reads no region()");
         const auto i = region_index(*a);
         if (!i) {
           fail(t.col, "region() names no region of regions.toml");
@@ -353,7 +399,9 @@ struct KnowledgeBuilder {
         return;
       }
       if (name == "knows") {
-        fail(t.col, "knows() belongs to the KB's requires, which v0.2 does not read");
+        fail(t.col, use == Use::Library       ? "the library knows no NPC: its world() reads as knows() for each NPC that links it"
+                    : use == Use::NewsSegment ? "a news segment feeds known(P), and never reads knows()"
+                                              : "knows() belongs to the KB's requires, which v0.2 does not read");
         return;
       }
       fail(t.col, "an unknown call");
@@ -366,7 +414,9 @@ struct KnowledgeBuilder {
       if (peek().kind == Token::Kind::Not) {
         const Token& t = take();
         if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        ++negated;
         unary(depth + 1);
+        --negated;
         prog.push_back(Op{Op::Code::Not, 0});
         return;
       }
@@ -446,6 +496,15 @@ Tri kleene_or(Tri a, Tri b) {
 
 }  // namespace
 
+// The NPC a knowledge file's criteria are read for (proposal 0006 §4.4): the stage whose content its prompt shows, and
+// the world stages it has heard of, each as surely as known(P) holds it.
+struct NpcEval {
+  bool tracked = false;          // a persona with a stage track; a character has none
+  std::size_t content = 0;       // its content stage: the last stage up to the active one that shows and whose when holds
+  std::size_t content_when = 0;  // that stage's program, for MEM §7.4
+  std::vector<std::optional<Certainty>> knows;  // per world stage
+};
+
 struct KnowledgeEval {
   const std::vector<std::vector<KnowledgeOp>>& programs;
   const std::vector<std::size_t>& stage_when;
@@ -454,6 +513,7 @@ struct KnowledgeEval {
   const Catalogue& catalogue;
   const FlagState& fs;
   std::vector<std::optional<Tri>> world;  // memo per world stage
+  const NpcEval* npc = nullptr;           // for knows(), during() and since(); none: no one knows, no stage holds
 
   Tri flag(std::size_t i) const { return fs.flag(i); }
 
@@ -497,6 +557,20 @@ struct KnowledgeEval {
         case KnowledgeOp::Code::World:
           st.push_back(world_stage(op.a));
           break;
+        case KnowledgeOp::Code::Knows: {
+          // It holds when the stage holds and this NPC has the news by some path of known(P); a stage that is
+          // Unknown stays Unknown, and hides.
+          const Tri w = world_stage(op.a);
+          const bool has = npc != nullptr && op.a < npc->knows.size() && npc->knows[op.a].has_value();
+          st.push_back(w != Tri::T ? w : has ? Tri::T : Tri::F);
+          break;
+        }
+        case KnowledgeOp::Code::During:
+          st.push_back(npc != nullptr && npc->tracked && npc->content == op.a ? Tri::T : Tri::F);
+          break;
+        case KnowledgeOp::Code::Since:
+          st.push_back(npc != nullptr && npc->tracked && npc->content >= op.a ? Tri::T : Tri::F);
+          break;
         case KnowledgeOp::Code::Not:
           if (!st.empty()) st.back() = kleene_not(st.back());
           break;
@@ -530,7 +604,13 @@ struct KnowledgeEval {
           if (!atoms_ok(op.a)) return false;
           break;
         case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
           if (!atoms_ok(stage_when[op.a])) return false;
+          break;
+        case KnowledgeOp::Code::During:
+        case KnowledgeOp::Code::Since:
+          // What settled the content stage must itself be verified.
+          if (npc == nullptr || !npc->tracked || !atoms_ok(npc->content_when)) return false;
           break;
         default:
           break;
@@ -950,6 +1030,20 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       if (!profile(r.id)) off.push_back(r.id);
     }
     k.files_ = read_knowledge_files(pack, region_keys, off, errors);
+    // A character: one stage of the caller's naming, where it stands, hearing everything.
+    for (const KnowledgeSubject& c : characters) {
+      if (std::any_of(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == c.id; })) continue;
+      KnowledgePersona info;
+      info.id = c.id;
+      info.home = c.home;
+      KnowledgePersona::StageInfo si;
+      si.at = c.at;
+      si.hears = "all";
+      si.when = b.new_slot();
+      k.programs_[si.when] = {KnowledgeOp{KnowledgeOp::Code::Const, 1}};
+      info.stages.push_back(std::move(si));
+      k.characters_.push_back(std::move(info));
+    }
     for (const NpcKnowledge& n : k.files_.npcs) {
       if (!profile(n.npc)) errors.add(n.file, 0, "npc: names no persona or character of the content");
     }
@@ -961,7 +1055,70 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   for (const Pending& pd : pending) b.compile(pd.slot, pd.when, pd.use, pd.file, pd.line, pd.key);
   std::vector<std::tuple<std::size_t, std::string, std::size_t, std::string>> where;
   for (const Pending& pd : pending) where.emplace_back(pd.slot, pd.file, pd.line, pd.key);
+  // The knowledge files' criteria (0006 §4.4): each of a level's list compiled on its own, by its file's kind.
+  std::vector<Criteria*> compiled;
+  const auto criteria = [&](Criteria& c, Use use, const std::string& file, const std::string& at) {
+    for (std::size_t i = 0; i < c.source.size(); ++i) {
+      const std::size_t slot = b.new_slot();
+      const std::string key = at + ".when[" + std::to_string(i) + "]";
+      b.compile(slot, c.source[i], use, file, c.line, key);
+      c.programs.push_back(slot);
+      where.emplace_back(slot, file, c.line, key);
+    }
+    compiled.push_back(&c);
+  };
+  const auto parts = [&](std::vector<KnPart>& ps, Use use, const std::string& file) {
+    for (KnPart& part : ps) {
+      criteria(part.when, use, file, part.at);
+      for (KnVersion& v : part.versions) criteria(v.when, use, file, v.at);
+    }
+  };
+  for (LoreEntry& e : k.files_.entries) {
+    criteria(e.when, Use::Library, e.file, e.at);
+    parts(e.parts, Use::Library, e.file);
+  }
+  for (NpcKnowledge& n : k.files_.npcs) {
+    const auto own = std::find_if(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == n.npc; });
+    b.subject = own != k.personas_.end() ? &*own : nullptr;
+    for (Segment& seg : n.segments) {
+      const Use use = seg.block == UnitBlock::Self ? Use::SelfSegment : seg.block == UnitBlock::News ? Use::NewsSegment : Use::Segment;
+      criteria(seg.when, use, n.file, seg.at);
+      parts(seg.parts, use, n.file);
+    }
+  }
+  b.subject = nullptr;
   if (errors.count() == 0) b.check_cycles(where);
+  // What each criterion reads: the highest spoiler of its flags and world stages, through stage().
+  if (errors.count() == 0) {
+    std::function<std::uint8_t(std::size_t, int)> reads = [&](std::size_t slot, int depth) -> std::uint8_t {
+      std::uint8_t most = 0;
+      for (const KnowledgeOp& op : k.programs_[slot]) {
+        switch (op.code) {
+          case KnowledgeOp::Code::Flag:
+            most = std::max(most, k.catalogue_.flags[op.a].spoiler);
+            break;
+          case KnowledgeOp::Code::Runes:
+            if (const auto i = op.a > 0 ? k.catalogue_.find("runes.ge" + std::to_string(op.a)) : std::nullopt) {
+              most = std::max(most, k.catalogue_.flags[*i].spoiler);
+            }
+            break;
+          case KnowledgeOp::Code::World:
+          case KnowledgeOp::Code::Knows:
+            most = std::max(most, k.stages_[op.a].spoiler);
+            break;
+          case KnowledgeOp::Code::Stage:
+            if (depth < 8) most = std::max(most, reads(op.a, depth + 1));
+            break;
+          default:
+            break;
+        }
+      }
+      return most;
+    };
+    for (Criteria* c : compiled) {
+      for (const std::size_t slot : c->programs) c->reads.push_back(reads(slot, 0));
+    }
+  }
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   return k;
@@ -1151,10 +1308,12 @@ std::vector<Known> Knowledge::known(std::size_t persona, const FlagState& fs, co
 std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagState& fs, const WorldView& view,
                                               std::span<const Seen> seen) const {
   std::vector<KnownLine> out;
-  if (persona >= personas_.size() || persona >= view.personas.size()) return out;
-  const KnowledgePersona& p = personas_[persona];
+  const KnowledgePersona* who = subject_at(persona);  // a persona, or a character past them
+  if (who == nullptr || (persona < personas_.size() && persona >= view.personas.size())) return out;
+  const KnowledgePersona& p = *who;
   if (p.stages.empty()) return out;
-  const KnowledgePersona::StageInfo& s = p.stages[std::min(view.personas[persona], p.stages.size() - 1)];
+  const std::size_t at_stage = persona < personas_.size() ? view.personas[persona] : 0;
+  const KnowledgePersona::StageInfo& s = p.stages[std::min(at_stage, p.stages.size() - 1)];
   KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::vector<std::optional<Tri>>(stages_.size())};
   for (std::size_t x = 0; x < stages_.size() && x < view.stages.size(); ++x) e.world[x] = view.stages[x];
 
@@ -1328,6 +1487,97 @@ KnowledgeView Knowledge::view(const FlagState& fs) const {
   v.world = derive(fs);
   for (std::size_t p = 0; p < personas_.size(); ++p) v.personas.push_back(ground(p, fs, v.world));
   return v;
+}
+
+// ---- The knowledge files' criteria, for an NPC at a state (proposal 0006 §4.4) ----
+
+std::optional<std::size_t> Knowledge::subject(std::string_view id) const noexcept {
+  for (std::size_t i = 0; i < personas_.size(); ++i) {
+    if (personas_[i].id == id) return i;
+  }
+  for (std::size_t i = 0; i < characters_.size(); ++i) {
+    if (characters_[i].id == id) return personas_.size() + i;
+  }
+  return std::nullopt;
+}
+
+const KnowledgePersona* Knowledge::subject_at(std::size_t subject) const noexcept {
+  if (subject < personas_.size()) return &personas_[subject];
+  if (subject - personas_.size() < characters_.size()) return &characters_[subject - personas_.size()];
+  return nullptr;
+}
+
+// One NPC at one state: its content stage and what it has heard of, and the evaluator that reads them.
+struct KnowledgeUnits {
+  const Knowledge& k;
+  NpcEval npc;
+  KnowledgeEval e;
+
+  KnowledgeUnits(const Knowledge& knowledge, std::size_t subject, const FlagState& fs, const WorldView& view,
+                 std::span<const Seen> seen)
+      : k(knowledge),
+        e{k.programs_, k.stage_when_, k.stages_, k.regions_, k.catalogue_, fs, std::vector<std::optional<Tri>>(k.stages_.size())} {
+    for (std::size_t x = 0; x < k.stages_.size() && x < view.stages.size(); ++x) e.world[x] = view.stages[x];
+    npc.knows.assign(k.stages_.size(), std::nullopt);
+    // The content stage (NPC §3.2's strict rule): the last stage up to the active one that shows something of its
+    // own and whose when holds; a stage that only restricts takes the one before it, and the base stage always holds.
+    if (subject < k.personas_.size() && subject < view.personas.size() && !k.personas_[subject].stages.empty()) {
+      const KnowledgePersona& p = k.personas_[subject];
+      npc.tracked = true;
+      npc.content_when = p.stages[0].when;
+      const std::size_t active = std::min(view.personas[subject], p.stages.size() - 1);
+      for (std::size_t i = 1; i <= active; ++i) {
+        if (p.stages[i].shows && e.run(p.stages[i].when) == Tri::T) {
+          npc.content = i;
+          npc.content_when = p.stages[i].when;
+        }
+      }
+    }
+    for (const KnownLine& l : k.known_lines(subject, fs, view, seen)) {
+      if (l.known.item.rfind("w:", 0) != 0) continue;
+      for (std::size_t x = 0; x < k.stages_.size(); ++x) {
+        if (k.stages_[x].id == std::string_view(l.known.item).substr(2)) npc.knows[x] = l.known.certainty;
+      }
+    }
+    e.npc = &npc;
+  }
+  KnowledgeUnits(const KnowledgeUnits&) = delete;
+  KnowledgeUnits& operator=(const KnowledgeUnits&) = delete;
+
+  CriteriaView level(const Criteria& c, std::uint8_t spoiler) {
+    CriteriaView out;
+    for (std::size_t i = 0; i < c.programs.size(); ++i) {
+      const std::size_t slot = c.programs[i];
+      const Tri v = e.run(slot);
+      const std::uint8_t reads = i < c.reads.size() ? c.reads[i] : std::uint8_t{3};
+      // O173: at a spoiler of 2 or more each criterion passes MEM §7.4 on its own.
+      const bool holds = v == Tri::T && (std::max(spoiler, reads) < 2 || e.atoms_ok(slot));
+      out.each.push_back(v);
+      out.holds.push_back(holds);
+      if (!holds) continue;
+      // No surer than the weakest of the news it reads.
+      std::optional<Certainty> cap;
+      for (const KnowledgeOp& op : k.programs_[slot]) {
+        if (op.code != KnowledgeOp::Code::Knows || !npc.knows[op.a]) continue;
+        cap = cap ? std::max(*cap, *npc.knows[op.a]) : *npc.knows[op.a];
+      }
+      if (!out.open) {
+        out.cap = cap;
+      } else if (!cap) {
+        out.cap = std::nullopt;
+      } else if (out.cap) {
+        out.cap = std::min(*out.cap, *cap);
+      }
+      out.open = true;
+    }
+    return out;
+  }
+};
+
+CriteriaView Knowledge::criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
+                                 std::uint8_t spoiler, std::span<const Seen> seen) const {
+  KnowledgeUnits u(*this, subject, fs, view, seen);
+  return u.level(c, spoiler);
 }
 
 std::string you_now(const proto::Meter& hp, bool fighting, bool self_awareness) {

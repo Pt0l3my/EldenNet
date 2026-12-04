@@ -218,10 +218,10 @@ struct KnowledgeView {
 
 // What Knowledge compiles (knowledge.cpp): a predicate as a program in postfix order, and each persona's stages and ties.
 struct KnowledgeOp {
-  enum class Code : std::uint8_t { Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or };
+  enum class Code : std::uint8_t { Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since };
   Code code = Code::Const;
   std::uint32_t a = 0;  // Const: 0 or 1; Flag: the alias; Runes, Journey: n; Region: the region; Stage: its program;
-                        // World: the world stage
+                        // World, Knows: the world stage; During, Since: a stage of the file's own persona
 };
 
 struct KnowledgePersona {
@@ -279,6 +279,18 @@ inline constexpr std::size_t kKnownMax = 24;         // MEM §12.5
 inline constexpr std::size_t kStandingLinesMax = 4;  // MEM §12.6
 inline constexpr std::size_t kStandingTokensMax = 200;
 
+// How one level's criteria stand for an NPC at a state (proposal 0006 §4.4): each criterion in three values, which of
+// them open the level (True, and by MEM §7.4 on its own where the spoiler asks: O173), and how surely the level is
+// held at most: the surest among the criteria that hold, each no surer than the NPC holds the news it reads.
+struct CriteriaView {
+  std::vector<Tri> each;
+  std::vector<bool> holds;
+  bool open = false;             // any one holds (Unlock mode: only True opens)
+  std::optional<Certainty> cap;  // none: the criteria that hold read no news, and cap nothing
+
+  friend bool operator==(const CriteriaView&, const CriteriaView&) = default;
+};
+
 // A profile with no stage track (a character, NPC §4.5): what Knowledge needs of it until the pack reads the index.
 struct KnowledgeSubject {
   std::string id;
@@ -306,6 +318,10 @@ class Knowledge {
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
   [[nodiscard]] const KnowledgeFiles& knowledge_files() const noexcept { return files_; }
+  // The NPCs knowledge is read for: the personas, by the pack's index, then the characters. known(), known_lines() and
+  // criteria() take a subject; a character has no stage track, hears everything and stands where it was named.
+  [[nodiscard]] std::size_t subjects() const noexcept { return personas_.size() + characters_.size(); }
+  [[nodiscard]] std::optional<std::size_t> subject(std::string_view id) const noexcept;
 
   // A flag state with no frame: every alias Unknown.
   [[nodiscard]] FlagState unread() const;
@@ -330,6 +346,11 @@ class Knowledge {
                                  std::span<const Seen> seen = {}) const;
   [[nodiscard]] KnowledgeView view(const FlagState& fs) const;
 
+  // One level's criteria (a `when` of the knowledge files, compiled by build) for a subject at a state, at the
+  // unit's effective spoiler: the highest along its chain.
+  [[nodiscard]] CriteriaView criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
+                                      std::uint8_t spoiler, std::span<const Seen> seen = {}) const;
+
   // An item's `short`, its boss (`slew:<boss>` links) and regions; empty when it names nothing.
   [[nodiscard]] std::string short_of(std::string_view item) const;
   // MEM §12.6: the items known now and absent from world_seen, in block 5b's selection order (own affairs, then tied,
@@ -352,6 +373,8 @@ class Knowledge {
 
  private:
   friend struct KnowledgeBuilder;
+  friend struct KnowledgeUnits;
+  [[nodiscard]] const KnowledgePersona* subject_at(std::size_t subject) const noexcept;
   [[nodiscard]] std::optional<std::size_t> step_of(std::string_view track, std::string_view step) const;
 
   Catalogue catalogue_;
@@ -362,6 +385,7 @@ class Knowledge {
   std::vector<std::size_t> stage_when_;             // per world stage: its program
   std::vector<std::vector<std::size_t>> step_when_;  // per track, per step
   std::vector<KnowledgePersona> personas_;
+  std::vector<KnowledgePersona> characters_;  // profiles with no stage track: one stage of the caller's naming
   KnowledgeFiles files_;
 };
 

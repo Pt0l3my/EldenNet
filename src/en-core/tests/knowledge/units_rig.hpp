@@ -53,6 +53,40 @@ inline UnitsWorld units_world() {
   return UnitsWorld{std::move(*pack), std::move(*k)};
 }
 
+// The fixtures' world once `change` has had its files.
+template <typename Change>
+UnitsWorld units_world_with(Change&& change) {
+  std::vector<ContentFile> files = units_files();
+  change(files);
+  auto pack = load_content(files);
+  REQUIRE_MESSAGE(pack.has_value(), (pack ? std::string() : describe(pack.error().front())));
+  const std::vector<KnowledgeSubject> characters = units_characters();
+  auto k = Knowledge::build(*pack, characters);
+  REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+  return UnitsWorld{std::move(*pack), std::move(*k)};
+}
+
+// A fixture flag state by name (tests/fixtures/flagstates/): every alias verified.
+inline FlagState units_state(const UnitsWorld& w, const std::string& name) {
+  auto fs = w.knowledge.fixture(test_file("tests/fixtures/flagstates/" + name + ".toml"));
+  REQUIRE_MESSAGE(fs.has_value(), name);
+  return *fs;
+}
+
+// The same state with one alias left unverified: it reads Unknown whatever its bit says (MEM §6.4).
+inline FlagState unverified(const UnitsWorld& w, FlagState fs, std::string_view alias) {
+  const auto i = w.knowledge.catalogue().find(alias);
+  REQUIRE_MESSAGE(i.has_value(), alias);
+  fs.verified[*i] = 0;
+  return fs;
+}
+
+inline std::size_t units_subject(const UnitsWorld& w, std::string_view id) {
+  const auto s = w.knowledge.subject(id);
+  REQUIRE_MESSAGE(s.has_value(), id);
+  return *s;
+}
+
 // What Knowledge::build says of the fixtures' files once `change` has had them, as text.
 template <typename Change>
 std::vector<std::string> units_errors(Change&& change, bool with_characters = true) {
