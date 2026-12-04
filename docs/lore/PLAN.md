@@ -614,3 +614,34 @@ is removed; nothing else moved: the unlock golden and both jobpacks are byte-ide
 
 **Open with the owner: O192**, the cap of 64 library links to a character's file. Recommended: 128 now, and a
 shared set of common units asked again with the roster's first batch.
+
+## 22. O192 answered: 128 links; K2, the general ground Kalé takes (2026-12-04)
+
+**O192.** Told that the limit would be raised from 64 to 128 library lines per character unless they said
+otherwise (the recommended answer), the owner wrote "carry on". `kLinkedUnitsMax` is 128, the loader's message is
+built from it, and its test holds the boundary (fifteen further entries of eight parts stay within it beside the
+fixture's own links; seventeen pass it). Proposal 0006 §5 and MEM §12 say 128. The other half of the
+recommendation, a shared set of common units that many files could take by one link, is asked again with the
+roster's first batch, when there is more than one file to show what is common.
+
+**K2: Kalé takes the general ground he had no room for.** Thirty-eight lines, to 99 of 128: the church he camps in
+and its anvil; the beasts of the road and the walking dead, as fact; how the faith buries its dead, how folk pray
+and grace as those who are not Tarnished know it, as fact; and, as rumour, Caelid's beasts and fires, what his
+Tarnished customers tell (the Hold, the Fingers and their maidens, the gold light, the ashes, that there are
+recusants) and the wonders travellers speak of (sorcery, the lesser trees, dragons, the living jars). Two lines are
+at spoiler 1 and wait for the first Great Rune. The sheet, `docs/lore/reviews/K2-kale-general.md`, lists every
+line and what was left out on purpose; Lore reviewed it under O194, with no doubt to raise.
+
+**A rule found while checking.** A part answers to its entry's topics as well as its own, and at an equal score
+the higher priority wins; so the new rumour of the lesser trees took the Erdtree's own line on "the great tree" in
+two C14 items until its segment ranked below B6's. A segment of general ground now ranks at or below the segment
+that holds the local line or the entry's first line (the kit, §4 step 5). With that, no C11 or C14 item moves and
+no prompt golden changes. No lint enforces it: Kalé's `back_way` ranks its part above its entry's first line on
+purpose (what he tells a customer who has come back), so the order is the author's to choose and the job packs'
+to show.
+
+**One search word tightened.** `guidance#rest` was found by "rest" and "gathers", which are said of other things;
+it is found by "resting", "to rest", "can rest" and "site of grace" now. The text and B2's review stand.
+
+**Next.** More general ground at spoiler 0 and 1, ahead of the roster. Spoiler 2 and above, and the v0.5
+personas' files, still wait for the in-game check of flags (S14.1.d) and the personas.
