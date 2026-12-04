@@ -176,3 +176,12 @@ topic = "smith"
 [[alias]]
 says  = ["plague", "pestilence"]
 topic = "rot"
+
+# B9: peoples apart and the land at war.
+[[alias]]
+says  = ["astrology", "stargazing"]
+topic = "stargazer"
+
+[[alias]]
+says  = ["catapult", "bolt-thrower"]
+topic = "ballista"
