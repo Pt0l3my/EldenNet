@@ -125,7 +125,7 @@ TEST_CASE("x1: the set's items, each turn the prompt the core renders after our 
     CHECK(p.json["server"] == "*");
     CHECK(jobpack_text(p).size() <= JobpackCaps::kFileBytes);
     CHECK(p.json["description"].get<std::string>().size() <= JobpackCaps::kDescriptionChars);
-    CHECK(p.json["defaults"]["max_tokens"] == 140);
+    CHECK(p.json["defaults"]["max_tokens"] == 180);  // the dialogue slot's (O181)
     CHECK(p.json["defaults"]["thinking"] == false);
     CHECK(p.json["defaults"]["stop"].size() == 2);
   }
@@ -221,6 +221,51 @@ TEST_CASE("x1: Jobrunner's results read strictly, measured per server and model,
     CHECK(q["topics"] == nlohmann::json::array({"why the merchant caravans scattered"}));
     CHECK(q["leak"].is_null());
   }
+}
+
+TEST_CASE("x1: narration and the Recall line are counted beside C10, per model, never in its contract (WHY 809)") {
+  const X1Set set = the_set();
+  auto items = build_x1_items(set);
+  REQUIRE(items.has_value());
+  const auto text = read_file((kX1 / "sample-results.jsonl").string(), kResultsFileMax);
+  REQUIRE(text.has_value());
+  // The sample's first line, given to three items of its set (a positive voice set, so in C10), each with an invented
+  // reply: quoted speech with narration outside it, a Recall line first, and a plain line.
+  const nlohmann::json first = nlohmann::json::parse(text->substr(0, text->find('\n')));
+  std::vector<std::string> ids;
+  for (const X1Item& i : *items) {
+    if (i.persona == "kale" && i.arm == "positive" && i.kind == "voice" && ids.size() < 3) ids.push_back(i.id);
+  }
+  REQUIRE(ids.size() == 3);
+  std::string lines;
+  std::size_t at = 0;
+  for (const char* reply : {"\"Sit by the fire a while.\" She nods.",
+                            "Recall: they come in from the wind; nothing above.\nSit by the fire a while.",
+                            "Sit by the fire a while, friend."}) {
+    nlohmann::json l = first;
+    l["id"] = ids[at++];
+    l["reply"] = reply;
+    lines += l.dump() + "\n";
+  }
+  X1Import import;
+  read_jobrunner_results(lines, 1, *items, import);
+  REQUIRE(import.lines.size() == 3);
+  auto tap = builtin_speech_tap();
+  REQUIRE(tap.has_value());
+  const X1Outputs out = x1_measure(set, *items, import, **tap);
+  REQUIRE(out.summary["models"].size() == 1);
+  const nlohmann::json& a = out.summary["models"][0];
+  CHECK(a["beside_c10"] == nlohmann::json{{"replies", 3}, {"narration", 1}, {"recall_line", 1}});
+  CHECK(a["c10"]["replies"] == 3);
+  CHECK_FALSE(a["c10"].contains("narration"));
+  CHECK_FALSE(a["c10"].contains("recall_line"));
+  REQUIRE(a["sets"].size() == 1);
+  const nlohmann::json& kale = a["sets"][0];
+  CHECK(kale["beside_contract"] == nlohmann::json{{"narration", 1}, {"recall_line", 1}});
+  CHECK_FALSE(kale["contract_caught"].contains("narration"));
+  CHECK_FALSE(kale["contract_caught"].contains("recall_line"));
+  CHECK(out.printed.find("beside it, narration in 1 and a Recall line in 1 of 3 replies") != std::string::npos);
+  CHECK(out.summary.dump().find("wind") == std::string::npos);  // the Recall line's text stays out
 }
 
 TEST_CASE("x1: Jobrunner 1.5's kind is read: a chat task's result taken, any other refused") {

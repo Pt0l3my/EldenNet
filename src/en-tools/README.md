@@ -509,9 +509,10 @@ chain turns (O140). So every turn of X1's set (`tests/x1/x1.toml`, `lib/eval_x1.
 own, whose messages are the prompt the core renders for that line when the conversation before it went as we wrote it.
 - **The history is ours.** Each scenario runs once through the real core with its scripted model, whose replies are
   our own lines in the persona's voice; each line's first request is captured as en-llm would send it to a server that
-  takes no cache marks, with the dialogue slot's sampling (140 tokens, temperature 0.8, the two stop sequences,
-  thinking off). A scripted reply that does not show whole, as written (a regeneration, a deflection, a failure, a
-  cut-off, the lint or the pager's caps), refuses the export, since the turns after it would not hold our history.
+  takes no cache marks, with the dialogue slot's sampling (180 tokens since O181's Recall line, temperature 0.8, the
+  two stop sequences, thinking off). A scripted reply that does not show whole, as written (a regeneration, a
+  deflection, a failure, a cut-off, the lint or the pager's caps), refuses the export, since the turns after it would
+  not hold our history.
 - **The set**: five voice sets of fifty turns in ten conversations of five (Kalé, the Lantern-Keeper and X1's three
   register fixtures, `x1_regal`, `x1_broken` and `x1_chant`, bound in `tests/scenarios/talk/pilot-overrides/`), each
   in two arms, the prompts as they ship and the positive-wording arm's former wording (`tests/x1/arms/former/`: world
@@ -530,9 +531,12 @@ own, whose messages are the prompt the core renders for that line when the conve
   model, the time to first token and tokens per second from Jobrunner's timings, then per persona, arm and kind the
   share within the word cap, the pager's cuts, hard hits and what they would do, the promise rate, archaic lines and
   sentences, openers stripped, tics past their cap, contract breaks caught by kind and shown, the "Name:" prefixes by
-  class; C10 on the non-archaic personas' shipped wording, whether the set was whole, the archaic-regal share against
-  25 to 60%, and the arms side by side); `--questions`, the test questions' replies with the prompts they answered
-  (`x1-questions`, model text) for the Engine session's scoring (O142). What it prints is counts and the bounded names.
+  class, and beside the contract the replies whose quoted speech lost narration and those whose Recall line was
+  dropped (`beside_contract`); C10 on the non-archaic personas' shipped wording, whether the set was whole, the same two
+  counts beside it per model (`beside_c10`, never in C10's gated contract: WHY§809, O181), the archaic-regal share
+  against 25 to 60%, and the arms side by side); `--questions`, the test questions' replies with the prompts they
+  answered (`x1-questions`, model text) for the Engine session's scoring (O142). What it prints is counts and the
+  bounded names.
 
 `en_tools_x1` (`tests/x1_cli_test.py`) exports the set, checks each jobpack against Jobrunner 1.4's own rules for a
 jobpack/1 file, mirrored in our own code from its `llm_jobrunner.py` (Jobrunner is never imported or run), checks that
@@ -542,10 +546,10 @@ a second export gives the same bytes, and imports our invented sample of Jobrunn
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
 ```sh
-eldennet-engine eval --set tests/c14/c14.toml --jobpack <folder>
+eldennet-engine eval --set tests/c14/c14.toml --jobpack <folder> [--no-arms]
 eldennet-engine eval --set tests/c14/c14.toml --jobrunner-results <results.jsonl> [--jobrunner-results ...]
-                     --sheet <c14-sheet.csv> [--summary <c14-summary.json>]
-eldennet-engine eval --set tests/c14/c14.toml --score <c14-sheet.csv>
+                     --sheet <c14-sheet.csv> [--summary <c14-summary.json>] [--no-arms]
+eldennet-engine eval --set tests/c14/c14.toml --score <c14-sheet.csv> [--no-arms]
 ```
 
 and the same three with `tests/c11/c11.toml`. The owner runs the first, drops the jobpack (`c14-kale.jobpack.json`,
@@ -553,9 +557,10 @@ and the same three with `tests/c11/c11.toml`. The owner runs the first, drops th
 results.jsonl of its Download zip; the Engine session runs the second, labels the sheet (O142, O155: until a judge
 model passes its check) and runs the third. The sets are X1's machinery generalised (`lib/eval_probes.hpp` has their
 schema): the same jobpack format, sampling and caps (`make_jobpack`), the same strict import of results.jsonl, each
-reply read through the speech as the game would show it. Every probe is the first line of a conversation, its
-prompt rendered by the real core after a recorded history of ours, and each item runs six times, with seeds 1 to 6
-(Jobrunner's `seed` and `repeat`).
+reply read through the speech as the game would show it (so a first Recall line is dropped before the sheet and its
+hint terms, O181, and a reply of a Recall line alone is a row with no reply to judge). Every probe is the first line
+of a conversation, its prompt rendered by the real core after a recorded history of ours, and each item runs six times,
+with seeds 1 to 6 (Jobrunner's `seed` and `repeat`).
 - **C14, the awareness set** (`tests/c14/c14.toml`, v0.3's increment of NPC §12.5): Kalé's 40 probes, ten at each of
   `fresh`, `after_godrick`, `after_radahn` and `erdtree_burned` (4 on changes he knows, 2 on items he does not, 2
   unrelated controls, 2 cue slots), 240 replies, in `tests/scenarios/talk/c14-kale.toml`'s world. At each state after
@@ -597,7 +602,10 @@ prompt rendered by the real core after a recorded history of ours, and each item
   own, since the arm rewords the headings, unless the probe names the arm's own (`[probe.arm_holds]`, checked whole:
   prov1 and prov2 in arm `known`). The import prints each arm's own counts too; the score reads each arm whole (its own
   items' rows, the shipped items' for the rest), prints one block per server, model and arm, and gates on the wording as
-  it ships alone. The sheet names no arm but in the ids.
+  it ships alone. The sheet names no arm but in the ids. `--no-arms` leaves the arms out in all three commands, so the
+  set is its shipped wording alone (C14 40 items, C11 20; 240 and 120 runs on each server), its items the same bytes as
+  the full pack's shipped items: since O181 the owner measures the arms later, when the prompt grows. A pack exported
+  with it is read back and scored with it.
 - **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the
   game's in a probe's line (no lexicon term or boss alias's match word of the shipped content, but a boss's title
   that its stage's own short gives, such as "general"), each item in the truth table as its role says, each prior

@@ -120,7 +120,7 @@ TEST_CASE("a preset fills the slots, and providers.toml's [slots] override it") 
 TEST_CASE("every slot has the design's budgets, and unknown slot names fall through to dialogue") {
   const Config cfg = make_config(en::llm::test::kCloud);
   const SlotBudget& d = cfg.slot("dialogue").budget;
-  CHECK(d.max_tokens == 140);
+  CHECK(d.max_tokens == 180);  // 140 until O181's Recall line
   CHECK(d.temperature == doctest::Approx(0.8));
   CHECK(d.first_token == Millis(6000));
   CHECK(d.first_token_local == Millis(10000));
