@@ -1,0 +1,21 @@
+# Research note: peoples / sorcerers
+
+For `knowledge/lore/peoples/sorcerers.toml` (B9). Rests on the primer's `peoples.sorcerers`. Ids are
+`lore-note:peoples.sorcerers.<section>`. The craft is `powers/sorcery`'s; the academy on its rock, with its gates
+shut, is `places/liurnia`'s (`lake_country#academy`, level 0).
+
+### academy_folk: the academy's sorcerers
+- **Held to be so:**
+  - [GK s0] The academy trains sorcerers, and its gates are shut to strangers.
+  - [GK s0] Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that
+    they belong to.
+  - [GK s1] The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+- **Who would know it, and from when:** the lake country and anyone who has met a sorcerer; the war of the lake is
+  told once the journey is under way (one Great Rune held).
+- **Versions:** none.
+- **Leaves out:** the royal house's name and its people (figures: carian); the academy's head and what became of her
+  (level 2); the masters the schools are named for; the sorcerers cast out and why.
+- **Test questions:** who rules the academy; why it shut.
+- **Lexicon:** none ("academy" is written small here).
+- **Later (2026-12-04):** the first line read "and sends few of them out", the primer's own count. The Engine
+  session asked what holds it; what is seen is an academy whose gates are shut to strangers, so the line says that.

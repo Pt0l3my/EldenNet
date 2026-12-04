@@ -10,6 +10,11 @@ written from. Notes are never shipped and never reach a prompt.
   paraphrased. A note says what is so in the land, plainly, as we would explain it to a friend.
 - **Names** of characters are spelled as the design's documents already spell them. A note that needs a name the
   documents do not hold describes the thing instead ("a recusant's quarry in Altus").
+  **The personas' names are free to use** (owner, 2026-12-04: "I would like to give freedom with names, make the
+  LLM aware which part is the name and the rest is title, and it can choose to use it or just mention name"). A line
+  may name Kalé, Boc, Blaidd, Alexander, Patches and Varré. A character's data holds the name and the title apart,
+  the prompt says which is which, and the speaker chooses; our own lines use the plain name, each at the spoiler
+  level where it is learnt. A name or a title is a name only: nothing else the game says of the character is used.
 - **Places are named as the game's map names them** (owner, 2026-12-04: "I see no issues naming places, that's not
   a secret and player can see them on map and hear from NPCs", and a large region's subareas may be named to be
   specific). A region's name joins the public lexicon; a site's name goes in its entry's own `lexicon`. A name is a
@@ -101,9 +106,9 @@ as the batches show. A subcategory is a file, so its key is lowercase, at most 3
 | `figures` | By house or allegiance: `golden_lineage`, `carian`, `redmane`, `capital`, `manor`, `haligtree`, `blood`, `roundtable`, `wanderers`, `ancients` |
 | `history` | By age: `before_the_tree`, `age_of_the_tree`, `night_of_knives`, `shattering`, `stalemate`, `journey` |
 | `powers` | `grace`, `erdtree`, `ring_and_runes`, `golden_order`, `fingers`, `death`, `moon_and_stars`, `rot`, `blood`, `frenzy`, `giants_flame`, `dragons`, `sorcery`, `spirits`, `crucible`, `sleep` |
-| `beasts` | By kind: `wolves_and_hounds`, `birds`, `bears`, `dragons`, `the_dead`, `rot_born`, `shore_and_marsh`, `giants_kin`, `spirit_beasts`, `vermin` |
+| `beasts` | By kind: `wolves_and_hounds`, `birds`, `bears`, `dragons`, `the_dead`, `rot_born`, `shore_and_marsh`, `giants_kin`, `spirit_beasts`, `vermin`, `grazers` |
 | `things` | `arms`, `armour`, `relics`, `runes_and_coin`, `flasks`, `crafts`, `ashes`, `keys_and_tokens`, `glintstone` |
-| `customs` | `trade`, `faith`, `burial`, `roads`, `war`, `oaths`, `festivals`, `sayings` |
+| `customs` | `trade`, `faith`, `burial`, `roads`, `law`, `war`, `oaths`, `festivals`, `sayings` |
 
 `history/journey` holds what the land says of the present journey's great events only as lore (how folk speak of a
 fallen castle a season on); the events themselves stay world stages and news, which are `known(P)`'s (the owner's

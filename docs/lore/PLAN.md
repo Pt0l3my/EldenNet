@@ -645,3 +645,74 @@ it is found by "resting", "to rest", "can rest" and "site of grace" now. The tex
 
 **Next.** More general ground at spoiler 0 and 1, ahead of the roster. Spoiler 2 and above, and the v0.5
 personas' files, still wait for the in-game check of flags (S14.1.d) and the personas.
+
+## 23. B8: the land's ways and works (2026-12-04)
+
+**Seven entries, 18 units, at spoiler 0 and 1**, each from its research note: the trolls (`peoples/giants`), the
+scarlet rot as a sickness (`powers/rot`), the Evergaols (`customs/law`), smithing, the mine tunnels and what
+travellers make (`things/crafts`), the roads by night (`customs/roads`), the roadside churches
+(`customs/faith`), and the wild herds (`beasts/grazers`). Forty-six entries in thirty-eight files. `customs/law`
+and `beasts/grazers` are added to the kit's first plan of subcategories; `things` has its first file. Two units
+wait for the first Great Rune (how the rot came; the trolls' side in the giants' war); no one is named, and
+"Evergaol" is the map's word (O191).
+
+**Reviewed by Lore (O194)**, on `docs/lore/reviews/B8-ways-and-works.md`. Six lines were reworded in the review
+because each said more than anything holds (a cause, a number, a history that was ours): the sheet lists them. It
+is B7's fault of the singing bats again, so the review now asks of every clause "what holds this?" before the
+build, not after a peer's question.
+
+**Kalé links fifteen** (114 of 128): the herds, the trolls, the night roads, the churches, smithing and making as
+fact; the rot as a sickness and the gaols as rumour. His new segment and links rank at or below the local lines.
+No C11 or C14 item moves, no prompt golden changes, and the unlock golden only gains.
+
+**The cap again.** One file is at 114 of 128 after two batches of general ground, which is the case for O192's
+(c): a shared set of common units that a file takes by one link. It goes to the owner with the roster's first
+batch, as agreed; until then Kalé's remaining room is kept for what is his own.
+
+**Next.** General ground still to write at spoiler 0 and 1: the lake country's and the peninsula's own customs,
+the sorcerers and the clergy as peoples, war as the land wages it now. Spoiler 2 and above, and the v0.5
+personas' files, wait for the in-game check of flags (S14.1.d) and the personas.
+
+## 24. B9: peoples apart and the land at war (2026-12-04)
+
+**Six entries, 15 units, at spoiler 0 and 1**: the academy's sorcerers (`peoples/sorcerers`), the omens
+(`peoples/omens`), the albinaurics (`peoples/albinaurics`), how the hosts hold their ground (`customs/war`), the
+drifting jellyfish and the Tarnished's steed (`beasts/spirit_beasts`), and the stars and the moon
+(`powers/moon_and_stars`). Fifty-two entries in forty-four files. Seven units wait for the first Great Rune; no
+one is named. Reviewed by Lore (O194) on `docs/lore/reviews/B9-peoples-apart.md`; two lines were reworded there.
+
+**Nobody links them.** Kalé keeps his room, so nothing a character says changes: the unlock golden and both job
+packs are unchanged. With B7's unlinked units these wait for the roster, which is where O192's (c) is asked.
+
+**Where the general ground stands.** At spoiler 0 and 1 the library now holds the first three regions and the
+two beyond as rumour, the Hold, twelve peoples, nine powers, six customs, nine kinds of beast, one file of things
+and the Shattering. What is left at these levels is thin without names (the houses under `figures`, the ages under
+`history`) or without the game's item names (`things`): both are questions for the owner when the roster needs
+them, not ground to write around. The next batches are better spent on the roster's first characters, once the
+personas arrive, than on more unlinked ground.
+
+**A seventh rewording in B8, after its merge.** The Engine session asked what holds "Few priests are left ... those
+who still pray do it alone" (`churches#priests`); nothing does, so the line says what is seen: most churches have no
+priest now, and stand open to whoever passes. The review's question caught six such clauses and missed this one.
+
+**Three more in B9, the same way.** "Sends few of them out", "Some Tarnished ride" and "Common folk cast them
+out" each claimed more than is held; the sheet lists what they say now. Two of the three came from the primer:
+a primer claim labelled GK is still to be asked "what holds this?" before it becomes a line.
+
+## 25. The five personas after Kalé: what waits on what (2026-12-04)
+
+The Engine session named the next work: knowledge files for Boc, Alexander, Blaidd, Patches and Varré, Boc first.
+Three things stand before a file can land:
+
+1. **The names** (asked 2026-12-04; answered the same day): "I would like to give freedom with names, make the LLM
+   aware which part is the name and the rest is title, and it can choose to use it or just mention name." So lines
+   may name the six; each character's data holds name and title apart (the persona files', so the Engine
+   session's), the prompt marks which is which, and the speaker chooses. Our own lines use the plain name.
+2. **A persona file for each** (the Engine session's): the loader reads a knowledge file only for an id that has a
+   profile. Stubs are asked for; the full files follow O193's answer.
+3. **A stage track** for anything that changes with a character's steps. Until then a file holds only what is true
+   of the character at every stage; the rest is listed in each note under "Waits". Later steps need S6.
+
+Boc's note and draft are in `docs/authoring/lore/npcs/boc.md`: his craft and his kin in his own words, nine links
+as fact and five as rumour (nineteen units), and what waits. Notes for NPC files live under `npcs/` beside the
+library's categories.
