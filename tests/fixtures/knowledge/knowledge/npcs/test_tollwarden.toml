@@ -22,7 +22,7 @@ text      = "The toll at the bridge is two coins for a traveller and four for a 
 id        = "bridge"
 when      = ["true"]
 certainty = "fact"
-link      = ["lore.places.limgrave.toll_bridge", "lore.peoples.tollfolk.wardens#trade"]
+link      = ["lore.things.test_bridge.toll_bridge", "lore.peoples.tollfolk.wardens#trade"]
 
 # Its own view of the watch once it has the news, in the library unit's place (O180): mistaken, and held as belief.
 [[segment]]
@@ -31,7 +31,7 @@ when      = ["knows('castle_fallen')"]
 certainty = "belief"
 spoiler   = 1
 topics    = ["watch", "guard"]
-over      = "lore.places.limgrave.toll_bridge#watch"
+over      = "lore.things.test_bridge.toll_bridge#watch"
 text      = "The castle's men will be back on the bridge before the season turns."
 
 # Talk of the road: linked as rumour, each unit as the library and this segment both allow.
@@ -40,7 +40,7 @@ id        = "talk"
 when      = ["true"]
 certainty = "rumour"
 priority  = 30
-link      = ["lore.places.limgrave.gully_ford", "lore.history.test_age.burning",
+link      = ["lore.things.test_bridge.gully_ford", "lore.history.test_age.burning",
              "lore.figures.strangers.waiting_stranger"]
 
 [[segment]]

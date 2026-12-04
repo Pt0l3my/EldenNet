@@ -20,7 +20,7 @@ namespace {
 constexpr std::array<const char*, 9> kByName = {"after_godrick", "after_mohg",   "after_morgott",  "after_radahn", "after_rykard",
                                                 "ashen",         "erdtree_burned", "fresh",        "two_runes"};
 
-const std::string kBridge = "knowledge/lore/places/limgrave.toml";
+const std::string kBridge = "knowledge/lore/things/test_bridge.toml";
 const std::string kAge = "knowledge/lore/history/test_age.toml";
 const std::string kWarden = "knowledge/npcs/test_tollwarden.toml";
 
@@ -92,7 +92,7 @@ TEST_CASE("KN: a finding reads rule, level, file, line and key in fixed words, a
 
 TEST_CASE("KN1: a stand-in for a unit its file does not link is a warning") {
   const std::vector<std::string> found =
-      lint_with({{kWarden, "over      = \"lore.places.limgrave.toll_bridge#watch\"", "over      = \"lore.peoples.tollfolk.wardens#oath\""}});
+      lint_with({{kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.peoples.tollfolk.wardens#oath\""}});
   CHECK_MESSAGE(finds(found, {"KN1 warn", "segment[2].over: stands in for a unit this file does not link"}), joined(found));
 }
 
@@ -121,8 +121,8 @@ TEST_CASE("KN3: a part or a version whose own criterion holds where its parent i
   }
   SUBCASE("a version") {
     const std::vector<std::string> found = lint_with(
-        {{kBridge, "id      = \"lore.places.limgrave.toll_bridge\"\nwhen    = [\"true\"]",
-          "id      = \"lore.places.limgrave.toll_bridge\"\nwhen    = [\"world('queen_fallen')\"]"}});
+        {{kBridge, "id      = \"lore.things.test_bridge.toll_bridge\"\nwhen    = [\"true\"]",
+          "id      = \"lore.things.test_bridge.toll_bridge\"\nwhen    = [\"world('queen_fallen')\"]"}});
     CHECK_MESSAGE(finds(found, {"KN3 warn", "entry[0].part[0].version[1].when: holds at after_godrick, where its part is closed"}),
                   joined(found));
     // A version of `true` narrows nothing, and is no finding.
@@ -148,11 +148,11 @@ TEST_CASE("KN4: gaps, dead versions and a slip in the versions' order are warnin
   }
   SUBCASE("a gap that shows only with a world stage the versions name turned off") {
     const std::vector<std::string> found = lint_with(
-        {{kBridge, "[[entry]]\nid      = \"lore.places.limgrave.gully_ford\"",
+        {{kBridge, "[[entry]]\nid      = \"lore.things.test_bridge.gully_ford\"",
           "  [[entry.part]]\n  id      = \"gate\"\n  when    = [\"boss('godrick')\"]\n  spoiler = 1\n"
           "    [[entry.part.version]]\n    when = [\"world('castle_fallen')\"]\n"
           "    text = \"The bridge's gate stands open, and no one asks why.\"\n\n"
-          "[[entry]]\nid      = \"lore.places.limgrave.gully_ford\""}});
+          "[[entry]]\nid      = \"lore.things.test_bridge.gully_ford\""}});
     CHECK_MESSAGE(finds(found, {"KN4 warn", "entry[0].part[2]: is open at after_godrick with castle_fallen off and no version holds"}),
                   joined(found));
     CHECK_FALSE(finds(found, {"entry[0].part[2]: is open at after_godrick and no version holds"}));
@@ -222,7 +222,7 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
   }
   SUBCASE("the library speaks to no one") {
     const std::vector<std::string> found = lint_with({{kBridge, "a toll is asked at its gate", "a toll is asked of you at its gate"}});
-    CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/places/limgrave.toml", "entry[0].text: is impersonal"}), joined(found));
+    CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].text: is impersonal"}), joined(found));
   }
   SUBCASE("nor does a known segment, though a self segment does") {
     const std::vector<std::string> found = lint_with({{kWarden, "two coins for a traveller", "two coins from you"}});

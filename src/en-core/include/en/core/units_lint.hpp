@@ -42,7 +42,7 @@ struct UnitFinding {
 
   friend bool operator==(const UnitFinding&, const UnitFinding&) = default;
 };
-// "KN4 warn knowledge/lore/places/limgrave.toml:12: entry[0].part[1]: ..."
+// "KN4 warn knowledge/lore/things/test_bridge.toml:12: entry[0].part[1]: ..."
 [[nodiscard]] std::string describe(const UnitFinding& f);
 
 // A fixture flag state by its name (MEM §7.8).

@@ -55,7 +55,7 @@ def main():
     # The fixtures: no error, no warning; the golden agrees.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("5 entries, 3 NPC files, 9 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("14 entries, 3 NPC files, 9 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/lantern_keeper.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
@@ -64,7 +64,7 @@ def main():
 
     # The shipped content: no error (its profiles with no file are reported until they move).
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "0 entries, 1 NPC files, 9 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "9 entries, 1 NPC files, 9 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
@@ -91,11 +91,11 @@ def main():
     # A changed criterion shows as a diff, by NPC, state and unit; update writes the new golden, which then agrees.
     later = os.path.join(a.work, "later")
     shutil.copytree(fixtures, later)
-    edit(os.path.join(later, "knowledge", "lore", "places", "limgrave.toml"),
+    edit(os.path.join(later, "knowledge", "lore", "things", "test_bridge.toml"),
          "when    = [\"world('castle_fallen')\", \"runes >= 2\"]", "when    = [\"world('queen_fallen')\"]")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(later), *only, "--golden", golden)
     need(code == 1 and "differs" in out, "golden check --unlock, a changed criterion: exit %d" % code)
-    need("- == test_tollwarden @ after_godrick  known topic rumour s1 text lore.places.limgrave.gully_ford" in out,
+    need("- == test_tollwarden @ after_godrick  known topic rumour s1 text lore.things.test_bridge.gully_ford" in out,
          "golden check --unlock: the diff names the unit that closed")
     need("+ == " not in out, "golden check --unlock: the diff adds a line though nothing opened")
     mine = os.path.join(a.work, "unlock.txt")

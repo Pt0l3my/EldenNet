@@ -21,7 +21,7 @@ text      = "The castle road climbs from the crossroads to the gate, and few com
 id        = "bridge"
 when      = ["true"]
 certainty = "rumour"
-link      = ["lore.places.limgrave.toll_bridge#watch", "lore.places.limgrave.gully_ford"]
+link      = ["lore.things.test_bridge.toll_bridge#watch", "lore.things.test_bridge.gully_ford"]
 
 [[segment]]
 id        = "smoke"

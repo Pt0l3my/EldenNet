@@ -4,6 +4,9 @@ Invented test content for the knowledge files (proposal 0006: the lore library a
 the tests and by `eldennet-engine lint --knowledge`. Never shipped. Every text here is our own and made up for the
 tests: a toll bridge, its wardens and a stranger that exist in no game. The folder is laid out as a content folder
 is, so `knowledge/lore/<category>/<subcategory>.toml` and `knowledge/npcs/<id>.toml` are the paths the engine reads.
+The tests read these files beside the shipped library, so a fixture file never takes a path the shipped library has
+or may come to have: its subcategory is an invented one (`test_bridge`, `test_age`, `tollfolk`, `strangers`), never a
+region or a people of the game, and a test tells the fixtures' entries by `review = "fixture"`, never by their count.
 
 - `test_stake` is the CI fixture persona (`tests/fixtures/personas/test_stake.toml`): close-mouthed, with a stage
   track of its own.
