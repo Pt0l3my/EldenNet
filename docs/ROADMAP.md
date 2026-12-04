@@ -3053,10 +3053,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     docs/lore/reviews/B3-first-meetings.md, and merged into feat/engine (6b4a71a). Next with the v0.5 personas: their
     own knowledge files, and the library's next places and peoples.
     B3 reviewed by the owner the same day (feat/lore 73afa85; WHY§886): B2 and B3, sixteen entries, are the method on
-    chosen ground. B4, the grassland's neighbours (five entries, 13 units), built the same day (feat/lore bbd42ba;
-    WHY§887), pending the owner's answer to docs/lore/reviews/B4-neighbours.md (three questions), with Kalé's file
-    pending again; both merged into feat/engine at bc0027b. Twenty-one entries in all, sixteen reviewed. Next with the
-    v0.5 personas: their own knowledge files, and places/liurnia, places/caelid, places/roundtable, peoples/recusants.
+    chosen ground. B4 built the same day (feat/lore bbd42ba; WHY§887) and reworked on the owner's three answers (O191,
+    WHY§890): the Weeping Peninsula (named, with its castle), the Shattering and four peoples, six entries and 17 units,
+    all at spoiler 0 (feat/lore 0bb2388), pending the owner's review of the sheet's second form, with Kalé's file
+    pending again; merged into feat/engine at bc0027b (bbd42ba), 0bb2388 next. Twenty-two entries in all,
+    sixteen reviewed. Proposed and given its window: N1, the map's names in B2's and B3's texts (WHY§891; it moves the
+    prompt goldens' block 7). Next with the v0.5 personas: their own knowledge files, and places/liurnia, places/caelid,
+    places/roundtable, peoples/recusants.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

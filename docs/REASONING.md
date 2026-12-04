@@ -912,6 +912,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 887 | 2026-12-04 | General ground at spoiler 0 and 1 waits for no check in game | METHOD | #lore #content #spoilers |
 | 888 | 2026-12-04 | P1: the journey's first frame is a meta key, Forget's time the `forgotten` rows | DECIDED | #memory #speak #store |
 | 889 | 2026-12-04 | An open forgets a first frame noted before it | FACT | #memory #store #tests |
+| 890 | 2026-12-04 | The castle's rising is open from the start; the Shattering is the shared reason, as general context | DECIDED | #lore #content #owner |
+| 891 | 2026-12-04 | Reviewed texts are not reworded in passing: aliases carry a ruling's new words until a pass of their own | FACT | #lore #content #review |
 
 ## Entries
 
@@ -12817,6 +12819,9 @@ EDITOR_KEYS, the pause case's live pages)
 - B4 (the grassland's neighbours: five entries, 13 units, spoiler 0 but one unit at `runes >= 1`) was built on that
   footing (feat/lore bbd42ba), pending the owner's answer to its sheet (three questions: whether to name the headland,
   whether the castle's rising is open from the start, and the plain wording of the common folk's lost wits).
+- *Later, 2026-12-04:* the owner answered all three the same day (O191 for names; WHY§890 for the other two), and
+  B4 was reworked on them (feat/lore 0bb2388): six entries, 17 units, all spoiler 0, the peninsula named and the
+  Shattering a new entry; pending the owner's review of the sheet's second form.
 
 ### 888. P1: the journey's first frame is a meta key, Forget's time the `forgotten` rows
 
@@ -12840,3 +12845,29 @@ EDITOR_KEYS, the pause case's live pages)
   a playthrough (forget_flags, then open). So a frame is noted while the file is opening, never before the open.
 - P1's first test noted it before the open and saw nothing go out; the test now notes it between the open and its
   answer, as the core does, and checks that an earlier note is dropped.
+
+### 890. The castle's rising is open from the start; the Shattering is the shared reason, as general context
+
+`2026-12-04` · DECIDED · `#lore` `#content` `#owner` · refs: docs/lore/reviews/B4-neighbours.md (second form),
+docs/authoring/lore/history/shattering.md, docs/lore/PLAN.md part 14, O191
+
+- The southern castle's rising, held back at spoiler 1 in B4's first form, is open from the start at spoiler 0. The
+  owner: "As soon as the player arrives the rising event is ongoing so it makes sense, to consider it ongoing before
+  the player arrives."
+- The Shattering and its aftermath are the shared reason behind what every character lives with. The owner: "it is
+  okay to consider a global issue in the context that affects everyone, but we should still allow the LLM to decide
+  how that specific NPC lives through it, and how people generaly are affected in practice."
+- So the library says what broke and that all live in its wake (history/shattering, four general lines: nothing of who
+  broke the Ring or why, why death went wrong, or children). It does not list how each kind of person fares; how one
+  character lives through it is its bio and the model's voice. Review records, so no O-number; the naming answer is
+  O191.
+
+### 891. Reviewed texts are not reworded in passing: aliases carry a ruling's new words until a pass of their own
+
+`2026-12-04` · FACT · `#lore` `#content` `#review` · refs: docs/lore/PLAN.md part 14 (N1), O191, PL12
+
+- When a ruling changes how reviewed texts should read (O191: the map's names), they keep their reviewed wording, and
+  aliases let a player's words (Stormveil, the Mistwood, Elleh, Stormhill and five more) find the old lines.
+- A pass of its own rewords them and goes to the owner on a sheet: Lore's proposed N1 for B2's and B3's texts. It
+  moves block 7 of the prompt goldens, since Kalé always shows lore.places.limgrave.roads#base, and with it the C11
+  items held byte for byte, so it is planned with the Engine session's window, not slipped into a batch.

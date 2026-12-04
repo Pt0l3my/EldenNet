@@ -2812,4 +2812,5 @@ and a later decision amends an earlier one by a note, never by rewriting it.
 | [O188](../DECISIONS.md#o188) | Proposal 0008: adopt memory criteria? | As recommended: (a) yes, as §2 and §3 have them | Decided 2026-12-04 |
 | [O189](../DECISIONS.md#o189) | Proposal 0008: with no memory to read, nothing remembered or never open? | As recommended: (a) every count reads 0 | Decided 2026-12-04 |
 | [O190](../DECISIONS.md#o190) | Proposal 0008: the first set of memory atoms? | As recommended: (a) the four | Decided 2026-12-04 |
+| [O191](../DECISIONS.md#o191) | May an authored text name a place the design's documents do not name? | (a) as the map names it, places only | Decided 2026-12-04 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

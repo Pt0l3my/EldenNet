@@ -3884,3 +3884,24 @@ watched the Tarnished fall). The set is closed; a new atom is added by a decisio
 and `saw_fall`.
 
 **Follows from.** O188; proposal 0008 §2, §3 rule 6.
+
+## O191
+
+**May an authored text name a place the design's documents do not name?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Lore's brief let texts name places and characters only as the design's documents already did, so B4's
+first sheet described the rainy headland south of the long bridge and did not name it (question 1 of
+docs/lore/reviews/B4-neighbours.md, first form). **Options:** (a) name places as the game's map names them, regions and
+subareas alike; (b) name only what the design's documents already name, and describe the rest.
+
+**Owner's words.** "I see no issues naming places, that's not a secret and player can see them on map and hear from
+NPCs. It is part of Limgrave, but Limgrave is a large area, nothing wrong with naming subareas within a large one to be
+specific." (B4's sheet, answered to the Lore session, 2026-12-04.) **Outcome.** (a), for places only.
+
+**As applied** (the authoring kit's §1, docs/authoring/lore/README.md): a place is named as the map names it; a region's
+name joins the public lexicon, a site's name its entry's own lexicon. A name is a name only: what the map or a caption
+says about a place is still the game's text and is never copied. Characters' names stay as the design's documents spell
+them. Reviewed texts keep their wording until a pass of their own (Lore's N1) rewords and re-reviews them; aliases let a
+player's use of the map's names find them meanwhile.
+
+**Follows from.** O174 (the library's categories); proposal 0006 §3; PL12. Widens Lore's brief for places.
