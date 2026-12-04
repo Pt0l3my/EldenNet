@@ -24,6 +24,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/core/content.hpp"
@@ -131,14 +132,29 @@ struct Segment {
   std::vector<std::string> link;   // known only: library references, each taking this segment's criteria
   std::optional<NewsRef> news;     // news only
   std::string over;                // known only: the library unit it stands in for while it is open (O180)
+  std::vector<std::pair<std::size_t, std::size_t>> hides;  // `over`, resolved by Knowledge: (entry, part) pairs
   std::size_t line = 0;
   std::string at;                  // "segment[i]", its key in its file
+};
+
+inline constexpr std::size_t kNoPart = static_cast<std::size_t>(-1);
+
+// A library unit an NPC's file links, as Knowledge resolved it: the segment that links it (and its part, when the link
+// sits in one), and the entry's part it gives. A link to an entry is one of these per part of the entry.
+struct LinkedUnit {
+  std::size_t segment = 0;
+  std::size_t part = kNoPart;  // the segment's part the link sits in
+  std::size_t entry = 0;       // in KnowledgeFiles::entries
+  std::size_t lore_part = 0;   // in that entry's parts
+
+  friend bool operator==(const LinkedUnit&, const LinkedUnit&) = default;
 };
 
 struct NpcKnowledge {
   std::string npc;   // a persona's id, or a character's
   std::string file;
   std::vector<Segment> segments;
+  std::vector<LinkedUnit> linked;  // by segment, in the links' order; built by Knowledge
 };
 
 // A library reference, split: `lore.<category>.<subcategory>.<slug>` and, after `#`, a part.

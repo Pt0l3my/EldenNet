@@ -1087,6 +1087,49 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     }
   }
   b.subject = nullptr;
+  // Each NPC's links, resolved to the library's units (0006 §4.3): an entry gives every part, a part itself alone.
+  for (NpcKnowledge& n : k.files_.npcs) {
+    const auto resolve = [&](std::string_view ref) {
+      std::vector<std::pair<std::size_t, std::size_t>> units;
+      const auto r = parse_lore_ref(ref);
+      if (!r) return units;
+      for (std::size_t ei = 0; ei < k.files_.entries.size(); ++ei) {
+        const LoreEntry& e = k.files_.entries[ei];
+        if (e.id != r->entry) continue;
+        for (std::size_t pi = 0; pi < e.parts.size(); ++pi) {
+          if (r->part.empty() || e.parts[pi].id == r->part) units.emplace_back(ei, pi);
+        }
+      }
+      return units;
+    };
+    const auto link = [&](const std::vector<std::string>& refs, std::size_t segment, std::size_t part, const std::string& at,
+                          std::size_t line) {
+      for (std::size_t i = 0; i < refs.size(); ++i) {
+        const std::string key = at + ".link[" + std::to_string(i) + "]";
+        for (const auto& [ei, pi] : resolve(refs[i])) {
+          const bool twice = std::any_of(n.linked.begin(), n.linked.end(), [&, e = ei, p = pi](const LinkedUnit& u) {
+            return u.entry == e && u.lore_part == p;
+          });
+          if (twice) {
+            errors.add(n.file, line, key + ": links a unit of the library this file already links");
+            break;
+          }
+          if (k.files_.entries[ei].about == n.npc) {
+            errors.add(n.file, line, key + ": an NPC never links the entry that tells of it (its bio is its own account)");
+            break;
+          }
+          n.linked.push_back(LinkedUnit{segment, part, ei, pi});
+        }
+      }
+    };
+    for (std::size_t si = 0; si < n.segments.size(); ++si) {
+      Segment& seg = n.segments[si];
+      link(seg.link, si, kNoPart, seg.at, seg.line);
+      for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
+      seg.hides = resolve(seg.over);
+    }
+    if (n.linked.size() > kLinkedUnitsMax) errors.add(n.file, 0, "links more than 64 units of the library");
+  }
   if (errors.count() == 0) b.check_cycles(where);
   // What each criterion reads: the highest spoiler of its flags and world stages, through stage().
   if (errors.count() == 0) {
@@ -1578,6 +1621,130 @@ CriteriaView Knowledge::criteria(const Criteria& c, std::size_t subject, const F
                                  std::uint8_t spoiler, std::span<const Seen> seen) const {
   KnowledgeUnits u(*this, subject, fs, view, seen);
   return u.level(c, spoiler);
+}
+
+namespace {
+
+// One level of a unit's chain: its criteria, its declared spoiler, and whether it is the library's (whose world()
+// read as knows(), and so cap how surely the unit is held).
+struct ChainLevel {
+  const Criteria* when;
+  std::uint8_t spoiler;
+  bool library;
+};
+
+void append(std::vector<std::string>& to, const std::vector<std::string>& from) {
+  for (const std::string& s : from) {
+    if (std::find(to.begin(), to.end(), s) == to.end()) to.push_back(s);
+  }
+}
+
+}  // namespace
+
+std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                            std::span<const Seen> seen) const {
+  std::vector<OpenUnit> out;
+  const KnowledgePersona* who = subject_at(subject);
+  const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
+  if (file == nullptr) return out;
+  KnowledgeUnits u(*this, subject, fs, view, seen);
+
+  // The version of `part` that holds under the levels above it: the last in file order whose whole chain holds at
+  // its own effective spoiler (O172). None: the part is silent.
+  struct Pick {
+    std::size_t version;
+    std::uint8_t spoiler;
+    std::optional<Certainty> cap;  // the weakest the library's levels allow; none: no cap
+  };
+  const auto pick = [&](const std::vector<ChainLevel>& above, const KnPart& part, bool library) -> std::optional<Pick> {
+    for (std::size_t v = part.versions.size(); v-- > 0;) {
+      std::vector<ChainLevel> chain = above;
+      chain.push_back(ChainLevel{&part.when, part.spoiler, library});
+      chain.push_back(ChainLevel{&part.versions[v].when, part.versions[v].spoiler, library});
+      std::uint8_t spoiler = 0;
+      for (const ChainLevel& l : chain) spoiler = std::max(spoiler, l.spoiler);
+      std::optional<Certainty> cap;
+      bool open = true;
+      for (const ChainLevel& l : chain) {
+        const CriteriaView level = u.level(*l.when, spoiler);
+        if (!level.open) {
+          open = false;
+          break;
+        }
+        if (l.library && level.cap) cap = cap ? std::max(*cap, *level.cap) : *level.cap;
+      }
+      if (open) return Pick{v, spoiler, cap};
+    }
+    return std::nullopt;
+  };
+
+  std::vector<std::pair<std::size_t, std::size_t>> keys;    // per unit of `out`: (entry, part) for a linked one
+  std::vector<std::pair<std::size_t, std::size_t>> hidden;  // what open stand-ins hide
+  const std::pair<std::size_t, std::size_t> own_key{kNoPart, kNoPart};
+  for (std::size_t si = 0; si < file->segments.size(); ++si) {
+    const Segment& seg = file->segments[si];
+    if (seg.block == UnitBlock::News) continue;  // known(P)'s, and block 5b's
+    const ChainLevel top{&seg.when, seg.spoiler, false};
+    const auto unit = [&](const Pick& p, const KnPart& part) {
+      OpenUnit o;
+      o.via = seg.id;
+      o.block = seg.block;
+      o.mode = seg.mode;
+      o.priority = seg.priority;
+      o.spoiler = p.spoiler;
+      o.version = part.versioned ? static_cast<int>(p.version) : -1;
+      o.text = part.versions[p.version].text;
+      o.ephemeral = seg.ephemeral;
+      if (seg.block == UnitBlock::Known && seg.certainty) {
+        o.certainty = p.cap ? std::max(*seg.certainty, *p.cap) : *seg.certainty;  // no surer than the news it rests on
+      }
+      return o;
+    };
+    // Its own text and parts.
+    for (const KnPart& part : seg.parts) {
+      if (part.versions.empty()) continue;  // a part that only links
+      const auto p = pick({top}, part, false);
+      if (!p) continue;
+      OpenUnit o = unit(*p, part);
+      o.id = part.id == "base" ? seg.id : seg.id + "#" + part.id;
+      append(o.topics, seg.topics);
+      append(o.topics, part.topics);
+      append(o.lexicon, seg.lexicon);
+      append(o.lexicon, part.lexicon);
+      append(o.lexicon, part.versions[p->version].lexicon);
+      if (part.id == "base") hidden.insert(hidden.end(), seg.hides.begin(), seg.hides.end());  // the stand-in is open
+      out.push_back(std::move(o));
+      keys.push_back(own_key);
+    }
+    // What it links: the library's criteria and its own both hold (0006 §4.3).
+    for (const LinkedUnit& l : file->linked) {
+      if (l.segment != si) continue;
+      const LoreEntry& entry = files_.entries[l.entry];
+      const KnPart& part = entry.parts[l.lore_part];
+      std::vector<ChainLevel> above = {top};
+      if (l.part != kNoPart) above.push_back(ChainLevel{&seg.parts[l.part].when, seg.parts[l.part].spoiler, false});
+      above.push_back(ChainLevel{&entry.when, entry.spoiler, true});
+      const auto p = pick(above, part, true);
+      if (!p) continue;
+      OpenUnit o = unit(*p, part);
+      o.id = part.id == "base" ? entry.id : entry.id + "#" + part.id;
+      o.library = true;
+      append(o.topics, entry.topics);
+      append(o.topics, part.topics);
+      append(o.lexicon, entry.lexicon);
+      append(o.lexicon, part.lexicon);
+      append(o.lexicon, part.versions[p->version].lexicon);
+      out.push_back(std::move(o));
+      keys.emplace_back(l.entry, l.lore_part);
+    }
+  }
+  // A stand-in's own text shows in the library unit's place (O180).
+  std::vector<OpenUnit> kept;
+  for (std::size_t i = 0; i < out.size(); ++i) {
+    if (keys[i] != own_key && std::find(hidden.begin(), hidden.end(), keys[i]) != hidden.end()) continue;
+    kept.push_back(std::move(out[i]));
+  }
+  return kept;
 }
 
 std::string you_now(const proto::Meter& hp, bool fighting, bool self_awareness) {

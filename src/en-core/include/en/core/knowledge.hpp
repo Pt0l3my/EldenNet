@@ -291,6 +291,27 @@ struct CriteriaView {
   friend bool operator==(const CriteriaView&, const CriteriaView&) = default;
 };
 
+// A unit of knowledge open for an NPC at a state (proposal 0006 §5): a segment's own text or part, or a library entry's
+// part it links, with the version that holds. Its id is `<segment>` or `<segment>#<part>` for its own, and the library
+// reference (`lore.<...>` or `lore.<...>#<part>`) for a linked one; ids never reach a prompt.
+struct OpenUnit {
+  std::string id;
+  std::string via;                     // the segment that gives it
+  UnitBlock block = UnitBlock::Known;  // known: block 7; self: block 3; news: block 5b, through known(P)
+  UnitMode mode = UnitMode::Topic;
+  std::optional<Certainty> certainty;  // known: the segment's, no surer than the news the library's criteria read
+  std::uint8_t priority = 50;
+  std::uint8_t spoiler = 0;            // effective: the highest along its chain
+  int version = -1;                    // which of its part's versions is given; -1: the part has one text
+  std::string text;
+  std::vector<std::string> topics;
+  std::vector<std::string> lexicon;
+  bool ephemeral = false;
+  bool library = false;                // a linked unit
+
+  friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
+};
+
 // A profile with no stage track (a character, NPC §4.5): what Knowledge needs of it until the pack reads the index.
 struct KnowledgeSubject {
   std::string id;
@@ -350,6 +371,14 @@ class Knowledge {
   // unit's effective spoiler: the highest along its chain.
   [[nodiscard]] CriteriaView criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
                                       std::uint8_t spoiler, std::span<const Seen> seen = {}) const;
+
+  // The units open for a subject at a state, in its file's order: each segment's own text and parts, then what it
+  // links. A unit is open when every level of its chain holds (the segment's criteria, its part's, the entry's, the
+  // entry's part's and the version's), each at the unit's effective spoiler; of a part's versions the last in file
+  // order that holds is given (O172), and with none the part is silent; a stand-in (`over`) hides the library unit it
+  // stands for while its own text is open (O180). Nothing here filters a reply: what is not open is not in the prompt.
+  [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                                 std::span<const Seen> seen = {}) const;
 
   // An item's `short`, its boss (`slew:<boss>` links) and regions; empty when it names nothing.
   [[nodiscard]] std::string short_of(std::string_view item) const;
