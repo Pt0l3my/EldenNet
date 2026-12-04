@@ -98,6 +98,14 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-fifth round** (package 0.1.0-lodestar.35, plan 7, engine 5caeff6; the record's "What was changed
+   for the twenty-fifth round"; O182 and the owner's second yes on the list search): the open kinds and the ride
+   state through the layout, the camera's matrix searched for and tested against WHY§812, a spirit's and an NPC
+   invader's type and where the summoned are listed; built and verified, with Engine for its read and then with
+   the owner. To review when the files come: `open_kinds` and `ride_state` by WHY§614 (and the Equipment page's
+   bit, and what the number reads at the title); the camera's candidates: which of the four readings holds every
+   statement, and the still fractions' places; the types' values by span, and the handle search's places (the
+   near list's own entries are not the list sought); the scan's `summoned` and `invaded` fits.
    **The twenty-fourth round, reviewed** (2026-12-04; the record's "The twenty-fourth round in game"): confirmed
    (WHY§614): `loading.load_counter`, `vitals.max_fp`, `vitals.max_stamina` (40 fields). The menus' number at
    0x1C is a set of bits by kind of menu (main, map, grace, system page, a prompt, a fade): "a game menu is open"
