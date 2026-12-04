@@ -998,6 +998,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   device (GraceUI §7.2); no remote access.
 - **PV2. Write-only secrets.** Keys go in and never come out. A provider's base URL is shown on AI › Providers only.
   The character's name shows only in the top bar's Journey control and on pages about the player's own story.
+  *Since 2026-12-04 (O185, proposal 0007 §9):* it also shows on AI › Payloads, inside a prompt exactly as it was sent;
+  a payload is never masked for it. Keys, base URLs and path-shaped model ids stay masked there as everywhere.
 - **PV3. GraceUI keeps nothing.** GraceUI's framework rule (GraceUI §4.9), binding these pages too.
 - **PV4. Chat and model text stay on screen**: only on Home's Lines and Model calls cards, AI › Requests (shown text
   only), AI › Self-test and First light (the test line), History › Conversations, History › Memories and Workshop;
@@ -1005,6 +1007,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   *Since 2026-12-04 (O183 to O187):* AI › Requests also shows each call's whole payload, prompt and answer, in its
   payload section (§4.6.2); the rest of this rule stands, so it is never in a log, report, URL, title, toast history,
   search or file.
+  *Later, 2026-12-04 (proposal 0007 §9):* the payloads have a page of their own, AI › Payloads (§4.6.2), in place of
+  the drawer's section; the same holds for it.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.
