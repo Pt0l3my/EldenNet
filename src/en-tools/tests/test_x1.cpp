@@ -125,7 +125,7 @@ TEST_CASE("x1: the set's items, each turn the prompt the core renders after our 
     CHECK(p.json["server"] == "*");
     CHECK(jobpack_text(p).size() <= JobpackCaps::kFileBytes);
     CHECK(p.json["description"].get<std::string>().size() <= JobpackCaps::kDescriptionChars);
-    CHECK(p.json["defaults"]["max_tokens"] == 140);
+    CHECK(p.json["defaults"]["max_tokens"] == 180);  // the dialogue slot's (O181)
     CHECK(p.json["defaults"]["thinking"] == false);
     CHECK(p.json["defaults"]["stop"].size() == 2);
   }

@@ -293,7 +293,8 @@ the conversation part B's (above); the core holds both.
   (commit on display).
 - **The tally.** Whenever a reply ends (its last page, a cut-off, a failure, a hold dropped), the conversation keeps
   its lint's tally (the opener used, each tic's count, the tic spent most recently, the told name's uses) and hands it
-  to the next reply's lint and prompt: block 11 notes that one tic, the newest, beside the reminder (70 tokens at most).
+  to the next reply's lint and prompt: block 11 notes that one tic, the newest, beside the reminder, after its Recall
+  ask (O181; 130 tokens at most).
 - **The stubs** (`stubs.hpp`) stay for the tests that want a reply's path without the real rules: the conversation's
   rig and `test_core_wiring.cpp` build a `Conversation` or `Core(SpeechParts)` on `StubSpeech`.
 

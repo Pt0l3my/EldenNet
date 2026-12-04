@@ -270,7 +270,7 @@ TEST_CASE("the reserved slots are read and checked in [slots.*] and in presets, 
   CHECK(cfg.slots.count("vision") == 0);
   // Until their features exist, a request naming one gets dialogue's slot: its models and its budget.
   CHECK(cfg.slot("actions").name == "dialogue");
-  CHECK(cfg.slot("vision").budget.max_tokens == 140);
+  CHECK(cfg.slot("vision").budget.max_tokens == 180);
   // In a preset too, which names actions on its fast provider.
   const Config preset = preset_config("two-clouds");
   CHECK(refs_of(preset.reserved.at("actions")) == Refs{{"nano", "actor"}});
@@ -352,6 +352,6 @@ TEST_CASE("a request on a reserved slot falls through to dialogue: its model, it
   for (const auto& r : requests) {
     CHECK(r.model == "talker");
     CHECK(r.url == "https://router.example.invalid/api/v1/chat/completions");
-    CHECK(r.body["max_tokens"] == 140);
+    CHECK(r.body["max_tokens"] == 180);
   }
 }
