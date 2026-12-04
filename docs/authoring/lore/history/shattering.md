@@ -1,0 +1,34 @@
+# Research note: history / shattering
+
+For `knowledge/lore/history/shattering.toml` (B4). Rests on the primer's `history.shattering` and `powers.death`.
+Ids are `lore-note:history.shattering.<section>`. B4 writes the first section, at spoiler 0.
+
+**The owner's ruling (2026-12-04), which this entry carries out:** "we could consider the shattering and its
+aftermath the global reason [...] it is okay to consider a global issue in the context that affects everyone, but we
+should still allow the LLM to decide how that specific NPC lives through it, and how people generaly are affected in
+practice." So the library says what broke and that everyone lives in its wake, in a few general lines; it does not
+list how each kind of person fares. How one character lives through it is that character's bio, and the voice is
+the model's.
+
+### war: the Shattering, as anyone tells it
+- **Held to be so:**
+  - [F ER04§6 s0] The Elden Ring was shattered; the queen's children took its shards and went to war with each
+    other. The war had no victor. (The primer's line also says who shattered it. The entry does not: it tells the
+    breaking in the passive, since who and why are late reveals.)
+  - [GK s0] The land's order broke with the Ring and has not been mended; everyone lives in that wake.
+  - [GK s0, told as what folk say] No one dies as they should any more: the old wither and linger on.
+  - [S s3 for what became of her; s0 for the saying] Of the queen, folk say only that she is gone.
+- **Who would know it, and from when:** everyone, from the start. It is the one piece of history any character may
+  be given.
+- **Versions:** none in B4.
+- **Leaves out:** who shattered the Ring and why (s3); the shardbearers by name (figures, s1); why death went wrong
+  (powers: death, s2 and above: the sealed rune is never an ordinary person's knowledge); the risen dead, who are
+  another thing (powers: death, s1); that no children are born, which the game never says (S: never as fact).
+- **Test questions:** who broke the Elden Ring; where the queen is; why people cannot die; whether children are
+  still born.
+- **Lexicon:** Shattering (public).
+
+### not written in B4
+- [F ER04§6 s1] The shardbearers, each by name and seat (with `figures` and each region's batch).
+- [GK s1] The siege of the capital; the duel in the east and the rot it loosed (with `places/caelid`).
+- [GK s1] That grace was given again to the Tarnished when the demigods failed (with `powers/grace`).
