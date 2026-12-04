@@ -243,7 +243,7 @@ At each flag generation, for each NPC, memoised as `known(P)` is (MEM §12.3):
 
 - **Short prompts.** Library links are by topic unless a segment says otherwise, so lore enters a prompt only when the
   talk touches it; a lint holds at most 4 `always` units open at every fixture state (MEM §5.4's lint, over units),
-  and an NPC's file expands to at most 64 linked units. At an equal score the NPC's own text goes before a library
+  and an NPC's file expands to at most 128 linked units (64 until O192, 2026-12-04). At an equal score the NPC's own text goes before a library
   unit, then priority, then id. A topic match chooses only among open units (MEM §5.4's aliases rule), so a word in the
   Tarnished's line never opens anything.
 - **The cache.** Blocks 1 to 5 change only with the stage or the set of open `self` units, at one cache-B miss each,

@@ -70,12 +70,19 @@ later notes agree with each other. A subcategory's note cites the primer's claim
 4. Give each unit **topics that are specific**: the words a player would use for this thing and for little else. A
    plural's ending is set aside when matching, so a short common word finds its unit in the wrong talk (`ring` in a
    remembered gift, `goods` in "good evening"); use the phrase (`elden ring`) or leave the word out. Other forms of a
-   word (`wolves` for `wolf`, `fortress` for `castle`) go in `knowledge/aliases.toml`.
+   word (`wolves` for `wolf`, `fortress` for `castle`) go in `knowledge/aliases.toml`. A word that is said of other
+   things all day is no topic either (`rest`, which found a line about grace in "the rest of the road"): use the
+   phrase (`to rest`, `site of grace`).
 5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state.
+   **When linking in an NPC's file, mind the ranks.** A part answers to its entry's topics as well as its own, and
+   at an equal score the higher `priority` wins. So a segment of general ground ranks at or below the segment that
+   holds the local line or the entry's first line, or a side line takes the place of the line the talk asked for
+   (K2: the lesser trees answered "the great tree" until their segment ranked below the Erdtree's). A file links
+   at most 128 units (O192). Compare the C11 and C14 job packs before and after, and explain every item that moves.
 6. The review (0006 §9.2): could this person, at this state and in this place, know and say it? A second reader
    reads every unit of spoiler 2 or more. `drafted` and `review` record it; until then `review = "pending"`, which
    `lint --knowledge --release` refuses (KN10), so nothing unreviewed ships.
-7. **Who reviews (owner, 2026-12-04).** "Don't need to ask me about approving descriptions, my input is needed for
+7. **Who reviews (owner, 2026-12-04; O194).** "Don't need to ask me about approving descriptions, my input is needed for
    doubts and complex decisions." Lore reviews each batch's descriptions itself, by step 6's question, and records
    the review by its sheet's name; the sheet still lists every unit and says who reviewed it. The owner is asked,
    as a question with a recommendation and never as a sheet to approve, only where there is a doubt or a complex
