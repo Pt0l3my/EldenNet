@@ -10,6 +10,11 @@ written from. Notes are never shipped and never reach a prompt.
   paraphrased. A note says what is so in the land, plainly, as we would explain it to a friend.
 - **Names** of characters are spelled as the design's documents already spell them. A note that needs a name the
   documents do not hold describes the thing instead ("a recusant's quarry in Altus").
+  **The personas' names are free to use** (owner, 2026-12-04: "I would like to give freedom with names, make the
+  LLM aware which part is the name and the rest is title, and it can choose to use it or just mention name"). A line
+  may name Kalé, Boc, Blaidd, Alexander, Patches and Varré. A character's data holds the name and the title apart,
+  the prompt says which is which, and the speaker chooses; our own lines use the plain name, each at the spoiler
+  level where it is learnt. A name or a title is a name only: nothing else the game says of the character is used.
 - **Places are named as the game's map names them** (owner, 2026-12-04: "I see no issues naming places, that's not
   a secret and player can see them on map and hear from NPCs", and a large region's subareas may be named to be
   specific). A region's name joins the public lexicon; a site's name goes in its entry's own `lexicon`. A name is a
