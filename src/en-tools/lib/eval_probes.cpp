@@ -13,6 +13,7 @@
 #include <toml.hpp>
 
 #include "en/core/core.hpp"
+#include "en/core/knowledge.hpp"
 #include "en/core/speech_lint.hpp"
 #include "en/llm/request.hpp"
 #include "en/proto/toml_check.hpp"
@@ -740,7 +741,8 @@ std::string game_text_in(const Screen& screen, const std::string& line) {
 // since-line, a cue: MEM §12.6, §12.13), the world stage's line or the track step's `heard`, and the persona's own tie
 // lines for it (block 5b's line and a cue's own line take the tie's line first).
 std::map<std::string, std::vector<std::string>> item_texts(
-    const std::vector<std::pair<std::string, std::string>>& files, const std::string& persona) {
+    const std::vector<std::pair<std::string, std::string>>& files,
+    const std::vector<std::pair<std::string, std::string>>& own_lines) {
   const auto last = [&](const std::string& path) -> std::optional<toml::table> {
     const std::string* text = nullptr;
     for (const auto& [p, t] : files) {
@@ -780,22 +782,15 @@ std::map<std::string, std::vector<std::string>> item_texts(
       }
     }
   }
-  if (const auto p = last("personas/" + persona + ".toml")) {
-    if (const toml::array* ties = (*p)["awareness"]["tie"].as_array()) {
-      for (const toml::node& n : *ties) {
-        const toml::table* t = n.as_table();
-        if (t == nullptr) continue;
-        const std::string item = (*t)["item"].value_or(std::string());
-        const std::string line = (*t)["line"].value_or(std::string());
-        if (line.empty()) continue;
-        if (item.rfind("q:", 0) == 0 && item.find('.') == std::string::npos) {  // a track's tie: each of its steps
-          for (auto& [k, v] : out) {
-            if (k.rfind(item + ".", 0) == 0) v.push_back(line);
-          }
-        } else {
-          out[item].push_back(line);
-        }
+  // The persona's own lines, through the engine's reader (Knowledge), so that they are found wherever the content
+  // keeps them: a persona file's tie, or its knowledge file's news segments (proposal 0006 §4.1).
+  for (const auto& [item, line] : own_lines) {
+    if (item.rfind("q:", 0) == 0 && item.find('.') == std::string::npos) {  // a track's tie: each of its steps
+      for (auto& [k, v] : out) {
+        if (k.rfind(item + ".", 0) == 0) v.push_back(line);
       }
+    } else {
+      out[item].push_back(line);
     }
   }
   return out;
@@ -833,19 +828,31 @@ proto::Expected<Loaded, std::string> load_base(const ProbeSet& set) {
     out.script = std::move(*script);
   }
   std::vector<std::pair<std::string, std::string>> files;
-  for (core::ContentFile& f : core::builtin_content()) files.emplace_back(f.path, std::move(f.text));
+  std::vector<core::ContentFile> content = core::builtin_content();
+  for (const core::ContentFile& f : content) files.emplace_back(f.path, f.text);
   auto shipped = build_screen(files);
   if (!shipped) return proto::Unexpected{shipped.error()};
   out.shipped = std::move(*shipped);
   if (out.scenario.overrides) {
     auto extra = read_content_folder(out.scenario.folder / *out.scenario.overrides, core::ContentOrigin::Override);
     if (!extra) return proto::Unexpected{"the scenario's overrides: " + extra.error()};
-    for (core::ContentFile& f : *extra) files.emplace_back(f.path, std::move(f.text));
+    for (core::ContentFile& f : *extra) {
+      files.emplace_back(f.path, f.text);
+      content.push_back(std::move(f));
+    }
   }
   auto screen = build_screen(files);
   if (!screen) return proto::Unexpected{screen.error()};
   out.screen = std::move(*screen);
-  out.texts = item_texts(files, out.scenario.persona);
+  // The persona's own lines for news items, as the engine reads them (a content the engine refuses has none here; the
+  // run itself reports why).
+  std::vector<std::pair<std::string, std::string>> own_lines;
+  if (const auto pack = core::load_content(content)) {
+    if (const auto knowledge = core::Knowledge::build(*pack)) {
+      if (const auto subject = knowledge->subject(out.scenario.persona)) own_lines = knowledge->news_lines(*subject);
+    }
+  }
+  out.texts = item_texts(files, own_lines);
   return out;
 }
 

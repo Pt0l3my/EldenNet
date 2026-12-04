@@ -56,6 +56,10 @@ struct PromptFixture {
   core::LintTally tally;
   core::Standing tied;
   core::Standing land;
+  // Block 7's knowledge lines and block 3's later truths (proposal 0006 §5): a pack fixture's are chosen from the pack
+  // against the fixture's own talk; another fixture names them ("knowledge", "self").
+  std::vector<core::KnowledgeText> knowledge;
+  std::vector<std::string> self_lines;
 
   // Points into this fixture: keep it alive while the context is used.
   [[nodiscard]] core::DialogueContext context() const;

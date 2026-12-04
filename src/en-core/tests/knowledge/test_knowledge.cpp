@@ -336,7 +336,10 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
                               "places  = [\"castle\", \"harbour\"]"),
                  "world_stage[0].places: each a topic or a word of the short"));
   CHECK(has_part(build_errors(kale, "at = \"limgrave\"", "at = \"the_moon\""), "stages[0].at: names no region"));
-  CHECK(has_part(build_errors(kale, "item    = \"w:star_fallen\"", "item    = \"w:sky_fallen\""),
+  // A persona file's tie (the form before proposal 0006's news segments, read until its step 2 retires it).
+  CHECK(has_part(build_errors(kale, "[[stages]]\nid = \"at_the_church\"",
+                              "[[awareness.tie]]\nitem    = \"w:sky_fallen\"\nspoiler = 1\nlexicon = []\n"
+                              "line    = \"Something fell.\"\n\n[[stages]]\nid = \"at_the_church\""),
                  "awareness.tie[0].item: names no world stage"));
   CHECK(has_part(build_errors("identity/personas.toml", "base = 4700", "base = 4720"),
                  "persona.flag_block: must agree with the catalogue's block"));

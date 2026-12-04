@@ -15,13 +15,16 @@
 // The Tarnished's words enter quoted; no input carries the player's name, which appears in no prompt until told
 // (DESIGN §8.8; the told-name line of block 8 comes with memory, v0.3).
 //
-// Budgets (§7.3): each block's estimate against its cap; blocks 6 and 9 are trimmed to their caps (900 and 210), and
+// Budgets (§7.3): each block's estimate against its cap; blocks 6 and 9 are trimmed to their caps (840 and 210), and
 // then, while the whole is over the 2,800 target: block 6's oldest first (the previous conversation's lines, then this
 // conversation's oldest exchanges, always keeping the last two), then block 9's nearby others (the last listed first).
-// Keepsakes (block 8) and topic entries (block 7) join the order when they exist. Past the hard cap of 3,500 after
+// Keepsakes (block 8) and block 7's topic lines sit between them (the lightest keepsake, then the last topic line;
+// block 7 is first trimmed to its own cap of 280, and its since-line, cue and `always` lines never are). Past the hard cap of 3,500 after
 // every trim the render is refused (OverCap). The other blocks are never trimmed; one over its cap is reported, not
 // refused. Block 2 is checked whole when the pack loads instead (WHY§388; speech_content.hpp): past its 120 an error for
 // shipped and test content, a warning for the player's own files. Block 11 carries one tic note at most, the newest.
+// An own-initiative line (DialogueContext::unasked, v0.4) renders nothing for block 10 and the optional part
+// 11_unasked for block 11, against a cap of 120 (NPC §7.8; W5 at load, speech_content.hpp).
 // The same context renders byte for byte the same (T5).
 #include <array>
 #include <cstdint>
@@ -65,16 +68,16 @@ inline constexpr std::array<BlockSpec, kBlockCount> kBlocks = {{
     {Block::Voice, "04", 230},
     {Block::Contract, "05", 110},
     {Block::Standing, "05b", 200},
-    {Block::History, "06", 900},
+    {Block::History, "06", 840},  // 900 in NPC §7.3 until O181: block 11's Recall ask took 60 of it
     {Block::Knowledge, "07", 280},
     {Block::Tarnished, "08", 450},
     {Block::Scene, "09", 210},
     {Block::Recap, "10", 120},
-    {Block::Task, "11", 70},  // 40 in NPC §7.3 until WHY§388: the ask, one tic note and a reminder
+    {Block::Task, "11", 130},  // 40, then 70 (WHY§388): the Recall ask (O181), the ask, one tic note and a reminder
 }};
 inline constexpr std::uint32_t kPromptTarget = 2800;
 inline constexpr std::uint32_t kPromptHardCap = 3500;
-// The caps' sum stays within the hard cap (NPC §4.5; 3,490 since WHY§388).
+// The caps' sum stays within the hard cap (NPC §4.5; 3,490 since WHY§388, and still since O181).
 inline constexpr std::uint32_t kBlockCapsSum = [] {
   std::uint32_t sum = 0;
   for (const BlockSpec& b : kBlocks) sum += b.cap;
@@ -98,6 +101,7 @@ struct PromptReport {
   std::uint32_t earlier_trimmed = 0;    // lines of 6 (a) left out
   std::uint32_t exchanges_trimmed = 0;  // exchanges of 6 (b) left out
   std::uint32_t nearby_trimmed = 0;     // nearby others of block 9 left out
+  std::uint32_t topics_trimmed = 0;     // block 7's lines chosen by topic left out, the last first
 };
 
 class DialoguePrompt final : public PromptRenderer {
@@ -117,6 +121,8 @@ class DialoguePrompt final : public PromptRenderer {
   // (speech_content.hpp; WHY§388).
   [[nodiscard]] proto::Expected<std::uint32_t, PromptError> block_tokens(const DialogueContext& context,
                                                                          Block block) const;
+  // The pack has prompts/dialogue/11_unasked (NPC §7.8): own lines can render.
+  [[nodiscard]] bool has_unasked() const noexcept;
 
   struct Impl;
 

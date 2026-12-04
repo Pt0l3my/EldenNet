@@ -1,7 +1,9 @@
 // The bark scheduler in the core (core.hpp, barks.hpp; v0.4 slice 2): from a snapshot to Augur's Engaged to a BarkView
 // in the model, BarkShown back and a K NpcSaid with its audience; held where the checks record holds nothing (the
 // shipped cards, the game's realm); no line within 3 s of a conversation's end (NPC 9.6's conversation_end); nothing
-// after a loading screen. Invented characters, the stubs' speech, the eval's realm for the ci: records.
+// after a loading screen; a persona's own greeting, live, from its call to its stored NpcSaid, answered by rule 0, and
+// on the core's own speech its answer's Recall line or interjections alone (v0.4 slice 4). Invented characters, the
+// stubs' speech unless said, the eval's realm for the ci: records.
 #include <doctest.h>
 
 #include <algorithm>
@@ -47,8 +49,11 @@ std::vector<ContentFile> camp_content() {
 }
 
 struct Field {
+  // The stubs' speech, or the core's own (`real`: the content's templates and lexicon, as in game).
+  explicit Field(bool real = false) : core(real ? Core() : Core(speech.parts())) {}
+
   stubs::StubSpeech speech;
-  Core core{speech.parts()};
+  Core core;
   Mono t = 0;
   std::vector<augur::Event> events;
   std::vector<BarkNote> notes;
@@ -56,6 +61,8 @@ struct Field {
   std::vector<proto::GameCommand::SetTracked> tracked;  // every SetTracked the core sent, in order
   std::vector<std::uint32_t> to_ack;
   std::vector<proto::Chr> chars;
+  std::vector<proto::LlmRequest> requests;  // every request the core sent, in order
+  std::optional<proto::PageView> page;      // the lower third after the last step
   bool ack = true;
   bool keeper = false;  // the Lantern-Keeper at 2 m
 
@@ -67,6 +74,8 @@ struct Field {
       if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
     }
     views = o.ui.barks;
+    for (const proto::LlmRequest& r : o.requests) requests.push_back(r);
+    page = o.ui.page;
     for (const proto::GameCommand& c : o.game) {
       if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
     }
@@ -269,4 +278,144 @@ TEST_CASE("core barks: an idle remark, behind S8's calm gate; the talk key takes
   REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
   CHECK(f.views.empty());
   CHECK(f.notes.back().why == "epoch");
+}
+
+TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at CameNear, a P NpcSaid, no conversation") {
+  Field f;
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(over("checks/2.7.2.0-ww.toml",
+                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
+                                     "observer = { verified = false, evidence = [] }",
+                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
+  f.start(files);
+  REQUIRE(f.core.state().level >= Level::L3);
+  f.keeper = true;  // at 2 m: inside the prepare ring at once
+  f.snaps(1);
+  REQUIRE(f.requests.size() == 1);
+  const proto::RequestId id = f.requests[0].id;
+  CHECK(id >= kOwnLineRequests);
+  CHECK(id < kMemoryRequests);
+  CHECK(std::get<proto::ChatRequest>(f.requests[0].body).slot == proto::kDialogue);
+  // Own-initiative dialogue, with the input epoch it was made at: the client refuses it otherwise.
+  CHECK(std::get<proto::ChatRequest>(f.requests[0].body).purpose == proto::Purpose::OwnInitiative);
+  CHECK(f.requests[0].epoch.has_value());
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = id;
+  d.text = "Rest a while by the lamp.";
+  (void)f.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = id;
+  e.chat = proto::ChatResult{};
+  (void)f.feed(CoreInput{e});
+  CHECK_FALSE(f.page);
+  f.snaps(6);  // CameNear: within talk_m for 1 s
+  REQUIRE(f.page);
+  CHECK(f.page->id.conv == 0);
+  CHECK(f.page->text == "Rest a while by the lamp.");
+  const auto said = [&] {
+    return std::count_if(f.events.begin(), f.events.end(),
+                         [](const augur::Event& ev) { return std::holds_alternative<augur::NpcSaid>(ev.kind); });
+  };
+  CHECK(said() == 0);
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{f.page->id, f.t}}});
+  REQUIRE(said() == 1);
+  const auto ev = std::find_if(f.events.begin(), f.events.end(),
+                               [](const augur::Event& x) { return std::holds_alternative<augur::NpcSaid>(x.kind); });
+  const auto& npc = std::get<augur::NpcSaid>(ev->kind);
+  CHECK(ev->event_class == augur::Class::P);
+  CHECK(npc.motive == augur::Motive::GreetPlayer);
+  CHECK_FALSE(npc.conv);
+  REQUIRE(npc.to);
+  CHECK(npc.to->kind == augur::ActorRef::Kind::Player);
+  CHECK(*npc.text == "Rest a while by the lamp.");
+  CHECK(npc.speaker.kind == augur::ActorRef::Kind::Persona);
+  // The next approach waits for greet_player's 600 s, which this session's record keeps across a load.
+  f.keeper = false;
+  f.snaps(4);
+  f.keeper = true;
+  f.snaps(4);
+  CHECK(f.requests.size() == 1);
+}
+
+TEST_CASE("core own lines: the Tarnished answers the Lantern-Keeper's greeting within 10 s: opened_by = Npc(line)") {
+  Field f;
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(over("checks/2.7.2.0-ww.toml",
+                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
+                                     "observer = { verified = false, evidence = [] }",
+                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
+  f.start(files);
+  f.keeper = true;
+  f.snaps(1);
+  REQUIRE(f.requests.size() == 1);
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = f.requests[0].id;
+  d.text = "Rest a while by the lamp.";
+  (void)f.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = d.id;
+  e.chat = proto::ChatResult{};
+  (void)f.feed(CoreInput{e});
+  f.snaps(6);
+  REQUIRE(f.page);
+  const std::uint32_t line = f.page->id.reply;
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{f.page->id, f.t}}});
+  f.snaps(8);  // the observer's 3 s since the keeper came near; still within the line's 10 s
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
+  const auto started = std::find_if(f.events.begin(), f.events.end(), [](const augur::Event& x) {
+    return std::holds_alternative<augur::ConversationStarted>(x.kind);
+  });
+  REQUIRE(started != f.events.end());
+  const auto& opener = std::get<augur::ConversationStarted>(started->kind).opened_by;
+  CHECK(opener.kind == augur::Opener::Kind::Npc);
+  CHECK(opener.line == line);
+  // The line is the conversation's first NPC turn in block 6, before the Tarnished's first line.
+  const std::size_t sent = f.requests.size();
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::Submit{"What of the oil?"}}});
+  REQUIRE(f.requests.size() == sent + 1);
+  const std::vector<Turn>& history = f.speech.prompt.history;
+  REQUIRE(history.size() == 1);
+  CHECK(history[0].who == Turn::Who::Persona);
+  CHECK(history[0].text == "Rest a while by the lamp.");
+}
+
+TEST_CASE("core own lines on the core's own speech: a Recall line is dropped; interjections alone give the seed") {
+  struct Case {
+    const char* answer;
+    const char* shown;
+  };
+  for (const Case& c : {Case{"Recall: the lamp, the road.\nRest a while by the lamp.", "Rest a while by the lamp."},
+                        Case{"Hm.", "Hm. Another traveller."}, Case{"Recall: the lamp, the road.", nullptr}}) {
+    CAPTURE(c.answer);
+    Field f(true);
+    std::vector<ContentFile> files = content_with_overrides();
+    files.push_back(over("checks/2.7.2.0-ww.toml",
+                         with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
+                                       "observer = { verified = false, evidence = [] }",
+                                       "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
+    f.start(files);
+    f.keeper = true;
+    f.snaps(1);
+    REQUIRE(f.requests.size() == 1);
+    proto::LlmEvent d;
+    d.kind = proto::EventKind::Delta;
+    d.id = f.requests[0].id;
+    d.text = c.answer;
+    (void)f.feed(CoreInput{d});
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = d.id;
+    e.chat = proto::ChatResult{};
+    (void)f.feed(CoreInput{e});
+    f.snaps(6);  // CameNear
+    REQUIRE(f.page);
+    // The model's line without its Recall line; with nothing else, or interjections alone (WHY§809), the first seed:
+    // an own line is never regenerated or deflected (NPC §7.8).
+    CHECK(f.page->text == (c.shown != nullptr ? std::string(c.shown) : std::string("Hm. Another traveller.")));
+  }
 }

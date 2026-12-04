@@ -20,7 +20,8 @@
 // - **PV4.** The only text kept is a reply's displayed pages (the core's commits on display), never a page of an answer
 //   a check withheld; nothing is ever taken from a request (its prompt) or a result (its text, its message), so no
 //   prompt, unshown answer, key, base URL or server's words can reach a row. A model id that looks like a path is
-//   left out (PV5).
+//   left out (PV5). The one exception is a reply's Recall line (O181), the conversation's note of what the sanitizer
+//   dropped, kept apart (CallRow::recall_line) for the reply's trace and published with Developer views alone.
 // - **The traces** (System › Traces; en-proto's traces.hpp): the same rows' lines (a reply, an own-initiative line, a
 //   call-out reply), each with its queue (from the row's send to its first request's first attempt, as the client's
 //   result gives it) and its first page shown (the commit of its first page, whatever the page said), its verdict by

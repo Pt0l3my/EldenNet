@@ -88,9 +88,10 @@ std::optional<std::array<float, 3>> vec3(std::string_view s) {
   return v;
 }
 
-constexpr std::array<std::string_view, 24> kVerbs = {
+constexpr std::array<std::string_view, 25> kVerbs = {
     "spawn", "despawn", "move",  "hit", "heal",  "kill",  "lock",    "unlock", "throw", "ride",  "place", "banner",
-    "boss",  "talk",    "ng",    "session", "title", "load", "wait", "drop_snapshots", "set_flag", "say", "stall", ""};
+    "boss",  "talk",    "ng",    "session", "title", "load", "wait", "drop_snapshots", "set_flag", "say", "stall",
+    "model", ""};
 
 }  // namespace
 
@@ -162,6 +163,18 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
     } else if (w[0] == "off") {
       if (w.size() != 2 || !is_word(w[1])) return fail("off takes a reaction of the catalogue");
       sc.off.emplace_back(w[1]);
+    } else if (w[0] == "play_time") {
+      const auto v = w.size() == 2 ? to_u64(w[1]) : std::nullopt;
+      if (!v || *v > kMaxEnd) return fail("play_time takes a time in ms");
+      sc.play_time = *v;
+    } else if (w[0] == "flags") {
+      if (w.size() != 2 || w[1] != "on") return fail("flags takes on");
+      sc.flags = true;
+    } else if (w[0] == "model") {
+      if (w.size() != 2 || (w[1] != "echo" && w[1] != "silence" && w[1] != "fail")) {
+        return fail("model takes echo, silence or fail");
+      }
+      sc.model = std::string(w[1]);
     } else if (w[0] == "seeds") {
       const auto v = w.size() == 2 ? to_u64(w[1]) : std::nullopt;
       if (!v || *v < 1 || *v > 16) return fail("seeds is 1 to 16");
@@ -172,6 +185,9 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
       if (std::find(kVerbs.begin(), kVerbs.end(), w[2]) == kVerbs.end() || w[2].empty()) return fail("an unknown verb");
       if (w[2] == "set_flag") return fail("set_flag waits for the flag catalogue and FlagWatch (v0.2)");
       if (w[2] == "say") return fail("say waits for the Pipeline source and the chat (v0.2 on)");
+      if (w[2] == "model" && (w.size() != 4 || (w[3] != "echo" && w[3] != "silence" && w[3] != "fail"))) {
+        return fail("model takes echo, silence or fail");
+      }
       Action a;
       a.at = *t;
       a.line = n;
@@ -278,8 +294,8 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
             const std::size_t eq = w[i].find('=');
             if (eq == std::string_view::npos || eq == 0) return fail("a field is written field=value");
             const std::string key(w[i].substr(0, eq));
-            if (key != "trigger" && key != "speaker" && key != "class" && key != "why") {
-              return fail("a line's field is trigger, speaker, class or why");
+            if (key != "trigger" && key != "speaker" && key != "class" && key != "why" && key != "has") {
+              return fail("a line's field is trigger, speaker, class, why or has");
             }
             e.fields.emplace_back(key, std::string(w[i].substr(eq + 1)));
           }
@@ -327,10 +343,11 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
   if (sc.route.empty()) return proto::Unexpected{ScnError{0, "has no route line"}};
   if (!sc.core) {
     const auto core_action = [](const Action& a) {
-      return a.verb == "stall" ||
+      return a.verb == "stall" || a.verb == "model" ||
              std::any_of(a.args.begin(), a.args.end(), [](const std::string& x) { return x.rfind("card=", 0) == 0; });
     };
-    const bool records = !sc.verified_cards.empty() || !sc.scripted_none.empty() || !sc.checks.empty();
+    const bool records = !sc.verified_cards.empty() || !sc.scripted_none.empty() || !sc.checks.empty() || sc.flags ||
+                         !sc.model.empty();
     const bool core_only =
         sc.content || records || !sc.off.empty() || std::any_of(sc.actions.begin(), sc.actions.end(), core_action) ||
         std::any_of(sc.expects.begin(), sc.expects.end(), [](const Expect& x) { return x.what >= Expect::What::Line; });
@@ -585,7 +602,8 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
     ++w.counter;
     return std::nullopt;
   }
-  if (a.verb == "wait" || a.verb == "stall") return std::nullopt;  // stall: the stand-in surface's, not the world's
+  // stall and model: the stand-in surface's and the stand-in model's, not the world's
+  if (a.verb == "wait" || a.verb == "stall" || a.verb == "model") return std::nullopt;
   if (a.verb == "drop_snapshots") {
     const auto n = to_u64(arg(0));
     if (!n || *n > 10000) return "drop_snapshots takes a count";
@@ -639,7 +657,7 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
   pr.slot = 0;
   (void)pr.name.try_assign("x");
   pr.archetype = 1;
-  pr.play_time_ms = 600000;
+  pr.play_time_ms = sc.play_time;
   out.steps.push_back(Step{0, core::CoreInput{proto::Lifecycle{pr}}});
   std::size_t next = 0;
   std::uint64_t seq = 0;
@@ -708,7 +726,7 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
     p.fp = {100, 100};
     p.stamina = {100, 100};
     p.deaths = w.deaths;
-    p.play_time_ms = 600000 + t;
+    p.play_time_ms = sc.play_time + t;
     p.ng_lvl = w.ng;
     p.dead = w.player.dead;
     p.riding = w.riding;

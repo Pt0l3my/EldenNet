@@ -297,11 +297,19 @@ void WorldModel::end_engagement(Tracker& tr) {
   tr.eng.rearm = rearm;
 }
 
-std::uint64_t idle_phase(ChrHandle h) noexcept {
+namespace {
+std::uint64_t mix(ChrHandle h) noexcept {
   std::uint64_t z = h.raw + 0x9E3779B97F4A7C15ull;
   z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
   z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
-  return (z ^ (z >> 31)) % kIdlePeriodS;
+  return z ^ (z >> 31);
+}
+}  // namespace
+
+std::uint64_t idle_phase(ChrHandle h) noexcept { return mix(h) % kIdlePeriodS; }
+
+std::uint64_t autonomy_phase(ChrHandle h, std::uint32_t period_s) noexcept {
+  return period_s == 0 ? 0 : mix(h) % period_s;
 }
 
 SideId WorldModel::side_of(const Tracker& t) noexcept {
@@ -395,6 +403,13 @@ Value WorldModel::sample(SignalId id, const Tracker& tr) const noexcept {
       const bool ring = std::isfinite(c.dist_m) && c.dist_m >= kIdleNearM && c.dist_m <= kIdleFarM;
       const bool due = (world_.t / 1000 + idle_phase(tr.handle)) % kIdlePeriodS == 0;
       return Value::of(!c.dead && !combatant(tr) && c.on_screen && ring && due);
+    }
+    case SignalId::AutonomyDue: {
+      if (tr.subject.kind != Subject::Kind::Persona || tuning_.autonomy_period_s == 0) return Value{};
+      const std::uint64_t period = tuning_.autonomy_period_s;
+      const bool ring = std::isfinite(c.dist_m) && c.dist_m <= tuning_.talk_m;
+      const bool due = (world_.t / 1000 + autonomy_phase(tr.handle, tuning_.autonomy_period_s)) % period == 0;
+      return Value::of(!c.dead && ring && due);
     }
     case SignalId::TalkingWith:
       return tr.subject.kind == Subject::Kind::Persona ? Value::of(talk_with_ && *talk_with_ == tr.handle) : Value{};

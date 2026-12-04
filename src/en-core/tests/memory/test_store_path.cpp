@@ -241,6 +241,46 @@ TEST_CASE("store path: the world waits for Opened; speech goes out in its step; 
   CHECK(one(*d, "SELECT json_extract(payload, '$.reason') FROM events WHERE kind = 'ConversationEnded'") == "travel");
   CHECK(one(*d, "SELECT json_extract(payload, '$.stage') FROM events WHERE kind = 'ConversationEnded'") != "");
   CHECK(one(*d, "SELECT value FROM npc_facts WHERE persona = 'lantern_keeper' AND key = 'met_count'") == "1");
+  // The keeper's one knowledge line was chosen for block 7 (proposal 0006 §5), and the conversation's row says so by
+  // the unit's id and certainty, never by its text: the memory job reads the text from the content. (This core runs
+  // on stub templates; the shipped block 7 is in the prompt goldens.)
+  CHECK(one(*d, "SELECT count(*) FROM conversations, json_each(conversations.shown_context) AS c "
+                "WHERE json_extract(c.value, '$.unit') = 'crossroads' AND json_extract(c.value, '$.certainty') = 'fact'") ==
+        "1");
+  CHECK(one(*d, "SELECT instr(shown_context, 'Four roads') FROM conversations") == "0");
+}
+
+TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarnished's line, and recorded as shown") {
+  // The keeper's file with one invented topic unit more (proposal 0006 §5; MEM §5.4).
+  std::vector<ContentFile> files = content_with_overrides();
+  bool added = false;
+  for (ContentFile& f : files) {
+    if (f.path != "knowledge/npcs/lantern_keeper.toml") continue;
+    f.text += "\n[[segment]]\nid = \"moths\"\nwhen = [\"true\"]\ncertainty = \"rumour\"\ntopics = [\"moth\", \"wick\"]\n"
+              "text = \"An invented line of moths at the wick.\"\n";
+    added = true;
+  }
+  REQUIRE(added);
+  const auto shown_after = [&](const std::string& line) {
+    TempDir dir;
+    Session s(dir.path() / "saves");
+    REQUIRE(s.core.load_content(files, Realm::Eval).empty());
+    s.boot();
+    s.world(30);
+    REQUIRE(s.core.state().gate_open);
+    s.talk(line, "Hm.");
+    s.t += 250;
+    (void)s.feed(in(loading(s.t)));
+    s.world(4);
+    s.leave();
+    auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+    REQUIRE(d.has_value());
+    return one(*d, "SELECT group_concat(json_extract(c.value, '$.unit') || ':' || json_extract(c.value, '$.certainty'), ' ') "
+                   "FROM conversations, json_each(conversations.shown_context) AS c "
+                   "WHERE json_extract(c.value, '$.unit') IS NOT NULL");
+  };
+  CHECK(shown_after("A cold night.") == "crossroads:fact");
+  CHECK(shown_after("Do the moths trouble your lamp?") == "crossroads:fact moths:rumour");
 }
 
 TEST_CASE("store path: a reply's pages end where their text does, counted as SQLite counts it (code points)") {

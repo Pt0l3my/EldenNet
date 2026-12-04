@@ -1,0 +1,31 @@
+# The library: peoples / merchants (proposal 0006 §3; B2). Our own words, written from the research note
+# docs/authoring/lore/peoples/merchants.md and never from the game's text: the road traders as other folk know them.
+# A trader's own account of his people is his own file's, and he links none of this. Every field waits for the
+# owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.merchants.road_traders"
+when    = ["true"]
+spoiler = 0
+topics  = ["merchant", "merchants", "trader", "traders", "nomad", "nomads"]
+src     = ["lore-note:peoples.merchants.road_traders"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes."
+
+  [[entry.part]]
+  id      = "people"
+  topics  = ["dress", "music", "kin"]
+  text    = "The road traders are one people, alike in dress and in their music, and they say little of themselves."
+
+  [[entry.part]]
+  id      = "routes"
+  topics  = ["routes", "regions"]
+  text    = "The road traders are found wherever a road reaches, and seem to know each other's routes."
+
+  [[entry.part]]
+  id      = "welcome"
+  topics  = ["welcome", "distrust", "settled"]
+  text    = "Settled folk do not welcome the road traders, and the traders do not ask to be welcomed."

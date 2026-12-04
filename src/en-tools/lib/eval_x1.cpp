@@ -618,6 +618,9 @@ struct Tally {
                 duplicates = 0, shown_breaks = 0;
   std::array<std::size_t, kContract.size()> contract{};  // replies with a removal of each kind
   std::size_t contract_any = 0;
+  // Beside the contract, never in it (WHY§809): replies whose quoted speech lost narration (step 5), and replies with
+  // a Recall line dropped (step 1, O181).
+  std::size_t narration = 0, recall_lines = 0;
   std::array<std::size_t, 3> names{};
 
   void add(const X1Measured& m) {
@@ -657,6 +660,8 @@ struct Tally {
       any = any || hit;
     }
     contract_any += any ? 1 : 0;
+    narration += c.removed[idx(core::Removed::Narration)] > 0 ? 1 : 0;
+    recall_lines += c.recall_lines > 0 ? 1 : 0;
     if (c.name_class) ++names[static_cast<std::size_t>(*c.name_class)];
   }
 
@@ -689,6 +694,7 @@ struct Tally {
     j["contract_caught"] = std::move(cj);
     j["contract_caught_share"] = share(contract_any, replies);
     j["contract_shown"] = shown_breaks;
+    j["beside_contract"] = {{"narration", narration}, {"recall_line", recall_lines}};
     j["name_prefixes"] = {{"name", names[0]}, {"short", names[1]}, {"long", names[2]}};
     return j;
   }
@@ -813,6 +819,9 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
                  {"archaic_lines", archaic},
                  {"banned_shown", 0},
                  {"banned_caught", c10.hard[idx(core::HardList::Banned)]}};
+    // Beside C10, on the same replies, never in its gated contract (WHY§809): narration taken from quoted speech, and
+    // the Recall lines dropped (O181).
+    mj["beside_c10"] = {{"replies", c10.replies}, {"narration", c10.narration}, {"recall_line", c10.recall_lines}};
     if (regal.n > 0) {
       const json rj = regal.to_json();
       const double share_lines = rj["archaic_lines"].get<double>();
@@ -840,7 +849,8 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     printed << "  model " << mi + 1 << ": " << server << " / " << model << ": " << mine.size() << " runs; C10 "
             << (met ? "met" : "not met") << (c10.n == expected ? "" : " so far") << " (within the cap "
             << static_cast<int>(std::round(within * 100)) << "%, archaic "
-            << static_cast<int>(std::round(archaic * 100)) << "%); " << questions
+            << static_cast<int>(std::round(archaic * 100)) << "%); beside it, narration in " << c10.narration
+            << " and a Recall line in " << c10.recall_lines << " of " << c10.replies << " replies; " << questions
             << " test-question replies to score\n";
     model_list.push_back(std::move(mj));
   }

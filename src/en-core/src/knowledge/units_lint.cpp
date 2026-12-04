@@ -101,7 +101,9 @@ struct UnitLint {
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
     for (const std::string& w : proper_words(text)) {
+      const std::span<const std::string> pub = k.public_lexicon();
       const bool known = std::find(lexicon.begin(), lexicon.end(), w) != lexicon.end() ||
+                         std::find(pub.begin(), pub.end(), w) != pub.end() ||
                          std::find(options.public_lexicon.begin(), options.public_lexicon.end(), w) != options.public_lexicon.end();
       if (!known) {
         add("KN8", LintLevel::Error, file, line, at + ".text: a capitalised word is in neither its lexicon nor the public one (W6)");
@@ -292,6 +294,11 @@ struct UnitLint {
 
   void run() {
     for (const LintState& s : states) views.push_back(k.derive(s.state));
+    // KN1: what the build accepted and says so: a tie to a persona the player turned off (a report), a file or an
+    // `about` for an NPC the index does not hold (a warning: a slip in an id reads the same).
+    for (const Knowledge::Note& n : k.notes()) {
+      add("KN1", n.unheld ? LintLevel::Warn : LintLevel::Report, n.at.file, n.at.line, n.at.problem);
+    }
     library();
     for (const NpcKnowledge& n : k.knowledge_files().npcs) npc(n);
     // KN9: profiles with no knowledge file.
@@ -299,6 +306,16 @@ struct UnitLint {
       const std::string id(k.subject_id(s));
       if (k.knowledge_files().npc(id) == nullptr) {
         add("KN9", LintLevel::Report, std::string(kNpcKnowledgeDir) + id + ".toml", 0, "a profile has no knowledge file");
+      }
+    }
+    // KN10 (release): a review still to come is no review record (PL12): nothing ships on a draft's word.
+    if (options.release) {
+      const auto pending = [](const std::string& review) { return review.empty() || review == "pending"; };
+      for (const LoreEntry& e : k.knowledge_files().entries) {
+        if (pending(e.review)) add("KN10", LintLevel::Error, e.file, e.line, e.at + ".review: is still to come (PL12)");
+      }
+      for (const NpcKnowledge& n : k.knowledge_files().npcs) {
+        if (pending(n.review)) add("KN10", LintLevel::Error, n.file, 0, "review: is still to come (PL12)");
       }
     }
   }
@@ -320,7 +337,7 @@ std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintStat
   return std::move(lint.out);
 }
 
-std::string unlock_golden(const Knowledge& k, std::span<const LintState> states) {
+std::string unlock_golden(const Knowledge& k, std::span<const LintState> states, std::span<const std::string> only) {
   std::string out =
       "# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as\n"
       "# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120\n"
@@ -343,6 +360,7 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states)
   for (const NpcKnowledge& n : k.knowledge_files().npcs) {
     const auto subject = k.subject(n.npc);
     if (!subject) continue;
+    if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
     for (const LintState& s : states) {
       out += "\n== " + n.npc + " @ " + s.name + "\n";
       for (const OpenUnit& u : k.open_units(*subject, s.state, k.derive(s.state))) {

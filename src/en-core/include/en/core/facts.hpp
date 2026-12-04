@@ -9,6 +9,11 @@
 // values are text, as the store keeps them: numbers in decimal (locale-proof), play times in ms, `world_seen` and
 // `world_cued` as JSON arrays sorted by item. `told_name` and `verified:<key>` are not folded: the journal holds the
 // first (MEM §3.6), and the flag frame decides the second (MEM §2.5).
+//
+// Speaking up (v0.4 slice 4; MEM §2.2, §12.14): `spoke_pt`, a JSON object of play times by spoken key, from the
+// persona's own NpcSaid with no conversation and a payload `scope` (so persona cooldowns survive a reload and follow a
+// rollback; a new journey's partition starts it empty); and what `beckons` reads of the record: `stage_pt`, a JSON
+// object of the latest StageChanged{P, to: S}'s play time by stage id, and `talk_ended_pt`, P's latest NativeTalkEnded.
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -35,6 +40,9 @@ inline constexpr std::string_view kStageSeen = "stage_seen";
 inline constexpr std::string_view kWorldSeen = "world_seen";
 inline constexpr std::string_view kWorldSeenPt = "world_seen_pt";
 inline constexpr std::string_view kWorldCued = "world_cued";
+inline constexpr std::string_view kSpokePt = "spoke_pt";
+inline constexpr std::string_view kStagePt = "stage_pt";
+inline constexpr std::string_view kTalkEndedPt = "talk_ended_pt";
 }  // namespace fact
 
 inline constexpr proto::Pt kMeetingMergeMs = 600000;  // MEM §2.2: meetings within 10 min merge

@@ -62,6 +62,16 @@ constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
 
+// knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word.
+constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
+constexpr Spec kAliasSpec{kAlias};
+constexpr std::array<Field, 2> kAliases = {required(integer("schema", 1, 1)), tables("alias", 0, 255, &kAliasSpec)};
+constexpr Spec kAliasesSpec{kAliases};
+
+// lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
+constexpr std::array<Field, 2> kPublicLexicon = {required(integer("format", 1, 1)), required(list("words", 0, 255, 1, 32))};
+constexpr Spec kPublicLexiconSpec{kPublicLexicon};
+
 constexpr std::array<Field, 17> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 400)),
@@ -808,6 +818,39 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     }
   }
 
+  // knowledge/aliases.toml: for matching only, so an alias may name a topic no file holds yet (MEM §5.4).
+  if (const ContentFile* f = other(pack, kAliasesPath)) {
+    const std::size_t before = errors.count();
+    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+      Checker(f->path, errors).check(*t, kAliasesSpec, "");
+      if (errors.count() == before) {
+        if (const auto* as = (*t)["alias"].as_array()) {
+          for (std::size_t i = 0; i < as->size(); ++i) {
+            const toml::table& at = *as->get(i)->as_table();
+            TopicAlias a{strings_at(at, "says"), at["topic"].value_or(std::string())};
+            const bool worded = !topic_words(a.topic).empty() &&
+                                std::none_of(a.says.begin(), a.says.end(),
+                                             [](const std::string& w) { return topic_words(w).empty(); });
+            if (!worded) {
+              errors.add(f->path, line_of(*as->get(i)), at_index("alias", i) + ": each of says and the topic holds a word");
+              continue;
+            }
+            k.aliases_.push_back(std::move(a));
+          }
+        }
+      }
+    }
+  }
+
+  // lexicon/public.toml: what the lints of authored text allow beside a text's own lexicon.
+  if (const ContentFile* f = other(pack, kPublicLexiconPath)) {
+    const std::size_t before = errors.count();
+    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+      Checker(f->path, errors).check(*t, kPublicLexiconSpec, "");
+      if (errors.count() == before) k.public_lexicon_ = strings_at(*t, "words");
+    }
+  }
+
   // Ids are unique across world stages, tracks and personas (MEM §12.2), so world() and stage() never collide.
   std::set<std::string> ids;
   for (const Persona& p : pack.personas) ids.insert(p.id);
@@ -1011,10 +1054,17 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             const std::string t = item.substr(2);
             const bool track = std::any_of(k.tracks_.begin(), k.tracks_.end(), [&](const Track& x) { return x.id == t; });
             const bool persona = pack.persona(t) != nullptr;
+            // A persona the player turned off: its track is silent, and the tie with it (a note, never a refusal).
+            const bool off = !track && !persona &&
+                             std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == t; });
             if (t == p.id) errors.add(p.file, 0, tat + ".item: never the persona's own track (W8)");
-            if (!track && !persona) errors.add(p.file, 0, tat + ".item: names no track");
+            if (!track && !persona && !off) errors.add(p.file, 0, tat + ".item: names no track");
             if (!ti.tie.certainty) errors.add(p.file, 0, tat + ".certainty: a track tie needs one");
             if (!ti.tie.line.empty()) errors.add(p.file, 0, tat + ".line: only a world-stage tie has its own line");
+            if (off) {
+              k.notes_.push_back(Note{ContentError{p.file, 0, tat + ".item: its persona is turned off: the tie is inert"}, false});
+              continue;
+            }
           } else {
             errors.add(p.file, 0, tat + ".item: must be w:<world stage> or q:<track>");
           }
@@ -1075,12 +1125,19 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       info.stages.push_back(std::move(si));
       k.characters_.push_back(std::move(info));
     }
+    // A file for an NPC the index does not hold is left unread, as its persona file is (an index laid over the shipped
+    // one, or a slip in an id: a note the lint warns of, never a refusal).
     for (const NpcKnowledge& n : k.files_.npcs) {
-      if (!profile(n.npc)) errors.add(n.file, 0, "npc: names no persona or character of the content");
+      if (!profile(n.npc)) {
+        k.notes_.push_back(Note{ContentError{n.file, 0, "npc: names no persona or character of the content: the file is left unread"}, true});
+      }
     }
+    std::erase_if(k.files_.npcs, [&](const NpcKnowledge& n) { return !profile(n.npc); });
     for (const LoreEntry& e : k.files_.entries) {
       const bool row = std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == e.about; });
-      if (!e.about.empty() && !row && !profile(e.about)) errors.add(e.file, e.line, "about: names no persona or character of the content");
+      if (!e.about.empty() && !row && !profile(e.about)) {
+        k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
+      }
     }
   }
   for (const Pending& pd : pending) b.compile(pd.slot, pd.when, pd.use, pd.file, pd.line, pd.key);
@@ -1242,7 +1299,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         const bool persona = std::any_of(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == name; });
         // A persona the player turned off: its track is silent, and the tie with it.
         const bool off = !persona && std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == name; });
-        if (off) continue;
+        if (off) {
+          k.notes_.push_back(Note{ContentError{n.file, seg.line, seg.at + ".news: its persona is turned off: the tie is inert"}, false});
+          continue;
+        }
         if (name == n.npc) {
           errors.add(n.file, seg.line, seg.at + ".news: never the NPC's own track (W8)");
         } else if (!track && !persona) {
@@ -1675,6 +1735,19 @@ std::optional<std::size_t> Knowledge::subject(std::string_view id) const noexcep
     if (characters_[i].id == id) return personas_.size() + i;
   }
   return std::nullopt;
+}
+
+std::vector<std::pair<std::string, std::string>> Knowledge::news_lines(std::size_t subject) const {
+  std::vector<std::pair<std::string, std::string>> out;
+  const KnowledgePersona* who = subject_at(subject);
+  if (who == nullptr) return out;
+  for (const KnowledgePersona::TieInfo& t : who->ties) {
+    if (!t.tie.line.empty()) out.emplace_back(t.tie.item, t.tie.line);
+  }
+  for (const KnowledgePersona::OwnInfo& o : who->owns) {
+    if (!o.line.empty()) out.emplace_back(o.item, o.line);
+  }
+  return out;
 }
 
 std::string_view Knowledge::subject_id(std::size_t subject) const noexcept {

@@ -15,7 +15,8 @@ namespace {
 constexpr std::array<std::string_view, kHeldCount> kHeldNames = {
     "none",          "inactive", "hud",          "banner",     "epoch",       "conversation", "speaker",
     "voice",         "allowed",  "boss",         "sleep",      "native_talk", "before_s3",    "persona_near",
-    "scripted_near", "scripted", "not_in_fight", "idle_range", "concealed",   "confidence"};
+    "scripted_near", "scripted", "not_in_fight", "idle_range", "concealed",   "confidence",   "stage",
+    "hostile",       "fight"};
 
 bool passed(const BarkContext& ctx, std::string_view check) {
   return ctx.checks != nullptr && core::passed(*ctx.checks, check, ctx.realm);
@@ -35,6 +36,14 @@ bool suppressor(const BarkActor& a) {
 // static object, which the DLL's modules may not hold with a destructor (en_dll_module).
 const Behaviour& settings(const BarkContext& ctx, std::optional<Behaviour>& none) {
   return ctx.behaviour != nullptr ? *ctx.behaviour : none.emplace();
+}
+
+// An own line's switches (NPC §9.4, DESIGN §8.9): `features.speak_up`, then the motive's allowance; autonomy's is
+// `autonomy.enabled` and the `autonomy` key.
+bool own_allowed(const BarkActor& sp, const Trigger& t, const Behaviour& b, const BarkContext& ctx) {
+  if (!b.features.speak_up) return false;
+  if (t.reaction) return speaker_allowed(sp, *t.reaction, ctx);
+  return b.autonomy.enabled && ctx.types != nullptr && allowed(*ctx.types, b.allow, sp.slots, Allow::Autonomy);
 }
 
 }  // namespace
@@ -88,6 +97,7 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   const Behaviour& b = settings(ctx, none);
   const bool combat = t.cls == LineClass::Combat;
   const bool gloat = t.reaction == Reaction::PlayerFell;
+  const bool own = t.lines == LineSource::LiveThenSeed && sp.is_persona();  // a persona's own line (own_lines.hpp)
   // The line's world.
   if (!w.active) return Held::Inactive;
   if (!w.hud_default) return Held::Hud;
@@ -97,7 +107,11 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   // The speaker: present, alive and conscious, with a voice, allowed.
   if (!sp.present || sp.dead || sp.asleep == true) return Held::Speaker;
   if (!sp.voice || (!combat && sp.combat_only)) return Held::Voice;
-  if (!b.features.barks || !t.reaction || !speaker_allowed(sp, *t.reaction, ctx)) return Held::Allowed;
+  if (own) {
+    if (!own_allowed(sp, t, b, ctx)) return Held::Allowed;
+  } else if (!b.features.barks || !t.reaction || !speaker_allowed(sp, *t.reaction, ctx)) {
+    return Held::Allowed;
+  }
   // A boss fight: only combat lines, the speaker's `boss_fight`, every bar holder past the scripted rule.
   if (w.boss_active) {
     if (!combat) return Held::Boss;
@@ -105,6 +119,15 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
     for (const proto::ChrHandle h : w.bar_holders) {
       const BarkActor* holder = w.find(h);
       if (holder == nullptr || !scripted_ok(*holder, ctx)) return Held::Boss;
+    }
+  }
+  // An own line: the persona's stage lets it speak up, it is not hostile, and no fight is on (DESIGN §8.9).
+  if (own) {
+    if (sp.stage_hold != StageHold::None) return Held::Stage;
+    if (sp.hostile) return Held::Hostile;
+    if (w.player_engaged) return Held::Fight;
+    for (const BarkActor& a : w.actors) {
+      if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp.pos) <= kIdleCalmM) return Held::Fight;
     }
   }
   // A calm line of a card or a character: S8's sleep signal for its kind, reading it awake (O44).

@@ -2,6 +2,8 @@
 # (tests/fixtures/personas/test_stake.toml). Our own words.
 schema = 1
 npc    = "test_stake"
+drafted = "hand"
+review  = "fixture"
 
 # The road it waits by; a part that opens with its own track, by since().
 [[segment]]
@@ -21,7 +23,7 @@ text      = "The castle road climbs from the crossroads to the gate, and few com
 id        = "bridge"
 when      = ["true"]
 certainty = "rumour"
-link      = ["lore.places.limgrave.toll_bridge#watch", "lore.places.limgrave.gully_ford"]
+link      = ["lore.things.test_bridge.toll_bridge#watch", "lore.things.test_bridge.gully_ford"]
 
 [[segment]]
 id        = "smoke"

@@ -26,13 +26,22 @@
 //                                s3.detector.<kind key>, s8.sleep.<kind key>, s7.npc_last_hit_by, ...
 //   off <reaction>               reactions.<id>.on = false
 //   seeds <n>                    line choice's seed roots: 0 to n - 1 (default 5)
+//   play_time <ms>               the Tarnished's play time at the scenario's start (default 600000: a journey adopted
+//                                mid-playthrough; under 60000 the journey's start, for speaking up's record)
+//   flags on                     the game task answers the core's watch list: every snapshot carries a flag frame,
+//                                every watched flag valid and false (the first frame: the speaking-up motive's)
+//   model echo|silence|fail      a healthy dialogue model (L4) that answers each own line's call: with a line of its
+//                                own from the task's motive (echo), a lone full stop, or a provider failure; without
+//                                `model` the ladder stays at L2 and an own line is its seed
 //
 // and spawn takes card=<id> (the card's first row, or its first range's first row), model=<n> (a character id: 0, a
 // humanoid's, by default) and asleep=true|false (S8's reading). A stand-in surface draws each line on the next
 // snapshot's frame (BarkShown) or, past its deadline, drops it (BarkDropped{Late}); `at <ms> stall <ms>` stops its
-// frames for that long. Expectations on the lines shown:
+// frames for that long. It draws an own line's page (PageShown) the same way, and `at <ms> model <answer>` changes the
+// stand-in model's answer from then on. Expectations on the lines shown:
 //
-//   expect line [trigger=<id>] [speaker=<name>] [class=<c>] count <a>[..<b>]
+//   expect line [trigger=<id>] [speaker=<name>] [class=<c>] [has=<words>] count <a>[..<b>]
+//                                (has=: the line's text holds the words, '_' standing for a space)
 //   expect line [...] [within <a>..<b>]          at least one shown in [a, b] ms
 //   expect line [...] of <Kind> within <ms>      the first one shown at most <ms> after the first event of <Kind>
 //   expect no line [...] [within <a>..<b>]
@@ -101,6 +110,9 @@ struct Scenario {
   std::vector<std::string> checks;
   std::vector<std::string> off;
   std::size_t seeds = 5;
+  std::uint64_t play_time = 600000;
+  bool flags = false;
+  std::string model;  // "", "echo", "silence" or "fail"
 };
 
 [[nodiscard]] proto::Expected<Scenario, ScnError> parse_scn(std::string_view text);

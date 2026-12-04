@@ -82,7 +82,9 @@ void Barks::set_content(const Triggers* triggers, const Directory* personas) noe
 }
 
 void Barks::clear() {
+  own_.clear(pacer_);
   pacer_.clear_generic();
+  pacer_.clear_persona();
   pending_.clear();
   displays_.clear();
   state_.clear();
@@ -184,12 +186,19 @@ Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_othe
 
 void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
                     const BarkContext& ctx) {
-  if (!t.reaction || !matches(t, ev)) return;
+  if (!t.reaction || t.lines == LineSource::LiveThenSeed || !matches(t, ev)) return;  // own lines: OwnLines'
   const bool vs_other = against_other(ev);
   const LineAsk ask{&t, ev.confidence, w.epoch, false};
+  const Behaviour defaults;
+  const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
+  const PlayMs cooldown = PlayMs{b.reactions.at(*t.reaction).cooldown_s} * 1000;
   const Eligible eligible = [&](const BarkActor& a) {
     if (gate(ask, a, w, ctx) != Held::None) return false;
     if (!pacer_.key_free(key_of(t, ev, a), w.now.play)) return false;
+    // A persona's cooldown from its record, which a reload keeps (spoke_pt).
+    if (a.is_persona() && host_ != nullptr && host_->spoke) {
+      if (const auto pt = host_->spoke(a.persona, t.id); pt && *pt + cooldown > w.now.play) return false;
+    }
     if (t.cls == LineClass::Combat && !t.bypass_gap && !pacer_.group_ready(group_of(a), w.now.play)) return false;
     return lines_of(t, a, vs_other, w).any();
   };
@@ -197,8 +206,6 @@ void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t orde
   if (!speaker) return;
   const BarkActor* sp = w.find(*speaker);
   if (sp == nullptr) return;
-  const Behaviour defaults;
-  const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
   PaceRequest r;
   r.id = next_request_++;
   r.cls = t.cls;
@@ -208,7 +215,7 @@ void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t orde
   r.deadline = ev.t_mono_ms + static_cast<Mono>(t.expiry_s * 1000.0f + 0.5f);
   r.key = key_of(t, ev, *sp);
   r.generic_key = !sp->is_persona();
-  r.cooldown_ms = PlayMs{b.reactions.at(*t.reaction).cooldown_s} * 1000;
+  r.cooldown_ms = cooldown;
   r.group = group_of(*sp);
   r.speaker = sp->handle.raw;
   r.exempt = t.bypass_gap;
@@ -284,17 +291,19 @@ void Barks::answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out) 
       d.view.shown = true;
       out.notes.push_back(note_of(d, BarkNote::What::Shown, s->t_ms));
       const BarkActor* sp = w.find(d.view.speaker);
+      const augur::Motive motive = d.info.trigger != nullptr && d.info.trigger->reaction
+                                       ? motive_of(*d.info.trigger->reaction)
+                                       : augur::Motive::Autonomy;
+      if (sp != nullptr && sp->is_persona() && d.info.trigger != nullptr) {
+        // A persona's line is its own NpcSaid (P), stored with its trigger as the spoken key (the core's).
+        out.own.said.push_back(OwnSaid{sp->persona, sp->handle, motive, d.info.trigger->id, d.view.text, false,
+                                       d.seed, static_cast<Mono>(s->t_ms)});
+        continue;
+      }
       augur::Event ev;
       const augur::ActorRef who = sp != nullptr ? sp->ref : augur::ActorRef::mute(d.view.speaker);
-      ev.kind =
-          augur::NpcSaid{who,
-                         std::nullopt,
-                         std::make_shared<const std::string>(d.view.text),
-                         std::nullopt,
-                         1,
-                         d.info.trigger != nullptr && d.info.trigger->reaction ? motive_of(*d.info.trigger->reaction)
-                                                                               : augur::Motive::Autonomy,
-                         std::nullopt};
+      ev.kind = augur::NpcSaid{
+          who, std::nullopt, std::make_shared<const std::string>(d.view.text), std::nullopt, 1, motive, std::nullopt};
       ev.event_class = augur::Class::K;
       ev.t_mono_ms = s->t_ms;
       ev.t_play_ms = static_cast<augur::Mono>(std::max<PlayMs>(w.now.play, 0));
@@ -389,6 +398,10 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
       }
     }
   }
+  // The own lines first (their own answers, cancellations and edges; one request at most), on the shared pacer.
+  host_ = &in.own.host;
+  if (in.own.ui == nullptr) in.own.ui = in.ui;
+  out.own = own_.step(in.own, w, ctx, in.events, triggers_, personas_, pacer_);
   if (in.ui != nullptr) answer(*in.ui, w, out);
   sweep(w, ctx, new_epoch, out);
   if (in.events != nullptr && triggers_ != nullptr) {
@@ -413,6 +426,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
     return std::none_of(waiting.begin(), waiting.end(), [&](const PaceRequest& r) { return r.id == p.first; });
   });
   for (const Display& d : displays_) out.views.push_back(d.view);
+  host_ = nullptr;
   return out;
 }
 

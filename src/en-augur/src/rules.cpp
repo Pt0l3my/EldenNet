@@ -15,7 +15,7 @@ namespace en::augur {
 
 namespace {
 
-constexpr std::array<PayloadInfo, 30> kPayloads = {{
+constexpr std::array<PayloadInfo, 32> kPayloads = {{
     {PayloadId::Place, "place", "PlaceEntered", {"place_id", ""}},
     {PayloadId::BossStart, "boss_start", "BossFightStarted", {"fight_id", ""}},
     {PayloadId::BossOutcome, "boss_outcome", "BossFightEnded", {"fight_id", ""}},
@@ -46,6 +46,8 @@ constexpr std::array<PayloadInfo, 30> kPayloads = {{
     {PayloadId::FoughtBeside, "fought_beside", "FoughtBeside", {"fight_id", ""}},
     {PayloadId::KilledNear, "killed_near", "KilledNear", {"", ""}},
     {PayloadId::IdleNear, "idle_near", "IdleNear", {"", ""}},
+    {PayloadId::CameNear, "came_near", "CameNear", {"", ""}},
+    {PayloadId::AutonomyTick, "autonomy_tick", "AutonomyTick", {"", ""}},
 }};
 
 constexpr std::string_view kPriorityKey = "priority";
@@ -331,9 +333,26 @@ std::optional<DetectorSpec> read_detect(const toml::table& t, const SignalInfo* 
       break;
     }
     case DetectorKind::EnterRadius: {
+      const auto dwell = d.integer("dwell_ms", 0, kMaxStableMs);
+      spec.window_ms = dwell ? static_cast<Mono>(*dwell) : 0;
+      if (const auto range = d.text("range", false)) {
+        // The player's range.talk_m (CameNear): re-armed that far plus rearm_add_m.
+        const auto add = need("rearm_add_m");
+        if (*range != "talk_m") {
+          d.error(t.get("range"), "range", "must be \"talk_m\"");
+          ok = false;
+        }
+        if (!add || !(*add >= 0)) {
+          if (add) d.error(t.get("rearm_add_m"), "rearm_add_m", "must be at least 0");
+          ok = false;
+          break;
+        }
+        spec.talk_range = true;
+        spec.rearm = *add;
+        break;
+      }
       const auto m = need("m");
       const auto r = need("rearm_m");
-      const auto dwell = d.integer("dwell_ms", 0, kMaxStableMs);
       if (!m || !r) {
         ok = false;
         break;
@@ -344,7 +363,6 @@ std::optional<DetectorSpec> read_detect(const toml::table& t, const SignalInfo* 
       }
       spec.value = *m;
       spec.rearm = *r;
-      spec.window_ms = dwell ? static_cast<Mono>(*dwell) : 0;
       break;
     }
     case DetectorKind::Engagement: {
@@ -704,8 +722,6 @@ std::string_view waits_for(std::size_t kind) noexcept {
   if (k == "StageChanged") return "the knowledge subscriber, which emits it in code, not a rule (v0.3)";
   if (k == "FoeKilled") return "S7's check of last_hit_by for NPC attackers (v0.4)";
   if (k == "StatusStarted" || k == "StatusEnded" || k == "StatusBurst") return "S8's statuses (v0.4)";
-  if (k == "CameNear") return "speakers to greet: personas and cards, with the pacing core (v0.4; O147)";
-  if (k == "AutonomyTick") return "profiled NPCs and cards with autonomy, with the pacing core (v0.4; O147)";
   if (k == "PlayerSaid" || k == "NpcSaid" || k == "CalloutSent" || k == "CalloutReplied" ||
       k == "ConversationStarted" || k == "ConversationEnded")
     return "the Pipeline source: conversations and the call-out (v0.2 on)";

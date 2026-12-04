@@ -19,6 +19,13 @@ An entry matches whole words in order, in any case, with accents ignored and the
 digits and an apostrophe inside a word; an entry's last word ending in `*` matches any word it begins. Words with a
 sense of their own in the land (save, load, button, game, player, loot, cool) are left out, as the file's comments say.
 
+## public.toml
+
+The public lexicon (NPC §3.5; PL6), format 1: `words`, the land's own names that any NPC may say at every state of a
+playthrough, whatever the spoiler rules say of the rest. The lints of authored text allow them beside a text's own
+`lexicon` (the knowledge files' KN8 today; en-core's `Knowledge::public_lexicon()`). A word goes in only when nothing
+about it can spoil: what the opening minutes name. The list is reviewed by the owner like any shipped text.
+
 ## safety.toml
 
 The safety list (O107): slurs and explicit sexual terms, refused at both safety levels (`always`), and graphic gore,

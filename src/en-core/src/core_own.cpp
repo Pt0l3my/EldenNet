@@ -1,0 +1,240 @@
+// The core's side of a persona's own lines (own_lines.hpp, speak.hpp; MEM §12.14; NPC §5.9, §7.8; v0.4 slice 4): the
+// host that answers quest business, the spoken keys and the prompt; this session's record of what the motive reads
+// while the store is not open; and the NpcSaid (P, no conversation) a shown line becomes.
+#include <nlohmann/json.hpp>
+
+#include "en/core/core.hpp"
+#include "en/core/facts.hpp"
+#include "en/core/lived.hpp"
+#include "en/core/speak.hpp"
+
+namespace en::core {
+
+namespace {
+
+// Block 9's time of day, as the conversation words it (conversation.cpp).
+std::string time_word(const proto::Clock& c) {
+  if (c.h >= 5 && c.h < 8) return "at dawn";
+  if (c.h >= 8 && c.h < 17) return "by day";
+  if (c.h >= 17 && c.h < 20) return "at dusk";
+  return "at night";
+}
+
+// A fact held as a JSON object of play times by key (spoke_pt, stage_pt): one key's time.
+std::optional<std::int64_t> pt_in(const proto::PersonaFacts& f, std::string_view fact, std::string_view key) {
+  const proto::FactRow* r = find_fact(f, fact);
+  if (r == nullptr) return std::nullopt;
+  const nlohmann::json j = nlohmann::json::parse(r->value, nullptr, false);
+  if (!j.is_object()) return std::nullopt;
+  const auto it = j.find(std::string(key));
+  if (it == j.end() || !it->is_number_integer()) return std::nullopt;
+  return it->get<std::int64_t>();
+}
+
+}  // namespace
+
+std::size_t Core::persona_stage(std::size_t persona) const {
+  if (persona < known_.personas.size()) return known_.personas[persona].stage;
+  if (persona >= directory_.size()) return 0;
+  return directory_.active_stage(persona, predicates_, view_.facts);
+}
+
+// What holds a persona's own lines at its active stage (bark_world.hpp's StageHold; NPC §5.8, §9.4; DESIGN §8.9).
+StageHold Core::stage_hold(std::size_t persona) const {
+  if (!content_loaded_ || persona >= directory_.size()) return StageHold::State;
+  const Persona& p = directory_.persona(persona);
+  const std::size_t stage = persona_stage(persona);
+  if (p.state_at(stage) != Conscious::Awake) return StageHold::State;
+  if (p.chat_at(stage) != ChatMode::Allowed) return StageHold::Chat;
+  if (p.approach_at(stage) != Approach::None) return StageHold::Approach;  // native: until its line is verified
+  if (const auto a = p.record.find("awareness"); a != p.record.end() && a->is_object()) {
+    if (const auto l = a->find("sleep_leads"); l != a->end() && l->is_array() && !l->empty()) {
+      return StageHold::SleepLead;  // open until S6 settles it (W13)
+    }
+  }
+  return StageHold::None;
+}
+
+std::optional<Beckon> Core::beckon_of(std::size_t persona) const {
+  if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
+  const Persona& p = directory_.persona(persona);
+  const std::size_t stage = persona_stage(persona);
+  const auto stages = p.record.find("stages");
+  if (stage >= p.stages.size() || stages == p.record.end() || !stages->is_array() || stage >= stages->size()) {
+    return std::nullopt;
+  }
+  const nlohmann::json& st = (*stages)[stage];
+  BeckonInput in;
+  in.have_frame = known_.world.have_frame;
+  in.base = stage == 0;
+  in.stage = p.stages[stage].id;
+  std::string beckon;
+  if (const auto b = st.find("beckon"); b != st.end() && b->is_string()) beckon = b->get<std::string>();
+  in.beckon = beckon;
+  if (const auto t = st.find("talked"); t != st.end() && t->is_string()) {
+    in.talked = knowledge_.eval(t->get<std::string>(), flags_, known_.world);  // the stage machine as it is
+  }
+  in.conscious = p.state_at(stage);  // S8's live reading joins when it passes
+  // What was recorded: the store's facts while its file is open (they survive a reload and follow a rollback), else
+  // this session's own record.
+  if (store_.mode() == StorePath::Mode::Open) {
+    if (const auto f = store_.facts().find(p.id); f != store_.facts().end()) {
+      in.stage_pt = pt_in(f->second, fact::kStagePt, p.stages[stage].id);
+      in.talk_end_pt = fact_number(f->second, fact::kTalkEndedPt);
+    }
+  } else if (const auto s = speak_seen_.find(p.id); s != speak_seen_.end()) {
+    if (const auto t = s->second.stage_pt.find(p.stages[stage].id); t != s->second.stage_pt.end()) {
+      in.stage_pt = t->second;
+    }
+    in.talk_end_pt = s->second.talk_end_pt;
+  }
+  if (journey_frame_) {
+    in.frame_pt = journey_frame_->pt;
+    in.frame_at_start = journey_frame_->at_start;
+  }
+  if (const auto f = forgot_.find(p.id); f != forgot_.end()) in.forgot_pt = f->second;
+  return beckons(in);
+}
+
+std::optional<PlayMs> Core::spoke_of(std::size_t persona, std::string_view key) const {
+  if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
+  const std::string& id = directory_.persona(persona).id;
+  if (store_.mode() == StorePath::Mode::Open) {
+    const auto f = store_.facts().find(id);
+    if (f == store_.facts().end()) return std::nullopt;
+    return pt_in(f->second, fact::kSpokePt, key);
+  }
+  const auto s = speak_seen_.find(id);
+  if (s == speak_seen_.end()) return std::nullopt;
+  const auto k = s->second.spoke.find(std::string(key));
+  if (k == s->second.spoke.end()) return std::nullopt;
+  return k->second;
+}
+
+// The persona's own prompt (NPC §7.8): blocks 1 to 5b as a reply's, block 7 at its stage (no since-line or cue: a
+// greeting's news cue waits), block 8 from the store, block 9's time of day, then the task. Block 6 (c), the persona's
+// own recent lines, waits for the memory job's "said unasked" notes.
+std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const UnaskedTask& task) const {
+  if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
+  const Persona& p = directory_.persona(persona);
+  const nlohmann::json record = p.resolved(persona_stage(persona));
+  DialogueContext ctx;
+  ctx.persona = p.id;
+  ctx.record = &record;
+  ctx.name = p.display_name_fallback;
+  if (last_ && last_->clock) ctx.scene.time_word = time_word(*last_->clock);
+  std::optional<TarnishedBlock> tarnished;
+  if (store_.mode() == StorePath::Mode::Open) {
+    const auto f = store_.facts().find(p.id);
+    const MemoryBundle* bundle = store_.bundle(p.id);
+    BlockNow at;
+    at.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+    at.proved = [this, persona](std::string_view key) { return claim_holds(persona, key); };
+    std::vector<std::string> lived;
+    if (bundle != nullptr && bundle->lived) {
+      if (const auto l = lived_of(*bundle->lived)) lived = lived_lines(*l);
+    }
+    tarnished = tarnished_block(f != store_.facts().end() ? &f->second : nullptr,
+                                bundle != nullptr && bundle->journal ? &*bundle->journal : nullptr, at,
+                                std::move(lived));
+    // A proved slew:<boss> claim's fallen, the world stage's own words (MEM §12.7), as the conversation gives them.
+    for (TarnishedBlock::Line& l : tarnished->proved) {
+      if (l.check_key.rfind("slew:", 0) != 0) continue;
+      for (const WorldStage& w : knowledge_.stages()) {
+        if (w.boss == std::string_view(l.check_key).substr(5)) l.fallen = w.fallen;
+      }
+    }
+    ctx.tarnished = &*tarnished;
+  }
+  if (persona < known_.personas.size()) {
+    ctx.tied = known_.personas[persona].tied;
+    ctx.land = known_.personas[persona].land;
+  }
+  ctx.unasked = &task;
+  auto r = conversation_.parts().prompt.render(ctx);
+  if (!r) return std::nullopt;
+  return std::move(*r);
+}
+
+OwnHost Core::own_host() const {
+  OwnHost h;
+  h.beckon = [this](std::size_t persona) { return beckon_of(persona); };
+  h.spoke = [this](std::size_t persona, std::string_view key) { return spoke_of(persona, key); };
+  h.prompt = [this](std::size_t persona, proto::ChrHandle, const UnaskedTask& task) {
+    return own_prompt(persona, task);
+  };
+  return h;
+}
+
+// This session's record of the motive's inputs (speak.hpp), for when the store is not open: each persona's stage
+// changes and native talks seen live, and the journey's own change.
+void Core::speak_record(const std::vector<augur::Event>& events) {
+  for (const augur::Event& ev : events) {
+    if (const auto* s = std::get_if<augur::StageChanged>(&ev.kind);
+        s != nullptr && s->persona.index < directory_.size()) {
+      const Persona& p = directory_.persona(s->persona.index);
+      if (s->to < p.stages.size()) {
+        speak_seen_[p.id].stage_pt[p.stages[s->to].id] = static_cast<proto::Pt>(ev.t_play_ms);
+      }
+    } else if (const auto* t = std::get_if<augur::NativeTalkEnded>(&ev.kind);
+               t != nullptr && t->persona && t->persona->index < directory_.size()) {
+      speak_seen_[directory_.persona(t->persona->index).id].talk_end_pt = static_cast<proto::Pt>(ev.t_play_ms);
+    } else if (std::holds_alternative<augur::JourneyChanged>(ev.kind)) {
+      // A new journey (NG+): spoke_pt and the rest start empty, and its first frame is the journey's start.
+      speak_seen_.clear();
+      journey_frame_ = JourneyFrame{static_cast<proto::Pt>(ev.t_play_ms), true};
+    }
+  }
+}
+
+// A persona's line shown (an own line, or a bark of its seeds): the NpcSaid of its speaker (P, no conversation; to the
+// Tarnished when addressed), stored with its spoken key (spoke_pt), and kept in this session's record.
+void Core::own_said(const OwnSaid& s, Outputs& out) {
+  const Mono at = s.at;
+  if (!content_loaded_ || s.persona >= directory_.size()) return;
+  const Persona& p = directory_.persona(s.persona);
+  const proto::Player* pl = last_ && last_->player ? &*last_->player : nullptr;
+  augur::ActorRef who{augur::ActorRef::Kind::Persona, s.speaker, static_cast<std::uint32_t>(s.persona), 0};
+  for (const augur::Tracker& t : augur_.world().trackers()) {
+    if (t.present && t.handle == s.speaker) who = augur::ActorRef::of(t.subject, t.handle);
+  }
+  augur::Event ev;
+  ev.id = augur_.next_id();
+  ev.t_mono_ms = at;
+  ev.t_play_ms = pl != nullptr ? pl->play_time_ms : 0;
+  ev.journey = pl != nullptr ? pl->ng_lvl : 0;
+  if (pl != nullptr) ev.place.block = pl->block;
+  if (last_ && last_->place) {
+    ev.place.place_id = last_->place->place_id;
+    ev.place.region = last_->place->region;
+  }
+  ev.source = augur::SourceId::Subscriber;
+  augur::NpcSaid e;
+  e.speaker = who;
+  if (s.to_tarnished) e.to = augur::ActorRef::player();
+  e.text = std::make_shared<const std::string>(s.text);
+  e.pages = 1;
+  e.motive = s.motive;
+  ev.kind = std::move(e);
+  ev.event_class = augur::Class::P;
+  ev.subject = who;
+  if (s.to_tarnished) ev.object = augur::ActorRef::player();
+  ev.radius = augur::Radius::Speech;
+  ev.ttl_ms = static_cast<std::uint32_t>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);  // heard, as a bark's
+  ev.key = std::make_shared<const std::string>("said:" + p.id);
+  augur_.resolve_audience(ev, view_);
+  Commit c;
+  c.kind = Commit::Kind::NpcSaid;
+  c.persona = p.id;
+  c.text = s.text;
+  c.scope = s.key;
+  c.at = at;
+  const proto::Pt pt = pl != nullptr ? static_cast<proto::Pt>(pl->play_time_ms) : 0;
+  store_.commit(c, &ev, directory_, content_loaded_ ? &known_ : nullptr, pt);
+  speak_seen_[p.id].spoke[s.key] = pt;
+  augur::EventBatch batch;
+  batch.push_back(std::move(ev));
+  bus_.run(std::move(batch), at, augur_, view_, out.events);
+}
+
+}  // namespace en::core

@@ -1,0 +1,185 @@
+#pragma once
+// A persona's own lines (NPC §5.9, §7.8, §9.4, §9.9; DESIGN §8.9; v0.4 slice 4): greetings, quest business and
+// autonomy, each one live line on the dialogue slot under the pacer's reservation rule, its seed the fallback. Held by
+// the bark scheduler (barks.hpp), whose pacer and gates it shares, and stepped with it. Pure; the core answers what it
+// needs through OwnHost (quest business, the persona's spoken keys, the prompt).
+//
+// - **Edges** (§5.9): an armed motive sends at most one request per edge: the Tarnished entering the prepare ring
+//   (`range.talk_m` + 12 m) from outside it, `CameNear{P}` (Augur, persona.toml) firing with no line ready, and, for
+//   `stage_talk` only, a new stage becoming active while the Tarnished is in the ring or P's `AutonomyTick`. A tick
+//   with no quest business is the `autonomy` motive's, which needs the Tarnished within `range.talk_m`. After an
+//   unshown discard, ring entry sends nothing more for that key until a line for it shows.
+// - **Armed:** the gates (bark_world.hpp; for own lines `features.speak_up`, the motive's allowance, the persona's
+//   stage holds, not hostile, not in a fight), the key free in the pacer and not cooling by `spoke_pt` (the persona's
+//   spoken keys, which survive a reload), and for `stage_talk` the motive itself (speak.hpp's `beckons`).
+// - **The request** goes only if the pacer reserves a slot (§9.4); autonomy's cooldown starts at send. One own line
+//   at a time. With no live line (the ladder below L3, AI paused or gated, no speech parts) or a failed render, the
+//   motive falls back at once.
+// - **The answer** is sanitized and linted as a reply, without regeneration or deflection: a lone "." is silence; a
+//   hard hit in its first sentence, a provider failure or a timeout (20 s, impl) gives the motive's seed (`greet`,
+//   `beckon`), or silence for autonomy; a hit later ends the line at the previous sentence. One page, at most
+//   min(20, reply_words_max) words.
+// - **A prepared line** stays valid 30 s once ready while its motive holds and the Tarnished stays in the prepare ring;
+//   it shows when `CameNear` fires, or at once within `range.talk_m` once `CameNear` has fired and not re-armed (talk_m
+//   + 4 m). Autonomy shows at once. The gates are checked again at display, and the gap (pacer.shown). Otherwise it is
+//   discarded. Cancelled, unshown, by a new input epoch (a box opening), a conversation, native talk within 20 m, the
+//   speaker gone. The reservation keeps its slot either way.
+// - **Display:** a line addressed to the Tarnished is one lower-third page with the speaker's name (PageId{0, view,
+//   0}), acknowledged by PageShown; an autonomy remark is a label and a feed line (BarkView), acknowledged by BarkShown.
+//   Shown, the line is committed (OwnSaid: the core's NpcSaid, P, with no conversation) and, if addressed, may be
+//   answered for 10 s (OwnAnswer; target rule 0). A line not drawn within 4 s of publishing is let go.
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "en/augur/events.hpp"
+#include "en/core/bark_world.hpp"
+#include "en/core/conversation.hpp"  // SpeechParts, CallNote
+#include "en/core/identity.hpp"
+#include "en/core/prompt.hpp"
+#include "en/core/schedule.hpp"
+#include "en/core/speak.hpp"
+#include "en/core/triggers.hpp"
+#include "en/core/unasked.hpp"
+#include "en/proto/llm.hpp"
+#include "en/proto/ui.hpp"
+
+namespace en::core {
+
+inline constexpr proto::RequestId kOwnLineRequests = proto::RequestId{1} << 49;  // the conversation's below, memory's above
+inline constexpr std::uint32_t kOwnViewIds = 0x4000'0000u;  // own lines' view ids, apart from the barks'
+inline constexpr float kPrepareAddM = 12.0f;                // the prepare ring: range.talk_m + 12 m
+inline constexpr Mono kOwnReadyMs = 30000;                  // a prepared line's validity once ready
+inline constexpr Mono kOwnCallMs = 20000;                   // a call not ended by then: a timeout (impl)
+inline constexpr Mono kAnswerMs = 10000;                    // the arm window (NPC §5.9)
+inline constexpr Mono kOwnDrawMs = 4000;                    // from publishing to the first draw (NPC §9.4)
+
+// What the core answers.
+struct OwnHost {
+  // MEM §12.14's beckons(P, now) for persona P: its stage's id and beckon, when its stage waits on the Tarnished.
+  std::function<std::optional<Beckon>(std::size_t persona)> beckon;
+  // The play time P last said a line under a spoken key (spoke_pt), if the record holds one.
+  std::function<std::optional<PlayMs>(std::size_t persona, std::string_view key)> spoke;
+  // P's dialogue prompt with the task; none when it does not render (then nothing is sent).
+  std::function<std::optional<RenderedPrompt>(std::size_t persona, proto::ChrHandle who, const UnaskedTask& task)>
+      prompt;
+};
+
+struct OwnIn {
+  const proto::UiEvent* ui = nullptr;    // an own page's PageShown, an own view's BarkShown or BarkDropped
+  const proto::LlmEvent* llm = nullptr;  // an event of an own request
+  bool speech = false;                   // a call may go: L3 or above, AI allowed, not paused (C4)
+  bool page_free = true;                 // the conversation shows no page
+  const SpeechParts* parts = nullptr;    // the sanitizer, the lint and the pager; null: no live line
+  OwnHost host;
+};
+
+// A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target
+// rule 0, with the line as its first NPC turn.
+struct OwnAnswer {
+  std::size_t persona = 0;
+  proto::ChrHandle speaker;
+  std::string name;
+  std::string text;
+  std::uint32_t view = 0;  // the line's id: opened_by = Npc(line)
+  Mono until = 0;
+
+  friend bool operator==(const OwnAnswer&, const OwnAnswer&) = default;
+};
+
+// A persona's line shown on this step (an own line, or a bark of a persona's seeds), for the core's NpcSaid (P, no
+// conversation) and spoke_pt.
+struct OwnSaid {
+  std::size_t persona = 0;
+  proto::ChrHandle speaker;
+  augur::Motive motive = augur::Motive::GreetPlayer;
+  std::string key;  // the spoken key: "greet_player", "stage_talk:<stage>", "autonomy", a bark's trigger id
+  std::string text;
+  bool to_tarnished = false;
+  bool seed = false;
+  Mono at = 0;
+
+  friend bool operator==(const OwnSaid&, const OwnSaid&) = default;
+};
+
+struct OwnOut {
+  std::vector<proto::LlmRequest> requests;
+  std::vector<proto::RequestId> cancels;
+  std::vector<CallNote> calls;
+  std::optional<proto::PageView> page;  // the lower third, while the line's page is up
+  std::vector<proto::BarkView> views;   // an autonomy remark's label and feed line
+  std::vector<OwnSaid> said;
+  std::vector<BarkNote> notes;  // trigger: the motive's id; why: "silence", "failed", "expired", "ring", ...
+};
+
+class OwnLines {
+ public:
+  [[nodiscard]] OwnOut step(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx,
+                            const std::vector<augur::Event>* events, const Triggers* triggers,
+                            const Directory* personas, Pacer& pacer);
+  // Loading, the title, a content load: the line (its call cancelled at the next step), the rings and the keys go.
+  void clear(Pacer& pacer);
+
+  [[nodiscard]] const std::optional<OwnAnswer>& answer() const noexcept { return answer_; }
+  // The conversation took the answer (rule 0), or its window must close.
+  void answered() noexcept { answer_.reset(); }
+  [[nodiscard]] bool busy() const noexcept { return line_.has_value(); }
+  [[nodiscard]] bool blocked(std::string_view pace_key) const { return blocked_.count(std::string(pace_key)) != 0; }
+
+ private:
+  struct Line {
+    enum class Phase : std::uint8_t { Calling, Ready, Showing, Shown };
+    Phase phase = Phase::Calling;
+    OwnMotive motive = OwnMotive::GreetPlayer;
+    std::size_t persona = 0;
+    proto::ChrHandle speaker;
+    std::string name;
+    std::string kind_key;
+    std::string key;       // spoken
+    std::string pace_key;  // the pacer's
+    std::string stage;     // stage_talk's
+    std::uint64_t reservation = 0;
+    proto::RequestId request = 0;  // 0: no call live
+    std::uint64_t epoch = 0;
+    Mono sent_at = 0, ready_at = 0, published_at = 0, shown_at = 0;
+    std::string raw;
+    std::string text;
+    bool seed = false;
+    std::uint32_t hold_ms = 0;
+    std::uint32_t view = 0;
+  };
+  struct Track {
+    bool in_ring = false;
+    bool came = false;  // CameNear fired and has not re-armed
+  };
+  [[nodiscard]] bool to_tarnished(OwnMotive m) const noexcept { return m != OwnMotive::Autonomy; }
+  bool request(const BarkActor& a, OwnMotive m, const BarkWorld& w, const BarkContext& ctx, const OwnIn& in,
+               const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out);
+  void finish(const OwnIn& in, const Directory& personas, Pacer& pacer, Mono now, OwnOut& out);
+  void fall_back(const Directory& personas, Pacer& pacer, Mono now, std::string_view why, OwnOut& out);
+  void discard(Pacer& pacer, Mono now, std::string why, OwnOut& out);
+  void publish(const BarkWorld& w, const BarkContext& ctx);
+  void shown(Mono at, OwnOut& out);
+  [[nodiscard]] BarkNote note(BarkNote::What what, Mono at, std::string why = {}) const;
+
+  std::optional<Line> line_;
+  std::map<std::uint64_t, Track> tracks_;  // by handle
+  std::set<std::string> blocked_;          // pacer keys after an unshown discard, until a line for them shows
+  std::optional<OwnAnswer> answer_;
+  std::optional<proto::PageView> page_;  // the page up, until its hold ends
+  Mono page_until_ = 0;
+  std::optional<proto::BarkView> view_;  // an autonomy remark up, until the feed's 4 s
+  Mono view_until_ = 0;
+  std::vector<proto::RequestId> cancel_;  // calls to cancel at the next step (clear())
+  std::uint64_t next_ = 1;
+  std::uint32_t next_view_ = 0;
+  std::map<std::size_t, std::uint32_t> seeds_used_;  // each persona's seed rotation
+};
+
+}  // namespace en::core

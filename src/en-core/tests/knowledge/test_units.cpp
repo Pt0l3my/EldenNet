@@ -13,7 +13,7 @@ using namespace en::core::test;
 
 namespace {
 
-const std::string kBridge = "knowledge/lore/places/limgrave.toml";
+const std::string kBridge = "knowledge/lore/things/test_bridge.toml";
 const std::string kFolk = "knowledge/lore/peoples/tollfolk.toml";
 const std::string kAge = "knowledge/lore/history/test_age.toml";
 const std::string kStrangers = "knowledge/lore/figures/strangers.toml";
@@ -48,18 +48,26 @@ std::string repeat(const std::string& s, std::size_t n) {
 TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segments, links and news") {
   const UnitsWorld w = units_world();
   const KnowledgeFiles& files = w.knowledge.knowledge_files();
-  REQUIRE(files.entries.size() == 5);
-  REQUIRE(files.npcs.size() == 2);
+  // The fixtures' entries among the shipped library's, which grows: they alone are reviewed as fixtures.
+  std::vector<const LoreEntry*> fixtures;
+  for (const LoreEntry& e : files.entries) {
+    if (e.review == "fixture") fixtures.push_back(&e);
+  }
+  REQUIRE(fixtures.size() == 5);
+  REQUIRE(files.npcs.size() == 4);  // the two fixtures', and the two shipped (the pilot's, the Lantern-Keeper's), by path
+  CHECK(files.npcs[0].npc == "kale");
+  CHECK(files.npcs[1].npc == "lantern_keeper");
 
   // Files by path, entries in file order.
-  CHECK(files.entries[0].id == "lore.figures.strangers.waiting_stranger");
-  CHECK(files.entries[0].about == "test_stake");
-  CHECK(files.entries[1].id == "lore.history.test_age.burning");
+  CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
+  CHECK(fixtures[0]->about == "test_stake");
+  CHECK(fixtures[1]->id == "lore.history.test_age.burning");
+  CHECK(fixtures[4]->id == "lore.things.test_bridge.gully_ford");
 
-  const LoreEntry* bridge = files.entry("lore.places.limgrave.toll_bridge");
+  const LoreEntry* bridge = files.entry("lore.things.test_bridge.toll_bridge");
   REQUIRE(bridge != nullptr);
-  CHECK(bridge->category == "places");
-  CHECK(bridge->subcategory == "limgrave");
+  CHECK(bridge->category == "things");
+  CHECK(bridge->subcategory == "test_bridge");
   CHECK(bridge->slug == "toll_bridge");
   CHECK(bridge->ids == std::vector<std::int64_t>{900001});
   CHECK(bridge->drafted == "hand");
@@ -85,10 +93,10 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   CHECK(repairs->silent);
   CHECK(repairs->versions[0].spoiler == 1);
 
-  const LoreEntry* ford = files.entry("lore.places.limgrave.gully_ford");
+  const LoreEntry* ford = files.entry("lore.things.test_bridge.gully_ford");
   REQUIRE(ford != nullptr);
   CHECK(ford->when.source.size() == 2);
-  CHECK(ford->see == std::vector<std::string>{"lore.places.limgrave.toll_bridge#watch"});
+  CHECK(ford->see == std::vector<std::string>{"lore.things.test_bridge.toll_bridge#watch"});
 
   // An entry of parts alone has no `base`.
   const LoreEntry* wardens = files.entry("lore.peoples.tollfolk.wardens");
@@ -115,7 +123,7 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   CHECK(bridge_link.parts.empty());
   CHECK(bridge_link.link.size() == 2);
   const Segment& view = warden->segments[2];
-  CHECK(view.over == "lore.places.limgrave.toll_bridge#watch");
+  CHECK(view.over == "lore.things.test_bridge.toll_bridge#watch");
   CHECK(view.certainty == Certainty::Belief);
   const Segment& keeper = warden->segments[4];
   CHECK(keeper.block == UnitBlock::Self);
@@ -142,38 +150,108 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
 }
 
 TEST_CASE("K1: a library reference is an entry's id, or an entry's and a part's") {
-  const auto entry = parse_lore_ref("lore.places.limgrave.toll_bridge");
+  const auto entry = parse_lore_ref("lore.things.test_bridge.toll_bridge");
   REQUIRE(entry.has_value());
-  CHECK(entry->entry == "lore.places.limgrave.toll_bridge");
+  CHECK(entry->entry == "lore.things.test_bridge.toll_bridge");
   CHECK(entry->part.empty());
-  const auto part = parse_lore_ref("lore.places.limgrave.toll_bridge#watch");
+  const auto part = parse_lore_ref("lore.things.test_bridge.toll_bridge#watch");
   REQUIRE(part.has_value());
-  CHECK(part->entry == "lore.places.limgrave.toll_bridge");
+  CHECK(part->entry == "lore.things.test_bridge.toll_bridge");
   CHECK(part->part == "watch");
-  for (const char* bad : {"", "lore", "lore.places.limgrave", "kb.places.limgrave.toll_bridge", "lore.places.limgrave.toll_bridge#",
-                          "lore.places.limgrave.toll_bridge#watch#2", "lore.places.limgrave.toll_bridge.watch",
-                          "lore.Places.limgrave.toll_bridge", "lore..limgrave.toll_bridge", "lore.places.limgrave.toll bridge"}) {
+  for (const char* bad : {"", "lore", "lore.places.limgrave", "kb.places.limgrave.toll_bridge", "lore.things.test_bridge.toll_bridge#",
+                          "lore.things.test_bridge.toll_bridge#watch#2", "lore.things.test_bridge.toll_bridge.watch",
+                          "lore.Places.limgrave.toll_bridge", "lore..limgrave.toll_bridge", "lore.things.test_bridge.toll bridge"}) {
     CAPTURE(bad);
     CHECK_FALSE(parse_lore_ref(bad).has_value());
   }
 }
 
-TEST_CASE("K1: the shipped content holds no knowledge file yet, and builds as before") {
+TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the grassland's first entries") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
-  CHECK(k->knowledge_files().entries.empty());
-  CHECK(k->knowledge_files().npcs.empty());
+  CHECK(k->notes().empty());
+  // B2: nine entries in four files, by path; each drafted with help and waiting for the owner's review (PL12), none
+  // above spoiler 1, and none of them a fixture's.
+  std::vector<std::string> ids;
+  for (const LoreEntry& e : k->knowledge_files().entries) {
+    ids.push_back(e.id);
+    CHECK_MESSAGE(e.drafted == "assisted", e.id);
+    CHECK_MESSAGE(e.review == "pending", e.id);
+    CHECK_MESSAGE(!e.src.empty(), e.id);
+    CHECK_MESSAGE(e.spoiler <= 1, e.id);
+    for (const KnPart& p : e.parts) {
+      CHECK_MESSAGE(p.spoiler <= 1, e.id);
+      for (const KnVersion& v : p.versions) CHECK_MESSAGE(v.text.size() <= 300, e.id);
+    }
+  }
+  CHECK(ids == std::vector<std::string>{
+                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.peoples.merchants.road_traders",
+                   "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
+                   "lore.places.limgrave.church", "lore.powers.grace.tarnished", "lore.powers.grace.guidance"});
+  REQUIRE(k->knowledge_files().npcs.size() == 2);  // the pilot's and the Lantern-Keeper's (M2)
+  CHECK(k->knowledge_files().npcs[1].npc == "lantern_keeper");
+  const NpcKnowledge& kale = k->knowledge_files().npcs[0];
+  CHECK(kale.npc == "kale");
+  REQUIRE(kale.segments.size() >= 2);
+  CHECK(kale.segments[0].id == "star");
+  CHECK(kale.segments[0].news->item == "w:star_fallen");
+  CHECK(kale.segments[1].id == "castle");
+  CHECK(kale.segments[1].news->item == "w:castle_fallen");
+  for (const Segment& s : kale.segments) {
+    if (s.block != UnitBlock::News) continue;  // block 7's segments: M2's tests
+    CHECK((s.id == "star" || s.id == "castle"));
+    CHECK(s.block == UnitBlock::News);
+    CHECK_FALSE(s.news->own);
+    CHECK_FALSE(s.certainty.has_value());  // prominence and his line only, as the tie it was
+    CHECK(s.spoiler == 1);
+  }
+  // His own lines, as the eval's probes read them: through the engine, whichever file holds them.
+  const auto lines = k->news_lines(*k->subject("kale"));
+  REQUIRE(lines.size() == 2);
+  CHECK(lines[0].first == "w:star_fallen");
+  CHECK(lines[1].first == "w:castle_fallen");
+  // No persona file writes a tie any longer.
+  for (const ContentFile& f : builtin_content()) {
+    if (f.path.rfind("personas/", 0) == 0) CHECK_MESSAGE(f.text.find("[[awareness.tie]]") == std::string::npos, f.path);
+  }
+}
+
+TEST_CASE("M1: the pack's hash covers the knowledge files, the library's and the NPCs' alike") {
+  const std::vector<ContentFile> files = units_files();
+  const auto hash_with = [&](const std::string& path, const std::string& from, const std::string& to) {
+    std::vector<ContentFile> changed = files;
+    bool found = false;
+    for (ContentFile& f : changed) {
+      if (f.path != path) continue;
+      const auto at = f.text.find(from);
+      REQUIRE_MESSAGE(at != std::string::npos, from);
+      f.text.replace(at, from.size(), to);
+      found = true;
+    }
+    REQUIRE_MESSAGE(found, path);
+    auto pack = load_content(changed);
+    REQUIRE(pack.has_value());
+    return pack->hash;
+  };
+  auto base = load_content(files);
+  REQUIRE(base.has_value());
+  CHECK(hash_with("knowledge/npcs/kale.toml", "shook the land", "shook the hills") != base->hash);
+  CHECK(hash_with("knowledge/npcs/test_tollwarden.toml", "two coins", "three coins") != base->hash);
+  CHECK(hash_with("knowledge/lore/things/test_bridge.toml", "A stone bridge", "A timber bridge") != base->hash);
+  // The same files give the same hash, and a file the pack only carries (a world file) is, as before, not in it.
+  CHECK(hash_with("knowledge/npcs/kale.toml", "shook the land", "shook the land") == base->hash);
+  CHECK(hash_with("world/stages.toml", "a star come down out of the sky", "a star come down from the sky") == base->hash);
 }
 
 TEST_CASE("K1: the library's schema, caps and ids are refused in fixed words") {
   check_refused({
       {"an unknown key", kBridge, "ids     = [900001]", "ids     = [900001]\ncolour  = \"grey\"", "has an unknown key"},
       {"schema 1 only", kBridge, "schema = 1", "schema = 2", "schema: must be a whole number from 1 to 1"},
-      {"the id agrees with the file", kBridge, "lore.places.limgrave.gully_ford\"", "lore.places.liurnia.gully_ford\"",
+      {"the id agrees with the file", kBridge, "lore.things.test_bridge.gully_ford\"", "lore.places.liurnia.gully_ford\"",
        "must be lore.<category>.<subcategory>.<slug>, as its file is named"},
-      {"ids are unique", kBridge, "lore.places.limgrave.gully_ford\"", "lore.places.limgrave.toll_bridge\"",
+      {"ids are unique", kBridge, "lore.things.test_bridge.gully_ford\"", "lore.things.test_bridge.toll_bridge\"",
        "is not unique in the library"},
       {"when is required", kAge, "when    = [\"flag('story.erdtree_burned')\", \"boss('morgott')\"]\n", "", "entry[0].when: is missing"},
       {"at most four criteria", kAge, "\"boss('morgott')\"]", "\"boss('morgott')\", \"true\", \"runes >= 1\", \"runes >= 2\"]",
@@ -194,11 +272,9 @@ TEST_CASE("K1: the library's schema, caps and ids are refused in fixed words") {
       {"silent is for versions", kFolk, "topics  = [\"oath\"]", "topics  = [\"oath\"]\n  silent  = true",
        "entry[0].part[1].silent: only a part with versions can be silent"},
       {"a version needs its criteria", kBridge, "    when = [\"true\"]\n", "", "entry[0].part[0].version[0].when: is missing"},
-      {"see resolves", kBridge, "see     = [\"lore.places.limgrave.toll_bridge#watch\"]", "see     = [\"lore.places.limgrave.toll_bridge#gate\"]",
+      {"see resolves", kBridge, "see     = [\"lore.things.test_bridge.toll_bridge#watch\"]", "see     = [\"lore.things.test_bridge.toll_bridge#gate\"]",
        "entry[1].see[0]: names no entry or part of the library"},
       {"about is a figure's", kBridge, "ids     = [900001]", "about   = \"test_stake\"", "about: only a figures entry tells of a profile"},
-      {"about names a profile", kStrangers, "about   = \"test_stake\"", "about   = \"test_nobody\"",
-       "about: names no persona or character of the content"},
       {"content is base or dlc", kStrangers, "content = \"base\"", "content = \"both\"", "entry[0].content"},
       {"ids are whole numbers", kBridge, "ids     = [900001]", "ids     = [\"nine\"]", "entry[0].ids"},
       {"shipped entries are reviewed", kBridge, "review  = \"fixture\"\ntext    = \"A stone", "text    = \"A stone",
@@ -254,7 +330,7 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
       {"a known text of 300 characters", kWarden, "The toll at the bridge", repeat("The toll at the bridge ", 14),
        "segment[0].text: is longer than 300 characters"},
       {"a known segment holds something", kWarden,
-       "link      = [\"lore.places.limgrave.toll_bridge\", \"lore.peoples.tollfolk.wardens#trade\"]", "ephemeral = false",
+       "link      = [\"lore.things.test_bridge.toll_bridge\", \"lore.peoples.tollfolk.wardens#trade\"]", "ephemeral = false",
        "segment[1]: needs a text, its parts or a link"},
       {"a unit by topic has topics", kWarden, "topics    = [\"watch\", \"guard\"]", "topics    = [\"watch\"]",
        "segment[2].topics: a unit chosen by topic needs at least 2 topics"},
@@ -262,15 +338,15 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
        "segment[1].link[1]: names no entry or part of the library"},
       {"a link is a reference", kWarden, "\"lore.peoples.tollfolk.wardens#trade\"]", "\"wardens\"]",
        "segment[1].link[1]: names no entry or part of the library"},
-      {"a stand-in resolves", kWarden, "over      = \"lore.places.limgrave.toll_bridge#watch\"", "over      = \"lore.places.limgrave.gate\"",
+      {"a stand-in resolves", kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.things.test_bridge.gate\"",
        "segment[2].over: names no entry or part of the library"},
       {"a stand-in has its own text", kWarden,
        "text      = \"The castle's men will be back on the bridge before the season turns.\"",
-       "link      = [\"lore.places.limgrave.gully_ford\"]", "segment[2].over: a stand-in needs its own text"},
+       "link      = [\"lore.things.test_bridge.gully_ford\"]", "segment[2].over: a stand-in needs its own text"},
       {"news fields are a news segment's", kWarden, "priority  = 30", "news      = \"w:star_fallen\"", "segment[3].news: a news segment's only"},
       {"a self segment takes no certainty", kWarden, "block = \"self\"", "block = \"self\"\ncertainty = \"fact\"",
        "segment[4].certainty: a known segment's only"},
-      {"a self segment links nothing", kWarden, "block = \"self\"", "block = \"self\"\nlink = [\"lore.places.limgrave.toll_bridge\"]",
+      {"a self segment links nothing", kWarden, "block = \"self\"", "block = \"self\"\nlink = [\"lore.things.test_bridge.toll_bridge\"]",
        "segment[4].link: a known segment's only"},
       {"a self text of 80 words", kWarden, "You have kept the toll", repeat("You have kept the toll ", 17),
        "segment[4].text: is longer than 80 words"},
@@ -302,11 +378,24 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
 }
 
 TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB and 48 segments at most") {
-  // The toll-warden is no persona: without the characters' list its file names no one.
-  auto errors = units_errors([](std::vector<ContentFile>&) {}, false);
-  CHECK_MESSAGE(any_has(errors, "npc: names no persona or character of the content"), joined(errors));
+  // The toll-warden is no persona: without the characters' list its file names no one the content holds, and is left
+  // unread with a note, as a persona file the index does not list is (an index laid over the shipped one does this,
+  // and the player's doing never refuses a load).
+  {
+    const std::vector<ContentFile> files = units_files();
+    auto pack = load_content(files);
+    REQUIRE(pack.has_value());
+    auto k = Knowledge::build(*pack);
+    REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+    CHECK(k->knowledge_files().npc("test_tollwarden") == nullptr);
+    CHECK(k->knowledge_files().npc("test_stake") != nullptr);
+    REQUIRE(k->notes().size() == 1);
+    CHECK(k->notes()[0].unheld);
+    CHECK(describe(k->notes()[0].at) ==
+          "knowledge/npcs/test_tollwarden.toml:0: npc: names no persona or character of the content: the file is left unread");
+  }
 
-  errors = units_errors([](std::vector<ContentFile>& files) {
+  auto errors = units_errors([](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {
       if (f.path == kStake) f.text += "\n# " + std::string(kNpcKnowledgeMaxBytes, 'x') + "\n";
     }

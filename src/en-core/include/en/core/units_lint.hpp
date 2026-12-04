@@ -42,7 +42,7 @@ struct UnitFinding {
 
   friend bool operator==(const UnitFinding&, const UnitFinding&) = default;
 };
-// "KN4 warn knowledge/lore/places/limgrave.toml:12: entry[0].part[1]: ..."
+// "KN4 warn knowledge/lore/things/test_bridge.toml:12: entry[0].part[1]: ..."
 [[nodiscard]] std::string describe(const UnitFinding& f);
 
 // A fixture flag state by its name (MEM §7.8).
@@ -52,8 +52,8 @@ struct LintState {
 };
 
 struct UnitLintOptions {
-  bool release = false;                          // KN6
-  std::vector<std::string> public_lexicon;       // lexicon/public.toml's words, once the content holds it (MEM §7.2)
+  bool release = false;                          // KN6, and KN10: a review of "pending" is an error
+  std::vector<std::string> public_lexicon;       // more public words, beside the content's lexicon/public.toml
   std::vector<std::int64_t> census;              // the census's ids, once a census file exists (KN9)
 };
 
@@ -63,6 +63,9 @@ struct UnitLintOptions {
 // The unlock golden (0006 §9.4; MEM §7.8): per NPC with a knowledge file and fixture state, the open units with their
 // block, mode, certainty, effective spoiler, the version given, their id and their text. Made by
 // `eldennet-engine golden update --unlock`, read by the reviewer and committed; a later change shows as a diff.
-[[nodiscard]] std::string unlock_golden(const Knowledge& k, std::span<const LintState> states);
+// `only`: the NPCs it covers, by id (empty: every NPC with a knowledge file), so that a test content's golden does
+// not move with the shipped content it is laid over.
+[[nodiscard]] std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
+                                        std::span<const std::string> only = {});
 
 }  // namespace en::core

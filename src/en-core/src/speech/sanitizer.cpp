@@ -29,6 +29,7 @@ struct Analysis {
   std::vector<Sentence> sentences;  // the final ones, indexed from 0
   Flow flow = Flow::More;
   std::optional<std::string> intent;
+  std::optional<RecallLine> recall;
 };
 
 char32_t lower(char32_t c) { return (c >= 'A' && c <= 'Z') ? c + 32 : c; }
@@ -64,7 +65,7 @@ class Analyser {
 
   Analysis run() {
     std::vector<Cp> cps = decode();
-    std::vector<Cp> p1 = reasoning(cps);
+    std::vector<Cp> p1 = recall(reasoning(cps));
     std::vector<Cp> p2 = lines(p1);
     std::vector<Cp> p4 = markup(p2);
     std::vector<Cp> p5 = quoted(p4);
@@ -152,6 +153,59 @@ class Analyser {
       i = end;
     }
     return out;
+  }
+
+  // ---- Step 1: the Recall line (O181) ----
+  //
+  // The reply's first line, when it begins (after white space, '*' and '_') with "Recall" in any case, '*' or '_'
+  // again and a colon, is dropped to its line break: never shown or stored, its text after the colon kept for the
+  // trace. Until the break comes nothing after it is known, so nothing goes on; a stream that ends inside it is all
+  // Recall line. "Recall:" anywhere else is speech.
+  std::vector<Cp> recall(std::vector<Cp> c) {
+    const std::size_t n = c.size();
+    std::vector<Cp> none;
+    const auto wait = [&]() { return open_ ? stop(none) : std::move(c); };
+    std::size_t k = 0;
+    while (k < n && (c[k].cp == ' ' || c[k].cp == '\t' || c[k].cp == '\n' || c[k].cp == '\r' || c[k].cp == '*' ||
+                     c[k].cp == '_')) {
+      ++k;
+    }
+    if (k >= n) return wait();
+    const Match m = match_ci(c, k, "recall");
+    if (m == Match::No) return c;
+    if (m == Match::Short) return wait();
+    std::size_t colon = k + 6;
+    while (colon < n && (c[colon].cp == '*' || c[colon].cp == '_')) ++colon;
+    if (colon >= n) return wait();
+    if (c[colon].cp != ':') return c;
+    std::size_t brk = colon + 1;
+    while (brk < n && c[brk].cp != '\n' && c[brk].cp != '\r') ++brk;
+    std::size_t end = brk;
+    if (brk < n) {
+      if (c[brk].cp == '\r' && brk + 1 >= n && open_) return stop(none);  // a "\n" may follow
+      end = brk + 1;
+      if (c[brk].cp == '\r' && end < n && c[end].cp == '\n') ++end;
+    } else if (open_) {
+      return stop(none);  // the line goes on
+    }
+    found_.push_back({Removed::RecallLine, c[0].at, bytes_of(std::span(c).subspan(0, end))});
+    out_.recall = RecallLine{recall_text(std::span(c).subspan(colon + 1, brk - colon - 1)), brk < n};
+    c.erase(c.begin(), c.begin() + static_cast<std::ptrdiff_t>(end));
+    return c;
+  }
+
+  // The Recall line's text: as intent_text gives it, less emphasis and spaces at either end, cut within its cap at a
+  // character's end.
+  static std::string recall_text(std::span<const Cp> c) {
+    const std::string all = intent_text(c);
+    std::size_t a = 0;
+    std::size_t b = all.size();
+    const auto edge = [&](char ch) { return ch == ' ' || ch == '*' || ch == '_'; };
+    while (a < b && edge(all[a])) ++a;
+    while (b > a && edge(all[b - 1])) --b;
+    std::size_t cut = std::min(b, a + kRecallLineMaxBytes);
+    while (cut > a && cut < b && (static_cast<unsigned char>(all[cut]) & 0xC0) == 0x80) --cut;
+    return all.substr(a, cut - a);
   }
 
   // ---- Steps 2 and 3: the trailer and the run-on, at a line's start ----
@@ -771,6 +825,7 @@ class Stream final : public SentenceStream {
     given_ = 0;
     flow_ = Flow::More;
     intent_.reset();
+    recall_.reset();
   }
 
   void finish(std::vector<Sentence>& out) override {
@@ -780,6 +835,7 @@ class Stream final : public SentenceStream {
   }
 
   [[nodiscard]] std::optional<std::string> intent() const override { return intent_; }
+  [[nodiscard]] std::optional<RecallLine> recall_line() const override { return recall_; }
 
  private:
   void give(Analysis a, std::vector<Sentence>& out) {
@@ -791,6 +847,7 @@ class Stream final : public SentenceStream {
     given_ = std::max(given_, a.sentences.size());
     if (flow_ != Flow::Stop) flow_ = a.flow;
     if (a.intent) intent_ = std::move(a.intent);
+    if (a.recall) recall_ = std::move(a.recall);  // once found, a later analysis finds it the same or whole
   }
 
   std::vector<std::string> names_;
@@ -801,6 +858,7 @@ class Stream final : public SentenceStream {
   Flow flow_ = Flow::More;
   bool finished_ = false;
   std::optional<std::string> intent_;
+  std::optional<RecallLine> recall_;
 };
 
 }  // namespace

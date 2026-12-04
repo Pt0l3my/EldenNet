@@ -72,7 +72,7 @@ TEST_CASE("a reply streams, with its usage, timings and the provider's request")
   REQUIRE(requests.size() == 1);
   CHECK(requests[0].url == "https://llm.example.invalid/api/v1/chat/completions");
   CHECK(requests[0].authorization == "Bearer invented-test-key");
-  CHECK(requests[0].body["max_tokens"] == 140);
+  CHECK(requests[0].body["max_tokens"] == 180);
   CHECK(requests[0].body["temperature"].get<double>() == doctest::Approx(0.8));
   CHECK(requests[0].body["reasoning"]["enabled"] == false);
   CHECK(requests[0].body["messages"][0]["content"] == "You are an invented test speaker.");
@@ -575,7 +575,7 @@ TEST_CASE("unknown slots fall through to dialogue, and a request never exceeds i
   request.max_tokens = 1000;
   rig.server->script("*", sse_reply({"ok."}));
   CHECK(rig.client->chat(request).ok());
-  CHECK(rig.server->requests()[0].body["max_tokens"] == 140);
+  CHECK(rig.server->requests()[0].body["max_tokens"] == 180);
 
   request.slot = "bark_live";
   request.max_tokens = 10;

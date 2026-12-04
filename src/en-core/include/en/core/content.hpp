@@ -226,7 +226,8 @@ struct ContentPack {
   std::uint64_t hash = 0;          // FNV-1a over the files read, in order: a change of content changes it
   // The pack's other files, the overrides applied, by path (prompts/, lexicon/ and the rest: part A's renderer and lint
   // read them; since v0.4 identity/'s files but personas.toml, archetypes/ and checks/, which who.hpp reads), unread
-  // here and not in the hash.
+  // here and not in the hash, but for the knowledge files (`knowledge/`: the lore library and the NPCs' files,
+  // units.hpp), which are in it, by path: a changed knowledge file changes what a prompt holds.
   std::vector<ContentFile> others;
   // disable.toml's personas that named a row of the index, in the file's order, once each: turned off (S11.3.g).
   std::vector<std::string> disabled_personas;

@@ -20,7 +20,7 @@ namespace {
 constexpr std::array<const char*, 9> kByName = {"after_godrick", "after_mohg",   "after_morgott",  "after_radahn", "after_rykard",
                                                 "ashen",         "erdtree_burned", "fresh",        "two_runes"};
 
-const std::string kBridge = "knowledge/lore/places/limgrave.toml";
+const std::string kBridge = "knowledge/lore/things/test_bridge.toml";
 const std::string kAge = "knowledge/lore/history/test_age.toml";
 const std::string kWarden = "knowledge/npcs/test_tollwarden.toml";
 
@@ -42,11 +42,11 @@ std::vector<std::string> lint_with(const std::vector<Change>& changes, const Uni
       for (ContentFile& f : files) {
         if (f.path != c.path) continue;
         const auto at = f.text.find(c.from);
-        REQUIRE_MESSAGE(at != std::string::npos, c.from);
+        if (at == std::string::npos) continue;  // a path given twice (shipped, then laid over): the one that holds it
         f.text.replace(at, c.from.size(), c.to);
         changed = true;
       }
-      REQUIRE_MESSAGE(changed, c.path);
+      REQUIRE_MESSAGE(changed, (c.path + ": " + c.from));
     }
   });
   const std::vector<LintState> states = lint_states(w);
@@ -75,8 +75,8 @@ TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles 
   for (const std::string& f : found) {
     CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);
   }
-  CHECK(finds(found, {"KN9 report knowledge/npcs/kale.toml:0: a profile has no knowledge file"}));
-  CHECK(finds(found, {"KN9 report knowledge/npcs/lantern_keeper.toml:0:"}));
+  CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
+  CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
   CHECK_FALSE(finds(found, {"test_stake"}));
   CHECK_FALSE(finds(found, {"test_tollwarden"}));
 }
@@ -92,8 +92,25 @@ TEST_CASE("KN: a finding reads rule, level, file, line and key in fixed words, a
 
 TEST_CASE("KN1: a stand-in for a unit its file does not link is a warning") {
   const std::vector<std::string> found =
-      lint_with({{kWarden, "over      = \"lore.places.limgrave.toll_bridge#watch\"", "over      = \"lore.peoples.tollfolk.wardens#oath\""}});
+      lint_with({{kWarden, "over      = \"lore.things.test_bridge.toll_bridge#watch\"", "over      = \"lore.peoples.tollfolk.wardens#oath\""}});
   CHECK_MESSAGE(finds(found, {"KN1 warn", "segment[2].over: stands in for a unit this file does not link"}), joined(found));
+}
+
+TEST_CASE("KN1: an `about` that names no one the content holds is a warning, and excludes no one") {
+  const std::vector<std::string> found = lint_with({{"knowledge/lore/figures/strangers.toml", "about   = \"test_stake\"",
+                                                     "about   = \"test_nobody\""}});
+  CHECK_MESSAGE(finds(found, {"KN1 warn knowledge/lore/figures/strangers.toml", "entry[0].about: names no persona or character"}),
+                joined(found));
+}
+
+TEST_CASE("KN1: a tie to a persona the player turned off is reported, and is no error") {
+  const std::vector<std::string> found =
+      lint_with({{"identity/personas.toml", "file = \"personas/test_stake.toml\"\n", "file = \"personas/test_stake.toml\"\nenabled = false\n"}});
+  CHECK_MESSAGE(finds(found, {"KN1 report knowledge/npcs/test_tollwarden.toml", "segment[6].news: its persona is turned off: the tie is inert"}),
+                joined(found));
+  for (const std::string& f : found) {
+    CHECK_MESSAGE(f.find(" error ") == std::string::npos, f);
+  }
 }
 
 TEST_CASE("KN3: a part or a version whose own criterion holds where its parent is closed is a warning") {
@@ -104,8 +121,8 @@ TEST_CASE("KN3: a part or a version whose own criterion holds where its parent i
   }
   SUBCASE("a version") {
     const std::vector<std::string> found = lint_with(
-        {{kBridge, "id      = \"lore.places.limgrave.toll_bridge\"\nwhen    = [\"true\"]",
-          "id      = \"lore.places.limgrave.toll_bridge\"\nwhen    = [\"world('queen_fallen')\"]"}});
+        {{kBridge, "id      = \"lore.things.test_bridge.toll_bridge\"\nwhen    = [\"true\"]",
+          "id      = \"lore.things.test_bridge.toll_bridge\"\nwhen    = [\"world('queen_fallen')\"]"}});
     CHECK_MESSAGE(finds(found, {"KN3 warn", "entry[0].part[0].version[1].when: holds at after_godrick, where its part is closed"}),
                   joined(found));
     // A version of `true` narrows nothing, and is no finding.
@@ -131,11 +148,11 @@ TEST_CASE("KN4: gaps, dead versions and a slip in the versions' order are warnin
   }
   SUBCASE("a gap that shows only with a world stage the versions name turned off") {
     const std::vector<std::string> found = lint_with(
-        {{kBridge, "[[entry]]\nid      = \"lore.places.limgrave.gully_ford\"",
+        {{kBridge, "[[entry]]\nid      = \"lore.things.test_bridge.gully_ford\"",
           "  [[entry.part]]\n  id      = \"gate\"\n  when    = [\"boss('godrick')\"]\n  spoiler = 1\n"
           "    [[entry.part.version]]\n    when = [\"world('castle_fallen')\"]\n"
           "    text = \"The bridge's gate stands open, and no one asks why.\"\n\n"
-          "[[entry]]\nid      = \"lore.places.limgrave.gully_ford\""}});
+          "[[entry]]\nid      = \"lore.things.test_bridge.gully_ford\""}});
     CHECK_MESSAGE(finds(found, {"KN4 warn", "entry[0].part[2]: is open at after_godrick with castle_fallen off and no version holds"}),
                   joined(found));
     CHECK_FALSE(finds(found, {"entry[0].part[2]: is open at after_godrick and no version holds"}));
@@ -168,9 +185,26 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on an unverified flag
   CHECK_MESSAGE(finds(found, {"KN6 report knowledge/lore/history/test_age.toml", "entry[0].when[0]: inert until its flags are verified"}),
                 joined(found));
   for (const std::string& f : found) {
-    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0), f);
+    // KN10: the shipped entries and files wait for the owner's review; a fixture's review is "fixture".
+    const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
+                       f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
+    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
   }
   CHECK_FALSE(finds(lint_with({}), {"KN6"}));
+  CHECK_FALSE(finds(lint_with({}), {"KN10"}));
+}
+
+TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {
+  UnitLintOptions release;
+  release.release = true;
+  const auto lint = [&](const char* path, const char* from, const char* to) {
+    return lint_with({{path, from, to}}, release);
+  };
+  CHECK(finds(lint("knowledge/lore/things/test_bridge.toml", "drafted = \"hand\"\nreview  = \"fixture\"\ntext    = \"A stone",
+                   "drafted = \"hand\"\nreview  = \"pending\"\ntext    = \"A stone"),
+              {"KN10 error knowledge/lore/things/test_bridge.toml", "entry[0].review: is still to come (PL12)"}));
+  CHECK(finds(lint("knowledge/npcs/test_stake.toml", "review  = \"fixture\"", "review  = \"pending\""),
+              {"KN10 error knowledge/npcs/test_stake.toml:0: review: is still to come (PL12)"}));
 }
 
 TEST_CASE("KN7: at most four always units open at a state, and the open self units within 80 words") {
@@ -205,7 +239,7 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
   }
   SUBCASE("the library speaks to no one") {
     const std::vector<std::string> found = lint_with({{kBridge, "a toll is asked at its gate", "a toll is asked of you at its gate"}});
-    CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/places/limgrave.toml", "entry[0].text: is impersonal"}), joined(found));
+    CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].text: is impersonal"}), joined(found));
   }
   SUBCASE("nor does a known segment, though a self segment does") {
     const std::vector<std::string> found = lint_with({{kWarden, "two coins for a traveller", "two coins from you"}});
@@ -240,10 +274,34 @@ TEST_CASE("KN9: the census's ids no entry holds are counted, never listed") {
   CHECK_FALSE(finds(found, {"900002"}));
 }
 
+TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the committed one") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  std::vector<LintState> states;
+  for (const char* name : kByName) {
+    auto fs = k->fixture(test_file(std::string("tests/fixtures/flagstates/") + name + ".toml"));
+    REQUIRE_MESSAGE(fs.has_value(), name);
+    states.push_back(LintState{name, std::move(*fs)});
+  }
+  for (const UnitFinding& f : lint_units(*k, states)) {
+    CHECK_MESSAGE(f.level == LintLevel::Report, describe(f));  // KN9: the profiles still without a file
+  }
+  const std::string golden = unlock_golden(*k, states);
+  CHECK(golden == test_file("tests/knowledge/golden/unlock.txt"));
+  // The pilot's two lines open where the news has reached him, and nowhere else: at `fresh` he has only what block 7
+  // always gives him.
+  CHECK(golden.find("== kale @ fresh\nknown always fact s0 text trade\n") != std::string::npos);
+  CHECK(golden.find("== kale @ after_godrick\nnews - rumour s1 text castle\n") != std::string::npos);
+  CHECK(golden.find("== kale @ after_radahn\nnews - fact s1 text star\n") != std::string::npos);
+}
+
 TEST_CASE("The unlock golden: the committed file is what the engine gives, and a changed criterion shows as a diff") {
   const UnitsWorld w = units_world();
   const std::vector<LintState> states = lint_states(w);
-  const std::string golden = unlock_golden(w.knowledge, states);
+  const std::vector<std::string> only = {"test_stake", "test_tollwarden"};
+  const std::string golden = unlock_golden(w.knowledge, states, only);
   CHECK(golden == test_file("tests/fixtures/knowledge/golden/unlock.txt"));
   // No line passes 120 columns, and no criterion, source or note is in it.
   std::size_t start = 0;
@@ -266,7 +324,7 @@ TEST_CASE("The unlock golden: the committed file is what the engine gives, and a
       f.text.replace(at, from.size(), "when    = [\"world('queen_fallen')\"]");
     }
   });
-  const std::string changed = unlock_golden(later.knowledge, lint_states(later));
+  const std::string changed = unlock_golden(later.knowledge, lint_states(later), only);
   CHECK(changed != golden);
   CHECK(changed.find("== test_tollwarden @ ashen") != std::string::npos);
 }

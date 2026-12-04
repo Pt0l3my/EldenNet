@@ -218,6 +218,40 @@ TEST_CASE("openers: a page never ends at an interjection alone (WHY 801)") {
   CHECK(!alone->tally().opener);
 }
 
+TEST_CASE("the reply's end: interjections alone are a hard hit of the first sentence, with no list (WHY 809)") {
+  const SpeechLint l(lexicon());
+  const V openers = {"Ah", "Well"};
+  LintContext c;
+  c.openers = openers;
+  // Kept and held ("Ah!"), or stripped to nothing ("Hmm..." is the global set's): nothing passed, so the reply's
+  // end regenerates, and deflects on the regeneration; after it, every sentence is the reply's end.
+  for (const char* text : {"Ah!", "Hmm...", "Ah, hmm..."}) {
+    CAPTURE(text);
+    auto first = l.open(c);
+    Sentence s{text, 0, {}};
+    CHECK(first->check(s).action == LintAction::Drop);
+    CHECK(first->end() == LintVerdict{LintAction::Regenerate, std::nullopt, {}});
+    Sentence later{"The tide turns.", 0, {}};
+    CHECK(first->check(later) == LintVerdict{LintAction::Stop, std::nullopt, {}});
+    LintContext again = c;
+    again.regeneration = true;
+    auto second = l.open(again);
+    Sentence s2{text, 0, {}};
+    (void)second->check(s2);
+    CHECK(second->end() == LintVerdict{LintAction::Deflect, std::nullopt, {}});
+  }
+  // Pass when a sentence passed, when none came, or when the reply already ended on a hard hit.
+  auto passed = l.open(c);
+  Lines led({"Ah...", "The tide turns."});
+  for (Sentence& s : led.sentences) (void)passed->check(s);
+  CHECK(passed->end().action == LintAction::Pass);
+  CHECK(l.open(c)->end().action == LintAction::Pass);
+  auto hit = l.open(c);
+  Lines found({"Ah...", "A fine quest, that."});
+  for (Sentence& s : found.sentences) (void)hit->check(s);
+  CHECK(hit->end().action == LintAction::Pass);
+}
+
 TEST_CASE("the other soft items: duplicates, tics, the told name, wider promises, nouns, archaic, third person") {
   const SpeechLint l(lexicon());
   LintContext c;
