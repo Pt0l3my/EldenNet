@@ -558,3 +558,35 @@ the sheet accepted as written, and the owner was told so. Recorded as `review = 
 on Kalé's knowledge file. No text changed, so no golden moved, and a release lint passes on the shipped content
 again: thirty-three entries and two NPC files, none waiting. `feat/lore` took `feat/engine` 382820f (GraceUI's pin)
 by a merge before the commit, as the Engine session asked.
+
+## 20. B7: the Tarnished's own ground and the small beasts of the first roads (2026-12-04)
+
+General ground again, written ahead of the roster: what the v0.5 personas' first meetings will stand on (where
+Tarnished gather, the hunters among them, the ashes they call on), and the beasts of the first hours.
+
+| File | Entry | Units | Linked by |
+|---|---|---|---|
+| `places/roundtable.toml` | `hold` | 4 | nobody yet |
+| `peoples/recusants.toml` | `hunters_of_kin` | 2 | nobody yet |
+| `powers/spirits.toml` | `ashes` | 2 | nobody yet |
+| `beasts/shore_and_marsh.toml` | `shallows` | 2 | nobody yet |
+| `beasts/vermin.toml` | `vermin` | 2 | nobody yet |
+| `beasts/birds.toml` | `birds` | 2 | nobody yet |
+
+- **No NPC file changes.** Kalé stands at 61 of 64 and keeps his last three links for what is most his own, so this
+  batch moves nothing a character says: no prompt golden, no unlock golden line, no C11 or C14 item (both jobpacks
+  byte-identical to B6's).
+- **The cap of 64 is now an open question** sent to the Engine session for an O-number: keep it, raise it to 128
+  (recommended), or add a set of common units that every profile gets by topic. Until it is answered the library
+  grows unlinked.
+- **An entry may be level 1 as a whole.** `peoples/recusants` has `when = ["runes >= 1"]` on the entry itself: at
+  the start the hunters of Tarnished are only B2's rumour (`powers/grace`, `tarnished#hunters`).
+- **The Hold's later changes wait for verified flags** (level 2 and above; spike S6). Its entry holds what Tarnished
+  say of it before them, and names no one in it.
+- **Topics were tightened after the first draft** (`letter`, `guide` and `bell` gave way to `manor's letter`,
+  `hold's folk` and `spirit bell`), since each will one day be matched against ordinary talk.
+- **Verified by:** the KN lints with no error or warning; a release lint that refuses six records; 56 of 56 tests;
+  the core tests under Wine; the core tests' build under clang-cl.
+
+Thirty-nine entries in all: thirty-three reviewed, six waiting on B7's sheet
+(`docs/lore/reviews/B7-tarnished-ground.md`).
