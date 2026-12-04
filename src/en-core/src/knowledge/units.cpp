@@ -92,7 +92,8 @@ constexpr std::array<Field, 19> kSegment = {
     tables("part", 1, kPartsMax, &kSegmentPartSpec),
 };
 constexpr Spec kSegmentSpec{kSegment};
-constexpr std::array<Field, 3> kNpcFile = {required(integer("schema", 1, 1)), required(text("npc", 0, 32)),
+constexpr std::array<Field, 5> kNpcFile = {required(integer("schema", 1, 1)), required(text("npc", 0, 32)),
+                                           choice("drafted", kDraftedNames), text("review", 0, 64),
                                            tables("segment", 0, kSegmentsMax, &kSegmentSpec)};
 constexpr Spec kNpcFileSpec{kNpcFile};
 
@@ -301,6 +302,11 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
   k.npc = (*t)["npc"].value_or(std::string());
   k.file = f.path;
   if (k.npc != stem || !is_slug(k.npc, 32)) r.error(line_of(*t->get("npc")), "npc", "must be the file's name, a profile's id");
+  k.drafted = (*t)["drafted"].value_or(std::string());
+  k.review = (*t)["review"].value_or(std::string());
+  if (f.origin == ContentOrigin::Shipped && (!t->contains("drafted") || !t->contains("review"))) {
+    r.error(0, "npc", "a shipped knowledge file records how it was drafted and its review (PL12)");
+  }
   std::set<std::string> ids;
   if (const toml::array* segments = (*t)["segment"].as_array()) {
     for (std::size_t i = 0; i < segments->size(); ++i) {

@@ -75,7 +75,7 @@ TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles 
   for (const std::string& f : found) {
     CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);
   }
-  CHECK(finds(found, {"KN9 report knowledge/npcs/lantern_keeper.toml:0: a profile has no knowledge file"}));
+  CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
   CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
   CHECK_FALSE(finds(found, {"test_stake"}));
   CHECK_FALSE(finds(found, {"test_tollwarden"}));
@@ -185,9 +185,26 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on an unverified flag
   CHECK_MESSAGE(finds(found, {"KN6 report knowledge/lore/history/test_age.toml", "entry[0].when[0]: inert until its flags are verified"}),
                 joined(found));
   for (const std::string& f : found) {
-    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0), f);
+    // KN10: the shipped entries and files wait for the owner's review; a fixture's review is "fixture".
+    const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
+                       f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
+    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
   }
   CHECK_FALSE(finds(lint_with({}), {"KN6"}));
+  CHECK_FALSE(finds(lint_with({}), {"KN10"}));
+}
+
+TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {
+  UnitLintOptions release;
+  release.release = true;
+  const auto lint = [&](const char* path, const char* from, const char* to) {
+    return lint_with({{path, from, to}}, release);
+  };
+  CHECK(finds(lint("knowledge/lore/things/test_bridge.toml", "drafted = \"hand\"\nreview  = \"fixture\"\ntext    = \"A stone",
+                   "drafted = \"hand\"\nreview  = \"pending\"\ntext    = \"A stone"),
+              {"KN10 error knowledge/lore/things/test_bridge.toml", "entry[0].review: is still to come (PL12)"}));
+  CHECK(finds(lint("knowledge/npcs/test_stake.toml", "review  = \"fixture\"", "review  = \"pending\""),
+              {"KN10 error knowledge/npcs/test_stake.toml:0: review: is still to come (PL12)"}));
 }
 
 TEST_CASE("KN7: at most four always units open at a state, and the open self units within 80 words") {
@@ -273,8 +290,9 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
   }
   const std::string golden = unlock_golden(*k, states);
   CHECK(golden == test_file("tests/knowledge/golden/unlock.txt"));
-  // The pilot's two lines open where the news has reached him, and nowhere else.
-  CHECK(golden.find("== kale @ fresh\n\n") != std::string::npos);
+  // The pilot's two lines open where the news has reached him, and nowhere else: at `fresh` he has only what block 7
+  // always gives him.
+  CHECK(golden.find("== kale @ fresh\nknown always fact s0 text trade\n") != std::string::npos);
   CHECK(golden.find("== kale @ after_godrick\nnews - rumour s1 text castle\n") != std::string::npos);
   CHECK(golden.find("== kale @ after_radahn\nnews - fact s1 text star\n") != std::string::npos);
 }

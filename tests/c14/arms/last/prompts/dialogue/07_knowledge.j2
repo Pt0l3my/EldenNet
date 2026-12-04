@@ -15,3 +15,12 @@ What you know now:
 {% if not empty(stage.where) %}You are {{ stage.where }}.{% endif %}{% if not empty(stage.mood) %} You feel {{ stage.mood }}.{% endif %}
 {% if not empty(stage.gist) %}{{ stage.gist }}{% endif %}
 {% endif %}
+{% if not empty(kb.know) %}
+You know: {{ join(kb.know, " ") }}
+{% endif %}
+{% if not empty(kb.heard) %}
+You have heard: {{ join(kb.heard, " ") }}
+{% endif %}
+{% if not empty(kb.believe) %}
+You believe: {{ join(kb.believe, " ") }}
+{% endif %}

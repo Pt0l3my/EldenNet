@@ -1,8 +1,14 @@
-# Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout.
-# For now his own lines for two pieces of news, moved here from his persona file's ties, word for word; his block 7
-# knowledge follows (0006 §10, step 2).
+# Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout, and every
+# field waits for the owner's review. First his own lines for two pieces of news (moved from his persona file's ties,
+# word for word); then what block 7 gives him: three things always (his trade, what a Tarnished is, the roads) and the
+# rest only when the talk touches it. The six keys his persona file named map so: kb.kale.self is `trade`,
+# kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`, kb.limgrave.east_woods_howl a link of `road_talk`,
+# kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`, kb.kale.road_trade `road_trade`. He links nothing
+# that tells of the road traders as a stranger would: his people's account is his own.
 schema = 1
 npc    = "kale"
+drafted = "assisted"
+review  = "pending"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -23,3 +29,64 @@ news    = "w:castle_fallen"
 spoiler = 1
 lexicon = []
 text    = "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead."
+
+# ---- Block 7, always (at most four at once: MEM §5.4) ----
+
+# His trade, at every state.
+[[segment]]
+id        = "trade"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "trader", "merchant"]
+text      = "A lone trader lives by knowing which roads are watched, which are washed out, and who pays."
+
+# What a Tarnished is, as anyone would tell it: the library's own text, and no part of it.
+[[segment]]
+id        = "tarnished"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 50
+link      = ["lore.powers.grace.tarnished#base"]
+
+# The lie of the land he trades in.
+[[segment]]
+id        = "roads"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 40
+link      = ["lore.places.limgrave.roads#base"]
+
+# ---- Block 7, by topic (at most three a turn, by MEM §5.4's score) ----
+
+# What he has seen for himself along the road, and of those who walk it.
+[[segment]]
+id        = "castle_road"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.places.limgrave.roads#lie", "lore.places.limgrave.roads#soldiers",
+             "lore.places.limgrave.castle#base", "lore.powers.grace.tarnished#claim",
+             "lore.powers.grace.tarnished#returning"]
+
+# What the road says: held as rumour, and the castle's later versions only once the news of its fall has reached him.
+[[segment]]
+id        = "road_talk"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.limgrave.east_woods", "lore.places.limgrave.castle#lord",
+             "lore.places.limgrave.castle#warden", "lore.places.limgrave.roads#dragon",
+             "lore.powers.grace.tarnished#hunters"]
+
+# How he trades, and what the land pays in.
+[[segment]]
+id        = "road_trade"
+when      = ["true"]
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "wares", "stock", "rope", "oil", "boots"]
+text      = "A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows, boots."
+link      = ["lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside"]

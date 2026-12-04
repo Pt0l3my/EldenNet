@@ -47,9 +47,11 @@ UnitsWorld old_world() {
       REQUIRE(t);
       const toml::array* segments = t["segment"].as_array();
       REQUIRE(segments != nullptr);
-      REQUIRE(segments->size() == 2);
+      std::size_t news = 0;
       for (std::size_t i = 0; i < segments->size(); ++i) {
         const toml::table& seg = *segments->get(i)->as_table();
+        if (seg["block"].value_or(std::string("known")) != "news") continue;  // block 7's segments are no tie's (M2)
+        ++news;
         CHECK(seg.size() == 7);  // id, block, when, news, spoiler, lexicon, text: a tie's four fields and the segment's own
         CHECK(seg["block"].value_or(std::string()) == "news");
         CHECK(seg["when"].as_array()->size() == 1);
@@ -58,6 +60,7 @@ UnitsWorld old_world() {
                 std::to_string(seg["spoiler"].value_or(std::int64_t{0})) + "\nlexicon = []\nline = \"" +
                 seg["text"].value_or(std::string()) + "\"\n\n";
       }
+      REQUIRE(news == 2);
     }
     REQUIRE(!ties.empty());
     for (ContentFile& f : files) {
@@ -102,7 +105,8 @@ TEST_CASE("K4: a persona written both ways has the same known(P), block 5b, sinc
   const UnitsWorld new_way = moved_world();
   // Each world is written its own way: the old one holds no knowledge file for the pilot, the new one his segments.
   CHECK(old_way.knowledge.knowledge_files().npc("kale") == nullptr);
-  CHECK(new_way.knowledge.knowledge_files().npc("kale")->segments.size() == 2);
+  const auto& moved = new_way.knowledge.knowledge_files().npc("kale")->segments;
+  CHECK(std::count_if(moved.begin(), moved.end(), [](const Segment& s) { return s.block == UnitBlock::News; }) == 2);
 
   struct Who {
     const char* id;

@@ -145,6 +145,18 @@ json strings(const std::vector<std::string>& v) {
   return out;
 }
 
+// Block 7's knowledge lines by certainty (MEM §5.5), each group in the selection's order: the `always` lines first.
+void regroup_knowledge(json& d) {
+  json know = json::array(), heard = json::array(), believe = json::array();
+  for (const json& l : d["kb"]["lines"]) {
+    const std::string c = l["certainty"].get<std::string>();
+    (c == "fact" ? know : c == "belief" ? believe : heard).push_back(l["text"]);
+  }
+  d["kb"]["know"] = std::move(know);
+  d["kb"]["heard"] = std::move(heard);
+  d["kb"]["believe"] = std::move(believe);
+}
+
 json standing(const Standing& s) {
   return {{"known", strings(s.known)}, {"heard", strings(s.heard)}, {"believed", strings(s.believed)}};
 }
@@ -290,6 +302,20 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
     tarnished["said"] = lines(t->said);
   }
   d["tarnished"] = std::move(tarnished);
+  // Block 7's knowledge lines: `kb.lines` keeps the selection's order for the trim; the three groups are what the
+  // template prints (regroup_knowledge).
+  json kb_lines = json::array();
+  for (const KnowledgeText& l : context.knowledge) {
+    if (l.text.empty()) continue;
+    kb_lines.push_back({{"certainty", l.certainty}, {"text", l.text}, {"topic", l.topic}});
+  }
+  d["kb"] = {{"lines", std::move(kb_lines)}};
+  regroup_knowledge(d);
+  json self = json::array();
+  for (const std::string& l : context.self_lines) {
+    if (!l.empty()) self.push_back(l);
+  }
+  d["persona"]["self"] = std::move(self);
   d["since_line"] = context.since_line;
   d["cue"] = {{"why", context.cue_why}, {"short", context.cue_short}, {"label", context.cue_label},
               {"line", context.cue_line}};
@@ -494,6 +520,20 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       group->erase(group->begin() + static_cast<std::ptrdiff_t>(at));
       return true;
     };
+    // One step of block 7's trim (NPC §7.3, priority 3): the last of the lines the talk chose. The since-line, the
+    // cue and the `always` lines are never trimmed.
+    constexpr std::size_t kKnowledge = static_cast<std::size_t>(Block::Knowledge);
+    const auto trim_topic = [&]() -> bool {
+      json& lines = data["kb"]["lines"];
+      for (std::size_t i = lines.size(); i-- > 0;) {
+        if (!lines[i]["topic"].get<bool>()) continue;
+        lines.erase(lines.begin() + static_cast<std::ptrdiff_t>(i));
+        regroup_knowledge(data);
+        ++report.topics_trimmed;
+        return true;
+      }
+      return false;
+    };
     const auto trim_nearby = [&]() -> bool {
       json& nearby = data["scene"]["nearby"];
       if (nearby.empty()) return false;
@@ -503,12 +543,15 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     };
     while (tokens[kHistory] > kBlocks[kHistory].cap && trim_history()) render_block(kHistory);
     while (tokens[kScene] > kBlocks[kScene].cap && trim_nearby()) render_block(kScene);
+    while (tokens[kKnowledge] > kBlocks[kKnowledge].cap && trim_topic()) render_block(kKnowledge);
     std::vector<prompt::Message> all = assembled();
     while (tokens_of(all) > kPromptTarget) {
       if (trim_history()) {
         render_block(kHistory);
       } else if (trim_tarnished()) {
         render_block(kTarnished);
+      } else if (trim_topic()) {
+        render_block(kKnowledge);
       } else if (trim_nearby()) {
         render_block(kScene);
       } else {
@@ -526,6 +569,7 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));
     report.prompt.tokens = total;
+    report.prompt.topics_trimmed = report.topics_trimmed;
     return report;
   } catch (const prompt::TemplateError& e) {
     return proto::Unexpected{refusal(PromptRefusal::Template, "persona " + persona + ": " + e.what())};

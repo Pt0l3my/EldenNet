@@ -18,7 +18,8 @@
 // Budgets (§7.3): each block's estimate against its cap; blocks 6 and 9 are trimmed to their caps (840 and 210), and
 // then, while the whole is over the 2,800 target: block 6's oldest first (the previous conversation's lines, then this
 // conversation's oldest exchanges, always keeping the last two), then block 9's nearby others (the last listed first).
-// Keepsakes (block 8) and topic entries (block 7) join the order when they exist. Past the hard cap of 3,500 after
+// Keepsakes (block 8) and block 7's topic lines sit between them (the lightest keepsake, then the last topic line;
+// block 7 is first trimmed to its own cap of 280, and its since-line, cue and `always` lines never are). Past the hard cap of 3,500 after
 // every trim the render is refused (OverCap). The other blocks are never trimmed; one over its cap is reported, not
 // refused. Block 2 is checked whole when the pack loads instead (WHY§388; speech_content.hpp): past its 120 an error for
 // shipped and test content, a warning for the player's own files. Block 11 carries one tic note at most, the newest.
@@ -98,6 +99,7 @@ struct PromptReport {
   std::uint32_t earlier_trimmed = 0;    // lines of 6 (a) left out
   std::uint32_t exchanges_trimmed = 0;  // exchanges of 6 (b) left out
   std::uint32_t nearby_trimmed = 0;     // nearby others of block 9 left out
+  std::uint32_t topics_trimmed = 0;     // block 7's lines chosen by topic left out, the last first
 };
 
 class DialoguePrompt final : public PromptRenderer {

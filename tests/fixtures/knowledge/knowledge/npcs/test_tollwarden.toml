@@ -2,6 +2,8 @@
 # stage track. Our own words.
 schema = 1
 npc    = "test_tollwarden"
+drafted = "hand"
+review  = "fixture"
 
 # Its trade, at every state, with a part that any one of two pieces of news opens.
 [[segment]]

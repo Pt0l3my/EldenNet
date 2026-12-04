@@ -194,6 +194,15 @@ struct Active {
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
   std::vector<std::string> shown_lines;
+  // Block 7's knowledge units shown in this conversation (proposal 0006 §5: by id, never by text): id, version and
+  // certainty word; and the ids of the last reply's lines, which the next turn's selection reads (MEM §5.4).
+  struct ShownUnit {
+    std::string id;
+    int version = -1;
+    std::string certainty;
+  };
+  std::vector<ShownUnit> shown_units;
+  std::vector<std::string> knowledge_last;
   bool framed = false;
 };
 
@@ -492,6 +501,83 @@ struct Conversation::Impl {
     }
   }
 
+  // What the store holds the persona to have been told (MEM §12.7's world_seen): knows() reads it.
+  [[nodiscard]] std::vector<Seen> seen_of() const {
+    std::vector<Seen> seen;
+    const StorePath* st = in->world.store;
+    if (st == nullptr) return seen;
+    if (const auto f = st->facts().find(conv->persona_id); f != st->facts().end()) {
+      for (const auto& [item, word] : fact_pairs(f->second, fact::kWorldSeen)) {
+        const Certainty c = word == "fact" ? Certainty::Fact : word == "belief" ? Certainty::Belief : Certainty::Rumour;
+        seen.push_back(Seen{item, c});
+      }
+    }
+    return seen;
+  }
+
+  // ---- Knowledge (MEM §5.4, §5.5; proposal 0006 §5) ----
+
+  // Block 7's knowledge lines for this reply, and block 3's later truths: what is open for the persona at the flag
+  // state (with no frame, what holds at every state), chosen by MEM §5.4 against the talk. The cue's own line takes
+  // the first topic slot (MEM §12.13).
+  struct KnowledgeTurn {
+    std::vector<KnowledgeLine> lines;
+    std::vector<KnowledgeText> texts;
+    std::vector<std::string> self;
+  };
+  [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
+    KnowledgeTurn t;
+    const KnowledgeView* k = in->world.knowledge;
+    const Knowledge* model = in->world.world_model;
+    if (k == nullptr || model == nullptr || conv->persona >= k->personas.size()) return t;
+    const FlagState unread = in->world.flags == nullptr ? model->unread() : FlagState{};
+    const FlagState& fs = in->world.flags != nullptr ? *in->world.flags : unread;
+    const std::vector<Seen> seen = seen_of();
+    std::vector<std::string> player;
+    std::string npc_last;
+    for (const Turn& turn : conv->turns) {
+      if (turn.who == Turn::Who::Tarnished) {
+        player.push_back(turn.text);
+      } else {
+        npc_last = turn.text;
+      }
+    }
+    TurnTalk talk;
+    talk.player = player;
+    talk.npc_last = npc_last;
+    talk.shown_last = conv->knowledge_last;
+    talk.offered = k->personas[conv->persona].offered;
+    if (const auto cue = conv->reply_cue.find(r.id); cue != conv->reply_cue.end() && !ctx.cue_line.empty()) {
+      talk.cued = cue->second;
+      talk.topic_slots = kTopicLinesMax - 1;
+    }
+    t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen);
+    for (const KnowledgeLine& l : t.lines) t.texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
+    t.self = model->self_lines(conv->persona, fs, k->world, seen);
+    return t;
+  }
+
+  // The lines the prompt kept (the trim takes topic lines, the last first), noted for `shown_context` and for the next
+  // turn's selection.
+  void note_knowledge(const KnowledgeTurn& t, std::uint32_t trimmed) {
+    conv->knowledge_last.clear();
+    std::size_t topics = 0;
+    for (const KnowledgeLine& l : t.lines) topics += l.topic ? 1 : 0;
+    const std::size_t keep = topics - std::min<std::size_t>(trimmed, topics);
+    std::size_t seen_topics = 0;
+    for (const KnowledgeLine& l : t.lines) {
+      if (l.topic && seen_topics++ >= keep) continue;
+      conv->knowledge_last.push_back(l.id);
+      if (l.offer) {
+        note_item(l.id, to_string(l.certainty));
+        continue;
+      }
+      const bool listed = std::any_of(conv->shown_units.begin(), conv->shown_units.end(),
+                                      [&](const auto& u) { return u.id == l.id && u.version == l.version; });
+      if (!listed) conv->shown_units.push_back({l.id, l.version, to_string(l.certainty)});
+    }
+  }
+
   void note_item(const std::string& item, std::string certainty) {
     for (const auto& [i, c] : conv->shown_items) {
       if (i == item) return;
@@ -524,6 +610,12 @@ struct Conversation::Impl {
                                       [&](const auto& x) { return x.first == item; });
       nlohmann::json e = {{"item", item}, {"certainty", "rumour"}, {"cue", true}};
       if (!listed && fits(e)) a.push_back(std::move(e));
+    }
+    for (const auto& u : conv->shown_units) {  // by id and version: the memory job reads the text from the content
+      nlohmann::json e = {{"unit", u.id}, {"certainty", u.certainty}};
+      if (u.version >= 0) e["v"] = u.version;
+      if (!fits(e)) break;
+      a.push_back(std::move(e));
     }
     for (const std::string& line : conv->shown_lines) {
       nlohmann::json e = {{"line", line}};
@@ -877,8 +969,13 @@ struct Conversation::Impl {
       ctx.tied = k->personas[conv->persona].tied;
       ctx.land = k->personas[conv->persona].land;
     }
+    // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).
+    const KnowledgeTurn known = knowledge(ctx, r);
+    ctx.knowledge = known.texts;
+    ctx.self_lines = known.self;
     auto rendered = parts.prompt.render(ctx);
     if (!rendered) return false;
+    note_knowledge(known, rendered->topics_trimmed);
     r.request = next_request++;
     r.live = true;
     proto::ChatRequest request = dialogue_request(std::move(*rendered));

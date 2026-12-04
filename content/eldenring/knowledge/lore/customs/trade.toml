@@ -12,27 +12,35 @@ src     = ["lore-note:customs.trade.runes_as_coin"]
 content = "base"
 drafted = "assisted"
 review  = "pending"
-text    = "Runes are the land's coin. Everything living carries some, and they pass to whoever fells it. A trader names a price in runes, and nothing else is reckoned."
+text    = "Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned."
+
+  [[entry.part]]
+  id      = "carried"
+  topics  = ["carry", "carried"]
+  text    = "Everything living carries runes, and they pass to whoever fells it."
 
   [[entry.part]]
   id      = "dropped"
-  topics  = ["lost", "dropped", "death"]
-  lexicon = ["Tarnished"]
+  topics  = ["lost", "lose", "dropped"]
   text    = "A Tarnished who falls leaves their runes where they fell, and may find them there again, once."
 
 [[entry]]
 id      = "lore.customs.trade.wayside"
 when    = ["true"]
 spoiler = 0
-topics  = ["trade", "trading", "wares", "goods", "haggle", "market", "markets"]
+topics  = ["trade", "trading", "haggle", "bargain"]
 src     = ["lore-note:customs.trade.wayside"]
 content = "base"
 drafted = "assisted"
 review  = "pending"
-text    = "Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long. A road trader carries a little of most things: arrows, tools, a few oddments found on the way."
+text    = "Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long."
+
+  [[entry.part]]
+  id      = "stock"
+  topics  = ["wares", "stock"]
+  text    = "A road trader carries a little of most things: arrows, tools, a few oddments found on the way."
 
   [[entry.part]]
   id      = "no_markets"
-  spoiler = 1
   topics  = ["market", "markets", "war"]
   text    = "Since the war there are no markets. What is sold has been made, found or taken by its seller."

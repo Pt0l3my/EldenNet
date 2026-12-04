@@ -33,7 +33,10 @@ end their clauses.
 
 Every name is always present (null, `""` or `[]` when unset), so the templates' names are fixed and the load's lint
 checks them: `name` (as the game shows it), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
-`stage.*` (above); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's lines); `earlier`
+`stage.*` (above); `persona.self` (block 3's later truths: the open `self` units of the NPC's knowledge file, in the
+file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
+lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
+order, what is always shown first; MEM §5.4, §5.5; the selection is knowledge.hpp's `knowledge_lines`); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),
 `tarnished`, `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:
@@ -52,6 +55,10 @@ messages are merged by role, keeping their breakpoints: cache A after block 1, o
 the trim and the budgets are dialogue_prompt.hpp's, whose cap table sums to 3,490 (`kBlockCapsSum`, within the 3,500
 hard cap). Engine's ruling on the two blocks whose fields could pass their caps (WHY§388):
 
+- **Block 7** is trimmed to its 280 tokens by the knowledge lines the talk chose, the last first (NPC §7.3, priority
+  3); past the 2,800 target the same lines go after block 6's history and block 8's keepsakes and before the nearby
+  others. Its since-line, cue and `always` lines are never trimmed. `RenderedPrompt::topics_trimmed` says how many
+  went, so the conversation records as shown only what the prompt held.
 - **Block 2** stays at 120 tokens and is never trimmed, though identity, role, summary and appearance at their schema
   caps come to about 300. The content's load checks it whole for each persona's every stage (`block_tokens`,
   speech_content.hpp): past its cap it is an error for shipped and test content, and a warning for the player's own
@@ -65,6 +72,7 @@ hard cap). Engine's ruling on the two blocks whose fields could pass their caps 
 ## Tests
 
 `tests/prompt/test_renderer.cpp` (every build) on invented templates: the order, the merge and the marks, history,
-block 11's notes, the data and its refusals, the trim order and OverCap, the load's checks, a render's failure and
+block 11's notes, the data and its refusals, the knowledge lines by certainty and block 3's later truths, the trim
+order (block 7's own cap and its place past the target) and OverCap, the load's checks, a render's failure and
 byte stability. en-tools' `test_dialogue_prompt.cpp` and the prompt goldens (`tests/fixtures/prompt/`) on the shipped
 templates.

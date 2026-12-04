@@ -2,6 +2,8 @@
 # (tests/fixtures/personas/test_stake.toml). Our own words.
 schema = 1
 npc    = "test_stake"
+drafted = "hand"
+review  = "fixture"
 
 # The road it waits by; a part that opens with its own track, by since().
 [[segment]]

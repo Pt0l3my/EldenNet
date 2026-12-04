@@ -1,29 +1,31 @@
 # The library: powers / grace (proposal 0006 §3; B2). Our own words, written from the research note
 # docs/authoring/lore/powers/grace.md and never from the game's text: what anyone would say of the Tarnished and of
-# the light they follow. The lexicon lines go when lexicon/public.toml holds these words (M2). Every field waits for
-# the owner's review (PL12).
+# the light they follow. Every field waits for the owner's review (PL12).
 schema = 1
 
 [[entry]]
 id      = "lore.powers.grace.tarnished"
 when    = ["true"]
 spoiler = 0
-topics  = ["tarnished", "outlander", "outlanders", "exile", "lord"]
-lexicon = ["Tarnished", "Elden", "Ring"]
+topics  = ["tarnished", "outlander", "outlanders", "exile"]
 src     = ["lore-note:powers.grace.tarnished"]
 content = "base"
 drafted = "assisted"
 review  = "pending"
-text    = "The Tarnished are outlanders whose forebears were sent away long ago. Lately they have come back, called by something only they can see, each meaning to claim the Elden Ring and be lord. Most are never heard of again."
+text    = "The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back."
 
   [[entry.part]]
-  id     = "returning"
-  topics = ["death", "dying", "return"]
-  text   = "A Tarnished can die and be seen walking the road again. Folk do not like it."
+  id      = "claim"
+  topics  = ["elden ring", "elden lord", "lord", "claim"]
+  text    = "Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are never heard of again."
+
+  [[entry.part]]
+  id      = "returning"
+  topics  = ["death", "dying", "die", "return"]
+  text    = "A Tarnished can die and be seen walking the road again. Folk do not like it."
 
   [[entry.part]]
   id      = "hunters"
-  spoiler = 1
   topics  = ["hunt", "hunters"]
   text    = "Some Tarnished hunt their own kind."
 
@@ -31,16 +33,19 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago.
 id      = "lore.powers.grace.guidance"
 when    = ["true"]
 spoiler = 0
-topics  = ["grace", "light", "guidance", "gold", "rest"]
-lexicon = ["Tarnished", "Erdtree", "Ring"]
+topics  = ["grace", "guidance", "gold light"]
 src     = ["lore-note:powers.grace.guidance"]
 content = "base"
 drafted = "assisted"
 review  = "pending"
-text    = "The Tarnished follow a gold light that others cannot see, and call it grace. It gathers at certain places, where a Tarnished can rest, and points onward from them."
+text    = "The Tarnished follow a gold light that others cannot see, and call it grace."
+
+  [[entry.part]]
+  id      = "rest"
+  topics  = ["rest", "resting", "gathers"]
+  text    = "Grace gathers at certain places, where a Tarnished can rest, and points onward from them."
 
   [[entry.part]]
   id      = "blessing"
-  spoiler = 1
   topics  = ["blessing", "erdtree"]
   text    = "Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke."

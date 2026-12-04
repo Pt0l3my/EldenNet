@@ -23,7 +23,8 @@ std::map<std::string, std::string> templates() {
       {"prompts/dialogue/02_identity.j2",
        "[ system ]\n{% if empty(persona.identity) %}You are {{ name }}.{% else %}{{ persona.identity }}{% endif %}"},
       {"prompts/dialogue/03_private.j2",
-       "[ system ]\n{% if not empty(persona.seeks) %}Wants: {{ join(persona.seeks, \"; \") }}{% endif %}"},
+       "[ system ]\n{% if not empty(persona.seeks) %}Wants: {{ join(persona.seeks, \"; \") }}{% endif %}"
+       "{% for l in persona.self %}\nWithin: {{ l }}{% endfor %}"},
       {"prompts/dialogue/04_voice.j2", "[ system ]\n{{ render_template(\"prompts/registers/\" + register) }}"},
       {"prompts/dialogue/05_contract.md", "[ system ]\nAt most {{ words_max }} words.\n[ cache ]"},
       {"prompts/dialogue/05b_now.j2",
@@ -34,7 +35,11 @@ std::map<std::string, std::string> templates() {
        "{% for t in history %}{% if t.tarnished %}[ user ]\nThe Tarnished: {{ quote(t.text) }}\n{% else %}[ assistant "
        "]\n"
        "{{ t.text }}\n{% endif %}{% endfor %}"},
-      {"prompts/dialogue/07_know.j2", "[ user ]\n{% if not empty(stage.mood) %}You feel {{ stage.mood }}.{% endif %}"},
+      {"prompts/dialogue/07_know.j2",
+       "[ user ]\n{% if not empty(stage.mood) %}You feel {{ stage.mood }}.{% endif %}"
+       "{% if not empty(kb.know) %}\nKnown: {{ join(kb.know, \" \") }}{% endif %}"
+       "{% if not empty(kb.heard) %}\nHeard: {{ join(kb.heard, \" \") }}{% endif %}"
+       "{% if not empty(kb.believe) %}\nBelieved: {{ join(kb.believe, \" \") }}{% endif %}"},
       {"prompts/dialogue/08_tarnished.j2", "[ user ]"},
       {"prompts/dialogue/09_scene.j2",
        "[ user ]\n{% if not empty(scene.place) %}{{ scene.place }}.{% endif %}\n"
@@ -287,6 +292,119 @@ TEST_CASE("the trim: block 6's oldest first, keeping the last two exchanges, the
   auto refused = prompt->render(c);
   REQUIRE(!refused);
   CHECK(refused.error().why == PromptRefusal::OverCap);
+}
+
+TEST_CASE("block 7's knowledge lines print by certainty, each group in the given order; block 3 has the later truths") {
+  const auto prompt = loaded();
+  Ctx ctx;
+  DialogueContext c = ctx.context();
+  const std::vector<KnowledgeText> knowledge = {
+      {"fact", "The toll is two coins.", false}, {"rumour", "A stranger waits by the road.", true},
+      {"fact", "A cart pays four.", true},       {"belief", "The watch will return.", true},
+      {"rumour", "", true},                      {"rumour", "The ford is passable.", true},
+  };
+  const std::vector<std::string> self = {"You have kept the gate since it was mended.", "", "You doubt the toll's master."};
+  c.knowledge = knowledge;
+  c.self_lines = self;
+  const auto r = prompt->report(c);
+  REQUIRE(r);
+  const std::string text = all_text(r->prompt);
+  CHECK(text.find("Known: The toll is two coins. A cart pays four.\n"
+                  "Heard: A stranger waits by the road. The ford is passable.\n"
+                  "Believed: The watch will return.") != std::string::npos);
+  CHECK(text.find("Within: You have kept the gate since it was mended.\nWithin: You doubt the toll's master.") !=
+        std::string::npos);
+  CHECK(r->topics_trimmed == 0);
+  CHECK(r->prompt.topics_trimmed == 0);
+
+  // With none, nothing of either is printed.
+  const auto bare = prompt->report(ctx.context());
+  REQUIRE(bare);
+  const std::string plain = all_text(bare->prompt);
+  CHECK(plain.find("Known:") == std::string::npos);
+  CHECK(plain.find("Heard:") == std::string::npos);
+  CHECK(plain.find("Believed:") == std::string::npos);
+  CHECK(plain.find("Within:") == std::string::npos);
+}
+
+TEST_CASE("the trim: block 7 to its 280 tokens by the lines the talk chose, the last first; never an always line") {
+  const auto prompt = loaded();
+  Ctx ctx;
+  DialogueContext c = ctx.context();
+  const auto line = [](char mark) { return std::string(1, mark) + std::string(299, 'k'); };  // about 96 tokens a line
+  constexpr std::size_t kKnowledge = static_cast<std::size_t>(Block::Knowledge);
+  // One always line and three of the talk's: the block holds two lines, so the talk's last two go.
+  std::vector<KnowledgeText> knowledge = {
+      {"fact", line('A'), false}, {"rumour", line('B'), true}, {"fact", line('C'), true}, {"belief", line('D'), true}};
+  c.knowledge = knowledge;
+  auto r = prompt->report(c);
+  REQUIRE(r);
+  CHECK(r->topics_trimmed == 2);
+  CHECK(r->prompt.topics_trimmed == 2);
+  CHECK(r->blocks[kKnowledge].tokens <= 280);
+  CHECK(!r->blocks[kKnowledge].over_cap);
+  std::string text = all_text(r->prompt);
+  CHECK(text.find("Known: A") != std::string::npos);
+  CHECK(text.find("Heard: B") != std::string::npos);
+  CHECK(text.find("Ckkk") == std::string::npos);
+  CHECK(text.find("Believed:") == std::string::npos);
+
+  // The always lines are never trimmed: over its cap with them alone, the block is reported and the prompt sent.
+  knowledge = {{"fact", line('A'), false}, {"fact", line('B'), false}, {"fact", line('C'), false}, {"rumour", line('D'), true}};
+  c.knowledge = knowledge;
+  r = prompt->report(c);
+  REQUIRE(r);
+  CHECK(r->topics_trimmed == 1);
+  CHECK(r->blocks[kKnowledge].over_cap);
+  text = all_text(r->prompt);
+  CHECK(text.find("Ckkk") != std::string::npos);
+  CHECK(text.find("Heard:") == std::string::npos);
+}
+
+TEST_CASE("the trim: past the target the talk's knowledge lines go after the history and before the nearby others") {
+  const auto prompt = loaded();
+  Ctx ctx;
+  DialogueContext c = ctx.context();
+  const std::vector<std::string> nearby = {"a heron", "a boatman", "a dog", "a child with a basket"};
+  c.scene.nearby = nearby;
+  const auto line = [](char mark) { return std::string(1, mark) + std::string(249, 'k'); };  // about 80 tokens a line
+  const std::vector<KnowledgeText> knowledge = {
+      {"fact", "The toll is two coins.", false}, {"fact", line('B'), true}, {"fact", line('C'), true}, {"fact", line('D'), true}};
+  c.knowledge = knowledge;
+  constexpr std::size_t kKnowledge = static_cast<std::size_t>(Block::Knowledge);
+
+  // Block 6 at its floor of two exchanges, the prompt a little over 2,800: one or two of the talk's lines bring it
+  // under, and no nearby other goes.
+  std::vector<Turn> two;
+  const std::string big(4050, 'z');
+  two.push_back({Turn::Who::Tarnished, big});
+  two.push_back({Turn::Who::Persona, big});
+  c.history = two;
+  auto r = prompt->report(c);
+  REQUIRE(r);
+  CHECK(r->blocks[kKnowledge].tokens <= 280);
+  CHECK(r->exchanges_trimmed == 0);
+  CHECK(r->topics_trimmed >= 1);
+  CHECK(r->topics_trimmed <= 2);
+  CHECK(r->nearby_trimmed == 0);
+  CHECK(r->prompt.tokens <= kPromptTarget);
+  std::string text = all_text(r->prompt);
+  CHECK(text.find("The toll is two coins.") != std::string::npos);
+  CHECK(text.find("Bkkk") != std::string::npos);
+  CHECK(text.find("Dkkk") == std::string::npos);
+
+  // Further over: every one of the talk's lines goes first, then the nearby others; the always line stays.
+  const std::string bigger(4600, 'z');
+  two[0].text = bigger;
+  two[1].text = bigger;
+  c.history = two;
+  r = prompt->report(c);
+  REQUIRE(r);
+  CHECK(r->topics_trimmed == 3);
+  CHECK(r->nearby_trimmed == 4);
+  text = all_text(r->prompt);
+  CHECK(text.find("The toll is two coins.") != std::string::npos);
+  CHECK(text.find("Bkkk") == std::string::npos);
 }
 
 TEST_CASE("a template's failure is a refusal that names the template, and the load checks the folder") {

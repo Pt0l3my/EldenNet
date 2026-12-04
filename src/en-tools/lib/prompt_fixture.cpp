@@ -186,6 +186,8 @@ core::DialogueContext PromptFixture::context() const {
   c.tally = tally;
   c.tied = tied;
   c.land = land;
+  c.knowledge = knowledge;
+  c.self_lines = self_lines;
   return c;
 }
 
@@ -194,9 +196,9 @@ proto::Expected<PromptFixture, std::string> parse_prompt_fixture(const std::stri
   if (j.is_discarded() || !j.is_object()) return proto::Unexpected{std::string("the fixture is not a JSON object")};
   if (!j.contains("fixture") || j["fixture"] != 1)
     return proto::Unexpected{std::string("the fixture's format is not 1")};
-  static constexpr std::array<std::string_view, 13> kKeys = {"fixture",  "persona", "name",  "record",
-                                                             "earlier",  "history", "scene", "recap",
-                                                             "reminder", "tally",   "tied",  "land", "pack"};
+  static constexpr std::array<std::string_view, 15> kKeys = {"fixture",  "persona", "name",  "record",    "earlier",
+                                                             "history",  "scene",   "recap", "reminder",  "tally",
+                                                             "tied",     "land",    "pack",  "knowledge", "self"};
   for (const auto& [k, v] : j.items()) {
     if (std::find(kKeys.begin(), kKeys.end(), k) == kKeys.end()) {
       return proto::Unexpected{"the fixture has an unknown key \"" + k + "\""};
@@ -210,8 +212,9 @@ proto::Expected<PromptFixture, std::string> parse_prompt_fixture(const std::stri
   f.persona = *persona;
   f.name = *name;
   if (const auto pk = j.find("pack"); pk != j.end()) {
-    if (j.contains("record") || j.contains("tied") || j.contains("land"))
-      return proto::Unexpected{std::string("\"pack\" takes the place of \"record\", \"tied\" and \"land\"")};
+    if (j.contains("record") || j.contains("tied") || j.contains("land") || j.contains("knowledge") || j.contains("self"))
+      return proto::Unexpected{std::string(
+          "\"pack\" takes the place of \"record\", \"tied\", \"land\", \"knowledge\" and \"self\"")};
     if (!pk->is_object()) return proto::Unexpected{std::string("\"pack\" is not an object")};
     for (const auto& [k, v] : pk->items()) {
       if (k != "persona" && k != "flags" && k != "set") return proto::Unexpected{"\"pack\" has an unknown key \"" + k + "\""};
@@ -233,6 +236,20 @@ proto::Expected<PromptFixture, std::string> parse_prompt_fixture(const std::stri
       !texts_of(j, "recap", f.recap, problem) || !standing_of(j, "tied", f.tied, problem) ||
       !standing_of(j, "land", f.land, problem)) {
     return proto::Unexpected{problem};
+  }
+  if (!texts_of(j, "self", f.self_lines, problem)) return proto::Unexpected{problem};
+  if (const auto kn = j.find("knowledge"); kn != j.end() && !kn->is_null()) {
+    const char* shape = "\"knowledge\" is not a list of {\"certainty\": \"fact\" | \"rumour\" | \"belief\", \"text\", "
+                        "\"topic\"?}";
+    if (!kn->is_array()) return proto::Unexpected{std::string(shape)};
+    for (const json& e : *kn) {
+      const bool ok = e.is_object() && e.contains("certainty") && e["certainty"].is_string() && e.contains("text") &&
+                      e["text"].is_string() && (!e.contains("topic") || e["topic"].is_boolean()) &&
+                      e.size() == (e.contains("topic") ? 3U : 2U);
+      const std::string c = ok ? e["certainty"].get<std::string>() : std::string();
+      if (!ok || (c != "fact" && c != "rumour" && c != "belief")) return proto::Unexpected{std::string(shape)};
+      f.knowledge.push_back(core::KnowledgeText{c, e["text"].get<std::string>(), e.value("topic", false)});
+    }
   }
   if (const auto s = j.find("scene"); s != j.end() && !s->is_null()) {
     if (!s->is_object()) return proto::Unexpected{std::string("\"scene\" is not an object")};
@@ -345,6 +362,26 @@ std::string complete_from_pack(PromptFixture& f, const fs::path& pack_root, cons
   f.record = pack->personas[index].resolved(g.stage);
   f.tied = g.tied;
   f.land = g.land;
+  // Block 7's knowledge lines, chosen as the conversation chooses them (MEM §5.4): against the Tarnished's lines of the
+  // fixture's history and recap and the persona's last line; a fixture has no turn before it, and no cue.
+  std::vector<std::string> player;
+  std::string npc_last;
+  for (const core::Turn& t : f.history) {
+    if (t.who == core::Turn::Who::Tarnished) {
+      player.push_back(t.text);
+    } else {
+      npc_last = t.text;
+    }
+  }
+  player.insert(player.end(), f.recap.begin(), f.recap.end());
+  core::TurnTalk talk;
+  talk.player = player;
+  talk.npc_last = npc_last;
+  talk.offered = g.offered;
+  for (const core::KnowledgeLine& l : knowledge->knowledge_lines(index, *flags, view, talk)) {
+    f.knowledge.push_back(core::KnowledgeText{core::to_string(l.certainty), l.text, l.topic});
+  }
+  f.self_lines = knowledge->self_lines(index, *flags, view);
   return {};
 }
 
@@ -370,7 +407,8 @@ std::string prompt_golden_text(const std::string& name,
            std::to_string(core::kBlocks[i].cap) + (b.over_cap ? "!" : "");
   }
   out += "\n# trimmed: earlier lines " + std::to_string(r.earlier_trimmed) + ", exchanges " +
-         std::to_string(r.exchanges_trimmed) + ", nearby others " + std::to_string(r.nearby_trimmed) + "\n";
+         std::to_string(r.exchanges_trimmed) + ", nearby others " + std::to_string(r.nearby_trimmed) +
+         (r.topics_trimmed > 0 ? ", topic lines " + std::to_string(r.topics_trimmed) : std::string()) + "\n";
   for (const proto::Message& m : r.prompt.messages) {
     out += m.role == proto::Role::System ? "[ system ]\n"
            : m.role == proto::Role::User ? "[ user ]\n"

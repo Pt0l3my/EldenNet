@@ -52,8 +52,8 @@ struct LintState {
 };
 
 struct UnitLintOptions {
-  bool release = false;                          // KN6
-  std::vector<std::string> public_lexicon;       // lexicon/public.toml's words, once the content holds it (MEM §7.2)
+  bool release = false;                          // KN6, and KN10: a review of "pending" is an error
+  std::vector<std::string> public_lexicon;       // more public words, beside the content's lexicon/public.toml
   std::vector<std::int64_t> census;              // the census's ids, once a census file exists (KN9)
 };
 

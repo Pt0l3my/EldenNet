@@ -54,8 +54,9 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 5);
-  REQUIRE(files.npcs.size() == 3);  // the two fixtures', and the pilot's own (shipped), by path
+  REQUIRE(files.npcs.size() == 4);  // the two fixtures', and the two shipped (the pilot's, the Lantern-Keeper's), by path
   CHECK(files.npcs[0].npc == "kale");
+  CHECK(files.npcs[1].npc == "lantern_keeper");
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -189,15 +190,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.peoples.merchants.road_traders",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
                    "lore.places.limgrave.church", "lore.powers.grace.tarnished", "lore.powers.grace.guidance"});
-  REQUIRE(k->knowledge_files().npcs.size() == 1);
+  REQUIRE(k->knowledge_files().npcs.size() == 2);  // the pilot's and the Lantern-Keeper's (M2)
+  CHECK(k->knowledge_files().npcs[1].npc == "lantern_keeper");
   const NpcKnowledge& kale = k->knowledge_files().npcs[0];
   CHECK(kale.npc == "kale");
-  REQUIRE(kale.segments.size() == 2);
+  REQUIRE(kale.segments.size() >= 2);
   CHECK(kale.segments[0].id == "star");
   CHECK(kale.segments[0].news->item == "w:star_fallen");
   CHECK(kale.segments[1].id == "castle");
   CHECK(kale.segments[1].news->item == "w:castle_fallen");
   for (const Segment& s : kale.segments) {
+    if (s.block != UnitBlock::News) continue;  // block 7's segments: M2's tests
+    CHECK((s.id == "star" || s.id == "castle"));
     CHECK(s.block == UnitBlock::News);
     CHECK_FALSE(s.news->own);
     CHECK_FALSE(s.certainty.has_value());  // prominence and his line only, as the tie it was

@@ -25,7 +25,11 @@ A fixture may name a persona of the pack at a fixture flag state in place of a r
 {"persona", "flags", "set"}`, S11.3.c): the pack's content is loaded as the core loads it (the index and records, the
 world files, the prompts' and lexicon's checks), the flag state (`tests/fixtures/flagstates/<name>.toml`, found from the
 fixture's folder upwards, `set` naming aliases set on top) gives the persona's active stage, and its record at that
-stage and its grounding (en-core's knowledge.hpp) fill the prompt. The pilot's three fixtures are made so.
+stage and its grounding (en-core's knowledge.hpp) fill the prompt. The pilot's three fixtures are made so. Since
+proposal 0006's step 2 the pack also gives block 7's knowledge lines, chosen as a turn chooses them (`knowledge_lines`
+over the fixture's history and recap, the world topic offers among them) and block 3's later truths; a fixture with no
+pack may give them itself (`"knowledge"`: a list of `{"certainty", "text", "topic"}`, and `"self"`: a list of
+lines; refused beside `"pack"`). The header says `topic lines N` when the trim took N of the talk's lines.
 
 ## lexicon: the lint's lexicon (NPC §8.3; O107)
 
@@ -356,9 +360,11 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 and `home`) until the content has its index of characters.
 
 - **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as
-  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN9; errors, warnings and reports), then a line of counts.
-  No finding prints a value of a file. `--release` adds KN6's reports. Exit codes: 0 no error (warnings and reports
-  are printed), 1 an error, 2 usage or an input that cannot be read.
+  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN10; errors, warnings and reports), then a line of counts.
+  No finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry or an NPC's
+  knowledge file whose `review` is empty or `pending` is refused for a release (PL12), so text nobody has reviewed
+  never ships. KN8 allows the words of `lexicon/public.toml` beside a text's own lexicon. Exit codes: 0 no error
+  (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
   or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with

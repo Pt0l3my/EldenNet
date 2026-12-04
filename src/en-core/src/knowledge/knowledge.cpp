@@ -62,6 +62,16 @@ constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
 
+// knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word.
+constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
+constexpr Spec kAliasSpec{kAlias};
+constexpr std::array<Field, 2> kAliases = {required(integer("schema", 1, 1)), tables("alias", 0, 255, &kAliasSpec)};
+constexpr Spec kAliasesSpec{kAliases};
+
+// lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
+constexpr std::array<Field, 2> kPublicLexicon = {required(integer("format", 1, 1)), required(list("words", 0, 255, 1, 32))};
+constexpr Spec kPublicLexiconSpec{kPublicLexicon};
+
 constexpr std::array<Field, 17> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 400)),
@@ -805,6 +815,39 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           }
         }
       }
+    }
+  }
+
+  // knowledge/aliases.toml: for matching only, so an alias may name a topic no file holds yet (MEM §5.4).
+  if (const ContentFile* f = other(pack, kAliasesPath)) {
+    const std::size_t before = errors.count();
+    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+      Checker(f->path, errors).check(*t, kAliasesSpec, "");
+      if (errors.count() == before) {
+        if (const auto* as = (*t)["alias"].as_array()) {
+          for (std::size_t i = 0; i < as->size(); ++i) {
+            const toml::table& at = *as->get(i)->as_table();
+            TopicAlias a{strings_at(at, "says"), at["topic"].value_or(std::string())};
+            const bool worded = !topic_words(a.topic).empty() &&
+                                std::none_of(a.says.begin(), a.says.end(),
+                                             [](const std::string& w) { return topic_words(w).empty(); });
+            if (!worded) {
+              errors.add(f->path, line_of(*as->get(i)), at_index("alias", i) + ": each of says and the topic holds a word");
+              continue;
+            }
+            k.aliases_.push_back(std::move(a));
+          }
+        }
+      }
+    }
+  }
+
+  // lexicon/public.toml: what the lints of authored text allow beside a text's own lexicon.
+  if (const ContentFile* f = other(pack, kPublicLexiconPath)) {
+    const std::size_t before = errors.count();
+    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+      Checker(f->path, errors).check(*t, kPublicLexiconSpec, "");
+      if (errors.count() == before) k.public_lexicon_ = strings_at(*t, "words");
     }
   }
 

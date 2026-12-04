@@ -20,7 +20,7 @@ const std::string kWardenFile = "knowledge/npcs/test_tollwarden.toml";
 
 // A file for `npc` with one segment per criteria list (each a TOML array's text), in `block`.
 std::string probe_file(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known") {
-  std::string text = "schema = 1\nnpc = \"" + npc + "\"\n";
+  std::string text = "schema = 1\nnpc = \"" + npc + "\"\ndrafted = \"hand\"\nreview = \"fixture\"\n";
   for (std::size_t i = 0; i < whens.size(); ++i) {
     text += "\n[[segment]]\nid = \"p" + std::to_string(i) + "\"\nwhen = " + whens[i] + "\n";
     if (block == "known") text += "mode = \"always\"\ncertainty = \"fact\"\ntext = \"A probe.\"\n";

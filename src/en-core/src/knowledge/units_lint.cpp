@@ -101,7 +101,9 @@ struct UnitLint {
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
     for (const std::string& w : proper_words(text)) {
+      const std::span<const std::string> pub = k.public_lexicon();
       const bool known = std::find(lexicon.begin(), lexicon.end(), w) != lexicon.end() ||
+                         std::find(pub.begin(), pub.end(), w) != pub.end() ||
                          std::find(options.public_lexicon.begin(), options.public_lexicon.end(), w) != options.public_lexicon.end();
       if (!known) {
         add("KN8", LintLevel::Error, file, line, at + ".text: a capitalised word is in neither its lexicon nor the public one (W6)");
@@ -304,6 +306,16 @@ struct UnitLint {
       const std::string id(k.subject_id(s));
       if (k.knowledge_files().npc(id) == nullptr) {
         add("KN9", LintLevel::Report, std::string(kNpcKnowledgeDir) + id + ".toml", 0, "a profile has no knowledge file");
+      }
+    }
+    // KN10 (release): a review still to come is no review record (PL12): nothing ships on a draft's word.
+    if (options.release) {
+      const auto pending = [](const std::string& review) { return review.empty() || review == "pending"; };
+      for (const LoreEntry& e : k.knowledge_files().entries) {
+        if (pending(e.review)) add("KN10", LintLevel::Error, e.file, e.line, e.at + ".review: is still to come (PL12)");
+      }
+      for (const NpcKnowledge& n : k.knowledge_files().npcs) {
+        if (pending(n.review)) add("KN10", LintLevel::Error, n.file, 0, "review: is still to come (PL12)");
       }
     }
   }
