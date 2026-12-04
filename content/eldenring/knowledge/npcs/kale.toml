@@ -1,0 +1,25 @@
+# Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout.
+# For now his own lines for two pieces of news, moved here from his persona file's ties, word for word; his block 7
+# knowledge follows (0006 §10, step 2).
+schema = 1
+npc    = "kale"
+
+# His own line for the falling star; the certainty comes from the sky.
+[[segment]]
+id      = "star"
+block   = "news"
+when    = ["true"]
+news    = "w:star_fallen"
+spoiler = 1
+lexicon = []
+text    = "Something came down out of the sky and shook the land. Nobody on the road can say what it means."
+
+# His own line for the castle's fall; the certainty comes from his ground.
+[[segment]]
+id      = "castle"
+block   = "news"
+when    = ["true"]
+news    = "w:castle_fallen"
+spoiler = 1
+lexicon = []
+text    = "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead."

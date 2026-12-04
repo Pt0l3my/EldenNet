@@ -36,41 +36,44 @@ void replace_in(std::vector<ContentFile>& files, const std::string& path, const 
   REQUIRE_MESSAGE(changed, path);
 }
 
-// The pilot's knowledge file: his persona file's tie tables, field for field, as news segments.
-std::string pilot_segments(const std::vector<ContentFile>& files) {
-  std::string out = "schema = 1\nnpc = \"kale\"\n";
-  for (const ContentFile& f : files) {
-    if (f.path != "personas/kale.toml") continue;
-    const toml::parse_result t = toml::parse(f.text);
-    REQUIRE(t);
-    const toml::array* ties = t["awareness"]["tie"].as_array();
-    REQUIRE(ties != nullptr);
-    REQUIRE(ties->size() == 2);
-    for (std::size_t i = 0; i < ties->size(); ++i) {
-      const toml::table& tie = *ties->get(i)->as_table();
-      CHECK(tie.size() == 4);  // item, spoiler, lexicon, line: nothing else to carry
-      out += "\n[[segment]]\nid = \"tie" + std::to_string(i) + "\"\nblock = \"news\"\nwhen = [\"true\"]\nnews = \"" +
-             tie["item"].value_or(std::string()) + "\"\nspoiler = " + std::to_string(tie["spoiler"].value_or(std::int64_t{0})) +
-             "\nlexicon = []\ntext = \"" + tie["line"].value_or(std::string()) + "\"\n";
-    }
-  }
-  return out;
-}
-
-// The fixtures' world with both personas written the new way: the pilot's ties and the fixture persona's `knows`
-// leave their persona files for their knowledge files.
-UnitsWorld moved_world() {
+// The pilot the old way: his knowledge file's news segments, field for field, as his persona file's tie tables
+// (the form that shipped before proposal 0006's step 2), and no knowledge file.
+UnitsWorld old_world() {
   return units_world_with([](std::vector<ContentFile>& files) {
-    const std::string segments = pilot_segments(files);
+    std::string ties;
+    for (const ContentFile& f : files) {
+      if (f.path != "knowledge/npcs/kale.toml") continue;
+      const toml::parse_result t = toml::parse(f.text);
+      REQUIRE(t);
+      const toml::array* segments = t["segment"].as_array();
+      REQUIRE(segments != nullptr);
+      REQUIRE(segments->size() == 2);
+      for (std::size_t i = 0; i < segments->size(); ++i) {
+        const toml::table& seg = *segments->get(i)->as_table();
+        CHECK(seg.size() == 7);  // id, block, when, news, spoiler, lexicon, text: a tie's four fields and the segment's own
+        CHECK(seg["block"].value_or(std::string()) == "news");
+        CHECK(seg["when"].as_array()->size() == 1);
+        CHECK(seg["when"][0].value_or(std::string()) == "true");
+        ties += "[[awareness.tie]]\nitem = \"" + seg["news"].value_or(std::string()) + "\"\nspoiler = " +
+                std::to_string(seg["spoiler"].value_or(std::int64_t{0})) + "\nlexicon = []\nline = \"" +
+                seg["text"].value_or(std::string()) + "\"\n\n";
+      }
+    }
+    REQUIRE(!ties.empty());
     for (ContentFile& f : files) {
       if (f.path != "personas/kale.toml") continue;
-      const auto from = f.text.find("[[awareness.tie]]");
-      const auto to = f.text.find("[[stages]]");
-      REQUIRE(from != std::string::npos);
-      REQUIRE(to != std::string::npos);
-      f.text.erase(from, to - from);
+      const auto at = f.text.find("[[stages]]");
+      REQUIRE(at != std::string::npos);
+      f.text.insert(at, ties);
     }
-    files.push_back(ContentFile{"knowledge/npcs/kale.toml", segments, ContentOrigin::Shipped});
+    std::erase_if(files, [](const ContentFile& f) { return f.path == "knowledge/npcs/kale.toml"; });
+  });
+}
+
+// The fixtures' world with both personas written the new way: the pilot ships so (his knowledge file's news
+// segments), and the fixture persona's `knows` leaves its persona file for its knowledge file.
+UnitsWorld moved_world() {
+  return units_world_with([](std::vector<ContentFile>& files) {
     // The stage keeps something of its own to show (its line for others' ties), so that since() may name it.
     replace_in(files, "personas/test_stake.toml", kStakeKnows, "heard = \"The stranger by the castle road has had word of the castle.\"");
     for (ContentFile& f : files) {
@@ -95,9 +98,10 @@ NewsRecord record(const UnitsWorld& w, std::size_t p, const FlagState* prior, co
 }  // namespace
 
 TEST_CASE("K4: a persona written both ways has the same known(P), block 5b, since-line and cue at every state") {
-  const UnitsWorld old_way = units_world();
+  const UnitsWorld old_way = old_world();
   const UnitsWorld new_way = moved_world();
-  // The move took: nothing is left in the persona files, and the segments are read.
+  // Each world is written its own way: the old one holds no knowledge file for the pilot, the new one his segments.
+  CHECK(old_way.knowledge.knowledge_files().npc("kale") == nullptr);
   CHECK(new_way.knowledge.knowledge_files().npc("kale")->segments.size() == 2);
 
   struct Who {
@@ -166,7 +170,7 @@ TEST_CASE("K4: a persona written both ways has the same known(P), block 5b, sinc
     star = true;
     CHECK(l.tied);
     CHECK(l.line == "Something came down out of the sky and shook the land. Nobody on the road can say what it means.");
-    CHECK(l.segments == std::vector<std::string>{"tie0"});
+    CHECK(l.segments == std::vector<std::string>{"star"});
   }
   CHECK(star);
   const FlagState godrick = units_state(new_way, "after_godrick");
@@ -258,12 +262,95 @@ TEST_CASE("K4: a news segment's item is checked, and one item is given one way")
   // A track of the world files, and a step of it, are fine.
   CHECK(adding(warden, "news = \"q:tanith\"\nfrom = \"vigil\"\ncertainty = \"rumour\"\nspoiler = 2\n").empty());
 
-  // The pilot's persona file ties the star; a news segment for the star in his knowledge file gives it twice.
+  // The pilot's knowledge file gives the star as a news segment; a tie for the star in his persona file gives it twice.
   const auto errors = units_errors([](std::vector<ContentFile>& files) {
-    files.push_back(ContentFile{"knowledge/npcs/kale.toml",
-                                "schema = 1\nnpc = \"kale\"\n\n[[segment]]\nid = \"star\"\nblock = \"news\"\nwhen = [\"true\"]\n"
-                                "news = \"w:star_fallen\"\nspoiler = 1\ntext = \"A star fell.\"\n",
-                                ContentOrigin::Shipped});
+    replace_in(files, "personas/kale.toml", "[[stages]]",
+               "[[awareness.tie]]\nitem = \"w:star_fallen\"\nspoiler = 1\nlexicon = []\nline = \"A star fell.\"\n\n[[stages]]");
   });
   CHECK_MESSAGE(any_has(errors, "segment[0].news: its persona file ties the same item: give it one way"), joined(errors));
+}
+
+TEST_CASE("M1: a tie to the track of a persona the player turned off is inert, with a note, written either way") {
+  const std::string segment = "\n[[segment]]\nid = \"stranger\"\nblock = \"news\"\nwhen = [\"true\"]\nnews = \"q:test_stake\"\n"
+                              "from = \"castle_news\"\ncertainty = \"rumour\"\nspoiler = 1\n";
+  const std::string tie = "[[awareness.tie]]\nitem = \"q:test_stake\"\nfrom = \"castle_news\"\ncertainty = \"rumour\"\nspoiler = 1\n\n[[stages]]";
+  const auto stake_off = [](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == "identity/personas.toml" && f.origin == ContentOrigin::Override) f.text += "enabled = false\n";
+    }
+  };
+  const auto notes_of = [](const UnitsWorld& w) {
+    std::vector<std::string> out;
+    for (const Knowledge::Note& n : w.knowledge.notes()) out.push_back((n.unheld ? "unheld " : "off ") + describe(n.at));
+    return out;
+  };
+  const auto knows_stake = [](const UnitsWorld& w, const char* state) {
+    const FlagState fs = units_state(w, state);
+    for (const Known& k : w.knowledge.known(units_subject(w, "kale"), fs, w.knowledge.derive(fs))) {
+      if (k.item.rfind("q:test_stake", 0) == 0) return true;
+    }
+    return false;
+  };
+
+  SUBCASE("a news segment") {
+    // On: the tie reaches the pilot once the stranger's track has moved.
+    const UnitsWorld on = units_world_with([&](std::vector<ContentFile>& files) {
+      replace_in(files, "knowledge/npcs/kale.toml", "# His own line for the castle's fall", segment + "\n# His own line for the castle's fall");
+    });
+    CHECK(on.knowledge.notes().empty());
+    CHECK_FALSE(knows_stake(on, "fresh"));
+    CHECK(knows_stake(on, "after_godrick"));
+    // Off: the content still loads, the tie is silent, and a note says so (twice: the toll-warden's own tie too).
+    const UnitsWorld off = units_world_with([&](std::vector<ContentFile>& files) {
+      replace_in(files, "knowledge/npcs/kale.toml", "# His own line for the castle's fall", segment + "\n# His own line for the castle's fall");
+      stake_off(files);
+    });
+    CHECK_FALSE(knows_stake(off, "after_godrick"));
+    const std::vector<std::string> notes = notes_of(off);
+    REQUIRE(notes.size() == 2);
+    CHECK(notes[0].rfind("off knowledge/npcs/kale.toml:", 0) == 0);
+    CHECK(notes[0].find(": segment[1].news: its persona is turned off: the tie is inert") != std::string::npos);
+    CHECK(notes[1].rfind("off knowledge/npcs/test_tollwarden.toml:", 0) == 0);
+  }
+
+  SUBCASE("a persona file's tie, the older form") {
+    const UnitsWorld on = units_world_with([&](std::vector<ContentFile>& files) { replace_in(files, "personas/kale.toml", "[[stages]]", tie); });
+    CHECK(on.knowledge.notes().empty());
+    CHECK(knows_stake(on, "after_godrick"));
+    const UnitsWorld off = units_world_with([&](std::vector<ContentFile>& files) {
+      replace_in(files, "personas/kale.toml", "[[stages]]", tie);
+      stake_off(files);
+    });
+    CHECK_FALSE(knows_stake(off, "after_godrick"));
+    const std::vector<std::string> notes = notes_of(off);
+    REQUIRE(notes.size() == 2);
+    CHECK(notes[0] == "off personas/kale.toml:0: awareness.tie[0].item: its persona is turned off: the tie is inert");
+  }
+
+  SUBCASE("a track no row of the index holds is still the author's error, either way") {
+    std::string nobody_segment = segment, nobody_tie = tie;
+    nobody_segment.replace(nobody_segment.find("q:test_stake"), 12, "q:test_nobody");
+    nobody_tie.replace(nobody_tie.find("q:test_stake"), 12, "q:test_nobody");
+    auto errors = units_errors([&](std::vector<ContentFile>& files) {
+      replace_in(files, "knowledge/npcs/kale.toml", "# His own line for the castle's fall", nobody_segment + "\n# His own line");
+    });
+    CHECK_MESSAGE(any_has(errors, "segment[1].news: names no track"), joined(errors));
+    errors = units_errors([&](std::vector<ContentFile>& files) { replace_in(files, "personas/kale.toml", "[[stages]]", nobody_tie); });
+    CHECK_MESSAGE(any_has(errors, "awareness.tie[0].item: names no track"), joined(errors));
+  }
+
+  SUBCASE("the core loads, and warns once") {
+    std::vector<ContentFile> files = units_files();
+    Core before;
+    REQUIRE(before.load_content(files, Realm::Eval).empty());
+    const std::size_t quiet = before.content_warnings().size();
+    replace_in(files, "knowledge/npcs/kale.toml", "# His own line for the castle's fall", segment + "\n# His own line for the castle's fall");
+    stake_off(files);
+    Core core;
+    REQUIRE(core.load_content(files, Realm::Eval).empty());
+    REQUIRE(core.content_warnings().size() == quiet + 1);
+    const ContentError& w = core.content_warnings().back();
+    CHECK(w.file == "knowledge/npcs/kale.toml");
+    CHECK(w.problem == "segment[1].news: its persona is turned off: the tie is inert");
+  }
 }

@@ -49,7 +49,8 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   const UnitsWorld w = units_world();
   const KnowledgeFiles& files = w.knowledge.knowledge_files();
   REQUIRE(files.entries.size() == 5);
-  REQUIRE(files.npcs.size() == 2);
+  REQUIRE(files.npcs.size() == 3);  // the two fixtures', and the pilot's own (shipped), by path
+  CHECK(files.npcs[0].npc == "kale");
 
   // Files by path, entries in file order.
   CHECK(files.entries[0].id == "lore.figures.strangers.waiting_stranger");
@@ -158,13 +159,63 @@ TEST_CASE("K1: a library reference is an entry's id, or an entry's and a part's"
   }
 }
 
-TEST_CASE("K1: the shipped content holds no knowledge file yet, and builds as before") {
+TEST_CASE("M1: the shipped content holds the pilot's knowledge file: his two news lines, and no library yet") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
+  CHECK(k->notes().empty());
   CHECK(k->knowledge_files().entries.empty());
-  CHECK(k->knowledge_files().npcs.empty());
+  REQUIRE(k->knowledge_files().npcs.size() == 1);
+  const NpcKnowledge& kale = k->knowledge_files().npcs[0];
+  CHECK(kale.npc == "kale");
+  REQUIRE(kale.segments.size() == 2);
+  CHECK(kale.segments[0].id == "star");
+  CHECK(kale.segments[0].news->item == "w:star_fallen");
+  CHECK(kale.segments[1].id == "castle");
+  CHECK(kale.segments[1].news->item == "w:castle_fallen");
+  for (const Segment& s : kale.segments) {
+    CHECK(s.block == UnitBlock::News);
+    CHECK_FALSE(s.news->own);
+    CHECK_FALSE(s.certainty.has_value());  // prominence and his line only, as the tie it was
+    CHECK(s.spoiler == 1);
+  }
+  // His own lines, as the eval's probes read them: through the engine, whichever file holds them.
+  const auto lines = k->news_lines(*k->subject("kale"));
+  REQUIRE(lines.size() == 2);
+  CHECK(lines[0].first == "w:star_fallen");
+  CHECK(lines[1].first == "w:castle_fallen");
+  // No persona file writes a tie any longer.
+  for (const ContentFile& f : builtin_content()) {
+    if (f.path.rfind("personas/", 0) == 0) CHECK_MESSAGE(f.text.find("[[awareness.tie]]") == std::string::npos, f.path);
+  }
+}
+
+TEST_CASE("M1: the pack's hash covers the knowledge files, the library's and the NPCs' alike") {
+  const std::vector<ContentFile> files = units_files();
+  const auto hash_with = [&](const std::string& path, const std::string& from, const std::string& to) {
+    std::vector<ContentFile> changed = files;
+    bool found = false;
+    for (ContentFile& f : changed) {
+      if (f.path != path) continue;
+      const auto at = f.text.find(from);
+      REQUIRE_MESSAGE(at != std::string::npos, from);
+      f.text.replace(at, from.size(), to);
+      found = true;
+    }
+    REQUIRE_MESSAGE(found, path);
+    auto pack = load_content(changed);
+    REQUIRE(pack.has_value());
+    return pack->hash;
+  };
+  auto base = load_content(files);
+  REQUIRE(base.has_value());
+  CHECK(hash_with("knowledge/npcs/kale.toml", "shook the land", "shook the hills") != base->hash);
+  CHECK(hash_with("knowledge/npcs/test_tollwarden.toml", "two coins", "three coins") != base->hash);
+  CHECK(hash_with("knowledge/lore/places/limgrave.toml", "A stone bridge", "A timber bridge") != base->hash);
+  // The same files give the same hash, and a file the pack only carries (a world file) is, as before, not in it.
+  CHECK(hash_with("knowledge/npcs/kale.toml", "shook the land", "shook the land") == base->hash);
+  CHECK(hash_with("world/stages.toml", "a star come down out of the sky", "a star come down from the sky") == base->hash);
 }
 
 TEST_CASE("K1: the library's schema, caps and ids are refused in fixed words") {
@@ -197,8 +248,6 @@ TEST_CASE("K1: the library's schema, caps and ids are refused in fixed words") {
       {"see resolves", kBridge, "see     = [\"lore.places.limgrave.toll_bridge#watch\"]", "see     = [\"lore.places.limgrave.toll_bridge#gate\"]",
        "entry[1].see[0]: names no entry or part of the library"},
       {"about is a figure's", kBridge, "ids     = [900001]", "about   = \"test_stake\"", "about: only a figures entry tells of a profile"},
-      {"about names a profile", kStrangers, "about   = \"test_stake\"", "about   = \"test_nobody\"",
-       "about: names no persona or character of the content"},
       {"content is base or dlc", kStrangers, "content = \"base\"", "content = \"both\"", "entry[0].content"},
       {"ids are whole numbers", kBridge, "ids     = [900001]", "ids     = [\"nine\"]", "entry[0].ids"},
       {"shipped entries are reviewed", kBridge, "review  = \"fixture\"\ntext    = \"A stone", "text    = \"A stone",
@@ -302,11 +351,24 @@ TEST_CASE("K1: a personal file's schema, caps and the rules of each block are re
 }
 
 TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB and 48 segments at most") {
-  // The toll-warden is no persona: without the characters' list its file names no one.
-  auto errors = units_errors([](std::vector<ContentFile>&) {}, false);
-  CHECK_MESSAGE(any_has(errors, "npc: names no persona or character of the content"), joined(errors));
+  // The toll-warden is no persona: without the characters' list its file names no one the content holds, and is left
+  // unread with a note, as a persona file the index does not list is (an index laid over the shipped one does this,
+  // and the player's doing never refuses a load).
+  {
+    const std::vector<ContentFile> files = units_files();
+    auto pack = load_content(files);
+    REQUIRE(pack.has_value());
+    auto k = Knowledge::build(*pack);
+    REQUIRE_MESSAGE(k.has_value(), (k ? std::string() : describe(k.error().front())));
+    CHECK(k->knowledge_files().npc("test_tollwarden") == nullptr);
+    CHECK(k->knowledge_files().npc("test_stake") != nullptr);
+    REQUIRE(k->notes().size() == 1);
+    CHECK(k->notes()[0].unheld);
+    CHECK(describe(k->notes()[0].at) ==
+          "knowledge/npcs/test_tollwarden.toml:0: npc: names no persona or character of the content: the file is left unread");
+  }
 
-  errors = units_errors([](std::vector<ContentFile>& files) {
+  auto errors = units_errors([](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {
       if (f.path == kStake) f.text += "\n# " + std::string(kNpcKnowledgeMaxBytes, 'x') + "\n";
     }

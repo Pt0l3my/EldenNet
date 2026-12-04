@@ -42,11 +42,11 @@ std::vector<std::string> lint_with(const std::vector<Change>& changes, const Uni
       for (ContentFile& f : files) {
         if (f.path != c.path) continue;
         const auto at = f.text.find(c.from);
-        REQUIRE_MESSAGE(at != std::string::npos, c.from);
+        if (at == std::string::npos) continue;  // a path given twice (shipped, then laid over): the one that holds it
         f.text.replace(at, c.from.size(), c.to);
         changed = true;
       }
-      REQUIRE_MESSAGE(changed, c.path);
+      REQUIRE_MESSAGE(changed, (c.path + ": " + c.from));
     }
   });
   const std::vector<LintState> states = lint_states(w);
@@ -75,8 +75,8 @@ TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles 
   for (const std::string& f : found) {
     CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);
   }
-  CHECK(finds(found, {"KN9 report knowledge/npcs/kale.toml:0: a profile has no knowledge file"}));
-  CHECK(finds(found, {"KN9 report knowledge/npcs/lantern_keeper.toml:0:"}));
+  CHECK(finds(found, {"KN9 report knowledge/npcs/lantern_keeper.toml:0: a profile has no knowledge file"}));
+  CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
   CHECK_FALSE(finds(found, {"test_stake"}));
   CHECK_FALSE(finds(found, {"test_tollwarden"}));
 }
@@ -94,6 +94,23 @@ TEST_CASE("KN1: a stand-in for a unit its file does not link is a warning") {
   const std::vector<std::string> found =
       lint_with({{kWarden, "over      = \"lore.places.limgrave.toll_bridge#watch\"", "over      = \"lore.peoples.tollfolk.wardens#oath\""}});
   CHECK_MESSAGE(finds(found, {"KN1 warn", "segment[2].over: stands in for a unit this file does not link"}), joined(found));
+}
+
+TEST_CASE("KN1: an `about` that names no one the content holds is a warning, and excludes no one") {
+  const std::vector<std::string> found = lint_with({{"knowledge/lore/figures/strangers.toml", "about   = \"test_stake\"",
+                                                     "about   = \"test_nobody\""}});
+  CHECK_MESSAGE(finds(found, {"KN1 warn knowledge/lore/figures/strangers.toml", "entry[0].about: names no persona or character"}),
+                joined(found));
+}
+
+TEST_CASE("KN1: a tie to a persona the player turned off is reported, and is no error") {
+  const std::vector<std::string> found =
+      lint_with({{"identity/personas.toml", "file = \"personas/test_stake.toml\"\n", "file = \"personas/test_stake.toml\"\nenabled = false\n"}});
+  CHECK_MESSAGE(finds(found, {"KN1 report knowledge/npcs/test_tollwarden.toml", "segment[6].news: its persona is turned off: the tie is inert"}),
+                joined(found));
+  for (const std::string& f : found) {
+    CHECK_MESSAGE(f.find(" error ") == std::string::npos, f);
+  }
 }
 
 TEST_CASE("KN3: a part or a version whose own criterion holds where its parent is closed is a warning") {
@@ -240,10 +257,33 @@ TEST_CASE("KN9: the census's ids no entry holds are counted, never listed") {
   CHECK_FALSE(finds(found, {"900002"}));
 }
 
+TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the committed one") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  std::vector<LintState> states;
+  for (const char* name : kByName) {
+    auto fs = k->fixture(test_file(std::string("tests/fixtures/flagstates/") + name + ".toml"));
+    REQUIRE_MESSAGE(fs.has_value(), name);
+    states.push_back(LintState{name, std::move(*fs)});
+  }
+  for (const UnitFinding& f : lint_units(*k, states)) {
+    CHECK_MESSAGE(f.level == LintLevel::Report, describe(f));  // KN9: the profiles still without a file
+  }
+  const std::string golden = unlock_golden(*k, states);
+  CHECK(golden == test_file("tests/knowledge/golden/unlock.txt"));
+  // The pilot's two lines open where the news has reached him, and nowhere else.
+  CHECK(golden.find("== kale @ fresh\n\n") != std::string::npos);
+  CHECK(golden.find("== kale @ after_godrick\nnews - rumour s1 text castle\n") != std::string::npos);
+  CHECK(golden.find("== kale @ after_radahn\nnews - fact s1 text star\n") != std::string::npos);
+}
+
 TEST_CASE("The unlock golden: the committed file is what the engine gives, and a changed criterion shows as a diff") {
   const UnitsWorld w = units_world();
   const std::vector<LintState> states = lint_states(w);
-  const std::string golden = unlock_golden(w.knowledge, states);
+  const std::vector<std::string> only = {"test_stake", "test_tollwarden"};
+  const std::string golden = unlock_golden(w.knowledge, states, only);
   CHECK(golden == test_file("tests/fixtures/knowledge/golden/unlock.txt"));
   // No line passes 120 columns, and no criterion, source or note is in it.
   std::size_t start = 0;
@@ -266,7 +306,7 @@ TEST_CASE("The unlock golden: the committed file is what the engine gives, and a
       f.text.replace(at, from.size(), "when    = [\"world('queen_fallen')\"]");
     }
   });
-  const std::string changed = unlock_golden(later.knowledge, lint_states(later));
+  const std::string changed = unlock_golden(later.knowledge, lint_states(later), only);
   CHECK(changed != golden);
   CHECK(changed.find("== test_tollwarden @ ashen") != std::string::npos);
 }

@@ -357,6 +357,10 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   content_warnings_.insert(content_warnings_.end(), speech->warnings.begin(), speech->warnings.end());
   content_warnings_.insert(content_warnings_.end(), identity_warnings.begin(), identity_warnings.end());
   for (const LayerFinding& f : layer_findings) content_warnings_.push_back(to_content_error(f));
+  // Knowledge's notes: ties left inert by a persona the player turned off.
+  for (const Knowledge::Note& n : knowledge->notes()) {
+    if (!n.unheld) content_warnings_.push_back(n.at);
+  }
   layer_findings_ = std::move(layer_findings);
   if (builtin_) {
     builtin_->lint.current = std::move(speech->lint);

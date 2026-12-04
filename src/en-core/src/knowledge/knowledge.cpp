@@ -1011,10 +1011,17 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             const std::string t = item.substr(2);
             const bool track = std::any_of(k.tracks_.begin(), k.tracks_.end(), [&](const Track& x) { return x.id == t; });
             const bool persona = pack.persona(t) != nullptr;
+            // A persona the player turned off: its track is silent, and the tie with it (a note, never a refusal).
+            const bool off = !track && !persona &&
+                             std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == t; });
             if (t == p.id) errors.add(p.file, 0, tat + ".item: never the persona's own track (W8)");
-            if (!track && !persona) errors.add(p.file, 0, tat + ".item: names no track");
+            if (!track && !persona && !off) errors.add(p.file, 0, tat + ".item: names no track");
             if (!ti.tie.certainty) errors.add(p.file, 0, tat + ".certainty: a track tie needs one");
             if (!ti.tie.line.empty()) errors.add(p.file, 0, tat + ".line: only a world-stage tie has its own line");
+            if (off) {
+              k.notes_.push_back(Note{ContentError{p.file, 0, tat + ".item: its persona is turned off: the tie is inert"}, false});
+              continue;
+            }
           } else {
             errors.add(p.file, 0, tat + ".item: must be w:<world stage> or q:<track>");
           }
@@ -1075,12 +1082,19 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       info.stages.push_back(std::move(si));
       k.characters_.push_back(std::move(info));
     }
+    // A file for an NPC the index does not hold is left unread, as its persona file is (an index laid over the shipped
+    // one, or a slip in an id: a note the lint warns of, never a refusal).
     for (const NpcKnowledge& n : k.files_.npcs) {
-      if (!profile(n.npc)) errors.add(n.file, 0, "npc: names no persona or character of the content");
+      if (!profile(n.npc)) {
+        k.notes_.push_back(Note{ContentError{n.file, 0, "npc: names no persona or character of the content: the file is left unread"}, true});
+      }
     }
+    std::erase_if(k.files_.npcs, [&](const NpcKnowledge& n) { return !profile(n.npc); });
     for (const LoreEntry& e : k.files_.entries) {
       const bool row = std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == e.about; });
-      if (!e.about.empty() && !row && !profile(e.about)) errors.add(e.file, e.line, "about: names no persona or character of the content");
+      if (!e.about.empty() && !row && !profile(e.about)) {
+        k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
+      }
     }
   }
   for (const Pending& pd : pending) b.compile(pd.slot, pd.when, pd.use, pd.file, pd.line, pd.key);
@@ -1242,7 +1256,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         const bool persona = std::any_of(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == name; });
         // A persona the player turned off: its track is silent, and the tie with it.
         const bool off = !persona && std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == name; });
-        if (off) continue;
+        if (off) {
+          k.notes_.push_back(Note{ContentError{n.file, seg.line, seg.at + ".news: its persona is turned off: the tie is inert"}, false});
+          continue;
+        }
         if (name == n.npc) {
           errors.add(n.file, seg.line, seg.at + ".news: never the NPC's own track (W8)");
         } else if (!track && !persona) {
@@ -1675,6 +1692,19 @@ std::optional<std::size_t> Knowledge::subject(std::string_view id) const noexcep
     if (characters_[i].id == id) return personas_.size() + i;
   }
   return std::nullopt;
+}
+
+std::vector<std::pair<std::string, std::string>> Knowledge::news_lines(std::size_t subject) const {
+  std::vector<std::pair<std::string, std::string>> out;
+  const KnowledgePersona* who = subject_at(subject);
+  if (who == nullptr) return out;
+  for (const KnowledgePersona::TieInfo& t : who->ties) {
+    if (!t.tie.line.empty()) out.emplace_back(t.tie.item, t.tie.line);
+  }
+  for (const KnowledgePersona::OwnInfo& o : who->owns) {
+    if (!o.line.empty()) out.emplace_back(o.item, o.line);
+  }
+  return out;
 }
 
 std::string_view Knowledge::subject_id(std::size_t subject) const noexcept {

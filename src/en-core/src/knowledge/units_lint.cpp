@@ -292,6 +292,11 @@ struct UnitLint {
 
   void run() {
     for (const LintState& s : states) views.push_back(k.derive(s.state));
+    // KN1: what the build accepted and says so: a tie to a persona the player turned off (a report), a file or an
+    // `about` for an NPC the index does not hold (a warning: a slip in an id reads the same).
+    for (const Knowledge::Note& n : k.notes()) {
+      add("KN1", n.unheld ? LintLevel::Warn : LintLevel::Report, n.at.file, n.at.line, n.at.problem);
+    }
     library();
     for (const NpcKnowledge& n : k.knowledge_files().npcs) npc(n);
     // KN9: profiles with no knowledge file.
@@ -320,7 +325,7 @@ std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintStat
   return std::move(lint.out);
 }
 
-std::string unlock_golden(const Knowledge& k, std::span<const LintState> states) {
+std::string unlock_golden(const Knowledge& k, std::span<const LintState> states, std::span<const std::string> only) {
   std::string out =
       "# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as\n"
       "# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120\n"
@@ -343,6 +348,7 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states)
   for (const NpcKnowledge& n : k.knowledge_files().npcs) {
     const auto subject = k.subject(n.npc);
     if (!subject) continue;
+    if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
     for (const LintState& s : states) {
       out += "\n== " + n.npc + " @ " + s.name + "\n";
       for (const OpenUnit& u : k.open_units(*subject, s.state, k.derive(s.state))) {

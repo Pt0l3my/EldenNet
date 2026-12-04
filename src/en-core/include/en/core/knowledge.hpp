@@ -356,6 +356,21 @@ class Knowledge {
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
   [[nodiscard]] const KnowledgeFiles& knowledge_files() const noexcept { return files_; }
+  // What the build accepted and says so, in fixed words (file, line, key). What an author can fix is an error
+  // instead; what the player can change never refuses a load:
+  // - a tie to the track of a persona the player has turned off is inert while it is off (`unheld` false): the core
+  //   adds it to its content warnings, and `lint --knowledge` reports it (KN1);
+  // - a knowledge file for an NPC the content's index does not hold is left unread, as its persona file is, and an
+  //   entry's `about` naming none excludes no one (`unheld` true): an index laid over the shipped one does this, and
+  //   so does a slip in an id, so `lint --knowledge` warns (KN1) and the core says nothing.
+  struct Note {
+    ContentError at;
+    bool unheld = false;
+  };
+  [[nodiscard]] const std::vector<Note>& notes() const noexcept { return notes_; }
+  // An NPC's own lines for news items, whichever file gives them (a persona file's tie, a `news` segment by tie or by
+  // own): (item, line) pairs, the ties' first. For what shows an item in a prompt (the eval's probes).
+  [[nodiscard]] std::vector<std::pair<std::string, std::string>> news_lines(std::size_t subject) const;
   // The NPCs knowledge is read for: the personas, by the pack's index, then the characters. known(), known_lines() and
   // criteria() take a subject; a character has no stage track, hears everything and stands where it was named.
   [[nodiscard]] std::size_t subjects() const noexcept { return personas_.size() + characters_.size(); }
@@ -441,6 +456,7 @@ class Knowledge {
   std::vector<KnowledgePersona> personas_;
   std::vector<KnowledgePersona> characters_;  // profiles with no stage track: one stage of the caller's naming
   KnowledgeFiles files_;
+  std::vector<Note> notes_;
 };
 
 // The "you, now" line of block 9 (NPC §7.3; O35): the words after "You, now:", or empty when the persona is unhurt,

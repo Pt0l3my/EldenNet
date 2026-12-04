@@ -345,7 +345,7 @@ the Tarnished at the given place, its play time rising.
 
 ```
 eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
-eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [layers]
+eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]... [layers]
 ```
 
 Both load the content folder as the engine does (the lore library under `knowledge/lore/`, one file per NPC under
@@ -361,11 +361,16 @@ and `home`) until the content has its index of characters.
   are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
-  or rewrites it (`update`). A difference is printed as the lines one side lacks, under their NPC, state and unit.
+  or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with
+  the shipped content it is laid over. The shipped content's own is `tests/knowledge/golden/unlock.txt`. A difference is printed as the lines one side lacks, under their NPC, state and unit.
   Exit codes: 0 it agrees or was written, 1 it differs, 2 usage or an input that cannot be read.
 
+The lint also reports what the build accepted and says so (KN1): a tie to the track of a persona the player has
+turned off is inert (a report), and a knowledge file, or an entry's `about`, for an NPC the content's index does not
+hold is left unread (a warning: an index laid over the shipped one does this, and so does a slip in an id).
+
 CTest's `en_tools_knowledge` (`tests/knowledge_cli_test.py`) runs both on the knowledge fixtures
-(`tests/fixtures/knowledge/`, invented) and the lint on the shipped content, and on copies of the fixtures a slip
+(`tests/fixtures/knowledge/`, invented) and on the shipped content, and on copies of the fixtures a slip
 (an error named by rule, file and key), a file that cannot be read, and a changed criterion (a diff; `update`, then
 agreement); en-core's `test_units_lint.cpp` trips each lint by one change and compares the committed golden.
 
