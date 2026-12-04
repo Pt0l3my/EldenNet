@@ -2981,6 +2981,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: O171, O176, O177
   - gives: M1 after v0.3 slice 13 merges (the Recall line changes the prompt goldens M1 keeps byte-identical); M2 in a
     window the Engine session names, since it changes block 7, which C11 and C14 read.
+    M1 built on 2026-12-04 (feat/lore 92c24e9; WHY§838, §839): Kalé's two news lines in his knowledge file, word for
+    word, prompts unchanged; the pack's hash covers the knowledge files; a tie to a turned-off persona is inert with a
+    warning; the probes read news lines through Knowledge. Lands after v0.3 slice 13. B2 done the same day (a2cea91;
+    WHY§840, §841): the library's first nine entries for the grassland, none above spoiler 1, linked by no NPC yet; the
+    owner's review of the entries is open. A release refusal of review "pending" in knowledge files comes with M2.
 
 ### S14.2 The roster's first batch
 
@@ -2997,6 +3002,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 
 - needs: S14.1, S14.2, S14.3
 - S14.4.a Spoilers, voice and world awareness on six personas; release lint on all shipped content
+  - gives: the release lint refuses review "pending" in shipped personas and cards (PL12), as lint --knowledge
+    --release does in the knowledge files from M2.
   - refs: DESIGN§16.3
 - b Each new bio's roster eval and checklist; the world, roster and Playthrough goldens
   - refs: NPC§12, PAGES§5

@@ -860,6 +860,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 835 | 2026-12-04 | A personal knows() caps no certainty; only the library's world() does | METHOD | #knowledge #certainty |
 | 836 | 2026-12-04 | A criterion's `reads` counts positive reads only, and is the runtime floor for the verified-only check | METHOD | #knowledge #spoiler |
 | 837 | 2026-12-04 | Step 1's hand-written unlock table matched the engine at the first run | FACT | #knowledge #tests |
+| 838 | 2026-12-04 | A tie to a persona the player turned off refused the whole load; since M1 it is inert, with one warning | FACT | #knowledge #content |
+| 839 | 2026-12-04 | A knowledge file whose NPC the index does not hold is left unread with a note, not refused | METHOD | #knowledge #content |
+| 840 | 2026-12-04 | A fixture library file never takes a path the shipped library has or may have | METHOD | #knowledge #tests |
+| 841 | 2026-12-04 | A library text is one long line: content files refuse multi-line strings | FACT | #knowledge #content |
 
 ## Entries
 
@@ -12265,3 +12269,35 @@ GraceUI D254, D274, engine 889f763
 
 - tests/knowledge/unlock.toml (two NPCs, nine fixture states, 20 units, written from the proposal's rules apart from
   the code) agreed with Knowledge::open_units when first compared, before news rows were added by hand for K4. (Lore.)
+
+### 838. A tie to a persona the player turned off refused the whole load; since M1 it is inert, with one warning
+
+`2026-12-04` · FACT · `#knowledge` `#content` · refs: proposal 0006 §4.1, WHY§834
+
+- Before M1 a legacy [[awareness.tie]] to the track of a persona the player had turned off refused the whole load.
+  Since M1 (feat/lore 92c24e9) both forms of a tie are inert there, with one content warning from the core, and
+  lint --knowledge reports it (KN1, report): what the player can change never refuses a load; what an author can fix
+  stays an error. (Lore; docs/lore PLAN §6 point 10.)
+
+### 839. A knowledge file whose NPC the index does not hold is left unread with a note, not refused
+
+`2026-12-04` · METHOD · `#knowledge` `#content` · refs: WHY§838, NPC§4.5
+
+- An index laid over the shipped one (the talk overrides) drops rows, and that is the player's or a test's choice, not
+  an author's slip: the knowledge file (or a library entry's `about`) naming such an NPC is left unread, the core
+  silent. The lint warns (KN1, warn), so a mistyped id is still seen. (Lore, M1.)
+
+### 840. A fixture library file never takes a path the shipped library has or may have
+
+`2026-12-04` · METHOD · `#knowledge` `#tests` · refs: proposal 0006 §3.1, WHY§837
+
+- The first shipped place file (B2's places/limgrave.toml) collided with step 1's fixture of the same path. Fixture
+  library files take invented subcategories only (now things/test_bridge.toml, ids lore.things.test_bridge.*), and
+  fixture tests tell their entries by review = "fixture". (Lore, B2.)
+
+### 841. A library text is one long line: content files refuse multi-line strings
+
+`2026-12-04` · FACT · `#knowledge` `#content` · refs: proposal 0006 §3.1
+
+- Content files refuse multi-line strings, so a library text of up to 300 characters is one long line; the 120-column
+  rule cannot hold for those lines, as for a persona's long fields. (Lore, B2.)
