@@ -27,7 +27,6 @@ constexpr std::array<std::string_view, 3> kChat = {"allowed", "refuse", "mute"};
 constexpr std::array<std::string_view, 4> kState = {"awake", "asleep", "senseless", "unknown"};
 constexpr std::array<std::string_view, 3> kApproach = {"none", "native", "unknown"};
 constexpr std::array<std::string_view, 3> kNews = {"close", "plain", "eager"};
-constexpr std::array<std::string_view, 3> kCertainty = {"fact", "rumour", "belief"};
 constexpr std::array<std::string_view, 2> kDrafted = {"hand", "assisted"};
 
 // NPC §3.1's table, field by field.
