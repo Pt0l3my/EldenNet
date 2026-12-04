@@ -590,3 +590,27 @@ Tarnished gather, the hunters among them, the ashes they call on), and the beast
 
 Thirty-nine entries in all: thirty-three reviewed, six waiting on B7's sheet
 (`docs/lore/reviews/B7-tarnished-ground.md`).
+
+## 21. The review is delegated; KN11 (2026-12-04)
+
+**The owner's ruling on reviews.** "Don't need to ask me about approving descriptions, my input is needed for
+doubts and complex decisions." Read as: Lore reviews each batch's descriptions itself and records the review by
+its sheet's name; a sheet stays each batch's record and is no longer sent for approval. The owner is asked, as a
+question with a recommendation, only where there is a doubt or a complex decision; the kit's §4 step 7 lists what
+counts (a first use of a character's name, a unit of spoiler 2 or more, uncertain or disputed lore, anything that
+bends a rule, a change of format, cap or method). Sent to the Engine session to be recorded as a decision, since
+it amends who reviews under PL12 and proposal 0006 §9.2.
+
+**B7 reviewed on that footing.** Its fourteen units were read again by §9.2's question and recorded as
+`review = "B7-tarnished-ground"`; the sheet says who reviewed. Thirty-nine entries and two NPC files, none waiting;
+a release lint passes on the shipped content.
+
+**KN11, the alias lint** (WHY§903; agreed with the Engine session). One word of the Tarnished's under two alias
+tables, compared as the matcher compares it (a plural's ending aside): an error where the tables name different
+topics, a warning where they name the same topic or one table says it twice. `same_topic()` beside `topic_in()`
+gives the lint the matcher's own comparison, and a table keeps its line for the finding, which names indices and
+never a word of the file. On its first run it found one in the shipped file (`cost` beside `costs`, B2's), which
+is removed; nothing else moved: the unlock golden and both jobpacks are byte-identical.
+
+**Open with the owner: O192**, the cap of 64 library links to a character's file. Recommended: 128 now, and a
+shared set of common units asked again with the roster's first batch.

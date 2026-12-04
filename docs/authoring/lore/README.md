@@ -71,10 +71,16 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    plural's ending is set aside when matching, so a short common word finds its unit in the wrong talk (`ring` in a
    remembered gift, `goods` in "good evening"); use the phrase (`elden ring`) or leave the word out. Other forms of a
    word (`wolves` for `wolf`, `fortress` for `castle`) go in `knowledge/aliases.toml`.
-5. `eldennet-engine lint --knowledge` (KN1 to KN10), then read the unlock golden at each fixture state.
+5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state.
 6. The review (0006 §9.2): could this person, at this state and in this place, know and say it? A second reader
    reads every unit of spoiler 2 or more. `drafted` and `review` record it; until then `review = "pending"`, which
    `lint --knowledge --release` refuses (KN10), so nothing unreviewed ships.
+7. **Who reviews (owner, 2026-12-04).** "Don't need to ask me about approving descriptions, my input is needed for
+   doubts and complex decisions." Lore reviews each batch's descriptions itself, by step 6's question, and records
+   the review by its sheet's name; the sheet still lists every unit and says who reviewed it. The owner is asked,
+   as a question with a recommendation and never as a sheet to approve, only where there is a doubt or a complex
+   decision: a first use of a character's name, a unit of spoiler 2 or more, a line whose lore is uncertain or
+   that the sources dispute, anything that bends a rule of §1, and any change of format, cap or method.
 
 ## 5. Subcategories
 
