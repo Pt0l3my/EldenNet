@@ -244,5 +244,11 @@ pre-screen's wider lexicon (§9.4); the F11 World tab's units; plugins' entries 
   several words and a phrase can stand for one topic, where MEM §5.4 sketches a flat map.
 - **Point 6** (criteria that read what an NPC remembers): drafted as `docs/lore/drafts/memory-criteria.md`, four
   atoms over the facts the engine folds, narrowing only; it waits for its proposal number and the owner.
+- **From the Engine session's v0.4 slice 4** (speaking up; merged into `feat/lore` at e721f76): two inputs of MEM
+  §12.14's `fold_trusted` are kept in RAM only, the journey's first flag frame (with whether it came under 60 s of
+  play) and the time of "Forget this NPC". After a reload the base stage is untrusted until its next change, and a
+  forgotten persona is trusted again. Storing both with the playthrough closes that, and is this session's to
+  place: brought with M3. Also raised there: an own line's prompt should carry block 3's `self` units, as a
+  reply's does, or cache B misses between the two.
 - **Still open:** the owner's review of the sheet; M3 (the old keys retired, point 7's rule; its files are named to
   the Engine session, which names the window); D1.
