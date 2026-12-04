@@ -2373,6 +2373,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     views and on this PC alone: the newest 500 lines GraceUI and its mods wrote this session, with a search, a line
     that seems to name a place on the PC left out as in the file. Nothing for EldenNet: its own log stays its Logs
     page; its lines through GraceUI's log slot (D323) would show there under its id once it writes any.
+- de A code block wraps its lines in both views (GraceUI 0.2.111) [done]
+  - refs: GraceUI:D332, GraceUI:D331, WHY§883, WHY§885
+  - gives: GraceUI's D332, on main 2026-12-04 (protocol 1.26 and ABI 1.14 unchanged; GraceUI's
+    docs/eldennet-changes.md §138): a document's code block and a report preview's code field wrap each line to their
+    width, a break after a space or inside a word wider than the line, each continuation drawn two characters in, a tab
+    as four spaces; in game only the lines in view are drawn, and the browser keeps each line's own text for copying.
+    Nothing for EldenNet to change: AI › Payloads reads whole in game from its next pin (WHY§883's Later line), which
+    takes 0.2.108 to 0.2.111 together, with 0.2.110's lint of page data by minor (D331; WHY§885).
 
 ### S11.3 EldenNet v0.2
 
@@ -2958,6 +2966,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     said; Forget drops every payload; Requests' Developer-only Recall column is gone. Left: a decision's own answer
     (WHY§879); in game a code line is cut at about 100 characters, the browser scrolls (WHY§883); a call over 64 KiB
     shows cut. The page's words are drafts for the owner's review.
+    GraceUI 0.2.111 (D332, the same day) wraps code lines in both views, so the in-game cut goes with EldenNet's next
+    pin, with no change of ours (WHY§883's Later line).
 
 ### S13.3 GraceUI 0.4
 

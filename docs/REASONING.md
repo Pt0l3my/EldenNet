@@ -12766,6 +12766,10 @@ web/src/model/document.ts (pinned f172c13)
 - Dialogue prompts have many longer lines. The prompt goldens have 14 of 59, 23 of 95 and 22 of 63 lines past 100
   characters, the longest 387. AI › Payloads in game shows the head of each such line; the browser shows it whole.
   A later GraceUI that wraps a code line in game would fix it with no change in EldenNet.
+- *Later, 2026-12-04:* GraceUI 0.2.111 (D332; protocol 1.26 and ABI 1.14 unchanged) wraps a code block's lines in both
+  views, a tab as four spaces and each continuation drawn two characters in; no line is cut in game or scrolled in the
+  browser. The in-game cut no longer holds once EldenNet pins 0.2.111. Nothing in EldenNet worked around it (its own
+  `within` keeps headings and paragraphs within the document's caps, not code), so nothing changes here.
 
 ### 884. A page added to EldenNet's rail moves the fake-game harness's key presses
 
