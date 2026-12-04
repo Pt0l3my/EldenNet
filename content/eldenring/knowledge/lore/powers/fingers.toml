@@ -1,7 +1,7 @@
 # The library: powers / fingers (proposal 0006 §3; B3). Our own words, written from the research note
 # docs/authoring/lore/powers/fingers.md and never from the game's text: what any Tarnished is told of the Two Fingers
-# and their maidens on the first day. The hold where Tarnished gather and every later truth wait for their own
-# batch. Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+# and their maidens on the first day. The hold where Tarnished gather and every later truth wait for their own batch.
+# Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md; PL12).
 schema = 1
 
 [[entry]]
@@ -14,7 +14,7 @@ src     = ["lore-note:powers.fingers.two_fingers"]
 lexicon = ["Two", "Fingers", "Greater", "Will"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B3-first-meetings"
 text    = "The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them."
 
   [[entry.part]]

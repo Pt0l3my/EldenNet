@@ -70,17 +70,15 @@ def main():
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the shipped content: exit %d (%s)" % (code, err.strip()))
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--release")
-    # A release refuses a review that is still to come (KN10). The grassland's nine entries and the Lantern-Keeper's
-    # file carry the owner's review of 2026-12-04; B3's seven entries, and Kalé's file since it links them, wait.
-    waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    need(code == 1 and len(waits) == 8 and "8 errors" in out and
-         "KN10 error knowledge/npcs/kale.toml:0: review: is still to come (PL12)" in out and
-         not any("lantern_keeper" in line or "customs/" in line or "merchants" in line or "grace" in line
-                 for line in waits), "lint --knowledge --release, the shipped content: exit %d" % code)
+    # A release refuses a review that is still to come (KN10). Every shipped entry and both NPC files carry the
+    # owner's review of 2026-12-04 (the sheets B2-grassland and B3-first-meetings), so the shipped content passes;
+    # test_units_lint.cpp holds the refusal itself. A new batch waits here until its own sheet is answered.
+    need(code == 0 and "KN10" not in out and "0 errors" in out,
+         "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    need(code == 1 and waits and not any("test_" in line or "tollfolk" in line or "strangers" in line for line in waits),
-         "lint --knowledge --release, the fixtures: only the shipped content's reviews are still to come")
+    need(not any("test_" in line or "tollfolk" in line or "strangers" in line for line in waits),
+         "lint --knowledge --release, the fixtures: no fixture's review is still to come")
 
     # A slip: a level's spoiler below what its criteria read. An error, named without the file's values.
     slip = os.path.join(a.work, "slip")

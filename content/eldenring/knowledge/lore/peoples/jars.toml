@@ -1,7 +1,7 @@
 # The library: peoples / jars (proposal 0006 §3; B3). Our own words, written from the research note
 # docs/authoring/lore/peoples/jars.md and never from the game's text: living jars as soldiers and travellers know
 # them. What a jar holds is spoiler 1 and waits until the journey is under way (one Great Rune held), as the
-# grassland's well does. Every field waits for the owner's review (PL12).
+# grassland's well does. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md; PL12).
 schema = 1
 
 [[entry]]
@@ -12,7 +12,7 @@ topics  = ["living jar", "jar", "clay"]
 src     = ["lore-note:peoples.jars.living_jars"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B3-first-meetings"
 text    = "Living jars are great clay vessels that walk and fight, and some of them talk."
 
   [[entry.part]]

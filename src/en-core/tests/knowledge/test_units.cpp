@@ -173,7 +173,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
   // B2 and B3: sixteen entries in eight files, by path; each drafted with help, none above spoiler 1, and none of
-  // them a fixture's. B2's nine carry the owner's review on the grassland sheet (PL12); B3's seven wait for theirs.
+  // them a fixture's. Each carries the owner's review by its sheet's name (PL12): B2's nine, then B3's seven.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
@@ -181,7 +181,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b3 = e.id.find(".stormhill.") != std::string::npos || e.id.find(".demi_humans.") != std::string::npos ||
                     e.id.find(".jars.") != std::string::npos || e.id.find(".fingers.") != std::string::npos ||
                     e.id == "lore.places.limgrave.river" || e.id == "lore.places.limgrave.shore";
-    CHECK_MESSAGE(e.review == (b3 ? "pending" : "B2-grassland"), e.id);
+    CHECK_MESSAGE(e.review == (b3 ? "B3-first-meetings" : "B2-grassland"), e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     CHECK_MESSAGE(e.spoiler <= 1, e.id);
     for (const KnPart& p : e.parts) {
