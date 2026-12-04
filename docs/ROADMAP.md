@@ -2949,6 +2949,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     The knowledge session's first start, on 2026-11-30, failed without Skyrizz (WHY§810); the owner then started Lore
     from the app with EldenNet and Skyrizz, and it holds, set up and read, until the owner says go. Its first
     deliverable is its plan for those two steps and the library's first categories.
+    The owner said go on 2026-12-04. Lore's plan (docs/lore/PLAN.md, 2026-12-04): step 1 as slices K1 to K6 (the files,
+    criteria, units, news segments into known(P), the lints KN1 to KN9, the unlock goldens), all on invented fixtures;
+    step 2 as M1 (Kalé's tie lines as news segments, prompts byte-identical), M2 (the seven KB keys as segments, MEM
+    5.4's selection, block 7) and M3 (the old fields refused); the library's first notes as B0 (the authoring kit), B1
+    (a primer of six research notes) and B2 (the grassland's first entries).
 - b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
