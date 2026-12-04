@@ -14,6 +14,7 @@
 
 #include "en/prompt/messages.hpp"  // estimate_tokens
 #include "../content/schema.hpp"
+#include "units_read.hpp"
 
 namespace en::core {
 
@@ -608,7 +609,8 @@ std::string json_string(const nlohmann::json& j, const char* key) {
 
 }  // namespace
 
-proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const ContentPack& pack) {
+proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const ContentPack& pack,
+                                                                       std::span<const KnowledgeSubject> characters) {
   std::vector<ContentError> problems;
   Errors errors(problems);
   Knowledge k;
@@ -932,6 +934,28 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       if (!b.stage_slot.contains({tie.item.substr(2), tie.from})) {
         errors.add(pack.personas[pi].file, 0, "awareness.tie[" + std::to_string(ti) + "].from: names no step of its track");
       }
+    }
+  }
+  // The knowledge files (units.hpp): the library and each NPC's own file.
+  {
+    std::vector<std::string> region_keys;
+    for (const Region& r : k.regions_) region_keys.push_back(r.key);
+    const auto profile = [&](std::string_view id) {
+      const bool persona = std::any_of(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == id; });
+      return persona || std::any_of(characters.begin(), characters.end(), [&](const KnowledgeSubject& c) { return c.id == id; });
+    };
+    // A persona the player turned off keeps its file unread, as its persona file is.
+    std::vector<std::string> off;
+    for (const PersonaRow& r : pack.rows) {
+      if (!profile(r.id)) off.push_back(r.id);
+    }
+    k.files_ = read_knowledge_files(pack, region_keys, off, errors);
+    for (const NpcKnowledge& n : k.files_.npcs) {
+      if (!profile(n.npc)) errors.add(n.file, 0, "npc: names no persona or character of the content");
+    }
+    for (const LoreEntry& e : k.files_.entries) {
+      const bool row = std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == e.about; });
+      if (!e.about.empty() && !row && !profile(e.about)) errors.add(e.file, e.line, "about: names no persona or character of the content");
     }
   }
   for (const Pending& pd : pending) b.compile(pd.slot, pd.when, pd.use, pd.file, pd.line, pd.key);

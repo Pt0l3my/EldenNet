@@ -40,6 +40,7 @@
 #include "en/core/content.hpp"
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
+#include "en/core/units.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/snapshot.hpp"
 
@@ -278,6 +279,13 @@ inline constexpr std::size_t kKnownMax = 24;         // MEM §12.5
 inline constexpr std::size_t kStandingLinesMax = 4;  // MEM §12.6
 inline constexpr std::size_t kStandingTokensMax = 200;
 
+// A profile with no stage track (a character, NPC §4.5): what Knowledge needs of it until the pack reads the index.
+struct KnowledgeSubject {
+  std::string id;
+  std::string at;                 // its region, when it has one
+  std::vector<std::string> home;  // as a persona's awareness.home
+};
+
 class Knowledge {
  public:
   Knowledge() = default;  // knows nothing: no catalogue, no world, no persona
@@ -286,13 +294,18 @@ class Knowledge {
   // each persona's stages' and ties'. Checks the catalogue's and the world's schemas, ids unique across world stages,
   // tracks and personas, the region keys, the personas' `at`, `home`, `knows` and tie items, and each row's
   // `flag_block` against the catalogue's block. Any error refuses (at most 64, then a count).
-  [[nodiscard]] static proto::Expected<Knowledge, std::vector<ContentError>> build(const ContentPack& pack);
+  // With them, the knowledge files (units.hpp): the lore library and each NPC's own file, read strictly. An NPC's file
+  // is a persona's of the pack or one of `characters` (a profile with no stage track: the pack has no index of them
+  // yet, so the caller names them).
+  [[nodiscard]] static proto::Expected<Knowledge, std::vector<ContentError>> build(
+      const ContentPack& pack, std::span<const KnowledgeSubject> characters = {});
 
   [[nodiscard]] const Catalogue& catalogue() const noexcept { return catalogue_; }
   [[nodiscard]] std::span<const Region> regions() const noexcept { return regions_; }
   [[nodiscard]] std::span<const WorldStage> stages() const noexcept { return stages_; }
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
+  [[nodiscard]] const KnowledgeFiles& knowledge_files() const noexcept { return files_; }
 
   // A flag state with no frame: every alias Unknown.
   [[nodiscard]] FlagState unread() const;
@@ -349,6 +362,7 @@ class Knowledge {
   std::vector<std::size_t> stage_when_;             // per world stage: its program
   std::vector<std::vector<std::size_t>> step_when_;  // per track, per step
   std::vector<KnowledgePersona> personas_;
+  KnowledgeFiles files_;
 };
 
 // The "you, now" line of block 9 (NPC §7.3; O35): the words after "You, now:", or empty when the persona is unhurt,
