@@ -2366,6 +2366,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     GraceUI 0.2.105 (dated notes on D325 and D327), a review's fixes: a live feed folded, on another tab or under
     Reduce motion no longer tints what came meanwhile; no tint past a page's eighth; a dropped slider entry no longer
     takes the next key; a narrow table's layout keeps the focus in view; the browser counts the drawer's mark column.
+    Checked at the pin of 0.2.111 (engine f3a0b1f, 2026-12-04; WHY§897): only AI › Providers' table folds in game, its
+    two last columns into the drawer, and no table's column order needed a change.
 - dd GraceUI › Log, the session's log lines on a page of their own (GraceUI 0.2.105) [done]
   - refs: GraceUI:D328, GraceUI:D323
   - gives: GraceUI's D328, on main 2026-11-29 (ABI 1.14 and protocol 1.26 unchanged; GraceUI's
@@ -2381,6 +2383,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     as four spaces; in game only the lines in view are drawn, and the browser keeps each line's own text for copying.
     Nothing for EldenNet to change: AI › Payloads reads whole in game from its next pin (WHY§883's Later line), which
     takes 0.2.108 to 0.2.111 together, with 0.2.110's lint of page data by minor (D331; WHY§885).
+    Taken on 2026-12-04: the engine pinned GraceUI 0.2.111 (main aff589f; f3a0b1f, merged at 478c8db; WHY§897, §898),
+    0.2.94 to 0.2.111 at once. D331's lint passes on EldenNet's page data at minor 22 (newest field 1.22); the floor
+    stays 0.2.70; AI › Payloads' in-game goldens moved by the wrap and AI › Providers' by D327, no browser golden.
 
 ### S11.3 EldenNet v0.2
 
@@ -2968,6 +2973,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     shows cut. The page's words are drafts for the owner's review.
     GraceUI 0.2.111 (D332, the same day) wraps code lines in both views, so the in-game cut goes with EldenNet's next
     pin, with no change of ours (WHY§883's Later line).
+    Gone at that pin (engine f3a0b1f, 2026-12-04; WHY§897): in game a long line wraps, drawn two characters in, and a
+    long call's lines are drawn as they scroll into view; the page's in-game goldens moved by that alone.
+- l EldenNet's own lines in GraceUI › Log (GraceUI 0.2.100, ABI 1.14's log)
+  - refs: GraceUI:D323, GraceUI:D328, WHY§897
+  - gives: the few lines that belong beside GraceUI's own about EldenNet, in fixed words: the connect's outcome, a
+    submit or panel refused, the view's hotkey left unbound, the faces' state; within 32 lines at once and 8 a second.
+    Through the table behind `has_cap("log")`, so an older GraceUI answers not yet; no header move and no change of
+    floor (the vendored 157cbf2 graceui.h declares the slot). The fake GraceUI's log answers ok behind the cap.
+- m The banner, the badge and toasts posted again after a full answer, as the content notice is
+  - refs: GraceUI:D329, GraceUI:D134, WHY§900
+  - gives: a notice that GraceUI answers full is retried, not taken as shown (WHY§900, LIKELY): eldennet.dll's
+    overlay records the banner's reason and the badge whatever GraceUI answered, and chat posts each toast once.
 
 ### S13.3 GraceUI 0.4
 
@@ -3067,9 +3084,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     wait for the owner's review again on N1's sheet; characters' own lines untouched, and the sheet asks about them.
     Every C11 and C14 item moved, in block 7 alone: the packs the owner ran stay M2's baseline.
     Twenty-seven entries in all: nine reviewed, eighteen waiting on three sheets (B4, B5, N1).
-    B4, B5 and N1 reviewed by the owner the same day, as written (feat/lore 0b4abcd; WHY§896): all twenty-seven
-    entries and both NPC files are reviewed, and the shipped knowledge passes the release lint. Next for Lore, with
-    the v0.5 personas and spike S6: their knowledge files and the entries they need.
+    B4, B5 and N1 reviewed by the owner the same day, as written (feat/lore 0b4abcd, merged at 382820f; WHY§896):
+    all twenty-seven entries and both NPC files are reviewed, and the shipped knowledge passes the release lint.
+    Next for Lore, with the v0.5 personas and spike S6: their knowledge files and the entries they need.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

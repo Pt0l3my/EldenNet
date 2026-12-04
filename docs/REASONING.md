@@ -919,6 +919,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 894 | 2026-12-04 | One always-shown library line reaches every prompt of its character: N1 moved all 86 C11 and C14 items | FACT | #lore #eval |
 | 895 | 2026-12-04 | A naming pass rewords library texts only; a character's own lines are its voice, left for the owner to rule on | DECIDED | #lore |
 | 896 | 2026-12-04 | The owner accepted B4's second form, B5 and N1 as written: every shipped library entry is reviewed | DECIDED | #lore #review |
+| 897 | 2026-12-04 | GraceUI pinned at 0.2.111: sections 122 to 138 ask nothing of EldenNet's code; four in-game goldens moved | FACT | #engine #graceui #pages |
+| 898 | 2026-12-04 | eldennet.dll never calls GraceUI's disconnect, so 0.2.108's wait of up to a second cannot reach it | FACT | #engine #graceui |
+| 899 | 2026-12-04 | A knowledge file in the overrides is read, an error refusing the whole load; release lints never run in game | FACT | #engine #content #docs |
+| 900 | 2026-12-04 | The banner, the badge and toasts are not posted again after GraceUI answers full | LIKELY | #engine #graceui |
 
 ## Entries
 
@@ -12930,3 +12934,52 @@ N1-names.md; O191; proposal 0006 §9.2; WHY§887, §892, §895
   meeting, and a naming pass does not rename a character's own lines (his news line keeps "the castle on the cliffs").
 - feat/lore 0b4abcd sets the review ids only (B4-neighbours, B5-beyond, N1-names); no text changed and no golden moved.
   Twenty-seven library entries and two NPC files are all reviewed, and the release lint passes on the shipped content.
+
+### 897. GraceUI pinned at 0.2.111: sections 122 to 138 ask nothing of EldenNet's code; four in-game goldens moved
+
+`2026-12-04` · FACT · `#engine` `#graceui` `#pages` · refs: GraceUI:D318 to D332, eldennet-changes §122 to §138,
+WHY§883, WHY§885, S11.2.de
+
+- The engine pins GraceUI 0.2.111 (main aff589f as found; protocol 1.26, ABI 1.14): f3a0b1f, merged at 478c8db, in
+  fe125f0's form. No section of 122 to 138 asks a change of EldenNet's code. The map's wait for S17.1.d: the page data
+  has a Map category with no pages, no `maps` and no map component. §126 asks for 0.2.99's test build at the next
+  repack of the s0e-s4 spike package. §131 asks only that a table put what matters first.
+- graceui.h and graceui_sys.hpp stay 157cbf2's (ABI 1.11): aff589f's differ only by 1.12's tiles, 1.13's page keys and
+  1.14's log, none taken yet. graceui_test.h is aff589f's (appended fields: HDR state, the fades' counters).
+- D331's lint over EldenNet's own pages.json and settings.json at minor 22: no failure, newest field 1.22 (icon).
+  The floor stays GraceUI 0.2.70 and page data minor 22.
+- No browser golden moved. In game, AI › Providers' two last columns went into the row's drawer (D327), and AI ›
+  Payloads' long settings line wraps, a code line out of view no longer drawn (D332). GCC 59 of 59; MinGW and clang-cl
+  with no warning, every test program passing under Wine. The fake game's GraceUI cases were not run (no test build).
+
+### 898. eldennet.dll never calls GraceUI's disconnect, so 0.2.108's wait of up to a second cannot reach it
+
+`2026-12-04` · FACT · `#engine` `#graceui` · refs: GraceUI:D329, eldennet-changes §135, R14
+
+- D329: `disconnect` waits up to a second for a mod's calls still running. EldenNet keeps its overlay and link for the
+  process (`src/eldennet/win/overlay.cpp:503`, R14), has no detach branch (dll_checks.py fails the build on one), and
+  a connect that fails keeps no consumer (`src/en-overlay/src/overlay.cpp:101`). A lost link stops EldenNet's calls
+  without disconnecting; no call exists outside the vendored wrapper.
+- If EldenNet ever disconnects (a reload, say), it first stops T6's GraceUI calls, and never disconnects from a
+  thread such a call waits on.
+
+### 899. A knowledge file in the overrides is read, an error refusing the whole load; release lints never run in game
+
+`2026-12-04` · FACT · `#engine` `#content` `#docs` · refs: proposal 0006, PL12, units.hpp, units_lint.hpp, WHY§896
+
+- `knowledge/npcs/<id>.toml` and `knowledge/lore/<category>/<subcategory>.toml` in the player's overrides replace the
+  shipped file of the same path whole, or join it (load_content). `Knowledge::build` reads them with the shipped
+  files' checks (schema, caps, ids, references, criteria: KN1, KN2); an error refuses the whole load, unlike a layer's.
+- KN3 to KN10 are `lint --knowledge`'s alone, and `drafted` and `review` are required of shipped files only. A file
+  for an NPC with no profile, or one turned off, is left unread with no word in game.
+- Writing content's "none is read yet" is replaced by a section, What characters know (engine 61b1717).
+
+### 900. The banner, the badge and toasts are not posted again after GraceUI answers full
+
+`2026-12-04` · LIKELY · `#engine` `#graceui` · refs: GraceUI:D329, GraceUI:D134, eldennet-changes §135, S13.2.m
+
+- `src/eldennet/win/overlay.cpp:536-548` records the banner's reason whatever `banner()` answered, so a banner GraceUI
+  answered full is not retried until its reason changes; the badge (550-553) and the toasts (chat.cpp:670-672, once
+  per id) do the same. Only the content notice retries on full (556-561).
+- §135 says a mod's notice may answer full sooner when many mods post at once. Found by the pin's agent, not seen in
+  a run; a retry on full, as the content notice does, makes "full is not now" true of all of them.
