@@ -929,7 +929,7 @@ class CameraWatch {
 // in them (kMaxEntries at most) the first kLookSpan bytes of what it leads to. A few copies a step.
 class SetSeek {
  public:
-  static constexpr std::size_t kMaxEntries = 16, kMaxKinds = 8, kMaxPlaces = 16;
+  static constexpr std::size_t kMaxEntries = 8, kMaxKinds = 8, kMaxPlaces = 16;  // eight: what the owner was told
   static constexpr std::uint32_t kSpans = 16, kSetSpan = 0x400, kLookSpan = 0x70;
   static constexpr std::uint64_t kEveryUs = 1'000'000;
   struct Options {
