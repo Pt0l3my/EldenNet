@@ -436,6 +436,9 @@ dialog and Related card of GraceUI §4.2.4.
 - **Rules.** No prompt or unshown text, ever (invariant 1); no base URL.
   *Open, 2026-12-04 (O183):* as built by v0.3 slice 13, the row drawer shows a reply's Recall line (O181) with Developer
   views alone; it stays only if the owner allows that exception to invariant 1 and PV4.
+  *2026-12-04 (O183, decided):* the owner wants a call's payload, its prompt and its Recall line, visible to every
+  player in the call's details; [proposal 0007](../proposals/0007-payload-visible.md) works it out (O184 to O187 open),
+  and this rule stands as written until it is decided.
 - **Related.** Models, System › Traces, System › Logs.
 - *Since 2026-11-24, as built (engine 2f27925; GraceUI D250, D252):* the slot is shown as its job's label ("Job"); the
   row drawer's fields are the table's last two columns, Why and Text shown, until GraceUI has a row drawer; the hour's

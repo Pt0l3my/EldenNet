@@ -3743,7 +3743,8 @@ screen showed: "what was task 24 about?"; Lodestar explained, and the reading st
 
 ## O183
 
-**The Recall line in AI › Requests, with Developer views alone?** · *2026-12-04 · Open*
+**The Recall line in AI › Requests, with Developer views alone?** · *2026-12-04 · Decided by the owner: none of
+the three; the call's payload visible to every player (proposal 0007)*
 
 **Question.** O181's Recall line is the model's own check before its reply, which the speech pipeline drops: never
 shown in game, never in NpcSaid, a memory or the journal. v0.3 slice 13 (WHY§843) keeps it, cut within 600 bytes, on
@@ -3755,4 +3756,55 @@ a written exception to invariant 1 and PV4; (b) move it to Workshop (the browser
 already shows what players never see; (c) show it nowhere: kept in memory for the tests and the reply's trace only.
 **Recommended:** (a), since a Developer looking at a reply's call wants its check beside it, and nothing leaves the PC.
 
+**Owner's words.** "Is this part of the dialogue prompt or another payload? If either of those, then it should be
+visible to the user." Told that the Recall line is the reply's own payload and that the prompt is shown today only on
+Workshop with Developer views: "Prompts visible too", the option that read "Make both the prompt and the Recall line
+visible to every player in the call's details, not only in Developer mode. That is a wider change to the pages' rules;
+I would write it up as its own proposal first." (question dialogs, 2026-12-04).
+
+**Outcome.** Neither (a), (b) nor (c): a call's payload, what was sent and what came back with its Recall line, is to
+be shown to every player in AI › Requests' call details. Proposal 0007 works it out and asks O184 to O187; until they
+are decided the build keeps slice 13's Developer-only drawer column, and PAGES' rules stand as written.
+
 **Follows from.** O181; PV4; PAGES §4.6.2; SP8; WHY§843.
+
+## O184
+
+**Proposal 0007: which calls show their payload?** · *2026-12-04 · Open*
+
+**Question.** Proposal 0007 §4 shows a call's payload in AI › Requests' row drawer. **Options:** (a) every call:
+conversation replies, own lines, barks and their pools, memory jobs, decisions and the self-test; (b) conversation
+replies alone. **Recommended:** (a), the owner's "or another payload": every call the record lists is a payload.
+
+**Follows from.** O183; proposal 0007 §2, §4.
+
+## O185
+
+**Proposal 0007: the spoiler guard on a payload** · *2026-12-04 · Open*
+
+**Question.** A prompt is grounded on the playthrough (O86), but it also carries what the NPC keeps from the Tarnished:
+its private self (block 3), its affairs and what it knows (blocks 5b and 7), and the unlock text of a stage the player
+has reached without hearing it. **Options:** (a) a "may contain spoilers" confirmation once a session, and the
+Spoilers ribbon while the section is open, as Workshop's (SP8); (b) no guard; (c) with Developer views alone, as
+today. **Recommended:** (a): the player sees it whenever they wish, and is told once what it may hold.
+
+**Follows from.** O183; proposal 0007 §4, §6; SP8.
+
+## O186
+
+**Proposal 0007: in which views?** · *2026-12-04 · Open*
+
+**Question.** **Options:** (a) both, in game and in the browser, as every page of EldenNet's; (b) the browser alone,
+where long text reads more easily. **Recommended:** (a), since the pages are one set in both views (PAGES §3).
+
+**Follows from.** O183; proposal 0007 §4; PAGES §3.
+
+## O187
+
+**Proposal 0007: the answer as it came, or only its Recall line?** · *2026-12-04 · Open*
+
+**Question.** **Options:** (a) the whole answer as it arrived, with the Recall line and each removal of the speech
+pipeline marked, beside what was shown; (b) only the Recall line beside what was shown. **Recommended:** (a): it is
+the payload that came back, and it shows why a line was cut or regenerated.
+
+**Follows from.** O183; proposal 0007 §2, §4; NPC §8.2.

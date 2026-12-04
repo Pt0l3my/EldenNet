@@ -2854,7 +2854,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Built as v0.3 slice 13 on 2026-12-04 (engine 9b2930a, merged into feat/engine 9b5bccf; GCC 55 of 55, MinGW and
     clang-cl with no warning, en_core_tests 370 and en_llm_tests 184 under Wine in each; WHY§842 to §845): block 11's
     Recall ask (130 tokens, block 6 at 840, `max_tokens` 180); the pipeline drops the line and keeps it for the
-    reply's trace, shown with Developer views alone pending O183; a reply of interjections alone regenerates
+    reply's trace, shown with Developer views alone until proposal 0007 (O183, S13.2.k); a reply of interjections alone regenerates
     (WHY§809); C11's shipped items are the tested job's prompts byte for byte. Its C11, C14 and X1 packs are kept,
     not sent: C11 and C14 are measured again when the prompt grows (O181's note), after Lore's M2.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
@@ -2926,6 +2926,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: DESIGN§9.4, DESIGN§8.9, O31, O145, O147, NPC§5.2, WHY§420
   - gives: moved from S12.1.c on 2026-11-27 by O147, so that they ship whole: with the speaking-up settings, and
     working in game only once spike S3 and the pilot's S6 have passed.
+- k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Requests [waiting]
+  - refs: O183, O184, O185, O186, O187, PAGES§4.6.2, PAGES§4.8, PAGES§4.9, WHY§843
+  - gives: the owner's answer to O183 (2026-12-04): what was sent and what came back, visible to the player, not only
+    with Developer views. Waits on O184 to O187; then built with GraceUI's drawer, and S12.3.a's Developer-only Recall
+    line is replaced by it.
 
 ### S13.3 GraceUI 0.4
 
