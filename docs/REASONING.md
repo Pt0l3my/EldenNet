@@ -888,6 +888,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 863 | 2026-12-04 | Block 7's 280 tokens make a unit one short sentence | FACT | #lore #prompt #budget |
 | 864 | 2026-12-04 | Plural endings set aside make short common words match where they should not | FACT | #lore #matching |
 | 865 | 2026-12-04 | KN10: a pending review is refused by the release lint | DECIDED | #lore #release |
+| 866 | 2026-12-04 | A stage the NPC's knowledge file names shows something of its own | DECIDED | #lore #knowledge #stages |
+| 867 | 2026-12-04 | The persona file's old knowledge keys are refused at load with where their content went | FACT | #lore #content #schema |
+| 868 | 2026-12-04 | A persona's record hash covers its comments, and seeded choices follow it | FACT | #engine #tests #method |
 
 ## Entries
 
@@ -12562,3 +12565,28 @@ GraceUI D254, D274, engine 889f763
 - A pending review is refused by the release lint (KN10), for library entries and NPC knowledge files; personas get the
   same from the Engine session (S14.4.a). The shipped content has 11 such errors until the owner's review; without
   --release it is clean.
+
+### 866. A stage the NPC's knowledge file names shows something of its own
+
+`2026-12-04` · DECIDED · `#lore` `#knowledge` `#stages` · refs: proposal 0006 §4.4, NPC §3.2, docs/lore/PLAN.md part 10
+
+- A stage that the NPC's knowledge file names in a during() or since() shows something of its own, so NPC §3.2's strict
+  rule holds it (inactive while its `when` is unread). A stage may therefore exist only to open knowledge.
+- A restricting stage (chat = "mute") the file names turns strict as well; accepted, since nothing opens by it.
+
+### 867. The persona file's old knowledge keys are refused at load with where their content went
+
+`2026-12-04` · FACT · `#lore` `#content` `#schema` · refs: proposal 0006 §10, docs/lore/PLAN.md part 10
+
+- Since M3 the persona file's [knowledge], [[awareness.tie]], and a stage's knows and unlock are refused at load with
+  words that name where the content went (the schema's `moved` field kind), never as an unknown key. What an NPC knows
+  is its knowledge file alone; the archetype cards' own knows is untouched.
+
+### 868. A persona's record hash covers its comments, and seeded choices follow it
+
+`2026-12-04` · FACT · `#engine` `#tests` `#method` · refs: tests/scenarios/barks/autonomy_subjects.scn, content.cpp record_hash
+
+- A persona's record hash covers its whole file, comments included, and seeded choices follow it: folding one comment
+  line in the Lantern-Keeper's file changed the order of its autonomy subjects and failed en_scn.autonomy_subjects.
+- METHOD: after any edit to a shipped persona file, a comment included, run the scenarios; leave the file alone when the
+  edit is cosmetic.
