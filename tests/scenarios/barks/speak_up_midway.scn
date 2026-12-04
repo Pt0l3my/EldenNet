@@ -1,0 +1,21 @@
+# Speaking up on a journey adopted mid-playthrough (MEM §12.14's fold_trusted; NPC §9.6's speak_up): the first flag
+# frame comes at 10 min of play, so the record does not cover the base stage, which has no `talked` flag: no beckon.
+# The Lantern-Keeper greets the Tarnished at CameNear instead, with its seed. Our own positions.
+route speak-up-midway
+mode core
+seeds 3
+step 250
+end 60000
+content ../talk/pilot-overrides
+check s3.observer
+flags on
+play_time 600000
+
+at 0       spawn player hp=1000/1000 pos=0,0,40
+at 0       place 61001
+at 0       spawn keeper param=81100 team=1 pos=0,0,0 hp=100/100
+at 10000   move player to=0,0,6
+
+expect no line trigger=stage_talk
+expect line trigger=greet_player speaker=keeper count 1
+expect line trigger=greet_player of CameNear within 1000

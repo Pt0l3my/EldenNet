@@ -3,7 +3,9 @@
 # (`pacing`, `range`); only the rule's own facts live here. Checked at load against Augur's registry: each `on` a kind
 # of the catalogue, each `match` a boolean field of its payload, each speaker rule one the kind can answer. A kind Augur
 # does not emit yet (FoeKilled waits for S7) loads, and its rows wait with it. The status rows come with S8's checks
-# (slice 8), `answer` and the greetings with exchanges and own lines (slices 4 and 5), `addressed` with the call-out.
+# (slice 8), `answer` and `greet_npc` with exchanges (slice 5), `addressed` with the call-out. A persona's own lines
+# (slice 4) are the `live_then_seed` rows: the bark scheduler leaves them to its own-line path (own_lines.hpp), which
+# reads `on`, `class` and `priority` from them, and sends each on its own edges.
 schema = 1
 
 [limits]
@@ -138,3 +140,37 @@ priority = 7
 expiry_s = 4.0
 class = "ambient"
 lines = "pool_then_seed"
+
+# A persona's own lines (NPC §5.9, §7.8; DESIGN §8.9; v0.4 slice 4): a live line on the dialogue slot, its seed the
+# fallback. The greeting and quest business come on the Tarnished's approach (the prepare ring's entry, then CameNear
+# within range.talk_m); quest business also on a new stage in the ring or the persona's autonomy tick; the autonomy
+# remark on the tick, within range.talk_m. Cooldowns are the player's (`reactions`, `autonomy.period_s`).
+[[trigger]]
+id = "stage_talk"
+on = "CameNear"
+speaker = "subject"
+scope = "persona+stage"
+priority = 1
+expiry_s = 8.0
+class = "autonomous"
+lines = "live_then_seed"
+
+[[trigger]]
+id = "greet_player"
+on = "CameNear"
+speaker = "subject"
+scope = "speaker"
+priority = 2
+expiry_s = 8.0
+class = "autonomous"
+lines = "live_then_seed"
+
+[[trigger]]
+id = "autonomy"
+on = "AutonomyTick"
+speaker = "subject"
+scope = "speaker"
+priority = 7
+expiry_s = 8.0
+class = "autonomous"
+lines = "live_then_seed"

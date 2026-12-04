@@ -103,6 +103,10 @@ J payload_json(const EventKind& kind, const HandleNamer& name) {
             return J{{"victim_card", e.victim_card.index}, {"witnesses", w}};
           },
           [&](const IdleNear& e) { return J{{"subject", actor_text(e.subject, name)}}; },
+          [&](const CameNear& e) {
+            return J{{"subject", actor_text(e.subject, name)}, {"other", actor_text(e.other, name)}};
+          },
+          [&](const AutonomyTick& e) { return J{{"subject", actor_text(e.subject, name)}}; },
           [&](const NpcSaid& e) {
             return J{{"speaker", actor_text(e.speaker, name)}, {"to", opt_actor(e.to, name)},
                      {"motive", to_string(e.motive)}};
@@ -224,6 +228,7 @@ constexpr FieldInfo kPersonaDied[] = {{"persona", "persona"}, {"by_player", "boo
 constexpr FieldInfo kFoughtBeside[] = {{"persona", "persona"}, {"boss", "int"}};
 constexpr FieldInfo kKilledNear[] = {{"victim_card", "u32"}, {"witnesses", "personas"}};
 constexpr FieldInfo kIdleNear[] = {{"subject", "actor"}};
+constexpr FieldInfo kCameNear[] = {{"subject", "actor"}, {"other", "actor"}};
 constexpr FieldInfo kNpcSaid[] = {{"speaker", "actor"}, {"to", "actor or null"}, {"motive", "word"}};
 constexpr FieldInfo kPlaythrough[] = {{"slot", "u32"}, {"ordinal", "u32"}};
 constexpr FieldInfo kJourney[] = {{"ng_lvl", "u32"}};
@@ -242,6 +247,7 @@ constexpr KindFields kKindFields[] = {
     {"LadderChanged", kLadder},   {"PersonaSeen", kPersona},        {"PersonaApproached", kPersona},
     {"PersonaAttacked", kPersonaAttacked}, {"PersonaDied", kPersonaDied}, {"FoughtBeside", kFoughtBeside},
     {"KilledNear", kKilledNear},  {"IdleNear", kIdleNear},          {"NpcSaid", kNpcSaid},
+    {"CameNear", kCameNear},      {"AutonomyTick", kIdleNear},
 };
 
 }  // namespace

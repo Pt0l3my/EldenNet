@@ -7,6 +7,13 @@ The three routes of v0.1 are synthetic, from `tests/scenarios/`: our own routes,
 recording of the owner's game becomes a route of its own the same way (`golden update <file>.ensnap.jsonl`), once a
 redacted recording may be committed (S10.2.d).
 
+- 2026-12-04 `camp-skirmish` fnv1a64:f46acfe282e62804: the header's `rules_hash` alone, for v0.4's own-line edges
+  (content/eldenring/augur/persona.toml: `came_near` and `autonomy_tick`). No event changes: the goldens run the core
+  with no content loaded, so no character is a persona and neither rule has a subject.
+- 2026-12-04 `boss-attempts` fnv1a64:5079f266abf7225a: the header's `rules_hash` alone, for the same rule file. No
+  event changes: no persona, so no CameNear and no AutonomyTick.
+- 2026-12-04 `road-and-gate` fnv1a64:dca206a65c4600cc: the header's `rules_hash` alone, for the same rule file. No
+  event changes: no persona, so no CameNear and no AutonomyTick.
 - 2026-11-29 `camp-skirmish` fnv1a64:f514cb201e4da36d: the header's `rules_hash` alone, for v0.4's bark rules
   (content/eldenring/augur/ambient.toml: `idle_near`, a card's idle check). No event changes: the goldens run the core
   with no content loaded, so no character is a card, `idle_due` is sampled for none and no IdleNear is made; the bark

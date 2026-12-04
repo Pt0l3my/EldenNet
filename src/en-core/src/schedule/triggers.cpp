@@ -34,8 +34,8 @@ constexpr std::array<std::string_view, 4> kLineNames = {"pool_then_seed", "seed"
 constexpr std::array<std::string_view, 3> kClassNames = {"combat", "ambient", "autonomous"};
 
 // The kinds each speaker rule can answer: the actor it reads must be in the kind's payload (NPC §9.2).
-constexpr std::array<std::string_view, 8> kSubjectKinds = {"LowHp",  "Engaged",       "Disengaged",  "IdleNear",
-                                                           "Healed", "StatusStarted", "StatusBurst", "AutonomyTick"};
+constexpr std::array<std::string_view, 9> kSubjectKinds = {
+    "LowHp", "Engaged", "Disengaged", "IdleNear", "Healed", "StatusStarted", "StatusBurst", "AutonomyTick", "CameNear"};
 constexpr std::array<std::string_view, 4> kVictimKinds = {"Struck", "AllyDied", "FoeKilled", "CritLanded"};
 
 bool rule_answers(SpeakerRule r, std::string_view kind) {

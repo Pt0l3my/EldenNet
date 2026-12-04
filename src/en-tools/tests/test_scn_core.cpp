@@ -3,6 +3,7 @@
 // line. The scenarios themselves run as ctest entries (en_scn.*) and in the eval (en_eval.barks).
 #include <doctest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <set>
 #include <string>
@@ -179,4 +180,90 @@ TEST_CASE("C8: a line shown against the scenario's own snapshot: each way to bre
   idle.trigger = "idle";
   idle.cls = core::LineClass::Ambient;
   CHECK(one(s, idle, "before S8"));
+}
+
+TEST_CASE("scn core mode: speaking up's words: play_time, flags on, the stand-in model, and has=") {
+  const auto bad = [](const std::string& text, const std::string& words) {
+    const auto r = parse_scn(text);
+    if (r) return false;
+    const bool ok = r.error().problem.find(words) != std::string::npos;
+    if (!ok) MESSAGE(r.error().problem);
+    return ok;
+  };
+  auto sc = parse_scn("route r\nmode core\nplay_time 2000\nflags on\nmodel echo\nat 9000 model silence\n"
+                      "expect line trigger=autonomy has=I_think_on count 1\n");
+  REQUIRE(sc);
+  CHECK(sc->play_time == 2000);
+  CHECK(sc->flags);
+  CHECK(sc->model == "echo");
+  REQUIRE(sc->actions.size() == 1);
+  CHECK(sc->actions[0].verb == "model");
+  CHECK(sc->actions[0].args == std::vector<std::string>{"silence"});
+  REQUIRE(sc->expects.size() == 1);
+  CHECK(sc->expects[0].fields.back() == std::pair<std::string, std::string>{"has", "I_think_on"});
+  auto plain = parse_scn("route r\nmode core\n");
+  REQUIRE(plain);
+  CHECK(plain->play_time == 600000);
+  CHECK_FALSE(plain->flags);
+  CHECK(plain->model.empty());
+  CHECK(bad("route r\nmode core\nflags maybe\n", "flags takes on"));
+  CHECK(bad("route r\nmode core\nmodel loud\n", "model takes"));
+  CHECK(bad("route r\nmode core\nat 0 model loud\n", "model takes"));
+  CHECK(bad("route r\nmode core\nplay_time soon\n", "play_time takes"));
+  CHECK(bad("route r\nflags on\n", "without `mode core`"));
+  CHECK(bad("route r\nmodel echo\n", "without `mode core`"));
+  CHECK(bad("route r\nat 0 model echo\n", "without `mode core`"));
+}
+
+TEST_CASE("the stand-in model's echo tells a greeting, a beckon and an autonomy subject apart") {
+  const auto ask = [](const std::string& motive) {
+    proto::ChatRequest c;
+    c.messages = {proto::Message::system("An invented frame."),
+                  proto::Message::user("Your turn, unasked:\n" + motive + "\nSay one line.")};
+    return echo_line(c);
+  };
+  CHECK(ask("The Tarnished has just come near.") == "Well met.");
+  CHECK(ask("The Tarnished is near, and there is a matter you would speak of with them: the oil.") ==
+        "A matter for you: the oil.");
+  CHECK(ask("A moment passes, and your thoughts may turn to the road.") == "I think on the road.");
+  CHECK(ask("A moment passes.") == "The road is quiet.");
+}
+
+TEST_CASE("C8's own-line rows: before S3, from no persona, in a boss fight, and addressed beyond range.talk_m") {
+  auto with = parse_scn("route r\nmode core\ncheck s3.observer\n");
+  auto without = parse_scn("route r\nmode core\n");
+  REQUIRE(with);
+  REQUIRE(without);
+  core::BarkNote n;
+  n.id = core::kOwnViewIds + 1;
+  n.trigger = "greet_player";
+  n.speaker = proto::ChrHandle{0x500};
+  n.kind_key = "persona:lantern_keeper";
+  n.cls = core::LineClass::Autonomous;
+  proto::WorldSnapshot s;
+  s.player = proto::Player{};
+  proto::Chr c;
+  c.handle = n.speaker;
+  c.pos = {0, 0, 6};
+  (void)s.chars.try_push_back(c);
+  const auto has = [](const std::vector<std::string>& p, std::string_view words) {
+    return std::any_of(p.begin(), p.end(), [&](const std::string& x) { return x.find(words) != std::string::npos; });
+  };
+  CHECK(c8_problems(*with, n, s).empty());
+  CHECK(has(c8_problems(*without, n, s), "before S3's observer"));
+  core::BarkNote card = n;
+  card.kind_key = "card:godrick_soldier";
+  CHECK(has(c8_problems(*with, card, s), "no persona"));
+  proto::WorldSnapshot boss = s;
+  boss.boss.active = true;
+  CHECK(has(c8_problems(*with, n, boss), "an own line in a boss fight"));
+  proto::WorldSnapshot far = s;
+  far.chars[0].pos = {0, 0, 10};
+  CHECK(has(c8_problems(*with, n, far), "beyond range.talk_m"));
+  core::BarkNote musing = n;
+  musing.trigger = "autonomy";
+  CHECK(c8_problems(*with, musing, far).empty());  // autonomy is no line to the Tarnished
+  core::BarkNote bark = n;
+  bark.id = 7;  // a bark of the persona's seeds: not an own line
+  CHECK(c8_problems(*without, bark, s).empty());
 }

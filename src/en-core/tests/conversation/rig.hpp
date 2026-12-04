@@ -126,6 +126,7 @@ class Rig {
     w.facts = facts;
     w.hostile_teams = hostile_;
     w.log = &log;
+    w.answer = answer;
     return w;
   }
 
@@ -222,6 +223,7 @@ class Rig {
   Mono now = 0;
   bool in_world = true, loading = false, dormant = false, speech = true, combat = false, died = false;
   PredicateFacts facts;
+  std::optional<ConversationWorld::Answer> answer;  // target rule 0's line, while it may be answered
   bool auto_ack = true;  // the fake surface acknowledges each speech page on the step it appears
   std::optional<proto::PageId> acked;
 

@@ -1,0 +1,66 @@
+// The own-initiative task block's data (unasked.hpp; NPC §7.8, §4.6).
+#include "en/core/unasked.hpp"
+
+#include <algorithm>
+
+#include "en/augur/rules.hpp"  // fnv1a64
+
+namespace en::core {
+
+const char* to_string(OwnMotive m) noexcept {
+  switch (m) {
+    case OwnMotive::StageTalk:
+      return "stage_talk";
+    case OwnMotive::GreetPlayer:
+      return "greet_player";
+    case OwnMotive::Autonomy:
+      return "autonomy";
+  }
+  return "stage_talk";
+}
+
+std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject) {
+  switch (m) {
+    case OwnMotive::GreetPlayer:
+      return "The Tarnished has just come near.";
+    case OwnMotive::StageTalk:
+      return "The Tarnished is near, and there is a matter you would speak of with them: " + std::string(beckon) + ".";
+    case OwnMotive::Autonomy:
+      if (subject.empty()) return "A moment passes.";
+      return "A moment passes, and your thoughts may turn to " + std::string(subject) + ".";
+  }
+  return {};
+}
+
+UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
+                         std::uint32_t reply_words_max) {
+  UnaskedTask t;
+  t.motive_line = motive_line(m, beckon, subject);
+  t.to_whom = m == OwnMotive::Autonomy ? std::string() : std::string(" to the Tarnished");
+  t.words = std::min(kUnaskedWordsMax, reply_words_max);
+  return t;
+}
+
+std::optional<std::string_view> seed_key(OwnMotive m) noexcept {
+  switch (m) {
+    case OwnMotive::GreetPlayer:
+      return std::string_view("greet");
+    case OwnMotive::StageTalk:
+      return std::string_view("beckon");
+    case OwnMotive::Autonomy:
+      return std::nullopt;
+  }
+  return std::nullopt;
+}
+
+std::optional<std::size_t> subject_index(std::size_t n, std::string_view persona, std::uint16_t journey,
+                                         std::string_view profile_hash, std::uint64_t play_ms,
+                                         std::uint64_t period_ms) noexcept {
+  if (n == 0) return std::nullopt;
+  const std::string key = std::string(persona) + "/" + std::to_string(journey);
+  const std::uint64_t h = augur::fnv1a64(profile_hash, augur::fnv1a64(key));
+  const std::uint64_t step = play_ms / std::max<std::uint64_t>(period_ms, 1);
+  return static_cast<std::size_t>((h + step) % n);
+}
+
+}  // namespace en::core

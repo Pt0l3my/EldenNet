@@ -343,3 +343,51 @@ TEST_CASE("T5: the same context renders byte for byte the same, and blocks 1 to 
   CHECK(*ra == *ra2);
   CHECK(ra->messages[0] == rb->messages[0]);  // the whole system message: blocks 1 to 5b
 }
+
+TEST_CASE("an own line: blocks 1 to 9, then 11_unasked in place of blocks 10 and 11; the part optional at load") {
+  auto t = templates();
+  const Ctx ctx;
+  const UnaskedTask task = unasked_task(OwnMotive::StageTalk, "you would like a word about the weir", "", 30);
+  {
+    // Without the part, replies render as before and an own line refuses, naming the part: nothing is sent.
+    const auto prompt = loaded(t);
+    CHECK_FALSE(prompt->has_unasked());
+    DialogueContext c = ctx.context();
+    c.unasked = &task;
+    const auto r = prompt->render(c);
+    REQUIRE(!r);
+    CHECK(r.error().detail.find("11_unasked") != std::string::npos);
+    CHECK(prompt->render(ctx.context()).has_value());
+  }
+  t["prompts/dialogue/11_unasked.j2"] =
+      "[ user ]\nYour turn, unasked:\n{{ unasked.motive_line }}\n"
+      "Say one line{{ unasked.to_whom }}, as {{ name }}, in at most {{ unasked.words }} words.";
+  const auto prompt = loaded(t);
+  CHECK(prompt->has_unasked());
+  DialogueContext c = ctx.context();
+  c.unasked = &task;
+  const auto r = prompt->report(c);
+  if (!r) FAIL(r.error().detail);
+  REQUIRE(r->prompt.messages.size() == 2);
+  const std::string user = r->prompt.messages[1].joined();
+  CHECK(user.find("You feel watchful.") != std::string::npos);
+  CHECK(user.find("The Saltmarsh Weir.") != std::string::npos);
+  CHECK(user.find("The Tarnished: ") == std::string::npos);  // no recap
+  CHECK(user.find("Answer as") == std::string::npos);        // no reply's task
+  CHECK(user.find("Your turn, unasked:\nThe Tarnished is near, and there is a matter you would speak of with them: "
+                  "you would like a word about the weir.\nSay one line to the Tarnished, as Ysolde of the Weir, in at "
+                  "most 20 words.") != std::string::npos);
+  CHECK(r->blocks[static_cast<std::size_t>(Block::Recap)].tokens == 0);
+  CHECK(r->blocks[static_cast<std::size_t>(Block::Task)].tokens > 0);
+  CHECK_FALSE(r->blocks[static_cast<std::size_t>(Block::Task)].over_cap);
+  // The system message, blocks 1 to 5b, is the reply's own: caches A and B hold.
+  const auto reply = prompt->render(ctx.context());
+  REQUIRE(reply);
+  CHECK(reply->messages[0] == r->prompt.messages[0]);
+  CHECK(reply->messages[1].joined().find("Answer as Ysolde of the Weir") != std::string::npos);
+  // A second part of the same name refuses the load.
+  t["prompts/dialogue/11_unasked_again.j2"] = "[ user ]\nAgain.";
+  const auto twice = DialoguePrompt::load(t);
+  REQUIRE(!twice);
+  CHECK(twice.error().detail.find("two parts 11_unasked") != std::string::npos);
+}

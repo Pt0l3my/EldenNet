@@ -594,3 +594,47 @@ TEST_CASE("a game banner stops the box opening but never closes an open one (O10
   r.open();
   CHECK(r.conv.box_open());
 }
+
+TEST_CASE("Target rule 0: a persona's line to the Tarnished within 10 s is answered: the hint, opened_by, block 6") {
+  Rig r;
+  r.add(character(kWren, 4100, 1.5f, 0.0f));  // nearer and dead ahead: rules 3 to 5 would pick Wren
+  r.wait(3250);
+  REQUIRE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.hint->verb == proto::HintVerb::Speak);
+  CHECK(r.last.ui.hint->target == kWren);
+  // The Lantern-Keeper's own line has just shown (own_lines.hpp): the hint answers it, and so does the key.
+  r.answer = ConversationWorld::Answer{kKeeper, "Traveller, a word by the lamp.", 0x4000'0001u};
+  r.wait(250);
+  REQUIRE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.hint->verb == proto::HintVerb::Answer);
+  CHECK(r.last.ui.hint->name == "Lantern-Keeper");
+  CHECK(r.last.ui.hint->target == kKeeper);
+  r.open();
+  REQUIRE(r.conv.state() == ConvState::Open);
+  CHECK(r.conv.partner() == "lantern_keeper");
+  REQUIRE(r.of(Commit::Kind::Started).size() == 1);
+  CHECK(r.of(Commit::Kind::Started)[0].opened_by == std::optional<std::uint32_t>{0x4000'0001u});
+  // The box's history strip opens on the line the Tarnished answers, and it is block 6's first NPC turn.
+  const std::vector<proto::HistoryLine>& strip = r.last.ui.chat.history;
+  REQUIRE(strip.size() == 1);
+  CHECK(strip[0].who == proto::HistoryLine::Who::Npc);
+  CHECK(strip[0].speaker == "Lantern-Keeper");
+  CHECK(strip[0].text == "Traveller, a word by the lamp.");
+  r.say("What of the oil?");
+  REQUIRE(r.stub.prompt.history.size() == 1);
+  CHECK(r.stub.prompt.history[0].who == Turn::Who::Persona);
+  CHECK(r.stub.prompt.history[0].text == "Traveller, a word by the lamp.");
+}
+
+TEST_CASE("Target rule 0 waits for its speaker to be one the key would open on; without it, opened_by is the player") {
+  Rig r;
+  r.wait(3250);
+  r.answer = ConversationWorld::Answer{kWren, "A word.", 0x4000'0002u};  // Wren is not here: rule 0 does not apply
+  r.wait(250);
+  REQUIRE(r.last.ui.hint.has_value());
+  CHECK(r.last.ui.hint->verb == proto::HintVerb::Speak);
+  r.open();
+  REQUIRE(r.of(Commit::Kind::Started).size() == 1);
+  CHECK(r.conv.partner() == "lantern_keeper");
+  CHECK_FALSE(r.of(Commit::Kind::Started)[0].opened_by.has_value());
+}

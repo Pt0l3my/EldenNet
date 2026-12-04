@@ -21,6 +21,7 @@
 
 #include "en/core/memory.hpp"
 #include "en/core/speech.hpp"  // HardList, for the reminder
+#include "en/core/unasked.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
 
@@ -104,6 +105,9 @@ struct DialogueContext {
   std::string cue_label;  // "You know:", "You have heard:", "You believe:"
   std::string cue_line;
   // Block 7's other sources (the KB, the since-line, the cue) and block 3's lived layer join later commits.
+  // An own-initiative line (unasked.hpp; NPC §7.8, v0.4): its task block renders in place of blocks 10 and 11, from
+  // prompts/dialogue/11_unasked.j2. Null: a reply.
+  const UnaskedTask* unasked = nullptr;
 };
 
 struct RenderedPrompt {
