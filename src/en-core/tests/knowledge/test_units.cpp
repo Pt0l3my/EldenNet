@@ -172,8 +172,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2 to B4: twenty-one entries in thirteen files, by path; each drafted with help, none above spoiler 1, and none
-  // of them a fixture's. B2's nine and B3's seven carry the owner's review by their sheets' names (PL12); B4's five
+  // B2 to B4: twenty-two entries in fourteen files, by path; each drafted with help, none above spoiler 1, and none
+  // of them a fixture's. B2's nine and B3's seven carry the owner's review by their sheets' names (PL12); B4's six
   // wait for theirs.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
@@ -184,7 +184,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                     e.id == "lore.places.limgrave.river" || e.id == "lore.places.limgrave.shore";
     const bool b4 = e.id.find(".weeping_peninsula.") != std::string::npos || e.id.find(".soldiery.") != std::string::npos ||
                     e.id.find(".commoners.") != std::string::npos || e.id.find(".nobles.") != std::string::npos ||
-                    e.id.find(".misbegotten.") != std::string::npos;
+                    e.id.find(".misbegotten.") != std::string::npos || e.id.find(".shattering.") != std::string::npos;
     CHECK_MESSAGE(e.review == (b4 ? "pending" : b3 ? "B3-first-meetings" : "B2-grassland"), e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     CHECK_MESSAGE(e.spoiler <= 1, e.id);
@@ -194,8 +194,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     }
   }
   CHECK(ids == std::vector<std::string>{
-                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.peoples.commoners.folk",
-                   "lore.peoples.demi_humans.packs", "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders",
+                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.history.shattering.war",
+                   "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering", "lore.peoples.soldiery.hosts",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
