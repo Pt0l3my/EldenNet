@@ -339,4 +339,40 @@ Two things the fold made plain, both for when the later personas are authored (a
 - **The illustrative personas of NPC §3.6** other than Blaidd keep their prose and tables; only the keys that no
   longer load were reworded.
 
-Still open with the owner: the review of the grassland sheet, and the subcategory plan (the kit's §5).
+Still open with the owner when D1 was folded: the review of the grassland sheet, and the subcategory plan (the
+kit's §5). Both were answered the same day (part 13).
+
+## 13. The owner's review of B2, and B3: the first meetings' ground (2026-12-04)
+
+**The review.** The owner answered the grassland sheet and the subcategory plan the same day: both accepted, the
+topic words and the references to the game left to the author's judgement (the answer is quoted in
+`docs/lore/reviews/B2-grassland.md`). The nine entries and the two NPC files record `review = "B2-grassland"`; a
+review's id is its sheet's name. `lint --knowledge --release` passed on the shipped content at that commit.
+
+**B3.** The ground the other five personas are first met on, written before their files exist, so that their links
+find it ready (0006 §10 step 3 waits for S6 and for the personas themselves):
+
+| File | Entries | Units | Linked by |
+|---|---|---|---|
+| `places/stormhill.toml` (new) | `hill`, `tower` | 7 | Kalé: `hill` as fact, `tower` as rumour |
+| `places/limgrave.toml` | `river`, `shore` (added) | 4 | Kalé, as rumour |
+| `peoples/demi_humans.toml` (new) | `packs` | 4 | Kalé, as rumour |
+| `peoples/jars.toml` (new) | `living_jars` | 4 | nobody yet |
+| `powers/fingers.toml` (new) | `two_fingers` | 4 | nobody yet |
+
+- Everything is spoiler 0 but what a living jar holds and what poachers do for it, which are spoiler 1 and wait for
+  the first Great Rune, as the grassland's well does.
+- Each entry leaves out what belongs to a character's own road: who shelters in the shack, who robs by the river,
+  who was robbed on the shore. The notes name these under "Leaves out", and they are the test questions' topics.
+- **Kalé's file is pending again**, since it links new entries; his own lines did not change. The sheet is
+  `docs/lore/reviews/B3-first-meetings.md` and lists only what waits. A release is refused on eight records until
+  it is answered (seven entries and his file).
+- **Aliases:** six new tables; "wolves" now stands for "wolf" (a topic of the woods' entry and of the hill's
+  wolves), and no longer for "howl".
+- **Verified by:** the KN lints with no error or warning at the nine fixture states; the unlock golden, which only
+  gained lines (270, none changed); 56 of 56 tests, with no prompt golden, T2 table, cue table or scenario moved.
+- **The sheet's generator** (kept outside the repository) takes `--pending` and lists only what waits for a review.
+
+Still open with the owner: the review of the B3 sheet. Next in the library, when the personas of v0.5 are in hand:
+their own files, and with them `places/liurnia`, `places/caelid`, `places/roundtable` and `peoples/recusants`.
+

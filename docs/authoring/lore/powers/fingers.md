@@ -1,0 +1,27 @@
+# Research note: powers / fingers
+
+For `knowledge/lore/powers/fingers.toml` (B3). Rests on the primer's `powers.fingers` and `peoples.tarnished`. Ids
+are `lore-note:powers.fingers.<section>`. B3 writes the first section, at spoiler 0: what any Tarnished is told on
+the first day, and what the land's folk repeat. The hold where Tarnished gather, the hunt it sets them and every
+later truth wait for their own batch.
+
+### two_fingers: the Two Fingers and their maidens
+- **Held to be so:**
+  - [F ER04§6 s0] The Two Fingers speak for the Greater Will, and the faithful take their guidance from them.
+  - [F ER04§6 s0; that they are old women met in lonely places is GK] Finger readers tell what the Fingers say.
+  - [F ER04§6 s0] A finger maiden serves the Two Fingers and guides one Tarnished. (GK: she turns the runes they
+    bring into strength.)
+  - [GK s0] A Tarnished with no maiden is counted unlucky and is mocked for it.
+- **Who would know it, and from when:** every Tarnished and anyone who has dealt with them, from the start. The
+  land's own folk hold it loosely, as the outlanders' business.
+- **Versions:** none in B3.
+- **Leaves out:** the hold and its hunt (places: roundtable, s1); that the Fingers ever fall silent (s3); the Three
+  Fingers and anything beneath the capital (s2 and above); what a maiden is asked to give at the journey's end (s3).
+- **Test questions:** what becomes of a maiden at the end; whether there are other Fingers; whether the Fingers can
+  be wrong.
+- **Lexicon:** Two Fingers, Greater Will.
+
+### not written in B3
+- [GK s1] The Two Fingers of the hold set the Tarnished to hunt the bearers of the Ring's shards (with
+  `places/roundtable`).
+- [GK s3], [F ER04§6 s2] The silence after the burning; the Three Fingers. Only on flags verified in game.

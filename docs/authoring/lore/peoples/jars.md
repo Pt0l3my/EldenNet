@@ -1,0 +1,21 @@
+# Research note: peoples / jars
+
+For `knowledge/lore/peoples/jars.toml` (B3). Rests on the primer's `peoples.jars`. Ids are
+`lore-note:peoples.jars.<section>`. What a living jar is seen to be is spoiler 0; what it holds, and what is done to
+it for that, is spoiler 1 and waits until the journey is under way (one Great Rune held), as the grassland's well
+does.
+
+### living_jars: living jars, as folk know them
+- **Held to be so:**
+  - [GK s0] Living jars are great clay vessels that walk and fight, and some of them talk.
+  - [GK s0] They seek out battle and honour great warriors.
+  - [GK s1] A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
+  - [GK s1] Poachers break living jars for what is inside them.
+- **Who would know it, and from when:** soldiers and travellers from the start (jars stand in the castle and on the
+  hill); what a jar holds is told more quietly, and the entry keeps it for later.
+- **Versions:** none.
+- **Leaves out:** the hidden village and its keeper (places: liurnia, s2); any one jar's road or end (questlines:
+  alexander, jar_bairn).
+- **Test questions:** where the jars come from; whether there is a village of jars; what becomes of a jar that
+  breaks.
+- **Lexicon:** none.
