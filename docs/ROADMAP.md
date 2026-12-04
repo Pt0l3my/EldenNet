@@ -2939,6 +2939,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     left; the speaking-up facts in the store (`spoke_pt`, `stage_pt`, `talk_ended_pt`); beckons; target rule 0, the
     line answered within 10 s; `speak_up.scn` and C8's own-line rows. Nothing plays in game until S3's observer and
     S6's verified flags; the journey's first flag frame and Forget's time stay in RAM, Lore's to store (WHY§847).
+    Stored with the playthrough since 2026-12-04 (S14.1.i, built by the Engine session; WHY§888).
 - k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Payloads [done]
   - refs: O183, O184, O185, O186, O187, PAGES§3, PAGES§4.6.2, PAGES§4.8, PAGES§4.9, WHY§843
   - gives: the owner's answer to O183 (2026-12-04): what was sent and what came back, visible to the player, not only
@@ -3014,7 +3015,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: O171, O174
   - gives: docs/authoring/lore/ (the kit and the primer) and docs/lore/PLAN.md, merged on 2026-12-04 (docs/lore
     a122c00). The owner's review of the subcategory plan is open.
-- g Proposal 0006 step 2: M1 Kalé's ties as news segments, B2 the grassland's entries, M2 block 7, M3 the old fields
+- g Proposal 0006 step 2: M1 Kalé's ties as news segments, B2 the grassland's entries, M2 block 7, M3 the old fields [done]
   - refs: O171, O176, O177
   - gives: M1 after v0.3 slice 13 merges (the Recall line changes the prompt goldens M1 keeps byte-identical); M2 in a
     window the Engine session names, since it changes block 7, which C11 and C14 read.
@@ -3036,10 +3037,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     D1 done on 2026-12-04 (docs/lore ff082a2, merged into design/v1-proposal; WHY§872): the designs folded as built for
     proposals 0006 and 0008 (MEM §5, §6.4, §6.5, §7.4, §12; NPC §3, §4.5, §7.3; DESIGN §10.4). Step 2 is done but for P1
     (i, the Engine session's) and the owner's review of the grassland's entries.
+    Both done on 2026-12-04: the grassland reviewed (WHY§873) and P1 built (i; WHY§888), so step 2 is done.
     The library: B2 reviewed by the owner on 2026-12-04 (WHY§873, §874); B3, the first meetings' ground (seven entries,
     23 units), built the same day (feat/lore 9fa596e; WHY§875), pending the owner's review of
     docs/lore/reviews/B3-first-meetings.md, and merged into feat/engine (6b4a71a). Next with the v0.5 personas: their
     own knowledge files, and the library's next places and peoples.
+    B3 reviewed by the owner the same day (feat/lore 73afa85; WHY§886): B2 and B3, sixteen entries, are the method on
+    chosen ground. B4, the grassland's neighbours (five entries, 13 units), built the same day (feat/lore bbd42ba;
+    WHY§887), pending the owner's answer to docs/lore/reviews/B4-neighbours.md (three questions), with Kalé's file
+    pending again; both merged into feat/engine at bc0027b. Twenty-one entries in all, sixteen reviewed. Next with the
+    v0.5 personas: their own knowledge files, and places/liurnia, places/caelid, places/roundtable, peoples/recusants.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
@@ -3051,7 +3058,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     conversation's open (an own line when it is built), 0 with no store path open; every lint reads them in the unit's
     favour; the unlock golden shows a stranger's reading and, marked `~`, what a memory opens. No shipped unit uses one
     yet. Merged into feat/engine the same day (d2a8eb2).
-- i P1: the two inputs of fold_trusted stored with the playthrough (the Engine session) [planned]
+- i P1: the two inputs of fold_trusted stored with the playthrough (the Engine session) [done]
   - needs: h
   - refs: WHY§847, MEM§12
   - gives: the journey's first flag frame (and whether it came under 60 s of play) and the time of "Forget this NPC"
@@ -3059,6 +3066,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     `forgotten` rows (their latest at_pt per persona) when the file opens; the first frame a row of its own. It touches
     the store's protocol and schema (en-proto store.hpp, en-store), en-core's store path, core.cpp and core_own.cpp, so
     the Engine session builds it, after the payloads slice; Lore recommended so on 2026-12-04.
+    Built on 2026-12-04 (wip/p1 2049cb5, merged into feat/engine at f1666c3, test fix dcfbc4c; WHY§888, §889): the first
+    frame as meta key `first_frame.<journey>` (not an epoch, nor a row of its own), the first written standing and a
+    JourneyChanged's replacing it; a rollback moves it back to the cut, and a journey taken back whole loses it; Forget's
+    time read back from the `forgotten` rows at open; the core reads both from the file while it is open. A Forget of
+    the whole journey now counts for every persona's motive, in RAM too.
 
 ### S14.2 The roster's first batch
 

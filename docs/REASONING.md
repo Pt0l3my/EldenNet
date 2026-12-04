@@ -908,6 +908,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 883 | 2026-12-04 | In game a code block's line ends in an ellipsis past about 100 characters; the browser scrolls | FACT | #graceui #pages #ai |
 | 884 | 2026-12-04 | A page added to EldenNet's rail moves the fake-game harness's key presses | METHOD | #tests #harness #pages |
 | 885 | 2026-12-04 | A protocol minor's floor alone did not promise that a space's fields reach the GraceUI it names | FACT | #graceui #pages |
+| 886 | 2026-12-04 | The owner accepted the first meetings' ground (B3) as the method on chosen ground | DECIDED | #lore #review #owner |
+| 887 | 2026-12-04 | General ground at spoiler 0 and 1 waits for no check in game | METHOD | #lore #content #spoilers |
+| 888 | 2026-12-04 | P1: the journey's first frame is a meta key, Forget's time the `forgotten` rows | DECIDED | #memory #speak #store |
+| 889 | 2026-12-04 | An open forgets a first frame noted before it | FACT | #memory #store #tests |
 
 ## Entries
 
@@ -12786,3 +12790,49 @@ EDITOR_KEYS, the pause case's live pages)
 - EldenNet's `pages.json` and `settings.json` at minor 22 use nothing newer than 1.22 and pass. Our own converter
   writes the page data, so nothing runs this check for us: when EldenNet raises its floor or takes up a newer field,
   run GraceUI's lint over the page data, or build it with GraceUI's `build.py --build --minor N`.
+
+### 886. The owner accepted the first meetings' ground (B3) as the method on chosen ground
+
+`2026-12-04` · DECIDED · `#lore` `#review` `#owner` · refs: docs/lore/reviews/B3-first-meetings.md, WHY§875, PL12
+
+- The owner on the B3 sheet: "First meeting dox looks good to me, but I take it this is n example of handling with
+  selected content, since there will be many more creatures and places."
+- Read as accepted as written: the seven entries and Kalé's file record `review = "B3-first-meetings"`, and the release
+  lint passes on the shipped content again (KN10). Yes to the second half: B2 and B3 are the method on a small, chosen
+  ground; the kit plans about a hundred subcategory files, each written, checked and reviewed the same way, batch by
+  batch with the characters who link it. A review record, so no O-number. Merged into feat/engine at bc0027b.
+
+### 887. General ground at spoiler 0 and 1 waits for no check in game
+
+`2026-12-04` · METHOD · `#lore` `#content` `#spoilers` · refs: docs/lore/PLAN.md part 14, O173, KN5, S14.1.d
+
+- Only units of spoiler 2 or more (O173: an unverified flag never opens them) and the later personas' stage tracks wait
+  for spike S6's verified flags. General ground at spoiler 0 and 1 is written, linted and reviewed without one.
+- Where the primer marks a general claim level 1 but it names no one and gives nothing away, the entry is level 0,
+  since what is open at every state is level 0 (KN5); the note says so where it does it.
+- B4 (the grassland's neighbours: five entries, 13 units, spoiler 0 but one unit at `runes >= 1`) was built on that
+  footing (feat/lore bbd42ba), pending the owner's answer to its sheet (three questions: whether to name the headland,
+  whether the castle's rising is open from the start, and the plain wording of the common folk's lost wits).
+
+### 888. P1: the journey's first frame is a meta key, Forget's time the `forgotten` rows
+
+`2026-12-04` · DECIDED · `#memory` `#speak` `#store` · refs: WHY§847, MEM§12.14, S14.1.i
+
+- The first flag frame is meta key `first_frame.<journey>` = "<pt> <0|1>" (1: under 60 s of play, or NG+'s start).
+  Not an epoch: a 'journey' epoch made at an open is not the journey's start, and the epochs table's CHECK takes no
+  new reason. The first one written stands; a JourneyChanged's replaces it. An unreadable value counts as none.
+- Forget's time is read back at open as each persona's latest `at_pt` (empty persona: the whole journey), never stored
+  twice. `Opened` carries both; the core reads them from the file while it is open, else from its own RAM.
+- Rollback: a journey left with no epoch loses its key; the current journey's frame moves back to the cut when it lay
+  after it, `at_start` kept, so the base stage's record never claims time the file no longer holds.
+- Found on the way: the core's RAM motive looked up only the persona's own Forget, so a Forget of the whole journey
+  (persona "") never counted. Both paths now take the later of the two.
+
+### 889. An open forgets a first frame noted before it
+
+`2026-12-04` · FACT · `#memory` `#store` `#tests` · refs: WHY§888, en-core store_path
+
+- `StorePath::open` closes first, and a close drops the noted frame, as the core drops `journey_frame_` at the start of
+  a playthrough (forget_flags, then open). So a frame is noted while the file is opening, never before the open.
+- P1's first test noted it before the open and saw nothing go out; the test now notes it between the open and its
+  answer, as the core does, and checks that an earlier note is dropped.
