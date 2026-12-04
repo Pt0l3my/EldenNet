@@ -16,8 +16,10 @@ differ, the designs hold. Nothing here changes a decision; what the proposal lea
   `lexicon/public.toml`, a content lint in `eldennet-engine lint`.
 - **Branches:** code and content on `feat/lore` (from `feat/engine`), documents on `docs/lore` (from
   `design/v1-proposal`); the Engine session merges both.
-- **Built, 2026-12-04:** step 1 (K1 to K6) on `feat/lore`, and B0 and B1 on `docs/lore`. Part 2 says what each
-  slice verified, part 6 what building it left open (points 7 to 12). Step 2 has not begun.
+- **Built, 2026-12-04:** step 1 (K1 to K6) on `feat/lore`, merged by the Engine session the same day; B0, B1 and
+  B2's research notes on `docs/lore`; and M1 on `feat/lore`, which lands after the Engine session's v0.3 slice 13
+  (it changes every prompt golden), with the byte-identity checks run again on the new goldens. Part 2 says what each
+  slice verified, part 6 what building it left open and how the Engine session answered (points 7 to 12).
 
 ## 2. Step 1: the format, the compiler and the lints, on invented fixtures
 
@@ -135,7 +137,8 @@ nothing of why their caravans scattered), `powers/grace` (grace and the Tarnishe
 ## 5. Order, and what others read
 
 K1, K2, K3, K4, K5, K6, with B0 and B1 beside them (documents only); then M1, B2, M2, M3, and the designs folded
-(D1: MEM §5, §6.4, §6.5, §7.4, §12.2, §12.5 and §12.10, NPC §3.1 and §4.5, DESIGN §10.4, as built, on `docs/lore`).
+(D1: MEM §5, §6.4, §6.5, §7.4, §12.2, §12.5 and §12.10, NPC §3.1 and §4.5, DESIGN §10.4, as built, on
+`docs/lore`).
 Each slice is one or two commits; pushes at the end of step 1, after M1, and after M3.
 
 - Step 1 changes `src/en-core`'s knowledge part and adds files; it edits one file outside it, en-core's
@@ -181,3 +184,23 @@ Found while building step 1:
 
 The five other personas at v0.5 (§10 step 3); the roster batch by batch (step 4); C14's derived truth tables and the
 pre-screen's wider lexicon (§9.4); the F11 World tab's units; plugins' entries (O176).
+
+## 8. M1 as built, and the Engine session's answers (2026-12-04)
+
+- **M1.** Kalé's two tie lines are news segments of `knowledge/npcs/kale.toml`, word for word; his persona file and
+  the C11 arm's copy of it lose the two tables. No prompt golden, T2 table or cue table changed, and `known(P)`,
+  block 5b, the since-line and the cue are equal written either way at every fixture state and prior. The
+  Lantern-Keeper has no ties, so his file comes with M2, when it has something to hold. The shipped content has its
+  own unlock golden, `tests/knowledge/golden/unlock.txt`.
+- **Point 7** (a stage that shows only through its knowledge file): as recommended, with M3.
+- **Point 9** (the hash): done in M1. The pack's hash covers the knowledge files, the library's and the NPCs'.
+- **Point 10** (a tie to a persona that is turned off): what an author can fix stays an error; what the player can
+  change never refuses a load. Done in M1 for both forms: the tie is inert, the core warns once, and
+  `lint --knowledge` reports it. The same rule now covers a knowledge file whose NPC the index does not hold (an
+  index laid over the shipped one leaves it unread, as it leaves the persona file; the lint warns, since a slip in an
+  id reads the same).
+- **Point 12** (the probes): done in M1. They read an NPC's own news lines through the engine's reader.
+- **B2's entries** are drafted from the notes and committed as the pilot's persona is: `drafted = "assisted"` and
+  `review = "pending"`, until the owner's review, field by field, gives each its record (PL12). A pending review
+  is no review record, and a release needs one; no lint checks that yet, for personas or for the library, so it is a
+  line for the release lints (K5's `--release`). No working draft is committed.
