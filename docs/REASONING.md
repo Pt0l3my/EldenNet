@@ -952,6 +952,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 927 | 2026-12-04 | One file at 114 of 128 after two batches of general ground: the case for O192's (c) | LIKELY | #lore #cap |
 | 928 | 2026-12-04 | B9: six entries of peoples apart and the land at war; 52 entries in all, linked by nobody yet | FACT | #lore #library |
 | 929 | 2026-12-04 | General ground at spoiler 0 and 1 is nearly written out; the next batches serve the roster's characters | LIKELY | #lore #plan |
+| 930 | 2026-12-04 | A primer claim is asked what holds it like any other: the primer maps what to write, it holds no clause | METHOD | #lore #review #primer |
 
 ## Entries
 
@@ -13286,3 +13287,14 @@ WHY§883, WHY§885, S11.2.de
   game's item names (things); each is a question for the owner when a character needs it (O194).
 - So the next batches are better spent on the first characters' knowledge files than on more ground that nobody
   links: the five v0.5 personas first (S14.1.b), then the roster's first batch (S14.2).
+
+### 930. A primer claim is asked what holds it like any other: the primer maps what to write, it holds no clause
+
+`2026-12-04` · METHOD · `#lore` `#review` `#primer` · refs: docs/lore/reviews/B9-peoples-apart.md, WHY§926
+
+- The Engine's reading of B9 doubted three lines, and Lore reworded all three (feat/lore 4a063f4, merged at e1a2da2): the academy's gates
+  shut to strangers, a horned steed that comes at its rider's whistle, and omens whose horns are cut away soon after
+  birth. Two of the three came from the primer as general-knowledge claims ("sends few of them out", "common folk cast
+  them out").
+- So a primer claim labelled general knowledge is asked "what holds this?" before it becomes a line, as any other
+  clause is. The primer is our map of what to write, not a source that holds a clause.

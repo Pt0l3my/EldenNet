@@ -3147,6 +3147,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     B9 the same day, peoples apart and the land at war: six entries of general ground (15 units; 52 entries), reviewed
     by Lore under O194 and linked by nobody yet (feat/lore dbcbf80, merged at d16f7f8; WHY§928); nothing moves. The
     ground at spoiler 0 and 1 is then nearly written out (WHY§929); Lore turns to the five v0.5 personas' files.
+    Three B9 lines were reworded the same day on the Engine's reading, two of them primer claims (feat/lore 4a063f4,
+    merged at e1a2da2; WHY§930). The owner then freed the personas' names and titles (O196): the persona keeps the
+    title apart from the name, the prompt says which is which, and the speaker chooses. Next, Boc's persona as an
+    unbound draft so his knowledge file loads (the Engine, with O196's title and, once decided, O193's fields).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
