@@ -72,11 +72,12 @@ def main():
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--release")
     # A release refuses a review that is still to come (KN10). B2's and B3's sixteen entries and the Lantern-Keeper's
     # file carry the owner's review of 2026-12-04; B4's six entries and B5's five, and Kalé's file since it links them, wait.
-    # When a batch's sheet is answered this expects none; test_units_lint.cpp holds the refusal itself.
+    # So do the seven of B2's and B3's whose texts N1 reworded with the map's names (O191): places/limgrave's and
+    # places/stormhill's. When a batch's sheet is answered this expects fewer; test_units_lint.cpp holds the refusal.
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
     b4 = ("weeping_peninsula", "soldiery", "commoners", "nobles", "misbegotten", "shattering", "npcs/kale",
-          "liurnia", "caelid", "beasts/")
-    need(code == 1 and len(waits) == 12 and "12 errors" in out and all(any(k in line for k in b4) for line in waits),
+          "liurnia", "caelid", "beasts/", "places/limgrave", "places/stormhill")
+    need(code == 1 and len(waits) == 19 and "19 errors" in out and all(any(k in line for k in b4) for line in waits),
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
