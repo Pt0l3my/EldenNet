@@ -4904,7 +4904,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 25, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 26, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -5468,7 +5468,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 25,
+    need(d["report"] == "lodestar" and d["schema"] == 26,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -5595,7 +5595,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 25,
+    need(d["report"] == "lodestar" and d["schema"] == 26,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -5733,7 +5733,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 25,
+    need(d["report"] == "lodestar" and d["schema"] == 26,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -5867,7 +5867,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 25,
+    need(d["report"] == "lodestar" and d["schema"] == 26,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6018,7 +6018,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 25,
+    need(d["report"] == "lodestar" and d["schema"] == 26,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6157,7 +6157,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 25,
+    need(d["report"] == "lodestar" and d["schema"] == 26,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -6306,6 +6306,173 @@ case("launcher-eldennet-read-menus", LBASE + ["--no-steam-check", "--game", "{ga
           "characters near. The watch of listed fields tells the menu's numbers and each change's time, the count "
           "of loading screens by its rises, and the player's own fields as counts; the reader tells the count and "
           "the ride state through the layout; the scan sets each state against every other phase")
+
+
+def check_read_camera(result):
+    """The camera (--read-plan 7; the twenty-fifth read-only round): twenty-eight tasks and thirteen marks, with
+    forty characters near. Three menus open in turn, the player mounted twice; the camera stands still, turns once
+    round, looks up and down, and follows the player's walk; one near character is a summon for a while and its
+    handle stands in the roster's list; another is an invader. The reader tells the open kinds and the ride state
+    through the layout; the search finds the camera's matrix and counts what it does; the near characters' types
+    are counted by value; and the other search notes where the summon's handle is listed."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=28, plan=7)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=7, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="phase_scan", made=1, player=1, statics=0)
+    failures += any_line(result, "ELDENNET", "read", stage="field_watch", made=1, fields=8)
+    failures += any_line(result, "ELDENNET", "read", stage="seeks", camera=1, handles=1)
+    failures += any_line(result, "ELDENNET", "read", stage="gathered", word=0x1555555, mark=13)
+    failures += any_line(result, "LAUNCHER", "gathered", word=0x1555555)
+    failures += any_line(result, "LAUNCHER", "gathered", line=1, usable=1, report_failed=0)
+    said = {}
+    for e in result.events("ELDENNET", "read"):
+        if e.get("stage") != "gathered":
+            continue
+        word = int(e.get("word", "0"))
+        for mark in range(1, 14):
+            verdict = (word >> (2 * (mark - 1))) & 3
+            if verdict != 0:
+                need(said.setdefault(mark, verdict) == verdict,
+                     "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures + ["no lodestar-found.json in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 26,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    world = d.get("world") or {}
+    spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
+    # The reader through the layout: the open kinds something in the three menus' spans and in no span after
+    # them; the ride state in the two mounts' spans; a character of another type near in the last two spans alone.
+    need(world.get("open_frames", 0) >= 150 and all(spans["open_set_by"][k] >= 5 for k in (2, 3, 4)) and
+         sum(spans["open_set_by"][5:]) == 0 and spans["open_set_by"][0] == 0,
+         "the reader on the open kinds: frames %s set %s" % (world.get("open_frames"), spans["open_set_by"]), failures)
+    need(world.get("ride_frames", 0) >= 150 and spans["ride_set_by"][5] >= 5 and spans["ride_set_by"][6] >= 5 and
+         sum(spans["ride_set_by"][:4]) == 0 and sum(spans["ride_set_by"][7:]) == 0,
+         "the reader on the ride state: frames %s set %s" % (world.get("ride_frames"), spans["ride_set_by"]), failures)
+    need(spans["odd_kind_by"][12] >= 3 and spans["odd_kind_by"][13] >= 3 and sum(spans["odd_kind_by"][:11]) == 0,
+         "the reader on a character of another type near: %s" % spans["odd_kind_by"], failures)
+    # The watch, from the title screen on: the menus' number nothing there, then the three menus' own numbers.
+    watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
+    listed = {(w["target_is"], w["id"], w["offset"], w["bit_of"]): w for w in watch["watch_fields"]}
+    menu = listed.get(("static", 1010, 0x1C, 32)) or {}
+    need(len(listed) == 8 and menu.get("values_told") == [0, 16, 256, 80] and
+         menu.get("change_to") == [16, 0, 256, 0, 80, 0] and (menu.get("field_looks_by") or [0])[0] >= 20 and
+         (menu.get("set_by") or [1])[0] == 0,
+         "the watch on the menus' number: %d fields, %s" % (len(listed), {k: menu.get(k) for k in (
+             "values_told", "change_to", "field_looks_by", "set_by")}), failures)
+    # The camera's matrix: one candidate, behind the eye rig's pointer, as rows; it looks at the player from
+    # behind, turns once round to the right in the turn's span, swings up and down in the look's, and moves with
+    # the player in the walk's. The field of view and the aspect just after it keep still.
+    seek = d.get("camera_seek") or {"camera_candidates": []}
+    rows = [c for c in seek["camera_candidates"] if not c["own"] and c["via_word"] == 0x8 and c["offset"] == 0 and
+            not c["columns"] and not c["inverse"]]
+    need(len(seek["camera_candidates"]) == 1 and len(rows) == 1 and seek.get("searches", 0) >= 2 and
+         25 <= seek.get("seek_looks", 0) <= 40,
+         "the camera's candidates: %s (searches %s, looks %s)" % (
+             [(c["own"], c["via_word"], c["offset"], c["columns"]) for c in seek["camera_candidates"]],
+             seek.get("searches"), seek.get("seek_looks")), failures)
+    c = rows[0] if rows else {}
+    by = {k: c.get(k) or [0] * 16 for k in ("seek_looks_by", "turn_plus_by", "turn_minus_by", "round_plus_by",
+                                              "round_minus_by", "rose_by", "fell_by", "swung_by", "moved_by",
+                                              "follows_by")}
+    looks = c.get("seek_looks", 0)
+    # (Looked at in the camera's four steps alone: some thirty-two seconds.)
+    need(25 <= looks <= 40 and sum(by["seek_looks_by"][:7]) == 0 and sum(by["seek_looks_by"][11:]) == 0 and
+         c.get("shaped") == looks and c.get("near_player") == looks and c.get("towards") == looks and
+         c.get("away") == 0 and c.get("cross_plus") == looks and c.get("cross_minus") == 0 and
+         c.get("up_level", 0) >= looks - 8 and c.get("still_fractions") == [0x40, 0x44] and
+         c.get("still_classes") == [2, 3],
+         "the camera's frame: %s" % {k: c.get(k) for k in ("seek_looks", "shaped", "near_player", "towards", "away",
+                                                           "cross_plus", "cross_minus", "up_level",
+                                                           "still_fractions")}, failures)
+    need(by["turn_plus_by"][8] >= 4 and by["turn_minus_by"][8] == 0 and by["round_plus_by"][8] == 1 and
+         sum(by["round_plus_by"]) == 1 and sum(by["round_minus_by"]) == 0 and by["turn_plus_by"][7] == 0,
+         "the camera's turn: plus %s minus %s round %s" % (by["turn_plus_by"], by["turn_minus_by"], by["round_plus_by"]),
+         failures)
+    need(by["rose_by"][9] >= 1 and by["fell_by"][9] >= 2 and by["swung_by"][9] == 1 and sum(by["swung_by"]) == 1,
+         "the camera's look up and down: rose %s fell %s swung %s" % (by["rose_by"], by["fell_by"], by["swung_by"]),
+         failures)
+    need(by["moved_by"][10] >= 3 and by["follows_by"][10] == by["moved_by"][10] and by["moved_by"][7] == 0 and
+         by["moved_by"][9] == 0 and
+         all(by["seek_looks_by"][k] >= 5 for k in (7, 8, 9, 10)),
+         "the camera with the player's walk: moved %s follows %s looks %s" % (
+             by["moved_by"], by["follows_by"], by["seek_looks_by"]), failures)
+    # The near characters' types, by value: 5 all the run, 19 around the spirit's span, 8 around the invader's.
+    handles = d.get("handle_seek") or {"handle_candidates": [], "near_kinds": []}
+    kinds = {k["kind_value"]: k for k in handles["near_kinds"]}
+    need(sorted(kinds) == [5, 8, 19] and kinds[5]["sightings"] >= 3000 and
+         sum(kinds[19]["sightings_by"][:11]) == 0 and kinds[19]["sightings_by"][12] >= 3 and
+         sum(kinds[8]["sightings_by"][:12]) == 0 and kinds[8]["sightings_by"][13] >= 3,
+         "the near characters' types: %s" % {v: (k["sightings"], k["sightings_by"]) for v, k in kinds.items()}, failures)
+    # Where the spirit is listed: its handle at the start of the list behind the roster's 0x48, in the spirit's
+    # spans alone; and its address in the near list (behind 0x10), which lists every character near.
+    listed_at = [t for t in handles["handle_candidates"] if not t["own"] and t["via_word"] == 0x48 and
+                 t["offset"] == 0 and not t["holds_address"]]
+    need(handles.get("seeks", 0) >= 6 and len(listed_at) == 1 and listed_at[0]["seek_hits"] >= 3 and
+         sum(listed_at[0]["seek_hits_by"][:11]) == 0 and sum(listed_at[0]["seek_hits_by"][13:]) == 0 and
+         any(t["via_word"] == 0x10 and t["holds_address"] for t in handles["handle_candidates"]),
+         "where the spirit is listed: seeks %s, %s" % (handles.get("seeks"), [
+             (t["own"], t["via_word"], t["offset"], t["holds_address"], t["seek_hits"])
+             for t in handles["handle_candidates"]][:10]), failures)
+    # The scan by phases, without the statics: mounted in the player's object; the summons' count in the roster.
+    scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
+    targets = scan["phase_targets"]
+    patterns = {p["phase_pattern"]: p for p in scan["patterns"]}
+
+    def fits(word, **want):
+        out = []
+        for r in (patterns.get(word) or {}).get("fit_rows", []):
+            t = targets[r >> 26] if (r >> 26) < len(targets) else {}
+            row = {"target_is": t.get("target_is"), "id": t.get("id"), "offset": (r >> 9) & 0x1FFFF,
+                   "whole_field": bool(r & 1), "off_zero": bool(r & 4)}
+            if all(row.get(k) == v for k, v in want.items()):
+                out.append(row)
+        return out
+    copies = scan.get("phase_copies") or [0] * 16
+    need(all(c >= 30 for c in copies[:13]) and scan.get("phase_late") == [0] * 16,
+         "the scan's copies by phase: %s late %s" % (copies, scan.get("phase_late")), failures)
+    need(fits("mounted", target_is="player", offset=0x68, whole_field=True, off_zero=True) and
+         fits("menu_open", id=1010, offset=0xC, whole_field=True) and
+         fits("summoned", id=1006, offset=0x50, whole_field=True, off_zero=True) and
+         patterns["summoned"]["whole_fits"] <= 3 and patterns["place"]["tried_on"] == 0,
+         "the scan's fits: mounted %s, summoned %s" % (fits("mounted")[:6], fits("summoned")[:6]), failures)
+    text = open(report).read()
+    need("6100100" not in text, "a place's id is written in the report", failures)
+    size = os.path.getsize(report)
+    need(size < 1024 * 1024, "the report: %d bytes" % size, failures)
+    failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
+         "the round could not write its report at some time", failures)
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-camera", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                               "--read", "--read-plan", "7", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--wide-leads", "--menu-spans", "18,34,42,58,66,82", "--menu-kinds", "16,256,80",
+          "--mount-spans", "91,106,115,131", "--camera-follow", "--cam-turn", "154,159", "--cam-look", "162,167",
+          "--walk-from-s", "171", "--walk-to-s", "175", "--summon-span", "181,198", "--invader-span", "196,214",
+          "--retitle-at-s", "230", "--retitle-for-s", "100", frames=15000),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
+     # A task of eight seconds takes the launcher some 8.1, so the thirteen marks come, in the fake game's seconds
+     # of the world, at about 5.6, 21.8, 46.2, 70.5, 94.8, 119.1, 143.5, 151.6, 159.7, 167.8, 175.9, 184.0 and
+     # 200.3. The three menus are open from 18, 42 and 66 for sixteen seconds each; the player is mounted from 91
+     # and from 115 for fifteen. The marks come up to a second and a half later than that from run to run (more in
+     # a Debug build), so each of the camera's steps keeps clear of its span's two marks by that and more: the
+     # camera turns from 154 to 159, looks up and down from 162 to 167, and the player walks from 171 to 175; the sixth character is a summon from 181 to 198 and the seventh an invader
+     # from 196 to 214.
+     prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
+     check=check_read_camera,
+     what="the twenty-fifth round: three menus, two mounts, the camera's four steps, a spirit and an invader, with "
+          "forty characters near. The reader tells the open kinds and the ride state through the layout; the search "
+          "finds the camera's matrix and counts its turn, its look and its walk; the near characters' types are "
+          "counted by value, and the spirit's handle is found in the roster's list")
 
 
 def report_in_the_way(paths):

@@ -180,9 +180,9 @@ fields = { handle = { off = 0x0, ty = "handle", group = "ui" }, name_id = { off 
 [class.menus]
 rtti = "FG::MenuDeskImp"
 singleton = "MenuDesk"
-copy_size = 0x18
+copy_size = 0x20
 status = "confirmed"
-fields = { screen_state = { off = 0xC, ty = "i32", group = "ui", enum = "screen" }, popup = { off = 0x10, ty = "ptr", group = "ui" } }
+fields = { screen_state = { off = 0xC, ty = "i32", group = "ui", enum = "screen" }, popup = { off = 0x10, ty = "ptr", group = "ui" }, open_kinds = { off = 0x1C, ty = "u32", group = "ui" } }
 
 [class.popup]
 copy_size = 0x8

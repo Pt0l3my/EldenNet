@@ -457,3 +457,36 @@ TEST_CASE("tasks: the menus (plan 6): fifteen marks, each followed by ten second
   CHECK(seconds == 208);
 }
 
+TEST_CASE("tasks: the camera (plan 7): thirteen marks, the camera's four steps timed and each ending with one") {
+  const std::vector<Task> tasks = read_tasks(7);
+  REQUIRE(tasks.size() == 28);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0, timed_marks = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    const Task& t = tasks[i];
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    if (t.kind == TaskKind::Do) {
+      CHECK_FALSE(t.button.empty());
+      CHECK(t.mark);
+      // What follows a confirmation: a timed task of ten seconds or more in which the state still holds.
+      REQUIRE(i + 1 < tasks.size());
+      CHECK(tasks[i + 1].kind == TaskKind::Wait);
+      CHECK(tasks[i + 1].seconds >= 10);
+    } else if (t.kind == TaskKind::Wait && t.mark) {
+      ++timed_marks;
+      CHECK(t.title.rfind("Camera ", 0) == 0);  // the camera's steps alone end with a mark
+      CHECK(t.seconds >= 10);
+    }
+  }
+  CHECK(marks == 13);
+  CHECK(marks <= en::proto::watch::kGatherMarks);
+  CHECK(timed_marks == 4);
+  CHECK(seconds == 196);
+}
+

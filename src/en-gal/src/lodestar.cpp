@@ -863,11 +863,12 @@ constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "addre
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
 // The scan by phases: what a target is, and the round's patterns (the twenty-second round's, in its order).
 constexpr std::array<std::string_view, 3> kPhaseTarget = {"static", "player", "part"};
-constexpr std::array<std::string_view, 10> kPhasePattern = {"menu_open",           "mounted",
+constexpr std::array<std::string_view, 12> kPhasePattern = {"menu_open",           "mounted",
                                                             "locked_on",           "loadings",
                                                             "place",               "mounted_elsewhere",
                                                             "locked_on_elsewhere", "menu_open_elsewhere",
-                                                            "loadings_elsewhere",  "other"};
+                                                            "loadings_elsewhere",  "summoned",
+                                                            "invaded",             "other"};
 constexpr std::array<std::string_view, 7> kCheck = {"is",         "equal",   "with_player", "block",
                                                     "bits_equal", "changed", "bit_at_zero"};
 constexpr std::array<std::string_view, 9> kRefusal = {"unreadable",    "static_section", "static_alignment",
@@ -977,7 +978,7 @@ constexpr auto kKeys = std::to_array<Key>({
     AU("level_changes_by"), AU("hp_most_changes_by"), AU("fp_most_changes_by"), AU("stamina_most_changes_by"),
     U("lock_frames"), AU("lock_set_by"), AU("lock_fields_by"), AU("lock_near_by"),
     AU("fp_low_by"), AU("stamina_low_by"), U("load_frames"), AU("load_rose_by"), AU("load_other_by"),
-    U("ride_frames"), AU("ride_set_by"), U("ride_values"),
+    U("ride_frames"), AU("ride_set_by"), U("ride_values"), U("open_frames"), AU("open_set_by"), AU("odd_kind_by"),
     // The sheet scan (in game). `first` and `last` under `numbers` are numbers of the tester's own character,
     // written with the owner's word (O122); no key holds a text, and a run that reads as one is told by its place.
     O("sheet"), B("sheet_classed"), B("sheet_is_first"), B("sheet_is_second"), AO("sheets"), W("sheet_of", kSheetOf),
@@ -1006,12 +1007,24 @@ constexpr auto kKeys = std::to_array<Key>({
     O("field_watch"), U("fast_passes"), U("slow_passes"), AU("mark_ms"), AO("watch_fields"), U("bit_of"), B("fast"),
     U("field_looks"), U("set_looks"), U("changed_looks"), U("rose_by_one"), AU("field_looks_by"), AU("set_by"),
     AU("changed_by"), U("values_seen"), AU("values_told"), AU("change_ms"), AU("change_to"),
+    // The search for the camera's matrix (in game): where a candidate lies, and counts of looks; no axis, no
+    // position, no angle.
+    O("camera_seek"), U("searches"), U("objects_copied"), U("seek_looks"), U("without_player"),
+    AO("camera_candidates"), B("own"), U("via_word"), B("columns"), B("inverse"), U("shaped"), U("near_player"),
+    U("towards"),
+    U("away"), U("up_level"), U("cross_plus"), U("cross_minus"), AU("seek_looks_by"), AU("turn_plus_by"),
+    AU("turn_minus_by"), AU("round_plus_by"), AU("round_minus_by"), AU("rose_by"), AU("fell_by"), AU("swung_by"),
+    AU("moved_by"), AU("follows_by"), AU("still_fractions"), AU("still_classes"),
+    // The search for where some near characters are listed, and the near characters' types (in game): places,
+    // counts, and the types' own values.
+    O("handle_seek"), U("seeks"), AU("seeks_by"), AO("handle_candidates"), B("holds_address"), U("seek_hits"),
+    AU("seek_hits_by"), AO("near_kinds"), U("kind_value"), U("sightings"), AU("sightings_by"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 25, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 26, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2049,6 +2062,9 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("ride_frames", f.ride_frames);
     numbers(w, "ride_set_by", f.ride_set_by);
     w.number("ride_values", f.ride_values);
+    w.number("open_frames", f.open_frames);
+    numbers(w, "open_set_by", f.open_set_by);
+    numbers(w, "odd_kind_by", f.odd_kind_by);
     w.end_object();
   }
 
@@ -2198,6 +2214,77 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       numbers(w, "values_told", t.values);
       numbers(w, "change_ms", t.change_ms);
       numbers(w, "change_to", t.change_to);
+      w.end_object();
+    }
+    w.end_array();
+    w.end_object();
+  }
+
+  if (found.camera) {
+    const CameraFound& f = *found.camera;
+    w.begin_object("camera_seek");
+    w.number("searches", f.searches);
+    w.number("objects_copied", f.objects);
+    w.number("seek_looks", f.looks);
+    w.number("without_player", f.without_player);
+    w.begin_array("camera_candidates");
+    for (const CameraTold& t : f.candidates) {
+      w.begin_object();
+      w.boolean("own", t.own);
+      w.number("via_word", t.via);
+      w.number("offset", t.offset);
+      w.boolean("columns", t.columns);
+      w.boolean("inverse", t.inverse);
+      w.number("seek_looks", t.looks);
+      w.number("shaped", t.shaped);
+      w.number("near_player", t.nearby);
+      w.number("towards", t.towards);
+      w.number("away", t.away);
+      w.number("up_level", t.up_level);
+      w.number("cross_plus", t.cross_plus);
+      w.number("cross_minus", t.cross_minus);
+      numbers(w, "seek_looks_by", t.looks_by);
+      numbers(w, "turn_plus_by", t.turn_plus_by);
+      numbers(w, "turn_minus_by", t.turn_minus_by);
+      numbers(w, "round_plus_by", t.round_plus_by);
+      numbers(w, "round_minus_by", t.round_minus_by);
+      numbers(w, "rose_by", t.rose_by);
+      numbers(w, "fell_by", t.fell_by);
+      numbers(w, "swung_by", t.swung_by);
+      numbers(w, "moved_by", t.moved_by);
+      numbers(w, "follows_by", t.follows_by);
+      numbers(w, "still_fractions", t.still_fractions);
+      numbers(w, "still_classes", t.still_classes);
+      w.end_object();
+    }
+    w.end_array();
+    w.end_object();
+  }
+
+  if (found.handles) {
+    const HandleFound& f = *found.handles;
+    w.begin_object("handle_seek");
+    w.number("seeks", f.seeks);
+    numbers(w, "seeks_by", f.seeks_by);
+    w.number("objects_copied", f.objects);
+    w.begin_array("handle_candidates");
+    for (const HandleTold& t : f.candidates) {
+      w.begin_object();
+      w.boolean("own", t.own);
+      w.number("via_word", t.via);
+      w.number("offset", t.offset);
+      w.boolean("holds_address", t.address);
+      w.number("seek_hits", t.hits);
+      numbers(w, "seek_hits_by", t.hits_by);
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("near_kinds");
+    for (const KindTold& k : found.kinds) {
+      w.begin_object();
+      w.number("kind_value", k.value);
+      w.number("sightings", k.sightings);
+      numbers(w, "sightings_by", k.sightings_by);
       w.end_object();
     }
     w.end_array();

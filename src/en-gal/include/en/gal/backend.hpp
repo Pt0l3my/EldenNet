@@ -193,6 +193,21 @@ class ErBackend final : public proto::GameBackend {
     // where the layout binds it: leads, for the caller to count and to see change, and to tell no value of.
     std::optional<std::uint32_t> load_counter;
     std::optional<std::uint32_t> ride;
+    // Which kinds of the game's menus are up (the twenty-fifth round), as read where the layout binds it: a lead,
+    // a set of bits; nothing with no menu up.
+    std::optional<std::uint32_t> open_kinds;
+    // The near characters one by one (the twenty-fifth round), in a call that reads their fields: each one's type
+    // as read, its handle and where its object lies, for the caller to count the types and to look for where the
+    // game lists some of them. The caller tells no handle and no address.
+    struct NearOne {
+      std::uint64_t handle = 0;
+      std::uint64_t at = 0;
+      std::uint32_t type = 0;
+      bool has_type = false;
+    };
+    static constexpr std::size_t kNearOnes = 48;
+    std::array<NearOne, kNearOnes> near_ones{};
+    std::uint32_t near_one_n = 0;
     // The save data's count of deaths, where the layout binds it, in every call that reads the save data's object.
     // The caller is to tell no more of it than whether it was there and how it changed.
     std::optional<std::uint32_t> deaths;
