@@ -5,6 +5,12 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-04 `pilot_late` fnv1a64:57d8c6a71c8440e9: block 7 gains its knowledge lines (proposal 0006 step 2, M2): the
+  pilot's three `always` units and, for talk of the woods to the east, three by topic (279/280); no other block moves.
+- 2026-12-04 `pilot_middle` fnv1a64:50cb3db3d2ae9506: block 7 gains its knowledge lines (M2): three `always` units and
+  three by topic for talk of the road (276/280); no other block moves.
+- 2026-12-04 `pilot_start` fnv1a64:4fbd41e2d3d3e113: block 7 gains its knowledge lines (M2): three `always` units and,
+  for "What do you sell here?", two by topic, the third trimmed to the block's 280 (256/280); no other block moves.
 - 2026-12-04 `crowded_regen` fnv1a64:22680f0374291c39: block 11 opens with the Recall ask (O181: one line beginning
   "Recall:", what the Tarnished's line takes for granted and whether the memory above holds it, then the reply), 56
   tokens more, and its cap rises from 70 to 130 (123/130 with its tic note and the promise reminder); block 6's cap

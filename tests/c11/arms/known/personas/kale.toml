@@ -56,9 +56,7 @@ deflection = "Turns an unwanted question toward trade, the road or the weather."
 openers = ["Ah", "Well"]
 tics = [ { text = "Advice costs nothing; the rest costs runes", max_per_conversation = 1 } ]
 
-[knowledge]                         # KB keys for block 7: the KB and its entries come with v0.3 (MEM §5)
-always = ["kb.kale.self", "kb.world.tarnished_basic", "kb.limgrave.roads"]
-topics = ["kb.limgrave.east_woods_howl", "kb.limgrave.castle_on_the_cliffs", "kb.kale.road_trade"]
+# What he knows beyond this file is in knowledge/npcs/ (proposal 0006): block 7's lines and his own news lines.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ah, a customer. Come in out of the wind.", "Well, another traveller. Mind the stones.", "Looking to trade? I've a little of most things."]
@@ -70,17 +68,8 @@ news = "eager"                      # O30: he listens for news (MEM §12.13); co
 skip = ["kale.asleep: purpose unknown (+17, FACT label, ER07 §4.2)"]
 sleep_leads = ["+17"]               # open until S6 settles it (W13; NPC §3.6): no own-initiative line meanwhile
 
-[[awareness.tie]]                   # his own line for the falling star; the certainty comes from the sky
-item    = "w:star_fallen"
-spoiler = 1
-lexicon = []
-line    = "Something came down out of the sky and shook the land. Nobody on the road can say what it means."
-
-[[awareness.tie]]                   # his own line for the castle's fall; the certainty comes from his ground
-item    = "w:castle_fallen"
-spoiler = 1
-lexicon = []
-line    = "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead."
+# His own lines for news (the falling star, the castle's fall) are news segments of knowledge/npcs/kale.toml
+# (proposal 0006 §4.1), which known(P) reads as it read the ties that stood here.
 
 [[stages]]
 id = "at_the_church"

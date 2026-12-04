@@ -91,7 +91,7 @@ TEST_CASE("K3: a unit carries its segment's route, the library's topics and the 
   const UnitsWorld w = units_world();
   const std::vector<OpenUnit> fresh = open_at(w, "test_tollwarden", units_state(w, "fresh"));
   // In the file's order: each segment's own text and parts, then what it links.
-  CHECK(ids(fresh) == std::vector<std::string>{"post", "lore.places.limgrave.toll_bridge", "lore.places.limgrave.toll_bridge#watch",
+  CHECK(ids(fresh) == std::vector<std::string>{"post", "lore.things.test_bridge.toll_bridge", "lore.things.test_bridge.toll_bridge#watch",
                                                "lore.peoples.tollfolk.wardens#trade", "lore.figures.strangers.waiting_stranger",
                                                "keeper"});
   const OpenUnit* post = find(fresh, "post");
@@ -101,7 +101,7 @@ TEST_CASE("K3: a unit carries its segment's route, the library's topics and the 
   CHECK(post->priority == 80);
   CHECK_FALSE(post->library);
   CHECK(post->text == "The toll at the bridge is two coins for a traveller and four for a cart.");
-  const OpenUnit* watch = find(fresh, "lore.places.limgrave.toll_bridge#watch");
+  const OpenUnit* watch = find(fresh, "lore.things.test_bridge.toll_bridge#watch");
   REQUIRE(watch != nullptr);
   CHECK(watch->via == "bridge");
   CHECK(watch->library);
@@ -124,7 +124,7 @@ TEST_CASE("K3: one part, three versions: the last that holds is given, and a lat
   const UnitsWorld w = units_world();
   const auto watch_at = [&](const FlagState& fs) {
     const std::vector<OpenUnit> open = open_at(w, "test_stake", fs);
-    const OpenUnit* u = find(open, "lore.places.limgrave.toll_bridge#watch");
+    const OpenUnit* u = find(open, "lore.things.test_bridge.toll_bridge#watch");
     REQUIRE(u != nullptr);
     return *u;
   };
@@ -144,8 +144,8 @@ TEST_CASE("K3: one part, three versions: the last that holds is given, and a lat
   CHECK(u.version == 0);
   // No frame at all: every unit whose chain needs a flag is shut, and what holds at every state is open.
   const std::vector<OpenUnit> none = open_at(w, "test_stake", w.knowledge.unread());
-  CHECK(ids(none) == std::vector<std::string>{"road", "lore.places.limgrave.toll_bridge#watch", "hope"});
-  CHECK(find(none, "lore.places.limgrave.toll_bridge#watch")->version == 0);
+  CHECK(ids(none) == std::vector<std::string>{"road", "lore.things.test_bridge.toll_bridge#watch", "hope"});
+  CHECK(find(none, "lore.things.test_bridge.toll_bridge#watch")->version == 0);
 
   // A persona that has the capital's news is given the third: the same file, with the news as its own.
   const UnitsWorld knowing = units_world_with([](std::vector<ContentFile>& files) {
@@ -154,7 +154,7 @@ TEST_CASE("K3: one part, three versions: the last that holds is given, and a lat
     }
   });
   const std::vector<OpenUnit> open = open_at(knowing, "test_stake", units_state(knowing, "ashen"));
-  const OpenUnit* third = find(open, "lore.places.limgrave.toll_bridge#watch");
+  const OpenUnit* third = find(open, "lore.things.test_bridge.toll_bridge#watch");
   REQUIRE(third != nullptr);
   CHECK(third->version == 2);
   CHECK(third->spoiler == 3);
@@ -162,7 +162,7 @@ TEST_CASE("K3: one part, three versions: the last that holds is given, and a lat
   // With the ash unverified, that persona keeps the second.
   const std::vector<OpenUnit> lead =
       open_at(knowing, "test_stake", unverified(knowing, units_state(knowing, "ashen"), "boss.maliketh"));
-  CHECK(find(lead, "lore.places.limgrave.toll_bridge#watch")->version == 1);
+  CHECK(find(lead, "lore.things.test_bridge.toll_bridge#watch")->version == 1);
 }
 
 TEST_CASE("K3: a spoiler-2 unit opens by a verified criterion alone, whatever else its list holds") {
@@ -180,7 +180,7 @@ TEST_CASE("K3: a spoiler-2 unit opens by a verified criterion alone, whatever el
 
 TEST_CASE("K3: a stand-in shows in the library unit's place while it is open, and never opens it") {
   const UnitsWorld w = units_world();
-  const char* watch = "lore.places.limgrave.toll_bridge#watch";
+  const char* watch = "lore.things.test_bridge.toll_bridge#watch";
   std::vector<OpenUnit> open = open_at(w, "test_tollwarden", units_state(w, "fresh"));
   CHECK(find(open, watch) != nullptr);
   CHECK(find(open, "watch_view") == nullptr);
@@ -191,7 +191,7 @@ TEST_CASE("K3: a stand-in shows in the library unit's place while it is open, an
   CHECK(view->certainty == Certainty::Belief);
   CHECK(view->text == "The castle's men will be back on the bridge before the season turns.");
   // The entry's other parts are not hidden: the stand-in names one part.
-  CHECK(find(open, "lore.places.limgrave.toll_bridge") != nullptr);
+  CHECK(find(open, "lore.things.test_bridge.toll_bridge") != nullptr);
   // The other NPC, with no stand-in, is given the library's unit.
   CHECK(find(open_at(w, "test_stake", units_state(w, "after_godrick")), watch) != nullptr);
 
@@ -199,12 +199,12 @@ TEST_CASE("K3: a stand-in shows in the library unit's place while it is open, an
   const UnitsWorld whole = units_world_with([](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {
       if (f.path != "knowledge/npcs/test_tollwarden.toml") continue;
-      const std::string from = "over      = \"lore.places.limgrave.toll_bridge#watch\"";
-      f.text.replace(f.text.find(from), from.size(), "over      = \"lore.places.limgrave.toll_bridge\"");
+      const std::string from = "over      = \"lore.things.test_bridge.toll_bridge#watch\"";
+      f.text.replace(f.text.find(from), from.size(), "over      = \"lore.things.test_bridge.toll_bridge\"");
     }
   });
   open = open_at(whole, "test_tollwarden", units_state(whole, "two_runes"));
-  for (const OpenUnit& u : open) CHECK(u.id.rfind("lore.places.limgrave.toll_bridge", 0) != 0);
+  for (const OpenUnit& u : open) CHECK(u.id.rfind("lore.things.test_bridge.toll_bridge", 0) != 0);
   CHECK(find(open, "watch_view") != nullptr);
 }
 
@@ -213,9 +213,9 @@ TEST_CASE("K3: a link sits in a part, and takes the part's criteria too") {
   const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
     for (ContentFile& f : files) {
       if (f.path != "knowledge/npcs/test_tollwarden.toml") continue;
-      const std::string from = "link      = [\"lore.places.limgrave.toll_bridge\", \"lore.peoples.tollfolk.wardens#trade\"]";
+      const std::string from = "link      = [\"lore.things.test_bridge.toll_bridge\", \"lore.peoples.tollfolk.wardens#trade\"]";
       f.text.replace(f.text.find(from), from.size(),
-                     "link      = [\"lore.places.limgrave.toll_bridge\"]\n  [[segment.part]]\n  id = \"folk\"\n"
+                     "link      = [\"lore.things.test_bridge.toll_bridge\"]\n  [[segment.part]]\n  id = \"folk\"\n"
                      "  when = [\"knows('queen_fallen')\"]\n  spoiler = 1\n  link = [\"lore.peoples.tollfolk.wardens\"]");
     }
   });
@@ -238,7 +238,7 @@ TEST_CASE("K3: the links' own rules are refused in fixed words") {
   const std::string warden = "knowledge/npcs/test_tollwarden.toml";
   // The same unit by two links: an entry with every part, and one of its parts again.
   auto errors = units_errors_with(warden, "\"lore.peoples.tollfolk.wardens#trade\"]",
-                                  "\"lore.peoples.tollfolk.wardens#trade\", \"lore.places.limgrave.toll_bridge#watch\"]");
+                                  "\"lore.peoples.tollfolk.wardens#trade\", \"lore.things.test_bridge.toll_bridge#watch\"]");
   CHECK_MESSAGE(any_has(errors, "segment[1].link[2]: links a unit of the library this file already links"), joined(errors));
   // An NPC never links the entry that tells of it.
   errors = units_errors_with("knowledge/npcs/test_stake.toml", "link      = [\"lore.history.test_age.burning\"]",

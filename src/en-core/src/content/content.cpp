@@ -549,6 +549,8 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
   for (const auto& [path, f] : by_path) {
     if (path.rfind(kLayerFolder, 0) == 0) continue;
     if (path != kPersonaIndexPath && path.rfind("personas/", 0) != 0 && path != kDisablePath) {
+      // The knowledge files (units.hpp) change what a prompt holds, as a persona file does: in the hash, by path.
+      if (path.rfind("knowledge/", 0) == 0) hash_file(*f);
       pack.others.push_back(ContentFile{path, f->text, f->origin});
     }
   }

@@ -1,0 +1,496 @@
+# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
+# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
+# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+
+== kale @ after_godrick
+news - rumour s1 text castle
+    Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s1 text lore.places.limgrave.east_woods#well
+    An old well in the woods goes down further than a well should.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the castle's bridge is gone from it.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== kale @ after_mohg
+news - fact s1 text star
+    Something came down out of the sky and shook the land. Nobody on the road can say what it means.
+news - rumour s1 text castle
+    Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s1 text lore.places.limgrave.east_woods#well
+    An old well in the woods goes down further than a well should.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the castle's bridge is gone from it.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== kale @ after_morgott
+news - fact s1 text star
+    Something came down out of the sky and shook the land. Nobody on the road can say what it means.
+news - rumour s1 text castle
+    Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s1 text lore.places.limgrave.east_woods#well
+    An old well in the woods goes down further than a well should.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the castle's bridge is gone from it.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== kale @ after_radahn
+news - fact s1 text star
+    Something came down out of the sky and shook the land. Nobody on the road can say what it means.
+news - rumour s1 text castle
+    Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s1 text lore.places.limgrave.east_woods#well
+    An old well in the woods goes down further than a well should.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the castle's bridge is gone from it.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== kale @ after_rykard
+news - rumour s1 text castle
+    Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s1 text lore.places.limgrave.east_woods#well
+    An old well in the woods goes down further than a well should.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the castle's bridge is gone from it.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== kale @ ashen
+news - fact s1 text star
+    Something came down out of the sky and shook the land. Nobody on the road can say what it means.
+news - rumour s1 text castle
+    Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s1 text lore.places.limgrave.east_woods#well
+    An old well in the woods goes down further than a well should.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the castle's bridge is gone from it.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== kale @ erdtree_burned
+news - fact s1 text star
+    Something came down out of the sky and shook the land. Nobody on the road can say what it means.
+news - rumour s1 text castle
+    Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s1 text lore.places.limgrave.east_woods#well
+    An old well in the woods goes down further than a well should.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the castle's bridge is gone from it.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== kale @ fresh
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of the castle is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden bars the castle's bridge against all comers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== kale @ two_runes
+news - rumour s1 text castle
+    Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.
+known always fact s0 text trade
+    A lone trader lives by knowing which roads are watched, which are washed out, and who pays.
+known always fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known always fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.castle
+    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+known topic rumour s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the misty woods, and worse.
+known topic rumour s1 text lore.places.limgrave.east_woods#well
+    An old well in the woods goes down further than a well should.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the castle's bridge is gone from it.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over the lake.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text road_trade
+    A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
+    boots.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+
+== lantern_keeper @ after_godrick
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ after_mohg
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ after_morgott
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ after_radahn
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ after_rykard
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ ashen
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ erdtree_burned
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ fresh
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
+== lantern_keeper @ two_runes
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.

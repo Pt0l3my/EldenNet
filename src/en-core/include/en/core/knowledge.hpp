@@ -329,6 +329,45 @@ struct OpenUnit {
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };
 
+// One line of block 7's knowledge for a turn (MEM §5.4, §5.5; proposal 0006 §5): an open `known` unit that is always
+// shown or that the talk touches, or a known news item block 5b has no room for whose topics the talk touches (a world
+// topic offer, MEM §12.6). Its id never reaches a prompt: it goes to `shown_context`.
+struct KnowledgeLine {
+  std::string id;        // a unit's id; a news item's ("w:<id>", "q:<track>.<step>") for an offer
+  Certainty certainty = Certainty::Fact;
+  std::string text;
+  bool topic = false;    // chosen by topic: the trim takes these, the last first; an `always` line is never trimmed
+  bool offer = false;    // a world topic offer
+  int version = -1;      // a unit's version, as OpenUnit's
+  int score = 0;         // twice MEM §5.4's score (so a half is whole); 0 for an `always` line
+
+  friend bool operator==(const KnowledgeLine&, const KnowledgeLine&) = default;
+};
+
+inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
+inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
+
+// The talk a turn's selection reads (MEM §5.4). Nothing here opens a unit: a word of the Tarnished's only chooses
+// among what is open already.
+struct TurnTalk {
+  std::span<const std::string> player;      // the Tarnished's lines, oldest first, the last the one just sent; the
+                                            // newest three are read
+  std::string_view npc_last;                // the NPC's own last line
+  std::span<const std::string> shown_last;  // the ids of the last turn's lines
+  std::span<const std::string> offered;     // known items block 5b does not show (Grounding::offered)
+  std::string_view cued;                    // the item whose own line the cue shows: never offered beside it
+  std::size_t topic_slots = kTopicLinesMax; // one fewer when the cue's own line takes the first (MEM §12.13)
+};
+
+// knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never
+// rendered.
+struct TopicAlias {
+  std::vector<std::string> says;  // the words or phrases that stand for it
+  std::string topic;
+};
+inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
+inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
+
 // A profile with no stage track (a character, NPC §4.5): what Knowledge needs of it until the pack reads the index.
 struct KnowledgeSubject {
   std::string id;
@@ -356,6 +395,21 @@ class Knowledge {
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
   [[nodiscard]] const KnowledgeFiles& knowledge_files() const noexcept { return files_; }
+  // What the build accepted and says so, in fixed words (file, line, key). What an author can fix is an error
+  // instead; what the player can change never refuses a load:
+  // - a tie to the track of a persona the player has turned off is inert while it is off (`unheld` false): the core
+  //   adds it to its content warnings, and `lint --knowledge` reports it (KN1);
+  // - a knowledge file for an NPC the content's index does not hold is left unread, as its persona file is, and an
+  //   entry's `about` naming none excludes no one (`unheld` true): an index laid over the shipped one does this, and
+  //   so does a slip in an id, so `lint --knowledge` warns (KN1) and the core says nothing.
+  struct Note {
+    ContentError at;
+    bool unheld = false;
+  };
+  [[nodiscard]] const std::vector<Note>& notes() const noexcept { return notes_; }
+  // An NPC's own lines for news items, whichever file gives them (a persona file's tie, a `news` segment by tie or by
+  // own): (item, line) pairs, the ties' first. For what shows an item in a prompt (the eval's probes).
+  [[nodiscard]] std::vector<std::pair<std::string, std::string>> news_lines(std::size_t subject) const;
   // The NPCs knowledge is read for: the personas, by the pack's index, then the characters. known(), known_lines() and
   // criteria() take a subject; a character has no stage track, hears everything and stands where it was named.
   [[nodiscard]] std::size_t subjects() const noexcept { return personas_.size() + characters_.size(); }
@@ -405,6 +459,27 @@ class Knowledge {
   [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                  std::span<const Seen> seen = {}) const;
 
+  // Block 7's knowledge lines for a turn (MEM §5.4, §5.5): at most four `always` units, by priority and then the
+  // file's order; then at most `talk.topic_slots` chosen by topic among the open `topic` units and the offered items
+  // that have topics and a line, by score, then the NPC's own text before the library's and the land's, then priority
+  // (an item's rank), then id. A term scores 2 in the Tarnished's newest line and 1 in the two before it or in the
+  // NPC's last; a line shown last turn adds a half. Deterministic: the same inputs give the same lines.
+  [[nodiscard]] std::vector<KnowledgeLine> knowledge_lines(std::size_t subject, const FlagState& fs,
+                                                           const WorldView& view, const TurnTalk& talk,
+                                                           std::span<const Seen> seen = {}) const;
+  // Block 3's later truths (0006 §5): the texts of the open `self` units, in the file's order, while they stay within
+  // kSelfWordsMax words together.
+  [[nodiscard]] std::vector<std::string> self_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                                    std::span<const Seen> seen = {}) const;
+  // A unit's text by its id and version, as `shown_context` records them, for the memory job's C line; empty when the
+  // content no longer holds it.
+  [[nodiscard]] std::string unit_text(std::string_view npc, std::string_view id, int version) const;
+  [[nodiscard]] std::span<const TopicAlias> aliases() const noexcept { return aliases_; }
+  // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
+  [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
+  // An item's topics: a world stage's; a track step has none.
+  [[nodiscard]] std::span<const std::string> topics_of(std::string_view item) const;
+
   // An item's `short`, its boss (`slew:<boss>` links) and regions; empty when it names nothing.
   [[nodiscard]] std::string short_of(std::string_view item) const;
   // MEM §12.6: the items known now and absent from world_seen, in block 5b's selection order (own affairs, then tied,
@@ -441,7 +516,17 @@ class Knowledge {
   std::vector<KnowledgePersona> personas_;
   std::vector<KnowledgePersona> characters_;  // profiles with no stage track: one stage of the caller's naming
   KnowledgeFiles files_;
+  std::vector<Note> notes_;
+  std::vector<TopicAlias> aliases_;
+  std::vector<std::string> public_lexicon_;
 };
+
+// MEM §5.4's matching, for the selection and its tests: a text's words (accents folded, lower case, punctuation as
+// spaces, a possessive's ending dropped), and whether `term` (a topic word, or several as one phrase) stands in them,
+// a plural `s` or `es` on either side aside, directly or through an alias.
+[[nodiscard]] std::vector<std::string> topic_words(std::string_view text);
+[[nodiscard]] bool topic_in(std::string_view term, std::span<const std::string> words,
+                            std::span<const TopicAlias> aliases = {});
 
 // The "you, now" line of block 9 (NPC §7.3; O35): the words after "You, now:", or empty when the persona is unhurt,
 // not fighting and not afflicted, so a calm prompt pays nothing. The wounds from its HP by DESIGN §5.5's bands (at 75,

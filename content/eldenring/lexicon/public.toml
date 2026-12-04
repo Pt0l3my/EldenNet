@@ -1,0 +1,12 @@
+# The public lexicon (MEM §7.2): the proper nouns any authored text may use, word by word. A capitalised word that is
+# not the first of its sentence must be here or in its text's own `lexicon` (KN8 for the knowledge files; W6 and PL6
+# for the rest). Only names that anyone in the land would say from the first hour belong here: a name that is itself
+# news or a secret stays in the `lexicon` of the text that tells of it. Our own list, for the owner's review.
+format = 1
+
+words = [
+  "Tarnished",
+  "Elden", "Ring",
+  "Erdtree",
+  "Limgrave",
+]

@@ -2,7 +2,9 @@
 // 0006 §9.3, §9.4; en-core's units_lint.hpp), over a content folder and the fixture flag states.
 //
 //   eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
-//   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [layers]
+//   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]... [layers]
+//
+// --npc ID: the golden covers these NPCs only (every NPC with a knowledge file when none is given).
 //
 // Layers, for test content (each may be given more than once, read in order):
 //   --overrides DIR     a folder laid over the content as the player's overrides are (a test catalogue, the fixtures)
@@ -40,7 +42,7 @@ using tools::read_file;
 
 void knowledge_usage(bool golden) {
   std::fputs(golden ? "usage: eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE\n"
-                      "                              [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n"
+                      "                              [--npc ID]... [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n"
                     : "usage: eldennet-engine lint --knowledge <content folder> --states DIR [--release]\n"
                       "                            [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
              stderr);
@@ -50,6 +52,7 @@ struct Args {
   std::string content, states, golden, characters;
   std::vector<std::string> overrides;
   std::vector<std::pair<std::string, std::string>> binds;
+  std::vector<std::string> npcs;
   bool release = false;
   bool update = false;
 };
@@ -178,6 +181,8 @@ std::optional<Args> parse(int argc, char** argv, bool golden) {
       const auto eq = bind.find('=');
       if (eq == std::string::npos || eq == 0 || eq + 1 == bind.size()) return std::nullopt;
       a.binds.emplace_back(bind.substr(0, eq), bind.substr(eq + 1));
+    } else if (s == "--npc" && more && golden) {
+      a.npcs.emplace_back(argv[++i]);
     } else if (s == "--release" && !golden) {
       a.release = true;
     } else if (golden && (s == "check" || s == "update" || s == "--update")) {
@@ -223,7 +228,7 @@ int run_golden_unlock(int argc, char** argv) {
   int code = 0;
   const auto world = build(*args, code);
   if (!world) return code;
-  const std::string now = core::unlock_golden(world->knowledge, world->states);
+  const std::string now = core::unlock_golden(world->knowledge, world->states, args->npcs);
   if (args->update) {
     std::ofstream out(args->golden, std::ios::binary | std::ios::trunc);
     out << now;

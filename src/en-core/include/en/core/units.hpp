@@ -155,6 +155,7 @@ struct LinkedUnit {
 struct NpcKnowledge {
   std::string npc;   // a persona's id, or a character's
   std::string file;
+  std::string drafted, review;  // provenance (PL12), for the whole file: every segment is the NPC's own
   std::vector<Segment> segments;
   std::vector<LinkedUnit> linked;  // by segment, in the links' order; built by Knowledge
 };

@@ -2,7 +2,7 @@
 schema = 1
 
 [[entry]]
-id      = "lore.places.limgrave.toll_bridge"
+id      = "lore.things.test_bridge.toll_bridge"
 when    = ["true"]
 spoiler = 0
 topics  = ["bridge", "toll", "gully"]
@@ -39,11 +39,11 @@ text    = "A stone bridge crosses the gully east of the crossroads, and a toll i
 
 # Two criteria, any one of which opens it: the news of the castle, or a journey far enough along.
 [[entry]]
-id      = "lore.places.limgrave.gully_ford"
+id      = "lore.things.test_bridge.gully_ford"
 when    = ["world('castle_fallen')", "runes >= 2"]
 spoiler = 1
 topics  = ["ford", "gully", "crossing"]
-see     = ["lore.places.limgrave.toll_bridge#watch"]
+see     = ["lore.things.test_bridge.toll_bridge#watch"]
 src     = ["lore-note:test.bridge"]
 drafted = "hand"
 review  = "fixture"
