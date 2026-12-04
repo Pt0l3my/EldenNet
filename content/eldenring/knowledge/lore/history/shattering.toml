@@ -1,0 +1,34 @@
+# The library: history / shattering (proposal 0006 §3; B4). Our own words, written from the research note
+# docs/authoring/lore/history/shattering.md and never from the game's text: the one thing behind everything a
+# traveller sees, as anyone would tell it. It is the shared ground of every character (owner, 2026-12-04): the
+# library says what broke and that all live in its wake; how one person lives through it is that character's own
+# bio, and the model's to voice. Nothing here says who broke the Ring or why. Everything is spoiler 0. Every field
+# waits for the owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.history.shattering.war"
+when    = ["true"]
+spoiler = 0
+topics  = ["shattering", "shards", "great war"]
+see     = ["lore.peoples.commoners.folk", "lore.peoples.soldiery.hosts"]
+src     = ["lore-note:history.shattering.war"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won."
+
+  [[entry.part]]
+  id      = "wake"
+  topics  = ["aftermath", "broken order", "mended"]
+  text    = "Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended."
+
+  [[entry.part]]
+  id      = "linger"
+  topics  = ["wither", "linger", "proper death", "old age"]
+  text    = "Folk say no one dies as they should any more: the old wither and linger on."
+
+  [[entry.part]]
+  id      = "queen"
+  topics  = ["queen", "the queen"]
+  text    = "Of the queen whose Ring it was, folk say only that she is gone."
