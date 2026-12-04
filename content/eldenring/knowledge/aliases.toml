@@ -64,3 +64,64 @@ topic = "demi-human"
 [[alias]]
 says  = ["seashore", "sands"]
 topic = "shore"
+
+# ---- B4 ----
+
+[[alias]]
+says  = ["mausoleum", "crypt"]
+topic = "tomb"
+
+[[alias]]
+says  = ["peasants", "townsfolk", "ordinary folk"]
+topic = "commoners"
+
+[[alias]]
+says  = ["nobility", "aristocrat", "lords and ladies"]
+topic = "noble"
+
+[[alias]]
+says  = ["sellsword", "hired sword"]
+topic = "mercenary"
+
+[[alias]]
+says  = ["revolt", "rebellion", "rebelled"]
+topic = "uprising"
+
+# Place names as the map has them (owner, 2026-12-04), for entries whose reviewed texts still describe the place:
+# the name finds the line, and the line itself is unchanged.
+
+[[alias]]
+says  = ["stormveil"]
+topic = "castle"
+
+[[alias]]
+says  = ["mistwood"]
+topic = "woods"
+
+[[alias]]
+says  = ["elleh"]
+topic = "church"
+
+[[alias]]
+says  = ["stormhill"]
+topic = "hill"
+
+[[alias]]
+says  = ["stormgate"]
+topic = "gate"
+
+[[alias]]
+says  = ["agheel"]
+topic = "lake"
+
+[[alias]]
+says  = ["murkwater"]
+topic = "river"
+
+[[alias]]
+says  = ["bridge of sacrifice"]
+topic = "long bridge"
+
+[[alias]]
+says  = ["divine tower"]
+topic = "tower"

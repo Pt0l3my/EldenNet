@@ -34,6 +34,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -68,6 +85,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -116,6 +152,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -150,6 +203,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -198,6 +270,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -232,6 +321,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -280,6 +388,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -314,6 +439,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -360,6 +504,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -394,6 +555,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -442,6 +622,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -476,6 +673,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -524,6 +740,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -558,6 +791,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -602,6 +854,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -635,6 +904,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -681,6 +969,23 @@ known topic fact s0 text lore.places.stormhill.hill#giant
     A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
     Great carriages are hauled along the hill road by chained giants, under guard.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
@@ -715,6 +1020,25 @@ known topic rumour s0 text lore.peoples.demi_humans.packs#dark
     Demi-humans keep to their dens by day and are bolder after dark.
 known topic rumour s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic rumour s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic rumour s0 text lore.history.shattering.war#queen
+    Of the queen whose Ring it was, folk say only that she is gone.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.

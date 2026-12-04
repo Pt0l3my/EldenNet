@@ -1,0 +1,21 @@
+# The library: peoples / soldiery (proposal 0006 §3; B4). Our own words, written from the research note
+# docs/authoring/lore/peoples/soldiery.md and never from the game's text: what holds of soldiers everywhere. The
+# castle's men at the gate are the grassland's (places/limgrave), and each lord's host by name waits for its region's
+# batch. Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.soldiery.hosts"
+when    = ["true"]
+spoiler = 0
+topics  = ["soldiers", "colours", "host"]
+src     = ["lore-note:peoples.soldiery.hosts"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there."
+
+  [[entry.part]]
+  id      = "masterless"
+  topics  = ["masterless", "sword for hire", "mercenary", "fort"]
+  text    = "Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own."
