@@ -1034,6 +1034,19 @@
     ],
     "rows": []
   },
+  "payloads": {
+    "columns": [
+      {
+        "id": "call",
+        "label": "Call"
+      },
+      {
+        "id": "detail",
+        "label": "Speaker, model and outcome"
+      }
+    ],
+    "rows": []
+  },
   "profiles/persona.ferryman": {
     "draft_help": "Sends your rough notes, and your notes here when you revise, to cloud-one. Nothing of the game goes with them.",
     "fields": [
@@ -1387,6 +1400,7 @@
   "space.state": {
     "greyed": {
       "ai.models": "EldenNet inactive: game build 3.14.15.0 not supported yet",
+      "ai.payloads": "EldenNet inactive: game build 3.14.15.0 not supported yet",
       "ai.providers": "EldenNet inactive: game build 3.14.15.0 not supported yet",
       "ai.requests": "EldenNet inactive: game build 3.14.15.0 not supported yet",
       "ai.selftest": "EldenNet inactive: game build 3.14.15.0 not supported yet",

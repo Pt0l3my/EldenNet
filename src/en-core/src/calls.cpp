@@ -74,6 +74,13 @@ CallRecord::Entry* CallRecord::by_request(pr::RequestId id) {
   return nullptr;
 }
 
+std::vector<pr::RequestId> CallRecord::requests(std::uint64_t row) const {
+  for (const Entry& e : entries_) {
+    if (e.row.id == row) return e.requests;
+  }
+  return {};
+}
+
 CallRecord::Entry* CallRecord::by_reply(pr::ConvId conv, pr::ReplyId reply) {
   for (Entry& e : entries_) {
     if (e.reply && e.reply->first == conv && e.reply->second == reply) return &e;
@@ -117,21 +124,17 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
     }
     return;
   }
-  if (n.what == CallNote::What::RecallLine) {  // the trace's alone: the request's whose answer counts (O181)
-    Entry* of = by_request(n.request);
-    if (of != nullptr && of->requests.back() == n.request) {
-      of->row.recall_line = std::string(utf8_cut(n.text, pr::kCallTextMaxBytes));
-      settle(*of);
-    }
+  if (n.what == CallNote::What::RecallLine) return;  // AI › Payloads shows it, in the whole answer (O181, O183)
+  if (by_request(n.request) != nullptr) return;
+  if (n.conv == 0) {  // an NPC's own line: no conversation, so no reply for a regeneration to join
+    sent(n.request, CallStart{n.slot, pr::CallPurpose::OwnInitiative, n.speaker}, at_ms);
     return;
   }
-  if (by_request(n.request) != nullptr) return;
   if (e == nullptr) {
     e = &make(CallStart{n.slot, pr::CallPurpose::Reply, n.speaker}, at_ms);
     e->reply = std::make_pair(n.conv, n.reply);
   }
   e->requests.push_back(n.request);  // a regeneration's: its answer is the one that counts now
-  e->row.recall_line.clear();        // and its own Recall line, if it writes one
   e->ended = false;
   e->end = pr::ErrorClass::None;
   settle(*e);

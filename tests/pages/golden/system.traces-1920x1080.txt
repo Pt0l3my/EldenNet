@@ -171,7 +171,7 @@ stroke  rule          340, 631 1540x230  r5 w1 clip1
 text    gold          365, 651   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 681 1490x1    clip1
 text    ink.hi        380, 695   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862, 696  692x25   clip1 glyphs 69 "Every model call this session and what it cost, without the prompts EldenNet sent."
+text    ink.mute      862, 696  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
 text    gold         1820, 695    9x28   clip1 glyphs 1 "→"
 line    rule          365, 736 1490x1    clip1
 text    ink.hi        380, 750   84x28   clip1 glyphs 9 "Self-test"
@@ -191,4 +191,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
-# 192 items, 6312 vertices, 19656 indices, 4 commands; check_draw_list: passes
+# 192 items, 6364 vertices, 19734 indices, 4 commands; check_draw_list: passes
