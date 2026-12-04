@@ -35,7 +35,9 @@ inline constexpr std::uint32_t kVersion = 3;  // 2: probe_plan appended; 3: prob
 // minutes in the world). 5: the states twice (one character; a level gained, the menu open twice, mounted twice, two
 // graces visited twice each, locked on twice, the tester's own death). 6: the menus (one character; two levels
 // gained, three of the game's menus open in turn, mounted twice, a travel and back, a fight locked on, the tester's
-// own death). The DLL takes a number it does not know for a refusal of the round, never for plan 0.
+// own death). 7: the camera (one character; three menus open in turn, mounted twice, four steps of the camera, a
+// spirit summoned, an NPC invader met). The DLL takes a number it does not know for a refusal of the round, never
+// for plan 0.
 inline constexpr std::uint32_t kPlanRounds = 0;
 inline constexpr std::uint32_t kPlanSurvey = 1;
 inline constexpr std::uint32_t kPlanSheet = 2;
@@ -43,7 +45,8 @@ inline constexpr std::uint32_t kPlanStay = 3;
 inline constexpr std::uint32_t kPlanTour = 4;
 inline constexpr std::uint32_t kPlanTwice = 5;
 inline constexpr std::uint32_t kPlanMenus = 6;
-inline constexpr std::uint32_t kPlanCount = 7;
+inline constexpr std::uint32_t kPlanCamera = 7;
+inline constexpr std::uint32_t kPlanCount = 8;
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
 inline constexpr std::uint32_t kGatherUntold = 0;  // the round has not said (or cannot tell)

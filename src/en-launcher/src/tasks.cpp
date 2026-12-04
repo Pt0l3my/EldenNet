@@ -448,6 +448,69 @@ std::vector<Task> menus_tasks() {
   };
 }
 
+// The twenty-fifth read-only round (plan 7, "the camera"; the owner's yes of 2026-12-04): three menus held open in
+// turn, mounted twice, four steps of the camera, a spirit summoned and an NPC invader met. Thirteen marks; the
+// camera's four steps are timed and each ends with a mark, so that each has a span to itself.
+std::vector<Task> camera_tasks() {
+  using K = TaskKind;
+  return {
+      {K::Round, "Wait at the title screen",
+       "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""},
+      {K::Do, "Load your usual character",
+       "Go to the grace you chose and stand beside it, on foot. Do not sit down. When you stand there, press "
+       "Pause.",
+       0, true, "I stand at the grace"},
+      {K::Wait, "Stand still", "On foot. Hands off the keyboard and the mouse until the time is up.", 15, false, ""},
+      {K::Do, "Open the main menu", "Open the game's main menu and leave it open. Then press Pause.", 0, true,
+       "The main menu is open"},
+      {K::Wait, "Keep the main menu open", "Leave the menu open until the time is up.", 12, false, ""},
+      {K::Wait, "Close the main menu", "Close it now and stand still until the time is up.", 8, false, ""},
+      {K::Do, "Open the map", "Open the map and leave it open. Then press Pause.", 0, true, "The map is open"},
+      {K::Wait, "Keep the map open", "Leave the map open, without moving it, until the time is up.", 12, false, ""},
+      {K::Wait, "Close the map", "Close it now and stand still until the time is up.", 8, false, ""},
+      {K::Do, "Open the Equipment page", "Open the main menu, go into Equipment and stay there. Then press Pause.", 0,
+       true, "Equipment is open"},
+      {K::Wait, "Keep Equipment open", "Leave the page open, without changing anything, until the time is up.", 12,
+       false, ""},
+      {K::Wait, "Close the menu", "Close everything now and stand still until the time is up.", 8, false, ""},
+      {K::Do, "Mount your horse (1 of 2)", "Call your horse and get on it. Then press Pause.", 0, true,
+       "I am on my horse"},
+      {K::Wait, "Stay mounted", "Ride about or stand, but stay on the horse until the time is up.", 12, false, ""},
+      {K::Wait, "Dismount (1 of 2)", "Get off the horse now and stand still, on foot, until the time is up.", 10, false,
+       ""},
+      {K::Do, "Mount your horse (2 of 2)", "Get on your horse once more. Then press Pause.", 0, true,
+       "I am on my horse again"},
+      {K::Wait, "Stay mounted", "Stay on the horse until the time is up.", 12, false, ""},
+      {K::Wait, "Dismount (2 of 2)", "Get off the horse now and stand still, on foot, until the time is up.", 10, false,
+       ""},
+      {K::Do, "Stand in the open",
+       "On foot, on level ground, facing where you can walk straight for ten seconds. Let go of the mouse. Then "
+       "press Pause.",
+       0, true, "I stand in the open"},
+      {K::Wait, "Camera 1 of 4: stand still", "Do not touch the mouse or the keyboard until the time is up.", 10, true,
+       ""},
+      {K::Wait, "Camera 2 of 4: turn right",
+       "Turn the camera slowly to the right, one full circle in this time. Do not walk.", 15, true, ""},
+      {K::Wait, "Camera 3 of 4: up, then down",
+       "Look up as far as the camera goes, then down as far as it goes, then level again. Do not walk.", 12, true, ""},
+      {K::Wait, "Camera 4 of 4: walk ahead",
+       "Walk straight ahead until the time is up, without touching the camera.", 10, true, ""},
+      {K::Do, "Summon a spirit",
+       "Use your spirit ashes where the game allows it. When the spirit stands there, press Pause.", 0, true,
+       "My spirit is here"},
+      {K::Wait, "Stay near your spirit", "Stay within a few steps of it until the time is up.", 15, false, ""},
+      {K::Do, "Meet the invader",
+       "Go to where the NPC invader appears. When it has appeared and you can see it, press Pause.", 0, true,
+       "The invader is here"},
+      {K::Wait, "Stay near the invader", "Fight it or keep away, but stay within sight of it until the time is up.", 15,
+       false, ""},
+      {K::End, "Quit the game",
+       "Quit as you usually do. Whatever happened on the way, send the files: the round's own line below says "
+       "what it gathered.",
+       0, false, ""},
+  };
+}
+
 }  // namespace
 
 std::vector<Task> read_tasks(std::uint32_t plan) {
@@ -457,6 +520,7 @@ std::vector<Task> read_tasks(std::uint32_t plan) {
   if (plan == 4) return tour_tasks();
   if (plan == 5) return twice_tasks();
   if (plan == 6) return menus_tasks();
+  if (plan == 7) return camera_tasks();
   // The fourteenth read-only round. First the save's slot, by the two numbers it must read: the last character of
   // the tester's list is loaded, then the usual one (the owner agreed, 2026-11-23, and the owner's save file gave
   // their slots). Then, with the usual character, the parts watch's phases: standing, walking, standing, one hit,
