@@ -1,11 +1,10 @@
-# Draft proposal: criteria that read what an NPC remembers
+# Proposal 0008: Criteria that read what an NPC remembers
 
-**Status: draft, 2026-12-04, from the knowledge session, for the owner. Unnumbered until the Engine session gives it
-a proposal number and its questions their O-numbers.** It answers the owner's note of 2026-11-30 on proposal 0006
-(§2 there: "there will be memories and event that happen, which are something the NPC lives through or player causes
-them"), which left it to this session to propose, "if it finds the need, criteria that read what an NPC remembers".
-A bare §n is a section of this draft; 0006, MEM and NPC are the proposal and the design documents. Where this text
-and the designs differ, the designs hold.
+**Status: proposed 2026-12-04 by the knowledge session, for the owner. Its questions are O188, O189 and O190 (§6).**
+It answers the owner's note of 2026-11-30 on proposal 0006 (§2 there: "there will be memories and event that happen,
+which are something the NPC lives through or player causes them"), which left it to this session to propose, "if it
+finds the need, criteria that read what an NPC remembers". A bare §n is a section of this proposal; 0006, MEM and NPC
+are the earlier proposal and the design documents. Where this text and the designs differ, the designs hold.
 
 ## 1. The need
 
@@ -22,7 +21,7 @@ the prompt holds, and the prompt holds the same knowledge either way. Three thin
 - something an NPC says only to one it has fought beside, or has watched fall and come back.
 
 These are not memories themselves. The memory system already keeps and shows those (MEM §2 to §4, block 8), and this
-draft changes none of it. They are **knowledge whose opening depends on a remembered fact**.
+proposal changes none of it. They are **knowledge whose opening depends on a remembered fact**.
 
 ## 2. What is proposed
 
@@ -93,17 +92,20 @@ prompt of an NPC whose file uses no memory atom, byte for byte.
 
 ## 6. Questions for the owner
 
-**A. Adopt memory criteria, as §2 and §3 have them?**
+### O188: Adopt memory criteria, as §2 and §3 have them?
+
 - *Yes (recommended):* authors can write what an NPC confides, withholds or offers by what has passed between the two,
   and no spoiler rule is loosened.
 - *No:* knowledge stays a function of the playthrough alone; familiarity shows only in manner (block 8).
 - *Wider (not recommended):* criteria over keepsakes or the summary. A model's reading of the player's words would
   then open knowledge, which rule 1 exists to prevent.
 
-**B. With no memory to read (rule 5): nothing remembered, or never open?**
+### O189: With no memory to read (rule 5): nothing remembered, or never open?
+
 - *Nothing remembered, every count 0 (recommended):* consistent with what the rest of the prompt shows.
 - *Never open:* stricter, but a player with memory off loses every unit written for a peaceable stranger.
 
-**C. The first set (rule 6): these four?**
+### O190: The first set (rule 6): these four?
+
 - *The four (recommended):* each has its fact in the store today.
 - *Only `met` and `attacked`:* the two an author reaches for first; the others when a persona needs them.
