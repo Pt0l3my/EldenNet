@@ -74,3 +74,11 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Leaves out:** what the shore cave leads to; whose things were taken into it (questlines: boc).
 - **Test questions:** where the shore cave comes out; who was robbed there.
 - **Lexicon:** none.
+
+### N1 (2026-12-04): the map's names
+
+- Since O191 the shipped texts name places as the map names them; the drafts above keep their first wording, as the
+  record of how each line was reached. The file's texts and the sheet `docs/lore/reviews/N1-names.md` are the
+  record of the wording now.
+- **Lexicon:** the sites' names used, in each entry's own `lexicon`; a region's name in the public lexicon.
+- A name is a name only: nothing the map or a caption says about a place is used.
