@@ -22,6 +22,8 @@
 // every trim the render is refused (OverCap). The other blocks are never trimmed; one over its cap is reported, not
 // refused. Block 2 is checked whole when the pack loads instead (WHY§388; speech_content.hpp): past its 120 an error for
 // shipped and test content, a warning for the player's own files. Block 11 carries one tic note at most, the newest.
+// An own-initiative line (DialogueContext::unasked, v0.4) renders nothing for block 10 and the optional part
+// 11_unasked for block 11, against a cap of 120 (NPC §7.8; W5 at load, speech_content.hpp).
 // The same context renders byte for byte the same (T5).
 #include <array>
 #include <cstdint>
@@ -117,6 +119,8 @@ class DialoguePrompt final : public PromptRenderer {
   // (speech_content.hpp; WHY§388).
   [[nodiscard]] proto::Expected<std::uint32_t, PromptError> block_tokens(const DialogueContext& context,
                                                                          Block block) const;
+  // The pack has prompts/dialogue/11_unasked (NPC §7.8): own lines can render.
+  [[nodiscard]] bool has_unasked() const noexcept;
 
   struct Impl;
 

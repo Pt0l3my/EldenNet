@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <exception>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -329,6 +330,10 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   d["reminder"] = std::string(reminder_name(context.reminder));
   d["actions_block"] = "";  // the seams for actions (DESIGN §13): empty in v1
   d["actions_tail"] = "";
+  // The own-initiative task (unasked.hpp; NPC §7.8): its names always present, empty for a reply.
+  const UnaskedTask none;
+  const UnaskedTask& u = context.unasked != nullptr ? *context.unasked : none;
+  d["unasked"] = {{"motive_line", u.motive_line}, {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
   return d;
 }
 
@@ -336,12 +341,19 @@ struct DialoguePrompt::Impl {
   explicit Impl(std::shared_ptr<const prompt::TemplateSource> source) : env(std::move(source)) {}
   prompt::Environment env;
   std::array<std::string, kBlockCount> parts;  // each block's template name
+  std::string unasked;                         // 11_unasked's, if the pack has it (NPC §7.8)
 
   // A block's messages; none for a block that renders nothing (a clause left out whole, §7.1), which en-prompt answers
-  // as an error of its own, after rendering, for a prompt that it is not here.
-  std::vector<prompt::Message> block(std::size_t i, const json& data) const {
+  // as an error of its own, after rendering, for a prompt that it is not here. An own line renders nothing for block 10
+  // and its task part for block 11.
+  std::vector<prompt::Message> block(std::size_t i, const json& data, bool own = false) const {
+    if (own && i == static_cast<std::size_t>(Block::Recap)) return {};
+    const bool task = own && i == static_cast<std::size_t>(Block::Task);
+    if (task && unasked.empty()) {
+      throw std::runtime_error("prompts/dialogue/ has no part 11_unasked");
+    }
     try {
-      return env.render(parts[i], data);
+      return env.render(task ? unasked : parts[i], data);
     } catch (const prompt::TemplateError& e) {
       if (e.message() == "the prompt rendered no messages" && e.trace().empty()) return {};
       throw;
@@ -365,6 +377,14 @@ proto::Expected<std::unique_ptr<DialoguePrompt>, PromptError> DialoguePrompt::lo
     if (!files) return proto::Unexpected{refusal(PromptRefusal::Template, "the pack has no prompts/dialogue/")};
     for (const std::string& f : *files) {
       const std::string_view base = std::string_view(f).substr(f.rfind('/') + 1);
+      // The own-initiative task (NPC §7.8) is block 11's other form: a part of its own, optional.
+      if (base.rfind("11_unasked", 0) == 0) {
+        if (!impl->unasked.empty()) {
+          return proto::Unexpected{refusal(PromptRefusal::Template, "prompts/dialogue/ has two parts 11_unasked")};
+        }
+        impl->unasked = f.find('/') == std::string::npos ? std::string(kDialogueFolder) + "/" + f : f;
+        continue;
+      }
       const std::size_t underscore = base.find('_');
       const std::string_view number = base.substr(0, underscore == std::string_view::npos ? 0 : underscore);
       bool known = false;
@@ -432,11 +452,13 @@ proto::Expected<std::uint32_t, PromptError> DialoguePrompt::block_tokens(const D
   if (!data) return proto::Unexpected{std::move(data.error())};
   const std::string persona = context.persona.empty() ? std::string("(unnamed)") : std::string(context.persona);
   try {
-    return tokens_of(impl_->block(static_cast<std::size_t>(block), *data));
+    return tokens_of(impl_->block(static_cast<std::size_t>(block), *data, context.unasked != nullptr));
   } catch (const std::exception& e) {
     return proto::Unexpected{refusal(PromptRefusal::Template, "persona " + persona + ": " + e.what())};
   }
 }
+
+bool DialoguePrompt::has_unasked() const noexcept { return !impl_->unasked.empty(); }
 
 proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const DialogueContext& context) const {
   auto data_or = dialogue_data(context);
@@ -446,8 +468,9 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
   try {
     std::array<std::vector<prompt::Message>, kBlockCount> blocks;
     std::array<std::uint32_t, kBlockCount> tokens{};
+    const bool own = context.unasked != nullptr;
     const auto render_block = [&](std::size_t i) {
-      blocks[i] = impl_->block(i, data);
+      blocks[i] = impl_->block(i, data, own);
       tokens[i] = tokens_of(blocks[i]);
     };
     for (std::size_t i = 0; i < kBlockCount; ++i) render_block(i);
@@ -522,7 +545,9 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
                                                                    std::to_string(total) + " tokens after every trim")};
     }
     for (std::size_t i = 0; i < kBlockCount; ++i) {
-      report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > kBlocks[i].cap};
+      // An own line's task block has its own cap (NPC §7.8).
+      const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap : kBlocks[i].cap;
+      report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));
     report.prompt.tokens = total;

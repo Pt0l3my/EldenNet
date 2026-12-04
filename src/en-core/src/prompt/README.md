@@ -38,7 +38,8 @@ and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weath
 `tarnished`, `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:
 the tally's `spent`, else the last such in the file's order; WHY§388); `reminder` (`""`,
-`"banned"`, `"promise"` or `"safety"`); and the empty seams `actions_block` and `actions_tail` (DESIGN §13).
+`"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and
+`unasked` (`motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and 0 for a reply).
 
 No name carries the player's name: it appears in no prompt until told (DESIGN §8.8), and the told-name line of block 8
 comes with memory (v0.3). The Tarnished's words go in through `quote()`.
@@ -58,6 +59,11 @@ hard cap). Engine's ruling on the two blocks whose fields could pass their caps 
   files, which still render under the hard cap. The prompt goldens' fixtures are held to it too (`golden check`).
 - **Block 11** rose from 40 to 70 tokens and carries one tic note at most, the newest, beside the reminder: the ask
   (about 26), a note (about 20) and a reminder (about 12) fit.
+
+**An own line** (v0.4; NPC §7.8): a context with `unasked` set renders blocks 1 to 9 as a reply does, nothing for block
+10, and `prompts/dialogue/11_unasked.j2` for block 11, against its own cap of 120 tokens. That part is optional at load
+(a pack without it renders replies alone, and an own line's render refuses, naming the part); a second one refuses the
+load. The content's load checks each persona's largest task block against the cap (lint W5, speech_content.hpp).
 
 ## Tests
 
