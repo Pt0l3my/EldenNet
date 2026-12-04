@@ -558,3 +558,90 @@ the sheet accepted as written, and the owner was told so. Recorded as `review = 
 on Kalé's knowledge file. No text changed, so no golden moved, and a release lint passes on the shipped content
 again: thirty-three entries and two NPC files, none waiting. `feat/lore` took `feat/engine` 382820f (GraceUI's pin)
 by a merge before the commit, as the Engine session asked.
+
+## 20. B7: the Tarnished's own ground and the small beasts of the first roads (2026-12-04)
+
+General ground again, written ahead of the roster: what the v0.5 personas' first meetings will stand on (where
+Tarnished gather, the hunters among them, the ashes they call on), and the beasts of the first hours.
+
+| File | Entry | Units | Linked by |
+|---|---|---|---|
+| `places/roundtable.toml` | `hold` | 4 | nobody yet |
+| `peoples/recusants.toml` | `hunters_of_kin` | 2 | nobody yet |
+| `powers/spirits.toml` | `ashes` | 2 | nobody yet |
+| `beasts/shore_and_marsh.toml` | `shallows` | 2 | nobody yet |
+| `beasts/vermin.toml` | `vermin` | 2 | nobody yet |
+| `beasts/birds.toml` | `birds` | 2 | nobody yet |
+
+- **No NPC file changes.** Kalé stands at 61 of 64 and keeps his last three links for what is most his own, so this
+  batch moves nothing a character says: no prompt golden, no unlock golden line, no C11 or C14 item (both jobpacks
+  byte-identical to B6's).
+- **The cap of 64 is now an open question** sent to the Engine session for an O-number: keep it, raise it to 128
+  (recommended), or add a set of common units that every profile gets by topic. Until it is answered the library
+  grows unlinked.
+- **An entry may be level 1 as a whole.** `peoples/recusants` has `when = ["runes >= 1"]` on the entry itself: at
+  the start the hunters of Tarnished are only B2's rumour (`powers/grace`, `tarnished#hunters`).
+- **The Hold's later changes wait for verified flags** (level 2 and above; spike S6). Its entry holds what Tarnished
+  say of it before them, and names no one in it.
+- **Topics were tightened after the first draft** (`letter`, `guide` and `bell` gave way to `manor's letter`,
+  `hold's folk` and `spirit bell`), since each will one day be matched against ordinary talk.
+- **Verified by:** the KN lints with no error or warning; a release lint that refuses six records; 56 of 56 tests;
+  the core tests under Wine; the core tests' build under clang-cl.
+
+Thirty-nine entries in all: thirty-three reviewed, six waiting on B7's sheet
+(`docs/lore/reviews/B7-tarnished-ground.md`).
+
+## 21. The review is delegated; KN11 (2026-12-04)
+
+**The owner's ruling on reviews.** "Don't need to ask me about approving descriptions, my input is needed for
+doubts and complex decisions." Read as: Lore reviews each batch's descriptions itself and records the review by
+its sheet's name; a sheet stays each batch's record and is no longer sent for approval. The owner is asked, as a
+question with a recommendation, only where there is a doubt or a complex decision; the kit's §4 step 7 lists what
+counts (a first use of a character's name, a unit of spoiler 2 or more, uncertain or disputed lore, anything that
+bends a rule, a change of format, cap or method). Sent to the Engine session to be recorded as a decision, since
+it amends who reviews under PL12 and proposal 0006 §9.2.
+
+**B7 reviewed on that footing.** Its fourteen units were read again by §9.2's question and recorded as
+`review = "B7-tarnished-ground"`; the sheet says who reviewed. Thirty-nine entries and two NPC files, none waiting;
+a release lint passes on the shipped content.
+
+**KN11, the alias lint** (WHY§903; agreed with the Engine session). One word of the Tarnished's under two alias
+tables, compared as the matcher compares it (a plural's ending aside): an error where the tables name different
+topics, a warning where they name the same topic or one table says it twice. `same_topic()` beside `topic_in()`
+gives the lint the matcher's own comparison, and a table keeps its line for the finding, which names indices and
+never a word of the file. On its first run it found one in the shipped file (`cost` beside `costs`, B2's), which
+is removed; nothing else moved: the unlock golden and both jobpacks are byte-identical.
+
+**Open with the owner: O192**, the cap of 64 library links to a character's file. Recommended: 128 now, and a
+shared set of common units asked again with the roster's first batch.
+
+## 22. O192 answered: 128 links; K2, the general ground Kalé takes (2026-12-04)
+
+**O192.** Told that the limit would be raised from 64 to 128 library lines per character unless they said
+otherwise (the recommended answer), the owner wrote "carry on". `kLinkedUnitsMax` is 128, the loader's message is
+built from it, and its test holds the boundary (fifteen further entries of eight parts stay within it beside the
+fixture's own links; seventeen pass it). Proposal 0006 §5 and MEM §12 say 128. The other half of the
+recommendation, a shared set of common units that many files could take by one link, is asked again with the
+roster's first batch, when there is more than one file to show what is common.
+
+**K2: Kalé takes the general ground he had no room for.** Thirty-eight lines, to 99 of 128: the church he camps in
+and its anvil; the beasts of the road and the walking dead, as fact; how the faith buries its dead, how folk pray
+and grace as those who are not Tarnished know it, as fact; and, as rumour, Caelid's beasts and fires, what his
+Tarnished customers tell (the Hold, the Fingers and their maidens, the gold light, the ashes, that there are
+recusants) and the wonders travellers speak of (sorcery, the lesser trees, dragons, the living jars). Two lines are
+at spoiler 1 and wait for the first Great Rune. The sheet, `docs/lore/reviews/K2-kale-general.md`, lists every
+line and what was left out on purpose; Lore reviewed it under O194, with no doubt to raise.
+
+**A rule found while checking.** A part answers to its entry's topics as well as its own, and at an equal score
+the higher priority wins; so the new rumour of the lesser trees took the Erdtree's own line on "the great tree" in
+two C14 items until its segment ranked below B6's. A segment of general ground now ranks at or below the segment
+that holds the local line or the entry's first line (the kit, §4 step 5). With that, no C11 or C14 item moves and
+no prompt golden changes. No lint enforces it: Kalé's `back_way` ranks its part above its entry's first line on
+purpose (what he tells a customer who has come back), so the order is the author's to choose and the job packs'
+to show.
+
+**One search word tightened.** `guidance#rest` was found by "rest" and "gathers", which are said of other things;
+it is found by "resting", "to rest", "can rest" and "site of grace" now. The text and B2's review stand.
+
+**Next.** More general ground at spoiler 0 and 1, ahead of the roster. Spoiler 2 and above, and the v0.5
+personas' files, still wait for the in-game check of flags (S14.1.d) and the personas.
