@@ -1,7 +1,7 @@
 # The library: customs / burial (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
 # note docs/authoring/lore/customs/burial.md and never from the game's text. How the land buries its dead, and what has
-# come of it; the older rites are spoiler 1 and wait until the journey is under way (one Great Rune held). Every field
-# waits for the owner's review (PL12).
+# come of it; the older rites are spoiler 1 and wait until the journey is under way (one Great Rune held). Reviewed by
+# the owner on 2026-12-04 (docs/lore/reviews/B6-basics.md; PL12).
 schema = 1
 
 [[entry]]
@@ -13,7 +13,7 @@ see     = ["lore.powers.erdtree.tree", "lore.beasts.the_dead.risen"]
 src     = ["lore-note:customs.burial.rites"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B6-basics"
 text    = "The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it."
 
   [[entry.part]]

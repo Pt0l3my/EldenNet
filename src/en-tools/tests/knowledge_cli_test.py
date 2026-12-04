@@ -70,12 +70,11 @@ def main():
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
     need(code == 0 and "agrees" in out, "golden check --unlock, the shipped content: exit %d (%s)" % (code, err.strip()))
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states, "--release")
-    # A release refuses a review that is still to come (KN10). B2's to B5's entries and the Lantern-Keeper's file
-    # carry the owner's review of 2026-12-04 by their sheets' names; B6's six entries, and Kalé's file since it links
-    # four of their units, wait. When B6's sheet is answered this expects none; test_units_lint.cpp holds the refusal.
-    waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
-    b6 = ("the_dead", "burial", "erdtree", "golden_order", "ring_and_runes", "sorcery", "npcs/kale")
-    need(code == 1 and len(waits) == 7 and "7 errors" in out and all(any(k in line for k in b6) for line in waits),
+    # A release refuses a review that is still to come (KN10). Every shipped entry and both NPC files carry the
+    # owner's review of 2026-12-04 by its sheet's name (B2-grassland, B3-first-meetings, B4-neighbours, B5-beyond,
+    # N1-names, B6-basics), so the shipped content passes; test_units_lint.cpp holds the refusal itself. A new batch
+    # waits here until its own sheet is answered.
+    need(code == 0 and "KN10" not in out and "0 errors" in out,
          "lint --knowledge --release, the shipped content: exit %d" % code)
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures), "--release")
     waits = [line for line in out.splitlines() if line.startswith("KN10 ")]
