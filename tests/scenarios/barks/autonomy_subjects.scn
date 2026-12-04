@@ -1,0 +1,33 @@
+# The autonomy subjects' persona case (NPC §4.6, §9.6's autonomy_subjects; DESIGN §8.9), in the core mode, with the
+# test persona bound by the talk scenarios' overrides (row 81100, the eval's realm alone) and S3's observer verified by
+# the scenario's own record. The stand-in model answers each own line from its task: "I think on <subject>." So the
+# Lantern-Keeper's autonomy ticks (every 120 s while the Tarnished is within talk_m) offer its three subjects in turn;
+# a lone full stop spends the tick's slot and subject, and the next tick offers the next subject. The generic case
+# (a card squad, O44) waits for its own slice. Our own positions; the persona's subjects are ours.
+route autonomy-subjects
+mode core
+seeds 2
+step 250
+end 640000
+content ../talk/overrides
+check s3.observer
+model echo
+
+at 0       spawn player hp=1000/1000 pos=0,0,40
+at 0       place 61001
+at 0       spawn keeper param=81100 team=1 pos=0,0,0 hp=100/100
+at 10000   move player to=0,0,4
+# The third tick's answer is silence.
+at 300000  model silence
+at 400000  model echo
+
+expect line trigger=greet_player speaker=keeper has=Well_met. count 1
+expect count 5 AutonomyTick
+expect line trigger=autonomy count 4
+expect line trigger=autonomy has=travellers within 89000..89500
+expect line trigger=autonomy has=the_crossroads within 209000..209500
+expect dropped why=silence trigger=autonomy count 1
+expect no line trigger=autonomy has=the_oil
+expect line trigger=autonomy has=travellers within 449000..449500
+expect line trigger=autonomy has=the_crossroads within 569000..569500
+expect lines gap 100000 trigger=autonomy

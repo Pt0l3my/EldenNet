@@ -39,6 +39,7 @@ enum class SignalId : std::uint8_t {
   Throw,
   CritByPlayer,
   IdleDue,
+  AutonomyDue,
   Riding,
   Crouching,
   Invisible,
@@ -88,6 +89,7 @@ inline constexpr std::array<SignalInfo, kSignalCount> kSignals = {{
     {SignalId::Throw, "throw", SignalType::Enum, kChr | kPlayer, true},
     {SignalId::CritByPlayer, "crit_by_player", SignalType::Bool, kChr, true},
     {SignalId::IdleDue, "idle_due", SignalType::Bool, kChr, true},  // IdleNear's cards (v0.4): world.hpp
+    {SignalId::AutonomyDue, "autonomy_due", SignalType::Bool, kChr, true},  // AutonomyTick's personas (v0.4): world.hpp
     {SignalId::Riding, "riding", SignalType::Bool, kPlayer, true},
     {SignalId::Crouching, "crouching", SignalType::Bool, kPlayer, false},  // S7
     {SignalId::Invisible, "invisible", SignalType::Bool, kPlayer, false},  // S8

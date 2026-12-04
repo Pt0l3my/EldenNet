@@ -398,6 +398,7 @@ void Core::forget_flags() {
   known_ = knowledge_.view(flags_);
   flags_read_ = false;
   stage_moves_.clear();
+  journey_frame_.reset();  // the next first frame says where the journey stood (speak.hpp)
 }
 
 // MEM §6.6: the flag state from the newest processed frame of the current watch list; the view only when it changes.
@@ -417,6 +418,12 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
                                 static_cast<std::uint32_t>(view.personas[i].stage)});
       }
     }
+  }
+  // The journey's first flag frame (speak.hpp): at its start when under 60 s of play (or the NG+ transition, which
+  // speak_record notes), so the base stage's record covers every talk since.
+  if (!flags_read_ && !journey_frame_ && s.player) {
+    const auto pt = static_cast<proto::Pt>(s.player->play_time_ms);
+    journey_frame_ = JourneyFrame{pt, pt < kJourneyStartMs};
   }
   flags_read_ = true;
   known_ = std::move(view);
@@ -493,6 +500,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
     view_.boss = s->boss;
   }
   augur::EventBatch batch;
+  augur_.set_tuning(augur::Tuning{behaviour_.range.talk_m, behaviour_.autonomy.period_s});
   augur_.step(augur::AugurInput{s, facts}, now, view_, batch);
   for (const auto& [persona, from, to] : stage_moves_) {
     augur::Event ev;
@@ -526,7 +534,9 @@ Outputs Core::step(CoreInput input, Mono now) {
   const proto::Lifecycle* lifecycle = nullptr;
   const proto::UiEvent* ui = nullptr;
   const proto::UiEvent* bark_ui = nullptr;  // the bark scheduler's own: BarkShown and BarkDropped
+  const proto::UiEvent* own_ui = nullptr;   // an own line's page shown (no conversation)
   const proto::LlmEvent* llm = nullptr;
+  const proto::LlmEvent* own_llm = nullptr;  // an own line's call
   std::visit(Overloaded{
                  [&](std::unique_ptr<proto::WorldSnapshot>& s) {
                    if (s) {
@@ -557,6 +567,9 @@ Outputs Core::step(CoreInput input, Mono now) {
                    } else if (std::holds_alternative<proto::UiEvent::BarkShown>(e.event) ||
                               std::holds_alternative<proto::UiEvent::BarkDropped>(e.event)) {
                      bark_ui = &e;
+                   } else if (const auto* p = std::get_if<proto::UiEvent::PageShown>(&e.event);
+                              p != nullptr && p->page.conv == 0) {
+                     own_ui = &e;  // an own line's page: no conversation's
                    } else {
                      if (std::holds_alternative<proto::UiEvent::OpenChat>(e.event) &&
                          store_.mode() == StorePath::Mode::Choice) {
@@ -568,6 +581,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](proto::LlmEvent& e) {
                    if (e.id >= kMemoryRequests) {
                      on_memory_event(e, now, out);  // the memory job's: never the conversation's
+                   } else if (e.id >= kOwnLineRequests) {
+                     own_llm = &e;  // an own line's (own_lines.hpp)
                    } else {
                      llm = &e;
                    }
@@ -584,7 +599,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                    if (!can_forget(f.journey)) return;
                    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
                                                                : 0;
-                   if (store_.forget(f.journey, f.persona, pt)) ++forgets_;
+                   if (store_.forget(f.journey, f.persona, pt)) {
+                     ++forgets_;
+                     forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
+                   }
                  },
                  [&](CoreInput::StoreBacklog& b) {
                    if (b.behind && !backlog_.behind) {
@@ -612,7 +630,7 @@ Outputs Core::step(CoreInput input, Mono now) {
     last_ = std::move(held);  // the newest, which the conversation reads until the next one
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
-  run_barks(at, bark_ui, out);
+  run_barks(at, bark_ui, own_ui, own_llm, out);
   track_barks(out);
   run_memory(at, out);
   return out;
@@ -639,6 +657,7 @@ BarkWorld Core::bark_world(Mono at) const {
   const augur::WorldModel& wm = augur_.world();
   w.native_talk = wm.world().native_talk_since.has_value();
   w.journey = s->player->ng_lvl;
+  w.player_engaged = !engaged_.empty();
   if (s->place) w.region = s->place->region;
   w.clock = s->clock;
   const TypeTable& types = identity_.types();
@@ -678,6 +697,7 @@ BarkWorld Core::bark_world(Mono at) const {
       a.persona = p->index;
       a.name = persona.display_name_fallback;
       a.kind_key = "persona:" + persona.id;
+      a.stage_hold = stage_hold(p->index);
     } else if (const auto* c = std::get_if<Target::Card>(&r.target.v);
                c != nullptr && c->index < identity_.cards().cards.size()) {
       a.card = &identity_.cards().cards[c->index];
@@ -709,11 +729,21 @@ BarkWorld Core::bark_world(Mono at) const {
   return w;
 }
 
-void Core::run_barks(Mono at, const proto::UiEvent* ui, Outputs& out) {
+void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::LlmEvent* own_llm,
+                     Outputs& out) {
+  speak_record(out.events);
   BarksIn in;
   in.events = &out.events;
   in.ui = ui;
   in.world = bark_world(at);
+  // The own lines' (own_lines.hpp): a call only where the conversation could make one (C4: L3 or above, AI allowed,
+  // not paused), and the lower third only while the conversation shows no page.
+  in.own.ui = own_ui;
+  in.own.llm = own_llm;
+  in.own.speech = state_.level >= Level::L3 && out.ai_allowed && !state_.ai_paused;
+  in.own.page_free = !out.ui.page.has_value();
+  in.own.parts = content_loaded_ ? &conversation_.parts() : nullptr;
+  in.own.host = own_host();
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -722,6 +752,13 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, Outputs& out) {
   ctx.limits = triggers_.limits();
   BarksOut b = barks_.step(std::move(in), ctx);
   out.ui.barks = std::move(b.views);
+  // The own line's call and display, and every persona's line shown as its own NpcSaid (P).
+  for (proto::LlmRequest& r : b.own.requests) out.requests.push_back(std::move(r));
+  for (CallNote& n : b.own.calls) out.calls.push_back(std::move(n));
+  for (const proto::RequestId id : b.own.cancels) out.cancels.push_back(id);
+  if (b.own.page && !out.ui.page) out.ui.page = std::move(b.own.page);
+  for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
+  for (const OwnSaid& s : b.own.said) own_said(s, out);
   for (augur::Event& e : b.said) {
     e.id = augur_.next_id();
     if (last_ && last_->player) e.place.block = last_->player->block;
@@ -733,6 +770,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, Outputs& out) {
     out.events.push_back(std::move(e));
   }
   out.barks = std::move(b.notes);
+  for (BarkNote& n : b.own.notes) out.barks.push_back(std::move(n));
 }
 
 // ARCH §6.8: L2, then L4 with a healthy dialogue model and every group up, L3 with one optional group tripped, and
@@ -792,7 +830,12 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.world_model = &knowledge_;
     w.flags = &flags_;
   }
+  // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
+  if (const auto& a = barks_.own().answer(); a && at < a->until) {
+    w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
+  }
   ConversationOutput co = conversation_.step(in);
+  if (conversation_.state() != proto::ConvState::Closed) barks_.own().answered();  // the window closes
   for (const Commit& c : co.commits) log_.apply(c);  // in the same step (NPC §8.7 item 5), and to the store below
   store_.write(out.events, directory_, content_loaded_ ? &known_ : nullptr, at);
   speech_events(co.commits, at, out);
@@ -921,7 +964,9 @@ void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& o
     const auto conv = static_cast<augur::ConvId>(c.conv);
     switch (c.kind) {
       case Commit::Kind::Started:
-        ev.kind = augur::ConversationStarted{persona, conv, augur::Opener{}};
+        ev.kind = augur::ConversationStarted{
+            persona, conv,
+            c.opened_by ? augur::Opener{augur::Opener::Kind::Npc, *c.opened_by} : augur::Opener{}};
         ev.event_class = augur::Class::T;
         ev.subject = partner;
         ev.radius = augur::Radius::None;

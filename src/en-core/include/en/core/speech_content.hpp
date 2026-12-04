@@ -39,6 +39,11 @@ struct SpeechContent {
 // came to 273). PL9's headroom for the player's longest instructions waits for the profile lints (v0.3).
 void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt, std::vector<ContentError>& errors,
                           std::vector<ContentError>& warnings);
+// Lint W5 (NPC §7.8): each persona's largest own-line task block (every motive, every stage's `beckon`, every one of
+// its `subjects`) against the cap of 120; an error for shipped and test content, a warning for the player's own files.
+// Nothing when the pack has no 11_unasked part.
+void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, std::vector<ContentError>& errors,
+                        std::vector<ContentError>& warnings);
 
 // The wording lints that need the lexicon (NPC §4.8, the part of PL4 and PL5 the first conversation can check), as
 // load_speech runs them: a banned word (the hard lists) in a prompt-facing field or a stage's rendered text, a quoted

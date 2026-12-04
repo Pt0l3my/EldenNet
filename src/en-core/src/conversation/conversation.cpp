@@ -360,7 +360,8 @@ struct Conversation::Impl {
     return nullptr;
   }
 
-  // NPC §5.2, rules 3 to 5 (0 to 2 wait for own-initiative lines and S3's observer; 6, the call-out, for v0.6).
+  // NPC §5.2, rules 3 to 5 (rule 0 is `answerable`, v0.4 slice 4; 1 and 2 wait for S3's observer; 6, the call-out,
+  // for v0.6).
   [[nodiscard]] std::optional<proto::ChrHandle> choose(const proto::WorldSnapshot& s) const {
     const auto eligible = [&](const Candidate& c) { return c.binding.form != "summon" && !s.chars[c.chr].dead; };
     if (s.player && s.player->locked_on) {
@@ -658,7 +659,9 @@ struct Conversation::Impl {
       toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_held);
       return;
     }
-    const std::optional<proto::ChrHandle> target = stable && candidate_of(*stable) ? stable : best;
+    std::optional<proto::ChrHandle> target = stable && candidate_of(*stable) ? stable : best;
+    const ConversationWorld::Answer* answering = answerable();
+    if (answering != nullptr) target = answering->speaker;  // rule 0: the line just addressed to the Tarnished
     if (conv) {
       if (conv->box_open || conv->ending) return;
       if (target && *target != conv->handle) {
@@ -697,7 +700,14 @@ struct Conversation::Impl {
       return;
     }
     if (!observer_allows(*target)) return;  // fail closed, silently: the game may be talking
-    open(*c);
+    open(*c, answering);
+  }
+
+  // Rule 0's line, while its speaker is a candidate the key would open on (NPC §5.2, §5.9).
+  [[nodiscard]] const ConversationWorld::Answer* answerable() const {
+    if (!in->world.answer || snap() == nullptr || cast() == nullptr) return nullptr;
+    const Candidate* c = candidate_of(in->world.answer->speaker);
+    return c != nullptr && would_open(*c) ? &*in->world.answer : nullptr;
   }
 
   void refuse(NotConversable why, const Candidate& c) {
@@ -745,7 +755,7 @@ struct Conversation::Impl {
     if (!text.empty()) drafts.push_back(KeptDraft{persona, text, now + T::kDraftMs});
   }
 
-  void open(const Candidate& c) {
+  void open(const Candidate& c, const ConversationWorld::Answer* answering = nullptr) {
     Active a;
     a.id = next_conv++;
     a.persona = c.binding.persona;
@@ -756,11 +766,18 @@ struct Conversation::Impl {
     a.box_open = true;
     a.box_draft = kept_draft(p.id);
     a.idle_from = now;
+    // Rule 0: the persona's own line, already committed as its own NpcSaid, is the conversation's first NPC turn.
+    // The box's history strip shows it too, as the line the Tarnished answers.
+    if (answering != nullptr) {
+      a.turns.push_back(Turn{Turn::Who::Persona, answering->text});
+      a.strip.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, a.name, answering->text, false});
+    }
     conv = std::move(a);
     ++epoch;  // a box opening is an input epoch (§5.9)
     Commit s;
     s.kind = Commit::Kind::Started;
     s.persona = conv->persona_id;
+    if (answering != nullptr) s.opened_by = answering->line;
     commit(std::move(s));
   }
 
@@ -1638,6 +1655,12 @@ struct Conversation::Impl {
     proto::UiModel m;
     m.toasts = toasts.visible();
     if (!conv) {
+      if (const ConversationWorld::Answer* a = in->world.chat ? answerable() : nullptr; a != nullptr) {
+        const Candidate* c = candidate_of(a->speaker);
+        m.hint = proto::TalkHint{proto::HintVerb::Answer, cast()->persona(c->binding.persona).display_name_fallback,
+                                 a->speaker};
+        return m;
+      }
       if (stable && snap() != nullptr && cast() != nullptr && in->world.chat) {
         if (const Candidate* c = candidate_of(*stable); c != nullptr && would_open(*c)) {
           m.hint = proto::TalkHint{proto::HintVerb::Speak, cast()->persona(c->binding.persona).display_name_fallback,

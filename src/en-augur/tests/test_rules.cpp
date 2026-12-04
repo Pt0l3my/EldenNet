@@ -53,7 +53,7 @@ std::string with(const std::string& from, const std::string& to) {
   return s;
 }
 
-TEST_CASE("the shipped rule files load, and hold v0.1's catalogue, v0.3's persona rules and v0.4's idle check") {
+TEST_CASE("the shipped rule files load, and hold v0.1's catalogue, v0.3's persona rules and v0.4's own-line edges") {
   const auto files = test::shipped_files();
   REQUIRE(files.size() == 5);
   auto set = RuleSet::load(files, kCompiler);
@@ -66,14 +66,18 @@ TEST_CASE("the shipped rule files load, and hold v0.1's catalogue, v0.3's person
                         "AllyDied", "CritLanded", "JourneyChanged", "DataReady", "PlaythroughReady", "LoadingStarted",
                         "LoadingEnded", "TitleReached", "GateChanged", "GroupTripped", "LadderChanged",
                         "PersonaSeen", "PersonaApproached", "PersonaAttacked", "PersonaDied", "FoughtBeside",
-                        "KilledNear", "IdleNear"}) {
+                        "KilledNear", "IdleNear", "CameNear", "AutonomyTick"}) {
     CAPTURE(k);
     CHECK(kinds.count(k) == 1);
   }
-  CHECK(kinds.size() == 30);  // NativeTalkStarted and Ended are the world's and a persona's: one kind each
-  // O147: the pacing core is v0.4's, so the rules that only arm own-initiative lines wait for it.
-  CHECK(kinds.count("CameNear") == 0);
-  CHECK(kinds.count("AutonomyTick") == 0);
+  CHECK(kinds.size() == 32);  // NativeTalkStarted and Ended are the world's and a persona's: one kind each
+  // CameNear's radius is the player's range.talk_m, re-armed 4 m beyond it, with 1 s inside (DESIGN §6.5).
+  for (const Rule& r : (*set)->rules()) {
+    if (kind_name(r.kind) != "CameNear") continue;
+    CHECK(r.detect.talk_range);
+    CHECK(r.detect.rearm == 4.0);
+    CHECK(r.detect.window_ms == 1000);
+  }
   CHECK((*set)->hash() != 0);
   CHECK(hash_text((*set)->hash()).rfind("fnv1a64:", 0) == 0);
 }
@@ -127,7 +131,21 @@ TEST_CASE("each refusal, with its file and line") {
   CHECK(refused_with(with("ttl_s = 20", "ttl_s = 20\ndebounce_ms = 60001"), "from 0 to 60000"));
   CHECK(refused_with(with("ttl_s = 20", "ttl_s = 20\nmerge_ms = 30001"), "from 0 to 30000"));
   CHECK(refused_with(with("id = \"low\"", "id = \"Low Hp\""), "must be a lower-case word"));
-  CHECK(refused_with(with("emits = \"LowHp\"", "emits = \"CameNear\""), "it waits for speakers to greet"));
+  CHECK(refused_with(with("emits = \"LowHp\"", "emits = \"FoeKilled\""), "it waits for S7's check"));
+  // enter_radius at the player's range.talk_m: `range` names it, `rearm_add_m` the re-arm beyond it.
+  const std::string near_rule =
+      "[[rule]]\nid = \"n\"\nemits = \"CameNear\"\nsubjects = { kinds = [\"persona\"] }\nsignal = \"dist_m\"\n"
+      "detect = { kind = \"enter_radius\", range = \"talk_m\", rearm_add_m = 4.0, dwell_ms = 1000 }\nclass = \"T\"\n";
+  const auto swap = [&](const std::string& from, const std::string& to) {
+    std::string s = near_rule;
+    const auto at = s.find(from);
+    REQUIRE(at != std::string::npos);
+    return s.replace(at, from.size(), to);
+  };
+  CHECK(errors_of(near_rule).empty());
+  CHECK(refused_with(swap("\"talk_m\"", "\"hear_m\""), "must be \"talk_m\""));
+  CHECK(refused_with(swap("rearm_add_m = 4.0", "rearm_add_m = -1"), "must be at least 0"));
+  CHECK(refused_with(swap("rearm_add_m = 4.0, ", ""), "rearm_add_m: is missing"));
   CHECK(refused_with(with("emits = \"LowHp\"", "emits = \"StageChanged\""), "it waits for the knowledge subscriber"));
   CHECK(refused_with(with("emits = \"LowHp\"", "emits = \"FlagChanged\""), "it waits for flag edges"));
   CHECK(refused_with(with("emits = \"LowHp\"", "emits = \"LowHp\"\npayload = \"struck\""), "builds Struck, not LowHp"));

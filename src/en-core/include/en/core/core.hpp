@@ -45,7 +45,9 @@
 #include "en/core/knowledge.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/memory_job.hpp"
+#include "en/core/own_lines.hpp"
 #include "en/core/predicates.hpp"
+#include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
 #include "en/core/triggers.hpp"
 #include "en/core/who.hpp"
@@ -370,8 +372,18 @@ class Core {
   void run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, Mono now, Outputs& out);
   void climb(Mono at, Outputs& out);
   void run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
-  void run_barks(Mono at, const proto::UiEvent* ui, Outputs& out);
+  void run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::LlmEvent* own_llm,
+                 Outputs& out);
   [[nodiscard]] BarkWorld bark_world(Mono at) const;
+  // A persona's own lines (core_own.cpp; v0.4 slice 4): the host's answers, the session's record, the NpcSaid.
+  [[nodiscard]] std::size_t persona_stage(std::size_t persona) const;
+  [[nodiscard]] StageHold stage_hold(std::size_t persona) const;
+  [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
+  [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
+  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
+  [[nodiscard]] OwnHost own_host() const;
+  void speak_record(const std::vector<augur::Event>& events);
+  void own_said(const OwnSaid& s, Outputs& out);
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
@@ -469,6 +481,20 @@ class Core {
   std::uint32_t content_gen_ = 0;  // +1 at every load: the cache's key
   Triggers triggers_;
   Barks barks_;
+  // Speaking up (v0.4 slice 4; speak.hpp): this session's record of what the motive reads, for while the store is not
+  // open (its facts answer while it is), by persona id; the journey's first flag frame; the "Forget this NPC"s.
+  struct SpeakSeen {
+    std::map<std::string, proto::Pt> stage_pt;  // the latest StageChanged{P, to: S} by stage id
+    std::optional<proto::Pt> talk_end_pt;       // P's latest NativeTalkEnded
+    std::map<std::string, proto::Pt> spoke;     // spoke_pt
+  };
+  struct JourneyFrame {
+    proto::Pt pt = 0;
+    bool at_start = false;  // under 60 s of play, or the NG+ transition
+  };
+  std::map<std::string, SpeakSeen, std::less<>> speak_seen_;
+  std::optional<JourneyFrame> journey_frame_;
+  std::map<std::string, proto::Pt, std::less<>> forgot_;
 };
 
 }  // namespace en::core

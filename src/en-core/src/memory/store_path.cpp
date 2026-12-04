@@ -728,6 +728,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
       // it whole: MEM §9.6's T1, which the core-level oracle found at 0).
       if (p["pages"].is_array() && !p["pages"].empty()) p["pages"][0]["end"] = sql_length(c.text);
       if (!c.cue.empty()) p["cue"] = c.cue;
+      if (!c.scope.empty()) p["scope"] = c.scope;  // an own line's spoken key (spoke_pt)
       op.event.payload = p.dump();
     }
   }
