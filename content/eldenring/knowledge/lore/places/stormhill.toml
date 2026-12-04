@@ -2,7 +2,8 @@
 # research note docs/authoring/lore/places/stormhill.md and never from the game's text: what is seen on the hill road
 # between the gate and the castle. The castle and the warden of its bridge are the grassland's entries
 # (places/limgrave). Everything here is spoiler 0. Reviewed by the owner on 2026-12-04
-# (docs/lore/reviews/B3-first-meetings.md; PL12).
+# (docs/lore/reviews/B3-first-meetings.md; PL12). N1 then put the map's names into the texts (O191): both entries wait
+# for their review again (docs/lore/reviews/N1-names.md).
 schema = 1
 
 [[entry]]
@@ -12,30 +13,31 @@ spoiler = 0
 topics  = ["hill", "hill road", "gale", "wind"]
 see     = ["lore.places.limgrave.roads", "lore.places.limgrave.castle"]
 src     = ["lore-note:places.stormhill.hill"]
+lexicon = ["Stormgate", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "B3-first-meetings"
-text    = "North of the gate the road climbs through bare, windy hill country to the castle on the cliffs."
+review  = "pending"
+text    = "North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs."
 
   [[entry.part]]
   id      = "shack"
   topics  = ["shack", "hut"]
-  text    = "A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale."
+  text    = "A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale."
 
   [[entry.part]]
   id      = "wolves"
   topics  = ["wolf", "wolf pack"]
-  text    = "Wolves come down on the hill road in packs when the wind is up."
+  text    = "Wolves come down on the Stormhill road in packs when the wind is up."
 
   [[entry.part]]
   id      = "giant"
   topics  = ["giant", "gate"]
-  text    = "A giant keeps watch above the gate with the soldiers, and comes down on those who force it."
+  text    = "A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it."
 
   [[entry.part]]
   id      = "carriages"
   topics  = ["carriage", "wagon", "chained"]
-  text    = "Great carriages are hauled along the hill road by chained giants, under guard."
+  text    = "Great carriages are hauled along the Stormhill road by chained giants, under guard."
 
 [[entry]]
 id      = "lore.places.stormhill.tower"
@@ -43,12 +45,13 @@ when    = ["true"]
 spoiler = 0
 topics  = ["tower", "broken bridge"]
 src     = ["lore-note:places.stormhill.tower"]
+lexicon = ["Divine", "Tower", "Castle"]
 content = "base"
 drafted = "assisted"
-review  = "B3-first-meetings"
-text    = "A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle."
+review  = "pending"
+text    = "The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken in the middle."
 
   [[entry.part]]
   id      = "reach"
   topics  = ["crossing", "way across"]
-  text    = "No one on the road can say how the tower beyond the broken bridge is reached."
+  text    = "No one on the road can say how the Divine Tower is reached."

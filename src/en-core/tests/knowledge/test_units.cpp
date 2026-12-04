@@ -172,9 +172,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2 to B4: twenty-two entries in fourteen files, by path; each drafted with help, none above spoiler 1, and none
+  // B2 to B5: twenty-seven entries in nineteen files, by path; each drafted with help, none above spoiler 1, and none
   // of them a fixture's. B2's nine and B3's seven carry the owner's review by their sheets' names (PL12); B4's six
-  // wait for theirs.
+  // and B5's five wait for theirs, and so do the seven whose texts N1 reworded with the map's names (O191).
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
@@ -182,10 +182,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b3 = e.id.find(".stormhill.") != std::string::npos || e.id.find(".demi_humans.") != std::string::npos ||
                     e.id.find(".jars.") != std::string::npos || e.id.find(".fingers.") != std::string::npos ||
                     e.id == "lore.places.limgrave.river" || e.id == "lore.places.limgrave.shore";
-    const bool b4 = e.id.find(".weeping_peninsula.") != std::string::npos || e.id.find(".soldiery.") != std::string::npos ||
+    const bool waits = e.id.find(".weeping_peninsula.") != std::string::npos || e.id.find(".soldiery.") != std::string::npos ||
                     e.id.find(".commoners.") != std::string::npos || e.id.find(".nobles.") != std::string::npos ||
-                    e.id.find(".misbegotten.") != std::string::npos || e.id.find(".shattering.") != std::string::npos;
-    CHECK_MESSAGE(e.review == (b4 ? "pending" : b3 ? "B3-first-meetings" : "B2-grassland"), e.id);
+                    e.id.find(".misbegotten.") != std::string::npos || e.id.find(".shattering.") != std::string::npos ||
+                    e.id.find(".beasts.") != std::string::npos || e.id.find(".liurnia.") != std::string::npos ||
+                    e.id.find(".caelid.") != std::string::npos || e.id.find(".stormhill.") != std::string::npos ||
+                    (e.id.find(".places.limgrave.") != std::string::npos && e.id != "lore.places.limgrave.shore");
+    CHECK_MESSAGE(e.review == (waits ? "pending" : b3 ? "B3-first-meetings" : "B2-grassland"), e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     CHECK_MESSAGE(e.spoiler <= 1, e.id);
     for (const KnPart& p : e.parts) {
@@ -194,11 +197,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     }
   }
   CHECK(ids == std::vector<std::string>{
+                   "lore.beasts.bears.bears", "lore.beasts.dragons.dragons", "lore.beasts.wolves_and_hounds.wolves",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.history.shattering.war",
                    "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering", "lore.peoples.soldiery.hosts",
-                   "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
-                   "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
+                   "lore.places.caelid.rot_country", "lore.places.limgrave.roads", "lore.places.limgrave.east_woods",
+                   "lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.places.limgrave.river",
+                   "lore.places.limgrave.shore", "lore.places.liurnia.lake_country",
                    "lore.places.stormhill.hill", "lore.places.stormhill.tower", "lore.places.weeping_peninsula.headland",
                    "lore.powers.fingers.two_fingers", "lore.powers.grace.tarnished", "lore.powers.grace.guidance"});
   REQUIRE(k->knowledge_files().npcs.size() == 2);  // the pilot's and the Lantern-Keeper's (M2)

@@ -44,6 +44,9 @@ struct Playthrough {
 [[nodiscard]] Result<void> commit_journal(Playthrough& pt, const proto::db::CommitJournal& c);
 [[nodiscard]] Result<void> commit_lived(Playthrough& pt, const proto::db::CommitLived& c);
 [[nodiscard]] Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f);
+// The journey's first flag frame (MEM §12.14; WHY§847), in `meta` as `first_frame.<journey>` = "<pt> <0|1>": written
+// when the journey has none, or over it with `replace` (a JourneyChanged's frame).
+[[nodiscard]] Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f);
 
 // ---- Queries ----
 
@@ -57,6 +60,11 @@ struct Playthrough {
 
 // The open memory jobs (queued, running, deferred, parked), oldest first.
 [[nodiscard]] Result<std::vector<proto::MemoryJob>> open_jobs(const Db& db);
+// Speaking up's two inputs for the journey (MEM §12.14): its first flag frame, none when not kept (or not readable,
+// which the fold takes as none: the motive fails closed); and the latest Forget of each persona in `forgotten` (an
+// empty persona: the whole journey), in persona order.
+[[nodiscard]] Result<std::optional<proto::FirstFrame>> first_frame(const Db& db, std::uint16_t journey);
+[[nodiscard]] Result<std::vector<proto::ForgotRow>> forgotten_latest(const Db& db, std::uint16_t journey);
 
 // The block 6a tail's length: the last committed direct lines of the most recent ended conversation (MEM §4.2).
 inline constexpr std::size_t kTailLines = 6;

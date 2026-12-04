@@ -88,11 +88,25 @@ std::optional<Beckon> Core::beckon_of(std::size_t persona) const {
     }
     in.talk_end_pt = s->second.talk_end_pt;
   }
-  if (journey_frame_) {
-    in.frame_pt = journey_frame_->pt;
-    in.frame_at_start = journey_frame_->at_start;
+  // The first frame and Forget's time likewise: the file's while it is open (P1; WHY§847), else this session's. A
+  // Forget of the whole journey (an empty persona) counts for every persona.
+  if (store_.mode() == StorePath::Mode::Open) {
+    if (const auto& f = store_.first_frame()) {
+      in.frame_pt = f->pt;
+      in.frame_at_start = f->at_start;
+    }
+    in.forgot_pt = store_.forgot_at(p.id);
+  } else {
+    if (journey_frame_) {
+      in.frame_pt = journey_frame_->pt;
+      in.frame_at_start = journey_frame_->at_start;
+    }
+    for (const std::string_view key : {std::string_view(p.id), std::string_view{}}) {
+      if (const auto f = forgot_.find(key); f != forgot_.end() && (!in.forgot_pt || f->second > *in.forgot_pt)) {
+        in.forgot_pt = f->second;
+      }
+    }
   }
-  if (const auto f = forgot_.find(p.id); f != forgot_.end()) in.forgot_pt = f->second;
   return beckons(in);
 }
 
@@ -207,6 +221,8 @@ void Core::speak_record(const std::vector<augur::Event>& events) {
       // A new journey (NG+): spoke_pt and the rest start empty, and its first frame is the journey's start.
       speak_seen_.clear();
       journey_frame_ = JourneyFrame{static_cast<proto::Pt>(ev.t_play_ms), true};
+      store_.note_first_frame(static_cast<std::uint16_t>(ev.journey + 1),
+                              proto::FirstFrame{static_cast<proto::Pt>(ev.t_play_ms), true}, true);
     }
   }
 }

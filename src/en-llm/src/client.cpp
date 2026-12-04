@@ -492,7 +492,10 @@ ErrorClass RequestRun::start(Pick pick, BodyMode mode, bool backup, std::string&
   c_.emit(LogLevel::Debug, "slot " + slot_name_ + ": " + (backup ? "backup request to " : "request to ") +
                                a.provider->id + " / " + a.model);
   attempts_.push_back(std::move(live));
-  if (observer_ != nullptr) observer_->on_attempt(result_.attempts[a.info]);
+  if (observer_ != nullptr) {
+    observer_->on_body(a.info, result_.attempts[a.info], http.body);
+    observer_->on_attempt(result_.attempts[a.info]);
+  }
   return ErrorClass::None;
 }
 
@@ -817,6 +820,7 @@ ChatResult RequestRun::result_from(const Live* a, ErrorClass error, const std::s
   if (a != nullptr) {
     r.text = a->reply.text();
     r.raw_text = a->reply.raw_text();
+    r.reasoning = a->reply.reasoning();
     r.finish_reason = a->reply.finish_reason();
     r.provider = a->provider->id;
     r.model = a->model;

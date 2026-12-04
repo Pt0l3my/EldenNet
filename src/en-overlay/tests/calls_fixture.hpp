@@ -4,11 +4,14 @@
 // every speaker is characters_fixture.hpp's, every line shown is ours, written for the tests, and every provider and
 // model is the AI fixture's. A row's text is a shown reply's alone, as the record keeps it (PV4).
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "en/proto/calls.hpp"
+#include "en/proto/payloads.hpp"
 
 namespace en::overlay::test {
 
@@ -110,6 +113,156 @@ inline const pr::CallsView* calls_fixture(std::string_view state) {
     return v;
   }();
   static const pr::CallsView none;
+  if (state == "title") return &title;
+  if (state == "world" || state == "multiplayer") return &world;
+  return &none;
+}
+
+// AI › Payloads' invented facts (en-proto's payloads.hpp), for the rows above that have one: at the title the
+// self-test's two requests; in the world the reply still streaming, the reply shown after a regeneration (its first
+// answer the lint caught), the fallback model's (two attempts), and the profile draft. Every prompt and answer is ours,
+// written for the tests, in the dialogue prompt's form.
+// A request's attempt as the body carried it; a dialogue's stops at the next speaker, a self-test's does not.
+inline pr::PayloadAttempt payload_attempt(std::string provider, std::string model, double temperature,
+                                          int max_tokens, bool dialogue = true) {
+  pr::PayloadAttempt a;
+  a.provider = provider;
+  a.model = model;
+  char t[16];
+  std::snprintf(t, sizeof t, "%g", temperature);
+  a.params = {{"max_tokens", std::to_string(max_tokens)},
+              {"model", std::move(model)},
+              {"reasoning", R"({"enabled":false})"},
+              {"stop", R"(["\n\n","Tarnished:"])"},
+              {"stream", "true"},
+              {"stream_options", R"({"include_usage":true})"},
+              {"temperature", t}};
+  if (!dialogue) a.params.erase(a.params.begin() + 3);
+  return a;
+}
+
+inline pr::PayloadRequest payload_request(pr::RequestId id, std::vector<pr::PayloadMessage> messages,
+                                          std::vector<pr::PayloadAttempt> attempts, std::string content,
+                                          std::int32_t in, std::int32_t out, std::int64_t first_ms,
+                                          std::int64_t total_ms) {
+  pr::PayloadRequest r;
+  r.id = id;
+  r.sent = true;
+  r.messages = std::move(messages);
+  r.attempts = std::move(attempts);
+  r.content = std::move(content);
+  r.ended = total_ms >= 0;
+  r.finish = r.ended ? "stop" : "";
+  r.tokens_in = in;
+  r.tokens_out = out;
+  r.first_token_ms = first_ms;
+  r.total_ms = total_ms;
+  if (r.ended) r.http_status = 200;
+  for (pr::PayloadAttempt& a : r.attempts) {
+    if (r.ended && a.http_status == 0 && a.error == pr::ErrorClass::None) a.http_status = 200;
+  }
+  return r;
+}
+
+inline pr::PayloadCall payload_call(const pr::CallRow& row, std::uint64_t revision,
+                                    std::vector<pr::PayloadRequest> requests) {
+  pr::PayloadCall c;
+  c.row = row.id;
+  c.revision = revision;
+  c.at_ms = row.at_ms;
+  c.slot = row.slot;
+  c.purpose = row.purpose;
+  c.speaker = row.speaker;
+  c.provider = row.provider;
+  c.model = row.model;
+  c.outcome = row.outcome;
+  c.requests = std::move(requests);
+  return c;
+}
+
+inline const pr::PayloadsView* payloads_fixture(std::string_view state) {
+  // A row of a state's record, by its id (each view below is made once, from its own state's rows).
+  const auto row = [](std::string_view of, std::uint64_t id) {
+    for (const pr::CallRow& r : calls_fixture(of)->rows) {
+      if (r.id == id) return r;
+    }
+    return pr::CallRow{};
+  };
+  static const pr::PayloadsView title = [&] {
+    pr::PayloadsView v;
+    v.revision = 7;
+    const std::vector<pr::PayloadMessage> latency = {
+        {"system", "You are a voice check. Answer in one short sentence."},
+        {"user", "Say that the lamps are lit."}};
+    const std::vector<pr::PayloadMessage> json_check = {
+        {"system", "Answer with JSON alone, as the schema asks."},
+        {"user", "Give the colour of a lamp's flame and how bright it burns, from 1 to 5."}};
+    pr::PayloadAttempt schema = payload_attempt("openrouter", "talker-small", 0.2, 120, false);
+    schema.params.insert(schema.params.begin() + 3,
+                         pr::PayloadParam{"response_format", R"({"json_schema":{"name":"lamp","schema":{)"
+                                                             R"("properties":{"bright":{"type":"integer"},)"
+                                                             R"("colour":{"type":"string"}},"type":"object"}},)"
+                                                             R"("type":"json_schema"})"});
+    v.calls = {payload_call(row("title", 3), 5,
+                            {payload_request(9002, json_check, {schema}, R"({"colour": "amber", "bright": 3})", 96,
+                                             24, 380, 1'020)}),
+               payload_call(row("title", 2), 3,
+                            {payload_request(9001, latency,
+                                             {payload_attempt("openrouter", "talker-small", 0.2, 60, false)},
+                                             "The lamps are lit.", 88, 18, 420, 590)})};
+    return v;
+  }();
+  static const pr::PayloadsView world = [&] {
+    pr::PayloadsView v;
+    v.revision = 52;
+    const std::string bram =
+        "You are Old Bram, who has kept the same river crossing for thirty years and trusts coins more than "
+        "promises.\nSpeak in one or two short sentences, in your own voice. Never describe what you do.";
+    const std::string ysolde =
+        "You are Ysolde, a lamp-mender who travels from camp to camp and listens more than she talks.\nSpeak in "
+        "one or two short sentences, in your own voice. Never describe what you do.";
+    const std::vector<pr::PayloadMessage> fare = {{"system", bram},
+                                                  {"user", "The Tarnished: \"How much for the crossing?\""}};
+    const std::vector<pr::PayloadMessage> count = {{"system", bram},
+                                                   {"user", "The Tarnished: \"Can you count the boats for me?\""}};
+    pr::PayloadRequest caught = payload_request(
+        1018, fare, {payload_attempt("openrouter", "talker-small", 0.8, 180)},
+        "Recall: the Tarnished asks the fare, and nothing else is taken for granted.\nTwo coins, friend. *Bram "
+        "holds out his hand.*",
+        790, 41, 600, 1'380);
+    pr::PayloadRequest again = payload_request(
+        1019, fare, {payload_attempt("openrouter", "talker-small", 0.8, 180)},
+        "Recall: the fare alone.\nTwo coins for the crossing, friend, and the river decides how dry you land.", 812,
+        46, 640, 1'720);
+    again.tokens_cached = 640;
+    pr::PayloadAttempt slow = payload_attempt("openrouter", "talker-small", 0.8, 180);
+    slow.error = pr::ErrorClass::FirstTokenTimeout;
+    pr::PayloadRequest fallback = payload_request(
+        1017, count,
+        {slow, payload_attempt("openrouter", "talker-large", 0.8, 180)},
+        "Recall: the Tarnished wants the boats counted.\nAsk me again when the lamps are lit. I count better by their "
+        "light.",
+        790, 52, 2'950, 4'100);
+    pr::PayloadRequest streaming =
+        payload_request(1020, {{"system", ysolde}, {"user", "The Tarnished: \"Is the old road safe at night?\""}},
+                        {payload_attempt("openrouter", "talker-small", 0.8, 180)},
+                        "Recall: the Tarnished asks about the", -1, -1, 700, -1);
+    pr::PayloadAttempt thinking = payload_attempt("openrouter", "talker-small", 0.7, 400, false);
+    thinking.params[2].value = R"({"effort":"low"})";  // the draft thinks first, and says so beside its answer
+    pr::PayloadRequest draft = payload_request(
+        1014,
+        {{"system", "Turn the player's rough notes into a short draft of how a character speaks. Keep to the notes."},
+         {"user", "Notes: gruff, counts everything twice, softer with children of the camp, hates the rain."}},
+        {thinking},
+        "Speaks in short, gruff lines and counts things aloud, twice. Grows gentle when the camp's young ones are "
+        "near. Grumbles about the rain whatever the weather.",
+        420, 180, 900, 3'400);
+    draft.reasoning = "Four notes, so four traits.\nKeep each to a short sentence and add nothing the notes lack.";
+    v.calls = {payload_call(row("world", 19), 50, {streaming}), payload_call(row("world", 18), 44, {caught, again}),
+               payload_call(row("world", 17), 40, {fallback}), payload_call(row("world", 14), 31, {draft})};
+    return v;
+  }();
+  static const pr::PayloadsView none;
   if (state == "title") return &title;
   if (state == "world" || state == "multiplayer") return &world;
   return &none;

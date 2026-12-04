@@ -875,7 +875,7 @@ std::string calls_counted(std::uint64_t n, std::string_view what) {
 // call has no value for it (GraceUI D250: such a row sorts last).
 enum class CallTable : std::uint8_t { Requests, Home };
 
-json call_row(const proto::CallRow& r, CallTable table, bool developer) {
+json call_row(const proto::CallRow& r, CallTable table) {
   const bool requests = table == CallTable::Requests;
   json row{{"id", std::to_string(r.id)},
            {"time", clock_of(r.at_ms)},
@@ -903,8 +903,6 @@ json call_row(const proto::CallRow& r, CallTable table, bool developer) {
   if (requests && r.tokens() >= 0) row["tokens"] = r.tokens();  // a column and its sort key at once
   if (const char* why = proto::error_words(r.error, r.http_status); requests && *why != '\0') row["why"] = why;
   if (!r.text.empty()) row["text"] = r.text;  // the displayed text: a page of it reached the screen (PV4)
-  // A reply's Recall line (O181), never shown in game: Requests' drawer alone, with Developer views alone.
-  if (requests && developer && !r.recall_line.empty()) row["recall_line"] = r.recall_line;
   return row;
 }
 
@@ -922,29 +920,26 @@ json drawer_column(std::string_view id, std::string_view label) {
   return c;
 }
 
-json calls_body(const SpaceFacts& f, bool developer) {
+json calls_body(const SpaceFacts& f) {
   if (f.calls == nullptr) return json::object();
   const std::vector<proto::CallRow>& rows = f.calls->rows;
   std::size_t bytes = 2048;  // the columns, the members' names and the brackets, well within
   json home = json::array();  // Home's card: the newest 20
   for (std::size_t i = 0; i < rows.size() && i < kCallsHomeRows; ++i) {
-    home.push_back(call_row(rows[i], CallTable::Home, developer));
+    home.push_back(call_row(rows[i], CallTable::Home));
     bytes += text_of(home.back()).size() + 1;
   }
   json requests = json::array();  // AI › Requests: every row kept, newest first
-  bool recall_lines = false;
   for (const proto::CallRow& r : rows) {
-    requests.push_back(call_row(r, CallTable::Requests, developer));
-    recall_lines = recall_lines || requests.back().contains("recall_line");
+    requests.push_back(call_row(r, CallTable::Requests));
     bytes += text_of(requests.back()).size() + 1;
   }
   // Within GraceUI's frame to a page: past kCallsBodyMax, the oldest rows of Requests give up their texts, then go.
   for (std::size_t i = requests.size(); bytes > kCallsBodyMax && i-- > 0;) {
     json& row = requests[i];
-    if (!row.contains("text") && !row.contains("recall_line")) continue;
+    if (!row.contains("text")) continue;
     const std::size_t before = text_of(row).size();
     row.erase("text");
-    row.erase("recall_line");
     bytes -= before - text_of(row).size();
   }
   while (bytes > kCallsBodyMax && !requests.empty()) {
@@ -956,7 +951,6 @@ json calls_body(const SpaceFacts& f, bool developer) {
                                        column("first_token", "First token", true), column("total", "Total", true),
                                        column("tokens", "Tokens", true), column("outcome", "Outcome"),
                                        drawer_column("why", "Why"), drawer_column("text", "Text shown")});
-  if (recall_lines) requests_columns.push_back(drawer_column("recall_line", "Recall line"));  // Developer views (O181)
   json home_columns = json::array({column("time", "Time"), column("slot", "Job"), column("purpose", "Purpose"),
                                    column("speaker", "Speaker"), column("model", "Model"),
                                    column("first_token", "First token", true), column("total", "Total", true),
@@ -1137,7 +1131,9 @@ json space_state_body(const SpaceFacts& f) {
   json greyed = json::object();
   if (f.level == Level::Inactive) {
     const std::string words = banner_words(f);
-    for (const char* page : {"home", "ai.providers", "ai.models", "ai.selftest", "ai.requests"}) greyed[page] = words;
+    for (const char* page : {"home", "ai.providers", "ai.models", "ai.selftest", "ai.requests", "ai.payloads"}) {
+      greyed[page] = words;
+    }
   }
   if (f.memory == nullptr || !f.memory->loaded) {
     for (const char* page : {"characters.playthrough", "history.conversations", "history.memories"}) {
@@ -1544,6 +1540,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kUsageTopic) return 1000;    // GraceUI DESIGN §6.5: at most once a second
   if (topic == kPerformanceTopic) return 1000;  // its steps' counts move at every wake
   if (topic == kTracesTopic) return 500;        // as `calls`: a line's first token, its first page and its end
+  if (topic == kPayloadsTopic) return 500;      // as `calls`: the list's rows follow the record's
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1552,7 +1549,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 28> kStates = {
+constexpr std::array<std::string_view, 29> kStates = {
     "settings",
     "status",
     "errors",
@@ -1580,7 +1577,8 @@ constexpr std::array<std::string_view, 28> kStates = {
     kCallsTopic,
     kUsageTopic,
     kPerformanceTopic,
-    kTracesTopic};
+    kTracesTopic,
+    kPayloadsTopic};
 
 std::string frame_topic(std::string_view frame) {
   const json f = json::parse(frame, nullptr, false);
@@ -1708,6 +1706,10 @@ void Space::unwatched(std::string_view unsub_frame) {
   const std::string topic = frame_topic(unsub_frame);
   if (topic.empty()) return;
   watched_.erase(topic);
+  if (topic.rfind(std::string(kPayloadFamily) + "/", 0) == 0) {  // a payload is kept nowhere past its watch (PV4)
+    if (const auto t = topics_.find(topic); t != topics_.end()) std::string().swap(t->second.last);  // its rev stays
+    payload_revs_.erase(topic);
+  }
   notes_.push_back(note_of(SpaceNote::What::Unwatched, topic));
 }
 
@@ -2423,7 +2425,11 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "space.state") return space_state_body(facts);
   if (topic == kContentTopic) return content_body(facts);
   if (topic == kReportTopic) return report_body(facts);
-  if (topic == kCallsTopic) return calls_body(facts, workshop_on());
+  if (topic == kCallsTopic) return calls_body(facts);
+  if (topic == kPayloadsTopic) return payloads_body(facts.payloads);
+  if (topic.rfind(std::string(kPayloadFamily) + "/", 0) == 0) {
+    return payload_body(facts.payloads, topic.substr(kPayloadFamily.size() + 1));
+  }
   if (topic == kUsageTopic) return usage_body(facts);
   if (topic == kPerformanceTopic) return performance_body(facts);
   if (topic == kTracesTopic) return traces_body(facts);
@@ -2473,6 +2479,36 @@ void Space::collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vec
     json b = body(topic, facts);
     if (!list && b.empty()) continue;  // not a document's id: absence is silent
     std::string text = text_of(b);
+    if (!t.fresh && text == t.last) continue;
+    t.fresh = false;
+    t.last = std::move(text);
+    t.last_ms = now_ms;
+    ++t.rev;
+    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
+                     std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
+  }
+}
+
+// ---- AI › Payloads (payloads.hpp) ----
+
+void Space::collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames) {
+  const std::string member = std::string(kPayloadFamily) + "/";
+  for (const std::string& topic : watched_) {
+    if (topic.rfind(member, 0) != 0) continue;
+    Topic& t = topics_[topic];
+    const std::uint64_t row = payload_row(std::string_view(topic).substr(member.size()));
+    const proto::PayloadCall* c = facts.payloads != nullptr && row != 0 ? facts.payloads->find(row) : nullptr;
+    std::string text;
+    if (c == nullptr) {  // not kept (any more): the one line that says so, published once
+      payload_revs_.erase(topic);
+      text = text_of(payload_gone());
+    } else {
+      const auto seen = payload_revs_.find(topic);
+      if (!t.fresh && seen != payload_revs_.end() && seen->second == c->revision) continue;
+      if (!t.fresh && t.rev != 0 && now_ms - t.last_ms < 250) continue;  // a reply streams: four times a second
+      text = text_of(payload_body(facts.payloads, std::string_view(topic).substr(member.size())));
+      payload_revs_[topic] = c->revision;
+    }
     if (!t.fresh && text == t.last) continue;
     t.fresh = false;
     t.last = std::move(text);
@@ -2711,6 +2747,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
   }
   collect_docs(facts, now_ms, frames);
   collect_workshop(facts, now_ms, frames);
+  collect_payloads(facts, now_ms, frames);
   if (watching("logs") && !rows_.empty()) {
     Topic& t = topics_["logs"];
     const bool due = t.fresh || now_ms - t.last_ms >= interval_of("logs");

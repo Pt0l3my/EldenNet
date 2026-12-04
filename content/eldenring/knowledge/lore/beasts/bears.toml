@@ -1,0 +1,20 @@
+# The library: beasts / bears (proposal 0006 §3; B5). Our own words, written from the research note
+# docs/authoring/lore/beasts/bears.md and never from the game's text. Everything here is spoiler 0. Every field waits
+# for the owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.bears.bears"
+when    = ["true"]
+spoiler = 0
+topics  = ["bear", "deep woods"]
+src     = ["lore-note:beasts.bears.bears"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "Bears keep to the deep woods; a grown one can kill a horse with a blow."
+
+  [[entry.part]]
+  id      = "great"
+  topics  = ["great bear", "monstrous bear", "giant bear"]
+  text    = "A few bears grow to a monstrous size, and nothing else in the woods will face one."

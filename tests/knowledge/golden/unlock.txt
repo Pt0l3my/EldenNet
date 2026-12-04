@@ -12,28 +12,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -52,21 +52,21 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the woods goes down further than a well should.
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the castle's bridge is gone from it.
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -74,9 +74,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -104,6 +105,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -119,6 +128,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ after_mohg
 news - fact s1 text star
@@ -130,28 +141,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -170,21 +181,21 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the woods goes down further than a well should.
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the castle's bridge is gone from it.
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -192,9 +203,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -222,6 +234,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -237,6 +257,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ after_morgott
 news - fact s1 text star
@@ -248,28 +270,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -288,21 +310,21 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the woods goes down further than a well should.
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the castle's bridge is gone from it.
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -310,9 +332,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -340,6 +363,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -355,6 +386,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ after_radahn
 news - fact s1 text star
@@ -366,28 +399,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -406,21 +439,21 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the woods goes down further than a well should.
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the castle's bridge is gone from it.
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -428,9 +461,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -458,6 +492,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -473,6 +515,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ after_rykard
 news - rumour s1 text castle
@@ -482,28 +526,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -522,21 +566,21 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the woods goes down further than a well should.
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the castle's bridge is gone from it.
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -544,9 +588,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -574,6 +619,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -589,6 +642,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ ashen
 news - fact s1 text star
@@ -600,28 +655,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -640,21 +695,21 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the woods goes down further than a well should.
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the castle's bridge is gone from it.
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -662,9 +717,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -692,6 +748,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -707,6 +771,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ erdtree_burned
 news - fact s1 text star
@@ -718,28 +784,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -758,21 +824,21 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the woods goes down further than a well should.
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the castle's bridge is gone from it.
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -780,9 +846,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -810,6 +877,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -825,6 +900,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ fresh
 known always fact s0 text trade
@@ -832,28 +909,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -872,20 +949,20 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of the castle is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
     him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden bars the castle's bridge against all comers.
+    A horned warden bars the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -893,9 +970,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -923,6 +1001,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -938,6 +1024,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == kale @ two_runes
 news - rumour s1 text castle
@@ -947,28 +1035,28 @@ known always fact s0 text trade
 known always fact s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 known always fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs.
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland.
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers.
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
 known topic fact s0 text lore.places.limgrave.castle
-    A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
 known topic fact s0 text lore.powers.grace.tarnished#claim
     Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
     never heard of again.
 known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.places.stormhill.hill
-    North of the gate the road climbs through bare, windy hill country to the castle on the cliffs.
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.stormhill.hill#shack
-    A shack stands by the hill road a little way past the gate, and travellers shelter there from the gale.
+    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic fact s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the hill road in packs when the wind is up.
+    Wolves come down on the Stormhill road in packs when the wind is up.
 known topic fact s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the gate with the soldiers, and comes down on those who force it.
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic fact s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the hill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -987,21 +1075,21 @@ known topic fact s0 text lore.history.shattering.war
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic rumour s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark.
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic rumour s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the misty woods, and worse.
+    Bears live in the Mistwood, and worse.
 known topic rumour s1 text lore.places.limgrave.east_woods#well
-    An old well in the woods goes down further than a well should.
+    An old well in the Mistwood goes down further than a well should.
 known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the castle's bridge is gone from it.
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over the lake.
+    A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic rumour s0 text lore.places.limgrave.river
-    A shallow river runs out of the lake in a gorge, between rock walls with caves in them.
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
     Travellers have been waylaid in a cave on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
@@ -1009,9 +1097,10 @@ known topic rumour s0 text lore.places.limgrave.shore
 known topic rumour s0 text lore.places.limgrave.shore#dens
     Demi-humans den in the shore caves and come up towards the road at dusk.
 known topic rumour s0 text lore.places.stormhill.tower
-    A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle.
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
 known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the tower beyond the broken bridge is reached.
+    No one on the road can say how the Divine Tower is reached.
 known topic rumour s0 text lore.peoples.demi_humans.packs
     Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
 known topic rumour s0 text lore.peoples.demi_humans.packs#chiefs
@@ -1039,6 +1128,14 @@ known topic rumour s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic rumour s0 text lore.history.shattering.war#queen
     Of the queen whose Ring it was, folk say only that she is gone.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text road_trade
     A road trader buys what travellers bring in from the wilds and sells what they forgot: rope, lamp oil, arrows,
     boots.
@@ -1054,6 +1151,8 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
 == lantern_keeper @ after_godrick
 known always fact s0 text crossroads

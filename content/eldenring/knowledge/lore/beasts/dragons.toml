@@ -1,0 +1,24 @@
+# The library: beasts / dragons (proposal 0006 §3; B5). Our own words, written from the research note
+# docs/authoring/lore/beasts/dragons.md and never from the game's text. What is seen of dragons is spoiler 0; the
+# eating of their hearts is spoiler 1 and waits until the journey is under way (one Great Rune held). The dragon
+# over the grassland's lake is that region's entry. Every field waits for the owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.dragons.dragons"
+when    = ["true"]
+spoiler = 0
+topics  = ["dragon", "hunting ground"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:beasts.dragons.dragons"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "Dragons still live in the land, and each keeps a hunting ground of its own."
+
+  [[entry.part]]
+  id      = "hearts"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["dragon heart", "heart-eater"]
+  text    = "Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end."

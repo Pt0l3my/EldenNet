@@ -2,10 +2,11 @@
 # reviewed it on 2026-12-04, first on the grassland sheet and then, with the links B3 added (the hill road, the river,
 # the shore, the tower, the demi-humans), on docs/lore/reviews/B3-first-meetings.md. The links B4 added since
 # (soldiers, common folk and nobles as he sees them on the road; the Weeping Peninsula and the misbegotten as rumour;
-# the Shattering as everyone tells it) wait for the next review, so the file is pending again. First his own lines for
-# two pieces of news (moved from his persona file's ties, word for word); then what block 7 gives him: three things
-# always (his trade, what a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his
-# persona file named map so: kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
+# the Shattering as everyone tells it), and B5's (the lands beyond as rumour; the cliff path for a
+# customer who has come back) wait for the next review, so the file is pending again. First his own lines for two
+# pieces of news (moved from his persona file's ties, word for word); then what block 7 gives him: three things always
+# (his trade, what a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona
+# file named map so: kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
 # kb.limgrave.east_woods_howl a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`,
 # kb.kale.road_trade `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's
 # account is his own.
@@ -89,6 +90,24 @@ link      = ["lore.places.limgrave.east_woods", "lore.places.limgrave.castle#lor
              "lore.places.stormhill.tower", "lore.peoples.demi_humans.packs",
              "lore.places.weeping_peninsula.headland", "lore.peoples.misbegotten.servants",
              "lore.history.shattering.war#linger", "lore.history.shattering.war#queen"]
+
+# What the road says of the lands beyond, where he has not been. A file links at most 64 units of the library
+# (proposal 0006), and he is near it, so he takes the first line or two of each and leaves the beasts to others.
+[[segment]]
+id        = "far_talk"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
+             "lore.places.liurnia.lake_country#road", "lore.places.caelid.rot_country#base"]
+
+# What he tells a customer who has come back (a memory criterion, proposal 0008): to a stranger he says only that the
+# road runs through the castle. Read once when a conversation opens; with no memory he meets a stranger.
+[[segment]]
+id        = "back_way"
+when      = ["met >= 2"]
+certainty = "fact"
+link      = ["lore.places.liurnia.lake_country#cliff_path"]
 
 # How he trades, and what the land pays in.
 [[segment]]
