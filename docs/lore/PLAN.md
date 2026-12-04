@@ -550,3 +550,11 @@ the answers to a newcomer's first questions.
   entries and Kalé's file); 56 of 56 tests; the core tests under Wine; the core tests' build under clang-cl.
 
 Thirty-three entries in all: twenty-seven reviewed, six waiting on B6's sheet (`docs/lore/reviews/B6-basics.md`).
+
+## 19. The owner's review of B6 (2026-12-04)
+
+Told that B6's sheet was the one thing waiting on them, the owner answered: "yea that's fine, carry on". Read as
+the sheet accepted as written, and the owner was told so. Recorded as `review = "B6-basics"` on the six entries and
+on Kalé's knowledge file. No text changed, so no golden moved, and a release lint passes on the shipped content
+again: thirty-three entries and two NPC files, none waiting. `feat/lore` took `feat/engine` 382820f (GraceUI's pin)
+by a merge before the commit, as the Engine session asked.
