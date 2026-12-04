@@ -1,7 +1,8 @@
 # The library: places / stormhill (proposal 0006 §3; B3, the first meetings' ground). Our own words, written from the
 # research note docs/authoring/lore/places/stormhill.md and never from the game's text: what is seen on the hill road
 # between the gate and the castle. The castle and the warden of its bridge are the grassland's entries
-# (places/limgrave). Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+# (places/limgrave). Everything here is spoiler 0. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B3-first-meetings.md; PL12).
 schema = 1
 
 [[entry]]
@@ -13,7 +14,7 @@ see     = ["lore.places.limgrave.roads", "lore.places.limgrave.castle"]
 src     = ["lore-note:places.stormhill.hill"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B3-first-meetings"
 text    = "North of the gate the road climbs through bare, windy hill country to the castle on the cliffs."
 
   [[entry.part]]
@@ -44,7 +45,7 @@ topics  = ["tower", "broken bridge"]
 src     = ["lore-note:places.stormhill.tower"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B3-first-meetings"
 text    = "A great tower stands apart, east of the castle, at the far end of a long bridge that is broken in the middle."
 
   [[entry.part]]
