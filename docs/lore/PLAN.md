@@ -16,6 +16,8 @@ differ, the designs hold. Nothing here changes a decision; what the proposal lea
   `lexicon/public.toml`, a content lint in `eldennet-engine lint`.
 - **Branches:** code and content on `feat/lore` (from `feat/engine`), documents on `docs/lore` (from
   `design/v1-proposal`); the Engine session merges both.
+- **Built, 2026-12-04:** step 1 (K1 to K6) on `feat/lore`, and B0 and B1 on `docs/lore`. Part 2 says what each
+  slice verified, part 6 what building it left open (points 7 to 12). Step 2 has not begun.
 
 ## 2. Step 1: the format, the compiler and the lints, on invented fixtures
 
@@ -157,6 +159,23 @@ Read as below unless the Engine session or the owner says otherwise; none blocks
    documents already use, for the owner's review.
 6. **Criteria that read what an NPC remembers** (the owner's note): a short proposal after step 2, once the files
    meet the memory system in M2.
+
+Found while building step 1:
+
+7. **A stage whose only content is in the knowledge file.** `during()` and `since()` may name only the base stage or
+   a stage that shows something of its own (a stage "shows" by its persona file's fields today), and they follow the
+   last such stage whose `when` holds. When M3 takes `knows` and `unlock` out of the persona file, a stage can be left
+   showing nothing there. Recommended: the loader marks a stage as showing when the persona's knowledge file names
+   it, since the identity directory and the knowledge compile read the same mark.
+8. **K4's equality was proven on variants, not on `test_stake`'s own file.** The news tests build the fixture
+   persona without the knowledge fixtures, so its file stays as it is; a tie and an own line written both ways give
+   the same `known(P)` at 13 states and 14 priors for Kalé and for `test_stake`.
+9. **The content pack's hash does not cover the knowledge files** (they are among the pack's other files). If the
+   hash is to tell caches and goldens that content changed, it must.
+10. **A tie to a persona that is turned off.** A `news` segment's tie to such a track is inert, silently. The old
+    `[[awareness.tie]]` form is an error in the same case today; the two should agree after M1.
+11. **Characters reach the compile as an input** (point 1), defaulting to none, so the core's wiring is unchanged.
+12. **The eval probes read a persona's `awareness.tie` directly** (`eval_probes.cpp`); M1 must move that read too.
 
 ## 7. Later, outside this plan
 
