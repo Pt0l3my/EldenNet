@@ -864,6 +864,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 839 | 2026-12-04 | A knowledge file whose NPC the index does not hold is left unread with a note, not refused | METHOD | #knowledge #content |
 | 840 | 2026-12-04 | A fixture library file never takes a path the shipped library has or may have | METHOD | #knowledge #tests |
 | 841 | 2026-12-04 | A library text is one long line: content files refuse multi-line strings | FACT | #knowledge #content |
+| 842 | 2026-12-04 | Block 11's Recall ask, and the room it takes | DECIDED | #prompt #speech #memory |
+| 843 | 2026-12-04 | The pipeline drops the Recall line and keeps it for the reply's trace | DECIDED | #speech #sanitizer #pages |
+| 844 | 2026-12-04 | What shows nothing of its own text is a hard hit; narration counted beside C10 | DECIDED | #speech #lint #eval #x1 |
+| 845 | 2026-12-04 | Probe sets without their arms; slice 13's packs kept for the re-measure | METHOD | #eval #c11 #c14 #x1 |
 
 ## Entries
 
@@ -12301,3 +12305,56 @@ GraceUI D254, D274, engine 889f763
 
 - Content files refuse multi-line strings, so a library text of up to 300 characters is one long line; the 120-column
   rule cannot hold for those lines, as for a persona's long fields. (Lore, B2.)
+
+### 842. Block 11's Recall ask, and the room it takes
+
+`2026-12-04` · DECIDED · `#prompt` `#speech` `#memory` · refs: O181, WHY§825, WHY§388, NPC§7.3, ARCH§11.4
+
+- Block 11 (engine 29f6bb8) asks first for one line beginning "Recall:" and then for the reply, in the tested wording
+  (WHY§825's c11-checkfirst job, the end of its last user message), with the persona's name and possessive and
+  `reply_words_max` as template fields. The ask adds about 56 tokens to every dialogue prompt.
+- Caps: block 11 70 to 130, block 6 900 to 840, so the sum stays 3,490 and the hard cap 3,500 (W5 untouched).
+  Dialogue `max_tokens` 140 to 180, the tested value. Seven prompt goldens moved by the ask alone (CHANGES.md,
+  2026-12-04); long_talk's history (825 of 840) needed no further trim.
+- C11's 20 shipped items exported now are the tested job's 20 prompts byte for byte, under the set's own ids, with its
+  sampling (180, 0.8, thinking off, the two stops).
+
+### 843. The pipeline drops the Recall line and keeps it for the reply's trace
+
+`2026-12-04` · DECIDED · `#speech` `#sanitizer` `#pages` · refs: O181, O183, NPC§8.2, NPC§8.4, PAGES§4.6.2, PV4
+
+- A sanitizer pass after reasoning (engine 1a99f1e): the stream's first line, after optional spaces and `*` or `_`
+  emphasis, beginning `recall` in any case with `:` (emphasis may sit before the colon), is dropped up to its line
+  break; nothing after it is given out until the break comes. Its text, trimmed of emphasis and cut within 600 bytes,
+  stays on the stream (`recall_line()`, closed or not); the removal is counted as `RecallLine`, never its text.
+- The conversation notes it once as a `RecallLine` call note; the calls record keeps it on the entry's last request;
+  AI › Requests shows it in the row drawer with Developer views alone (`debug.panel`), an exception to PV4 and to the
+  page's "no unshown text" put to the owner as O183. Never shown, never in NpcSaid, a memory or the journal.
+- A closed line with no sentence after it is a first sentence's hard hit with no category: the same prompt again
+  once, with no reminder, then the deflection. A stream that ends inside the line (a stop or `max_tokens`) has no
+  sentence: the provider's path, as before. en-llm's refusal check reads past a first Recall line.
+
+### 844. What shows nothing of its own text is a hard hit; narration counted beside C10
+
+`2026-12-04` · DECIDED · `#speech` `#lint` `#eval` `#x1` · refs: WHY§809, WHY§801, NPC§8.4, NPC§12.2
+
+- The lint gains `end()` (engine 4501173): once no sentence follows, a reply the opener rule left with interjections
+  alone (an opener held, or interjections stripped to nothing) and none passed answers Regenerate, Deflect on the
+  regeneration, with no list; the conversation regenerates with no reminder, then deflects. The provider's path now
+  stays for the provider's own failures and a stream cut inside its Recall line.
+- X1 counts, per set beside the contract (`beside_contract`) and per model beside C10 (`beside_c10`), the replies whose
+  quoted speech lost narration and those with a Recall line dropped; neither enters C10's gated contract, and the
+  printed line names both.
+
+### 845. Probe sets without their arms; slice 13's packs kept for the re-measure
+
+`2026-12-04` · METHOD · `#eval` `#c11` `#c14` `#x1` · refs: O181, WHY§825, NPC§12.5
+
+- `eval --set <c11|c14>` takes `--no-arms` in the export, the import and the score alike (engine 9b2930a): the set's
+  arms cut to "positive", so a pack is its shipped items alone, the same bytes as the full pack's. The import reads
+  replies through the speech, so a first Recall line never reaches the sheet or its hint terms, and a reply of a
+  Recall line alone is a row with no reply to judge.
+- Against slice 12's exports, every item of every pack changed by one line, block 11's ask, and the defaults by
+  `max_tokens` (140 to 180): C11 20 items (120 runs), C14 40 (240), X1 voice-1 200, voice-2 300 (both still half its
+  former arm, as the set defines), questions 12 by 3; 896 runs a server in all. Kept, not sent: C11 and C14 are
+  measured again when the prompt grows, after Lore's M2 (O181's note).

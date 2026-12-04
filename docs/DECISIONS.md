@@ -3740,3 +3740,19 @@ time with the task." (the invader) (question dialogs, 2026-12-04). On round 24's
 screen showed: "what was task 24 about?"; Lodestar explained, and the reading stays open (WHY§827).
 
 **Follows from.** O111; O143; O168; WHY§812; WHY§827; WHY§830; WHY§833.
+
+## O183
+
+**The Recall line in AI › Requests, with Developer views alone?** · *2026-12-04 · Open*
+
+**Question.** O181's Recall line is the model's own check before its reply, which the speech pipeline drops: never
+shown in game, never in NpcSaid, a memory or the journal. v0.3 slice 13 (WHY§843) keeps it, cut within 600 bytes, on
+the reply's entry in the calls record, and AI › Requests shows it in the row drawer only with Developer views
+(`debug.panel`, off by default). That is unshown model text on a page whose rule is "no prompt or unshown text, ever"
+(PAGES §3 invariant 1, §4.6.2; PV4), so it needs an exception, as Workshop has one for prompts (SP8). It is never in a
+log, a report, a search or a file. **Options:** (a) keep it as built: AI › Requests' row drawer, Developer views alone,
+a written exception to invariant 1 and PV4; (b) move it to Workshop (the browser alone, Developer), the one page that
+already shows what players never see; (c) show it nowhere: kept in memory for the tests and the reply's trace only.
+**Recommended:** (a), since a Developer looking at a reply's call wants its check beside it, and nothing leaves the PC.
+
+**Follows from.** O181; PV4; PAGES §4.6.2; SP8; WHY§843.

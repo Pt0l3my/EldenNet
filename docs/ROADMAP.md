@@ -2851,6 +2851,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     same call, dropped by the speech pipeline (NPC §7.3 block 11, §8.2 step 1). Next: built with the next
     conversation slice (block 11's ask, the pipeline's drop, its trace, C11 scored with it), then the prompt's
     design and structure reviewed whole, as O181 asks.
+    Built as v0.3 slice 13 on 2026-12-04 (engine 9b2930a, merged into feat/engine 9b5bccf; GCC 55 of 55, MinGW and
+    clang-cl with no warning, en_core_tests 370 and en_llm_tests 184 under Wine in each; WHY§842 to §845): block 11's
+    Recall ask (130 tokens, block 6 at 840, `max_tokens` 180); the pipeline drops the line and keeps it for the
+    reply's trace, shown with Developer views alone pending O183; a reply of interjections alone regenerates
+    (WHY§809); C11's shipped items are the tested job's prompts byte for byte. Its C11, C14 and X1 packs are kept,
+    not sent: C11 and C14 are measured again when the prompt grows (O181's note), after Lore's M2.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the

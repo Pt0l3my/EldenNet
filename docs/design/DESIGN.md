@@ -2800,4 +2800,5 @@ and a later decision amends an earlier one by a note, never by rewriting it.
 | [O180](../DECISIONS.md#o180) | An NPC's mistaken belief? | As recommended: (a) a personal segment over the entry, held as belief | Decided 2026-11-30 |
 | [O181](../DECISIONS.md#o181) | Kalé plays along with a false premise: how is it checked? | A Recall line before every reply, in the same call, dropped before display; prompt design and structure improved further | Decided 2026-11-30 |
 | [O182](../DECISIONS.md#o182) | The twenty-fifth read round's tasks and readings, and an NPC invader? | As recommended, with the invader | Decided 2026-12-04 |
+| [O183](../DECISIONS.md#o183) | The Recall line in AI › Requests, with Developer views alone? | (a) as built, a written exception to invariant 1 and PV4 (recommended); (b) Workshop; (c) nowhere | Open |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

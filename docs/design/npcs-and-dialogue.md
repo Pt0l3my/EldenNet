@@ -1922,6 +1922,8 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 
 *Since 2026-11-22 (WHY§388; built with the first conversation, S11.3):* block 2 keeps its 120 tokens and is never trimmed, and the content lint checks it whole: past its cap it is an error for shipped and test content and a warning for the player's own files. Block 11 rises to 70 tokens and carries at most one tic note, the newest, beside the reminder; the caps above now sum to 3,490. The skeleton below is written in en-prompt's own syntax as built (`[ system ]`, `[ cache ]`, `join()`; WHY§364 (9)).
 
+*Since 2026-12-04 (O181; WHY§842):* block 11 asks first for one line beginning "Recall:" (what the Tarnished's line takes for granted, and whether the persona's memory holds it), then for the reply, in the tested wording; it rises to 130 tokens and block 6 falls to 840, so the caps still sum to 3,490 under the hard cap of 3,500. `max_tokens` is 180, the tested value (ARCH §11.4).
+
 **Skeleton** (section labels are ours and end in a colon; `[…]` lines are message markers; `{{ }}` marks fields):
 
 ```text
@@ -2132,6 +2134,8 @@ The sanitizer (§8.2) still strips name prefixes, quotation marks, asterisks, st
 
 Barks and call-out replies run steps 0–6 and 8, then their own validation (§9.5).
 
+*Since 2026-12-04 (O181; WHY§843):* step 1's Recall line, as built: the reply's first line counts in any case, after optional spaces or `*` and `_` emphasis (emphasis may also come before the colon), and nothing of the reply is given out until its line break comes. Its text, trimmed and cut within 600 bytes, goes to the calls record on the reply's last request, for Developer views alone (O183); it is never shown, and never in NpcSaid, a memory or the journal. A stream that ends inside the Recall line has no sentence and takes the provider's path. en-llm's refusal check reads past a first Recall line.
+
 ### 8.3 Lint lists
 
 **Hard** (a hit blocks the sentence; data files, word-boundary, case-insensitive):
@@ -2179,6 +2183,8 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
   - safety: "Stay within decency, in your own voice."
 - **Deflection:** the persona's least recently used `deflections[]` line in this journey (a ring). It is committed as `NpcSaid{source = deflection}`, so memory sees what was said. A regeneration that times out also ends in a deflection.
 - Provider failures (timeouts, 429, auth) follow DESIGN §2.7. They are not lint, so they produce no deflection.
+
+*Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures and for a stream cut inside its Recall line.
 
 ### 8.5 Caps and byte caps
 
@@ -3046,6 +3052,8 @@ against the persona gates. A content change to a bio invalidates its report. A s
 - **Positive wording** (O36): an arm for the positive rewrites of §3.3, §3.4, §7.4, §7.5, §8.1, §8.4 and MEM §3.4,
   against their former wording, on C7, C10 and the promise rate, compared pairwise in both orders (§12.1). A positive
   sentence that loses returns to its former wording for that item only, recorded in the eval report.
+
+*Since 2026-12-04 (WHY§844):* X1's summary adds, per model, `beside_c10` and, per set, `beside_contract`: the replies whose quoted speech lost its narration and those whose Recall line was dropped. Neither enters C10's gated contract; the printed line names both.
 
 ### 12.3 X2 "Bark taste test" (v0.4)
 
