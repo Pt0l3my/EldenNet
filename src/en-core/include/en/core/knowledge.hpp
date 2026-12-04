@@ -40,6 +40,7 @@
 #include "en/core/content.hpp"
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
+#include "en/core/units.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/snapshot.hpp"
 
@@ -217,10 +218,10 @@ struct KnowledgeView {
 
 // What Knowledge compiles (knowledge.cpp): a predicate as a program in postfix order, and each persona's stages and ties.
 struct KnowledgeOp {
-  enum class Code : std::uint8_t { Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or };
+  enum class Code : std::uint8_t { Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since };
   Code code = Code::Const;
   std::uint32_t a = 0;  // Const: 0 or 1; Flag: the alias; Runes, Journey: n; Region: the region; Stage: its program;
-                        // World: the world stage
+                        // World, Knows: the world stage; During, Since: a stage of the file's own persona
 };
 
 struct KnowledgePersona {
@@ -240,8 +241,24 @@ struct KnowledgePersona {
   struct TieInfo {
     Tie tie;
     std::optional<std::size_t> when;  // its program; none: always
+    // A `news` segment's tie (proposal 0006 §4.1, by = "tie"): its criteria, any one of which makes it active, each
+    // with the highest spoiler it reads; `when` is then unused.
+    std::string segment;
+    std::vector<std::size_t> any;
+    std::vector<std::uint8_t> reads;
   };
   std::vector<TieInfo> ties;
+  // A `news` segment with by = "own": the Own path for a world stage while its criteria hold, as a stage's `knows`
+  // gives it, with the segment's own line when it has one.
+  struct OwnInfo {
+    std::string item;
+    std::string segment;
+    std::vector<std::size_t> any;
+    std::vector<std::uint8_t> reads;
+    std::uint8_t spoiler = 0;
+    std::string line;
+  };
+  std::vector<OwnInfo> owns;
 };
 
 // A known item with what block 5b needs of it: whether an active tie covers it (with or without a certainty), its rank,
@@ -252,6 +269,7 @@ struct KnownLine {
   int rank = 0;
   std::string line;
   std::vector<std::string> supersedes;
+  std::vector<std::string> segments;  // the `news` segments of its own file that give it (0006 §4.1), in file order
 };
 
 // News since the last meeting (MEM §12.6, §12.13; v0.3): what the store recorded of the persona, which the since-line
@@ -278,6 +296,46 @@ inline constexpr std::size_t kKnownMax = 24;         // MEM §12.5
 inline constexpr std::size_t kStandingLinesMax = 4;  // MEM §12.6
 inline constexpr std::size_t kStandingTokensMax = 200;
 
+// How one level's criteria stand for an NPC at a state (proposal 0006 §4.4): each criterion in three values, which of
+// them open the level (True, and by MEM §7.4 on its own where the spoiler asks: O173), and how surely the level is
+// held at most: the surest among the criteria that hold, each no surer than the NPC holds the news it reads.
+struct CriteriaView {
+  std::vector<Tri> each;
+  std::vector<bool> holds;
+  bool open = false;             // any one holds (Unlock mode: only True opens)
+  std::optional<Certainty> cap;  // none: the criteria that hold read no news, and cap nothing
+
+  friend bool operator==(const CriteriaView&, const CriteriaView&) = default;
+};
+
+// A unit of knowledge open for an NPC at a state (proposal 0006 §5): a segment's own text or part, or a library entry's
+// part it links, with the version that holds. Its id is `<segment>` or `<segment>#<part>` for its own, and the library
+// reference (`lore.<...>` or `lore.<...>#<part>`) for a linked one; ids never reach a prompt.
+struct OpenUnit {
+  std::string id;
+  std::string via;                     // the segment that gives it
+  UnitBlock block = UnitBlock::Known;  // known: block 7; self: block 3; news: block 5b, through known(P)
+  UnitMode mode = UnitMode::Topic;
+  std::optional<Certainty> certainty;  // known: the segment's, no surer than the news the library's criteria read
+  std::uint8_t priority = 50;
+  std::uint8_t spoiler = 0;            // effective: the highest along its chain
+  int version = -1;                    // which of its part's versions is given; -1: the part has one text
+  std::string text;
+  std::vector<std::string> topics;
+  std::vector<std::string> lexicon;
+  bool ephemeral = false;
+  bool library = false;                // a linked unit
+
+  friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
+};
+
+// A profile with no stage track (a character, NPC §4.5): what Knowledge needs of it until the pack reads the index.
+struct KnowledgeSubject {
+  std::string id;
+  std::string at;                 // its region, when it has one
+  std::vector<std::string> home;  // as a persona's awareness.home
+};
+
 class Knowledge {
  public:
   Knowledge() = default;  // knows nothing: no catalogue, no world, no persona
@@ -286,13 +344,30 @@ class Knowledge {
   // each persona's stages' and ties'. Checks the catalogue's and the world's schemas, ids unique across world stages,
   // tracks and personas, the region keys, the personas' `at`, `home`, `knows` and tie items, and each row's
   // `flag_block` against the catalogue's block. Any error refuses (at most 64, then a count).
-  [[nodiscard]] static proto::Expected<Knowledge, std::vector<ContentError>> build(const ContentPack& pack);
+  // With them, the knowledge files (units.hpp): the lore library and each NPC's own file, read strictly. An NPC's file
+  // is a persona's of the pack or one of `characters` (a profile with no stage track: the pack has no index of them
+  // yet, so the caller names them).
+  [[nodiscard]] static proto::Expected<Knowledge, std::vector<ContentError>> build(
+      const ContentPack& pack, std::span<const KnowledgeSubject> characters = {});
 
   [[nodiscard]] const Catalogue& catalogue() const noexcept { return catalogue_; }
   [[nodiscard]] std::span<const Region> regions() const noexcept { return regions_; }
   [[nodiscard]] std::span<const WorldStage> stages() const noexcept { return stages_; }
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
+  [[nodiscard]] const KnowledgeFiles& knowledge_files() const noexcept { return files_; }
+  // The NPCs knowledge is read for: the personas, by the pack's index, then the characters. known(), known_lines() and
+  // criteria() take a subject; a character has no stage track, hears everything and stands where it was named.
+  [[nodiscard]] std::size_t subjects() const noexcept { return personas_.size() + characters_.size(); }
+  [[nodiscard]] std::optional<std::size_t> subject(std::string_view id) const noexcept;
+  [[nodiscard]] std::string_view subject_id(std::size_t subject) const noexcept;  // empty past the last
+  // The land's own view, for criteria() alone: a reader that has every piece of news that holds, as fact. The lints
+  // read the library through it, since the library knows no NPC.
+  static constexpr std::size_t kLand = static_cast<std::size_t>(-1);
+  // What one criterion reads, through stage(), world() and knows(): its flags (indices of the catalogue's), and the
+  // world stages it names itself.
+  [[nodiscard]] std::vector<std::size_t> flags_read(const Criteria& c, std::size_t i) const;
+  [[nodiscard]] std::vector<std::size_t> stages_read(const Criteria& c, std::size_t i) const;
 
   // A flag state with no frame: every alias Unknown.
   [[nodiscard]] FlagState unread() const;
@@ -317,6 +392,19 @@ class Knowledge {
                                  std::span<const Seen> seen = {}) const;
   [[nodiscard]] KnowledgeView view(const FlagState& fs) const;
 
+  // One level's criteria (a `when` of the knowledge files, compiled by build) for a subject at a state, at the
+  // unit's effective spoiler: the highest along its chain.
+  [[nodiscard]] CriteriaView criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
+                                      std::uint8_t spoiler, std::span<const Seen> seen = {}) const;
+
+  // The units open for a subject at a state, in its file's order: each segment's own text and parts, then what it
+  // links. A unit is open when every level of its chain holds (the segment's criteria, its part's, the entry's, the
+  // entry's part's and the version's), each at the unit's effective spoiler; of a part's versions the last in file
+  // order that holds is given (O172), and with none the part is silent; a stand-in (`over`) hides the library unit it
+  // stands for while its own text is open (O180). Nothing here filters a reply: what is not open is not in the prompt.
+  [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                                 std::span<const Seen> seen = {}) const;
+
   // An item's `short`, its boss (`slew:<boss>` links) and regions; empty when it names nothing.
   [[nodiscard]] std::string short_of(std::string_view item) const;
   // MEM §12.6: the items known now and absent from world_seen, in block 5b's selection order (own affairs, then tied,
@@ -339,6 +427,8 @@ class Knowledge {
 
  private:
   friend struct KnowledgeBuilder;
+  friend struct KnowledgeUnits;
+  [[nodiscard]] const KnowledgePersona* subject_at(std::size_t subject) const noexcept;
   [[nodiscard]] std::optional<std::size_t> step_of(std::string_view track, std::string_view step) const;
 
   Catalogue catalogue_;
@@ -349,6 +439,8 @@ class Knowledge {
   std::vector<std::size_t> stage_when_;             // per world stage: its program
   std::vector<std::vector<std::size_t>> step_when_;  // per track, per step
   std::vector<KnowledgePersona> personas_;
+  std::vector<KnowledgePersona> characters_;  // profiles with no stage track: one stage of the caller's naming
+  KnowledgeFiles files_;
 };
 
 // The "you, now" line of block 9 (NPC §7.3; O35): the words after "You, now:", or empty when the persona is unhurt,
