@@ -17,6 +17,10 @@
 //   the snapshot reading it awake;
 // - the concealed gate (ARCH §8.7): a line addressed to the Tarnished, and a greeting, wait while the Tarnished is
 //   concealed from the speaker, which it never is until crouching and invisibility are verified (`concealed()`).
+// A persona's own lines (own_lines.hpp; v0.4 slice 4) have gates of their own besides: `features.speak_up` and the
+// motive's allowance (`greet_player`, `stage_talk`; autonomy's `autonomy.enabled` and `autonomy`), the persona's stage
+// holds (`StageHold`: not awake, `chat` not allowed, `approach` not `none`, an open sleep lead), not hostile, and not
+// in a fight (the Tarnished engaged, or an engaged hostile within 25 m of the speaker).
 // The rest are not counts: the speaker present, alive and conscious, with a voice and allowed (the feature switch,
 // `reactions.<id>.on`, its allowance); not loading or dormant, the HUD as in play, no banner (but the death gloat's
 // before banner 5), the input epoch; no conversation open, none ended in the last 3 s; a boss fight's own rule (only
@@ -53,6 +57,34 @@ inline constexpr float kSpeechM = 16.0f;           // a heard line's reach (DESI
 inline constexpr float kTieM = 2.0f;               // ties within 2 m prefer on screen, then the lower handle
 inline constexpr Mono kPersonaTalkAfterMs = 3000;  // persona lines: no native talk now or in the last 3 s
 
+// Why a persona's stage holds its own lines (NPC §5.8, §9.4; DESIGN §8.9): its state not `awake` (unknown included),
+// its `chat` not `allowed`, its `approach` not `none` (`native` fails closed until the approach line is verified,
+// `unknown` lets no calm own line), or an open sleep lead in its awareness.
+enum class StageHold : std::uint8_t { None, State, Chat, Approach, SleepLead };
+
+// The scheduler's record of one line, for the scenarios, the eval and the debug view. It holds the line's text (our
+// seeds now, model text with the pools): never for a log file, a recording or a numbers-only report (PV rules).
+struct BarkNote {
+  enum class What : std::uint8_t { Admitted, Shown, Dropped };
+  What what = What::Admitted;
+  std::uint32_t id = 0;  // the BarkView's
+  std::string trigger;
+  proto::ChrHandle speaker;
+  std::string kind_key;
+  LineClass cls = LineClass::Combat;
+  std::uint64_t group = 0;
+  Mono event_mono = 0;
+  Mono deadline = 0;
+  Mono at = 0;
+  std::string text;
+  bool seed = true;
+  std::string why;  // Dropped: "late", "offscreen", "epoch", "interrupted", "gone", "gate:<held>"; an own line's
+                    // also "silence", "failed", "expired", "ring", "motive", "conversation", "native_talk", "gap"
+
+  friend bool operator==(const BarkNote&, const BarkNote&) = default;
+};
+[[nodiscard]] const char* to_string(BarkNote::What w) noexcept;  // "admitted", "shown", "dropped"
+
 struct BarkActor {
   proto::ChrHandle handle;
   augur::ActorRef ref;  // as Augur classified it: Persona, Card or Mute
@@ -77,6 +109,7 @@ struct BarkActor {
   std::size_t persona = 0;     // a persona's index (ref.kind == Persona)
   std::string name;            // the feed's and the chevron's name: a persona's, or a card's label_fallback (an
                                // on-screen label carries none, ER03 §3.2)
+  StageHold stage_hold = StageHold::None;  // a persona's: what holds its own lines at its active stage
 
   [[nodiscard]] bool is_persona() const noexcept { return ref.kind == augur::ActorRef::Kind::Persona; }
   [[nodiscard]] bool is_card() const noexcept { return ref.kind == augur::ActorRef::Kind::Card; }
@@ -96,6 +129,7 @@ struct BarkWorld {
   bool native_talk = false;
   std::optional<Mono> native_talk_ended;
   std::uint64_t epoch = 0;  // the input epoch now
+  bool player_engaged = false;  // the Tarnished in a fight (an own line's gate)
   std::uint16_t journey = 0;
   proto::RegionKey region;  // the Tarnished's, for the idle bucket
   std::optional<proto::Clock> clock;
@@ -137,8 +171,11 @@ enum class Held : std::uint8_t {
   IdleRange,     // an idle remark's ring, screen and calm
   Concealed,     // the Tarnished concealed from the speaker (a line addressed to it)
   Confidence,    // the event's confidence below the type's
+  Stage,         // an own line: the persona's stage holds it (StageHold)
+  Hostile,       // an own line: the persona is hostile to the Tarnished
+  Fight,         // an own line: the Tarnished engaged, or an engaged hostile within 25 m of the speaker
 };
-inline constexpr std::size_t kHeldCount = 20;
+inline constexpr std::size_t kHeldCount = 23;
 [[nodiscard]] const char* to_string(Held h) noexcept;  // "none", "inactive", ...
 
 enum class GateAt : std::uint8_t { Request, Display };

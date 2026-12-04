@@ -1,5 +1,6 @@
 // MEM §2.2's fold (facts.hpp): each fact's rule, meetings merged within 10 min, world_seen keeping the higher
-// certainty, and the property that the live fold and the recomputation agree (seeded random events). Invented rows.
+// certainty, speaking up's record (spoke_pt, stage_pt, talk_ended_pt), and the property that the live fold and the
+// recomputation agree (seeded random events). Invented rows.
 #include <doctest.h>
 
 #include <algorithm>
@@ -114,12 +115,42 @@ TEST_CASE("facts: a cue moves world_cued for its item") {
   CHECK(fact_pairs(f, fact::kWorldCued).front().second == std::to_string(9 * kMin));
 }
 
+TEST_CASE("facts: speaking up's record: spoke_pt by spoken key, stage_pt by stage, talk_ended_pt (v0.4 slice 4)") {
+  proto::PersonaFacts f;
+  f.persona = "kale";
+  // An own line (no conversation) records its spoken key's time; a reply in a conversation records none.
+  (void)fold_fact(f, event(1, "NpcSaid", 5 * kMin, "persona:kale", R"({"scope":"greet_player"})"), How::Direct);
+  proto::StoredEvent reply = event(2, "NpcSaid", 6 * kMin, "persona:kale", R"({"scope":"autonomy"})");
+  reply.conv_id = 7;
+  (void)fold_fact(f, reply, How::Direct);
+  CHECK(value(f, fact::kSpokePt) == R"({"greet_player":300000})");
+  (void)fold_fact(f, event(3, "NpcSaid", 8 * kMin, "persona:kale", R"({"scope":"stage_talk:base"})"), How::Direct);
+  (void)fold_fact(f, event(4, "NpcSaid", 9 * kMin, "persona:kale", R"({"scope":"greet_player"})"), How::Direct);
+  CHECK(value(f, fact::kSpokePt) == R"({"greet_player":540000,"stage_talk:base":480000})");
+  // An own line nobody answered is no meeting (NPC §5.9): only a conversation or a native talk is.
+  CHECK(value(f, fact::kMetCount) == "<none>");
+  // Another persona's own line, overheard, is not this persona's.
+  CHECK(fold_fact(f, event(5, "NpcSaid", 10 * kMin, "persona:wren", R"({"scope":"autonomy"})"), How::Overheard)
+            .empty());
+  // StageChanged: the latest time per stage; NativeTalkEnded: the latest, besides the meeting.
+  const auto staged = [&](std::uint32_t id, std::int64_t pt, const char* payload) {
+    (void)fold_fact(f, event(id, "StageChanged", pt, "persona:kale", payload), How::Direct);
+  };
+  staged(6, 11 * kMin, R"({"from":"base","to":"howl"})");
+  staged(7, 12 * kMin, R"({"from":"howl","to":"base"})");
+  staged(8, 13 * kMin, R"({"from":"base","to":"howl"})");
+  CHECK(value(f, fact::kStagePt) == R"({"base":720000,"howl":780000})");
+  (void)fold_fact(f, event(9, "NativeTalkEnded", 14 * kMin, "persona:kale", R"({"held_ms":900})"), How::Direct);
+  CHECK(fact_number(f, fact::kTalkEndedPt) == 14 * kMin);
+}
+
 TEST_CASE("facts: the live fold and the recomputation agree (seeded random events, every kind and how)") {
   for (std::uint32_t seed = 1; seed <= 20; ++seed) {
     std::mt19937 rng(seed);
     const std::vector<std::string> personas = {"kale", "wren", "lantern_keeper"};
-    const std::vector<std::string> kinds = {"ConversationEnded", "NativeTalkEnded", "PersonaSeen", "PersonaAttacked",
-                                            "FoughtBeside",      "PlayerDied",      "NpcSaid",     "PlaceEntered"};
+    const std::vector<std::string> kinds = {"ConversationEnded", "NativeTalkEnded", "PersonaSeen",
+                                            "PersonaAttacked",   "FoughtBeside",    "PlayerDied",
+                                            "NpcSaid",           "PlaceEntered",    "StageChanged"};
     const std::vector<How> hows = {How::Direct, How::Overheard, How::Witnessed};
     std::vector<proto::StoredEvent> events;
     std::map<std::string, proto::PersonaFacts> live;
@@ -136,7 +167,10 @@ TEST_CASE("facts: the live fold and the recomputation agree (seeded random event
       } else if (kind == "FoughtBeside") {
         payload = R"({"boss":)" + std::to_string(rng() % 5) + "}";
       } else if (kind == "NpcSaid") {
-        payload = rng() % 2 ? R"({"cue":"item1"})" : R"({"cue":null})";
+        const std::uint32_t r = rng() % 3;
+        payload = r == 0 ? R"({"cue":"item1"})" : r == 1 ? R"({"cue":null})" : R"({"scope":"greet_player"})";
+      } else if (kind == "StageChanged") {
+        payload = R"({"from":"s0","to":"s)" + std::to_string(rng() % 3) + "\"}";
       }
       proto::StoredEvent e = event(id, kind, t, kind == "PlayerDied" ? "player" : "persona:" + who, payload);
       if (kind == "PersonaAttacked") e.object = "player";

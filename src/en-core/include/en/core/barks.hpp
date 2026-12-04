@@ -5,12 +5,16 @@
 // among those the gates let speak (bark_world.hpp), a request to the pacer (schedule.hpp); then one admission step,
 // and the admitted request's line picked (serving.hpp) and published as a BarkView (step 7). A line shown makes a K
 // NpcSaid (heard for `heard_ttl_s`, 6 s; RAM only: the store writes no NpcSaid of its own), which the core gives its id
-// and audience. Pure; it reads no clock but the world's.
+// and audience; a persona's line instead makes an OwnSaid, which the core turns into a P NpcSaid with no conversation
+// and stores with its trigger as the spoken key (spoke_pt; v0.4 slice 4). Pure; it reads no clock but the world's.
+//
+// A persona's own lines (own_lines.hpp; slice 4: greetings, quest business, autonomy) are the triggers whose lines are
+// `live_then_seed`: the scheduler leaves those rows to its OwnLines, which shares its pacer and gates and steps first.
+// A persona's cooldowns also read its `spoke_pt` (OwnHost), so they survive a reload.
 //
 // The lines are the seeds of the speaker's card (and of a persona, where its record seeds the key); `pool` lines wait
-// for the pools (slice 9), so a trigger whose lines are pool-only makes no request yet. Nothing here calls a model: the
-// live paths (reservations, decisions) come with own lines and exchanges (slices 4, 5, 7), on the pacer's reservation
-// rule.
+// for the pools (slice 9), so a trigger whose lines are pool-only makes no request yet. Nothing here calls a model but
+// the own lines, on the pacer's reservation rule; decisions come with exchanges (slices 5, 7).
 //
 // What the overlay owns stays there (slice 3): the feed (≤ 3 lines, 4 s), the labels (≤ 2, their hold, the chevron,
 // a speaker beyond 12 m off screen dropped), the fades, and the draw-time deadline (`BarkDropped{Late}`). The core
@@ -25,6 +29,7 @@
 #include "en/augur/events.hpp"
 #include "en/core/bark_world.hpp"
 #include "en/core/identity.hpp"
+#include "en/core/own_lines.hpp"
 #include "en/core/schedule.hpp"
 #include "en/core/serving.hpp"
 #include "en/core/triggers.hpp"
@@ -41,38 +46,18 @@ inline constexpr Mono kLateGraceMs = 500;          // a line never drawn is let 
 // The catalogue's id as an NpcSaid motive (events.hpp's order follows the catalogue's).
 [[nodiscard]] augur::Motive motive_of(Reaction r) noexcept;
 
-// The scheduler's record of one line, for the scenarios, the eval and the debug view. It holds the line's text (our
-// seeds now, model text with the pools): never for a log file, a recording or a numbers-only report (PV rules).
-struct BarkNote {
-  enum class What : std::uint8_t { Admitted, Shown, Dropped };
-  What what = What::Admitted;
-  std::uint32_t id = 0;  // the BarkView's
-  std::string trigger;
-  proto::ChrHandle speaker;
-  std::string kind_key;
-  LineClass cls = LineClass::Combat;
-  std::uint64_t group = 0;
-  Mono event_mono = 0;
-  Mono deadline = 0;
-  Mono at = 0;
-  std::string text;
-  bool seed = true;
-  std::string why;  // Dropped: "late", "offscreen", "epoch", "interrupted", "gone", "gate:<held>"
-
-  friend bool operator==(const BarkNote&, const BarkNote&) = default;
-};
-[[nodiscard]] const char* to_string(BarkNote::What w) noexcept;  // "admitted", "shown", "dropped"
-
 struct BarksIn {
   const std::vector<augur::Event>* events = nullptr;  // the step's, in dispatch order
   BarkWorld world;
   const proto::UiEvent* ui = nullptr;  // BarkShown or BarkDropped, or none
+  OwnIn own;                           // the own lines' (own_lines.hpp)
 };
 
 struct BarksOut {
   std::vector<proto::BarkView> views;  // every line admitted and not let go, oldest first
   std::vector<augur::Event> said;      // NpcSaid (K) for the lines shown on this step, without ids or audiences
   std::vector<BarkNote> notes;
+  OwnOut own;  // the own lines', and in `own.said` every persona's line shown (a bark's too)
 };
 
 class Barks {
@@ -84,7 +69,8 @@ class Barks {
 
   [[nodiscard]] BarksOut step(BarksIn in, const BarkContext& ctx);
 
-  // Loading, the title, a content load: every line, request, ring, key and remembered squad goes.
+  // Loading, the title, a content load: every line, request, ring, key (a persona's too: spoke_pt holds its cooldowns
+  // across) and remembered squad goes.
   void clear();
   // Rest and the Tarnished's death: the generic speakers' keys and the waiting requests.
   void clear_generic();
@@ -92,6 +78,8 @@ class Barks {
   [[nodiscard]] const Pacer& pacer() const noexcept { return pacer_; }
   [[nodiscard]] const BarkState& state() const noexcept { return state_; }
   [[nodiscard]] std::size_t displays() const noexcept { return displays_.size(); }
+  [[nodiscard]] const OwnLines& own() const noexcept { return own_; }
+  [[nodiscard]] OwnLines& own() noexcept { return own_; }
 
  private:
   struct Pending {
@@ -133,6 +121,8 @@ class Barks {
   const Triggers* triggers_ = nullptr;
   const Directory* personas_ = nullptr;
   Pacer pacer_;
+  OwnLines own_;
+  const OwnHost* host_ = nullptr;  // the step's (a persona's spoke_pt)
   BarkState state_;
   std::map<std::uint64_t, Pending> pending_;  // by the request's id
   std::vector<Display> displays_;

@@ -219,4 +219,6 @@ void Pacer::clear_generic() {
   waiting_.clear();
 }
 
+void Pacer::clear_persona() { std::erase_if(cooling_, [](const auto& c) { return !c.second.generic; }); }
+
 }  // namespace en::core

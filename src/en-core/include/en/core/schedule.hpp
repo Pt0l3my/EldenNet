@@ -27,8 +27,9 @@
 // and releases the key; one whose cooldown is its period (autonomy) records the cooldown at send.
 //
 // Keys: generic speakers' cooldown keys live in RAM and clear on rest, death and loading (`clear_generic`); persona
-// keys are kept (folded from `spoke_pt` from slice 4 on). Bounds (impl): at most 64 requests waiting, 4,096 keys
-// cooling.
+// keys are kept until a load (`clear_persona`): from slice 4 on the persona's `spoke_pt` (or the session's own record
+// of it while the store is not open) holds their cooldowns across a load, and follows a rollback. Bounds (impl): at
+// most 64 requests waiting, 4,096 keys cooling.
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -109,6 +110,8 @@ class Pacer {
 
   // Rest, the Tarnished's death, loading: the generic speakers' keys and every waiting request go.
   void clear_generic();
+  // Loading and the title: the persona speakers' keys go too, whose cooldowns `spoke_pt` holds across (slice 4).
+  void clear_persona();
 
   // For the tests, the debug view and the scheduler's own checks.
   [[nodiscard]] std::size_t in_window(LineClass c, PlayMs now) const noexcept;

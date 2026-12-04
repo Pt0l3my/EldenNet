@@ -98,6 +98,17 @@ void seen_world(Facts& f, const PersonaFacts& facts, const StoredEvent& ev, cons
   f.set(fact::kWorldSeenPt, ev.t_play_ms);
 }
 
+// A JSON object fact of play times by key (spoke_pt, stage_pt): `key` set to the event's time.
+void timed(Facts& f, const PersonaFacts& facts, std::string_view fact, const std::string& key, const StoredEvent& ev) {
+  json j = json::object();
+  if (const FactRow* r = find_fact(facts, fact)) {
+    json was = json::parse(r->value, nullptr, false);
+    if (was.is_object()) j = std::move(was);
+  }
+  j[key] = ev.t_play_ms;
+  f.set(fact, j.dump());
+}
+
 void cued(Facts& f, const PersonaFacts& facts, const StoredEvent& ev, const std::string& item) {
   std::map<std::string, std::string> items;
   for (auto& [i, pt] : fact_pairs(facts, fact::kWorldCued)) items[i] = pt;
@@ -166,6 +177,9 @@ std::vector<std::string> fold_fact(PersonaFacts& facts, const StoredEvent& ev, H
       }
     } else if (ev.kind == "NativeTalkEnded" && ev.subject == self) {
       meeting(f, ev, payload_of(ev));
+      f.set(fact::kTalkEndedPt, ev.t_play_ms);
+    } else if (ev.kind == "StageChanged" && ev.subject == self) {
+      if (const std::string to = text_of(payload_of(ev), "to"); !to.empty()) timed(f, facts, fact::kStagePt, to, ev);
     } else if (ev.kind == "PersonaSeen" && ev.subject == self) {
       f.add(fact::kSeenCount);
     } else if (ev.kind == "PersonaAttacked" && ev.subject == self) {  // the victim; the Tarnished is the object
@@ -180,6 +194,10 @@ std::vector<std::string> fold_fact(PersonaFacts& facts, const StoredEvent& ev, H
     } else if (ev.kind == "NpcSaid" && ev.subject == self) {
       const json p = payload_of(ev);
       if (const std::string cue = text_of(p, "cue"); !cue.empty()) cued(f, facts, ev, cue);
+      // An own line (no conversation): its spoken key's time, the persona's cooldown across reloads.
+      if (const std::string scope = text_of(p, "scope"); !scope.empty() && !ev.conv_id) {
+        timed(f, facts, fact::kSpokePt, scope, ev);
+      }
     }
   } else if (how == How::Witnessed && ev.kind == "PlayerDied") {
     f.add(fact::kSeenPlayerDie);

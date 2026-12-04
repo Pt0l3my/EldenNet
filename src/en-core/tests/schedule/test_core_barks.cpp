@@ -1,7 +1,8 @@
 // The bark scheduler in the core (core.hpp, barks.hpp; v0.4 slice 2): from a snapshot to Augur's Engaged to a BarkView
 // in the model, BarkShown back and a K NpcSaid with its audience; held where the checks record holds nothing (the
 // shipped cards, the game's realm); no line within 3 s of a conversation's end (NPC 9.6's conversation_end); nothing
-// after a loading screen. Invented characters, the stubs' speech, the eval's realm for the ci: records.
+// after a loading screen; a persona's own greeting, live, from its call to its stored NpcSaid (v0.4 slice 4). Invented
+// characters, the stubs' speech, the eval's realm for the ci: records.
 #include <doctest.h>
 
 #include <algorithm>
@@ -56,6 +57,8 @@ struct Field {
   std::vector<proto::GameCommand::SetTracked> tracked;  // every SetTracked the core sent, in order
   std::vector<std::uint32_t> to_ack;
   std::vector<proto::Chr> chars;
+  std::vector<proto::LlmRequest> requests;  // every request the core sent, in order
+  std::optional<proto::PageView> page;      // the lower third after the last step
   bool ack = true;
   bool keeper = false;  // the Lantern-Keeper at 2 m
 
@@ -67,6 +70,8 @@ struct Field {
       if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
     }
     views = o.ui.barks;
+    for (const proto::LlmRequest& r : o.requests) requests.push_back(r);
+    page = o.ui.page;
     for (const proto::GameCommand& c : o.game) {
       if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
     }
@@ -269,4 +274,63 @@ TEST_CASE("core barks: an idle remark, behind S8's calm gate; the talk key takes
   REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
   CHECK(f.views.empty());
   CHECK(f.notes.back().why == "epoch");
+}
+
+TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at CameNear, a P NpcSaid, no conversation") {
+  Field f;
+  std::vector<ContentFile> files = content_with_overrides();
+  files.push_back(over("checks/2.7.2.0-ww.toml",
+                       with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
+                                     "observer = { verified = false, evidence = [] }",
+                                     "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
+  f.start(files);
+  REQUIRE(f.core.state().level >= Level::L3);
+  f.keeper = true;  // at 2 m: inside the prepare ring at once
+  f.snaps(1);
+  REQUIRE(f.requests.size() == 1);
+  const proto::RequestId id = f.requests[0].id;
+  CHECK(id >= kOwnLineRequests);
+  CHECK(id < kMemoryRequests);
+  CHECK(std::get<proto::ChatRequest>(f.requests[0].body).slot == proto::kDialogue);
+  // Own-initiative dialogue, with the input epoch it was made at: the client refuses it otherwise.
+  CHECK(std::get<proto::ChatRequest>(f.requests[0].body).purpose == proto::Purpose::OwnInitiative);
+  CHECK(f.requests[0].epoch.has_value());
+  proto::LlmEvent d;
+  d.kind = proto::EventKind::Delta;
+  d.id = id;
+  d.text = "Rest a while by the lamp.";
+  (void)f.feed(CoreInput{d});
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = id;
+  e.chat = proto::ChatResult{};
+  (void)f.feed(CoreInput{e});
+  CHECK_FALSE(f.page);
+  f.snaps(6);  // CameNear: within talk_m for 1 s
+  REQUIRE(f.page);
+  CHECK(f.page->id.conv == 0);
+  CHECK(f.page->text == "Rest a while by the lamp.");
+  const auto said = [&] {
+    return std::count_if(f.events.begin(), f.events.end(),
+                         [](const augur::Event& ev) { return std::holds_alternative<augur::NpcSaid>(ev.kind); });
+  };
+  CHECK(said() == 0);
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::PageShown{f.page->id, f.t}}});
+  REQUIRE(said() == 1);
+  const auto ev = std::find_if(f.events.begin(), f.events.end(),
+                               [](const augur::Event& x) { return std::holds_alternative<augur::NpcSaid>(x.kind); });
+  const auto& npc = std::get<augur::NpcSaid>(ev->kind);
+  CHECK(ev->event_class == augur::Class::P);
+  CHECK(npc.motive == augur::Motive::GreetPlayer);
+  CHECK_FALSE(npc.conv);
+  REQUIRE(npc.to);
+  CHECK(npc.to->kind == augur::ActorRef::Kind::Player);
+  CHECK(*npc.text == "Rest a while by the lamp.");
+  CHECK(npc.speaker.kind == augur::ActorRef::Kind::Persona);
+  // The next approach waits for greet_player's 600 s, which this session's record keeps across a load.
+  f.keeper = false;
+  f.snaps(4);
+  f.keeper = true;
+  f.snaps(4);
+  CHECK(f.requests.size() == 1);
 }
