@@ -950,6 +950,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 925 | 2026-12-04 | B8: seven entries of general ground, the land's ways and works; 46 entries in all | FACT | #lore #library |
 | 926 | 2026-12-04 | A review asks of every clause what holds it; B8's reworded six that added a cause, a count or a history | METHOD | #lore #review |
 | 927 | 2026-12-04 | One file at 114 of 128 after two batches of general ground: the case for O192's (c) | LIKELY | #lore #cap |
+| 928 | 2026-12-04 | B9: six entries of peoples apart and the land at war; 52 entries in all, linked by nobody yet | FACT | #lore #library |
+| 929 | 2026-12-04 | General ground at spoiler 0 and 1 is nearly written out; the next batches serve the roster's characters | LIKELY | #lore #plan |
 
 ## Entries
 
@@ -13254,6 +13256,8 @@ WHY§883, WHY§885, S11.2.de
   something of ours: trolls that "slipped their chains", gaols "on a lonely height", "few come back out", herds wild
   "now that few are left to herd them", churches roofless "since the war", cellars with "the old household".
 - The same fault as B7's singing bats, caught this time before the push.
+- Later (2026-12-04): a seventh, caught after the merge by the Engine's reading: churches#priests ("Few priests are
+  left ... those who still pray do it alone") now says only what is seen (feat/lore a4ac52c, merged at 1e96ca5).
 
 ### 927. One file at 114 of 128 after two batches of general ground: the case for O192's (c)
 
@@ -13262,3 +13266,23 @@ WHY§883, WHY§885, S11.2.de
 - Kalé links 114 of his 128 units after K2 and B8, nearly all of them general ground that any traveller would share.
   That is the case for O192's option (c): a shared set of common units a file takes by one link. Lore puts it to the
   owner with the roster's first batch; until then Kalé's remaining room is kept for what is his own.
+
+### 928. B9: six entries of peoples apart and the land at war; 52 entries in all, linked by nobody yet
+
+`2026-12-04` · FACT · `#lore` `#library` · refs: docs/lore/reviews/B9-peoples-apart.md, docs/lore/PLAN.md part 24
+
+- The academy's sorcerers, the omens, the albinaurics, the hosts at war, the spirit beasts of the roads, the stars and
+  the moon: 15 units, seven of them at spoiler 1 behind `runes >= 1`. No one is named: the lake's royal house, the
+  general who holds the stars and the steed stay unnamed; "Albinauric" is the people's own name, in its lexicon.
+- Two alias tables (astrology and stargazing to stargazer; catapult and bolt-thrower to ballista). No NPC file links
+  them yet; Kalé stays at 114 of 128. Built on feat/lore dbcbf80, merged at d16f7f8; no C11 or C14 item moves.
+
+### 929. General ground at spoiler 0 and 1 is nearly written out; the next batches serve the roster's characters
+
+`2026-12-04` · LIKELY · `#lore` `#plan` · refs: docs/lore/PLAN.md part 24, O194, S14.1.b
+
+- After B9: six places, twelve peoples, nine powers, six customs, nine kinds of beast, one file of things and the
+  Shattering. What remains at these levels needs names (the houses under figures, the ages under history) or the
+  game's item names (things); each is a question for the owner when a character needs it (O194).
+- So the next batches are better spent on the first characters' knowledge files than on more ground that nobody
+  links: the five v0.5 personas first (S14.1.b), then the roster's first batch (S14.2).
