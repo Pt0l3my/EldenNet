@@ -1053,6 +1053,25 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       }
     }
   }
+  if (d_.address(Item::Camera).has_value() && b_.field(Fld::View) != nullptr && b_.field(Fld::ViewMatrix) != nullptr) {
+    if (const auto cam = item_object(gt, Group::Camera, Item::Camera, false)) {
+      const std::uint64_t view_at = cam->ptr(b_.field(Fld::View)).value_or(0);
+      if (view_at != 0 && view_at % 8 == 0) {
+        if (const auto view = object(gt, Group::Camera, Cls::View, view_at, kView, nullptr, false)) {
+          WorldAlone::CameraRead read;
+          bool whole = true;
+          for (std::size_t i = 0; i < 16; ++i) {
+            const auto v = view->f32(b_.field(Fld::ViewMatrix), i);
+            whole = whole && v.has_value();
+            read.matrix[i] = v.value_or(0.0f);
+          }
+          read.fov = view->f32(b_.field(Fld::ViewFov)).value_or(0.0f);
+          read.aspect = view->f32(b_.field(Fld::ViewAspect)).value_or(0.0f);
+          if (whole) done.camera = read;
+        }
+      }
+    }
+  }
   if (d_.address(Item::Menus).has_value() && b_.field(Fld::OpenKinds) != nullptr) {
     if (const auto menus = item_object(gt, Group::Ui, Item::Menus, false)) {
       if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {

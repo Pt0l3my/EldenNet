@@ -3752,6 +3752,121 @@ TEST_CASE("in game: the search for the camera's matrix finds it by the player's 
   CHECK(text->find("1000") == std::string::npos);  // no position
 }
 
+TEST_CASE("in game: the camera as the reader read it is counted as a candidate of the search is") {
+  // The reader's own reading of the view, a look a second: the camera behind the player, turning to the right.
+  lodestar::CameraWatch watch;
+  std::array<float, 3> player{500.0f, 20.0f, 700.0f};
+  const auto view = [&](float heading) {
+    const float fx = std::sin(heading), fz = std::cos(heading), rx = std::cos(heading), rz = -std::sin(heading);
+    return std::array<float, 16>{rx, 0, rz, 0, 0, 1, 0, 0, fx, 0, fz, 0,
+                                 player[0] - 5 * fx, player[1] + 1.5f, player[2] - 5 * fz, 1};
+  };
+  for (int i = 0; i < 5; ++i) watch.look(view(0.2f), 0.9f, 1.78f, player);
+  watch.mark();
+  for (int i = 0; i < 12; ++i) watch.look(view(0.2f + 0.55f * static_cast<float>(i + 1)), 0.9f, 1.78f, player);
+  watch.mark();
+  watch.look(view(0.2f), 1.1f, 1.78f, player);  // the field of view another, once
+  const lodestar::CameraReadFound f = watch.found();
+  CHECK(f.told.looks == 18);
+  CHECK(f.told.shaped == 18);
+  CHECK(f.told.nearby == 18);
+  CHECK(f.told.towards == 18);
+  CHECK(f.told.cross_plus == 18);
+  CHECK(f.told.up_level == 18);
+  CHECK(f.told.turn_plus_by[0] == 0);
+  CHECK(f.told.turn_plus_by[1] >= 11);
+  CHECK(f.told.round_plus_by[1] == 1);
+  CHECK(f.fov_in_range == 18);
+  CHECK(f.fov_changes == 1);
+  CHECK(f.aspect_in_range == 18);
+  CHECK(f.aspect_changes == 0);
+  lodestar::Found found;
+  found.camera_read = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"camera_read\"") != std::string::npos);
+  CHECK(text->find("\"fov_changes\": 1") != std::string::npos);
+}
+
+TEST_CASE("in game: the look at the set of players counts its characters, tells the main player apart, and their types") {
+  // An invented characters manager, long: at 0x2000 its pointer to the set of players, at 0x3000 the main player's
+  // address. The set holds the main player's address, then for a while a second character's of the same class and
+  // a type of its own, and always a pointer to something that is no character.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x4000), set = w.mem.alloc(0x100);
+  const std::uint64_t hero = w.mem.alloc(0x100), invader = w.mem.alloc(0x100), other = w.mem.alloc(0x100);
+  const std::uint64_t player_class = w.base + 0x1000, enemy_class = w.base + 0x2000;
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x2000, set);
+  w.mem.put<std::uint64_t>(manager + 0x3000, hero);
+  w.mem.put<std::uint64_t>(hero, player_class);
+  w.mem.put<std::uint64_t>(hero + 0x8, 0xFFF0'0000'0000'0001ull);
+  w.mem.put<std::uint32_t>(hero + 0x68, 0);
+  w.mem.put<std::uint64_t>(invader, player_class);
+  w.mem.put<std::uint64_t>(invader + 0x8, 0xFFF0'0000'0000'0002ull);
+  w.mem.put<std::uint32_t>(invader + 0x68, 18);
+  w.mem.put<std::uint64_t>(other, 0x1234);  // its first word is no address in the image
+  w.mem.put<std::uint64_t>(other + 0x8, 7);
+  w.mem.put<std::uint64_t>(set + 0x10, hero);
+  w.mem.put<std::uint64_t>(set + 0x40, other);
+  (void)enemy_class;
+  using Seek = lodestar::SetSeek;
+  Seek::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.set_word = 0x2000;
+  o.main_player_word = 0x3000;
+  Seek seek(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 70'000'000;
+  const auto seconds = [&](int n) {
+    for (int s2 = 0; s2 < n * 30; ++s2) {
+      now += 33'333;
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  seconds(5);  // span 0: the main player alone
+  seek.mark();
+  w.mem.put<std::uint64_t>(set + 0x28, invader);
+  seconds(6);  // span 1: the invader with it
+  w.mem.put<std::uint64_t>(set + 0x28, 0);
+  seek.mark();
+  seconds(4);
+  w.mem.put<std::uint64_t>(manager + 0x2000, 0);  // no set: counted, and nothing read of it
+  seconds(3);
+  const lodestar::SetFound f = seek.found();
+  CHECK(f.looks >= 17);
+  CHECK(f.absent >= 2);
+  CHECK(f.looks_by[0] >= 4);
+  CHECK(f.entries_by[0] == f.looks_by[0]);          // one a look
+  CHECK(f.most_by[0] == 1);
+  CHECK(f.self_by[0] == f.looks_by[0]);
+  CHECK(f.others_by[0] == 0);
+  CHECK(f.most_by[1] == 2);
+  CHECK(f.others_by[1] >= 5);
+  CHECK(f.same_class_by[1] == f.others_by[1]);     // the invader is of the main player's class
+  CHECK(f.others_by[2] == 0);
+  REQUIRE(f.kinds.size() == 1);
+  CHECK(f.kinds[0].value == 18);
+  CHECK(f.kinds[0].sightings == f.others_by[1]);
+  CHECK(f.kinds[0].sightings_by[1] == f.others_by[1]);
+  CHECK(f.places == std::vector<std::uint32_t>{0x10, 0x28});
+  lodestar::Found found;
+  found.player_set = f;
+  found.ride_states.push_back({1, 30, std::vector<std::uint32_t>(16, 0)});
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"player_set\"") != std::string::npos);
+  CHECK(text->find("\"ride_states\"") != std::string::npos);
+  CHECK(text->find("\"set_places\": [16, 40]") != std::string::npos);
+}
+
 TEST_CASE("in game: the search for where near characters are listed notes a handle's and an address's place") {
   // An invented characters manager: at 0x40 a pointer to a list of handles, at 0x60 a pointer to a list of
   // characters' addresses, and at 0x80 a handle kept in the manager's own object.
