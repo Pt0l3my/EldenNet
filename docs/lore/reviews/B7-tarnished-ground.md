@@ -30,6 +30,18 @@ is lord of the Manor and why its guests hunt; who gives the bell; who becomes a 
 
 To answer: "all fine", or the unit's reference with the change wanted.
 
+## The review (2026-12-04): Lore's, as the owner delegated
+
+While this sheet waited, the owner wrote:
+
+> don't need to ask me about approving descriptions, my input is needed for doubts and complex decisions
+
+So this sheet was not answered by the owner. Lore read each of its fourteen units again by the review's question
+(0006 §9.2: could a person of the land, at this state, know and say it?), found no doubt among them (no one is
+named, nothing is above spoiler 1, and nothing here is disputed lore), and recorded the six entries as
+`review = "B7-tarnished-ground"`, which is this sheet. From here on a sheet is each batch's record, not a request:
+the owner is asked only about doubts and complex decisions (the kit, §4 step 7).
+
 ## beasts/birds.toml
 
 - `lore.beasts.birds.birds` (spoiler 0)

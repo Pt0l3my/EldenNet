@@ -888,7 +888,7 @@ lines, the since-line and the cue are never trimmed.
 ### 5.6 Authoring scale and the drafting aid
 
 - **v1.0 scale:** the library grows by subcategory, from our own research notes (`docs/authoring/lore/`); the state of the land is in `world/stages.toml` (§12.4). An NPC's own file holds a few segments of its own and its links; a file expands to at most 64 linked units.
-- **Checks:** `eldennet-engine lint --knowledge` runs KN1 to KN10 over both layers at the fixture flag states, and `golden --unlock` compares the units open for each NPC at each state with a committed file a reviewer reads (proposal 0006 §9.3, §9.4). A release refuses text whose `review` is empty or `pending` (KN10).
+- **Checks:** `eldennet-engine lint --knowledge` runs KN1 to KN11 over both layers at the fixture flag states, and `golden --unlock` compares the units open for each NPC at each state with a committed file a reviewer reads (proposal 0006 §9.3, §9.4). A release refuses text whose `review` is empty or `pending` (KN10).
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);
