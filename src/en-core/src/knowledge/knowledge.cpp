@@ -1166,7 +1166,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
       seg.hides = resolve(seg.over);
     }
-    if (n.linked.size() > kLinkedUnitsMax) errors.add(n.file, 0, "links more than 64 units of the library");
+    if (n.linked.size() > kLinkedUnitsMax) {
+      errors.add(n.file, 0, "links more than " + std::to_string(kLinkedUnitsMax) + " units of the library");
+    }
   }
   if (errors.count() == 0) b.check_cycles(where);
   // What each criterion reads: the highest spoiler of the flags that stand positively in it (never under `!`) and of
