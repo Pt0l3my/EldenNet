@@ -1,7 +1,7 @@
 # The library: powers / sorcery (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
 # note docs/authoring/lore/powers/sorcery.md and never from the game's text. The two arts as anyone tells them apart;
-# everything here is spoiler 0. The academy seen from afar is places/liurnia's. Every field waits for the owner's review
-# (PL12).
+# everything here is spoiler 0. The academy seen from afar is places/liurnia's. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B6-basics.md; PL12).
 schema = 1
 
 [[entry]]
@@ -14,7 +14,7 @@ src     = ["lore-note:powers.sorcery.glintstone"]
 lexicon = ["Academy", "Raya", "Lucaria"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B6-basics"
 text    = "Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya Lucaria."
 
   [[entry.part]]

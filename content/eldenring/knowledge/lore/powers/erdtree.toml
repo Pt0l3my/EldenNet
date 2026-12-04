@@ -1,7 +1,7 @@
 # The library: powers / erdtree (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
 # note docs/authoring/lore/powers/erdtree.md and never from the game's text. What anyone sees and says of the tree;
-# everything here is spoiler 0. Its roots and the dead are customs/burial's. Every field waits for the owner's review
-# (PL12).
+# everything here is spoiler 0. Its roots and the dead are customs/burial's. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B6-basics.md; PL12).
 schema = 1
 
 [[entry]]
@@ -14,7 +14,7 @@ src     = ["lore-note:powers.erdtree.tree"]
 lexicon = ["Minor", "Erdtrees"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B6-basics"
 text    = "The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road."
 
   [[entry.part]]
