@@ -894,6 +894,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 869 | 2026-12-04 | Memory terms read in the unit's favour, not as true | DECIDED | #lore #knowledge #memory |
 | 870 | 2026-12-04 | A conversation reads the four memory counts once, at its open | FACT | #lore #knowledge #memory |
 | 871 | 2026-12-04 | KN3 and KN4 in the favouring reading miss a gap only a stranger meets | LIKELY | #lore #lint |
+| 872 | 2026-12-04 | The designs folded as built for proposals 0006 and 0008; one news segment per item per file | FACT | #lore #design |
 
 ## Entries
 
@@ -12617,3 +12618,12 @@ GraceUI D254, D274, engine 889f763
 - KN3 and KN4 run in the favouring reading, so a gap that only a stranger meets (a part open, every version waiting on a
   memory) is not reported; the unlock golden's stranger reading shows it.
 - Worth a rule of its own if shipped content comes to use versions gated by memory.
+
+### 872. The designs folded as built for proposals 0006 and 0008; one news segment per item per file
+
+`2026-12-04` · FACT · `#lore` `#design` · refs: docs/lore/PLAN.md part 12, proposals 0006 and 0008
+
+- The designs were folded as built on 2026-12-04 (docs/lore ff082a2): MEM §5 is the library and the NPC's own file; MEM
+  §6.5 holds during(), since() and the four memory terms; MEM §12.2 holds ties and own stakes as news segments.
+- One limit stands written there: one news segment per item per file, so a line narrower than its stake cannot be
+  written apart (Blaidd's star, NPC §3.6); widen the rule when a persona needs it.

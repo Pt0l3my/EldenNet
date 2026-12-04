@@ -3025,6 +3025,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     own when the NPC's knowledge file names it; known(P) reads ties and own stakes from news segments alone. Merged into
     feat/engine the same day (29e7286). Next: K7 (h), then P1 (fold_trusted's two inputs stored with the playthrough),
     then D1.
+    D1 done on 2026-12-04 (docs/lore ff082a2, merged into design/v1-proposal; WHY§872): the designs folded as built for
+    proposals 0006 and 0008 (MEM §5, §6.4, §6.5, §7.4, §12; NPC §3, §4.5, §7.3; DESIGN §10.4). Step 2 is done but for P1
+    (i, the Engine session's) and the owner's review of the grassland's entries.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
