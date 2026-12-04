@@ -91,9 +91,10 @@ std::span<const std::string> Knowledge::topics_of(std::string_view item) const {
 }
 
 std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                                      const TurnTalk& talk, std::span<const Seen> seen) const {
+                                                      const TurnTalk& talk, std::span<const Seen> seen,
+                                                      const Recall& recall) const {
   std::vector<KnowledgeLine> out;
-  const std::vector<OpenUnit> open = open_units(subject, fs, view, seen);
+  const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
 
   // The `always` units: by priority, then the file's order.
   std::vector<const OpenUnit*> always;
@@ -168,10 +169,10 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
 }
 
 std::vector<std::string> Knowledge::self_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                               std::span<const Seen> seen) const {
+                                               std::span<const Seen> seen, const Recall& recall) const {
   std::vector<std::string> out;
   std::size_t words = 0;
-  for (OpenUnit& u : open_units(subject, fs, view, seen)) {
+  for (OpenUnit& u : open_units(subject, fs, view, seen, recall)) {
     if (u.block != UnitBlock::Self || u.text.empty()) continue;
     words += words_in(u.text);
     if (words > kSelfWordsMax) break;

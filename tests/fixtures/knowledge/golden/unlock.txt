@@ -1,6 +1,8 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
 # columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == test_stake @ after_godrick
 known topic fact s0 text road
@@ -13,6 +15,8 @@ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_stake @ after_mohg
 known topic fact s0 text road
@@ -27,6 +31,8 @@ known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
 news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_stake @ after_morgott
 known topic fact s0 text road
@@ -41,6 +47,8 @@ known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
 news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_stake @ after_radahn
 known topic fact s0 text road
@@ -53,6 +61,8 @@ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_stake @ after_rykard
 known topic fact s0 text road
@@ -65,6 +75,8 @@ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_stake @ ashen
 known topic fact s0 text road
@@ -79,6 +91,8 @@ known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
 news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_stake @ erdtree_burned
 known topic fact s0 text road
@@ -93,6 +107,8 @@ known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
 news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_stake @ fresh
 known topic fact s0 text road
@@ -113,6 +129,8 @@ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_tollwarden @ after_godrick
 known always fact s0 text post
@@ -134,6 +152,8 @@ self - - s0 text keeper
 self - - s1 text keeper#doubt
     With the castle masterless, you no longer know whom the toll is for.
 news - rumour s1 text stranger_road
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ after_mohg
 known always fact s0 text post
@@ -161,6 +181,8 @@ self - - s1 text keeper#doubt
 news - fact s1 text star
     A star came down beyond the hills, and no cart crossed the bridge that day.
 news - rumour s1 text stranger_road
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ after_morgott
 known always fact s0 text post
@@ -188,6 +210,8 @@ self - - s1 text keeper#doubt
 news - fact s1 text star
     A star came down beyond the hills, and no cart crossed the bridge that day.
 news - rumour s1 text stranger_road
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ after_radahn
 known always fact s0 text post
@@ -211,6 +235,8 @@ self - - s1 text keeper#doubt
 news - fact s1 text star
     A star came down beyond the hills, and no cart crossed the bridge that day.
 news - rumour s1 text stranger_road
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ after_rykard
 known always fact s0 text post
@@ -234,6 +260,8 @@ self - - s0 text keeper
 self - - s1 text keeper#doubt
     With the castle masterless, you no longer know whom the toll is for.
 news - rumour s1 text stranger_road
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ ashen
 known always fact s0 text post
@@ -261,6 +289,8 @@ self - - s1 text keeper#doubt
 news - fact s1 text star
     A star came down beyond the hills, and no cart crossed the bridge that day.
 news - rumour s1 text stranger_road
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ erdtree_burned
 known always fact s0 text post
@@ -288,6 +318,8 @@ self - - s1 text keeper#doubt
 news - fact s1 text star
     A star came down beyond the hills, and no cart crossed the bridge that day.
 news - rumour s1 text stranger_road
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ fresh
 known always fact s0 text post
@@ -302,6 +334,8 @@ known topic rumour s0 text lore.figures.strangers.waiting_stranger
     A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
 self - - s0 text keeper
     You have kept the toll at the bridge since before its gate was mended.
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ two_runes
 known always fact s0 text post
@@ -325,3 +359,5 @@ self - - s0 text keeper
 self - - s1 text keeper#doubt
     With the castle masterless, you no longer know whom the toll is for.
 news - rumour s1 text stranger_road
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.

@@ -88,16 +88,16 @@ TEST_CASE("K4: a news segment's item is checked, and one item is given once") {
     const char* words;
   };
   const std::vector<Row> rows = {
-      {warden, "news = \"w:castle_risen\"\n", "segment[7].news: names no world stage"},
-      {warden, "news = \"q:nobody\"\ncertainty = \"rumour\"\n", "segment[7].news: names no track"},
-      {warden, "news = \"q:test_tollwarden\"\ncertainty = \"rumour\"\n", "segment[7].news: never the NPC's own track (W8)"},
-      {stake, "news = \"q:test_stake\"\ncertainty = \"rumour\"\n", "segment[5].news: never the NPC's own track (W8)"},
-      {warden, "news = \"q:tanith\"\nfrom = \"feasting\"\ncertainty = \"rumour\"\n", "segment[7].from: names no step of its track"},
-      {warden, "news = \"w:capital_ashen\"\nspoiler = 2\n", "segment[7].spoiler: at least its item's"},
-      {warden, "news = \"w:star_fallen\"\nspoiler = 1\n", "segment[7].news: another news segment of this file names the same item"},
+      {warden, "news = \"w:castle_risen\"\n", "segment[8].news: names no world stage"},
+      {warden, "news = \"q:nobody\"\ncertainty = \"rumour\"\n", "segment[8].news: names no track"},
+      {warden, "news = \"q:test_tollwarden\"\ncertainty = \"rumour\"\n", "segment[8].news: never the NPC's own track (W8)"},
+      {stake, "news = \"q:test_stake\"\ncertainty = \"rumour\"\n", "segment[6].news: never the NPC's own track (W8)"},
+      {warden, "news = \"q:tanith\"\nfrom = \"feasting\"\ncertainty = \"rumour\"\n", "segment[8].from: names no step of its track"},
+      {warden, "news = \"w:capital_ashen\"\nspoiler = 2\n", "segment[8].spoiler: at least its item's"},
+      {warden, "news = \"w:star_fallen\"\nspoiler = 1\n", "segment[8].news: another news segment of this file names the same item"},
       // The fixture persona's file holds its own stake in the castle's fall: a second segment is the same item twice.
       {stake, "news = \"w:castle_fallen\"\nby = \"own\"\nspoiler = 1\n",
-       "segment[5].news: another news segment of this file names the same item"},
+       "segment[6].news: another news segment of this file names the same item"},
   };
   for (const Row& r : rows) {
     CAPTURE(r.segment);

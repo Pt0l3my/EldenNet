@@ -73,3 +73,11 @@ news      = "q:test_stake"
 from      = "castle_news"
 certainty = "rumour"
 spoiler   = 1
+
+# Told only to one it has come to know (proposal 0008): from the third talk, and never to one who has struck it.
+[[segment]]
+id        = "back_way"
+when      = ["met >= 2 && !(attacked >= 1)"]
+certainty = "fact"
+topics    = ["back way", "footbridge"]
+text      = "A footbridge below the mill crosses the gully, and no one asks a toll there."
