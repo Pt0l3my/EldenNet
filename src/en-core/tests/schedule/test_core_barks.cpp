@@ -1,8 +1,9 @@
 // The bark scheduler in the core (core.hpp, barks.hpp; v0.4 slice 2): from a snapshot to Augur's Engaged to a BarkView
 // in the model, BarkShown back and a K NpcSaid with its audience; held where the checks record holds nothing (the
 // shipped cards, the game's realm); no line within 3 s of a conversation's end (NPC 9.6's conversation_end); nothing
-// after a loading screen; a persona's own greeting, live, from its call to its stored NpcSaid (v0.4 slice 4). Invented
-// characters, the stubs' speech, the eval's realm for the ci: records.
+// after a loading screen; a persona's own greeting, live, from its call to its stored NpcSaid, answered by rule 0, and
+// on the core's own speech its answer's Recall line or interjections alone (v0.4 slice 4). Invented characters, the
+// stubs' speech unless said, the eval's realm for the ci: records.
 #include <doctest.h>
 
 #include <algorithm>
@@ -48,8 +49,11 @@ std::vector<ContentFile> camp_content() {
 }
 
 struct Field {
+  // The stubs' speech, or the core's own (`real`: the content's templates and lexicon, as in game).
+  explicit Field(bool real = false) : core(real ? Core() : Core(speech.parts())) {}
+
   stubs::StubSpeech speech;
-  Core core{speech.parts()};
+  Core core;
   Mono t = 0;
   std::vector<augur::Event> events;
   std::vector<BarkNote> notes;
@@ -378,4 +382,40 @@ TEST_CASE("core own lines: the Tarnished answers the Lantern-Keeper's greeting w
   REQUIRE(history.size() == 1);
   CHECK(history[0].who == Turn::Who::Persona);
   CHECK(history[0].text == "Rest a while by the lamp.");
+}
+
+TEST_CASE("core own lines on the core's own speech: a Recall line is dropped; interjections alone give the seed") {
+  struct Case {
+    const char* answer;
+    const char* shown;
+  };
+  for (const Case& c : {Case{"Recall: the lamp, the road.\nRest a while by the lamp.", "Rest a while by the lamp."},
+                        Case{"Hm.", "Hm. Another traveller."}, Case{"Recall: the lamp, the road.", nullptr}}) {
+    CAPTURE(c.answer);
+    Field f(true);
+    std::vector<ContentFile> files = content_with_overrides();
+    files.push_back(over("checks/2.7.2.0-ww.toml",
+                         with_replaced(shipped_text("checks/2.7.2.0-ww.toml"),
+                                       "observer = { verified = false, evidence = [] }",
+                                       "observer = { verified = true, evidence = [\"ci: a fixture's own\"] }")));
+    f.start(files);
+    f.keeper = true;
+    f.snaps(1);
+    REQUIRE(f.requests.size() == 1);
+    proto::LlmEvent d;
+    d.kind = proto::EventKind::Delta;
+    d.id = f.requests[0].id;
+    d.text = c.answer;
+    (void)f.feed(CoreInput{d});
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = d.id;
+    e.chat = proto::ChatResult{};
+    (void)f.feed(CoreInput{e});
+    f.snaps(6);  // CameNear
+    REQUIRE(f.page);
+    // The model's line without its Recall line; with nothing else, or interjections alone (WHY§809), the first seed:
+    // an own line is never regenerated or deflected (NPC §7.8).
+    CHECK(f.page->text == (c.shown != nullptr ? std::string(c.shown) : std::string("Hm. Another traveller.")));
+  }
 }
