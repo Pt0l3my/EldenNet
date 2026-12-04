@@ -3056,7 +3056,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     chosen ground. B4 built the same day (feat/lore bbd42ba; WHY§887) and reworked on the owner's three answers (O191,
     WHY§890): the Weeping Peninsula (named, with its castle), the Shattering and four peoples, six entries and 17 units,
     all at spoiler 0 (feat/lore 0bb2388), pending the owner's review of the sheet's second form, with Kalé's file
-    pending again; merged into feat/engine at bc0027b (bbd42ba), 0bb2388 next. Twenty-two entries in all,
+    pending again; merged into feat/engine at bc0027b (bbd42ba) and 1cb84b9 (0bb2388). Twenty-two entries in all,
     sixteen reviewed. Proposed and given its window: N1, the map's names in B2's and B3's texts (WHY§891; it moves the
     prompt goldens' block 7). Next with the v0.5 personas: their own knowledge files, and places/liurnia, places/caelid,
     places/roundtable, peoples/recusants.
@@ -3079,7 +3079,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     `forgotten` rows (their latest at_pt per persona) when the file opens; the first frame a row of its own. It touches
     the store's protocol and schema (en-proto store.hpp, en-store), en-core's store path, core.cpp and core_own.cpp, so
     the Engine session builds it, after the payloads slice; Lore recommended so on 2026-12-04.
-    Built on 2026-12-04 (wip/p1 2049cb5, merged into feat/engine at f1666c3, test fix dcfbc4c; WHY§888, §889): the first
+    Built on 2026-12-04 (wip/p1 2049cb5, merged into feat/engine at f1666c3, test fix dcfbc4c; GCC 59 of 59, MinGW and
+    clang-cl with no warning, en_core_tests 419 and en_store_tests 63 under Wine in each; WHY§888, §889): the first
     frame as meta key `first_frame.<journey>` (not an epoch, nor a row of its own), the first written standing and a
     JourneyChanged's replacing it; a rollback moves it back to the cut, and a journey taken back whole loses it; Forget's
     time read back from the `forgotten` rows at open; the core reads both from the file while it is open. A Forget of
