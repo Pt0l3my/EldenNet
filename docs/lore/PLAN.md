@@ -463,3 +463,38 @@ Twenty-seven entries in all: sixteen reviewed, eleven waiting on two sheets (B4'
 Open with the owner: the B4 sheet in its second form and the B5 sheet (`docs/lore/reviews/B5-beyond.md`). Next:
 N1 on the Engine session's base commit.
 
+
+## 16. N1: the map's names in B2's and B3's lines (2026-12-04)
+
+O191 names places as the map names them. B4 and B5 were written so; N1 brings the lines written before the ruling
+into line with it, on the Engine session's base commit (09958b0), and changes nothing but wording.
+
+| File | Entries reworded | Units reworded | Names |
+|---|---|---|---|
+| `places/limgrave.toml` | `roads`, `east_woods`, `castle`, `church`, `river` | 16 | Stormveil Castle, the Stormgate, Agheel Lake, the Mistwood, the Bridge of Sacrifice, the Weeping Peninsula, the Church of Elleh |
+| `places/stormhill.toml` | `hill`, `tower` | 7 | Stormhill, the Stormgate, Stormveil Castle, the Divine Tower of Limgrave |
+
+- **A reworded entry waits for its review again** (0006 §9.2): the seven are `pending`, on the sheet
+  `docs/lore/reviews/N1-names.md`, which shows each unit as it was and as it is. `lore.places.limgrave.shore` and
+  three units of the reworded entries did not change.
+- **Only texts, entry lexicons and reviews changed**, checked by comparing the two files with those three fields
+  left out: ids, topics, conditions, spoiler levels, sources and links are equal. Stormhill joined the public
+  lexicon as a region's name; the sites' names are in their entries' own lexicons (KN8). The alias tables that
+  lead a map name to an entry's topic stay: a player who says the name finds the line as before.
+- **The names are longer than the descriptions were, and block 7 has a cap.** The first wording cost one topic line
+  in two of the pilot's prompts, so three lines were tightened (`roads`, `roads#lie`, `tower#reach`) until every
+  prompt showed the same units as before. Block 7 now stands at 251, 275 and 274 of 280 in the pilot's three
+  prompt goldens (from 256, 276 and 279).
+- **Characters' own lines are not part of the pass.** Kalé's news line still says "the castle on the cliffs": a
+  character's own line is its voice and its file's review, and the sheet asks the owner whether to name those too.
+- **What moved:** the unlock golden (texts only, the same units at every state); the three pilot prompt goldens,
+  each with its line in `CHANGES.md`; every item of the C11 and C14 jobpacks, in block 7's knowledge lines alone,
+  with the same number of units in each (compared item by item, before and after). The packs already run stay
+  M2's baseline. No T2 table, cue table or scenario moved.
+- **Verified by:** the KN lints with no error or warning; a release lint that now refuses 19 records (B4's, B5's,
+  N1's seven and Kalé's file); 56 of 56 tests; the core tests under Wine; the core tests' build under clang-cl.
+
+Twenty-seven entries in all: nine reviewed, eighteen waiting on three sheets (B4's, B5's and N1's).
+
+Open with the owner: the three sheets. Next, with the v0.5 personas and spike S6: their knowledge files, and the
+entries they need.

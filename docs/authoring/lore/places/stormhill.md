@@ -37,3 +37,11 @@ seen on the hill road itself.
 ### not written in B3
 - The shack's guest and the hill's other dwellers are their own files' (questlines: roderika, bernahl).
 - The stone ring on the hilltop, and the sealed and buried places of the hill, wait for `powers` and `beasts`.
+
+### N1 (2026-12-04): the map's names
+
+- Since O191 the shipped texts name places as the map names them; the drafts above keep their first wording, as the
+  record of how each line was reached. The file's texts and the sheet `docs/lore/reviews/N1-names.md` are the
+  record of the wording now.
+- **Lexicon:** the sites' names used, in each entry's own `lexicon`; a region's name in the public lexicon.
+- A name is a name only: nothing the map or a caption says about a place is used.
