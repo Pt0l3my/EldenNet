@@ -3058,7 +3058,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     all at spoiler 0 (feat/lore 0bb2388), pending the owner's review of the sheet's second form, with Kalé's file
     pending again; merged into feat/engine at bc0027b (bbd42ba) and 1cb84b9 (0bb2388). Twenty-two entries in all,
     sixteen reviewed. Proposed and given its window: N1, the map's names in B2's and B3's texts (WHY§891; it moves the
-    prompt goldens' block 7). Next with the v0.5 personas: their own knowledge files, and places/liurnia, places/caelid,
+    prompt goldens' block 7). The owner merged both branches into main the same day (pull requests 204, 205).
+    B5, Liurnia and Caelid as the grassland speaks of them and three beasts (five entries, 13 units, one at spoiler 1),
+    built the same day (feat/lore 868a948, merged at 09958b0; WHY§892), pending the owner's review of its sheet;
+    Kalé's back_way is the first shipped unit on a memory criterion (h in use), and he met the cap of 64 linked units.
+    Twenty-seven entries in all, sixteen reviewed. Next with the v0.5 personas: their own knowledge files, and
     places/roundtable, peoples/recusants.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g

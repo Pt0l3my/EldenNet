@@ -914,6 +914,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 889 | 2026-12-04 | An open forgets a first frame noted before it | FACT | #memory #store #tests |
 | 890 | 2026-12-04 | The castle's rising is open from the start; the Shattering is the shared reason, as general context | DECIDED | #lore #content #owner |
 | 891 | 2026-12-04 | Reviewed texts are not reworded in passing: aliases carry a ruling's new words until a pass of their own | FACT | #lore #content #review |
+| 892 | 2026-12-04 | The cap of 64 linked units per NPC file was first met by Kalé at B5: the library grows ahead of the roster | FACT | #lore #content #caps |
 
 ## Entries
 
@@ -12871,3 +12872,15 @@ docs/authoring/lore/history/shattering.md, docs/lore/PLAN.md part 14, O191
 - A pass of its own rewords them and goes to the owner on a sheet: Lore's proposed N1 for B2's and B3's texts. It
   moves block 7 of the prompt goldens, since Kalé always shows lore.places.limgrave.roads#base, and with it the C11
   items held byte for byte, so it is planned with the Engine session's window, not slipped into a batch.
+
+### 892. The cap of 64 linked units per NPC file was first met by Kalé at B5: the library grows ahead of the roster
+
+`2026-12-04` · FACT · `#lore` `#content` `#caps` · refs: proposal 0006 §5, KN9, docs/lore/PLAN.md part 15,
+docs/lore/reviews/B5-beyond.md
+
+- With all of B5 (Liurnia and Caelid as the grassland speaks of them, wolves and hounds, bears, dragons; five entries,
+  13 units; feat/lore 868a948) linked, Kalé reached 65 units and the compile refused his file. He links 57; the beasts
+  are linked by no one yet. So the library grows ahead of the roster, and an entry may wait for the character who
+  would speak of it (KN9 reports it): a road trader takes the first line of a far region and no more.
+- B5 also ships the first memory criterion in content: Kalé's segment `back_way`, `when = ["met >= 2"]`, links the
+  cliff path past the castle; the unlock golden lists it under `~` at every state (proposal 0008; S14.1.h in use).
