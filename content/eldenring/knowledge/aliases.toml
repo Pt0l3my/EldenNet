@@ -87,8 +87,8 @@ topic = "mercenary"
 says  = ["revolt", "rebellion", "rebelled"]
 topic = "uprising"
 
-# Place names as the map has them (owner, 2026-12-04), for entries whose reviewed texts still describe the place:
-# the name finds the line, and the line itself is unchanged.
+# Place names as the map has them (O191). Since N1 the texts carry the names themselves; these tables stay so that
+# a name finds a line whose topic is the plain word (the castle, the woods, the church).
 
 [[alias]]
 says  = ["stormveil"]
