@@ -1,0 +1,30 @@
+# The library: powers / golden_order (proposal 0006 §3; B6, what everyone knows). Our own words, written from the
+# research note docs/authoring/lore/powers/golden_order.md and never from the game's text. The faith as folk know it;
+# its hunters are spoiler 1 and wait until the journey is under way (one Great Rune held). Every field waits for the
+# owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.powers.golden_order.order"
+when    = ["true"]
+spoiler = 0
+topics  = ["golden order", "the order", "faith"]
+see     = ["lore.powers.erdtree.tree", "lore.peoples.misbegotten.servants"]
+src     = ["lore-note:powers.golden_order.order"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering."
+
+  [[entry.part]]
+  id      = "scorn"
+  topics  = ["horned", "horns", "misshapen", "outcast"]
+  text    = "The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out."
+
+  # Names the hunt and its quarry, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "hunters"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["hunter of the dead", "order's hunters", "stain"]
+  text    = "Hunters of the Golden Order go after those who live in death, whom it holds to be a stain."
