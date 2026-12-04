@@ -17,6 +17,9 @@
 //     cap and the told name's second use (logged; the tally names the tic that reached its cap most recently, block
 //     11's one note, WHY§388), the wider promise list, an unknown proper noun, archaic forms in a register that has
 //     none, and third-person self-reference (logged).
+//   - at the reply's end (end()): a reply the opener rule left with interjections alone, none of its sentences passed,
+//     is a hard hit of its first sentence with no list (WHY§809): Regenerate on a first try, Deflect on the
+//     regeneration; it shows nothing of the model's for a reason of its own text, so it is not the provider's path.
 // Banned and promise entries match whole words, any case, accents ignored, in order; a last word ending in '*'
 // matches any word it begins. Pure (ARCH §2.3); the lint never keeps or reports the text that hit.
 #include <cstddef>

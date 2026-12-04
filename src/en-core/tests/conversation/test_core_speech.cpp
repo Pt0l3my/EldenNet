@@ -214,6 +214,23 @@ TEST_CASE("the core's own speech: a reply that never reaches its Recall line's b
   CHECK(s.toasts == std::vector<std::string>{"No answer: the provider failed"});
 }
 
+TEST_CASE("the core's own speech: a reply of interjections alone regenerates once, no reminder, then deflects") {
+  Talk s;
+  s.say("Is the lamp yours?");
+  s.delta("Hm.");  // the persona's own opener, held to lead a sentence that never comes
+  s.ended();
+  // A hard hit of the first sentence (WHY§809), not the provider's path: the same prompt again.
+  REQUIRE(s.requests.size() == 2);
+  CHECK(s.prompt_of(1) == s.prompt_of(0));
+  s.delta("Ah...");  // the global set's, stripped to nothing
+  s.ended();
+  CHECK(s.requests.size() == 2);  // one regeneration only
+  s.world(20);
+  REQUIRE(s.shown().size() == 1);
+  CHECK(s.shown()[0] == "The lamp shows the road, not the whole of it.");  // the persona's deflection
+  CHECK(s.toasts.empty());
+}
+
 TEST_CASE("the core's own speech: the pager's cap fills the reply and the stream is cancelled") {
   Talk s;
   s.say("Tell me everything.");

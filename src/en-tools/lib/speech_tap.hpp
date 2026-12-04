@@ -124,7 +124,8 @@ class SpeechTap {
 struct SpeechPass {
   SpeechCounts counts;
   std::vector<std::string> shown;         // the sentences that would show, in order, as the lint fixed them
-  // Regenerate (a hard hit in the first sentence, or a Recall line with nothing after it), Stop (a later one)
+  // Regenerate (a hard hit in the first sentence; interjections alone, or a Recall line with nothing after it),
+  // Deflect (one of those on a regeneration's context), Stop (a hard hit in a later one)
   std::optional<core::LintAction> stopped;
   std::optional<core::HardList> hit;      // the list that stopped it
   std::uint32_t model_words = 0;          // the whole reply's words, every sentence the sanitizer gave

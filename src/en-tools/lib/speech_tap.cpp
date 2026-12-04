@@ -93,6 +93,7 @@ class ShadowedLint {
     return v;
   }
   [[nodiscard]] core::LintTally tally() const { return real_->tally(); }
+  core::LintVerdict end() { return real_->end(); }
 
  private:
   std::unique_ptr<core::ReplyLint> real_;
@@ -230,6 +231,7 @@ struct SpeechTap::Impl {
     ReplyLint(const core::Lint& lint, const core::LintContext& c, TapAttempt& a) : a_(a), lint_(lint, c) {}
     core::LintVerdict check(core::Sentence& s) override { return lint_.check(s, a_.counts); }
     [[nodiscard]] core::LintTally tally() const override { return lint_.tally(); }
+    core::LintVerdict end() override { return lint_.end(); }
 
    private:
     TapAttempt& a_;
@@ -368,10 +370,15 @@ SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::st
         break;
     }
   }
-  // Nothing shown, the stream's sentences all taken: a Recall line and nothing after it is a hard hit of the first
-  // sentence, as the conversation has it (O181): the reply would regenerate.
-  if (open && pass.shown.empty() && !pass.stopped && recall && recall->closed) {
-    pass.stopped = core::LintAction::Regenerate;
+  // Nothing shown, the stream's sentences all taken: interjections alone (WHY§809), or a Recall line and nothing
+  // after it (O181), is a hard hit of the first sentence, as the conversation has it: the reply would regenerate.
+  if (open && pass.shown.empty() && !pass.stopped) {
+    const core::LintVerdict end = lint.end();
+    if (end.action == core::LintAction::Regenerate || end.action == core::LintAction::Deflect) {
+      pass.stopped = end.action;
+    } else if (recall && recall->closed) {
+      pass.stopped = core::LintAction::Regenerate;
+    }
   }
   return pass;
 }

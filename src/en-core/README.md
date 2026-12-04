@@ -285,7 +285,9 @@ the conversation part B's (above); the core holds both.
   intent. The pager's `Take::Full` or `Take::Over`, whichever comes first, fills the reply and cancels the stream.
   The reply's Recall line (O181), which the sanitizer drops, goes to the calls' record once whole (a `CallNote` of
   kind `RecallLine`, for the reply's trace; nothing else keeps it); a reply whose stream ends with a closed Recall line
-  and no sentence after it regenerates once with no reminder, then deflects, as a first sentence's hard hit does.
+  and no sentence after it regenerates once with no reminder, then deflects, as a first sentence's hard hit does; so
+  does one the opener rule left with interjections alone (the lint's `end()`, WHY§809). The provider's path stays
+  for a provider's own failures, and for a reply that gave no sentence for no reason of its own text.
 - **Pages.** Each step pumps the reply: page 1 is asked for once a sentence is in (the pager may wait 250 ms for a
   second that fits), and the next when a page's hold ends (`clamp(1200 + 55 × chars, 2000, 6500)`, 400 ms more after
   "..."; Tab's Skip no sooner than 300 ms after its first frame). `Page::last` is set only on a page sealed after the

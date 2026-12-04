@@ -1003,15 +1003,16 @@ struct Conversation::Impl {
 
   // No sentence follows from the stream (it ended, or the sanitizer said so). A reply that shows nothing of the
   // model's for a reason of its own text is a hard hit of its first sentence (§8.4: regenerate once, then deflect),
-  // not the provider's error path: one with a Recall line and nothing after it (O181). Any other ends its sentences;
-  // one with none, a Recall line never closed among them, goes the provider's path as before.
+  // not the provider's error path: one the opener rule left with interjections alone (WHY§809), or one with a Recall
+  // line and nothing after it (O181). Any other ends its sentences; one with none, a Recall line never closed among
+  // them, goes the provider's path as before.
   void stream_ended(ReplyRun& r) {
     if (!r.kept_any && !r.sentences_done) {
+      LintAction action = r.lint->end().action;
       const std::optional<RecallLine> line = r.stream->recall_line();
-      if (line && line->closed) {
-        if (!r.regenerated) return regenerate(r, std::nullopt);
-        return deflect(r);
-      }
+      if (action == LintAction::Pass && line && line->closed) action = LintAction::Regenerate;
+      if (action == LintAction::Regenerate && !r.regenerated) return regenerate(r, std::nullopt);
+      if (action == LintAction::Regenerate || action == LintAction::Deflect) return deflect(r);
     }
     end_sentences(r);
   }
@@ -1069,7 +1070,7 @@ struct Conversation::Impl {
       return;
     }
     r.regenerated = true;
-    r.reminder = hit;  // none for a reply that showed nothing of its own (O181): the same prompt again
+    r.reminder = hit;  // none for a reply that showed nothing of its own (WHY§809, O181): the same prompt again
     open_parts(r);
     if (!send(r)) failure(ToastClass::Provider, proto::ToastLevel::Error, kNoPrompt);
   }

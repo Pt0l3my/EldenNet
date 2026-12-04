@@ -497,9 +497,12 @@ own, whose messages are the prompt the core renders for that line when the conve
   model, the time to first token and tokens per second from Jobrunner's timings, then per persona, arm and kind the
   share within the word cap, the pager's cuts, hard hits and what they would do, the promise rate, archaic lines and
   sentences, openers stripped, tics past their cap, contract breaks caught by kind and shown, the "Name:" prefixes by
-  class; C10 on the non-archaic personas' shipped wording, whether the set was whole, the archaic-regal share against
-  25 to 60%, and the arms side by side); `--questions`, the test questions' replies with the prompts they answered
-  (`x1-questions`, model text) for the Engine session's scoring (O142). What it prints is counts and the bounded names.
+  class, and beside the contract the replies whose quoted speech lost narration and those whose Recall line was
+  dropped (`beside_contract`); C10 on the non-archaic personas' shipped wording, whether the set was whole, the same two
+  counts beside it per model (`beside_c10`, never in C10's gated contract: WHY§809, O181), the archaic-regal share
+  against 25 to 60%, and the arms side by side); `--questions`, the test questions' replies with the prompts they
+  answered (`x1-questions`, model text) for the Engine session's scoring (O142). What it prints is counts and the
+  bounded names.
 
 `en_tools_x1` (`tests/x1_cli_test.py`) exports the set, checks each jobpack against Jobrunner 1.4's own rules for a
 jobpack/1 file, mirrored in our own code from its `llm_jobrunner.py` (Jobrunner is never imported or run), checks that

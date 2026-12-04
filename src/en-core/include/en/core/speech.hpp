@@ -143,7 +143,7 @@ enum class LintAction : std::uint8_t {
 
 struct LintVerdict {
   LintAction action = LintAction::Pass;
-  std::optional<HardList> hit;  // the hard list that hit: set for Regenerate, Deflect and Stop
+  std::optional<HardList> hit;  // the hard list that hit: set for check()'s Regenerate, Deflect and Stop
   std::vector<SoftHit> soft;    // the sentence's soft hits
 
   friend bool operator==(const LintVerdict&, const LintVerdict&) = default;
@@ -184,6 +184,10 @@ class ReplyLint {
   virtual LintVerdict check(Sentence& sentence) = 0;
   // After the reply: what the next reply's context carries.
   [[nodiscard]] virtual LintTally tally() const = 0;
+  // No sentence follows (the stream ended, or the sanitizer said so): Regenerate, or Deflect on the regeneration, with
+  // no list, when none passed and the opener rule left the reply with interjections alone (§8.4, WHY§809); else Pass.
+  // Part A's addition: the default is Pass.
+  virtual LintVerdict end() { return {}; }
 };
 
 class Lint {

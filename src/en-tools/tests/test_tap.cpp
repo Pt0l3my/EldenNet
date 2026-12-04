@@ -121,6 +121,16 @@ TEST_CASE("run_speech: one reply on its own, with a turn's context, as the conve
     CHECK(open.shown.empty());
     CHECK(open.counts.recall_lines == 1);
   }
+  SUBCASE("interjections alone (WHY 809): nothing shows, and the reply would regenerate, with no list") {
+    const SpeechPass p = run_speech(**tap, ctx, "Hm. Ah...");
+    CHECK(p.shown.empty());
+    CHECK(p.stopped == std::optional<core::LintAction>(core::LintAction::Regenerate));
+    CHECK_FALSE(p.hit.has_value());
+    ReplyContext again = ctx;
+    again.regeneration = true;
+    CHECK(run_speech(**tap, again, "Hm.").stopped == std::optional<core::LintAction>(core::LintAction::Deflect));
+    CHECK_FALSE(run_speech(**tap, ctx, "Hm. The lamp is lit.").stopped.has_value());
+  }
   SUBCASE("a trailer is counted by the flow") {
     const SpeechPass p = run_speech(**tap, ctx, "Hm. The road is quiet.\nACT: trims the wick");
     CHECK(p.counts.trailers == 1);
