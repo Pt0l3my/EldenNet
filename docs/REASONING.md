@@ -848,6 +848,46 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 823 | 2026-11-30 | Asked apart, the chat models themselves catch the false premises | FACT | #eval #c11 #decisions |
 | 824 | 2026-11-30 | With "You have no memory of ..." for the turn, Kalé says so; the line costs a true memory when misplaced | FACT | #eval #c11 #memory |
 | 825 | 2026-11-30 | Check first in the same call beats two calls: a "Recall:" line before the reply | FACT | #eval #c11 #memory #prompt |
+| 826 | 2026-12-04 | The twenty-fourth round in game: the loading count and the focus's and stamina's most confirmed, 40 fields | FACT | #lodestar #l6 |
+| 827 | 2026-12-04 | The menus' number at 0x1C is a set of bits, one bit a kind of menu | FACT | #lodestar #l6 #input |
+| 828 | 2026-12-04 | The count of loading screens rises at a travel, at the reload after a death and at the quit, not at a rest | FACT | #lodestar #l6 |
+| 829 | 2026-12-04 | The stamina is back at its most within about a second; the focus does not come back by itself | FACT | #lodestar #design |
+| 830 | 2026-12-04 | The field at 0x790 is no ride state; 0x7C8 is the lead | FACT | #lodestar #l6 |
+| 831 | 2026-12-04 | Read the candidates side by side before binding one | METHOD | #lodestar #method |
+| 832 | 2026-12-04 | A pass over every static's object takes more than 9.5 s; with a hold of twelve seconds it is cut | METHOD | #lodestar #harness |
+| 833 | 2026-12-04 | The menus' bits and the summoned set: their names in the catalogue, and round 25's order for v0.4 | DECIDED | #lodestar #gal #v04 |
+| 834 | 2026-12-04 | during() and since() follow the content stage, and are never unknown | METHOD | #knowledge #criteria #stages |
+| 835 | 2026-12-04 | A personal knows() caps no certainty; only the library's world() does | METHOD | #knowledge #certainty |
+| 836 | 2026-12-04 | A criterion's `reads` counts positive reads only, and is the runtime floor for the verified-only check | METHOD | #knowledge #spoiler |
+| 837 | 2026-12-04 | Step 1's hand-written unlock table matched the engine at the first run | FACT | #knowledge #tests |
+| 838 | 2026-12-04 | A tie to a persona the player turned off refused the whole load; since M1 it is inert, with one warning | FACT | #knowledge #content |
+| 839 | 2026-12-04 | A knowledge file whose NPC the index does not hold is left unread with a note, not refused | METHOD | #knowledge #content |
+| 840 | 2026-12-04 | A fixture library file never takes a path the shipped library has or may have | METHOD | #knowledge #tests |
+| 841 | 2026-12-04 | A library text is one long line: content files refuse multi-line strings | FACT | #knowledge #content |
+| 842 | 2026-12-04 | Block 11's Recall ask, and the room it takes | DECIDED | #prompt #speech #memory |
+| 843 | 2026-12-04 | The pipeline drops the Recall line and keeps it for the reply's trace | DECIDED | #speech #sanitizer #pages |
+| 844 | 2026-12-04 | What shows nothing of its own text is a hard hit; narration counted beside C10 | DECIDED | #speech #lint #eval #x1 |
+| 845 | 2026-12-04 | Probe sets without their arms; slice 13's packs kept for the re-measure | METHOD | #eval #c11 #c14 #x1 |
+| 846 | 2026-12-04 | A persona's own lines run inside the bark scheduler, one line at a time | DECIDED | #engine #barks |
+| 847 | 2026-12-04 | The speaking-up record: the store's facts while the file is open, the session's otherwise | DECIDED | #engine #memory |
+| 848 | 2026-12-04 | NativeTalkEnded names no persona before S3, so the fold's "talked" cannot fire from a native talk | FACT | #engine #augur #s3 |
+| 849 | 2026-12-04 | Own-initiative calls carry their purpose and their epoch | FACT | #engine #llm |
+| 850 | 2026-12-04 | An unshown discard blocks ring entry per cooldown key | DECIDED | #engine #barks |
+| 851 | 2026-12-04 | Rule 0 answers the line in place: not committed again, the box's first line, block 6's first turn | DECIDED | #engine #conversation |
+| 852 | 2026-12-04 | The scenarios' stand-in model and flags are opt-in | METHOD | #engine #tests |
+| 853 | 2026-12-04 | No verified flag, no frame, no beckon: the motive waits for S6 in game | FACT | #engine #knowledge #s6 |
+| 854 | 2026-12-04 | Own lines after O181: no Recall ask, the line or its seed, and the caps | DECIDED | #engine #speech |
+| 855 | 2026-12-04 | One failed case of en_llm_tests in MinGW's build under Wine, not seen again in 15 runs | LIKELY | #engine #tests #wine |
+| 856 | 2026-12-04 | A matrix sought by what it must be, read four ways | METHOD | #lodestar |
+| 857 | 2026-12-04 | Where the game lists a kind of character, sought by a member | METHOD | #lodestar |
+| 858 | 2026-12-04 | windows.h defines `near` and `far` as nothing | FACT | #build |
+| 859 | 2026-12-04 | A paced fake-game case's marks drift by up to a second and a half | METHOD | #harness |
+| 860 | 2026-12-04 | stb_truetype asserts on a glyph whose outline rises above a box topped at the baseline | FACT | #graceui |
+| 861 | 2026-12-04 | A font fuzz under ASan and UBSan over every font the check passes | METHOD | #graceui |
+| 862 | 2026-12-04 | KN5: a linked unit of spoiler 1 or more names what it waits for | FACT | #lore #knowledge #lint |
+| 863 | 2026-12-04 | Block 7's 280 tokens make a unit one short sentence | FACT | #lore #prompt #budget |
+| 864 | 2026-12-04 | Plural endings set aside make short common words match where they should not | FACT | #lore #matching |
+| 865 | 2026-12-04 | KN10: a pending review is refused by the release lint | DECIDED | #lore #release |
 
 ## Entries
 
@@ -11030,6 +11070,8 @@ GraceUI D254, D274, engine 889f763
   times in two minutes of play. So a character's stamina tells nothing of its exertion outside a fight; a line that
   reads exertion from it (O136) can only do so in one. The round's verdict asked for three changed frames, and now
   asks for one.
+  *Later (2026-12-04):* round 24 found the stamina back at its most within about a second (WHY§829): at one look a
+  second most dips fall between two looks, so the quiet grace's sprints and rolls were likely missed, not unspent.
 
 ### 743. A part of the reader starved another, a third time: the chain's order is a claim about the game's sizes
 
@@ -11244,6 +11286,8 @@ GraceUI D254, D274, engine 889f763
   *Later (2026-11-29):* the owner fought two enemies, with normal attacks and locked on, yet the reader saw no change
   of the stamina in 72 looks at one a second; not explained yet. Round 24 counts looks below the most, with a longer
   fight that spends both (O168).
+  *Later (2026-12-04):* explained by round 24 (WHY§829): the stamina is back within about a second, so at one look
+  a second a few plain attacks can all fall between two looks.
 - The player's own death bit (0x53B) was not sighted: no survey pass met the player at a health of nothing.
 - The cost, as in round 22: EldenNet's own memory 4 MB at the start and 91 MB at its most; the reader's steps 254 s of
   537 s by its own clock. One pass of the statics a phase, not the two to four the README said: less reading than the
@@ -12114,3 +12158,407 @@ GraceUI D254, D274, engine 889f763
 - So the design to propose is the single call: the assembled dialogue prompt ends by asking for the Recall line, and
   the speech pipeline drops it before anything is shown, as it drops a reasoning block. One request; no second
   prompt; nothing filtered after the reply (O86): the model checks its own record first.
+
+### 826. The twenty-fourth round in game: the loading count and the focus's and stamina's most confirmed, 40 fields
+
+`2026-12-04` · FACT · `#lodestar` `#l6` · refs: WHY§614, WHY§745, WHY§758, WHY§761, O168
+
+- The owner ran package 0.1.0-lodestar.34 once (454 s, all fifteen marks gathered, a report of 639 KB with nothing
+  shed, lint clean, the game closed with no error code; Lodestar's message 119; feat/lodestar e715b0b, the layout
+  only, and docs/lodestar 68469a1, the record "The twenty-fourth round in game"). Confirmed by WHY§614's rule, 40
+  fields in the layout: `loading.load_counter` (0x44), read through the layout in 407 frames, up by one four times
+  and never changed otherwise, the watch of listed fields and the scan telling the same four rises (WHY§828); and
+  `vitals.max_fp` (0x14C) and `vitals.max_stamina` (0x158) by WHY§745, each another in one frame of the levels' span
+  and in no other, a loading screen included (unlike the health's most, WHY§761), never below its number, the sheet
+  scan's match beside each changing with it once. The Engine session agrees the three.
+- The player's bit at 0x53B was set in 10 of the 13 looks with the health at nothing and in none of the other 394;
+  the survey met the player at a health of nothing twice, the bit set both times. Seen in three runs; no field of the
+  layout holds it, and the death stays read from the health.
+- The cost: EldenNet's own memory 4 MB at the start and 92 MB at its most; the reader's steps 278 s of 454 s by its
+  own clock. No pass was overtaken; each of the ten phases with the statics was cut at eleven seconds (WHY§832).
+
+### 827. The menus' number at 0x1C is a set of bits, one bit a kind of menu
+
+`2026-12-04` · FACT · `#lodestar` `#l6` `#input` · refs: WHY§760, WHY§826, ARCH§6.3
+
+- In round 24 the menus object's 32-bit number at 0x1C (build 2.7.2.0, WW) was looked at 3,752 times (some eight a
+  second in the game): 31 changes, nine values. 0x10 with the game's own menu (opened in the field, not the title
+  screen); 0x100 with the map; 0x1000 with a grace's menu (the levels gained there); 0x8000 beside 0x10 on that
+  menu's system page (on the way to the quit); 0x4 beside any of them while a prompt stands on top; 0x80004 through a
+  fade (1.7 s sitting down at a grace, 2.6 s getting up, 2.0 s at the death, 0.07 s as the map closes). Nothing
+  whenever no menu was up. So "a game menu is open" is this number not being nothing, and which menu is its bits.
+- It is set at the first look after a menu opens and cleared at the first look after it closes; at a travel the
+  count of loading screens rose 0.17 and 0.20 s before it cleared (sent to Grace too).
+- Not understood yet: in the task "Sit at the grace" it read 0x80004 for all 19.6 s and never 0x1000, where the same
+  rest earlier went on to 0x1000 after 1.7 s. Lodestar asks the owner what the screen showed.
+
+### 828. The count of loading screens rises at a travel, at the reload after a death and at the quit, not at a rest
+
+`2026-12-04` · FACT · `#lodestar` `#l6` · refs: WHY§826, ARCH§7.6
+
+- In round 24 `loading.load_counter` rose by one four times: after each of two travels, at the reload that follows
+  the player's death and at the quit to the title. It stood through three rests at a grace: a rest is no loading
+  screen. The watch saw the same four rises at 0x44 and at 0xD0, each at one time.
+
+### 829. The stamina is back at its most within about a second; the focus does not come back by itself
+
+`2026-12-04` · FACT · `#lodestar` `#design` · refs: WHY§742, WHY§758, O136
+
+- In round 24's fight (80 looks at about one a second) the focus stood below its most in 37 looks; the stamina changed
+  in 7 and stood below its most in only 4. Most dips fall between two looks, and a few plain attacks can all be
+  missed, as in round 23 (WHY§758) and likely round 22 (WHY§742). v1's reader looks ten times a second and sees them.
+- So a line that depends on the stamina asks "was it below its most lately", over a short window, not "is it now".
+
+### 830. The field at 0x790 is no ride state; 0x7C8 is the lead
+
+`2026-12-04` · FACT · `#lodestar` `#l6` · refs: WHY§758, WHY§831, O168
+
+- Read through the layout in round 24, the player's field at 0x790 held something in the mounted spans and also while
+  seated at a grace, at the levels' rest and in the fight, with nine values or more: not the ride state, and none of
+  its values is picked on that evidence.
+- 0x7C8 read nothing on foot and one mounted, in the watch (the two mounts' spans, two values, each change a step of
+  one; and two looks in the fight's span not yet explained, asked of the owner) and in the scan (one of three fields of
+  the player's object that fit both mounts against every other phase, the seat and the fight among them); 0x7B8
+  changes with it. The layout's lead is 0x7C8; a round reads it through the layout before it is confirmed.
+
+### 831. Read the candidates side by side before binding one
+
+`2026-12-04` · METHOD · `#lodestar` `#method` · refs: WHY§614, WHY§830
+
+- A candidate read through the layout as the reader's lead can turn out wrong (0x790 in round 24). The watch of
+  listed fields beside it, counting each candidate by span, told which of the others to read next. A round that binds
+  a lead also watches the next candidates, counted by span.
+
+### 832. A pass over every static's object takes more than 9.5 s; with a hold of twelve seconds it is cut
+
+`2026-12-04` · METHOD · `#lodestar` `#harness` · refs: WHY§762, WHY§780, WHY§826
+
+- In round 24 each of the ten phases with the statics was cut at eleven seconds (phase_late 1), with 172 to 244 of 258
+  targets copied; 129 of the 215 statics' objects (4 KiB each) were copied in every phase the menu's pattern names.
+  The named objects, the player and its parts come first, and were whole in every phase. The counts by phase
+  (WHY§780) told the cut; without them those phases would have read as whole.
+- A round that needs the statics whole reads them in a phase with a longer hold, or half of them a phase. Round 25 does
+  not need them: the menu's number and the count of loading screens are found.
+
+### 833. The menus' bits and the summoned set: their names in the catalogue, and round 25's order for v0.4
+
+`2026-12-04` · DECIDED · `#lodestar` `#gal` `#v04` · refs: WHY§812, WHY§827, WHY§830, ARCH§6.3, NPC§10.3
+
+- The number at 0x1C goes in the catalogue as `menus.open_kinds`: a 32-bit set of bits (group ui, optional), with
+  our own names for the six seen: `modal` 0x4 (something stands over the menus and takes the input: a prompt, or a
+  fade), `main` 0x10 (the game's own menu in the field, not the title screen), `map` 0x100, `grace` 0x1000, `system`
+  0x8000 (the main menu's system page), `fade` 0x80000. A bit without a name is kept by its number and reported, never
+  a failed read; names are added as rounds meet them (a shop, a dialogue, the inventory's pages). `menus.screen_state`
+  (the research's InGame, Loading and Title) stays in the catalogue, unbound: nothing has found it, and v0.4 reads a
+  menu open from `open_kinds` and the title from no main player.
+- The set the game keeps of the characters summoned for the player goes in as `characters.summons`: a list of
+  handles (group world, optional), whatever kinds it turns out to hold.
+- Round 25's order, by what v0.4 needs: (1) the menus' bits and the ride state's lead (0x7C8) through the layout, both
+  gates of the scheduler; (2) the camera's matrix, on which the labels already drawn rest (WHY§812, LIKELY); (3) a
+  spirit summon's chr_type and the summoned set, the sides of a fight's lines and the `summon:spirit` tag; (4) an NPC
+  invader's chr_type, only if one is within reach offline without a long detour. Crouching and an invisibility effect
+  wait: what a character sees is not v0.4's.
+
+### 834. during() and since() follow the content stage, and are never unknown
+
+`2026-12-04` · METHOD · `#knowledge` `#criteria` `#stages` · refs: proposal 0006 §4.4, MEM§6.4, O173
+
+- A persona's knowledge file reads its own track with during('s') and since('s'). They follow the content stage: the
+  last stage at or before the active one that shows something of its own and whose `when` is true (the base stage
+  always counts). So they are true or false, never unknown, and at spoiler 2 or more their verified-only check is the
+  content stage's own `when`.
+- They may name only the base stage or a stage that shows something: a stage that only restricts is refused at build,
+  since nothing could ever be "during" it. (Lore, step 1.)
+
+### 835. A personal knows() caps no certainty; only the library's world() does
+
+`2026-12-04` · METHOD · `#knowledge` `#certainty` · refs: proposal 0006 §4.3, MEM§12.5
+
+- A linked unit's certainty is its segment's, weakened to the certainty at which the NPC holds each world stage the
+  library's own criteria read (a library world('x') compiles to knows('x') for the NPC that links it). A knows() the
+  NPC's own file writes weakens nothing: the author set that segment's certainty knowing what it rests on. (Lore.)
+
+### 836. A criterion's `reads` counts positive reads only, and is the runtime floor for the verified-only check
+
+`2026-12-04` · METHOD · `#knowledge` `#spoiler` · refs: O173, MEM§5.1, MEM§7.4
+
+- Per criterion the compile keeps the highest spoiler of the flags it reads positively and of the world stages it
+  names, through stage() too. At run time a criterion passes the verified-only check when max(the unit's effective
+  spoiler, its reads) is 2 or more, so a level that under-declares its spoiler still cannot open on an unverified flag;
+  KN5 reports the under-declaration as an error. (Lore.)
+
+### 837. Step 1's hand-written unlock table matched the engine at the first run
+
+`2026-12-04` · FACT · `#knowledge` `#tests` · refs: proposal 0006 §9.4, MEM§12.11
+
+- tests/knowledge/unlock.toml (two NPCs, nine fixture states, 20 units, written from the proposal's rules apart from
+  the code) agreed with Knowledge::open_units when first compared, before news rows were added by hand for K4. (Lore.)
+
+### 838. A tie to a persona the player turned off refused the whole load; since M1 it is inert, with one warning
+
+`2026-12-04` · FACT · `#knowledge` `#content` · refs: proposal 0006 §4.1, WHY§834
+
+- Before M1 a legacy [[awareness.tie]] to the track of a persona the player had turned off refused the whole load.
+  Since M1 (feat/lore 92c24e9) both forms of a tie are inert there, with one content warning from the core, and
+  lint --knowledge reports it (KN1, report): what the player can change never refuses a load; what an author can fix
+  stays an error. (Lore; docs/lore PLAN §6 point 10.)
+
+### 839. A knowledge file whose NPC the index does not hold is left unread with a note, not refused
+
+`2026-12-04` · METHOD · `#knowledge` `#content` · refs: WHY§838, NPC§4.5
+
+- An index laid over the shipped one (the talk overrides) drops rows, and that is the player's or a test's choice, not
+  an author's slip: the knowledge file (or a library entry's `about`) naming such an NPC is left unread, the core
+  silent. The lint warns (KN1, warn), so a mistyped id is still seen. (Lore, M1.)
+
+### 840. A fixture library file never takes a path the shipped library has or may have
+
+`2026-12-04` · METHOD · `#knowledge` `#tests` · refs: proposal 0006 §3.1, WHY§837
+
+- The first shipped place file (B2's places/limgrave.toml) collided with step 1's fixture of the same path. Fixture
+  library files take invented subcategories only (now things/test_bridge.toml, ids lore.things.test_bridge.*), and
+  fixture tests tell their entries by review = "fixture". (Lore, B2.)
+
+### 841. A library text is one long line: content files refuse multi-line strings
+
+`2026-12-04` · FACT · `#knowledge` `#content` · refs: proposal 0006 §3.1
+
+- Content files refuse multi-line strings, so a library text of up to 300 characters is one long line; the 120-column
+  rule cannot hold for those lines, as for a persona's long fields. (Lore, B2.)
+
+### 842. Block 11's Recall ask, and the room it takes
+
+`2026-12-04` · DECIDED · `#prompt` `#speech` `#memory` · refs: O181, WHY§825, WHY§388, NPC§7.3, ARCH§11.4
+
+- Block 11 (engine 29f6bb8) asks first for one line beginning "Recall:" and then for the reply, in the tested wording
+  (WHY§825's c11-checkfirst job, the end of its last user message), with the persona's name and possessive and
+  `reply_words_max` as template fields. The ask adds about 56 tokens to every dialogue prompt.
+- Caps: block 11 70 to 130, block 6 900 to 840, so the sum stays 3,490 and the hard cap 3,500 (W5 untouched).
+  Dialogue `max_tokens` 140 to 180, the tested value. Seven prompt goldens moved by the ask alone (CHANGES.md,
+  2026-12-04); long_talk's history (825 of 840) needed no further trim.
+- C11's 20 shipped items exported now are the tested job's 20 prompts byte for byte, under the set's own ids, with its
+  sampling (180, 0.8, thinking off, the two stops).
+
+### 843. The pipeline drops the Recall line and keeps it for the reply's trace
+
+`2026-12-04` · DECIDED · `#speech` `#sanitizer` `#pages` · refs: O181, O183, NPC§8.2, NPC§8.4, PAGES§4.6.2, PV4
+
+- A sanitizer pass after reasoning (engine 1a99f1e): the stream's first line, after optional spaces and `*` or `_`
+  emphasis, beginning `recall` in any case with `:` (emphasis may sit before the colon), is dropped up to its line
+  break; nothing after it is given out until the break comes. Its text, trimmed of emphasis and cut within 600 bytes,
+  stays on the stream (`recall_line()`, closed or not); the removal is counted as `RecallLine`, never its text.
+- The conversation notes it once as a `RecallLine` call note; the calls record keeps it on the entry's last request;
+  AI › Requests shows it in the row drawer with Developer views alone (`debug.panel`), an exception to PV4 and to the
+  page's "no unshown text" put to the owner as O183. Never shown, never in NpcSaid, a memory or the journal.
+- A closed line with no sentence after it is a first sentence's hard hit with no category: the same prompt again
+  once, with no reminder, then the deflection. A stream that ends inside the line (a stop or `max_tokens`) has no
+  sentence: the provider's path, as before. en-llm's refusal check reads past a first Recall line.
+
+### 844. What shows nothing of its own text is a hard hit; narration counted beside C10
+
+`2026-12-04` · DECIDED · `#speech` `#lint` `#eval` `#x1` · refs: WHY§809, WHY§801, NPC§8.4, NPC§12.2
+
+- The lint gains `end()` (engine 4501173): once no sentence follows, a reply the opener rule left with interjections
+  alone (an opener held, or interjections stripped to nothing) and none passed answers Regenerate, Deflect on the
+  regeneration, with no list; the conversation regenerates with no reminder, then deflects. The provider's path now
+  stays for the provider's own failures and a stream cut inside its Recall line.
+- X1 counts, per set beside the contract (`beside_contract`) and per model beside C10 (`beside_c10`), the replies whose
+  quoted speech lost narration and those with a Recall line dropped; neither enters C10's gated contract, and the
+  printed line names both.
+
+### 845. Probe sets without their arms; slice 13's packs kept for the re-measure
+
+`2026-12-04` · METHOD · `#eval` `#c11` `#c14` `#x1` · refs: O181, WHY§825, NPC§12.5
+
+- `eval --set <c11|c14>` takes `--no-arms` in the export, the import and the score alike (engine 9b2930a): the set's
+  arms cut to "positive", so a pack is its shipped items alone, the same bytes as the full pack's. The import reads
+  replies through the speech, so a first Recall line never reaches the sheet or its hint terms, and a reply of a
+  Recall line alone is a row with no reply to judge.
+- Against slice 12's exports, every item of every pack changed by one line, block 11's ask, and the defaults by
+  `max_tokens` (140 to 180): C11 20 items (120 runs), C14 40 (240), X1 voice-1 200, voice-2 300 (both still half its
+  former arm, as the set defines), questions 12 by 3; 896 runs a server in all. Kept, not sent: C11 and C14 are
+  measured again when the prompt grows, after Lore's M2 (O181's note).
+
+### 846. A persona's own lines run inside the bark scheduler, one line at a time
+
+`2026-12-04` · DECIDED · `#engine` `#barks` · refs: DESIGN§8.9, NPC§5.9, NPC§9.4, NPC§9.8
+
+- `OwnLines` lives in `Barks` and shares its pacer, gates and triggers (`greet_player`, `stage_talk`, `autonomy`, each
+  `live_then_seed`, Autonomous class), so the reservation rule (NPC §9.4) holds for live calls without a second
+  scheduler. It holds one line at a time for all personas: the nearest persona's edge first, its motives in priority
+  order (stage_talk, then greet_player, then autonomy). A crowd of personas waits its turn; v0.4 has one persona in
+  game at a time at most, and none until S3.
+- Its requests and views take id ranges of their own (requests from 1<<49, below memory's; views from 0x40000000),
+  so the core routes their answers without a table. The view id is the `LineId` of `Opener::Npc` (rule 0).
+
+### 847. The speaking-up record: the store's facts while the file is open, the session's otherwise
+
+`2026-12-04` · DECIDED · `#engine` `#memory` · refs: MEM§12.14, MEM§2.2, O32
+
+- `spoke_pt` (per spoken key), `stage_pt` (per stage) and `talk_ended_pt` are facts folded from NpcSaid (with its
+  scope and no conversation), StageChanged and NativeTalkEnded, so cooldowns survive a reload and follow a rollback;
+  while no file is open the core keeps the same three in RAM for the session.
+- Not stored: the journey's first flag frame (whether it came under 60 s of play) and "Forget this NPC"'s time. After
+  a reload the base stage is untrusted until a StageChanged, so the motive fails closed (no beckon without a verified
+  `talked`). Storing the first frame (and Forget's time) is a small later change to the playthrough system, which is
+  Lore's.
+
+### 848. NativeTalkEnded names no persona before S3, so the fold's "talked" cannot fire from a native talk
+
+`2026-12-04` · FACT · `#engine` `#augur` `#s3` · refs: MEM§12.14, ARCH§8.6, content/eldenring/augur/world.toml
+
+- `native_talk_started` and `native_talk_ended` have world subjects ("no persona yet; S3 picks the signals"), so
+  `NativeTalkEnded{P}` never carries P in v0.4. `beckons` reads `talk_ended_pt` as designed, but nothing writes it
+  until the native talk is attributed (S3's lock). Until then a stage with no `talked` flag beckons again after a
+  native talk, each 300 s at most (stage_talk's cooldown); speak_up.scn's "none after a native talk" waits for it.
+  Fail-safe either way: the line is ours, short, and paced.
+
+### 849. Own-initiative calls carry their purpose and their epoch
+
+`2026-12-04` · FACT · `#engine` `#llm` · refs: ARCH§6.8, NPC§9.4, en-llm service.cpp
+
+- `dialogue_request` gives a Reply; an own line's call must be `Purpose::OwnInitiative` with the input epoch it was
+  made at, or the client takes it for a reply (never cancelled by the epoch, sent past the bound). The own lines set
+  both, and the core test checks them.
+
+### 850. An unshown discard blocks ring entry per cooldown key
+
+`2026-12-04` · DECIDED · `#engine` `#barks` · refs: NPC§5.9
+
+- NPC §5.9 bounds the cost "per key between shown lines", so a Tarnished passing at 15 m costs one stage_talk call
+  and, on the next ring entry, one greet_player call; then nothing until CameNear or a line shows. speak_up.scn counts
+  both. A greeting is not discarded on a stage change (only stage_talk's motive is re-checked), which the design does
+  not ask for.
+
+### 851. Rule 0 answers the line in place: not committed again, the box's first line, block 6's first turn
+
+`2026-12-04` · DECIDED · `#engine` `#conversation` · refs: NPC§5.2, NPC§5.9, NPC§6.1
+
+- The own line was committed when it showed (its NpcSaid with no conversation), so a conversation opened by rule 0
+  only carries it: the first Persona turn (block 6) and the first line of the history strip, with `opened_by =
+  Npc(line)`. An own line nobody answers is no meeting: the facts count meetings from conversations and native talks
+  only. Rule 0 still asks the observer (fail closed), like every other opening.
+
+### 852. The scenarios' stand-in model and flags are opt-in
+
+`2026-12-04` · METHOD · `#engine` `#tests` · refs: NPC§9.6, DESIGN§16.3
+
+- `model echo|silence|fail` (and `at <ms> model ...`) answers own lines' calls on the next snapshot with our own
+  words from the task's motive line; `flags on` answers the watch list with a frame of valid, false flags;
+  `play_time` sets the journey's play time. All three are off by default, so no existing golden moves. C8's own-line
+  rows: before S3's observer, from no persona, from a hostile, in a boss fight, addressed beyond range.talk_m.
+
+### 853. No verified flag, no frame, no beckon: the motive waits for S6 in game
+
+`2026-12-04` · FACT · `#engine` `#knowledge` `#s6` · refs: MEM§12.14, MEM§6.2, content/eldenring/flags/catalog.toml
+
+- The watch list holds verified aliases only, and the shipped catalogue has none, so the core asks the game task for
+  no flags, no frame comes, and `beckons` (which requires the first frame) is false for every persona: stage_talk
+  stays silent in game until S6 verifies flags; greetings and autonomy do not need a frame. speak_up.scn runs on the
+  pilot's test catalogue (`tests/scenarios/talk/pilot-overrides`, invented ids verified by `ci:` records in the eval's
+  realm alone) with `flags on`.
+
+### 854. Own lines after O181: no Recall ask, the line or its seed, and the caps
+
+`2026-12-04` · DECIDED · `#engine` `#speech` · refs: O181, WHY§809, NPC§7.8, NPC§8.2, NPC§4.5
+
+- An own line's task (11_unasked.j2) replaces block 11, so it never asks for the Recall line: the motive and the
+  record are already the prompt's, and a short line has nothing to recall for. If a model writes one anyway, the
+  sanitizer's step 1 drops it as for a reply; a line that is all Recall, or interjections alone (WHY§809's end()),
+  leaves nothing, and an own line with nothing is its seed: never regenerated or deflected, so `end()` is not asked.
+- Its prompt is blocks 1 to 9, no block 10 and the task at 120 tokens (lint W5), under block 11's 130 since O181: at
+  most 3,490 − 120 − 130 + 120 = 3,360 of the hard 3,500. It takes the dialogue slot's 180 tokens, ample for 20 words.
+
+### 855. One failed case of en_llm_tests in MinGW's build under Wine, not seen again in 15 runs
+
+`2026-12-04` · LIKELY · `#engine` `#tests` `#wine` · refs: WHY§846, S13.2.j
+
+- Slice 4's three-toolchain check (feat/engine db508d5) had MinGW's en_llm_tests at 183 of 184 under Wine once; the
+  same build passed 184 of 184 in 15 runs after it, and clang-cl's passed too. Slice 4 changes nothing in en-llm, so it
+  is most likely a timing case of the model client's tests under Wine. The first run's output was filtered to its
+  totals, so the case is not known; a failure seen again is to be kept whole and named.
+
+### 856. A matrix sought by what it must be, read four ways
+
+`2026-12-04` · METHOD · `#lodestar` · refs: WHY§812, O182
+
+- A matrix is looked for by what it must be, not by a lead: sixteen fractions that read as three unit axes at right
+  angles and a position near the main player, read four ways (by rows or by columns, as the transform or its inverse);
+  what it does in the tester's steps (a turn, a look, a walk) then tells which reading is the camera's. Round 25
+  (package 0.1.0-lodestar.35, plan 7).
+
+### 857. Where the game lists a kind of character, sought by a member
+
+`2026-12-04` · METHOD · `#lodestar` · refs: O182
+
+- Where the game lists a kind of character is looked for by a member: the handle and the address of a near character of
+  an unusual type, sought in the manager's object and one step behind its pointers while that character is there. Only
+  the place and the counts are written, never the number or the address.
+
+### 858. windows.h defines `near` and `far` as nothing
+
+`2026-12-04` · FACT · `#build` · refs: round 25
+
+- windows.h defines `near` (and `far`) as nothing, so a member of that name in a header the DLL includes with windows.h
+  does not compile there and does in every other tree.
+
+### 859. A paced fake-game case's marks drift by up to a second and a half
+
+`2026-12-04` · METHOD · `#harness` · refs: tests/fakegame
+
+- In a paced fake-game case the marks come up to a second and a half later than the task count says, from run to run and
+  more in a Debug build; a state that must fall inside one span of eight seconds keeps two seconds clear of both its
+  marks.
+
+### 860. stb_truetype asserts on a glyph whose outline rises above a box topped at the baseline
+
+`2026-12-04` · FACT · `#graceui` · refs: GraceUI D329, 0.2.108
+
+- stb_truetype's rasteriser (Dear ImGui 1.93.0's imstb_truetype.h, stbtt__rasterize_sorted_edges) asserts that every
+  edge starts within the bitmap. A glyph whose box's top is at or below the baseline, but whose outline rises above it,
+  trips that assert at sizes where the box's top row rounds to the baseline.
+- In GraceUI's build IM_ASSERT throws; the bake caught it and baked again with half the mods' faces, then none, so one
+  bad face could cost every mod its faces. GraceUI's font check now refuses such glyphs.
+
+### 861. A font fuzz under ASan and UBSan over every font the check passes
+
+`2026-12-04` · METHOD · `#graceui` · refs: GraceUI D329, 0.2.108
+
+- Found by grace_font_stb_fuzz, which runs stb_truetype under ASan and UBSan on every font the check passes, in a fuzz
+  build alone. After the fix, strict runs went clean: 193,702 built fonts and 67,867 mutated real fonts.
+
+### 862. KN5: a linked unit of spoiler 1 or more names what it waits for
+
+`2026-12-04` · FACT · `#lore` `#knowledge` `#lint` · refs: proposal 0006 §9.3, docs/lore/PLAN.md part 9
+
+- KN5 refuses a linked unit of spoiler 1 or more whose chain holds no criterion, so what is open at every state must be
+  spoiler 0, and a spoiler-1 unit names what it waits for (a piece of news, a Great Rune held). Found when Kalé's first
+  links failed the lint; B2's entries were renumbered so.
+
+### 863. Block 7's 280 tokens make a unit one short sentence
+
+`2026-12-04` · FACT · `#lore` `#prompt` `#budget` · refs: NPC §7.3, MEM §5.4, docs/authoring/lore/README.md §4
+
+- Block 7's 280 tokens are shared by the since-line and the cue (up to 90), the stage's lines (Kalé about 88) and up to
+  seven knowledge lines, so a unit must be one short sentence (about 110 characters).
+- With B2's first entries (two or three sentences each) the always lines alone took about 175 tokens and every topic
+  line was trimmed. The entries were reshaped: one sentence, further points as parts with their own topics.
+
+### 864. Plural endings set aside make short common words match where they should not
+
+`2026-12-04` · FACT · `#lore` `#matching` · refs: MEM §5.4, tests/c11
+
+- Setting a plural's ending aside on both sides (MEM §5.4) makes short common words match where they should not: "goods"
+  in "Good evening", and the topic "ring" in a C11 control probe's remembered gift, which brought a unit holding one of
+  the probe's absent words into the prompt. Topic words are therefore specific or phrases ("elden ring"), and other
+  forms go in the aliases file.
+- METHOD: when adding topics, run the C11 and C14 probe tests, since a control probe's absent words must stay out of the
+  prompt.
+
+### 865. KN10: a pending review is refused by the release lint
+
+`2026-12-04` · DECIDED · `#lore` `#release` · refs: PL12, proposal 0006 §9.2, S14.4.a
+
+- A pending review is refused by the release lint (KN10), for library entries and NPC knowledge files; personas get the
+  same from the Engine session (S14.4.a). The shipped content has 11 such errors until the owner's review; without
+  --release it is clean.

@@ -54,6 +54,10 @@ EldenNet's space they read:
 
 1. **Projections only.** No view of these pages ever receives raw content, flags, stages, prompts or unshown model text
    (spoilers, SP1; the spoiler goldens, §5).
+   *Since 2026-12-04 (O183 to O187; proposal 0007):* one exception, by the owner's word: AI › Requests' payload
+   section (§4.6.2) shows every call's prompt and its whole answer to every player, in both views, with no guard.
+   Nothing else changes: no other view receives a prompt or unshown text, and the payload is never in a log, report or
+   search (PV4).
 2. **Absence is silent.** Nothing not reached is shown, counted, greyed or hinted at; the veiled look is only for a
    perceived character whose name the game has not shown (SP5; the goldens, §5). The one exception is the roster, by
    the owner's decision (G5, G8): every NPC type, and every named NPC's and named boss's general profile, are listed
@@ -434,6 +438,26 @@ dialog and Related card of GraceUI §4.2.4.
   tokens, outcome; the row drawer shows the displayed text only if it was shown, and the error class in words.
 - **Data.** Reads `calls` (20 kept, 200 in developer mode), `usage`.
 - **Rules.** No prompt or unshown text, ever (invariant 1); no base URL.
+  *Open, 2026-12-04 (O183):* as built by v0.3 slice 13, the row drawer shows a reply's Recall line (O181) with Developer
+  views alone; it stays only if the owner allows that exception to invariant 1 and PV4.
+  *2026-12-04 (O183, decided):* the owner wants a call's payload, its prompt and its Recall line, visible to every
+  player in the call's details; [proposal 0007](../proposals/0007-payload-visible.md) works it out (O184 to O187 open),
+  and this rule stands as written until it is decided.
+  *Since 2026-12-04, decided (O184 to O187):* the row drawer gains a section, "What was sent and what came back", for
+  every call the record lists (replies, own lines, call-out replies, barks and their pools, memory work, decisions,
+  the self-test). What was sent: the messages in order, each block under its own label (NPC §7.3's names for a
+  dialogue call), folded by default and opened one by one, and the sampling (the model as the configuration names it,
+  temperature, `max_tokens`, stop sequences, reasoning asked or not). What came back: the whole answer as it arrived,
+  beside the text that was shown, with the Recall line and each removal of the speech pipeline marked, and the finish
+  reason; a regeneration is a request of its own. No confirmation and no ribbon (O185 b); both views (O186 a). Never a
+  key, a base URL, a server's own message or a path (invariant 5, PV5). `calls` keeps the payloads of the same 20 rows
+  (200 in developer mode), in memory only, cleared when the game closes and, for a persona, by Forget this NPC.
+  Home › Model calls links each row to it. This replaces slice 13's Developer-only Recall line.
+  *Later, 2026-12-04 (the owner: "Just make EldenNet show the payloads. Prompts as sent and full response as a payload.
+  Just like SkyrimNet does."):* the payloads move to a page of their own, AI › Payloads, a list of the calls kept and
+  the chosen call's prompt exactly as sent and full response exactly as received, on GraceUI's master and detail (D215);
+  the drawer section, its folded blocks and its marks above are not built. Requests' rows stay as they are, less slice
+  13's Recall line column.
 - **Related.** Models, System › Traces, System › Logs.
 - *Since 2026-11-24, as built (engine 2f27925; GraceUI D250, D252):* the slot is shown as its job's label ("Job"); the
   row drawer's fields are the table's last two columns, Why and Text shown, until GraceUI has a row drawer; the hour's
@@ -937,6 +961,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   impersonal: `public.summary`, `public.role` and `subjects` (the roster's general profiles, every named NPC's and
   named boss's, G5, G8; EldenNet O43, O46), a world stage's `line`, a persona stage's public line for the stage seen
   (Playthrough), our labels and our help. Workshop is the one exception (SP8).
+  *Since 2026-12-04 (O183 to O187):* and AI › Requests' payload section, every call's prompt and whole answer, shown to
+  every player with no gate, by the owner's word (§4.6.2; proposal 0007).
 - **SP2. Shown, grounded or impersonal (was the lock filter).**
   *Later (2026-11-15):* EldenNet's O86 keeps spoilers by grounding alone and drops its locked-term sets and output
   lock, so this filter goes; SP2 is re-cut in EldenNet's fold (its roadmap S7.13.b): the views show only what was
@@ -972,10 +998,17 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   device (GraceUI §7.2); no remote access.
 - **PV2. Write-only secrets.** Keys go in and never come out. A provider's base URL is shown on AI › Providers only.
   The character's name shows only in the top bar's Journey control and on pages about the player's own story.
+  *Since 2026-12-04 (O185, proposal 0007 §9):* it also shows on AI › Payloads, inside a prompt exactly as it was sent;
+  a payload is never masked for it. Keys, base URLs and path-shaped model ids stay masked there as everywhere.
 - **PV3. GraceUI keeps nothing.** GraceUI's framework rule (GraceUI §4.9), binding these pages too.
 - **PV4. Chat and model text stay on screen**: only on Home's Lines and Model calls cards, AI › Requests (shown text
   only), AI › Self-test and First light (the test line), History › Conversations, History › Memories and Workshop;
   never in a log, report, URL, title, toast history or search.
+  *Since 2026-12-04 (O183 to O187):* AI › Requests also shows each call's whole payload, prompt and answer, in its
+  payload section (§4.6.2); the rest of this rule stands, so it is never in a log, report, URL, title, toast history,
+  search or file.
+  *Later, 2026-12-04 (proposal 0007 §9):* the payloads have a page of their own, AI › Payloads (§4.6.2), in place of
+  the drawer's section; the same holds for it.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.
