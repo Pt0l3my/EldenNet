@@ -242,4 +242,7 @@ pre-screen's wider lexicon (§9.4); the F11 World tab's units; plugins' entries 
   a text's own lexicon, and PL6 can read the same list.
 - **Differs from the design, for D1:** the aliases file is a list of `[[alias]]` tables (`says`, `topic`), so that
   several words and a phrase can stand for one topic, where MEM §5.4 sketches a flat map.
-- **Still open:** the owner's review of the sheet; M3 (the old keys retired, point 7's rule); D1.
+- **Point 6** (criteria that read what an NPC remembers): drafted as `docs/lore/drafts/memory-criteria.md`, four
+  atoms over the facts the engine folds, narrowing only; it waits for its proposal number and the owner.
+- **Still open:** the owner's review of the sheet; M3 (the old keys retired, point 7's rule; its files are named to
+  the Engine session, which names the window); D1.
