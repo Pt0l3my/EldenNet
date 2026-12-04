@@ -1,7 +1,7 @@
 # The library: places / caelid (proposal 0006 §3; B5). Our own words, written from the research note
 # docs/authoring/lore/places/caelid.md and never from the game's text: the rotted east as it is spoken of in the
-# grassland, which looks out on its red sky. It names no one and gives no cause. Places are named as the map names
-# them (O191). Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+# grassland, which looks out on its red sky. It names no one and gives no cause. Places are named as the map names them
+# (O191). Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B5-beyond.md; PL12).
 schema = 1
 
 [[entry]]
@@ -14,7 +14,7 @@ src     = ["lore-note:places.caelid.rot_country"]
 lexicon = ["Mistwood"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B5-beyond"
 text    = "East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted."
 
   [[entry.part]]

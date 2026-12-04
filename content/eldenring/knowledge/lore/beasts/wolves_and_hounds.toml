@@ -1,6 +1,6 @@
 # The library: beasts / wolves_and_hounds (proposal 0006 §3; B5). Our own words, written from the research note
-# docs/authoring/lore/beasts/wolves_and_hounds.md and never from the game's text. Everything here is spoiler 0. Every
-# field waits for the owner's review (PL12).
+# docs/authoring/lore/beasts/wolves_and_hounds.md and never from the game's text. Everything here is spoiler 0. Reviewed
+# by the owner on 2026-12-04 (docs/lore/reviews/B5-beyond.md; PL12).
 schema = 1
 
 [[entry]]
@@ -11,7 +11,7 @@ topics  = ["wolf", "wolf pack"]
 src     = ["lore-note:beasts.wolves_and_hounds.wolves"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B5-beyond"
 text    = "Wolves hunt in packs across the open country, and will run down a lone traveller."
 
   [[entry.part]]

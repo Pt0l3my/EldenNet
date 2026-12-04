@@ -1,19 +1,19 @@
 # Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout. The owner
 # reviewed it on 2026-12-04, first on the grassland sheet and then, with the links B3 added (the hill road, the river,
-# the shore, the tower, the demi-humans), on docs/lore/reviews/B3-first-meetings.md. The links B4 added since
-# (soldiers, common folk and nobles as he sees them on the road; the Weeping Peninsula and the misbegotten as rumour;
-# the Shattering as everyone tells it), and B5's (the lands beyond as rumour; the cliff path for a
-# customer who has come back) wait for the next review, so the file is pending again. First his own lines for two
+# the shore, the tower, the demi-humans), on docs/lore/reviews/B3-first-meetings.md. The links B4 added since (soldiers,
+# common folk and nobles as he sees them on the road; the Weeping Peninsula and the misbegotten as rumour; the
+# Shattering as everyone tells it), and B5's (the lands beyond as rumour; the cliff path for a customer who has come
+# back) were reviewed with the whole file on docs/lore/reviews/B5-beyond.md, the same day. First his own lines for two
 # pieces of news (moved from his persona file's ties, word for word); then what block 7 gives him: three things always
-# (his trade, what a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona
-# file named map so: kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
+# (his trade, what a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona file
+# named map so: kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
 # kb.limgrave.east_woods_howl a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`,
 # kb.kale.road_trade `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's
 # account is his own.
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "pending"
+review  = "B5-beyond"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]

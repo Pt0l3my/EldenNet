@@ -1,9 +1,9 @@
 # The library: places / limgrave (proposal 0006 §3; B2, the grassland). Our own words, written from the research note
-# docs/authoring/lore/places/limgrave.md and never from the game's text. Nothing here is above spoiler 1, and what
-# is open at every state is spoiler 0, as the lint asks (KN5): what a local would tell a newcomer in the first hour.
-# Each unit is one short sentence or two, since block 7 holds 280 tokens for everything an NPC knows at a turn.
-# Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12). N1 then put the map's names into
-# the texts (O191): the five entries it reworded wait for their review again (docs/lore/reviews/N1-names.md).
+# docs/authoring/lore/places/limgrave.md and never from the game's text. Nothing here is above spoiler 1, and what is
+# open at every state is spoiler 0, as the lint asks (KN5): what a local would tell a newcomer in the first hour. Each
+# unit is one short sentence or two, since block 7 holds 280 tokens for everything an NPC knows at a turn. Reviewed by
+# the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12). N1 then put the map's names into the texts (O191),
+# and the owner reviewed the five entries it reworded again on 2026-12-04 (docs/lore/reviews/N1-names.md).
 schema = 1
 
 [[entry]]
@@ -16,7 +16,7 @@ src     = ["lore-note:places.limgrave.roads"]
 lexicon = ["Stormgate", "Castle", "Agheel", "Lake", "Mistwood", "Bridge", "Sacrifice"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "N1-names"
 text    = "One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs."
 
   [[entry.part]]
@@ -43,7 +43,7 @@ src     = ["lore-note:places.limgrave.east_woods"]
 lexicon = ["Mistwood"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "N1-names"
 text    = "A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark."
 
   [[entry.part]]
@@ -68,7 +68,7 @@ src     = ["lore-note:places.limgrave.castle"]
 lexicon = ["Castle", "Stormgate"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "N1-names"
 text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it."
 
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
@@ -103,7 +103,7 @@ src     = ["lore-note:places.limgrave.church"]
 lexicon = ["Church", "Elleh"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "N1-names"
 text    = "The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore."
 
   [[entry.part]]
@@ -127,7 +127,7 @@ src     = ["lore-note:places.limgrave.river"]
 lexicon = ["Agheel", "Lake"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "N1-names"
 text    = "A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them."
 
   [[entry.part]]
