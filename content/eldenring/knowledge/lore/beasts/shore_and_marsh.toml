@@ -1,0 +1,21 @@
+# The library: beasts / shore_and_marsh (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the
+# first roads). Our own words, written from the research note docs/authoring/lore/beasts/shore_and_marsh.md and never
+# from the game's text. Everything here is spoiler 0. Every field waits for the owner's review (PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.shore_and_marsh.shallows"
+when    = ["true"]
+spoiler = 0
+topics  = ["crab", "shallows", "wading"]
+see     = ["lore.places.limgrave.shore"]
+src     = ["lore-note:beasts.shore_and_marsh.shallows"]
+content = "base"
+drafted = "assisted"
+review  = "pending"
+text    = "Great crabs lie under the mud of lakes and shallows, and seize whoever wades past."
+
+  [[entry.part]]
+  id      = "octopus"
+  topics  = ["octopus", "beach", "sea cave"]
+  text    = "Fat land octopuses lie on the beaches and in sea caves, slow until something comes near."

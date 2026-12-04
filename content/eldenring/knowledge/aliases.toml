@@ -159,3 +159,7 @@ topic = "faith"
 [[alias]]
 says  = ["cemetery", "burying", "bury"]
 topic = "burial"
+
+[[alias]]
+says  = ["falcon"]
+topic = "hawk"
