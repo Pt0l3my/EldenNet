@@ -3739,6 +3739,12 @@ and numbers); "yes I can do that, I'll station the player character near to one 
 time with the task." (the invader) (question dialogs, 2026-12-04). On round 24's seat at a grace, asked what the
 screen showed: "what was task 24 about?"; Lodestar explained, and the reading stays open (WHY§827).
 
+*Later, 2026-12-04 (to Lodestar, by question dialog):* asked again, outright, about the list search, which reads the
+first 4 KiB of the characters manager and the first 1 KiB of up to 48 objects it points to, every two seconds, only
+while a character of an unusual kind is near, the owner first asked back: "Is an invader read the same as a summoned
+spirit? Should we do a separate task for each?" Told that both are read by their kind number and each has its own task,
+the owner answered: "Yes, read them too (Recommended)".
+
 **Follows from.** O111; O143; O168; WHY§812; WHY§827; WHY§830; WHY§833.
 
 ## O183

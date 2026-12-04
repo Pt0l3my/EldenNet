@@ -1334,6 +1334,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 25 decided on 2026-12-04 (O182): the menus and the Equipment page, two mounts, four camera steps, a spirit
     summoned and an NPC invader, no death and no level; plan 7 (the camera); the camera's matrix found and WHY§812's
     reading tested by counts; the summoned set's place; the near characters' kinds counted.
+    Round 25 built and verified on 2026-12-04 (package 0.1.0-lodestar.35, plan 7, the camera; engine feat/lodestar
+    5caeff6; WHY§856 to §859): the menus' bits read through the layout as `menus.open_kinds`, the ride state at its new
+    place, the camera's matrix sought by what it must be in four steps, and the list search (the first 4 KiB of the
+    characters manager and 1 KiB of up to 48 objects, only while a character of an unusual kind is near, counts only;
+    O182's Later note); its README read by the Engine session and merged into feat/engine (347a1e3). Next: the owner's
+    run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -3009,6 +3015,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     warning; the probes read news lines through Knowledge. Lands after v0.3 slice 13. B2 done the same day (a2cea91;
     WHY§840, §841): the library's first nine entries for the grassland, none above spoiler 1, linked by no NPC yet; the
     owner's review of the entries is open. A release refusal of review "pending" in knowledge files comes with M2.
+    M2 built on 2026-12-04 (feat/lore a2fcd74; WHY§862 to §865): block 7's knowledge lines ("You know", "You have
+    heard", "You believe"; up to four always and three by topic) and block 3's later truths, read from the knowledge
+    files; the release lint's KN10 refuses a pending review. Merged into feat/engine the same day (f238d65), where own
+    lines take the always lines and the later truths too (8bd0948). Next: M3, then D1; the C11 and C14 packs are
+    exported again for the owner's re-measure.
 
 ### S14.2 The roster's first batch
 
