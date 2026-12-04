@@ -940,6 +940,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 915 | 2026-12-04 | A verdict of "seen after the mark" needs a span that ends with the task's own timed end | METHOD | #lodestar #method |
 | 916 | 2026-12-04 | No retry button for a task that fails, until a task exists that a second try can mend | DECIDED | #lodestar #owner |
 | 917 | 2026-12-04 | Round 26's order: the camera through the layout, the players' and summoned sets, then native talk | DECIDED | #lodestar #gal |
+| 918 | 2026-12-04 | The open kinds' bit 0x20 is most likely the notice as an invader arrives, not a menu | LIKELY | #lodestar #gal |
 
 ## Entries
 
@@ -13162,3 +13163,13 @@ WHY§883, WHY§885, S11.2.de
   spirit, none, in one place), for a fight's sides and the `summon:spirit` tag. (3) The native talk's signals, so a
   native talk names its persona (WHY§848). Crouching and invisibility still wait: what a character sees is not v0.4's.
 - The ride state's five values may be written by span as numbers; names only where a span shows one value alone.
+
+### 918. The open kinds' bit 0x20 is most likely the notice as an invader arrives, not a menu
+
+`2026-12-04` · LIKELY · `#lodestar` `#gal` · refs: WHY§706, WHY§910, WHY§917
+
+- 0x20 stood alone for 8.3 s, ending 16 s before the tester saw the invader ready. The owner, asked what was on screen:
+  "My guess is that invader warning message that pulses when an invader enters the realm." The timing fits.
+- If so it takes no input, and WHY§706's "a game menu is open" is `open_kinds` without 0x20 (Lodestar's name for the
+  bit: `notice`). No gate reads `open_kinds` yet outside the probe, so nothing changes now; round 26 has an invader
+  again and confirms it or not.
