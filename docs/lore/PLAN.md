@@ -250,5 +250,36 @@ pre-screen's wider lexicon (§9.4); the F11 World tab's units; plugins' entries 
   forgotten persona is trusted again. Storing both with the playthrough closes that, and is this session's to
   place: brought with M3. Also raised there: an own line's prompt should carry block 3's `self` units, as a
   reply's does, or cache B misses between the two.
-- **Still open:** the owner's review of the sheet; M3 (the old keys retired, point 7's rule; its files are named to
-  the Engine session, which names the window); D1.
+- **Still open:** the owner's review of the sheet; D1. (M3 is part 10.)
+
+## 10. M3 as built (2026-12-04)
+
+The persona file no longer says what an NPC knows: the knowledge file alone does.
+
+- **Four keys are refused at load**, each with fixed words that say where its content went: a persona's
+  `[knowledge]` (the knowledge file's segments and links), `[[awareness.tie]]` (a segment of block `news`), a stage's
+  `knows` (a `news` segment with `by = "own"`, opened by `since('<stage>')`) and a stage's `unlock` (a `self`
+  segment, opened by `since('<stage>')`). The schema has a `moved` field kind for this, so a retired key is an error
+  with a pointer and never an "unknown key". The archetype cards' own `knows` is a different field and stays.
+- **Point 7's rule, as built:** a stage that the NPC's knowledge file names in a `during()` or `since()` shows
+  something of its own, exactly as a stage with a showing field does (NPC §3.2). So a stage may exist only to open
+  knowledge, with nothing else on it, and the strict rule holds it: while its `when` cannot be read, it is inactive.
+  `load_content` marks such stages after the personas are read.
+- **A side effect, accepted:** a stage that only restricts (say `chat = "mute"`) becomes strict too once the
+  knowledge file names it, so with an unread `when` it no longer applies. This is the safe direction for spoilers
+  (nothing opens), and an author who wants a restriction to hold while unread keeps it on a stage the knowledge file
+  does not name.
+- **What moved in the fixtures:** the CI fixture persona's own stake in the castle's fall is the news segment
+  `castle` of its knowledge file; its unlock golden and the hand-written table gained that unit at the eight states
+  after the fall. The both-ways tests of M1 (a persona written the old way and the new way gives the same known set,
+  block 5b, since-line and cue) are gone with the old way: they were the proof for the move, and the move is done.
+- **Nothing a player reads changed:** every prompt golden, T2 table, cue table and scenario is as it was; the
+  shipped content needed no change (Kalé and the Lantern-Keeper moved in M2). Block 3's template lost the line for a
+  stage's unlock text, which no shipped persona used.
+- **Learned on the way:** a persona's record hash covers its whole file, comments included, and seeded choices (the
+  order of autonomy subjects, for one) follow it. Editing a comment in a shipped persona file moved a scenario's
+  expectations, so M3 leaves the Lantern-Keeper's file untouched.
+- **Not in M3:** storing `fold_trusted`'s two inputs with the playthrough (part 9). It needs the store, not the
+  content schema, so it is its own small slice, **P1**, after K7 and before D1; its files are named to the Engine
+  session first.
+- **Next:** K7 (proposal 0008's four memory criteria), then P1, then D1.
