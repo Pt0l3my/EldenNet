@@ -33,6 +33,18 @@ Two small things to know when judging it:
 B4's and B5's sheets are still waiting (`docs/lore/reviews/B4-neighbours.md`, `B5-beyond.md`); they are not repeated
 here. To answer: "all fine", or the unit's reference with the change wanted.
 
+## The owner's answer (2026-12-04)
+
+> The docs look okay to me.
+
+Read as: every renamed line is accepted as written, the three shortened ones among them. The seven entries
+record it as `review = "N1-names"`, which is this sheet. On the second point, no change was asked: the characters'
+own lines stay as they are ("the castle on the cliffs" in Kalé's news line), until the owner says otherwise.
+
+The answer was given on 2026-12-04 to the three sheets together (B4's, B5's and N1's), which were the ones
+waiting. With it every shipped entry and both NPC files are reviewed, and `lint --knowledge --release` passes on
+the shipped content again (KN10).
+
 ## places/limgrave.toml
 
 - `lore.places.limgrave.roads`
