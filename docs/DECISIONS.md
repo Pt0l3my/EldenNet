@@ -3713,3 +3713,110 @@ for route A prompt are pretty good for now, after lore and other systems we impl
 will need to make more adjustments in future anyway." The Recall line is built as tested; C11 and C14 are measured
 again when the prompt grows (Lore's move of the pilot to segments, the assembly by schemas and decorators), and the
 prompt's design and structure are reviewed then.
+
+## O182
+
+**The twenty-fifth read round: the menus' bits, the mount, the camera, a spirit and an NPC invader** · *2026-12-04 ·
+Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-fifth read-only round (relayed in its message
+120), after round 24 (WHY§826 to §833) and in the order WHY§833 set for v0.4: the round's tasks; new readings and new
+numbers in the report; and whether an NPC invader is within easy reach offline.
+
+**Decision.** As recommended, with the invader:
+- **The tasks** (about 15 minutes, no death and no level): stand at a grace where a spirit can be summoned nearby; the
+  main menu, the map and the Equipment page, each opened and closed; mount and dismount twice; four camera steps of 10
+  to 15 s (stand still with the camera untouched; turn the camera slowly one full circle to the right; look up as far
+  as it goes, then down; walk straight ahead with the camera untouched); summon a spirit and stay near it for 15 s;
+  stand near an NPC invader for 15 s once it has appeared, the player stationed near one beforehand; quit.
+- **New reading and new numbers:** the camera's object and what it points to, up to some 64 KiB, once a second in the
+  camera's steps, for its matrix; the first 4 KiB of the characters manager, for where a summoned spirit is listed; in
+  the report where the matrix and the summon's entry lie, yes-or-no counts that test WHY§812's reading, and the kind
+  number of the characters near as counts by kind; never a position or a direction.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read and write it (Recommended)" (the readings
+and numbers); "yes I can do that, I'll station the player character near to one such location so I won't spend much
+time with the task." (the invader) (question dialogs, 2026-12-04). On round 24's seat at a grace, asked what the
+screen showed: "what was task 24 about?"; Lodestar explained, and the reading stays open (WHY§827).
+
+**Follows from.** O111; O143; O168; WHY§812; WHY§827; WHY§830; WHY§833.
+
+## O183
+
+**The Recall line in AI › Requests, with Developer views alone?** · *2026-12-04 · Decided by the owner: none of
+the three; the call's payload visible to every player (proposal 0007)*
+
+**Question.** O181's Recall line is the model's own check before its reply, which the speech pipeline drops: never
+shown in game, never in NpcSaid, a memory or the journal. v0.3 slice 13 (WHY§843) keeps it, cut within 600 bytes, on
+the reply's entry in the calls record, and AI › Requests shows it in the row drawer only with Developer views
+(`debug.panel`, off by default). That is unshown model text on a page whose rule is "no prompt or unshown text, ever"
+(PAGES §3 invariant 1, §4.6.2; PV4), so it needs an exception, as Workshop has one for prompts (SP8). It is never in a
+log, a report, a search or a file. **Options:** (a) keep it as built: AI › Requests' row drawer, Developer views alone,
+a written exception to invariant 1 and PV4; (b) move it to Workshop (the browser alone, Developer), the one page that
+already shows what players never see; (c) show it nowhere: kept in memory for the tests and the reply's trace only.
+**Recommended:** (a), since a Developer looking at a reply's call wants its check beside it, and nothing leaves the PC.
+
+**Owner's words.** "Is this part of the dialogue prompt or another payload? If either of those, then it should be
+visible to the user." Told that the Recall line is the reply's own payload and that the prompt is shown today only on
+Workshop with Developer views: "Prompts visible too", the option that read "Make both the prompt and the Recall line
+visible to every player in the call's details, not only in Developer mode. That is a wider change to the pages' rules;
+I would write it up as its own proposal first." (question dialogs, 2026-12-04).
+
+**Outcome.** Neither (a), (b) nor (c): a call's payload, what was sent and what came back with its Recall line, is to
+be shown to every player in AI › Requests' call details. Proposal 0007 works it out and asks O184 to O187; until they
+are decided the build keeps slice 13's Developer-only drawer column, and PAGES' rules stand as written.
+
+**Follows from.** O181; PV4; PAGES §4.6.2; SP8; WHY§843.
+
+## O184
+
+**Proposal 0007: which calls show their payload?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Proposal 0007 §4 shows a call's payload in AI › Requests' row drawer. **Options:** (a) every call:
+conversation replies, own lines, barks and their pools, memory jobs, decisions and the self-test; (b) conversation
+replies alone. **Recommended:** (a), the owner's "or another payload": every call the record lists is a payload.
+
+**Owner's words.** "Every call (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): every call the record
+lists shows what was sent and what came back.
+
+**Follows from.** O183; proposal 0007 §2, §4.
+
+## O185
+
+**Proposal 0007: the spoiler guard on a payload** · *2026-12-04 · Decided by the owner*
+
+**Question.** A prompt is grounded on the playthrough (O86), but it also carries what the NPC keeps from the Tarnished:
+its private self (block 3), its affairs and what it knows (blocks 5b and 7), and the unlock text of a stage the player
+has reached without hearing it. **Options:** (a) a "may contain spoilers" confirmation once a session, and the
+Spoilers ribbon while the section is open, as Workshop's (SP8); (b) no guard; (c) with Developer views alone, as
+today. **Recommended:** (a): the player sees it whenever they wish, and is told once what it may hold.
+
+**Owner's words.** "No guard, the payloads are supposed to he seen 100%, the user can show now the check." (question
+dialog, 2026-12-04). **Outcome.** (b): no confirmation and no Spoilers ribbon; the section opens like any other part of
+the drawer.
+
+**Follows from.** O183; proposal 0007 §4, §6; SP8.
+
+## O186
+
+**Proposal 0007: in which views?** · *2026-12-04 · Decided by the owner*
+
+**Question.** **Options:** (a) both, in game and in the browser, as every page of EldenNet's; (b) the browser alone,
+where long text reads more easily. **Recommended:** (a), since the pages are one set in both views (PAGES §3).
+
+**Owner's words.** "In game and browser (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): both views.
+
+**Follows from.** O183; proposal 0007 §4; PAGES §3.
+
+## O187
+
+**Proposal 0007: the answer as it came, or only its Recall line?** · *2026-12-04 · Decided by the owner*
+
+**Question.** **Options:** (a) the whole answer as it arrived, with the Recall line and each removal of the speech
+pipeline marked, beside what was shown; (b) only the Recall line beside what was shown. **Recommended:** (a): it is
+the payload that came back, and it shows why a line was cut or regenerated.
+
+**Owner's words.** "Whole reply (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): the whole answer as it
+arrived, the Recall line and each removal marked, beside what was shown.
+
+**Follows from.** O183; proposal 0007 §2, §4; NPC §8.2.

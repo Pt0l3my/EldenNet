@@ -1326,6 +1326,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     watched, not bound; its README read by the Engine session. On the Engine session's review a pass now copies
     nothing past eleven seconds after its mark or past the next mark, counted by phase (engine feat/lodestar 782c750;
     package 0.1.0-lodestar.34, the .33 sent to no one; WHY§780). Next: the owner's run.
+    Round 24 run and reviewed on 2026-12-04 (WHY§826 to §833): the count of loading screens and the focus's and the
+    stamina's most confirmed (40 fields); the menus' number told as a set of bits by kind of menu, named
+    `menus.open_kinds`, a lead to read through the layout; the ride state's lead moved to 0x7C8. Next: round 25 in
+    v0.4's order (WHY§833): the menus' bits and the ride state through the layout, the camera's matrix, a spirit
+    summon's chr_type and the summoned set, an NPC invader if within reach.
+    Round 25 decided on 2026-12-04 (O182): the menus and the Equipment page, two mounts, four camera steps, a spirit
+    summoned and an NPC invader, no death and no level; plan 7 (the camera); the camera's matrix found and WHY§812's
+    reading tested by counts; the summoned set's place; the near characters' kinds counted.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -2223,7 +2231,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     GraceUI 0.2.106 (2026-11-30; GraceUI's docs/eldennet-changes.md §133), a review's fixes to the in-game map: a
     layer republished just before a press no longer reads past its items; a revision gained while the last composed
     no longer draws refused tiles as none; a new texture's copy waits for the frames still drawing the old one. When
-    S17.1.d builds EldenNet's map it pins 0.2.106 or later, not 0.2.83.
+    S17.1.d builds EldenNet's map it pins 0.2.106 or later, not 0.2.83. GraceUI 0.2.107 (2026-12-04; §134): with a
+    pad, the moving map's footer names the pad's whole-map button (X) instead of the keyboard's key; S17.1.d pins
+    0.2.107 or later.
 - ct The map in the game's menu, from our tiles (GraceUI 0.2.84) [done]
   - refs: GraceUI:D301, GraceUI:D302, GraceUI:D303, GraceUI:D304, G26
   - gives: GraceUI's D301 to D304, on main 2026-11-29 (GraceUI's docs/eldennet-changes.md §115's note): the in-game
@@ -2841,6 +2851,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     same call, dropped by the speech pipeline (NPC §7.3 block 11, §8.2 step 1). Next: built with the next
     conversation slice (block 11's ask, the pipeline's drop, its trace, C11 scored with it), then the prompt's
     design and structure reviewed whole, as O181 asks.
+    Built as v0.3 slice 13 on 2026-12-04 (engine 9b2930a, merged into feat/engine 9b5bccf; GCC 55 of 55, MinGW and
+    clang-cl with no warning, en_core_tests 370 and en_llm_tests 184 under Wine in each; WHY§842 to §845): block 11's
+    Recall ask (130 tokens, block 6 at 840, `max_tokens` 180); the pipeline drops the line and keeps it for the
+    reply's trace, shown with Developer views alone until proposal 0007 (O183, S13.2.k); a reply of interjections
+    alone regenerates (WHY§809); C11's shipped items are the tested job's prompts byte for byte. Its C11, C14 and X1
+    packs are kept, not sent: C11 and C14 are measured again when the prompt grows (O181's note), after Lore's M2.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -2878,7 +2894,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     T6's pace; the core's tracked heads and the DLL's render feed; `BarkShown` and `BarkDropped`; C4 for the bark
     slots; the first clang-cl build of v0.4's code fixed; the fake game's four barks cases (161 of 161 under Wine).
     Labels in game wait for S1's camera group, and every card line for S7 and S3's records. Next: slice 4, own lines
-    of profiled NPCs (the pilot's half).
+    of profiled NPCs (the pilot's half). Slice 4 built and merged on 2026-12-04 (S13.2.j).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
@@ -2905,11 +2921,25 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     owner's key. Folded into the design the same day (S10.1.j).
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
-- j The pacing core and the Autonomous class; the pilot's own-initiative lines, his autonomy and subjects, and target rule 0
+- j The pacing core and the Autonomous class; the pilot's own-initiative lines, his autonomy and subjects, and target rule 0 [active]
   - needs: S11.1.b
-  - refs: DESIGN§9.4, DESIGN§8.9, O31, O145, O147, NPC§5.2, WHY§420
+  - refs: DESIGN§9.4, DESIGN§8.9, O31, O145, O147, NPC§5.2, WHY§420, WHY§846
   - gives: moved from S12.1.c on 2026-11-27 by O147, so that they ship whole: with the speaking-up settings, and
     working in game only once spike S3 and the pilot's S6 have passed.
+    Built offline as v0.4 slice 4 on 2026-12-04 (engine 53ad0fc to 3795498, merged into feat/engine at db508d5; GCC
+    59 of 59, MinGW and clang-cl with no warning, en_core_tests 390 and en_llm_tests 184 under Wine in each; WHY§846 to
+    §855): Augur's CameNear and the staggered autonomy tick; a persona's own lines in the bark scheduler, one at a time,
+    on the Autonomous class (greetings, stage talk, autonomy), with 11_unasked.j2's task and the seed when nothing is
+    left; the speaking-up facts in the store (`spoke_pt`, `stage_pt`, `talk_ended_pt`); beckons; target rule 0, the
+    line answered within 10 s; `speak_up.scn` and C8's own-line rows. Nothing plays in game until S3's observer and
+    S6's verified flags; the journey's first flag frame and Forget's time stay in RAM, Lore's to store (WHY§847).
+- k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Requests [next]
+  - refs: O183, O184, O185, O186, O187, PAGES§3, PAGES§4.6.2, PAGES§4.8, PAGES§4.9, WHY§843
+  - gives: the owner's answer to O183 (2026-12-04): what was sent and what came back, visible to the player, not only
+    with Developer views; O184 to O187 decided the same day: every call, no guard, both views, the whole answer with
+    the Recall line and removals marked. Built next: `calls` keeps each request's messages and sampling and each answer
+    whole; the drawer's section through GraceUI; the spoiler goldens' one exception; S12.3.a's Developer-only Recall
+    line replaced by it.
 
 ### S13.3 GraceUI 0.4
 
@@ -2947,10 +2977,35 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     The knowledge session's first start, on 2026-11-30, failed without Skyrizz (WHY§810); the owner then started Lore
     from the app with EldenNet and Skyrizz, and it holds, set up and read, until the owner says go. Its first
     deliverable is its plan for those two steps and the library's first categories.
+    The owner said go on 2026-12-04. Lore's plan (docs/lore/PLAN.md, 2026-12-04): step 1 as slices K1 to K6 (the files,
+    criteria, units, news segments into known(P), the lints KN1 to KN9, the unlock goldens), all on invented fixtures;
+    step 2 as M1 (Kalé's tie lines as news segments, prompts byte-identical), M2 (the seven KB keys as segments, MEM
+    5.4's selection, block 7) and M3 (the old fields refused); the library's first notes as B0 (the authoring kit), B1
+    (a primer of six research notes) and B2 (the grassland's first entries).
 - b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
+- e Proposal 0006 step 1: the knowledge files' formats, criteria, units, news segments, lints and unlock golden [done]
+  - refs: O171, O172, O173, O180, WHY§834, WHY§835, WHY§836, WHY§837
+  - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
+    --knowledge` (KN1 to KN9) and `golden --unlock`; the hand-written unlock table (9 states by 20 units) matched; known(P)
+    equal for ties and own lines written the old way and as news segments. Nothing shipped changed. Built by Lore
+    (feat/lore e50f9e4), merged into feat/engine on 2026-12-04 and checked by the Engine session: GCC 55 of 55 CTest
+    entries; MinGW Release and clang-cl with no warning, en_core_tests 362 of 362 under Wine in each.
+- f The lore authoring kit and the primer: six research notes over the base game, every claim labelled [done]
+  - refs: O171, O174
+  - gives: docs/authoring/lore/ (the kit and the primer) and docs/lore/PLAN.md, merged on 2026-12-04 (docs/lore
+    a122c00). The owner's review of the subcategory plan is open.
+- g Proposal 0006 step 2: M1 Kalé's ties as news segments, B2 the grassland's entries, M2 block 7, M3 the old fields
+  - refs: O171, O176, O177
+  - gives: M1 after v0.3 slice 13 merges (the Recall line changes the prompt goldens M1 keeps byte-identical); M2 in a
+    window the Engine session names, since it changes block 7, which C11 and C14 read.
+    M1 built on 2026-12-04 (feat/lore 92c24e9; WHY§838, §839): Kalé's two news lines in his knowledge file, word for
+    word, prompts unchanged; the pack's hash covers the knowledge files; a tie to a turned-off persona is inert with a
+    warning; the probes read news lines through Knowledge. Lands after v0.3 slice 13. B2 done the same day (a2cea91;
+    WHY§840, §841): the library's first nine entries for the grassland, none above spoiler 1, linked by no NPC yet; the
+    owner's review of the entries is open. A release refusal of review "pending" in knowledge files comes with M2.
 
 ### S14.2 The roster's first batch
 
@@ -2967,6 +3022,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 
 - needs: S14.1, S14.2, S14.3
 - S14.4.a Spoilers, voice and world awareness on six personas; release lint on all shipped content
+  - gives: the release lint refuses review "pending" in shipped personas and cards (PL12), as lint --knowledge
+    --release does in the knowledge files from M2.
   - refs: DESIGN§16.3
 - b Each new bio's roster eval and checklist; the world, roster and Playthrough goldens
   - refs: NPC§12, PAGES§5
