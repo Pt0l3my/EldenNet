@@ -1,0 +1,66 @@
+# Topic aliases (MEM §5.4): words of the Tarnished's that stand for a topic word of the knowledge files or of a world
+# stage. For matching only, never rendered: a match chooses among what is open for the NPC already and opens nothing.
+# A plural's `s` or `es` and a possessive's ending are set aside on both sides, so only other forms are listed.
+schema = 1
+
+[[alias]]
+says  = ["forest", "trees"]
+topic = "woods"
+
+[[alias]]
+says  = ["howls", "howled"]
+topic = "howl"
+
+[[alias]]
+says  = ["wolves"]
+topic = "wolf"
+
+[[alias]]
+says  = ["fortress", "keep", "stronghold"]
+topic = "castle"
+
+[[alias]]
+says  = ["highway", "path", "way north"]
+topic = "road"
+
+[[alias]]
+says  = ["money", "cost", "costs"]
+topic = "runes"
+
+[[alias]]
+says  = ["sell", "selling", "buy", "buying", "shop"]
+topic = "trade"
+
+[[alias]]
+says  = ["troops", "guards", "knights"]
+topic = "soldiers"
+
+[[alias]]
+says  = ["wyrm", "drake"]
+topic = "dragon"
+
+# ---- B3 ----
+
+[[alias]]
+says  = ["troll", "ogre"]
+topic = "giant"
+
+[[alias]]
+says  = ["ravine", "gully", "canyon"]
+topic = "gorge"
+
+[[alias]]
+says  = ["pot", "urn"]
+topic = "jar"
+
+[[alias]]
+says  = ["cart", "coach"]
+topic = "carriage"
+
+[[alias]]
+says  = ["demihuman", "demi human"]
+topic = "demi-human"
+
+[[alias]]
+says  = ["seashore", "sands"]
+topic = "shore"

@@ -1,0 +1,42 @@
+# The archetype cards (NPC §2.2, §4; DESIGN §7.4): their load order and switches, and the fallback card, which only
+# resolution step 4 reaches (a hostile character of a humanoid model that matched nothing). Our own file; each card's
+# `match` lives in its own file and is a lead until S1 verifies it (O162): until then every hostile humanoid is the
+# fallback card. A player's overrides folder may replace this file or a card's file whole, and disable.toml's `cards`
+# turns a card off.
+schema = 1
+fallback = "nameless_soldier"
+
+[[card]]
+id = "godrick_soldier"
+file = "archetypes/godrick_soldier.toml"
+enabled = true
+
+[[card]]
+id = "vulgar_militia"
+file = "archetypes/vulgar_militia.toml"
+enabled = true
+
+[[card]]
+id = "kaiden_sellsword"
+file = "archetypes/kaiden_sellsword.toml"
+enabled = true
+
+[[card]]
+id = "raya_lucaria_soldier"
+file = "archetypes/raya_lucaria_soldier.toml"
+enabled = true
+
+[[card]]
+id = "leyndell_soldier"
+file = "archetypes/leyndell_soldier.toml"
+enabled = true
+
+[[card]]
+id = "demi_human"
+file = "archetypes/demi_human.toml"
+enabled = true
+
+[[card]]
+id = "nameless_soldier"
+file = "archetypes/nameless_soldier.toml"
+enabled = true

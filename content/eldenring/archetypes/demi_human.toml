@@ -1,0 +1,112 @@
+# A raider of a feral band of small, hunched folk (NPC §4; DESIGN §7.4): our own card, every field and seed in our own
+# words, in the broken register. Its words wait for the owner's review sheet (O166). Its range is a community row
+# name's lead (ER04 §2.7), cut short so that no persona's row lies in it (NPC §2.2), until S1 verifies it (O162); until
+# then this card never resolves, and a hostile one is the fallback card.
+id = "demi_human"
+schema = 1
+review = "pending"
+match = { ranges = [[41000000, 41099999]], verified = false, evidence = [] }  # S1
+label_fallback = "Feral raider"
+speech = "barks"
+scripted = "unknown"
+register = "broken"
+bark_words_max = 8
+lexicon = []
+ambient = true
+replies = true
+hostile_default = true
+what_they_are = "A small, hunched raider of a feral band, quick to swarm, quicker to flee, hungry for anything shiny."
+allegiance = "the band, and whichever brute is strongest in it this season"
+home = "caves, burrows and dug-out camps among the rocks"
+knows = [
+  "The bigger ones take the best scraps.",
+  "Shiny things are worth fighting over.",
+  "The band swarms what it cannot fight alone.",
+]
+never = [
+  "remembering the Tarnished from an earlier fight",
+  "naming the Tarnished",
+  "any proper noun",
+  "game words",
+  "speaking in long, careful sentences",
+]
+subjects = [
+  "shiny things, and who stole them",
+  "the biggest brute, and fear of it",
+  "food, always food",
+  "the next raid",
+]
+
+[[variants]]
+id = "scrapper"
+weight = 3
+temperament = "Snarling and greedy; leaps in once others have the foe busy."
+yields = "Flees squealing when hurt."
+
+[[variants]]
+id = "skulker"
+weight = 2
+temperament = "Timid and sly; hides behind the others and strikes from the side."
+yields = "Runs for the burrow."
+
+[seed]
+engaged = [
+  "Shiny one! Get it!",
+  "Big meat comes! Swarm!",
+  "Grr, mine, mine!",
+]
+struck_hard = [
+  "Yeep! Hurts!",
+  "Ow ow ow!",
+  "Bad hit, bad!",
+]
+low_hp = [
+  "No more, no more...",
+  "Run, run away...",
+  "Hurts... hurts bad...",
+]
+ally_fell = [
+  "Squashed one! Run!",
+  "Ours! It hit ours!",
+  "More scraps for me.",
+]
+foe_fell = [
+  "Got it! Eat now!",
+  "Ha! Mine now!",
+  "It fall down!",
+]
+player_fell = [
+  "Shiny things now ours!",
+  "Dead, dead! Take all!",
+  "Ha, Tarnished fall!",
+]
+answer = [
+  "Yes, yes!",
+  "Grr, heard.",
+  "Me too, me too!",
+]
+status_self = [
+  "Sick, sick...",
+  "Bad feeling inside!",
+  "Burning, itching!",
+]
+status_warn = [
+  "You smell sick!",
+  "Get away, sick one!",
+  "Bad in you, go!",
+]
+idle = [
+  "Hungry. Always hungry.",
+  "Where shiny go?",
+  "Scratch, scratch...",
+]
+addressed = [
+  "Go away! Mine!",
+  "No talk! Give shiny!",
+  "What you want, big one?",
+]
+greet_npc = [
+  "You! Bring food?",
+  "Grr, you back?",
+  "Share scraps, yes?",
+]

@@ -621,7 +621,46 @@ void Surfaces::caret(const surfaces::Caret& c) {
   (void)t->set_caret(me_, &in);
 }
 
-std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uint64_t now) {
+bool Surfaces::bark_panel() {
+  if (barks_.id != 0 && barks_for_ == display_) return true;
+  // GraceUI's panels cannot move or grow: one for the display the lines are drawn on, while the mod's room lasts.
+  Panel made;
+  made.desc = barks::barks_panel(display_);
+  if (api_.create_panel(me_, made.desc, made.id) != GRACEUI_OK) {
+    ++counts_.refused;
+    return barks_.id != 0;  // the old one, if there is one
+  }
+  hide(barks_);
+  barks_ = std::move(made);
+  barks_for_ = display_;
+  return true;
+}
+
+void Surfaces::show_barks(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now,
+                          std::vector<proto::UiEvent>& out) {
+  const bool page_up = model.page && model.page->surface == proto::Surface::LowerThird;
+  stage_.update(model.barks, camera, page_up, display_, faces_, now);
+  stage_.take_dropped(out);
+  if (stage_.empty()) {
+    hide(barks_);
+    return;
+  }
+  if (!bark_panel()) return;
+  if ((stage_.moving(now) || !barks_.shown) && due(barks_, now)) {
+    barks_.painter.reset(barks_.desc.width, barks_.desc.height, white_, 0.5f, 0.5f);
+    stage_.paint(barks_.painter, faces_, display_, now);
+    if (submit(barks_, now, false)) stage_.submitted(now, out, &bark_notes_);
+  }
+}
+
+std::vector<barks::ShownNote> Surfaces::take_bark_notes() {
+  std::vector<barks::ShownNote> out;
+  out.swap(bark_notes_);
+  return out;
+}
+
+std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uint64_t now,
+                                           const barks::Camera& camera) {
   std::vector<proto::UiEvent> out;
   if (faulted_) {
     faulted_ = false;
@@ -768,6 +807,9 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     hide(hint_);
     last_hint_.reset();
   }
+
+  // ---- The own-initiative lines: the feed and the labels (barks.hpp).
+  show_barks(model, camera, now, out);
   return out;
 }
 

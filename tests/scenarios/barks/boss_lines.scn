@@ -1,0 +1,52 @@
+# A boss fight's lines (NPC §9.6's boss_lines; §9.11; DESIGN C8), in the core mode: two castle soldiers
+# fight beside a boss whose bar shows from 8 s to 40 s, and an idle soldier stands by, read awake with S8
+# verified; the Tarnished fells one add under the bar, and strikes the other hard after it. The boss resolves
+# to no persona, so it is its own kind (boss:<row>) and has no voice.
+# The boss's kind has its scripted-line detector verified (the scenario's own ci: record): the adds' combat
+# lines play under the bar, and no calm line plays while it shows.
+# Our own numbers.
+route boss-lines
+mode core
+seeds 5
+step 250
+end 60000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+check s8.sleep.card:godrick_soldier
+check s3.detector.boss:4800000
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn lord param=4800000 model=4800 team=6 pos=0,0,25 hp=5000/5000
+at 0     spawn add1 card=godrick_soldier team=6 pos=3,0,11 hp=500/500
+at 0     spawn add2 card=godrick_soldier team=6 pos=-3,0,11 hp=500/500
+at 0     spawn idler card=godrick_soldier team=1 pos=14,0,-6 hp=500/500 asleep=false
+at 6000  hit player -> add1 dmg=10
+at 6250  hit player -> add2 dmg=10
+at 6500  hit add1 -> player dmg=5
+at 7000  hit add2 -> player dmg=5
+at 8000  boss lord on
+at 10500 hit add1 -> player dmg=5
+at 11000 hit add2 -> player dmg=5
+at 14500 hit add1 -> player dmg=5
+at 15000 hit add2 -> player dmg=5
+at 18500 hit add1 -> player dmg=5
+at 19000 hit add2 -> player dmg=5
+at 20000 kill add1 by=player
+at 23000 hit add2 -> player dmg=5
+at 27000 hit add2 -> player dmg=5
+at 31000 hit add2 -> player dmg=5
+at 35000 hit add2 -> player dmg=5
+at 39000 hit add2 -> player dmg=5
+at 40000 boss lord off
+at 43000 hit add2 -> player dmg=5
+at 44000 hit player -> add2 dmg=200
+at 47000 hit add2 -> player dmg=5
+at 51000 hit add2 -> player dmg=5
+at 55000 hit add2 -> player dmg=5
+
+expect event BossFightStarted within 8000..8500
+expect line trigger=ally_fell within 20000..21000
+expect no line class=ambient within 8000..40250
+expect line trigger=struck_hard within 44000..45000
+expect no line speaker=lord

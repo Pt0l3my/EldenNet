@@ -265,11 +265,14 @@ struct SpaceFacts {
 // GraceUI D250); `home`, the newest 20. Every row has its call's id as words, which its drawer follows (GraceUI D256:
 // Why and Text shown are drawer columns, shown under an opened row). A row's text is the displayed text of a reply
 // whose pages reached the screen, and nothing else of the model's or the player's (PV4): never a prompt, an unshown
-// answer, a key, a base URL or a server's message; a failure is its error class in words. The topic `usage`: Requests'
+// answer, a key, a base URL or a server's message; a failure is its error class in words. The one exception is a
+// reply's Recall line (O181), the model's own check that the sanitizer dropped: with Developer views alone
+// (debug.panel, as Workshop's prompts), Requests' rows carry it and a third drawer column, Recall line, appears while
+// one does; never Home's card. The topic `usage`: Requests'
 // tiles and the hour's line, own-initiative calls and every request sent against the bound, which Home's card shows
 // too; cost only where a provider reported one (D18). The body stays within GraceUI's frame to a page (256 KiB): past
-// kCallsBodyMax, the oldest rows of `requests` give up their text, then go (a session's rows as they come are far below
-// it).
+// kCallsBodyMax, the oldest rows of `requests` give up their text and Recall line, then go (a session's rows as they
+// come are far below it).
 inline constexpr std::string_view kCallsTopic = "calls";
 inline constexpr std::string_view kUsageTopic = "usage";
 inline constexpr std::size_t kCallsHomeRows = 20;          // Home's card: the last 20 (PAGES §4.6.1)

@@ -152,7 +152,7 @@ json payload_of(const augur::Event& ev, const Directory& cast, const KnowledgeVi
           [&](const augur::PlayerSaid& e) { j["source"] = e.input == augur::InputSource::Voice ? "voice" : "typed"; },
           [&](const augur::NpcSaid& e) {
             j["to"] = e.to ? json(actor_key(*e.to, cast)) : json(nullptr);
-            j["motive"] = "reply";
+            j["motive"] = augur::to_string(e.motive);
             j["cue"] = nullptr;
             j["pages"] = json::array({json{{"end", 0}, {"pt", ev.t_play_ms}}});  // its end set at the commit, below
           },
@@ -728,6 +728,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
       // it whole: MEM §9.6's T1, which the core-level oracle found at 0).
       if (p["pages"].is_array() && !p["pages"].empty()) p["pages"][0]["end"] = sql_length(c.text);
       if (!c.cue.empty()) p["cue"] = c.cue;
+      if (!c.scope.empty()) p["scope"] = c.scope;  // an own line's spoken key (spoke_pt)
       op.event.payload = p.dump();
     }
   }

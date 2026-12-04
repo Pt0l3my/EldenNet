@@ -1,0 +1,443 @@
+// The bark scheduler on a simulated clock (barks.hpp, serving.hpp; NPC §9.4–§9.6, §9.11): a line from event to view
+// to BarkShown and its K NpcSaid; the draw-time deadline and the core's own grace; the input epoch; the quiet after a
+// conversation; pool-only triggers silent; serving's ring, speaker sets and the squad's last line; the death gloat;
+// and NPC §9.11's busy fight line for line, both cases, with its checks set in the test (a world Augur cannot stage
+// before S7: NPC pairs and a persona ally). Every character is invented; the lines are the shipped cards' seeds.
+#include <doctest.h>
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+#include "../identity/who_rig.hpp"
+#include "en/augur/golden.hpp"
+#include "en/augur/words.hpp"
+#include "en/core/barks.hpp"
+
+using namespace en;
+using namespace en::core;
+using namespace en::core::test;
+
+namespace {
+
+augur::ActorRef card_ref(std::uint64_t h, std::uint32_t card) {
+  return augur::ActorRef{augur::ActorRef::Kind::Card, proto::ChrHandle{h}, card, 0};
+}
+
+struct Fight {
+  Identity id = loaded(shipped_with());
+  Triggers triggers = *Triggers::from(pack_of(shipped_with()).others);
+  Predicates predicates;
+  Directory personas;
+  Behaviour behaviour;
+  ChecksRecord checks;
+  BarkContext ctx;
+  Barks barks;
+  std::vector<BarkActor> actors;
+  Mono now = 0;
+  std::uint64_t epoch = 0;
+  bool conversation_open = false;
+  std::optional<Mono> quiet_until;
+  bool native_talk = false;
+  bool ack = true;  // the stand-in surface acknowledges each new view on the next step
+  std::vector<BarkNote> notes;
+  std::vector<augur::Event> said;
+  std::vector<proto::BarkView> views;
+  std::vector<std::uint32_t> to_ack;
+  std::uint64_t steps = 0;
+
+  Fight() {
+    // A persona ally with combat seeds of its own, built by hand (the persona files' combat seeds are slice 8's).
+    ContentPack pack;
+    Persona p;
+    p.id = "blaidd_test";
+    p.hash = "0badc0de";
+    p.display_name_fallback = "Ally";
+    p.stages.push_back(PersonaStage{});
+    p.stages.back().id = "base";
+    p.stages.back().when = "true";
+    p.record = nlohmann::json{{"seed",
+                               {{"engaged", {"On them, together.", "Stay close and strike.", "Here they come."}},
+                                {"struck_hard", {"Hah, that stung.", "A good blow, and my last gift.", "Hold fast."}},
+                                {"foe_fell", {"One down.", "That one is done.", "Next."}}}}};
+    pack.personas.push_back(std::move(p));
+    personas = Directory::build(std::move(pack), Realm::Eval, predicates);
+    barks.set_content(&triggers, &personas);
+    ctx.behaviour = &behaviour;
+    ctx.types = &id.types();
+    ctx.checks = &checks;
+    ctx.realm = Realm::Eval;
+    ctx.limits = triggers.limits();
+  }
+  static Verification ci() { return Verification{true, true}; }
+
+  BarkActor& card(std::uint64_t h, std::string_view card_id, std::array<float, 3> pos, augur::SquadId squad) {
+    BarkActor a;
+    a.handle = proto::ChrHandle{h};
+    const auto idx = static_cast<std::uint32_t>(*id.cards().index(card_id));
+    a.ref = card_ref(h, idx);
+    a.card = id.cards().find(card_id);
+    a.pos = pos;
+    a.dist_m = dist3(pos, {0, 0, 0});
+    a.on_screen = true;
+    a.hostile = true;
+    a.side = augur::SideId{augur::SideId::Kind::Card, idx};
+    a.engaged = true;
+    a.squad = squad;
+    a.voice = true;
+    a.slots.type = "card:" + std::string(card_id);
+    a.slots.kind = NpcKind::Humanoid;
+    a.kind_key = "card:" + std::string(card_id);
+    a.scripted = Scripted::None;  // as S7's camps would record it
+    a.name = a.card->label_fallback;  // as the core names a card for the feed
+    actors.push_back(a);
+    return actors.back();
+  }
+  BarkActor& ally(std::uint64_t h, std::array<float, 3> pos) {
+    BarkActor a;
+    a.handle = proto::ChrHandle{h};
+    a.ref = augur::ActorRef{augur::ActorRef::Kind::Persona, a.handle, 0, 0};
+    a.pos = pos;
+    a.dist_m = dist3(pos, {0, 0, 0});
+    a.on_screen = true;
+    a.side = augur::SideId{};  // the Tarnished's side
+    a.engaged = true;
+    a.voice = true;
+    a.slots.profile = a.slots.type = "persona:blaidd_test";
+    a.slots.kind = NpcKind::Named;
+    a.kind_key = "persona:blaidd_test";
+    a.persona = 0;
+    a.name = "Ally";
+    actors.push_back(a);
+    return actors.back();
+  }
+  BarkActor& who(std::uint64_t h) {
+    for (BarkActor& a : actors) {
+      if (a.handle.raw == h) return a;
+    }
+    FAIL("no actor");
+    return actors.front();
+  }
+
+  BarkWorld world() const {
+    BarkWorld w;
+    w.now = PaceClock{now, static_cast<PlayMs>(now)};
+    w.active = true;
+    w.player_pos = std::array<float, 3>{0, 0, 0};
+    w.epoch = epoch;
+    w.conversation_open = conversation_open;
+    w.quiet_until = quiet_until;
+    w.native_talk = native_talk;
+    w.actors = actors;
+    return w;
+  }
+  augur::Event event(augur::EventKind k, float conf = 1.0f) {
+    augur::Event e;
+    e.id = augur::EventId{steps + 1, 0};
+    e.kind = std::move(k);
+    e.t_mono_ms = now;
+    e.t_play_ms = now;
+    e.confidence = conf;
+    return e;
+  }
+  // One step at `now`, with the stand-in's acknowledgements of the last step's new views first.
+  void step(std::vector<augur::Event> events = {}) {
+    ++steps;
+    for (std::size_t i = 0; i < events.size(); ++i) events[i].id = augur::EventId{steps, static_cast<std::uint16_t>(i)};
+    std::vector<std::uint32_t> pending;
+    pending.swap(to_ack);
+    for (const std::uint32_t v : pending) {
+      proto::UiEvent ui{proto::UiEvent::BarkShown{v, now}};
+      BarksIn in;
+      in.world = world();
+      in.ui = &ui;
+      take(barks.step(std::move(in), ctx));
+    }
+    BarksIn in;
+    in.events = &events;
+    in.world = world();
+    take(barks.step(std::move(in), ctx));
+  }
+  void take(BarksOut out) {
+    for (const BarkNote& n : out.notes) {
+      notes.push_back(n);
+      if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
+    }
+    for (augur::Event& e : out.said) said.push_back(std::move(e));
+    views = std::move(out.views);
+  }
+  void run_to(Mono until) {
+    while (now + 100 <= until) {
+      now += 100;
+      step();
+    }
+  }
+  [[nodiscard]] std::vector<const BarkNote*> admitted() const {
+    std::vector<const BarkNote*> out;
+    for (const BarkNote& n : notes) {
+      if (n.what == BarkNote::What::Admitted) out.push_back(&n);
+    }
+    return out;
+  }
+};
+
+}  // namespace
+
+TEST_CASE("barks: an engaged card says a seed of its card, shown, heard as a K NpcSaid, let go after the feed's 4 s") {
+  Fight f;
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1}, 0.9f)});
+  REQUIRE(f.admitted().size() == 1);
+  const BarkNote line = *f.admitted()[0];  // a copy: the notes grow
+  CHECK(line.trigger == "engaged");
+  const auto& seeds = f.id.cards().find("godrick_soldier")->seed.at("engaged");
+  CHECK(std::find(seeds.begin(), seeds.end(), line.text) != seeds.end());
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.views[0].deadline_ms == 2500);
+  CHECK(f.views[0].name == "Castle soldier");  // the feed's name, its label_fallback (an on-screen label has none)
+  CHECK(f.views[0].surface == proto::BarkSurface::Label);
+  CHECK_FALSE(f.views[0].shown);
+  f.run_to(100);
+  REQUIRE(f.said.size() == 1);
+  const auto& npc_said = std::get<augur::NpcSaid>(f.said[0].kind);
+  CHECK(npc_said.motive == augur::Motive::Engaged);
+  CHECK_FALSE(npc_said.to);
+  CHECK(*npc_said.text == line.text);
+  CHECK(f.said[0].event_class == augur::Class::K);
+  CHECK(f.said[0].ttl_ms == std::optional<std::uint32_t>{6000});
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.views[0].shown);
+  f.run_to(4000);
+  CHECK(f.views.size() == 1);
+  f.run_to(4100);
+  CHECK(f.views.empty());
+}
+
+TEST_CASE("barks: a line never drawn by its deadline is let go, and the overlay's Late drops it at once") {
+  Fight f;
+  f.ack = false;
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1}, 0.9f)});
+  REQUIRE(f.views.size() == 1);
+  f.run_to(2900);
+  CHECK(f.views.size() == 1);
+  f.run_to(3000);  // 2.5 s and the 500 ms grace
+  CHECK(f.views.empty());
+  REQUIRE(f.notes.back().what == BarkNote::What::Dropped);
+  CHECK(f.notes.back().why == "late");
+  CHECK(f.said.empty());
+  f.card(0x102, "godrick_soldier", {7, 0, 0}, 2);
+  f.now = 30000;
+  f.step({f.event(augur::Engaged{card_ref(0x102, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 2}, 0.9f)});
+  REQUIRE(f.views.size() == 1);
+  proto::UiEvent late{proto::UiEvent::BarkDropped{f.views[0].id, proto::BarkDrop::Late}};
+  BarksIn in;
+  in.world = f.world();
+  in.ui = &late;
+  f.take(f.barks.step(std::move(in), f.ctx));
+  CHECK(f.views.empty());
+  CHECK(f.notes.back().why == "late");
+}
+
+TEST_CASE("barks: the input epoch drops a waiting request and a line on screen; the quiet after a conversation holds") {
+  Fight f;
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  f.card(0x201, "vulgar_militia", {8, 0, 0}, 2);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1}, 0.9f)});
+  f.now = 500;
+  f.step({f.event(augur::Engaged{card_ref(0x201, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 2}, 0.9f)});
+  CHECK(f.barks.pacer().waiting() == 1);  // the gap holds it
+  f.now = 600;
+  f.epoch = 1;  // the talk key opened the box
+  f.step();
+  CHECK(f.barks.pacer().waiting() == 0);
+  CHECK(f.views.empty());  // the shown line went too
+  CHECK(f.notes.back().why == "epoch");
+  f.run_to(3000);
+  CHECK(f.admitted().size() == 1);
+  // A conversation ended: no own-initiative line for 3 s.
+  f.now = 30000;
+  f.quiet_until = 33000;
+  f.card(0x102, "godrick_soldier", {7, 0, 0}, 3);
+  f.step({f.event(augur::Engaged{card_ref(0x102, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 3}, 0.9f)});
+  CHECK(f.admitted().size() == 1);
+  f.conversation_open = true;
+  f.now = 40000;
+  f.card(0x103, "godrick_soldier", {7, 1, 0}, 4);
+  f.step({f.event(augur::Engaged{card_ref(0x103, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 4}, 0.9f)});
+  CHECK(f.admitted().size() == 1);
+  f.conversation_open = false;
+  f.now = 50000;
+  f.step({f.event(augur::Engaged{card_ref(0x103, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 4}, 0.9f)});
+  CHECK(f.admitted().size() == 2);
+}
+
+TEST_CASE("barks: a pool-only trigger asks for nothing until pools exist, and lock-on alone says nothing (#771)") {
+  Fight f;
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  augur::Disengaged left{card_ref(0x101, 0), augur::ActorRef::player(), true, augur::DisengageWhy::Distance};
+  f.step({f.event(left)});
+  CHECK(f.admitted().empty());
+  CHECK(f.barks.pacer().waiting() == 0);
+  f.now = 1000;
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::LockOnly, 1}, 0.3f)});
+  CHECK(f.admitted().empty());
+}
+
+TEST_CASE("serving: a key's lines rotate, a speaker repeats only once it has said them all, the squad never twice") {
+  Fight f;
+  BarkActor& s = f.card(0x101, "godrick_soldier", {6, 0, 0}, 0);
+  s.squad = 0;
+  f.behaviour.reactions.at(Reaction::StruckHard).cooldown_s = 0;
+  std::vector<std::string> said;
+  for (int i = 0; i < 4; ++i) {
+    f.now = static_cast<Mono>(i) * 10000;
+    augur::Struck hit{augur::ActorRef::player(), card_ref(0x101, 0), true, false, 1, 0.4f, 0};
+    f.step({f.event(hit, 0.9f)});
+    REQUIRE(f.admitted().size() == static_cast<std::size_t>(i + 1));
+    said.push_back(f.admitted().back()->text);
+  }
+  CHECK(said[0] != said[1]);
+  CHECK(said[1] != said[2]);
+  CHECK(said[0] != said[2]);
+  CHECK(said[3] == said[0]);  // all three said: the least recently said one
+  // Serving alone: the squad's last line is never the next, and the rng is the same for the same event.
+  BarkState st;
+  const std::vector<LineRef> seeds = {{1, "a", false}, {2, "b", false}, {3, "c", false}};
+  st.served("k", 7, 9, 1, 100);
+  for (int i = 0; i < 20; ++i) {
+    LineRng rng = line_rng(augur::EventId{static_cast<std::uint64_t>(i), 0}, 8, 0, 0);
+    const auto l = pick_line("k", 8, st.squad_last(9), st, {}, seeds, rng);
+    REQUIRE(l);
+    CHECK(l->id != 1);
+  }
+  LineRng a = line_rng(augur::EventId{5, 1}, 8, 0, 0);
+  LineRng b = line_rng(augur::EventId{5, 1}, 8, 0, 0);
+  LineRng c = line_rng(augur::EventId{5, 1}, 8, 0, 1);
+  CHECK(a.next() == b.next());
+  CHECK(a.next() != c.next());
+  CHECK(label_hold_ms("Short.") == 1800);
+  CHECK(label_hold_ms(std::string(100, 'x')) == 3500);
+  CHECK(label_hold_ms(std::string(30, 'x')) == 2800);
+}
+
+TEST_CASE("barks: the death gloat, from the nearest foe engaged lately, past the gap and a full window") {
+  Fight f;
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1}, 0.9f)});
+  REQUIRE(f.admitted().size() == 1);
+  f.now = 500;
+  f.who(0x101).engaged = false;  // the fight is over for it; it was in it 0.5 s ago
+  f.step({f.event(augur::PlayerDied{})});
+  REQUIRE(f.admitted().size() == 2);
+  CHECK(f.admitted()[1]->trigger == "player_fell");
+  CHECK(f.admitted()[1]->speaker == proto::ChrHandle{0x101});
+}
+
+TEST_CASE("barks: NPC 9.11's busy fight, line for line, in both cases") {
+  for (const bool blaidd_verified : {true, false}) {
+    CAPTURE(blaidd_verified);
+    Fight f;
+    f.checks.s3_observer = Fight::ci();
+    f.checks.s7_npc_last_hit_by = Fight::ci();
+    if (blaidd_verified) f.checks.s3_detector["persona:blaidd_test"] = Fight::ci();
+    enum : std::uint64_t { S1 = 0x101, S2 = 0x102, S3 = 0x103, M1 = 0x201, M2 = 0x202, B = 0x301 };
+    f.card(S1, "godrick_soldier", {4, 0, 0}, 1);
+    f.card(S2, "godrick_soldier", {6, 2, 0}, 1);
+    f.card(S3, "godrick_soldier", {6, -2, 0}, 1);
+    f.card(M1, "vulgar_militia", {-8, 6, 0}, 2);
+    f.card(M2, "vulgar_militia", {-9, 8, 0}, 2);
+    f.ally(B, {-5, 4, 0});
+    const std::uint32_t godrick = static_cast<std::uint32_t>(*f.id.cards().index("godrick_soldier"));
+    const std::uint32_t militia = static_cast<std::uint32_t>(*f.id.cards().index("vulgar_militia"));
+    const augur::ActorRef blaidd{augur::ActorRef::Kind::Persona, proto::ChrHandle{B}, 0, 0};
+    const auto engaged = [&](std::uint64_t h, std::uint32_t card, augur::ActorRef opp, float conf, augur::SquadId sq) {
+      return f.event(augur::Engaged{card_ref(h, card), opp, augur::EngageVia::Hit, sq}, conf);
+    };
+    // 0.0: S1 engages the Tarnished (hit); S2 and S3 within 8 m.
+    f.step({engaged(S1, godrick, augur::ActorRef::player(), 0.9f, 1),
+            engaged(S2, godrick, augur::ActorRef::player(), 0.6f, 1),
+            engaged(S3, godrick, augur::ActorRef::player(), 0.6f, 1)});
+    f.run_to(400);
+    // 0.5: M1 engages Blaidd, and Blaidd M1.
+    f.now = 500;
+    f.step({engaged(M1, militia, blaidd, 0.9f, 2),
+            f.event(augur::Engaged{blaidd, card_ref(M1, militia), augur::EngageVia::Hit, 0}, 0.9f)});
+    f.run_to(2900);
+    // 3.0: the Tarnished's heavy blow on S2.
+    f.now = 3000;
+    f.step({f.event(augur::Struck{augur::ActorRef::player(), card_ref(S2, godrick), true, false, 1, 0.35f, 0}, 0.9f)});
+    f.run_to(5900);
+    // 6.0: M2's heavy blow on Blaidd.
+    f.now = 6000;
+    f.step({f.event(augur::Struck{card_ref(M2, militia), blaidd, true, false, 1, 0.35f, 0}, 0.9f)});
+    f.run_to(8900);
+    // 9.0: the Tarnished kills S1.
+    f.now = 9000;
+    f.who(S1).dead = true;
+    f.who(S1).engaged = false;
+    augur::AllyDied died_s1;
+    died_s1.victim = card_ref(S1, godrick);
+    died_s1.side = augur::SideId{augur::SideId::Kind::Card, godrick};
+    died_s1.witnesses = {proto::ChrHandle{S2}, proto::ChrHandle{S3}};
+    f.step({f.event(died_s1), f.event(augur::KilledNear{augur::CardId{godrick}, {}})});
+    f.run_to(13900);
+    // 14.0: M1 below a quarter of its health.
+    f.now = 14000;
+    f.step({f.event(augur::LowHp{card_ref(M1, militia), 0.2f}, 0.95f)});
+    f.run_to(20900);
+    // 21.0: S3 engages again after a pause.
+    f.now = 21000;
+    f.step({engaged(S3, godrick, augur::ActorRef::player(), 0.9f, 1)});
+    f.run_to(29900);
+    // 30.0: the Tarnished kills M1.
+    f.now = 30000;
+    f.who(M1).dead = true;
+    f.who(M1).engaged = false;
+    augur::AllyDied died_m1;
+    died_m1.victim = card_ref(M1, militia);
+    died_m1.side = augur::SideId{augur::SideId::Kind::Card, militia};
+    died_m1.witnesses = {proto::ChrHandle{M2}};
+    f.step({f.event(died_m1)});
+    f.run_to(40000);
+    std::vector<std::pair<Mono, std::uint64_t>> want = {{0, S1},    {2500, M1},  {6000, B},
+                                                        {9000, S2}, {14000, M1}, {21000, S3}};
+    if (!blaidd_verified) want = {{0, S1}, {2500, M1}, {9000, S2}, {14000, M1}, {21000, S3}, {30000, M2}};
+    const auto lines = f.admitted();
+    REQUIRE(lines.size() == want.size());
+    for (std::size_t i = 0; i < want.size(); ++i) {
+      CAPTURE(i);
+      CHECK(lines[i]->at == want[i].first);
+      CHECK(lines[i]->speaker.raw == want[i].second);
+    }
+    // Every line shown before its deadline, none closer than 2.5 s, no group twice within 8 s.
+    std::vector<const BarkNote*> shown;
+    for (const BarkNote& n : f.notes) {
+      if (n.what == BarkNote::What::Shown) shown.push_back(&n);
+    }
+    REQUIRE(shown.size() == want.size());
+    for (std::size_t i = 0; i < shown.size(); ++i) {
+      CHECK(shown[i]->at < shown[i]->deadline);
+      if (i > 0) CHECK(shown[i]->at - shown[i - 1]->at >= 2500);
+      for (std::size_t j = 0; j < i; ++j) {
+        if (shown[j]->group == shown[i]->group) CHECK(shown[i]->at - shown[j]->at >= 8000);
+      }
+    }
+  }
+}
+
+TEST_CASE("barks: NpcSaid's motive is the catalogue's id, in its order, and its golden form names it") {
+  for (std::size_t i = 0; i < kReactionCount; ++i) {
+    const auto r = static_cast<Reaction>(i);
+    CHECK(std::string_view(augur::to_string(motive_of(r))) == kReactionIds[i]);
+  }
+  CHECK(std::string_view(augur::to_string(augur::Motive::Reply)) == "reply");
+  CHECK(std::string_view(augur::to_string(augur::Motive::Autonomy)) == "autonomy");
+  augur::Event e;
+  e.kind =
+      augur::NpcSaid{card_ref(0x101, 2), std::nullopt, nullptr, std::nullopt, 1, augur::Motive::Idle, std::nullopt};
+  const auto j = augur::event_json(e, [](augur::ChrHandle) { return std::string("h1"); });
+  CHECK(j["payload"]["motive"] == "idle");
+  CHECK(j["payload"]["speaker"] == "card:2.0#h1");
+  CHECK(j["payload"]["to"].is_null());
+}

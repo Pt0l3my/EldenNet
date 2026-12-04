@@ -149,6 +149,7 @@ struct ReplyRun {
   std::unique_ptr<ReplyPager> pager;
   bool sentences_done = false;  // the pager was told no sentence follows
   bool kept_any = false;        // a sentence went into the pager
+  bool recall_noted = false;    // this request's Recall line went to the calls' record (O181)
   std::vector<Page> pages;      // sealed, by index
   std::optional<std::uint8_t> on_screen;
   Mono published_at = 0;
@@ -193,6 +194,18 @@ struct Active {
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
   std::vector<std::string> shown_lines;
+  // Block 7's knowledge units shown in this conversation (proposal 0006 §5: by id, never by text): id, version and
+  // certainty word; and the ids of the last reply's lines, which the next turn's selection reads (MEM §5.4).
+  struct ShownUnit {
+    std::string id;
+    int version = -1;
+    std::string certainty;
+  };
+  std::vector<ShownUnit> shown_units;
+  std::vector<std::string> knowledge_last;
+  // What the persona remembers of the Tarnished, for its file's memory criteria (proposal 0008 §3 rule 4): the four
+  // counts as the store held them when the conversation opened, the same to its last line.
+  Recall recall;
   bool framed = false;
 };
 
@@ -350,7 +363,8 @@ struct Conversation::Impl {
     return nullptr;
   }
 
-  // NPC §5.2, rules 3 to 5 (0 to 2 wait for own-initiative lines and S3's observer; 6, the call-out, for v0.6).
+  // NPC §5.2, rules 3 to 5 (rule 0 is `answerable`, v0.4 slice 4; 1 and 2 wait for S3's observer; 6, the call-out,
+  // for v0.6).
   [[nodiscard]] std::optional<proto::ChrHandle> choose(const proto::WorldSnapshot& s) const {
     const auto eligible = [&](const Candidate& c) { return c.binding.form != "summon" && !s.chars[c.chr].dead; };
     if (s.player && s.player->locked_on) {
@@ -458,6 +472,7 @@ struct Conversation::Impl {
       }
     }
     rec.pt_now = snap() != nullptr && snap()->player ? static_cast<std::int64_t>(snap()->player->play_time_ms) : 0;
+    rec.cooldown_ms = in->world.news_cooldown_ms;
     const Persona& p = cast()->persona(conv->persona);
     if (const auto aw = p.record.find("awareness"); aw != p.record.end() && aw->is_object()) {
       rec.temperament = aw->value("news", std::string("plain"));
@@ -487,6 +502,83 @@ struct Conversation::Impl {
                         : l.known.certainty == Certainty::Belief ? "You believe:"
                                                                  : "You have heard:";
       }
+    }
+  }
+
+  // What the store holds the persona to have been told (MEM §12.7's world_seen): knows() reads it.
+  [[nodiscard]] std::vector<Seen> seen_of() const {
+    std::vector<Seen> seen;
+    const StorePath* st = in->world.store;
+    if (st == nullptr) return seen;
+    if (const auto f = st->facts().find(conv->persona_id); f != st->facts().end()) {
+      for (const auto& [item, word] : fact_pairs(f->second, fact::kWorldSeen)) {
+        const Certainty c = word == "fact" ? Certainty::Fact : word == "belief" ? Certainty::Belief : Certainty::Rumour;
+        seen.push_back(Seen{item, c});
+      }
+    }
+    return seen;
+  }
+
+  // ---- Knowledge (MEM §5.4, §5.5; proposal 0006 §5) ----
+
+  // Block 7's knowledge lines for this reply, and block 3's later truths: what is open for the persona at the flag
+  // state (with no frame, what holds at every state), chosen by MEM §5.4 against the talk. The cue's own line takes
+  // the first topic slot (MEM §12.13).
+  struct KnowledgeTurn {
+    std::vector<KnowledgeLine> lines;
+    std::vector<KnowledgeText> texts;
+    std::vector<std::string> self;
+  };
+  [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
+    KnowledgeTurn t;
+    const KnowledgeView* k = in->world.knowledge;
+    const Knowledge* model = in->world.world_model;
+    if (k == nullptr || model == nullptr || conv->persona >= k->personas.size()) return t;
+    const FlagState unread = in->world.flags == nullptr ? model->unread() : FlagState{};
+    const FlagState& fs = in->world.flags != nullptr ? *in->world.flags : unread;
+    const std::vector<Seen> seen = seen_of();
+    std::vector<std::string> player;
+    std::string npc_last;
+    for (const Turn& turn : conv->turns) {
+      if (turn.who == Turn::Who::Tarnished) {
+        player.push_back(turn.text);
+      } else {
+        npc_last = turn.text;
+      }
+    }
+    TurnTalk talk;
+    talk.player = player;
+    talk.npc_last = npc_last;
+    talk.shown_last = conv->knowledge_last;
+    talk.offered = k->personas[conv->persona].offered;
+    if (const auto cue = conv->reply_cue.find(r.id); cue != conv->reply_cue.end() && !ctx.cue_line.empty()) {
+      talk.cued = cue->second;
+      talk.topic_slots = kTopicLinesMax - 1;
+    }
+    t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
+    for (const KnowledgeLine& l : t.lines) t.texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
+    t.self = model->self_lines(conv->persona, fs, k->world, seen, conv->recall);
+    return t;
+  }
+
+  // The lines the prompt kept (the trim takes topic lines, the last first), noted for `shown_context` and for the next
+  // turn's selection.
+  void note_knowledge(const KnowledgeTurn& t, std::uint32_t trimmed) {
+    conv->knowledge_last.clear();
+    std::size_t topics = 0;
+    for (const KnowledgeLine& l : t.lines) topics += l.topic ? 1 : 0;
+    const std::size_t keep = topics - std::min<std::size_t>(trimmed, topics);
+    std::size_t seen_topics = 0;
+    for (const KnowledgeLine& l : t.lines) {
+      if (l.topic && seen_topics++ >= keep) continue;
+      conv->knowledge_last.push_back(l.id);
+      if (l.offer) {
+        note_item(l.id, to_string(l.certainty));
+        continue;
+      }
+      const bool listed = std::any_of(conv->shown_units.begin(), conv->shown_units.end(),
+                                      [&](const auto& u) { return u.id == l.id && u.version == l.version; });
+      if (!listed) conv->shown_units.push_back({l.id, l.version, to_string(l.certainty)});
     }
   }
 
@@ -522,6 +614,12 @@ struct Conversation::Impl {
                                       [&](const auto& x) { return x.first == item; });
       nlohmann::json e = {{"item", item}, {"certainty", "rumour"}, {"cue", true}};
       if (!listed && fits(e)) a.push_back(std::move(e));
+    }
+    for (const auto& u : conv->shown_units) {  // by id and version: the memory job reads the text from the content
+      nlohmann::json e = {{"unit", u.id}, {"certainty", u.certainty}};
+      if (u.version >= 0) e["v"] = u.version;
+      if (!fits(e)) break;
+      a.push_back(std::move(e));
     }
     for (const std::string& line : conv->shown_lines) {
       nlohmann::json e = {{"line", line}};
@@ -564,7 +662,9 @@ struct Conversation::Impl {
       toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_held);
       return;
     }
-    const std::optional<proto::ChrHandle> target = stable && candidate_of(*stable) ? stable : best;
+    std::optional<proto::ChrHandle> target = stable && candidate_of(*stable) ? stable : best;
+    const ConversationWorld::Answer* answering = answerable();
+    if (answering != nullptr) target = answering->speaker;  // rule 0: the line just addressed to the Tarnished
     if (conv) {
       if (conv->box_open || conv->ending) return;
       if (target && *target != conv->handle) {
@@ -603,7 +703,14 @@ struct Conversation::Impl {
       return;
     }
     if (!observer_allows(*target)) return;  // fail closed, silently: the game may be talking
-    open(*c);
+    open(*c, answering);
+  }
+
+  // Rule 0's line, while its speaker is a candidate the key would open on (NPC §5.2, §5.9).
+  [[nodiscard]] const ConversationWorld::Answer* answerable() const {
+    if (!in->world.answer || snap() == nullptr || cast() == nullptr) return nullptr;
+    const Candidate* c = candidate_of(in->world.answer->speaker);
+    return c != nullptr && would_open(*c) ? &*in->world.answer : nullptr;
   }
 
   void refuse(NotConversable why, const Candidate& c) {
@@ -651,7 +758,7 @@ struct Conversation::Impl {
     if (!text.empty()) drafts.push_back(KeptDraft{persona, text, now + T::kDraftMs});
   }
 
-  void open(const Candidate& c) {
+  void open(const Candidate& c, const ConversationWorld::Answer* answering = nullptr) {
     Active a;
     a.id = next_conv++;
     a.persona = c.binding.persona;
@@ -662,11 +769,23 @@ struct Conversation::Impl {
     a.box_open = true;
     a.box_draft = kept_draft(p.id);
     a.idle_from = now;
+    if (const StorePath* st = in->world.store) {
+      const auto f = st->facts().find(p.id);
+      const auto counts = recall_counts(f != st->facts().end() ? &f->second : nullptr);
+      a.recall = Recall{counts[0], counts[1], counts[2], counts[3], false};
+    }
+    // Rule 0: the persona's own line, already committed as its own NpcSaid, is the conversation's first NPC turn.
+    // The box's history strip shows it too, as the line the Tarnished answers.
+    if (answering != nullptr) {
+      a.turns.push_back(Turn{Turn::Who::Persona, answering->text});
+      a.strip.push_back(proto::HistoryLine{proto::HistoryLine::Who::Npc, a.name, answering->text, false});
+    }
     conv = std::move(a);
     ++epoch;  // a box opening is an input epoch (§5.9)
     Commit s;
     s.kind = Commit::Kind::Started;
     s.persona = conv->persona_id;
+    if (answering != nullptr) s.opened_by = answering->line;
     commit(std::move(s));
   }
 
@@ -779,6 +898,7 @@ struct Conversation::Impl {
     r.pager = parts.pager.open(PageContext{p.reply_words_max});
     r.sentences_done = false;
     r.kept_any = false;
+    r.recall_noted = false;
     r.pages.clear();
     r.on_screen.reset();
     r.shown_at.reset();
@@ -830,6 +950,15 @@ struct Conversation::Impl {
       }
       tarnished = tarnished_block(facts, bundle != nullptr && bundle->journal ? &*bundle->journal : nullptr, at,
                                   std::move(lived));
+      // A proved slew:<boss> claim's fallen, the world stage's own words (MEM §12.7), for block 8's template.
+      if (model != nullptr) {
+        for (TarnishedBlock::Line& l : tarnished->proved) {
+          if (l.check_key.rfind("slew:", 0) != 0) continue;
+          for (const WorldStage& w : model->stages()) {
+            if (w.boss == std::string_view(l.check_key).substr(5)) l.fallen = w.fallen;
+          }
+        }
+      }
       if (facts != nullptr) {
         const proto::FactRow* seen = find_fact(*facts, fact::kStageSeen);
         const std::size_t stage = stage_of(conv->persona);
@@ -865,12 +994,17 @@ struct Conversation::Impl {
       ctx.tied = k->personas[conv->persona].tied;
       ctx.land = k->personas[conv->persona].land;
     }
+    // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).
+    const KnowledgeTurn known = knowledge(ctx, r);
+    ctx.knowledge = known.texts;
+    ctx.self_lines = known.self;
     auto rendered = parts.prompt.render(ctx);
     if (!rendered) return false;
+    note_knowledge(known, rendered->topics_trimmed);
     r.request = next_request++;
     r.live = true;
     proto::ChatRequest request = dialogue_request(std::move(*rendered));
-    out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name});
+    out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name, {}});
     out->requests.push_back(proto::LlmRequest::chat(r.request, std::move(request)));
     return true;
   }
@@ -942,14 +1076,15 @@ struct Conversation::Impl {
       case proto::EventKind::Delta: {
         std::vector<Sentence> sentences;
         const Flow flow = r.stream->feed(e.text, sentences);
+        note_recall(r);
         const proto::RequestId request = r.request;
         if (!r.sentences_done) take(r, sentences);
         // The lint may have regenerated (a new request) or failed the reply (none, or the queued line's).
         if (conv && conv->reply && conv->reply->request == request && r.live && !r.sentences_done) {
-          if (flow == Flow::IntentOnly) end_sentences(r);
+          if (flow == Flow::IntentOnly) stream_ended(r);
           if (flow == Flow::Stop) {
             cancel_request(r);
-            end_sentences(r);
+            stream_ended(r);
           }
         }
         return;
@@ -967,9 +1102,10 @@ struct Conversation::Impl {
         if (err == proto::ErrorClass::None || r.kept_any) {
           std::vector<Sentence> sentences;
           r.stream->finish(sentences);
+          note_recall(r);
           const proto::RequestId request = r.request;
           if (!r.sentences_done) take(r, sentences);
-          if (conv && conv->reply && conv->reply->request == request && !r.sentences_done && !r.live) end_sentences(r);
+          if (conv && conv->reply && conv->reply->request == request && !r.sentences_done && !r.live) stream_ended(r);
           return;
         }
         if (err == proto::ErrorClass::Cancelled) return;
@@ -985,6 +1121,32 @@ struct Conversation::Impl {
     if (r.sentences_done) return;
     r.sentences_done = true;
     r.pager->end();
+  }
+
+  // No sentence follows from the stream (it ended, or the sanitizer said so). A reply that shows nothing of the
+  // model's for a reason of its own text is a hard hit of its first sentence (§8.4: regenerate once, then deflect),
+  // not the provider's error path: one the opener rule left with interjections alone (WHY§809), or one with a Recall
+  // line and nothing after it (O181). Any other ends its sentences; one with none, a Recall line never closed among
+  // them, goes the provider's path as before.
+  void stream_ended(ReplyRun& r) {
+    if (!r.kept_any && !r.sentences_done) {
+      LintAction action = r.lint->end().action;
+      const std::optional<RecallLine> line = r.stream->recall_line();
+      if (action == LintAction::Pass && line && line->closed) action = LintAction::Regenerate;
+      if (action == LintAction::Regenerate && !r.regenerated) return regenerate(r, std::nullopt);
+      if (action == LintAction::Regenerate || action == LintAction::Deflect) return deflect(r);
+    }
+    end_sentences(r);
+  }
+
+  // The reply's Recall line, once whole: to the calls' record alone, for the reply's trace (O181; never shown).
+  void note_recall(ReplyRun& r) {
+    if (r.recall_noted) return;
+    std::optional<RecallLine> line = r.stream->recall_line();
+    if (!line) return;
+    r.recall_noted = true;
+    out->calls.push_back(
+        CallNote{CallNote::What::RecallLine, r.request, conv->id, r.id, {}, {}, std::move(line->text)});
   }
 
   // Each sentence through the lint and into the pager, in order (NPC §8.2 steps 8 to 11, §8.4).
@@ -1030,7 +1192,7 @@ struct Conversation::Impl {
       return;
     }
     r.regenerated = true;
-    r.reminder = hit ? hit : std::optional<HardList>(HardList::Banned);
+    r.reminder = hit;  // none for a reply that showed nothing of its own (WHY§809, O181): the same prompt again
     open_parts(r);
     if (!send(r)) failure(ToastClass::Provider, proto::ToastLevel::Error, kNoPrompt);
   }
@@ -1039,7 +1201,7 @@ struct Conversation::Impl {
   void deflect(ReplyRun& r) {
     cancel_request(r);
     // The model's answer is withheld: what shows is the persona's own line (the calls' record reads it not shown).
-    out->calls.push_back(CallNote{CallNote::What::Withheld, r.request, conv->id, r.id, {}, {}});
+    out->calls.push_back(CallNote{CallNote::What::Withheld, r.request, conv->id, r.id, {}, {}, {}});
     const Persona& p = cast()->persona(conv->persona);
     if (p.deflections.empty()) {
       failure(ToastClass::Provider, proto::ToastLevel::Error, kProviderFailed);
@@ -1501,6 +1663,12 @@ struct Conversation::Impl {
     proto::UiModel m;
     m.toasts = toasts.visible();
     if (!conv) {
+      if (const ConversationWorld::Answer* a = in->world.chat ? answerable() : nullptr; a != nullptr) {
+        const Candidate* c = candidate_of(a->speaker);
+        m.hint = proto::TalkHint{proto::HintVerb::Answer, cast()->persona(c->binding.persona).display_name_fallback,
+                                 a->speaker};
+        return m;
+      }
       if (stable && snap() != nullptr && cast() != nullptr && in->world.chat) {
         if (const Candidate* c = candidate_of(*stable); c != nullptr && would_open(*c)) {
           m.hint = proto::TalkHint{proto::HintVerb::Speak, cast()->persona(c->binding.persona).display_name_fallback,

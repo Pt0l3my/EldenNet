@@ -6,8 +6,8 @@
 // full (Take::Full: cancel the stream); past that it is left out and the reply is full too (Take::Over, which the
 // conversation treats as Full when it comes first). The reply's first sentence alone past the cap + 10 is cut at its
 // last ';', '—' or ',' within the cap + 10 words (else at that word) and ends in "...", and fills the reply. At most
-// three sentences, and 600 bytes: a sentence that would pass 600 bytes is left out (the first is cut at a word, so it
-// fits, and ends in "...").
+// three sentences (a sentence the lint joined a held interjection to counts as two, Sentence::sentences), and 600
+// bytes: a sentence that would pass 600 bytes is left out (the first is cut at a word, so it fits, and ends in "...").
 //
 // The pages (§8.6), sealed lazily, when the conversation asks: as many complete sentences as fit two lines of 58
 // characters, wrapped at spaces, and 180 bytes. A sentence shorter than 12 characters joins the next on its page, and

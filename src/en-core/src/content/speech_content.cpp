@@ -7,6 +7,7 @@
 #include <string>
 #include <utility>
 
+#include "en/core/unasked.hpp"
 #include "wording.hpp"
 
 namespace en::core {
@@ -59,7 +60,7 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
       "private.claims",   "private.seeks",     "private.ties",     "voice.cadence",       "voice.diction",
       "voice.deflection", "voice.tics",        "subjects",         "stirs",               "instructions",
       "address_forms"};
-  constexpr std::array<std::string_view, 6> kStageFacing = {"identity", "where", "mood", "gist", "road", "unlock.text"};
+  constexpr std::array<std::string_view, 5> kStageFacing = {"identity", "where", "mood", "gist", "road"};
   constexpr std::array<std::string_view, 5> kNoQuotes = {"voice.cadence", "voice.diction", "voice.deflection",
                                                          "private.claims", "instructions"};
   constexpr std::array<std::string_view, 7> kEffectFields = {"voice.cadence",      "voice.diction",  "voice.deflection",
@@ -161,6 +162,62 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
   }
 }
 
+void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, std::vector<ContentError>& errors,
+                        std::vector<ContentError>& warnings) {
+  if (!prompt.has_unasked()) return;
+  for (const Persona& p : pack.personas) {
+    const PersonaRow* row = pack.row(p.id);
+    const bool strict = p.origin == ContentOrigin::Shipped || (row != nullptr && row->test_only);
+    std::vector<std::string> subjects;
+    if (const auto s = p.record.find("subjects"); s != p.record.end() && s->is_array()) {
+      for (const auto& x : *s) {
+        if (x.is_string()) subjects.push_back(x.get<std::string>());
+      }
+    }
+    if (subjects.empty()) subjects.emplace_back();  // "A moment passes."
+    const nlohmann::json* stages = nullptr;
+    if (const auto s = p.record.find("stages"); s != p.record.end() && s->is_array()) stages = &*s;
+    // The largest task block the persona can produce (W5): every motive, every stage's beckon, every subject, each at
+    // its stage (block 11 reads the name and the pronoun alone, so the stage changes nothing else).
+    std::uint32_t largest = 0;
+    std::string what;
+    bool broken = false;
+    const nlohmann::json record = p.resolved(0, false);
+    const auto measure = [&](OwnMotive m, std::string_view beckon, std::string_view subject, std::string label) {
+      const UnaskedTask task = unasked_task(m, beckon, subject, p.reply_words_max);
+      DialogueContext c;
+      c.persona = p.id;
+      c.record = &record;
+      c.name = p.display_name_fallback;
+      c.unasked = &task;
+      const auto tokens = prompt.block_tokens(c, Block::Task);
+      if (!tokens) {
+        broken = true;
+        return;
+      }
+      if (*tokens > largest) {
+        largest = *tokens;
+        what = std::move(label);
+      }
+    };
+    measure(OwnMotive::GreetPlayer, "", "", "greet_player");
+    for (std::size_t i = 0; stages != nullptr && i < stages->size(); ++i) {
+      const auto b = (*stages)[i].find("beckon");
+      if (b == (*stages)[i].end() || !b->is_string()) continue;
+      measure(OwnMotive::StageTalk, b->get<std::string>(), "", "stage_talk at stages[" + std::to_string(i) + "]");
+    }
+    for (const std::string& s : subjects) measure(OwnMotive::Autonomy, "", s, "autonomy");
+    if (broken) {
+      errors.push_back(ContentError{p.file, 0, "the own-line task block (11_unasked) does not render"});
+    } else if (largest > kUnaskedCap) {
+      ContentError e{p.file, 0,
+                     "W5: the own-line task block (" + what + ") comes to about " + std::to_string(largest) +
+                         " tokens, past its cap of " + std::to_string(kUnaskedCap)};
+      (strict ? errors : warnings).push_back(std::move(e));
+    }
+  }
+}
+
 proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const ContentPack& pack) {
   std::vector<ContentError> errors;
   SpeechContent out;
@@ -191,6 +248,7 @@ proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const Cont
   }
 
   if (out.prompt) lint_identity_blocks(pack, *out.prompt, errors, out.warnings);
+  if (out.prompt) lint_unasked_tasks(pack, *out.prompt, errors, out.warnings);
   if (out.lint) lint_persona_wording(pack, out.lint->lexicon(), errors, out.warnings);
   if (!errors.empty()) return proto::Unexpected{std::move(errors)};
   return out;

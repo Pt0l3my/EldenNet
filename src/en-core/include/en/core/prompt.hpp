@@ -21,6 +21,7 @@
 
 #include "en/core/memory.hpp"
 #include "en/core/speech.hpp"  // HardList, for the reminder
+#include "en/core/unasked.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
 
@@ -65,13 +66,24 @@ struct Standing {
 
 // The record's fields the dialogue prompt reads, as dotted paths (src/en-core/src/prompt/README.md's table): what
 // Persona::resolved() gives (content.hpp), and nothing else. The stage's fields are the active stage's, inheritance
-// applied. A field joins the list when a block renders it (block 7's `stage.hears` and `stage.knows` with S11.3.c).
-inline constexpr std::array<std::string_view, 24> kRecordFields = {
+// applied. A field joins the list when a block renders it. What the NPC knows is no field of the record: block 7's
+// knowledge lines and block 3's later truths come from its knowledge file (proposal 0006; `knowledge`, `self_lines`).
+inline constexpr std::array<std::string_view, 23> kRecordFields = {
     "register",          "pronouns",          "reply_words_max",     "instructions",   "address_forms",
     "public.role",       "public.summary",    "public.appearance",   "private.personality",
     "private.honesty",   "private.claims",    "private.seeks",       "private.ties",   "voice.cadence",
     "voice.diction",     "voice.deflection",  "voice.openers",       "voice.tics",     "stage.identity",
-    "stage.unlock.text", "stage.road",        "stage.where",         "stage.mood",     "stage.gist",
+    "stage.road",        "stage.where",       "stage.mood",          "stage.gist",
+};
+
+// One knowledge line of block 7: how surely it is held ("fact", "rumour" or "belief": "You know:", "You have heard:",
+// "You believe:"), its text, and whether the talk chose it.
+struct KnowledgeText {
+  std::string certainty;
+  std::string text;
+  bool topic = false;
+
+  friend bool operator==(const KnowledgeText&, const KnowledgeText&) = default;
 };
 
 // What one exchange's prompt is rendered from. The pointers and spans are the caller's, read during render() only.
@@ -103,12 +115,21 @@ struct DialogueContext {
   std::string cue_short;
   std::string cue_label;  // "You know:", "You have heard:", "You believe:"
   std::string cue_line;
-  // Block 7's other sources (the KB, the since-line, the cue) and block 3's lived layer join later commits.
+  // Block 7's knowledge lines (MEM §5.5; proposal 0006 §5), in the selection's order: the `always` lines, then the
+  // lines chosen by topic, the best first. They render grouped by certainty. The trim takes the topic lines, the last
+  // first, and never an `always` line.
+  std::span<const KnowledgeText> knowledge;
+  // Block 3's later truths (0006 §5): the open `self` units' texts, after the first-meeting self. Part of cache B.
+  std::span<const std::string> self_lines;
+  // An own-initiative line (unasked.hpp; NPC §7.8, v0.4): its task block renders in place of blocks 10 and 11, from
+  // prompts/dialogue/11_unasked.j2. Null: a reply.
+  const UnaskedTask* unasked = nullptr;
 };
 
 struct RenderedPrompt {
   std::vector<proto::Message> messages;  // in order, consecutive roles merged, the cache marks on their parts
   std::uint32_t tokens = 0;              // the estimate, ceil(bytes / 3.6 × 1.15) (§7.1), after any trim
+  std::uint32_t topics_trimmed = 0;      // block 7's topic lines the trim left out, the last first
 
   friend bool operator==(const RenderedPrompt&, const RenderedPrompt&) = default;
 };
@@ -132,7 +153,7 @@ class PromptRenderer {
   [[nodiscard]] virtual proto::Expected<RenderedPrompt, PromptError> render(const DialogueContext& context) const = 0;
 };
 
-// The chat request for a rendered dialogue prompt: the dialogue slot, a reply, the two stop sequences; max_tokens (140)
+// The chat request for a rendered dialogue prompt: the dialogue slot, a reply, the two stop sequences; max_tokens (180)
 // and the temperature (0.8) are left to the slot's budget (en-llm's config.hpp).
 [[nodiscard]] inline proto::ChatRequest dialogue_request(RenderedPrompt prompt) {
   proto::ChatRequest request;

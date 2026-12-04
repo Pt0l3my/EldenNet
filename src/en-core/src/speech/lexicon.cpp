@@ -324,4 +324,67 @@ proto::Expected<Lexicon, LexiconError> parse_lexicon(std::string_view banned_tom
   return lex;
 }
 
+std::optional<std::string> signature_fingerprint(std::string_view word) {
+  const std::vector<std::string> words = safety_words(word);
+  if (words.size() != 1) return std::nullopt;
+  return speech::sha256_hex(std::string(kSignatureDomain) + words.front());
+}
+
+bool has_signature_word(std::string_view text, std::span<const std::string> fingerprints) {
+  if (fingerprints.empty()) return false;
+  for (const std::string& w : safety_words(text)) {
+    if (std::binary_search(fingerprints.begin(), fingerprints.end(),
+                           speech::sha256_hex(std::string(kSignatureDomain) + w))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+proto::Expected<std::vector<std::string>, LexiconError> parse_signature(std::string_view text) {
+  const char* file = "signature.toml";
+  using Refused = proto::Unexpected<LexiconError>;
+  if (const auto unsafe = proto::unsafe_for_toml(text, proto::TomlText::Gal)) {
+    return Refused{error(file, unsafe->line, std::string("is refused before it is parsed: ") + unsafe->problem)};
+  }
+  toml::parse_result parsed = toml::parse(text);
+  if (!parsed) {
+    const toml::parse_error& e = parsed.error();
+    return Refused{error(file, static_cast<std::size_t>(e.source().begin.line),
+                         "is not valid TOML: " + std::string(e.description()))};
+  }
+  bool format = false;
+  std::vector<std::string> out;
+  for (auto&& [k, v] : parsed.table()) {
+    const std::string key(k.str());
+    if (key == "format") {
+      const auto* f = v.as_integer();
+      if (f == nullptr || f->get() != kLexiconFormat) return Refused{error(file, line_of(v), "format must be 1")};
+      format = true;
+      continue;
+    }
+    if (key != "words") return Refused{error(file, line_of(v), "has an unknown key " + key)};
+    const toml::array* a = v.as_array();
+    if (a == nullptr) return Refused{error(file, line_of(v), "words must be a list of fingerprints")};
+    for (std::size_t i = 0; i < a->size(); ++i) {
+      const toml::node& e = *a->get(i);
+      const auto* s = e.as_string();
+      const bool hex = s != nullptr && s->get().size() == 64 &&
+                       std::all_of(s->get().begin(), s->get().end(),
+                                   [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); });
+      if (!hex) {
+        return Refused{error(file, line_of(e),
+                             "words[" + std::to_string(i) + "] is not a fingerprint (64 lower-case hex digits)")};
+      }
+      out.push_back(s->get());
+    }
+    std::sort(out.begin(), out.end());
+    if (std::adjacent_find(out.begin(), out.end()) != out.end()) {
+      return Refused{error(file, line_of(v), "words holds a fingerprint twice")};
+    }
+  }
+  if (!format) return Refused{error(file, 0, "has no format")};
+  return out;
+}
+
 }  // namespace en::core

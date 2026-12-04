@@ -161,18 +161,95 @@ TEST_CASE("openers: one from the persona's set, none from the global set it lack
   CHECK(s.text == "Again.");
   CHECK(!reply->tally().opener);
 
-  // A sentence of interjections alone: a kept one keeps the next sentence leading; a stripped one is dropped.
+  // A sentence of interjections alone: a kept one keeps the next sentence leading, and is held to lead it; a stripped
+  // one is dropped.
   reply = l.open(c);
   Sentence a{"Hmm.", 0, {}};
   Sentence b{"Well, no.", 1, {}};
-  CHECK(reply->check(a).action == LintAction::Pass);
+  CHECK(reply->check(a).action == LintAction::Drop);
   v = reply->check(b);
+  CHECK(v.action == LintAction::Pass);
   CHECK(has(v, SoftHit::Opener));
-  CHECK(b.text == "No.");
+  CHECK(b.text == "Hmm. No.");
+  CHECK(reply->tally().opener == 1);
   reply = l.open(c);
   Sentence d{"Oh.", 0, {}};
   CHECK(reply->check(d).action == LintAction::Drop);
   CHECK(one(l, c, "Well met, stranger.").soft.empty());  // no punctuation after it: no interjection
+}
+
+TEST_CASE("openers: a page never ends at an interjection alone (WHY 801)") {
+  const SpeechLint l(lexicon());
+  const V openers = {"Ah", "Well"};
+  LintContext c;
+  c.openers = openers;
+  // The shape found: two interjections, the second stripped (the global set's), leave "Ah," alone, and a banned word
+  // follows.
+  // Once that sentence passed, the hit ended the reply at it; held, it is no sentence of the reply's, so the hit is
+  // the first sentence's: Regenerate, and Deflect on the regeneration.
+  Lines found({"Ah, hmm...", "A fine quest, that.", "Never shown."});
+  std::vector<LintVerdict> v = lint(l, c, found.sentences);
+  CHECK(v[0].action == LintAction::Drop);
+  CHECK(has(v[0], SoftHit::Opener));
+  CHECK(v[1] == LintVerdict{LintAction::Regenerate, HardList::Banned, {}});
+  CHECK(v[2].action == LintAction::Stop);
+  LintContext again = c;
+  again.regeneration = true;
+  Lines found_again({"Ah, hmm...", "A fine quest, that."});
+  CHECK(lint(l, again, found_again.sentences)[1].action == LintAction::Deflect);
+  // With no hit it leads the next sentence that passes, a full stop for its comma; a duplicate between keeps it held.
+  Lines led({"Ah, hmm...", "The tide turns.", "The tide turns.", "Cold, too."});
+  v = lint(l, c, led.sentences);
+  CHECK(v[0].action == LintAction::Drop);
+  CHECK(v[1].action == LintAction::Pass);
+  CHECK(led.sentences[1].text == "Ah. The tide turns.");
+  CHECK(led.sentences[1].sentences == 2);  // both count toward the pager's three
+  CHECK(v[2].action == LintAction::Drop);  // the duplicate of the sentence's own text
+  CHECK(led.sentences[3].text == "Cold, too.");
+  Lines dup_first({"Well...", "Hmm, the tide.", "The tide turns."});
+  v = lint(l, c, dup_first.sentences);
+  CHECK(v[0].action == LintAction::Drop);
+  CHECK(v[1].action == LintAction::Pass);
+  CHECK(dup_first.sentences[1].text == "Well... The tide.");  // "Hmm" stripped: the global set's, a second one
+  // A reply of interjections alone shows nothing, and its opener, never shown, is not the reply's.
+  auto alone = l.open(c);
+  Sentence only{"Ah!", 0, {}};
+  CHECK(alone->check(only).action == LintAction::Drop);
+  CHECK(!alone->tally().opener);
+}
+
+TEST_CASE("the reply's end: interjections alone are a hard hit of the first sentence, with no list (WHY 809)") {
+  const SpeechLint l(lexicon());
+  const V openers = {"Ah", "Well"};
+  LintContext c;
+  c.openers = openers;
+  // Kept and held ("Ah!"), or stripped to nothing ("Hmm..." is the global set's): nothing passed, so the reply's
+  // end regenerates, and deflects on the regeneration; after it, every sentence is the reply's end.
+  for (const char* text : {"Ah!", "Hmm...", "Ah, hmm..."}) {
+    CAPTURE(text);
+    auto first = l.open(c);
+    Sentence s{text, 0, {}};
+    CHECK(first->check(s).action == LintAction::Drop);
+    CHECK(first->end() == LintVerdict{LintAction::Regenerate, std::nullopt, {}});
+    Sentence later{"The tide turns.", 0, {}};
+    CHECK(first->check(later) == LintVerdict{LintAction::Stop, std::nullopt, {}});
+    LintContext again = c;
+    again.regeneration = true;
+    auto second = l.open(again);
+    Sentence s2{text, 0, {}};
+    (void)second->check(s2);
+    CHECK(second->end() == LintVerdict{LintAction::Deflect, std::nullopt, {}});
+  }
+  // Pass when a sentence passed, when none came, or when the reply already ended on a hard hit.
+  auto passed = l.open(c);
+  Lines led({"Ah...", "The tide turns."});
+  for (Sentence& s : led.sentences) (void)passed->check(s);
+  CHECK(passed->end().action == LintAction::Pass);
+  CHECK(l.open(c)->end().action == LintAction::Pass);
+  auto hit = l.open(c);
+  Lines found({"Ah...", "A fine quest, that."});
+  for (Sentence& s : found.sentences) (void)hit->check(s);
+  CHECK(hit->end().action == LintAction::Pass);
 }
 
 TEST_CASE("the other soft items: duplicates, tics, the told name, wider promises, nouns, archaic, third person") {

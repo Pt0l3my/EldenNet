@@ -1,8 +1,9 @@
 # The lexicon: the lint's lists
 
-The reply lint (NPC §8.3, §8.4; `src/en-core/include/en/core/speech_lint.hpp`) reads two files from here. The content
-loader reads them and hands their texts to en-core's `parse_lexicon`; en-core does no I/O. `eldennet-engine lexicon
-check` reads them as the lint does and prints how many entries each list holds.
+The reply lint (NPC §8.3, §8.4; `src/en-core/include/en/core/speech_lint.hpp`) reads two files from here, and the cards'
+seed lints (NPC §4.4; `src/en-core/include/en/core/cards.hpp`) two more since v0.4. The content loader reads them and
+hands their texts to en-core; en-core does no I/O. `eldennet-engine lexicon check` reads banned.toml, safety.toml and
+signature.toml as the lints do and prints how many entries each list holds.
 
 ## banned.toml
 
@@ -17,6 +18,13 @@ EldenNet's own lists, in our own words, format 1:
 An entry matches whole words in order, in any case, with accents ignored and the text cut at anything but letters,
 digits and an apostrophe inside a word; an entry's last word ending in `*` matches any word it begins. Words with a
 sense of their own in the land (save, load, button, game, player, loot, cool) are left out, as the file's comments say.
+
+## public.toml
+
+The public lexicon (NPC §3.5; PL6), format 1: `words`, the land's own names that any NPC may say at every state of a
+playthrough, whatever the spoiler rules say of the rest. The lints of authored text allow them beside a text's own
+`lexicon` (the knowledge files' KN8 today; en-core's `Knowledge::public_lexicon()`). A word goes in only when nothing
+about it can spoil: what the opening minutes name. The list is reviewed by the owner like any shipped text.
 
 ## safety.toml
 
@@ -41,3 +49,23 @@ repeats, and writes the words nowhere (not to a file, a log or a report); paste 
 `gentle`. A word whose normalised form is also an ordinary word (the repeats squeezed) catches that word too, so check
 the list against ordinary speech before shipping it. `eldennet-engine lexicon check` refuses a fingerprint that is not
 64 lower-case hex digits and one listed twice.
+
+## signature.toml
+
+The game's own coined words (NPC §4.4 rule 5, §9.5 validation step 8; O161): no seed line, card field or generated
+line may hold one. The repository holds **fingerprints only, never the words**, as the safety list does: SHA-256, in 64
+lower-case hex digits, of `eldennet.signature.v1:` followed by one word, normalised as the safety list's words are
+(above). Format 1, one key, `words`, a list of fingerprints; none may be listed twice.
+
+**This file ships with no entries.** Filling it is a step for the owner, on their own PC: write the words one a line
+into `eldennet-engine lexicon fingerprint --signature`, which prints a fingerprint for each, sorted and without repeats,
+writes the words nowhere, and refuses a line of more than one word by its number; paste the fingerprints into `words`.
+A coined word whose normalised form is also an ordinary word (the repeats squeezed) catches that word too, so check the
+list against the shipped cards (`ctest -R en_core_tests` loads them) before shipping it.
+
+## context_words.toml
+
+Our own list of words that tie a line to a time of day, the daylight, the weather or a place (NPC §4.4 rule 7; §9.5
+validation step 7), format 1: `time`, `daylight`, `weather` and `place`, each a list of words or short phrases matched
+as banned.toml's entries are, and `[exempt]`, by card id, the constants of a card's `home` its seeds may hold (wind on a
+cliff path). Extend it when a validated batch shows a miss.

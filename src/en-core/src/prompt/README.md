@@ -23,7 +23,7 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list) | `persona.…` |
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
-| `stage.identity`, `stage.unlock.text` | `persona.identity`, `persona.unlock` |
+| `stage.identity` | `persona.identity` |
 | `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist` |
 
 Phrases (`public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the templates
@@ -33,12 +33,16 @@ end their clauses.
 
 Every name is always present (null, `""` or `[]` when unset), so the templates' names are fixed and the load's lint
 checks them: `name` (as the game shows it), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
-`stage.*` (above); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's lines); `earlier`
+`stage.*` (above); `persona.self` (block 3's later truths: the open `self` units of the NPC's knowledge file, in the
+file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
+lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
+order, what is always shown first; MEM §5.4, §5.5; the selection is knowledge.hpp's `knowledge_lines`); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),
 `tarnished`, `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:
 the tally's `spent`, else the last such in the file's order; WHY§388); `reminder` (`""`,
-`"banned"`, `"promise"` or `"safety"`); and the empty seams `actions_block` and `actions_tail` (DESIGN §13).
+`"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and
+`unasked` (`motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and 0 for a reply).
 
 No name carries the player's name: it appears in no prompt until told (DESIGN §8.8), and the told-name line of block 8
 comes with memory (v0.3). The Tarnished's words go in through `quote()`.
@@ -52,16 +56,29 @@ messages are merged by role, keeping their breakpoints: cache A after block 1, o
 the trim and the budgets are dialogue_prompt.hpp's, whose cap table sums to 3,490 (`kBlockCapsSum`, within the 3,500
 hard cap). Engine's ruling on the two blocks whose fields could pass their caps (WHY§388):
 
+- **Block 7** is trimmed to its 280 tokens by the knowledge lines the talk chose, the last first (NPC §7.3, priority
+  3); past the 2,800 target the same lines go after block 6's history and block 8's keepsakes and before the nearby
+  others. Its since-line, cue and `always` lines are never trimmed. `RenderedPrompt::topics_trimmed` says how many
+  went, so the conversation records as shown only what the prompt held.
 - **Block 2** stays at 120 tokens and is never trimmed, though identity, role, summary and appearance at their schema
   caps come to about 300. The content's load checks it whole for each persona's every stage (`block_tokens`,
   speech_content.hpp): past its cap it is an error for shipped and test content, and a warning for the player's own
   files, which still render under the hard cap. The prompt goldens' fixtures are held to it too (`golden check`).
 - **Block 11** rose from 40 to 70 tokens and carries one tic note at most, the newest, beside the reminder: the ask
-  (about 26), a note (about 20) and a reminder (about 12) fit.
+  (about 26), a note (about 20) and a reminder (about 12) fit. Since O181 it opens with the Recall ask (one line
+  beginning "Recall:", what the Tarnished's line takes for granted and whether the memory above holds it, then the
+  reply; about 56 tokens more), and its cap is 130; block 6's falls from 900 to 840, so the caps still sum to 3,490.
+  The sanitizer drops the Recall line before anything shows (NPC §8.2 step 1).
+
+**An own line** (v0.4; NPC §7.8): a context with `unasked` set renders blocks 1 to 9 as a reply does, nothing for block
+10, and `prompts/dialogue/11_unasked.j2` for block 11, against its own cap of 120 tokens. That part is optional at load
+(a pack without it renders replies alone, and an own line's render refuses, naming the part); a second one refuses the
+load. The content's load checks each persona's largest task block against the cap (lint W5, speech_content.hpp).
 
 ## Tests
 
 `tests/prompt/test_renderer.cpp` (every build) on invented templates: the order, the merge and the marks, history,
-block 11's notes, the data and its refusals, the trim order and OverCap, the load's checks, a render's failure and
+block 11's notes, the data and its refusals, the knowledge lines by certainty and block 3's later truths, the trim
+order (block 7's own cap and its place past the target) and OverCap, the load's checks, a render's failure and
 byte stability. en-tools' `test_dialogue_prompt.cpp` and the prompt goldens (`tests/fixtures/prompt/`) on the shipped
 templates.

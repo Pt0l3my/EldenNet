@@ -2,7 +2,8 @@
 // Each subcommand lives in its own file: render_prompt.cpp, chat.cpp, decide.cpp, probe.cpp (probe and models),
 // probe_exe.cpp (the derivation's offline round), lint.cpp (lint), spike.cpp (rec-stats, replay, spike-report) and
 // golden.cpp (golden, over lib/: the scenario DSL and the golden runner, and the prompt goldens), lexicon.cpp
-// (lexicon: the lint's lexicon) and eval.cpp (eval and mockllm, over lib/'s eval runner and scripted model).
+// (lexicon: the lint's lexicon), eval.cpp (eval and mockllm, over lib/'s eval runner and scripted model) and scn.cpp
+// (scn: a core-mode scenario; and the eval's barks), and knowledge.cpp (lint --knowledge and golden --unlock).
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -26,6 +27,7 @@ int run_golden(int argc, char** argv);
 int run_lexicon(int argc, char** argv);
 int run_eval(int argc, char** argv);
 int run_mockllm(int argc, char** argv);
+int run_scn(int argc, char** argv);
 
 namespace {
 void usage() {
@@ -38,15 +40,17 @@ void usage() {
       "  models         list the models each configured provider offers\n"
       "  probe-exe      read a game's executable file and derive what the game access layer needs (devkit)\n"
       "  lodestar       find where EldenNet's ids lie in a game's executable file, as a report of numbers (devkit)\n"
-      "  lint           check a numbers-only report (--report), a recording (--recording) or gal/ (--gal)\n"
+      "  lint           check a numbers-only report (--report), a recording (--recording), gal/ (--gal) or the\n"
+      "                 knowledge files (--knowledge)\n"
       "  rec-stats      what a recording holds, as a numbers-only report\n"
       "  replay         step a recording's inputs through the core (and Augur) again, and compare its changes\n"
       "  golden         run a scenario or a recording through Augur, or render a prompt fixture, and compare with\n"
-      "                 its golden file\n"
+      "                 its golden file; --unlock: the knowledge files' unlock golden\n"
       "  lexicon        the lint's lexicon: fingerprints for the safety list, and a check of the pack's lists\n"
       "  spike-report   DESIGN 16.1's pass rules for S0-A to S0-D over spike logs and recordings\n"
       "  eval           run a scripted conversation against a scripted or recorded model, and report\n"
       "  mockllm        check a scripted model's script and print the events it gives\n"
+      "  scn            play a core-mode scenario's own-initiative lines over its seeds, and check them\n"
       "  version        print the version\n",
       stderr);
 }
@@ -73,6 +77,7 @@ int main(int argc, char** argv) {
   if (cmd == "lexicon") return run_lexicon(argc - 1, argv + 1);
   if (cmd == "eval") return run_eval(argc - 1, argv + 1);
   if (cmd == "mockllm") return run_mockllm(argc - 1, argv + 1);
+  if (cmd == "scn") return run_scn(argc - 1, argv + 1);
   if (cmd == "version") {
     std::puts("eldennet-engine " EN_ENGINE_VERSION);
     return 0;

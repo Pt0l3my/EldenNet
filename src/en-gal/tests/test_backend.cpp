@@ -140,6 +140,34 @@ TEST_CASE("backend: in the world, every group's fields come from the world as th
   CHECK(r.task.status().commands.load() == 3);
 }
 
+TEST_CASE("backend: the main player's lock is a handle; nothing and all ones are no lock") {
+  // The twenty-third round in the game: unlocked, the field reads all ones, not nothing. Neither is a handle. A
+  // handle is a lock whether or not a character near carries it: the one locked on to may be beyond the list.
+  Running r;
+  r.start();
+  r.w.world();
+  const std::uint64_t lock_at = r.w.player + 0x80;
+  r.w.mem.put<std::uint64_t>(lock_at, 0);
+  r.run(1.0, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->locked_on.has_value());
+  r.w.mem.put<std::uint64_t>(lock_at, ~std::uint64_t{0});
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->locked_on.has_value());
+  const std::uint64_t near = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  r.w.mem.put<std::uint64_t>(lock_at, near);
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  REQUIRE(r.io.last().player->locked_on.has_value());
+  CHECK(r.io.last().player->locked_on->raw == near);
+  r.w.mem.put<std::uint64_t>(lock_at, 0xFFF0'0000'DEAD'BEEFull);  // a handle of no character near
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  REQUIRE(r.io.last().player->locked_on.has_value());
+  CHECK(r.io.last().player->locked_on->raw == 0xFFF0'0000'DEAD'BEEFull);
+}
+
 TEST_CASE("backend: the main player's death is its health at nothing; the dead bit is the world's characters' alone") {
   // The twentieth round in the game (WHY§655, §657): the main player's health read nothing for eleven seconds with
   // the bit that marks a dead character of the world clear in every frame. So the player's death is read from its
@@ -577,10 +605,10 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   };
   const std::string layout = cut({"characters", "near_entry", "character", "player_character", "character_parts",
                                   "vitals", "motion", "game_state", "event_flags", "flag_node", "world_clock",
-                                  "save_data", "player_data", "item_id"});
+                                  "save_data", "player_data", "item_id", "loading", "menus", "popup"});
   REQUIRE(layout.find("[class.vitals]") != std::string::npos);
   REQUIRE(layout.find("[class.player_character]") != std::string::npos);  // since the twenty-third round: the lock
-  REQUIRE(layout.find("[class.menus]") == std::string::npos);
+  REQUIRE(layout.find("[class.menus]") != std::string::npos);  // since the twenty-fifth round: the open kinds
   auto gated = gate_image(*w.sys, w.builds);
   REQUIRE(gated.has_value());
   DiscoveryOptions options;
@@ -717,6 +745,71 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   CHECK(locked.lock_near);
   CHECK_FALSE(backend.world_alone(gt, false).lock_near);  // told only with the near characters' fields
   w.mem.put<std::uint64_t>(lock_at, lock_before);
+  // The count of loading screens and the main player's ride state (the twenty-fourth round), as read where the
+  // layout binds them.
+  REQUIRE(timed.load_counter.has_value());
+  const std::uint64_t veil = w.instance("loading");
+  w.mem.put<std::uint32_t>(veil + 0x8, *timed.load_counter + 1);
+  const WA loaded = backend.world_alone(gt, false);
+  REQUIRE(loaded.load_counter.has_value());
+  CHECK(*loaded.load_counter == *timed.load_counter + 1);
+  REQUIRE(timed.ride.has_value());
+  CHECK(*timed.ride == 0);
+  w.mem.put<std::uint8_t>(w.player + 0x88, 1);
+  const WA riding = backend.world_alone(gt, false);
+  REQUIRE(riding.ride.has_value());
+  CHECK(*riding.ride == 1);
+  w.mem.put<std::uint8_t>(w.player + 0x88, 0);
+  // Which kinds of menus are up (the twenty-fifth round), as read; and the near characters one by one, in a call
+  // that reads their fields: as many as were copied, each with its handle, its place and its type.
+  REQUIRE(timed.open_kinds.has_value());
+  CHECK(*timed.open_kinds == 0);
+  w.mem.put<std::uint32_t>(w.instance("menus") + 0x18, 0x1004);
+  const WA menus_up = backend.world_alone(gt, true);
+  REQUIRE(menus_up.open_kinds.has_value());
+  CHECK(*menus_up.open_kinds == 0x1004);
+  w.mem.put<std::uint32_t>(w.instance("menus") + 0x18, 0);
+  CHECK(menus_up.near_one_n == menus_up.near_object);
+  REQUIRE(menus_up.near_one_n >= 3);
+  for (std::uint32_t i = 0; i < menus_up.near_one_n; ++i) {
+    const WA::NearOne& one = menus_up.near_ones[i];
+    CHECK(std::find(w.npcs.begin(), w.npcs.end(), one.at) != w.npcs.end());
+    CHECK(one.handle == w.mem.get<std::uint64_t>(one.at + 0x8));
+    CHECK(one.has_type);
+  }
+  CHECK(backend.world_alone(gt, false).near_one_n == 0);  // only with the near characters' fields
+  // A layout that binds neither the count, nor the ride state, nor the lock (the player's own class left out, as
+  // before the twenty-third round), nor the open kinds: none of them is read, and the rest reads as it does with
+  // them.
+  {
+    const std::string bare = cut({"characters", "near_entry", "character", "character_parts", "vitals", "motion",
+                                  "game_state", "event_flags", "flag_node", "world_clock", "save_data",
+                                  "player_data", "item_id"});
+    REQUIRE(bare.find("[class.loading]") == std::string::npos);
+    REQUIRE(bare.find("[class.player_character]") == std::string::npos);
+    const auto plain_found = discover(*w.sys, *gated, w.patterns, bare, options);
+    REQUIRE(plain_found.has_value());
+    ErBackend plain(*w.sys, *plain_found);
+    (void)plain.first_tick(gt, false);
+    const WA with = backend.world_alone(gt, true);
+    const WA without = plain.world_alone(gt, true);
+    CHECK_FALSE(without.load_counter.has_value());
+    CHECK_FALSE(without.open_kinds.has_value());
+    REQUIRE(bare.find("[class.menus]") == std::string::npos);
+    CHECK_FALSE(without.ride.has_value());
+    CHECK_FALSE(without.lock_read);
+    CHECK(without.lacks == with.lacks);
+    CHECK(without.player == with.player);
+    CHECK(without.hp == with.hp);
+    CHECK(without.fp == with.fp);
+    CHECK(without.stamina == with.stamina);
+    CHECK(without.near_chr == with.near_chr);
+    CHECK(without.near_handle == with.near_handle);
+    CHECK(without.fields_bound == with.fields_bound);
+    CHECK(without.clock.has_value() == with.clock.has_value());
+    CHECK(without.deaths == with.deaths);
+    CHECK(without.level == with.level);
+  }
   // The sheet through the save data's own word: the level in its range, and a name of some letters (their count
   // is the caller's to hold against the call before, and no more).
   CHECK(timed.sheet);

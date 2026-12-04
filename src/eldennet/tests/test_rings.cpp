@@ -1,13 +1,16 @@
 // The DLL's channels (rings.hpp): the SPSC ring's order and capacity, C1's slot (the newest wins, an overwrite marks
-// gap, the writer always finds room), and the logger's ring from several threads.
+// gap, the writer always finds room), C3's triple buffer (the newest, once, whole, under two threads), and the logger's
+// ring from several threads.
 #include <doctest.h>
 
+#include <array>
 #include <atomic>
 #include <ostream>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include "en/proto/render.hpp"
 #include "en/shell/names.hpp"
 #include "en/shell/rings.hpp"
 
@@ -91,6 +94,61 @@ TEST_CASE("rings: C1's slot under a writer and a reader on two threads") {
   writer.join();
   CHECK(bad == 0);
   CHECK(taken > 0);
+}
+
+TEST_CASE("rings: C3's triple buffer gives the newest value once, and never a torn one") {
+  Latest<en::proto::RenderFeed> l;
+  en::proto::RenderFeed out;
+  CHECK_FALSE(l.take(out));
+  for (std::uint64_t seq = 1; seq <= 3; ++seq) {
+    en::proto::RenderFeed f;
+    f.seq = seq;
+    f.camera_ok = true;
+    l.publish(f);
+  }
+  REQUIRE(l.take(out));
+  CHECK(out.seq == 3);  // the newest
+  CHECK_FALSE(l.take(out));  // once
+  CHECK(out.seq == 3);
+  CHECK(l.published() == 3);
+  // A writer publishing values whose every field holds its sequence number, and a reader taking: every value it takes
+  // is whole and newer than the one before.
+  struct Pair {
+    std::uint64_t a = 0;
+    std::array<std::uint64_t, 32> b{};
+  };
+  Latest<Pair> p;
+  std::atomic<bool> done{false};
+  std::thread writer([&] {
+    for (std::uint64_t n = 1; n <= 20000; ++n) {
+      Pair v;
+      v.a = n;
+      v.b.fill(n);
+      p.publish(v);
+    }
+    done.store(true);
+  });
+  std::uint64_t last = 0;
+  std::uint64_t taken = 0;
+  bool whole = true;
+  bool newer = true;
+  Pair v;
+  for (;;) {
+    const bool finished = done.load();
+    if (p.take(v)) {
+      ++taken;
+      for (const std::uint64_t x : v.b) whole = whole && x == v.a;
+      newer = newer && v.a > last;
+      last = v.a;
+    } else if (finished) {
+      break;
+    }
+  }
+  writer.join();
+  CHECK(whole);
+  CHECK(newer);
+  CHECK(taken >= 1);
+  CHECK(last == 20000);
 }
 
 TEST_CASE("rings: the logger's ring from four threads keeps every line it accepts, and counts what it drops") {

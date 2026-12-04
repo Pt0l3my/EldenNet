@@ -31,7 +31,8 @@ constexpr std::array<const char*, 8> kStates = {"fresh",        "after_godrick",
 
 // The NPC §3.6 rendering of Kalé's block 5b at after_radahn: his tie lines, then the world stage's (MEM §12.6).
 constexpr const char* kStarTie = "Something came down out of the sky and shook the land. Nobody on the road can say what it means.";
-constexpr const char* kCastleTie = "Travellers off the castle road say its lord is dead and his soldiers are left without a master.";
+constexpr const char* kCastleTie =
+    "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead.";
 constexpr const char* kGeneral = "The red general who held the eastern wastes has fallen at last.";
 constexpr const char* kTree = "The great tree has gone up in flames.";
 
@@ -146,6 +147,11 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK(w.knowledge.watch(Realm::Eval, 1).ids.empty());
   REQUIRE(w.knowledge.catalogue().find("kale.howl_told").has_value());
   CHECK(w.knowledge.catalogue().flags[*w.knowledge.catalogue().find("kale.howl_told")].id == 0);  // unresolved
+  // Every stage with a boss names the one who fell, for block 8's template (WHY 802); a stage without one, none.
+  for (const WorldStage& s : w.knowledge.stages()) {
+    CAPTURE(s.id);
+    CHECK(s.fallen.empty() == s.boss.empty());
+  }
 }
 
 TEST_CASE("the pilot loads with every strict check and lint clean: no error, no warning, blocks 2 and 4 within their caps") {
@@ -323,9 +329,13 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
                  "world_stage[1].when: a world stage's when uses outcome flags and world() only (W1)"));
   CHECK(has_part(build_errors("world/stages.toml", "when    = \"boss('rennala')\"", "when    = \"world('queen_fallen')\""),
                  "reads itself in a cycle"));
+  CHECK(has_part(build_errors("world/stages.toml", "short   = \"a star come down out of the sky\"",
+                              "short   = \"a star come down out of the sky\"\nfallen  = \"the one who fell from it\""),
+                 "world_stage[3].fallen: needs the stage's boss"));
+  CHECK(has_part(build_errors("world/stages.toml", "places  = [\"castle\", \"cliffs\", \"stormveil\"]",
+                              "places  = [\"castle\", \"harbour\"]"),
+                 "world_stage[0].places: each a topic or a word of the short"));
   CHECK(has_part(build_errors(kale, "at = \"limgrave\"", "at = \"the_moon\""), "stages[0].at: names no region"));
-  CHECK(has_part(build_errors(kale, "item    = \"w:star_fallen\"", "item    = \"w:sky_fallen\""),
-                 "awareness.tie[0].item: names no world stage"));
   CHECK(has_part(build_errors("identity/personas.toml", "base = 4700", "base = 4720"),
                  "persona.flag_block: must agree with the catalogue's block"));
   CHECK(has_part(build_errors("flags/catalog.toml", "verified = false\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]",
@@ -468,6 +478,59 @@ TEST_CASE("the behaviour settings: defaults, bounds, and the core keeping the ol
   CHECK_FALSE(core.behaviour().features.chat);
   CHECK(core.set_behaviour(b) == std::optional<std::string>("range.fight_m"));
   CHECK_FALSE(core.behaviour().features.chat);  // the old stays
+}
+
+TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their defaults and bounds (ARCH §11.5)") {
+  const Behaviour d;
+  CHECK(d.pacing.gap_s == 2.5f);
+  CHECK(d.pacing.group_gap_s == 8.0f);
+  CHECK(d.pacing.window_s == 60);
+  CHECK(d.pacing.fight_max == 6);
+  CHECK(d.pacing.idle_max == 2);
+  CHECK(d.pacing.talk_max == 4);
+  CHECK(d.autonomy.enabled);
+  CHECK(d.autonomy.period_s == 120);
+  CHECK(d.pools.max_jobs_per_session == 60);
+  CHECK(d.allow.empty());
+  // NPC §9.1's catalogue: every id but autonomy, on, with its cooldown.
+  CHECK(kReactionIds.size() == 20);
+  CHECK(d.reactions.at(Reaction::Engaged) == ReactionSetting{true, 20});
+  CHECK(d.reactions.at(Reaction::PlayerFell) == ReactionSetting{true, 0});
+  CHECK(d.reactions.at(Reaction::StatusPlea) == ReactionSetting{true, 45});
+  CHECK(d.reactions.at(Reaction::Idle) == ReactionSetting{true, 90});
+  CHECK(d.reactions.at(Reaction::GreetPlayer) == ReactionSetting{true, 600});
+  CHECK(d.reactions.at(Reaction::SawVictory) == ReactionSetting{true, 600});
+  CHECK(reaction_of("greet_npc") == Reaction::GreetNpc);
+  CHECK_FALSE(reaction_of("autonomy").has_value());
+  CHECK_FALSE(check_behaviour(d).has_value());
+  const auto out = [](auto&& change) {
+    Behaviour b;
+    change(b);
+    return check_behaviour(b).value_or("");
+  };
+  CHECK(out([](Behaviour& b) { b.pacing.gap_s = 0.4f; }) == "pacing.gap_s");
+  CHECK(out([](Behaviour& b) { b.pacing.group_gap_s = 31.0f; }) == "pacing.group_gap_s");
+  CHECK(out([](Behaviour& b) { b.pacing.window_s = 29; }) == "pacing.window_s");
+  CHECK(out([](Behaviour& b) { b.pacing.fight_max = 21; }) == "pacing.fight_max");
+  CHECK(out([](Behaviour& b) { b.pacing.idle_max = 9; }) == "pacing.idle_max");
+  CHECK(out([](Behaviour& b) { b.pacing.talk_max = 13; }) == "pacing.talk_max");
+  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::Idle).cooldown_s = 21601; }) == "reactions.idle.cooldown_s");
+  CHECK(out([](Behaviour& b) { b.autonomy.period_s = 29; }) == "autonomy.period_s");
+  CHECK(out([](Behaviour& b) { b.pools.max_jobs_per_session = 601; }) == "pools.max_jobs_per_session");
+  CHECK(out([](Behaviour& b) { b.allow["kind:unknown"] = AllowSet{}; }) == "allow.(a key of the wrong form)");
+  CHECK(out([](Behaviour& b) { b.pacing.idle_max = 0; b.pools.max_jobs_per_session = 0; }).empty());
+  // The forms an allow table's key takes.
+  for (const char* key : {"kind:creature", "kind:boss", "card:vulgar_militia", "persona:kale", "character:a_b",
+                          "mine:x1", "named:523010000", "creature:troll", "merchant:nomadic", "summon:spirit",
+                          "boss", "invader", "mount"}) {
+    CAPTURE(key);
+    CHECK(allow_key_form(key));
+  }
+  for (const char* key : {"kind:unknown", "kind:dragon", "unknown", "card:", "named:kale", "Card:x", "persona:Kale",
+                          "type:card", "card:a:b"}) {
+    CAPTURE(key);
+    CHECK_FALSE(allow_key_form(key));
+  }
 }
 
 namespace {

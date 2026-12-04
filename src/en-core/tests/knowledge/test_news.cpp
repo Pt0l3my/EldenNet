@@ -46,6 +46,9 @@ World world() {
   files.push_back(ContentFile{"personas/test_stake.toml",
                               std::string(test_file("tests/fixtures/personas/test_stake.toml")),
                               ContentOrigin::Override});
+  files.push_back(ContentFile{"knowledge/npcs/test_stake.toml",
+                              std::string(test_file("tests/fixtures/personas/test_stake.knowledge.toml")),
+                              ContentOrigin::Override});
   auto pack = load_content(files);
   REQUIRE_MESSAGE(pack.has_value(), (pack ? std::string() : describe(pack.error().front())));
   auto k = Knowledge::build(*pack);
@@ -181,4 +184,47 @@ TEST_CASE("W5 and W7: the cue's four strings with every short, each clause with 
   bad = kCueStrings;
   bad[3] = "On your mind: {short}, which the Tarnished brought.";
   CHECK(lint_cue_strings(bad, shorts).front().find("W7") != std::string::npos);
+}
+
+TEST_CASE("the news cue's cooldown is the player's reactions.news.cooldown_s (O30; v0.4), no longer a constant") {
+  // The first row of the cue table that cues an item with nothing cued before: cued 90 s of play ago, the item is cued
+  // again under a 60 s cooldown and skipped under 120 s.
+  const World w = world();
+  auto parsed = toml::parse(test_file("tests/knowledge/cues.toml"));
+  REQUIRE(parsed);
+  bool tried = false;
+  for (auto&& [state_name, by_persona] : parsed.table()) {
+    if (!by_persona.is_table() || tried) continue;
+    for (auto&& [persona_id, variants] : *by_persona.as_table()) {
+      for (auto&& [variant, node] : *variants.as_table()) {
+        const toml::table& row = *node.as_table();
+        if (tried || row.contains("cued") || row.contains("claims")) continue;
+        const std::size_t p = w.persona(persona_id.str());
+        const FlagState fs = state(w, std::string(state_name.str()));
+        const WorldView view = w.knowledge.derive(fs);
+        NewsRecord r = record(w, p, row["prior"].value_or(std::string("none")), row["met_h"].value_or(0.0));
+        if (const auto aw = w.pack.personas[p].record.find("awareness"); aw != w.pack.personas[p].record.end()) {
+          r.temperament = aw->value("news", std::string("plain"));
+        }
+        const std::optional<Cue> first = w.knowledge.cue(p, fs, view, r);
+        if (!first) continue;
+        tried = true;
+        r.cued.emplace_back(first->item, kNow - 90'000);
+        r.cooldown_ms = 60'000;
+        const std::optional<Cue> short_wait = w.knowledge.cue(p, fs, view, r);
+        REQUIRE(short_wait.has_value());
+        CHECK(short_wait->item == first->item);
+        r.cooldown_ms = 120'000;
+        const std::optional<Cue> long_wait = w.knowledge.cue(p, fs, view, r);
+        CHECK((!long_wait || long_wait->item != first->item));
+      }
+    }
+  }
+  CHECK(tried);
+  // The core hands the conversation the player's value, in milliseconds of play.
+  Behaviour b;
+  CHECK(b.reactions.at(Reaction::News).cooldown_s == 60);
+  b.reactions.at(Reaction::News).cooldown_s = 21601;
+  CHECK(check_behaviour(b) == std::optional<std::string>("reactions.news.cooldown_s"));
+  CHECK(ConversationWorld{}.news_cooldown_ms == 60000);
 }

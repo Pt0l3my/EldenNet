@@ -639,7 +639,8 @@ SlotBudget default_budget(std::string_view slot) {
   if (slot == kSelftest) return {32, 0.0, milliseconds(10000), milliseconds(10000), milliseconds(20000), 0, 1};
   if (slot == kDraft) return {500, 0.7, milliseconds(20000), milliseconds(20000), milliseconds(60000), 0, 1};
   if (slot == kDecisions) return {100, 0.0, milliseconds(1500), milliseconds(3000), milliseconds(5000), 0, 2};
-  return {140, 0.8, milliseconds(6000), milliseconds(10000), milliseconds(20000), 0, 1};  // dialogue
+  // Dialogue: 180 tokens since O181 (140 before), for the reply's Recall line first (about 20) and room to spare.
+  return {180, 0.8, milliseconds(6000), milliseconds(10000), milliseconds(20000), 0, 1};
 }
 
 const ProviderConfig* Config::provider(std::string_view id) const {

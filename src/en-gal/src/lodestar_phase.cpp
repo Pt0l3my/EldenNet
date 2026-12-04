@@ -61,7 +61,7 @@ struct PhaseScan::Impl {
   };
   struct Summary {
     std::uint32_t passes = 0, absent = 0, phase = 0, copied = 0;
-    std::array<std::uint32_t, kPhases> copies_by{}, once_by{};
+    std::array<std::uint32_t, kPhases> copies_by{}, once_by{}, overtaken_by{}, late_by{};
     std::array<Told, kMaxPatterns> patterns{};
     std::array<TargetTold, kMaxTargets> targets{};
   };
@@ -79,7 +79,7 @@ struct PhaseScan::Impl {
   std::uint32_t read_now = 0;
   std::uint64_t next_due_us = 0;
   std::uint32_t passes = 0, absent = 0;
-  std::array<std::uint32_t, kPhases> copies_by{}, once_by{};
+  std::array<std::uint32_t, kPhases> copies_by{}, once_by{}, overtaken_by{}, late_by{};
   std::atomic<std::uint32_t> marks{0};
   std::atomic<std::uint64_t> mark_us{0};
   mutable std::mutex mutex;
@@ -249,6 +249,8 @@ struct PhaseScan::Impl {
     s.phase = phase_now;
     s.copies_by = copies_by;
     s.once_by = once_by;
+    s.overtaken_by = overtaken_by;
+    s.late_by = late_by;
     s.copied = 0;
     for (std::size_t i = 0; i < kept.size(); ++i) {
       const Kept& k = kept[i];
@@ -352,8 +354,19 @@ bool PhaseScan::step(const proto::GameThread& gt, GuardedReader& reader, std::ui
         break;
       }
       case Step::Target: {
-        // The tester has moved on: what is left of this pass would be folded into the wrong phase.
-        if (m.marks.load(std::memory_order_acquire) - 1 != m.phase_now && m.phase_now != kPhases - 1) return finish();
+        // The tester has moved on: what is left of this pass would be folded into the wrong phase. The pass ends
+        // here and is counted as overtaken.
+        if (m.marks.load(std::memory_order_acquire) - 1 != m.phase_now && m.phase_now != kPhases - 1) {
+          if (m.target_now < m.kept.size()) ++m.overtaken_by[m.phase_now];
+          return finish();
+        }
+        // Or is about to: a pass still under way kPassEndUs after its phase's mark copies no more (the tester's
+        // tasks hold a state for twelve seconds, and may leave it before the next mark is given). Counted as late.
+        if (m.target_now < m.kept.size() &&
+            now_us - std::min(now_us, m.mark_us.load(std::memory_order_acquire)) > kPassEndUs) {
+          ++m.late_by[m.phase_now];
+          return finish();
+        }
         if (m.target_now >= m.kept.size()) return finish();
         Impl::Kept& k = m.kept[m.target_now];
         const std::uint8_t slot = k.slot_of[m.phase_now];
@@ -399,6 +412,8 @@ PhaseFound PhaseScan::found() const {
   out.targets_copied = s.copied;
   out.copies_by.assign(s.copies_by.begin(), s.copies_by.end());
   out.once_by.assign(s.once_by.begin(), s.once_by.end());
+  out.overtaken_by.assign(s.overtaken_by.begin(), s.overtaken_by.end());
+  out.late_by.assign(s.late_by.begin(), s.late_by.end());
   // The targets told: the named ones that were copied (a static with a number, the player, its parts), and any
   // with a hit. A hit's `target` is its place in this list.
   std::vector<std::uint32_t> place(m.kept.size(), ~0u);

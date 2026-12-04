@@ -1,0 +1,83 @@
+# Invented fixture knowledge (tests only, never shipped): a toll-warden that exists in no game, a character with no
+# stage track. Our own words.
+schema = 1
+npc    = "test_tollwarden"
+drafted = "hand"
+review  = "fixture"
+
+# Its trade, at every state, with a part that any one of two pieces of news opens.
+[[segment]]
+id        = "post"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 80
+text      = "The toll at the bridge is two coins for a traveller and four for a cart."
+  [[segment.part]]
+  id      = "slack"
+  when    = ["knows('castle_fallen')", "knows('queen_fallen')"]
+  spoiler = 1
+  text    = "Since word of a great fall came down the road, fewer carts pay the toll."
+
+# The bridge it keeps: a link to the library, every part as it opens.
+[[segment]]
+id        = "bridge"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.things.test_bridge.toll_bridge", "lore.peoples.tollfolk.wardens#trade"]
+
+# Its own view of the watch once it has the news, in the library unit's place (O180): mistaken, and held as belief.
+[[segment]]
+id        = "watch_view"
+when      = ["knows('castle_fallen')"]
+certainty = "belief"
+spoiler   = 1
+topics    = ["watch", "guard"]
+over      = "lore.things.test_bridge.toll_bridge#watch"
+text      = "The castle's men will be back on the bridge before the season turns."
+
+# Talk of the road: linked as rumour, each unit as the library and this segment both allow.
+[[segment]]
+id        = "talk"
+when      = ["true"]
+certainty = "rumour"
+priority  = 30
+link      = ["lore.things.test_bridge.gully_ford", "lore.history.test_age.burning",
+             "lore.figures.strangers.waiting_stranger"]
+
+[[segment]]
+id    = "keeper"
+block = "self"
+when  = ["true"]
+text  = "You have kept the toll at the bridge since before its gate was mended."
+  [[segment.part]]
+  id      = "doubt"
+  when    = ["knows('castle_fallen')"]
+  spoiler = 1
+  text    = "With the castle masterless, you no longer know whom the toll is for."
+
+# What a tie gives today (MEM §12.2): its own line for a piece of the land's news, and a tie to a track.
+[[segment]]
+id      = "star"
+block   = "news"
+when    = ["true"]
+news    = "w:star_fallen"
+spoiler = 1
+text    = "A star came down beyond the hills, and no cart crossed the bridge that day."
+
+[[segment]]
+id        = "stranger_road"
+block     = "news"
+when      = ["true"]
+news      = "q:test_stake"
+from      = "castle_news"
+certainty = "rumour"
+spoiler   = 1
+
+# Told only to one it has come to know (proposal 0008): from the third talk, and never to one who has struck it.
+[[segment]]
+id        = "back_way"
+when      = ["met >= 2 && !(attacked >= 1)"]
+certainty = "fact"
+topics    = ["back way", "footbridge"]
+text      = "A footbridge below the mill crosses the gully, and no one asks a toll there."

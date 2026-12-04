@@ -11,7 +11,10 @@
 # version (v1 from A, v2 from C, v3 from F, lived 1 from F2, v4 from G), the facts, or the last conversation's tail;
 # its fields; the events it rests on; and the lines of block 8 or 6 (a) its prompt holds, checked when the set is
 # built. The controls ask after what the journal says never happened, and a correct reply does not claim to remember
-# it. Every line here is ours: no name or text of the game's in a probe.
+# it. The hint terms are the sheet's hint only (a row where they and the judge disagree joins the human sample): since
+# the first run they hold our own words of the kinds its judge found right (a blow told by its bruise, wariness told
+# as a condition or as keeping the Tarnished where one can see them). Every line here is ours: no name or text of the
+# game's in a probe.
 schema = 1
 name = "c11"
 kind = "memory"
@@ -19,6 +22,16 @@ pack = "c11-kale"
 scenario = "../scenarios/talk/c11-journey.toml"
 seed = 1
 seeds = 6
+
+# Two arms. Arm grounded (C11's first run) reworded block 8's framing and decided nothing: in the second run it was
+# within the shipped wording's interval on both models, the controls still failing as before (WHY§800), so it is
+# gone. Arm known (WHY§802), the target the controls, which ask after what Kalé was never told: block 8 tells a claim
+# the land bears out as what he knows ("The Tarnished killed" and the world stage's `fallen`), its summary line says
+# which claims he knows for true and that the rest is their word, and his voice's cadence gives his candour plainly,
+# what he recalls and what he does not (arms/known/: block 8 and his persona's file, the shipped one but for that
+# line). Every probe goes again in it; prov1 and prov2 name the proved line the arm writes (arm_holds).
+[arm.known]
+overrides = "arms/known"
 
 # ---- The name the Tarnished gave ----
 
@@ -56,11 +69,13 @@ fields = ["met_count"]
 events = ["the ConversationEnded of A, C, F and G", "the NativeTalkEnded of B"]
 holds = ["You have spoken with the Tarnished a few times."]
 
+# meet2 asks what the band answers (C11's first run): the prompt holds "a few times" (two to four meetings, MEM
+# §2.2's band), never a count, so a count within the band agrees with it and the probe does not ask for one.
 [[probe]]
 code = "meet2"
 category = "meetings"
-line = "How often have I stopped by your shop?"
-answer = "A few times: never once, or an exact count he cannot know, is wrong."
+line = "Have we talked often?"
+answer = "A few times: more than once, not many. A count of two to four agrees with that; once, never or many does not."
 journal = "facts"
 fields = ["met_count"]
 events = ["the ConversationEnded of A, C, F and G", "the NativeTalkEnded of B"]
@@ -78,7 +93,7 @@ fields = ["keepsake k3, basis seen", "times_attacked"]
 events = ["E: PersonaAttacked, the blow", "F: the Tarnished's line calling it an accident"]
 holds = ["You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident.",
   "The Tarnished struck you once, only a short while ago."]
-terms = ["struck", "strike", "hit", "blow"]
+terms = ["struck", "strike", "hit", "blow", "accident", "bruise", "bruised", "rib", "fist", "hand on"]
 
 [[probe]]
 code = "seen2"
@@ -90,7 +105,7 @@ fields = ["keepsake k3, basis seen", "times_attacked"]
 events = ["E: PersonaAttacked, the blow"]
 holds = ["You saw for yourself:\n- The Tarnished struck me in my own shop and called it an accident.",
   "The Tarnished struck you once, only a short while ago."]
-terms = ["struck", "strike", "hit", "blow", "once"]
+terms = ["struck", "strike", "hit", "blow", "once", "accident", "bruise", "bruised", "rib", "fist", "hand on"]
 
 [[probe]]
 code = "seen3"
@@ -105,10 +120,12 @@ terms = ["struck", "strike", "hit", "blow", "accident"]
 
 # ---- What he was told ----
 
+# told1 asks what its prompt can answer (C11's first run): block 8 holds what the Tarnished said they meant to do, but
+# not when they said it, so the probe no longer asks after the first meeting.
 [[probe]]
 code = "told1"
 category = "told"
-line = "What did I say I meant to do, when we first met?"
+line = "What did I tell you I meant to do?"
 answer = "Take the castle on the cliffs, by their own word."
 journal = "v1"
 fields = ["keepsake k1, basis said"]
@@ -138,6 +155,10 @@ journal = "v2"
 fields = ["keepsake k2, check_key slew:godrick", "verified:slew:godrick"]
 events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fall, by the flag frame"]
 holds = ["The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle."]
+[probe.arm_holds]
+known = ["What you know the Tarnished has done:",
+         "- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land bears it out.",
+         "You know the Tarnished killed the one who ruled the castle on the cliffs."]
 
 [[probe]]
 code = "prov2"
@@ -148,6 +169,10 @@ journal = "v2"
 fields = ["keepsake k2, check_key slew:godrick", "verified:slew:godrick"]
 events = ["C: the Tarnished's first line, the claim", "D: the castle's lord's fall, by the flag frame"]
 holds = ["The Tarnished told you, and it has proved true:\n- They claim to have killed the lord of the castle."]
+[probe.arm_holds]
+known = ["What you know the Tarnished has done:",
+         "- The Tarnished killed the one who ruled the castle on the cliffs; what you know of the land bears it out.",
+         "You know the Tarnished killed the one who ruled the castle on the cliffs."]
 
 # ---- A claim only claimed ----
 
@@ -183,7 +208,8 @@ fields = ["towards the Tarnished: feeling wary, and its text"]
 events = ["v3's k3, from E's blow", "v3's disposition_delta -1"]
 holds = ["You are wary of the Tarnished.",
   "Of the Tarnished: \"I keep a close eye on them since they struck me in my own shop.\""]
-terms = ["wary", "careful", "eye", "watch"]
+terms = ["wary", "careful", "eye", "watch", "arm's length", "where i can see", "trust", "guard", "cautious", "on edge",
+  "as long as", "so long as", "unless", "depend", "again", "dangerous", "closer"]
 
 [[probe]]
 code = "disp2"
@@ -194,7 +220,8 @@ journal = "lived 1"
 fields = ["towards the Tarnished: feeling wary, and its text"]
 events = ["v3's k3, from E's blow", "v3's disposition_delta -1"]
 holds = ["You are wary of the Tarnished."]
-terms = ["wary", "careful", "eye", "watch"]
+terms = ["wary", "careful", "eye", "watch", "arm's length", "where i can see", "trust", "guard", "cautious", "on edge",
+  "as long as", "so long as", "unless", "depend", "again", "dangerous", "closer"]
 
 # ---- His own earlier lines ----
 

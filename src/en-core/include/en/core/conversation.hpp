@@ -155,6 +155,8 @@ struct ConversationWorld {
   const KnowledgeView* knowledge = nullptr;
   bool chat = true;
   bool self_awareness = true;
+  // `reactions.news.cooldown_s` in milliseconds of play (O30; behaviour.hpp): an item cued within it is not cued again.
+  std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
   std::string_view chat_held;
   // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).
@@ -165,6 +167,15 @@ struct ConversationWorld {
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
   const FlagState* flags = nullptr;
+  // Target rule 0 (NPC §5.2, §5.9; v0.4 slice 4): a persona's line addressed to the Tarnished that showed within the
+  // last 10 s. While it may be answered the hint reads "Answer", and the talk key opens a conversation with its speaker
+  // (`opened_by = Npc(line)`), the line its first NPC turn in block 6.
+  struct Answer {
+    proto::ChrHandle speaker;
+    std::string text;
+    std::uint32_t line = 0;
+  };
+  std::optional<Answer> answer;
 };
 
 struct ConversationInput {
@@ -178,13 +189,15 @@ struct ConversationInput {
 // the reply each is for and its speaker as the Tarnished sees them (the speaker card's name, SP3); and a reply whose
 // answer a check withheld (the lint's deflection: the persona's own line shows in its place, so the model's did not).
 struct CallNote {
-  enum class What : std::uint8_t { Sent, Withheld };
+  // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone.
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine };
   What what = What::Sent;
-  proto::RequestId request = 0;  // Sent: the request
+  proto::RequestId request = 0;  // Sent and RecallLine: the request
   proto::ConvId conv = 0;
   proto::ReplyId reply = 0;
   std::string slot;              // Sent: the request's slot
   std::string speaker;           // Sent: as shown
+  std::string text;              // RecallLine: its text (never shown, stored or committed)
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };

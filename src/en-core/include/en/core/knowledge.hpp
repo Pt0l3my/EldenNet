@@ -40,6 +40,7 @@
 #include "en/core/content.hpp"
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
+#include "en/core/units.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/snapshot.hpp"
 
@@ -114,6 +115,9 @@ struct WorldStage {
   std::string short_text;
   std::string line;
   std::vector<std::string> topics;
+  // A stage with a boss: the one who fell, a noun phrase in our own words by place and deed ("the one who ruled
+  // ..."), for block 8's template to tell a proved slew:<boss> claim as known (MEM §2.5, §12.7; WHY§802). Empty: none.
+  std::string fallen;
   std::size_t source_line = 0;
 };
 
@@ -131,12 +135,11 @@ struct Track {
   std::vector<TrackStep> steps;
 };
 
-// ---- A persona's awareness (MEM §12.2; NPC §3.1), as the record holds it ----
+// ---- A persona's awareness (MEM §12.2; NPC §3.1): a tie, as a `news` segment of its knowledge file gives it ----
 
 struct Tie {
   std::string item;                     // "w:<id>" or "q:<track>"
   std::optional<Certainty> certainty;   // a certainty adds the Tie path; none: prominence and its own line only
-  std::string when;                     // empty: always (Unlock mode, MEM §6.4)
   std::string from;                     // a track tie's earliest step
   std::string line;                     // a world-stage tie's own line
   std::uint8_t spoiler = 0;
@@ -192,6 +195,23 @@ struct Seen {
   Certainty certainty = Certainty::Rumour;
 };
 
+// What an NPC remembers of the Tarnished, as a memory criterion reads it (proposal 0008; O188 to O190): four of the
+// facts the engine folds from what the NPC perceived (facts.hpp), taken once when a conversation opens and held to
+// its end. With no memory to read every count is 0 (O189): the NPC meets a stranger. `favour` is the reading of the
+// lints and the goldens: each memory term reads in the unit's favour whatever the counts, since such a term only
+// narrows and never opens a spoiler (0008 §3 rule 2).
+struct Recall {
+  std::uint32_t met = 0;       // met_count: earlier occasions they have spoken
+  std::uint32_t attacked = 0;  // times_attacked: the Tarnished has struck this NPC
+  std::uint32_t beside = 0;    // fought_beside: they have fought on the same side
+  std::uint32_t saw_fall = 0;  // seen_player_die: the NPC has watched the Tarnished fall
+  bool favour = false;
+
+  friend bool operator==(const Recall&, const Recall&) = default;
+};
+// The reading in the unit's favour: an upper bound on what any memory opens.
+inline constexpr Recall kRecallFavour{0, 0, 0, 0, true};
+
 // One persona's grounding at its active stage: its known set, and block 5b's lines (MEM §12.6).
 struct Grounding {
   std::size_t stage = 0;
@@ -214,11 +234,18 @@ struct KnowledgeView {
 
 // What Knowledge compiles (knowledge.cpp): a predicate as a program in postfix order, and each persona's stages and ties.
 struct KnowledgeOp {
-  enum class Code : std::uint8_t { Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or };
+  enum class Code : std::uint8_t {
+    Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since, Recall
+  };
   Code code = Code::Const;
   std::uint32_t a = 0;  // Const: 0 or 1; Flag: the alias; Runes, Journey: n; Region: the region; Stage: its program;
-                        // World: the world stage
+                        // World, Knows: the world stage; During, Since: a stage of the file's own persona; Recall: n
+                        // in its low 24 bits, which count in the next two (kRecallWhich), and bit 26 set when the
+                        // term stands under an odd number of `!`
 };
+inline constexpr std::uint32_t kRecallCountMask = 0xFFFFFF;
+inline constexpr std::uint32_t kRecallWhichShift = 24;
+inline constexpr std::uint32_t kRecallNegated = 1u << 26;
 
 struct KnowledgePersona {
   std::string id;
@@ -230,15 +257,29 @@ struct KnowledgePersona {
     std::string hears;     // inherited: all | sky | none
     std::string road;      // inherited
     std::string heard;     // its line for other personas' ties (never inherits)
-    std::vector<std::string> knows;  // inherited, replaced when given
   };
   std::vector<StageInfo> stages;
   std::vector<std::string> home;
   struct TieInfo {
     Tie tie;
-    std::optional<std::size_t> when;  // its program; none: always
+    // The `news` segment that gives it (proposal 0006 §4.1, by = "tie"), and its criteria: any one makes it active,
+    // each with the highest spoiler it reads.
+    std::string segment;
+    std::vector<std::size_t> any;
+    std::vector<std::uint8_t> reads;
   };
   std::vector<TieInfo> ties;
+  // A `news` segment with by = "own": the Own path for a world stage while its criteria hold, as a stage's `knows`
+  // gives it, with the segment's own line when it has one.
+  struct OwnInfo {
+    std::string item;
+    std::string segment;
+    std::vector<std::size_t> any;
+    std::vector<std::uint8_t> reads;
+    std::uint8_t spoiler = 0;
+    std::string line;
+  };
+  std::vector<OwnInfo> owns;
 };
 
 // A known item with what block 5b needs of it: whether an active tie covers it (with or without a certainty), its rank,
@@ -249,6 +290,7 @@ struct KnownLine {
   int rank = 0;
   std::string line;
   std::vector<std::string> supersedes;
+  std::vector<std::string> segments;  // the `news` segments of its own file that give it (0006 §4.1), in file order
 };
 
 // News since the last meeting (MEM §12.6, §12.13; v0.3): what the store recorded of the persona, which the since-line
@@ -259,7 +301,7 @@ struct NewsRecord {
   std::vector<std::pair<std::string, std::int64_t>> cued;  // world_cued: [item, pt of its last cue]
   std::vector<std::string> told_bosses;     // each b of a proved slew:b keepsake rendered in this prompt's block 8
   std::int64_t pt_now = 0;
-  std::int64_t cooldown_ms = 60000;         // reactions.news.cooldown_s (O30)
+  std::int64_t cooldown_ms = 60000;         // reactions.news.cooldown_s (O30), the player's: the conversation sets it
   std::string temperament = "plain";        // awareness.news: close | plain | eager
 };
 
@@ -275,6 +317,85 @@ inline constexpr std::size_t kKnownMax = 24;         // MEM §12.5
 inline constexpr std::size_t kStandingLinesMax = 4;  // MEM §12.6
 inline constexpr std::size_t kStandingTokensMax = 200;
 
+// How one level's criteria stand for an NPC at a state (proposal 0006 §4.4): each criterion in three values, which of
+// them open the level (True, and by MEM §7.4 on its own where the spoiler asks: O173), and how surely the level is
+// held at most: the surest among the criteria that hold, each no surer than the NPC holds the news it reads.
+struct CriteriaView {
+  std::vector<Tri> each;
+  std::vector<bool> holds;
+  bool open = false;             // any one holds (Unlock mode: only True opens)
+  std::optional<Certainty> cap;  // none: the criteria that hold read no news, and cap nothing
+
+  friend bool operator==(const CriteriaView&, const CriteriaView&) = default;
+};
+
+// A unit of knowledge open for an NPC at a state (proposal 0006 §5): a segment's own text or part, or a library entry's
+// part it links, with the version that holds. Its id is `<segment>` or `<segment>#<part>` for its own, and the library
+// reference (`lore.<...>` or `lore.<...>#<part>`) for a linked one; ids never reach a prompt.
+struct OpenUnit {
+  std::string id;
+  std::string via;                     // the segment that gives it
+  UnitBlock block = UnitBlock::Known;  // known: block 7; self: block 3; news: block 5b, through known(P)
+  UnitMode mode = UnitMode::Topic;
+  std::optional<Certainty> certainty;  // known: the segment's, no surer than the news the library's criteria read
+  std::uint8_t priority = 50;
+  std::uint8_t spoiler = 0;            // effective: the highest along its chain
+  int version = -1;                    // which of its part's versions is given; -1: the part has one text
+  std::string text;
+  std::vector<std::string> topics;
+  std::vector<std::string> lexicon;
+  bool ephemeral = false;
+  bool library = false;                // a linked unit
+
+  friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
+};
+
+// One line of block 7's knowledge for a turn (MEM §5.4, §5.5; proposal 0006 §5): an open `known` unit that is always
+// shown or that the talk touches, or a known news item block 5b has no room for whose topics the talk touches (a world
+// topic offer, MEM §12.6). Its id never reaches a prompt: it goes to `shown_context`.
+struct KnowledgeLine {
+  std::string id;        // a unit's id; a news item's ("w:<id>", "q:<track>.<step>") for an offer
+  Certainty certainty = Certainty::Fact;
+  std::string text;
+  bool topic = false;    // chosen by topic: the trim takes these, the last first; an `always` line is never trimmed
+  bool offer = false;    // a world topic offer
+  int version = -1;      // a unit's version, as OpenUnit's
+  int score = 0;         // twice MEM §5.4's score (so a half is whole); 0 for an `always` line
+
+  friend bool operator==(const KnowledgeLine&, const KnowledgeLine&) = default;
+};
+
+inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
+inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
+
+// The talk a turn's selection reads (MEM §5.4). Nothing here opens a unit: a word of the Tarnished's only chooses
+// among what is open already.
+struct TurnTalk {
+  std::span<const std::string> player;      // the Tarnished's lines, oldest first, the last the one just sent; the
+                                            // newest three are read
+  std::string_view npc_last;                // the NPC's own last line
+  std::span<const std::string> shown_last;  // the ids of the last turn's lines
+  std::span<const std::string> offered;     // known items block 5b does not show (Grounding::offered)
+  std::string_view cued;                    // the item whose own line the cue shows: never offered beside it
+  std::size_t topic_slots = kTopicLinesMax; // one fewer when the cue's own line takes the first (MEM §12.13)
+};
+
+// knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never
+// rendered.
+struct TopicAlias {
+  std::vector<std::string> says;  // the words or phrases that stand for it
+  std::string topic;
+};
+inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
+inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
+
+// A profile with no stage track (a character, NPC §4.5): what Knowledge needs of it until the pack reads the index.
+struct KnowledgeSubject {
+  std::string id;
+  std::string at;                 // its region, when it has one
+  std::vector<std::string> home;  // as a persona's awareness.home
+};
+
 class Knowledge {
  public:
   Knowledge() = default;  // knows nothing: no catalogue, no world, no persona
@@ -283,13 +404,45 @@ class Knowledge {
   // each persona's stages' and ties'. Checks the catalogue's and the world's schemas, ids unique across world stages,
   // tracks and personas, the region keys, the personas' `at`, `home`, `knows` and tie items, and each row's
   // `flag_block` against the catalogue's block. Any error refuses (at most 64, then a count).
-  [[nodiscard]] static proto::Expected<Knowledge, std::vector<ContentError>> build(const ContentPack& pack);
+  // With them, the knowledge files (units.hpp): the lore library and each NPC's own file, read strictly. An NPC's file
+  // is a persona's of the pack or one of `characters` (a profile with no stage track: the pack has no index of them
+  // yet, so the caller names them).
+  [[nodiscard]] static proto::Expected<Knowledge, std::vector<ContentError>> build(
+      const ContentPack& pack, std::span<const KnowledgeSubject> characters = {});
 
   [[nodiscard]] const Catalogue& catalogue() const noexcept { return catalogue_; }
   [[nodiscard]] std::span<const Region> regions() const noexcept { return regions_; }
   [[nodiscard]] std::span<const WorldStage> stages() const noexcept { return stages_; }
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
+  [[nodiscard]] const KnowledgeFiles& knowledge_files() const noexcept { return files_; }
+  // What the build accepted and says so, in fixed words (file, line, key). What an author can fix is an error
+  // instead; what the player can change never refuses a load:
+  // - a tie to the track of a persona the player has turned off is inert while it is off (`unheld` false): the core
+  //   adds it to its content warnings, and `lint --knowledge` reports it (KN1);
+  // - a knowledge file for an NPC the content's index does not hold is left unread, as its persona file is, and an
+  //   entry's `about` naming none excludes no one (`unheld` true): an index laid over the shipped one does this, and
+  //   so does a slip in an id, so `lint --knowledge` warns (KN1) and the core says nothing.
+  struct Note {
+    ContentError at;
+    bool unheld = false;
+  };
+  [[nodiscard]] const std::vector<Note>& notes() const noexcept { return notes_; }
+  // An NPC's own lines for news items, whichever file gives them (a persona file's tie, a `news` segment by tie or by
+  // own): (item, line) pairs, the ties' first. For what shows an item in a prompt (the eval's probes).
+  [[nodiscard]] std::vector<std::pair<std::string, std::string>> news_lines(std::size_t subject) const;
+  // The NPCs knowledge is read for: the personas, by the pack's index, then the characters. known(), known_lines() and
+  // criteria() take a subject; a character has no stage track, hears everything and stands where it was named.
+  [[nodiscard]] std::size_t subjects() const noexcept { return personas_.size() + characters_.size(); }
+  [[nodiscard]] std::optional<std::size_t> subject(std::string_view id) const noexcept;
+  [[nodiscard]] std::string_view subject_id(std::size_t subject) const noexcept;  // empty past the last
+  // The land's own view, for criteria() alone: a reader that has every piece of news that holds, as fact. The lints
+  // read the library through it, since the library knows no NPC.
+  static constexpr std::size_t kLand = static_cast<std::size_t>(-1);
+  // What one criterion reads, through stage(), world() and knows(): its flags (indices of the catalogue's), and the
+  // world stages it names itself.
+  [[nodiscard]] std::vector<std::size_t> flags_read(const Criteria& c, std::size_t i) const;
+  [[nodiscard]] std::vector<std::size_t> stages_read(const Criteria& c, std::size_t i) const;
 
   // A flag state with no frame: every alias Unknown.
   [[nodiscard]] FlagState unread() const;
@@ -314,6 +467,46 @@ class Knowledge {
                                  std::span<const Seen> seen = {}) const;
   [[nodiscard]] KnowledgeView view(const FlagState& fs) const;
 
+  // One level's criteria (a `when` of the knowledge files, compiled by build) for a subject at a state, at the
+  // unit's effective spoiler: the highest along its chain.
+  [[nodiscard]] CriteriaView criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
+                                      std::uint8_t spoiler, std::span<const Seen> seen = {},
+                                      const Recall& recall = {}) const;
+  // Criterion `i` of `c` holds whatever the playthrough: it is `true`, or reads memory terms alone (0008 §3 rule 2:
+  // read in the unit's favour). KN5's chain rule counts such a criterion as no criterion.
+  [[nodiscard]] bool unconditional(const Criteria& c, std::size_t i) const;
+
+  // The units open for a subject at a state, in its file's order: each segment's own text and parts, then what it
+  // links. A unit is open when every level of its chain holds (the segment's criteria, its part's, the entry's, the
+  // entry's part's and the version's), each at the unit's effective spoiler; of a part's versions the last in file
+  // order that holds is given (O172), and with none the part is silent; a stand-in (`over`) hides the library unit it
+  // stands for while its own text is open (O180). Nothing here filters a reply: what is not open is not in the prompt.
+  // `recall` is what the NPC remembers of the Tarnished, for the memory terms of its own segments (proposal 0008).
+  [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                                 std::span<const Seen> seen = {}, const Recall& recall = {}) const;
+
+  // Block 7's knowledge lines for a turn (MEM §5.4, §5.5): at most four `always` units, by priority and then the
+  // file's order; then at most `talk.topic_slots` chosen by topic among the open `topic` units and the offered items
+  // that have topics and a line, by score, then the NPC's own text before the library's and the land's, then priority
+  // (an item's rank), then id. A term scores 2 in the Tarnished's newest line and 1 in the two before it or in the
+  // NPC's last; a line shown last turn adds a half. Deterministic: the same inputs give the same lines.
+  [[nodiscard]] std::vector<KnowledgeLine> knowledge_lines(std::size_t subject, const FlagState& fs,
+                                                           const WorldView& view, const TurnTalk& talk,
+                                                           std::span<const Seen> seen = {},
+                                                           const Recall& recall = {}) const;
+  // Block 3's later truths (0006 §5): the texts of the open `self` units, in the file's order, while they stay within
+  // kSelfWordsMax words together.
+  [[nodiscard]] std::vector<std::string> self_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                                    std::span<const Seen> seen = {}, const Recall& recall = {}) const;
+  // A unit's text by its id and version, as `shown_context` records them, for the memory job's C line; empty when the
+  // content no longer holds it.
+  [[nodiscard]] std::string unit_text(std::string_view npc, std::string_view id, int version) const;
+  [[nodiscard]] std::span<const TopicAlias> aliases() const noexcept { return aliases_; }
+  // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
+  [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
+  // An item's topics: a world stage's; a track step has none.
+  [[nodiscard]] std::span<const std::string> topics_of(std::string_view item) const;
+
   // An item's `short`, its boss (`slew:<boss>` links) and regions; empty when it names nothing.
   [[nodiscard]] std::string short_of(std::string_view item) const;
   // MEM §12.6: the items known now and absent from world_seen, in block 5b's selection order (own affairs, then tied,
@@ -336,6 +529,8 @@ class Knowledge {
 
  private:
   friend struct KnowledgeBuilder;
+  friend struct KnowledgeUnits;
+  [[nodiscard]] const KnowledgePersona* subject_at(std::size_t subject) const noexcept;
   [[nodiscard]] std::optional<std::size_t> step_of(std::string_view track, std::string_view step) const;
 
   Catalogue catalogue_;
@@ -346,7 +541,19 @@ class Knowledge {
   std::vector<std::size_t> stage_when_;             // per world stage: its program
   std::vector<std::vector<std::size_t>> step_when_;  // per track, per step
   std::vector<KnowledgePersona> personas_;
+  std::vector<KnowledgePersona> characters_;  // profiles with no stage track: one stage of the caller's naming
+  KnowledgeFiles files_;
+  std::vector<Note> notes_;
+  std::vector<TopicAlias> aliases_;
+  std::vector<std::string> public_lexicon_;
 };
+
+// MEM §5.4's matching, for the selection and its tests: a text's words (accents folded, lower case, punctuation as
+// spaces, a possessive's ending dropped), and whether `term` (a topic word, or several as one phrase) stands in them,
+// a plural `s` or `es` on either side aside, directly or through an alias.
+[[nodiscard]] std::vector<std::string> topic_words(std::string_view text);
+[[nodiscard]] bool topic_in(std::string_view term, std::span<const std::string> words,
+                            std::span<const TopicAlias> aliases = {});
 
 // The "you, now" line of block 9 (NPC §7.3; O35): the words after "You, now:", or empty when the persona is unhurt,
 // not fighting and not afflicted, so a calm prompt pays nothing. The wounds from its HP by DESIGN §5.5's bands (at 75,

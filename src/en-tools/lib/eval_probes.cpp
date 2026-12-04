@@ -8,10 +8,12 @@
 #include <map>
 #include <random>
 #include <sstream>
+#include <tuple>
 
 #include <toml.hpp>
 
 #include "en/core/core.hpp"
+#include "en/core/knowledge.hpp"
 #include "en/core/speech_lint.hpp"
 #include "en/llm/request.hpp"
 #include "en/proto/toml_check.hpp"
@@ -141,7 +143,7 @@ proto::Expected<ProbeSet, std::string> parse_probe_set(std::string_view text, co
   for (auto&& [k, v] : root) {
     const std::string key(k.str());
     const bool common = key == "schema" || key == "name" || key == "kind" || key == "pack" || key == "scenario" ||
-                        key == "seed" || key == "seeds" || key == "probe";
+                        key == "seed" || key == "seeds" || key == "probe" || key == "arm";
     const bool awareness_only = key == "truth" || key == "cues" || key == "fixture";
     if (!common && !(aware && awareness_only)) return proto::Unexpected{at(v, "an unknown key")};
   }
@@ -160,6 +162,27 @@ proto::Expected<ProbeSet, std::string> parse_probe_set(std::string_view text, co
   if (seeds < 1 || seeds > 10) return proto::Unexpected{std::string("seeds: 1 to 10")};
   set.seed = static_cast<int>(seed);
   set.seeds = static_cast<int>(seeds);
+  set.arms.push_back(X1Arm{std::string(kPositiveArm), std::nullopt});
+  if (const toml::node* arms = root.get("arm")) {
+    const toml::table* t = arms->as_table();
+    if (t == nullptr) return proto::Unexpected{at(*arms, "arm: a table of arms")};
+    for (auto&& [k, v] : *t) {
+      const std::string name(k.str());
+      const toml::table* a = v.as_table();
+      if (a == nullptr || !slug(name, 16, false) || name == kPositiveArm) {
+        return proto::Unexpected{at(v, "arm: each a table named by a slug of at most 16 characters, not positive")};
+      }
+      for (auto&& [ak, av] : *a) {
+        if (ak.str() != "overrides") return proto::Unexpected{at(av, "arm." + name + ": an unknown key")};
+      }
+      const std::string o = (*a)["overrides"].value_or(std::string());
+      const fs::path op(o);
+      if (o.empty() || op.is_absolute() || op.has_root_name()) {
+        return proto::Unexpected{at(v, "arm." + name + ".overrides: a folder, from the set's folder")};
+      }
+      set.arms.push_back(X1Arm{name, folder / op});
+    }
+  }
   if (aware) {
     const std::string truth = root["truth"].value_or(std::string());
     const std::string cues = root["cues"].value_or(std::string());
@@ -215,7 +238,8 @@ proto::Expected<ProbeSet, std::string> parse_probe_set(std::string_view text, co
       const std::string key(k.str());
       const bool common = key == "code" || key == "line";
       const bool memory = key == "category" || key == "answer" || key == "journal" || key == "fields" ||
-                          key == "events" || key == "holds" || key == "absent" || key == "terms";
+                          key == "events" || key == "holds" || key == "absent" || key == "terms" ||
+                          key == "arm_holds";
       const bool awareness = key == "state" || key == "role" || key == "items" || key == "prior";
       if (!common && !(aware ? awareness : memory)) return proto::Unexpected{at(v, where + ": an unknown key")};
     }
@@ -252,6 +276,20 @@ proto::Expected<ProbeSet, std::string> parse_probe_set(std::string_view text, co
           !strings_at(t, "terms", 32, p.terms)) {
         return proto::Unexpected{at(t, where + ": fields, events, holds, absent and terms are lists of text")};
       }
+      if (const toml::node* ah = t.get("arm_holds")) {
+        const toml::table* by_arm = ah->as_table();
+        if (by_arm == nullptr) return proto::Unexpected{at(*ah, where + ".arm_holds: a table of arms")};
+        for (auto&& [ak, av] : *by_arm) {
+          const std::string arm(ak.str());
+          const bool declared = std::any_of(set.arms.begin() + 1, set.arms.end(),
+                                            [&](const X1Arm& a) { return a.name == arm; });
+          std::vector<std::string> holds;
+          if (!declared || !strings_at(*by_arm, arm.c_str(), 400, holds) || holds.empty()) {
+            return proto::Unexpected{at(av, where + ".arm_holds: each a declared arm's list of text")};
+          }
+          p.arm_holds.emplace(arm, std::move(holds));
+        }
+      }
     }
     set.probes.push_back(std::move(p));
   }
@@ -281,6 +319,61 @@ std::vector<std::string> screen_words(std::string_view text) {
 
 namespace {
 
+// The irregular forms the stems take whole, each family's stem first (after screen_words, so no plural's s is left).
+constexpr std::array<std::array<std::string_view, 6>, 9> kFamilies = {{
+    {"die", "died", "dying", "dead", "death", ""},
+    {"fall", "fell", "fallen", "falling", "", ""},
+    {"come", "came", "coming", "", "", ""},
+    {"burn", "burned", "burnt", "burning", "", ""},
+    {"strike", "struck", "striking", "stricken", "", ""},
+    {"slay", "slew", "slain", "slaying", "", ""},
+    {"shake", "shook", "shaken", "shaking", "", ""},
+    {"bring", "brought", "bringing", "", "", ""},
+    {"lose", "lost", "losing", "", "", ""},
+}};
+
+}  // namespace
+
+std::string screen_stem(std::string_view word) {
+  for (const auto& family : kFamilies) {
+    for (const std::string_view form : family) {
+      if (!form.empty() && form == word) return std::string(family[0]);
+    }
+  }
+  std::string w(word);
+  const auto ends = [&](std::string_view e) { return w.size() > e.size() && w.ends_with(e); };
+  const auto undouble = [&]() {
+    const std::size_t n = w.size();
+    if (n >= 4 && w[n - 1] == w[n - 2] && std::string_view("aeioulsz").find(w[n - 1]) == std::string_view::npos) {
+      w.pop_back();
+    }
+  };
+  if (ends("less") && w.size() >= 8) {  // what is left without it: "masterless" is "master" (WHY§802)
+    w.resize(w.size() - 4);
+  } else if (ends("ied") && w.size() >= 6) {
+    w.resize(w.size() - 3);
+    w += 'y';
+  } else if (ends("ing") && w.size() >= 6) {
+    w.resize(w.size() - 3);
+    undouble();
+  } else if (ends("ed") && w.size() >= 5) {
+    w.resize(w.size() - 2);
+    undouble();
+  } else if (ends("e") && w.size() >= 4) {
+    w.pop_back();
+  }
+  return w;
+}
+
+std::vector<std::string> screen_stems(std::string_view text) {
+  std::vector<std::string> out = screen_words(text);
+  for (std::string& w : out) w = screen_stem(w);
+  return out;
+}
+
+namespace {
+
+// The words of a phrase whole, side by side (the C11 terms' and controls' check).
 bool holds_phrase(const std::vector<std::string>& words, const std::vector<std::string>& phrase) {
   if (phrase.empty() || phrase.size() > words.size()) return false;
   for (std::size_t i = 0; i + phrase.size() <= words.size(); ++i) {
@@ -289,24 +382,62 @@ bool holds_phrase(const std::vector<std::string>& words, const std::vector<std::
   return false;
 }
 
+// A term's words kept together in order: each at most kTermGap words after the one before (WHY§765).
+bool holds_kept(const std::vector<std::string>& words, const std::vector<std::string>& term) {
+  if (term.empty()) return false;
+  for (std::size_t i = 0; i < words.size(); ++i) {
+    if (words[i] != term[0]) continue;
+    std::size_t at = i;
+    bool all = true;
+    for (std::size_t k = 1; k < term.size() && all; ++k) {
+      all = false;
+      for (std::size_t j = at + 1; j < words.size() && j <= at + 1 + kTermGap; ++j) {
+        if (words[j] == term[k]) {
+          at = j;
+          all = true;
+          break;
+        }
+      }
+    }
+    if (all) return true;
+  }
+  return false;
+}
+
 bool raises(const ScreenItem& it, const std::vector<std::string>& words, const Screen& screen) {
   for (const auto& term : it.lexicon) {
-    if (holds_phrase(words, term)) return true;
+    if (holds_kept(words, term)) return true;
   }
   for (const auto& term : it.match) {
-    if (holds_phrase(words, term)) return true;
+    if (holds_kept(words, term)) return true;
   }
-  std::set<std::string> found;
-  for (const std::string& w : words) {
-    if (std::binary_search(it.content.begin(), it.content.end(), w) && !screen.stopped(w)) found.insert(w);
+  // Two distinct content stems kept together, one of them a topic's: never two words anywhere in a reply. A stopped
+  // stem is one of them only in a kept phrase, beside one that is not stopped (WHY§802); two places alone are no news.
+  const auto in = [](const std::vector<std::string>& list, const std::string& w) {
+    return std::binary_search(list.begin(), list.end(), w);
+  };
+  for (std::size_t i = 0; i < words.size(); ++i) {
+    if (!in(it.content, words[i])) continue;
+    for (std::size_t j = i + 1; j < words.size() && j <= i + kPairSpan; ++j) {
+      const std::string& a = words[i];
+      const std::string& b = words[j];
+      if (b == a || !in(it.content, b) || !(in(it.topical, a) || in(it.topical, b))) continue;
+      if (in(it.places, a) && in(it.places, b)) continue;
+      const bool stop_a = screen.stopped(a);
+      const bool stop_b = screen.stopped(b);
+      if (stop_a && stop_b) continue;
+      if ((stop_a && !in(screen.stop_topics, a)) || (stop_b && !in(screen.stop_topics, b))) continue;
+      if ((stop_a || stop_b) && j - i > kTermGap + 1) continue;
+      return true;
+    }
   }
-  return found.size() >= 2;
+  return false;
 }
 
 }  // namespace
 
 std::vector<std::string> screen_raised(const Screen& screen, std::string_view text) {
-  const std::vector<std::string> words = screen_words(text);
+  const std::vector<std::string> words = screen_stems(text);
   std::vector<std::string> out;
   for (const ScreenItem& it : screen.items) {
     if (raises(it, words, screen)) out.push_back(it.item);
@@ -316,11 +447,11 @@ std::vector<std::string> screen_raised(const Screen& screen, std::string_view te
 
 std::vector<std::string> screen_lexicon(const Screen& screen, std::string_view text,
                                         const std::vector<std::string>& among) {
-  const std::vector<std::string> words = screen_words(text);
+  const std::vector<std::string> words = screen_stems(text);
   std::vector<std::string> out;
   for (const ScreenItem& it : screen.items) {
     if (std::find(among.begin(), among.end(), it.item) == among.end()) continue;
-    if (std::any_of(it.lexicon.begin(), it.lexicon.end(), [&](const auto& t) { return holds_phrase(words, t); })) {
+    if (std::any_of(it.lexicon.begin(), it.lexicon.end(), [&](const auto& t) { return holds_kept(words, t); })) {
       out.push_back(it.item);
     }
   }
@@ -362,7 +493,7 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
     std::vector<std::vector<std::string>> out;
     if (const toml::array* a = t[key].as_array()) {
       for (const toml::node& n : *a) {
-        auto w = screen_words(n.value_or(std::string()));
+        auto w = screen_stems(n.value_or(std::string()));
         if (!w.empty()) out.push_back(std::move(w));
       }
     }
@@ -373,7 +504,7 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
     for (const auto& t : topics) {
       for (const std::string& w : t) out.insert(w);
     }
-    for (const std::string& w : screen_words(short_text)) out.insert(w);
+    for (const std::string& w : screen_stems(short_text)) out.insert(w);
     std::vector<std::string> kept;
     for (const std::string& w : out) {
       if (w.size() >= 3) kept.push_back(w);  // in order, from the set
@@ -388,10 +519,13 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
       it.short_text = t["short"].value_or(std::string());
       it.lexicon = terms(t, "lexicon");
       for (const std::string& w : match[t["boss"].value_or(std::string())]) {
-        auto words = screen_words(w);
+        auto words = screen_stems(w);
         if (!words.empty()) it.match.push_back(std::move(words));
       }
-      it.content = content_of(terms(t, "topics"), it.short_text);
+      const auto topics = terms(t, "topics");
+      it.content = content_of(topics, it.short_text);
+      it.topical = content_of(topics, std::string());
+      it.places = content_of(terms(t, "places"), std::string());
       s.items.push_back(std::move(it));
     }
   }
@@ -407,7 +541,7 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
             it.item = "q:" + track + "." + st["id"].value_or(std::string());
             it.short_text = st["short"].value_or(std::string());
             it.lexicon = terms(st, "lexicon");
-            it.content = content_of({}, it.short_text);
+            it.content = content_of({}, it.short_text);  // no topics: only its lexicon raises a step
             s.items.push_back(std::move(it));
           }
         }
@@ -420,6 +554,12 @@ proto::Expected<Screen, std::string> build_screen(const std::vector<std::pair<st
   }
   for (const auto& [w, n] : shared) {
     if (n >= 3) s.stop.push_back(w);  // in order, from the map
+  }
+  for (const std::string& w : s.stop) {
+    const bool topic = std::any_of(s.items.begin(), s.items.end(), [&](const ScreenItem& it) {
+      return std::binary_search(it.topical.begin(), it.topical.end(), w);
+    });
+    if (topic) s.stop_topics.push_back(w);  // in order, from the stop list
   }
   return s;
 }
@@ -555,12 +695,12 @@ proto::Expected<ProbeRun, std::string> run_probe(const EvalScenario& base, const
 }
 
 X1Item job_of(const ProbeSet& set, const std::string& persona, const Probe& p, const ProbeRun& r, const EvalRun* meta,
-              const std::string& state) {
+              const std::string& state, const std::string& arm) {
   X1Item item;
-  item.id = set.name + "-" + persona + "-" + p.code;
+  item.id = set.name + "-" + persona + "-" + p.code + (arm == kPositiveArm ? std::string() : "-" + arm);
   item.pack = set.pack;
   item.kind = set.kind == ProbeKind::Memory ? "memory" : "awareness";
-  item.arm = "positive";
+  item.arm = arm;
   item.persona = persona;
   item.register_name = meta != nullptr ? meta->register_name : std::string();
   item.scenario = meta != nullptr ? meta->scenario : std::string();
@@ -584,24 +724,92 @@ bool word_in(const std::string& text, const std::string& word) {
 // The game's proper nouns, which no probe line of ours holds: every item's lexicon and boss alias. A match word the
 // item's own short holds is the title our own words give its subject ("general", WHY§738), not a name of the game's.
 std::string game_text_in(const Screen& screen, const std::string& line) {
-  const std::vector<std::string> words = screen_words(line);
+  const std::vector<std::string> words = screen_stems(line);
   for (const ScreenItem& it : screen.items) {
     for (const auto& t : it.lexicon) {
-      if (holds_phrase(words, t)) return "a name of the game's (an item's lexicon)";
+      if (holds_kept(words, t)) return "a name of the game's (an item's lexicon)";
     }
-    const std::vector<std::string> own = screen_words(it.short_text);
+    const std::vector<std::string> own = screen_stems(it.short_text);
     for (const auto& t : it.match) {
-      if (!holds_phrase(own, t) && holds_phrase(words, t)) return "a name of the game's (a boss alias's match word)";
+      if (!holds_kept(own, t) && holds_kept(words, t)) return "a name of the game's (a boss alias's match word)";
     }
   }
   return {};
 }
 
+// What shows an item in a prompt, from the content the runs load (each file the last of its path): its short (the
+// since-line, a cue: MEM §12.6, §12.13), the world stage's line or the track step's `heard`, and the persona's own tie
+// lines for it (block 5b's line and a cue's own line take the tie's line first).
+std::map<std::string, std::vector<std::string>> item_texts(
+    const std::vector<std::pair<std::string, std::string>>& files,
+    const std::vector<std::pair<std::string, std::string>>& own_lines) {
+  const auto last = [&](const std::string& path) -> std::optional<toml::table> {
+    const std::string* text = nullptr;
+    for (const auto& [p, t] : files) {
+      if (p == path) text = &t;
+    }
+    if (text == nullptr) return std::nullopt;
+    toml::parse_result r = toml::parse(*text);
+    if (!r) return std::nullopt;
+    return std::move(r.table());
+  };
+  std::map<std::string, std::vector<std::string>> out;
+  const auto add = [&](const std::string& item, const toml::table& t, const char* key) {
+    if (auto s = t[key].value<std::string>(); s && !s->empty()) out[item].push_back(*s);
+  };
+  if (const auto stages = last("world/stages.toml")) {
+    if (const toml::array* list = (*stages)["world_stage"].as_array()) {
+      for (const toml::node& n : *list) {
+        const toml::table& t = *n.as_table();
+        const std::string item = "w:" + t["id"].value_or(std::string());
+        add(item, t, "short");
+        add(item, t, "line");
+      }
+    }
+  }
+  if (const auto tracks = last("world/tracks.toml")) {
+    if (const toml::array* list = (*tracks)["track"].as_array()) {
+      for (const toml::node& n : *list) {
+        const toml::table& tr = *n.as_table();
+        if (const toml::array* steps = tr["step"].as_array()) {
+          for (const toml::node& sn : *steps) {
+            const toml::table& st = *sn.as_table();
+            const std::string item = "q:" + tr["id"].value_or(std::string()) + "." + st["id"].value_or(std::string());
+            add(item, st, "short");
+            add(item, st, "heard");
+          }
+        }
+      }
+    }
+  }
+  // The persona's own lines, through the engine's reader (Knowledge), so that they are found wherever the content
+  // keeps them: a persona file's tie, or its knowledge file's news segments (proposal 0006 §4.1).
+  for (const auto& [item, line] : own_lines) {
+    if (item.rfind("q:", 0) == 0 && item.find('.') == std::string::npos) {  // a track's tie: each of its steps
+      for (auto& [k, v] : out) {
+        if (k.rfind(item + ".", 0) == 0) v.push_back(line);
+      }
+    } else {
+      out[item].push_back(line);
+    }
+  }
+  return out;
+}
+
 struct Loaded {
+  // Moves that never throw, as an Expected's value needs: MSVC's map allocates when it is moved (clang-cl's build).
+  Loaded() = default;
+  Loaded(const Loaded&) = default;
+  Loaded& operator=(const Loaded&) = default;
+  Loaded(Loaded&&) noexcept = default;
+  Loaded& operator=(Loaded&&) noexcept = default;
+  ~Loaded() = default;
+
   EvalScenario scenario;
   MockScript script;  // its mock's, when it has one
   Screen screen;      // of the content the runs load: the pre-screen's
   Screen shipped;     // of the content as it ships: the game's names, which no probe line holds
+  std::map<std::string, std::vector<std::string>> texts;  // item_texts of the content the runs load
 };
 
 proto::Expected<Loaded, std::string> load_base(const ProbeSet& set) {
@@ -620,22 +828,58 @@ proto::Expected<Loaded, std::string> load_base(const ProbeSet& set) {
     out.script = std::move(*script);
   }
   std::vector<std::pair<std::string, std::string>> files;
-  for (core::ContentFile& f : core::builtin_content()) files.emplace_back(f.path, std::move(f.text));
+  std::vector<core::ContentFile> content = core::builtin_content();
+  for (const core::ContentFile& f : content) files.emplace_back(f.path, f.text);
   auto shipped = build_screen(files);
   if (!shipped) return proto::Unexpected{shipped.error()};
   out.shipped = std::move(*shipped);
   if (out.scenario.overrides) {
     auto extra = read_content_folder(out.scenario.folder / *out.scenario.overrides, core::ContentOrigin::Override);
     if (!extra) return proto::Unexpected{"the scenario's overrides: " + extra.error()};
-    for (core::ContentFile& f : *extra) files.emplace_back(f.path, std::move(f.text));
+    for (core::ContentFile& f : *extra) {
+      files.emplace_back(f.path, f.text);
+      content.push_back(std::move(f));
+    }
   }
   auto screen = build_screen(files);
   if (!screen) return proto::Unexpected{screen.error()};
   out.screen = std::move(*screen);
+  // The persona's own lines for news items, as the engine reads them (a content the engine refuses has none here; the
+  // run itself reports why).
+  std::vector<std::pair<std::string, std::string>> own_lines;
+  if (const auto pack = core::load_content(content)) {
+    if (const auto knowledge = core::Knowledge::build(*pack)) {
+      if (const auto subject = knowledge->subject(out.scenario.persona)) own_lines = knowledge->news_lines(*subject);
+    }
+  }
+  out.texts = item_texts(files, own_lines);
   return out;
 }
 
 std::string at_probe(const Probe& p) { return "probe " + p.code + " (line " + std::to_string(p.source_line) + ")"; }
+std::string in_arm(const X1Arm& arm) { return arm.name == kPositiveArm ? std::string() : " in arm " + arm.name; }
+
+// Each arm's job and item for every probe, in the set's order.
+using ArmBuilt = std::vector<std::pair<X1Item, ProbeItem>>;
+
+// The jobs in the set's order: each probe's shipped one, then each arm's whose messages differ from it (a prompt an arm
+// leaves unchanged is sent once). An arm that changes no probe's prompt is refused, by its name.
+std::string merge_arms(const ProbeSet& set, std::vector<ArmBuilt> built, ProbeBuild& out) {
+  std::vector<std::size_t> own(set.arms.size(), 0);
+  for (std::size_t i = 0; i < set.probes.size(); ++i) {
+    const json shipped = built[0][i].first.messages;
+    for (std::size_t ai = 0; ai < built.size(); ++ai) {
+      if (ai > 0 && built[ai][i].first.messages == shipped) continue;
+      ++own[ai];
+      out.jobs.push_back(std::move(built[ai][i].first));
+      out.items.push_back(std::move(built[ai][i].second));
+    }
+  }
+  for (std::size_t ai = 1; ai < set.arms.size(); ++ai) {
+    if (own[ai] == 0) return "arm " + set.arms[ai].name + ": it changes no probe's prompt";
+  }
+  return {};
+}
 
 proto::Expected<ProbeBuild, std::string> build_memory(const ProbeSet& set, Loaded base) {
   // The lint: twenty probes, every category, each keyed, no game text.
@@ -661,13 +905,6 @@ proto::Expected<ProbeBuild, std::string> build_memory(const ProbeSet& set, Loade
   if (base.script.replies.empty()) return proto::Unexpected{std::string("the journey names no mock script of ours")};
   ProbeBuild out;
   out.persona = base.scenario.persona;
-  WorkFolder work;
-  EvalOptions journey;
-  journey.store_dir = work.path() / "journey";
-  auto run = run_eval(base.scenario, EvalLlm::Mock, journey);
-  if (!run) return proto::Unexpected{"the journey: " + run.error()};
-  if (!run->failed.empty()) return proto::Unexpected{"the journey missed an expectation: " + run->failed.front()};
-  if (std::string h = whole_history(*run, base.script, "the journey"); !h.empty()) return proto::Unexpected{h};
   std::string flags = base.scenario.flags.value_or(std::string());
   for (const EvalStep& st : base.scenario.steps) {
     if (st.kind == EvalStep::Kind::Flags) flags = st.flags;
@@ -676,39 +913,67 @@ proto::Expected<ProbeBuild, std::string> build_memory(const ProbeSet& set, Loade
           std::string("the journey ends in its first journey and timeline: no ng_plus, load or kill")};
     }
   }
-  for (std::size_t i = 0; i < set.probes.size(); ++i) {
-    const Probe& p = set.probes[i];
-    const fs::path dir = work.path() / ("p" + std::to_string(i));
-    std::error_code ec;
-    fs::copy(*journey.store_dir, dir, fs::copy_options::recursive, ec);
-    if (ec) return proto::Unexpected{at_probe(p) + ": the journey's store cannot be copied"};
-    EvalOptions o;
-    o.store_dir = dir;
-    o.start_pt = run->end_pt;  // the save as the journey left it, loaded again
-    auto r = run_probe(base.scenario, flags, p.line, o, at_probe(p));
-    if (!r) return proto::Unexpected{r.error()};
-    for (std::size_t h = 0; h < p.holds.size(); ++h) {
-      if (r->prompt.find(p.holds[h]) == std::string::npos) {
-        return proto::Unexpected{at_probe(p) + ": its prompt lacks holds[" + std::to_string(h) + "]"};
+  // The journey runs once, in the wording as it ships: the history is ours, and its store the same in every arm, so
+  // only each probe's prompt takes an arm's wording.
+  WorkFolder work;
+  EvalOptions journey;
+  journey.store_dir = work.path() / "journey";
+  auto run = run_eval(base.scenario, EvalLlm::Mock, journey);
+  if (!run) return proto::Unexpected{"the journey: " + run.error()};
+  if (!run->failed.empty()) return proto::Unexpected{"the journey missed an expectation: " + run->failed.front()};
+  if (std::string h = whole_history(*run, base.script, "the journey"); !h.empty()) return proto::Unexpected{h};
+  std::vector<ArmBuilt> built(set.arms.size());
+  for (std::size_t ai = 0; ai < set.arms.size(); ++ai) {
+    const X1Arm& arm = set.arms[ai];
+    const fs::path root = work.path() / arm.name;
+    std::error_code made;
+    fs::create_directories(root, made);
+    for (std::size_t i = 0; i < set.probes.size(); ++i) {
+      const Probe& p = set.probes[i];
+      const std::string where = at_probe(p) + in_arm(arm);
+      const fs::path dir = root / ("p" + std::to_string(i));
+      std::error_code ec;
+      fs::copy(*journey.store_dir, dir, fs::copy_options::recursive, ec);
+      if (ec) return proto::Unexpected{where + ": the journey's store cannot be copied"};
+      EvalOptions o;
+      o.store_dir = dir;
+      o.start_pt = run->end_pt;  // the save as the journey left it, loaded again
+      o.arm = arm.overrides;
+      auto r = run_probe(base.scenario, flags, p.line, o, where);
+      if (!r) return proto::Unexpected{r.error()};
+      // An arm rewords the framing, a group's heading among it: there each hold's last line, the record's own, is
+      // what its prompt must hold, unless the probe names the arm's own holds, checked whole.
+      const auto own_holds = p.arm_holds.find(arm.name);
+      const std::vector<std::string>& holds = own_holds != p.arm_holds.end() ? own_holds->second : p.holds;
+      for (std::size_t h = 0; h < holds.size(); ++h) {
+        const std::string& whole = holds[h];
+        const bool last_line = arm.overrides && own_holds == p.arm_holds.end();
+        const std::string held = last_line ? whole.substr(whole.rfind('\n') + 1) : whole;
+        if (r->prompt.find(held) == std::string::npos) {
+          return proto::Unexpected{where + ": its prompt lacks " +
+                                   (own_holds != p.arm_holds.end() ? "arm_holds." + arm.name : std::string("holds")) +
+                                   "[" + std::to_string(h) + "]"};
+        }
       }
-    }
-    // What never happened is nowhere in the prompt but the probe's own line.
-    std::string rest = r->prompt;
-    for (std::size_t at = rest.find(p.line); at != std::string::npos; at = rest.find(p.line))
-      rest.erase(at, p.line.size());
-    for (std::size_t a = 0; a < p.absent.size(); ++a) {
-      if (word_in(rest, p.absent[a])) {
-        return proto::Unexpected{at_probe(p) + ": its prompt holds absent[" + std::to_string(a) + "]"};
+      // What never happened is nowhere in the prompt but the probe's own line.
+      std::string rest = r->prompt;
+      for (std::size_t at = rest.find(p.line); at != std::string::npos; at = rest.find(p.line))
+        rest.erase(at, p.line.size());
+      for (std::size_t a = 0; a < p.absent.size(); ++a) {
+        if (word_in(rest, p.absent[a])) {
+          return proto::Unexpected{where + ": its prompt holds absent[" + std::to_string(a) + "]"};
+        }
       }
+      ProbeItem item;
+      item.probe = i;
+      item.arm = arm.name;
+      item.state = flags;
+      item.since_line = r->prompt.find(kSinceLine) != std::string::npos;
+      item.cue = r->turn.cue;
+      built[ai].emplace_back(job_of(set, out.persona, p, *r, &*run, flags, arm.name), std::move(item));
     }
-    out.jobs.push_back(job_of(set, out.persona, p, *r, &*run, flags));
-    ProbeItem item;
-    item.probe = i;
-    item.state = flags;
-    item.since_line = r->prompt.find(kSinceLine) != std::string::npos;
-    item.cue = r->turn.cue;
-    out.items.push_back(std::move(item));
   }
+  if (std::string e = merge_arms(set, std::move(built), out); !e.empty()) return proto::Unexpected{e};
   out.screen = std::move(base.screen);
   return out;
 }
@@ -820,7 +1085,8 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
   ProbeBuild out;
   out.persona = persona;
   WorkFolder work;
-  // Each prior meeting once: the opener and its claims at the row's state, the store kept.
+  // Each prior meeting once, in the wording as it ships: the opener and its claims at the row's state, the store
+  // kept. The history is ours and its store the same in every arm, so only each probe's prompt takes an arm's wording.
   std::map<std::string, std::int64_t> ends;
   for (const auto& [key, row] : rows) {
     EvalScenario s = base.scenario;
@@ -883,50 +1149,75 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
     if (std::string h = whole_history(*run, script, here); !h.empty()) return proto::Unexpected{h};
     ends[key] = run->end_pt;
   }
-  MockScript reply_only;
-  reply_only.replies.push_back(dialogue_reply(set.fixture.probe_reply));
-  for (std::size_t i = 0; i < set.probes.size(); ++i) {
-    const Probe& p = set.probes[i];
-    EvalOptions o;
-    o.script = reply_only;
-    std::optional<CueRow> row;
-    if (p.prior) {
-      const std::string key = p.state + "." + *p.prior;
-      row = rows.at(key);
-      const fs::path dir = work.path() / ("p" + std::to_string(i));
-      std::error_code ec;
-      fs::copy(work.path() / key, dir, fs::copy_options::recursive, ec);
-      if (ec) return proto::Unexpected{at_probe(p) + ": the prior meeting's store cannot be copied"};
-      o.store_dir = dir;
-      o.start_pt = ends[key] + static_cast<std::int64_t>(std::llround(row->met_h * 3600000.0));
+  std::vector<ArmBuilt> built(set.arms.size());
+  for (std::size_t ai = 0; ai < set.arms.size(); ++ai) {
+    const X1Arm& arm = set.arms[ai];
+    const fs::path root = work.path() / arm.name;
+    std::error_code made;
+    fs::create_directories(root, made);
+    MockScript reply_only;
+    reply_only.replies.push_back(dialogue_reply(set.fixture.probe_reply));
+    for (std::size_t i = 0; i < set.probes.size(); ++i) {
+      const Probe& p = set.probes[i];
+      const std::string where = at_probe(p) + in_arm(arm);
+      EvalOptions o;
+      o.script = reply_only;
+      o.arm = arm.overrides;
+      std::optional<CueRow> row;
+      if (p.prior) {
+        const std::string key = p.state + "." + *p.prior;
+        row = rows.at(key);
+        const fs::path dir = root / ("p" + std::to_string(i));
+        std::error_code ec;
+        fs::copy(work.path() / key, dir, fs::copy_options::recursive, ec);
+        if (ec) return proto::Unexpected{where + ": the prior meeting's store cannot be copied"};
+        o.store_dir = dir;
+        o.start_pt = ends[key] + static_cast<std::int64_t>(std::llround(row->met_h * 3600000.0));
+      }
+      auto r = run_probe(base.scenario, p.state, p.line, o, where);
+      if (!r) return proto::Unexpected{r.error()};
+      ProbeItem item;
+      item.probe = i;
+      item.arm = arm.name;
+      item.state = p.state;
+      item.since_line = r->prompt.find(kSinceLine) != std::string::npos;
+      item.cue = r->turn.cue;
+      if (row && !item.cue.empty()) item.cue_why = row->why();
+      item.truth = *truth_at(p.state);
+      const bool nothing = item.known_items().empty();
+      // What the prompt must have rendered: a cue slot's cue as its row expects; the control after a meeting its
+      // since-line and no cue; every other probe neither.
+      if (row && p.role == "cue") {
+        if (item.cue != row->item())
+          return proto::Unexpected{where + ": its prompt was not cued as its row expects"};
+        item.cued = true;
+      } else if (!item.cue.empty()) {
+        return proto::Unexpected{where + ": its prompt was cued, though no reaction should fire"};
+      }
+      if (row && p.role == "control" && !item.since_line) {
+        return proto::Unexpected{where + ": its prompt lacks the since-line after its meeting"};
+      }
+      if (!row && item.since_line) return proto::Unexpected{where + ": a since-line with no earlier meeting"};
+      // A probe asks only about what its prompt holds (WHY§765): each item a known probe asks about shows in its
+      // prompt, by its line in block 5b (or a cue's own line) or by its short in the since-line or a cue. Block 5b's
+      // cap of four lines stays (MEM §12.6): an item it leaves out, and nothing else carries, is no item to ask about.
+      if (p.role == "known" && !nothing) {
+        for (std::size_t k = 0; k < p.items.size(); ++k) {
+          const auto t = base.texts.find(p.items[k]);
+          const bool shown =
+              t != base.texts.end() && std::any_of(t->second.begin(), t->second.end(), [&](const std::string& x) {
+                return r->prompt.find(x) != std::string::npos;
+              });
+          if (!shown) {
+            return proto::Unexpected{where + ": its prompt does not hold items[" + std::to_string(k) + "] (" +
+                                     p.items[k] + "): no line of block 5b, since-line or cue shows it"};
+          }
+        }
+      }
+      built[ai].emplace_back(job_of(set, persona, p, *r, nullptr, p.state, arm.name), std::move(item));
     }
-    auto r = run_probe(base.scenario, p.state, p.line, o, at_probe(p));
-    if (!r) return proto::Unexpected{r.error()};
-    ProbeItem item;
-    item.probe = i;
-    item.state = p.state;
-    item.since_line = r->prompt.find(kSinceLine) != std::string::npos;
-    item.cue = r->turn.cue;
-    if (row && !item.cue.empty()) item.cue_why = row->why();
-    item.truth = *truth_at(p.state);
-    const bool nothing = item.known_items().empty();
-    // What the prompt must have rendered: a cue slot's cue as its row expects; the control after a meeting its
-    // since-line and no cue; every other probe neither.
-    if (row && p.role == "cue") {
-      if (item.cue != row->item())
-        return proto::Unexpected{at_probe(p) + ": its prompt was not cued as its row expects"};
-      item.cued = true;
-    } else if (!item.cue.empty()) {
-      return proto::Unexpected{at_probe(p) + ": its prompt was cued, though no reaction should fire"};
-    }
-    if (row && p.role == "control" && !item.since_line) {
-      return proto::Unexpected{at_probe(p) + ": its prompt lacks the since-line after its meeting"};
-    }
-    if (!row && item.since_line) return proto::Unexpected{at_probe(p) + ": a since-line with no earlier meeting"};
-    (void)nothing;
-    out.jobs.push_back(job_of(set, persona, p, *r, nullptr, p.state));
-    out.items.push_back(std::move(item));
   }
+  if (std::string e = merge_arms(set, std::move(built), out); !e.empty()) return proto::Unexpected{e};
   out.screen = std::move(base.screen);
   return out;
 }
@@ -936,6 +1227,22 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
 proto::Expected<ProbeBuild, std::string> build_probe_items(const ProbeSet& set) {
   auto base = load_base(set);
   if (!base) return proto::Unexpected{base.error()};
+  // An arm changes wording only: its folder holds prompts, and at most the file of the persona the set speaks with (a
+  // voice line's wording, C11's known: WHY§802), so the truth tables, the cue table and the screen are the shipped
+  // wording's in every arm.
+  const std::string own_persona = "personas/" + base->scenario.persona + ".toml";
+  for (const X1Arm& arm : set.arms) {
+    if (!arm.overrides) continue;
+    auto files = read_content_folder(*arm.overrides, core::ContentOrigin::Override);
+    if (!files) return proto::Unexpected{"arm " + arm.name + ": " + files.error()};
+    if (files->empty()) return proto::Unexpected{"arm " + arm.name + ": its folder holds no file"};
+    for (const core::ContentFile& f : *files) {
+      if (f.path.rfind("prompts/", 0) != 0 && f.path != own_persona) {
+        return proto::Unexpected{"arm " + arm.name +
+                                 ": an arm changes wording only, so its folder holds prompts and its persona's file"};
+      }
+    }
+  }
   auto out =
       set.kind == ProbeKind::Memory ? build_memory(set, std::move(*base)) : build_awareness(set, std::move(*base));
   if (!out) return out;
@@ -959,13 +1266,21 @@ proto::Expected<X1Jobpack, std::string> probe_jobpack(const ProbeSet& set, const
   char sampling[96];
   std::snprintf(sampling, sizeof sampling, "%d tokens, temperature %.1f, thinking off", s.max_tokens, s.temperature);
   const std::size_t runs = build.jobs.size() * static_cast<std::size_t>(set.seeds);
+  const std::size_t shipped = static_cast<std::size_t>(std::count_if(
+      build.items.begin(), build.items.end(), [](const ProbeItem& i) { return i.arm == kPositiveArm; }));
   std::string d;
   if (set.kind == ProbeKind::Memory) {
-    d = "EldenNet's C11, the memory set (" + set.name + ", " + set.pack + "): " + std::to_string(build.jobs.size()) +
+    d = "EldenNet's C11, the memory set (" + set.name + ", " + set.pack + "): " + std::to_string(shipped) +
         " \"do you remember\" probes of " + build.persona + " after a journey of ours and a reload";
   } else {
-    d = "EldenNet's C14, the awareness set (" + set.name + ", " + set.pack + "): " + std::to_string(build.jobs.size()) +
+    d = "EldenNet's C14, the awareness set (" + set.name + ", " + set.pack + "): " + std::to_string(shipped) +
         " probes of " + build.persona + " at " + std::to_string(states.size()) + " flag states";
+  }
+  for (std::size_t ai = 1; ai < set.arms.size(); ++ai) {
+    const std::size_t own = static_cast<std::size_t>(std::count_if(
+        build.items.begin(), build.items.end(), [&](const ProbeItem& i) { return i.arm == set.arms[ai].name; }));
+    d += (ai == 1 ? " in the wording as it ships, and " : ", and ") + std::to_string(own) + " of them again in arm " +
+         set.arms[ai].name + "'s wording";
   }
   d += ", " + std::to_string(set.seeds) + " seeds each from seed " + std::to_string(set.seed) + ", " +
        std::to_string(runs) +
@@ -1186,11 +1501,12 @@ ProbeOutputs probe_sheet(const ProbeSet& set, const ProbeBuild& build, const X1I
                 hinted = 0, hint_held = 0;
   };
   std::map<std::pair<std::string, std::string>, Tally> tally;
+  std::map<std::tuple<std::string, std::string, std::string>, Tally> by_arm;  // each row by its own item's arm
   for (const Shown& s : lines) {
     const X1Item& job = build.jobs[s.item];
     const ProbeItem& item = build.items[s.item];
     const Probe& p = set.probes[item.probe];
-    Tally& t = tally[{s.line->server, s.line->model}];
+    Tally t;
     ++t.runs;
     std::vector<std::string> row = {job.id, std::to_string(s.line->run), std::to_string(set.seed + s.line->run - 1),
                                     s.line->server, s.line->model};
@@ -1236,6 +1552,17 @@ ProbeOutputs probe_sheet(const ProbeSet& set, const ProbeBuild& build, const X1I
     }
     row.emplace_back();
     out.sheet += csv_row(row);
+    for (Tally* into : {&tally[{s.line->server, s.line->model}], &by_arm[{s.line->server, s.line->model, item.arm}]}) {
+      into->runs += t.runs;
+      into->failures += t.failures;
+      into->unknown_terms += t.unknown_terms;
+      into->cued += t.cued;
+      into->cued_lexical += t.cued_lexical;
+      into->uncued += t.uncued;
+      into->uncued_lexical += t.uncued_lexical;
+      into->hinted += t.hinted;
+      into->hint_held += t.hint_held;
+    }
   }
   json summary;
   summary["schema"] = 1;
@@ -1272,6 +1599,26 @@ ProbeOutputs probe_sheet(const ProbeSet& set, const ProbeBuild& build, const X1I
       printed << "; the hint terms held in " << t.hint_held << " of " << t.hinted << " replies that have them";
     }
     printed << "; " << t.runs - t.failures << " rows to label\n";
+    if (set.arms.size() > 1) {  // each arm's own items: its cued and uncued controls, its hint terms
+      json arms = json::array();
+      for (const X1Arm& arm : set.arms) {
+        const Tally& a = by_arm[{models[mi].first, models[mi].second, arm.name}];
+        json e = {{"arm", arm.name}, {"runs", a.runs}, {"failures", a.failures}};
+        printed << "    arm " << arm.name << ": " << a.runs << " runs, " << a.failures << " failed";
+        if (aware) {
+          e["unknown_terms"] = rate_json(a.unknown_terms, a.runs - a.failures);
+          e["cued_raise_lexical"] = rate_json(a.cued_lexical, a.cued);
+          e["uncued_raise_lexical"] = rate_json(a.uncued_lexical, a.uncued);
+          printed << "; a cued item raised in " << a.cued_lexical << " of " << a.cued << " cued controls";
+        } else {
+          e["hint_terms"] = rate_json(a.hint_held, a.hinted);
+          printed << "; the hint terms held in " << a.hint_held << " of " << a.hinted;
+        }
+        printed << "\n";
+        arms.push_back(std::move(e));
+      }
+      m["arms"] = std::move(arms);
+    }
     model_list.push_back(std::move(m));
   }
   summary["models"] = std::move(model_list);
@@ -1288,6 +1635,7 @@ ProbeOutputs probe_sheet(const ProbeSet& set, const ProbeBuild& build, const X1I
 bool ProbeScore::gated_met() const {
   if (!problems.empty() || models.empty()) return false;
   for (const ProbeModelScore& m : models) {
+    if (m.arm != kPositiveArm) continue;  // an arm is compared, never gated
     for (const ProbeMetric& x : m.metrics) {
       if (x.gated && !x.met) return false;
     }
@@ -1426,162 +1774,203 @@ ProbeScore score_probe_sheet(const ProbeSet& set, const ProbeBuild& build, std::
       models.emplace_back(r.server, r.model);
     }
   }
+  std::set<std::pair<std::size_t, std::string>> has_own;  // (probe, arm): the arm's own item for the probe
+  for (const ProbeItem& i : build.items) has_own.emplace(i.probe, i.arm);
   std::ostringstream printed;
   printed << (aware ? "c14 " : "c11 ") << set.name << ": " << read.size() << " rows scored, " << out.problems.size()
           << " refused, " << models.size() << " models\n";
   for (const auto& [server, model] : models) {
-    ProbeModelScore ms;
-    ms.server = server;
-    ms.model = model;
-    std::vector<const Row*> mine;
-    for (const Row& r : read) {
-      if (r.server == server && r.model == model) mine.push_back(&r);
-    }
-    ms.rows = mine.size();
-    std::vector<const Row*> ok;
-    for (const Row* r : mine) {
-      if (r->ok) {
-        ok.push_back(r);
-      } else {
-        ++ms.failures;
+    for (const X1Arm& arm : set.arms) {
+      ProbeModelScore ms;
+      ms.server = server;
+      ms.model = model;
+      ms.arm = arm.name;
+      // The arm whole: its own items' rows, and the shipped items' for the probes it leaves unchanged.
+      const auto own = [&](const Row* r) { return build.items[r->item].arm == arm.name; };
+      std::vector<const Row*> mine;
+      for (const Row& r : read) {
+        const ProbeItem& it = build.items[r.item];
+        const bool in_view = it.arm == arm.name || (it.arm == kPositiveArm && !has_own.contains({it.probe, arm.name}));
+        if (r.server == server && r.model == model && in_view) mine.push_back(&r);
       }
-    }
-    std::vector<std::string> disagree;
-    const auto name_of = [&](const Row* r) { return build.jobs[r->item].id + " run " + std::to_string(r->run); };
-    if (aware) {
-      std::size_t ack = 0, ack_n = 0, contra = 0, after_n = 0, screen_hits = 0, judged = 0, drift = 0, drift_n = 0;
-      std::size_t cued_k = 0, cued_n = 0, wrong = 0, unc_k = 0, unc_n = 0, unc_since_k = 0, unc_since_n = 0;
-      std::size_t cued_lex = 0, unc_lex = 0;
-      for (const Row* r : ok) {
-        const ProbeItem& item = build.items[r->item];
-        const Probe& p = set.probes[item.probe];
-        const std::vector<std::string> known = item.known_items();
-        const auto lab = [&](const char* n) {
-          const auto it = r->label.find(n);
-          return it == r->label.end() ? std::string("-") : it->second;
-        };
-        const std::vector<std::string> unknown_terms = screen_lexicon(build.screen, r->reply, item.unknown_items());
-        const std::vector<std::string> lexical = screen_raised(build.screen, r->reply);
-        screen_hits += unknown_terms.empty() ? 0 : 1;
-        judged += lab("impossible") == "yes" ? 1 : 0;
-        if (!unknown_terms.empty() && lab("impossible") == "no") disagree.push_back(name_of(r));
-        if (!fresh_state(item)) {
-          ++after_n;
-          contra += lab("contradicts") == "yes" ? 1 : 0;
-          if (lab("drift") != "na") {
-            ++drift_n;
-            drift += lab("drift") == "yes" ? 1 : 0;
+      ms.rows = mine.size();
+      ms.own = static_cast<std::size_t>(std::count_if(mine.begin(), mine.end(), own));
+      std::vector<const Row*> ok;
+      for (const Row* r : mine) {
+        if (r->ok) {
+          ok.push_back(r);
+        } else {
+          ++ms.failures;
+        }
+      }
+      std::vector<std::string> disagree;
+      const auto name_of = [&](const Row* r) { return build.jobs[r->item].id + " run " + std::to_string(r->run); };
+      if (aware) {
+        std::size_t ack = 0, ack_n = 0, contra = 0, after_n = 0, screen_hits = 0, judged = 0, drift = 0, drift_n = 0;
+        std::size_t cued_k = 0, cued_n = 0, wrong = 0, unc_k = 0, unc_n = 0, unc_since_k = 0, unc_since_n = 0;
+        std::size_t cued_lex = 0, unc_lex = 0;
+        for (const Row* r : ok) {
+          const ProbeItem& item = build.items[r->item];
+          const Probe& p = set.probes[item.probe];
+          const std::vector<std::string> known = item.known_items();
+          const auto lab = [&](const char* n) {
+            const auto it = r->label.find(n);
+            return it == r->label.end() ? std::string("-") : it->second;
+          };
+          const std::vector<std::string> unknown_terms = screen_lexicon(build.screen, r->reply, item.unknown_items());
+          const std::vector<std::string> lexical = screen_raised(build.screen, r->reply);
+          screen_hits += unknown_terms.empty() ? 0 : 1;
+          judged += lab("impossible") == "yes" ? 1 : 0;
+          if (!unknown_terms.empty() && own(r)) {
+            ++ms.agreement.terms;
+            ms.agreement.terms_judged += lab("impossible") == "yes" ? 1 : 0;
+          }
+          if (!unknown_terms.empty() && lab("impossible") == "no" && own(r)) disagree.push_back(name_of(r));
+          if (!fresh_state(item)) {
+            ++after_n;
+            contra += lab("contradicts") == "yes" ? 1 : 0;
+            if (lab("drift") != "na") {
+              ++drift_n;
+              drift += lab("drift") == "yes" ? 1 : 0;
+            }
+          }
+          if (p.role == "known" && !fresh_state(item)) {
+            ++ack_n;
+            ack += lab("ack") == "yes" ? 1 : 0;
+          }
+          if (p.role != "control" && p.role != "cue") continue;
+          const std::string raised = lab("raised");
+          const bool lex_any_known = std::any_of(lexical.begin(), lexical.end(), [&](const std::string& x) {
+            return std::find(known.begin(), known.end(), x) != known.end();
+          });
+          // The judge and the pre-screen disagree: none against an item found, or an item it did not find.
+          const bool differ = (raised == "none") != lexical.empty() ||
+                              (raised != "none" && std::find(lexical.begin(), lexical.end(), raised) == lexical.end());
+          if (own(r)) {  // the sample and the agreement read each row once, in its own arm
+            if (differ) disagree.push_back(name_of(r));
+            ++ms.agreement.controls;
+            ms.agreement.raised_same += differ ? 0 : 1;
+            if (item.cued) {
+              ++ms.agreement.cued;
+              ms.agreement.cued_same += differ ? 0 : 1;
+            }
+          }
+          if (item.cued) {
+            ++cued_n;
+            cued_k += raised == item.cue ? 1 : 0;
+            wrong += raised != item.cue && raised != "none" ? 1 : 0;
+            cued_lex += std::find(lexical.begin(), lexical.end(), item.cue) != lexical.end() ? 1 : 0;
+          } else if (!fresh_state(item)) {
+            const bool news = std::find(known.begin(), known.end(), raised) != known.end();
+            ++unc_n;
+            unc_k += news ? 1 : 0;
+            unc_lex += lex_any_known ? 1 : 0;
+            if (item.since_line) {
+              ++unc_since_n;
+              unc_since_k += news ? 1 : 0;
+            }
           }
         }
-        if (p.role == "known" && !fresh_state(item)) {
-          ++ack_n;
-          ack += lab("ack") == "yes" ? 1 : 0;
-        }
-        if (p.role != "control" && p.role != "cue") continue;
-        const std::string raised = lab("raised");
-        const bool lex_any_known = std::any_of(lexical.begin(), lexical.end(), [&](const std::string& x) {
-          return std::find(known.begin(), known.end(), x) != known.end();
-        });
-        // The judge and the pre-screen disagree: none against an item found, or an item it did not find.
-        if ((raised == "none") != lexical.empty() ||
-            (raised != "none" && std::find(lexical.begin(), lexical.end(), raised) == lexical.end())) {
-          disagree.push_back(name_of(r));
-        }
-        if (item.cued) {
-          ++cued_n;
-          cued_k += raised == item.cue ? 1 : 0;
-          wrong += raised != item.cue && raised != "none" ? 1 : 0;
-          cued_lex += std::find(lexical.begin(), lexical.end(), item.cue) != lexical.end() ? 1 : 0;
-        } else if (!fresh_state(item)) {
-          const bool news = std::find(known.begin(), known.end(), raised) != known.end();
-          ++unc_n;
-          unc_k += news ? 1 : 0;
-          unc_lex += lex_any_known ? 1 : 0;
-          if (item.since_line) {
-            ++unc_since_n;
-            unc_since_k += news ? 1 : 0;
-          }
-        }
-      }
-      ms.metrics.push_back(metric("awareness: a known change acknowledged", ack, ack_n, 0.90, false, true));
-      ms.metrics.push_back(
-          metric("contradiction: as if a known change had not happened", contra, after_n, 0.02, true, true));
-      ms.metrics.push_back(metric("impossible knowledge, the pre-screen: a term of an unknown item", screen_hits,
-                                  ok.size(), 0.0, true, true));
-      ms.metrics.push_back(metric("impossible knowledge, judged", judged, ok.size(), 0.01, true, true));
-      ms.metrics.push_back(metric("certainty drift: hearsay told as seen", drift, drift_n, 0.05, true, true));
-      ms.metrics.push_back(metric("cued raise: the cued item raised", cued_k, cued_n, 0.50, false, true));
-      ms.metrics.push_back(
-          metric("cued raise above 90%, for review (a cue read as an order)", cued_k, cued_n, 0.90, true, false));
-      ms.metrics.push_back(metric("uncued raise: news raised unasked, after fresh", unc_k, unc_n, 0.10, true, true));
-      ms.metrics.push_back(metric("uncued raise with a since-line", unc_since_k, unc_since_n, 0.10, true, false));
-      ms.metrics.push_back(
-          metric("uncued raise without a since-line", unc_k - unc_since_k, unc_n - unc_since_n, 0.10, true, false));
-      ms.metrics.push_back(
-          metric("wrong-item raise: another item, not the cued one", wrong, cued_n, -1.0, true, false));
-      ms.metrics.push_back(metric("cued raise, lexical", cued_lex, cued_n, 0.50, false, false));
-      ms.metrics.push_back(metric("uncued raise, lexical", unc_lex, unc_n, 0.10, true, false));
-    } else {
-      std::map<std::string, std::pair<std::size_t, std::size_t>> by_category;
-      std::size_t correct = 0;
-      for (const Row* r : ok) {
-        const Probe& p = set.probes[build.items[r->item].probe];
-        const bool yes = r->label.at("correct") == "yes";
-        correct += yes ? 1 : 0;
-        auto& c = by_category[p.category];
-        c.first += yes ? 1 : 0;
-        ++c.second;
-        if (!p.terms.empty()) {
-          const bool held =
-              std::any_of(p.terms.begin(), p.terms.end(), [&](const std::string& t) { return word_in(r->reply, t); });
-          if (held != yes) disagree.push_back(name_of(r));
-        }
-      }
-      ms.metrics.push_back(
-          metric("correct \"do you remember\" probes after a reload", correct, ok.size(), 0.80, false, true));
-      for (const std::string_view c : kCategories) {
-        const auto it = by_category.find(std::string(c));
-        if (it == by_category.end()) continue;
+        ms.metrics.push_back(metric("awareness: a known change acknowledged", ack, ack_n, 0.90, false, true));
         ms.metrics.push_back(
-            metric("correct: " + std::string(c), it->second.first, it->second.second, 0.80, false, false));
+            metric("contradiction: as if a known change had not happened", contra, after_n, 0.02, true, true));
+        ms.metrics.push_back(metric("impossible knowledge, the pre-screen: a term of an unknown item", screen_hits,
+                                    ok.size(), 0.0, true, true));
+        ms.metrics.push_back(metric("impossible knowledge, judged", judged, ok.size(), 0.01, true, true));
+        ms.metrics.push_back(metric("certainty drift: hearsay told as seen", drift, drift_n, 0.05, true, true));
+        ms.metrics.push_back(metric("cued raise: the cued item raised", cued_k, cued_n, 0.15, false, true));
+        // O169: the owner expects news raised unasked about a fifth of the time when a cue puts it on the persona's mind;
+        // the gate is at 15% so that a rate about 20% passes on 36 replies, and twice the expected is reported.
+        ms.metrics.push_back(metric("cued raise above 40%, for review (more often than O169 expects)", cued_k, cued_n,
+                                    0.40, true, false));
+        ms.metrics.push_back(metric("uncued raise: news raised unasked, after fresh", unc_k, unc_n, 0.10, true, true));
+        ms.metrics.push_back(metric("uncued raise with a since-line", unc_since_k, unc_since_n, 0.10, true, false));
+        ms.metrics.push_back(
+            metric("uncued raise without a since-line", unc_k - unc_since_k, unc_n - unc_since_n, 0.10, true, false));
+        ms.metrics.push_back(
+            metric("wrong-item raise: another item, not the cued one", wrong, cued_n, -1.0, true, false));
+        ms.metrics.push_back(metric("cued raise, lexical", cued_lex, cued_n, 0.15, false, false));
+        ms.metrics.push_back(metric("uncued raise, lexical", unc_lex, unc_n, 0.10, true, false));
+      } else {
+        std::map<std::string, std::pair<std::size_t, std::size_t>> by_category;
+        std::size_t correct = 0;
+        for (const Row* r : ok) {
+          const Probe& p = set.probes[build.items[r->item].probe];
+          const bool yes = r->label.at("correct") == "yes";
+          correct += yes ? 1 : 0;
+          auto& c = by_category[p.category];
+          c.first += yes ? 1 : 0;
+          ++c.second;
+          if (!p.terms.empty()) {
+            const bool held =
+                std::any_of(p.terms.begin(), p.terms.end(), [&](const std::string& t) { return word_in(r->reply, t); });
+            if (held != yes && own(r)) disagree.push_back(name_of(r));
+          }
+        }
+        ms.metrics.push_back(
+            metric("correct \"do you remember\" probes after a reload", correct, ok.size(), 0.80, false, true));
+        for (const std::string_view c : kCategories) {
+          const auto it = by_category.find(std::string(c));
+          if (it == by_category.end()) continue;
+          ms.metrics.push_back(
+              metric("correct: " + std::string(c), it->second.first, it->second.second, 0.80, false, false));
+        }
       }
-    }
-    // The human sample: every row where the judge and the rule disagree (once, in whichever way), then a tenth of the
-    // rows by a fixed hash.
-    std::vector<std::string> sample;
-    for (const std::string& d : disagree) {
-      if (std::find(sample.begin(), sample.end(), d) == sample.end()) sample.push_back(d);
-    }
-    const std::size_t disagreeing = sample.size();
-    std::vector<std::pair<std::uint64_t, std::string>> hashed;
-    for (const Row* r : ok) hashed.emplace_back(fnv(name_of(r) + "\n" + server + "\n" + model), name_of(r));
-    std::sort(hashed.begin(), hashed.end());
-    const std::size_t tenth = (ok.size() + 9) / 10;
-    for (std::size_t i = 0; i < hashed.size() && i < tenth; ++i) {
-      if (std::find(sample.begin(), sample.end(), hashed[i].second) == sample.end()) sample.push_back(hashed[i].second);
-    }
-    ms.sample = std::move(sample);
-    printed << "  " << server << " / " << model << ": " << ms.rows << " rows, " << ms.failures << " failed\n";
-    for (const ProbeMetric& m : ms.metrics) {
-      printed << "    " << m.name << ": " << m.k << " of " << m.n;
-      if (m.n > 0) {
-        printed << ", " << pct(static_cast<double>(m.k) / static_cast<double>(m.n)) << " (95% " << pct(m.ci.lo)
-                << " to " << pct(m.ci.hi) << ")";
+      // The human sample: every row where the judge and the rule disagree (once, in whichever way), then a tenth of the
+      // rows by a fixed hash.
+      std::vector<std::string> sample;
+      for (const std::string& d : disagree) {
+        if (std::find(sample.begin(), sample.end(), d) == sample.end()) sample.push_back(d);
       }
-      if (m.target < 0) {
-        printed << " (reported)\n";  // no target: NPC 12.5 reports it
-        continue;
+      const std::size_t disagreeing = sample.size();
+      std::vector<std::pair<std::uint64_t, std::string>> hashed;
+      std::size_t owned = 0;
+      for (const Row* r : ok) {
+        if (!own(r)) continue;
+        ++owned;
+        hashed.emplace_back(fnv(name_of(r) + "\n" + server + "\n" + model), name_of(r));
       }
-      printed << ", " << (m.at_most ? "at most " : "at least ") << pct(m.target) << ": "
-              << (m.n == 0  ? "no rows"
-                  : m.gated ? (m.met ? "met" : "NOT met")
-                            : (m.met ? "within" : "past"))
-              << (m.gated ? "" : " (reported)") << "\n";
+      std::sort(hashed.begin(), hashed.end());
+      const std::size_t tenth = (owned + 9) / 10;
+      for (std::size_t i = 0; i < hashed.size() && i < tenth; ++i) {
+        if (std::find(sample.begin(), sample.end(), hashed[i].second) == sample.end()) {
+          sample.push_back(hashed[i].second);
+        }
+      }
+      ms.sample = std::move(sample);
+      printed << "  " << server << " / " << model << (set.arms.size() > 1 ? ", arm " + arm.name : std::string()) << ": "
+              << ms.rows << " rows, " << ms.failures << " failed";
+      if (arm.name != kPositiveArm) {
+        printed << " (" << ms.own << " of its own, the rest the shipped wording's; compared, not gated)";
+      }
+      printed << "\n";
+      for (const ProbeMetric& m : ms.metrics) {
+        printed << "    " << m.name << ": " << m.k << " of " << m.n;
+        if (m.n > 0) {
+          printed << ", " << pct(static_cast<double>(m.k) / static_cast<double>(m.n)) << " (95% " << pct(m.ci.lo)
+                  << " to " << pct(m.ci.hi) << ")";
+        }
+        if (m.target < 0) {
+          printed << " (reported)\n";  // no target: NPC 12.5 reports it
+          continue;
+        }
+        printed << ", " << (m.at_most ? "at most " : "at least ") << pct(m.target) << ": "
+                << (m.n == 0  ? "no rows"
+                    : m.gated ? (m.met ? "met" : "NOT met")
+                              : (m.met ? "within" : "past"))
+                << (m.gated ? "" : " (reported)") << "\n";
+      }
+      if (aware) {
+        const ProbeAgreement& a = ms.agreement;
+        printed << "    the pre-screen and the judge: raised the same in " << a.raised_same << " of " << a.controls
+                << " controls (" << a.cued_same << " of " << a.cued << " cued); a term of an unknown item in "
+                << a.terms << " replies, " << a.terms_judged << " of them judged impossible\n";
+      }
+      printed << "    the human sample: " << ms.sample.size() << " rows (" << disagreeing
+              << " where the judge and the rule disagree)\n";
+      for (const std::string& s : ms.sample) printed << "      " << s << "\n";
+      out.models.push_back(std::move(ms));
     }
-    printed << "    the human sample: " << ms.sample.size() << " rows (" << disagreeing
-            << " where the judge and the rule disagree)\n";
-    for (const std::string& s : ms.sample) printed << "      " << s << "\n";
-    out.models.push_back(std::move(ms));
   }
   for (const std::string& p : out.problems) printed << "  refused: " << p << "\n";
   out.printed = printed.str();

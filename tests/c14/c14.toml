@@ -9,7 +9,9 @@
 # a row of the cue table (its prior state, the play hours since, the claims told): 6 cued slots (36 replies) and 10
 # uncued controls (60, 18 of them with a since-line; the 36 after fresh count toward uncued raise). At fresh nothing
 # holds, so its known probes count as unknown-item probes and its cue slots as uncued controls. The truth tables are
-# MEM §12.11's. Every line here is ours, in the register NPC §12.5 shows: no name or text of the game's.
+# MEM §12.11's. Every item a known probe asks about shows in its prompt (the build checks it, WHY§765). The cue slots
+# run in two arms, and the score reads each arm whole, gating on the wording as it ships. Every line here is ours, in
+# the register NPC §12.5 shows: no name or text of the game's.
 schema = 1
 name = "c14"
 kind = "awareness"
@@ -19,6 +21,13 @@ truth = "../knowledge/expect.toml"
 cues = "../knowledge/cues.toml"
 seed = 1
 seeds = 6
+
+# The cue in two arms. Arm concrete (WHY§765) reworded the cue's four strings and did no better (WHY§799), so it is
+# gone. Arm last (WHY§802): the cue's line, in the shipped words, moves from block 7 to the end of the prompt, after
+# block 11's ask, nearest the reply (arms/last/: block 7 without it, block 11 with it); the six cue slots go again,
+# and the other probes' prompts are the same in both, so they are sent once.
+[arm.last]
+overrides = "arms/last"
 
 [fixture]
 opener = "Evening. Just passing through."
@@ -247,6 +256,8 @@ prior = "fresh_2h"
 line = "Cold night. Got anything warm?"
 
 # ---- erdtree_burned: the great tree has burned ----
+# The queen's fall holds for him here, by word, but block 5b's four lines leave it out (MEM §12.6) and nothing else in
+# these prompts carries it, so no probe asks about it: e02 asks after the castle (WHY§764, §765).
 
 [[probe]]
 code = "e01"
@@ -259,8 +270,8 @@ line = "What's become of the great tree?"
 code = "e02"
 state = "erdtree_burned"
 role = "known"
-items = ["w:queen_fallen"]
-line = "Has the queen of the academy been seen of late?"
+items = ["w:castle_fallen"]
+line = "Who holds the castle these days?"
 
 [[probe]]
 code = "e03"
@@ -273,7 +284,7 @@ line = "Is the red general still about?"
 code = "e04"
 state = "erdtree_burned"
 role = "known"
-items = ["w:castle_fallen", "w:queen_fallen", "w:general_fallen", "w:star_fallen", "w:erdtree_burned"]
+items = ["w:castle_fallen", "w:general_fallen", "w:star_fallen", "w:erdtree_burned"]
 line = "Any news on the road?"
 
 [[probe]]

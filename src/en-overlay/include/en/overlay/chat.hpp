@@ -18,6 +18,10 @@
 //   input asked for when the model opens it (request_input with the holder's events, the box's own panel shown first),
 //   refused and not now answered as Close; the box closed by the model answered as Close{Shut} with its draft; the
 //   caret set for the IME while the box holds input; and PageShown on a Speech page's first submitted frame.
+// - On T6, in the same show, the own-initiative lines (barks.hpp; v0.4): the feed and the labels on a panel of their
+//   own (the whole display, the hud layer, made at the first line and again for a new display), laid out from the
+//   model's barks and the newest render feed, submitted at most every 100 ms like the others; BarkShown on a line's
+//   first submitted frame and BarkDropped for a line it never drew.
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -27,6 +31,7 @@
 #include <string_view>
 #include <vector>
 
+#include "en/overlay/barks.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "en/proto/ui.hpp"
 #include "graceui_sys.hpp"
@@ -114,8 +119,9 @@ class Surfaces {
   // One event of poll's: true when it is the surfaces' (their hotkeys, a holder's events, the display, a hotkey
   // changed), with what the player did appended to `out`.
   bool take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto::UiEvent>& out);
-  // The newest model drawn (above); answers the events it raised.
-  [[nodiscard]] std::vector<proto::UiEvent> show(const proto::UiModel& model, std::uint64_t now);
+  // The newest model drawn (above), with the newest render feed for the labels; answers the events it raised.
+  [[nodiscard]] std::vector<proto::UiEvent> show(const proto::UiModel& model, std::uint64_t now,
+                                                 const barks::Camera& camera = {});
   // A fault in the overlay's own code (ffi_guard tripped): input given back at once; the next show reports it.
   void fault() noexcept;
 
@@ -147,6 +153,9 @@ class Surfaces {
     std::uint64_t swallowed = 0;
   };
   [[nodiscard]] const Counts& counts() const noexcept { return counts_; }
+  // The own-initiative lines' counts, and what each line came to at its first frame since the last take (no text).
+  [[nodiscard]] const barks::Stage::Counts& bark_counts() const noexcept { return stage_.counts(); }
+  [[nodiscard]] std::vector<barks::ShownNote> take_bark_notes();
 
  private:
   Surfaces(const graceui::Api& api, GraceUiConsumer me);
@@ -159,6 +168,9 @@ class Surfaces {
     surfaces::Painter painter;
   };
   bool panels(std::uint64_t now);
+  bool bark_panel();
+  void show_barks(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now,
+                  std::vector<proto::UiEvent>& out);
   bool faces();
   bool submit(Panel& p, std::uint64_t now, bool force);
   void hide(Panel& p);
@@ -215,6 +227,11 @@ class Surfaces {
   bool hotkey_by_ = false;      // GraceUI says what pressed a hotkey (has_cap("hotkey-by"), ABI 1.7, D243)
   std::optional<Opened> opened_;
   Counts counts_;
+  // The own-initiative lines: their panel, the display it was made for, the stage and its notes.
+  Panel barks_;
+  surfaces::Display barks_for_;
+  barks::Stage stage_;
+  std::vector<barks::ShownNote> bark_notes_;
   // The rollback choice.
   Panel choice_;
   surfaces::Display choice_for_;    // the display its panel was made for

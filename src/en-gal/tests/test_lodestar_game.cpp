@@ -3480,6 +3480,417 @@ TEST_CASE("in game: the watch takes for a clock's hours only a run that steps as
   CHECK(c.bits[0].hour_steps == 2);
 }
 
+TEST_CASE("in game: a pass of the scan by phases that a mark overtakes, or that runs late, ends there and is told") {
+  // Six invented objects, each with a field that reads 7 while the state is on. Phase 0 off, phase 1 on, phase 2
+  // off. In phase 1 a second pass is under way when the tester gives the next mark; in phase 2 one is still under
+  // way eleven seconds after the mark, and the tester leaves the state before the next mark. Neither folds a copy
+  // of the other state into its phase: the field fits in all six objects, and both passes are counted.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const char* const statics[6] = {"st_menus", "st_hud", "st_camera", "st_loading", "st_world_clock", "st_messages"};
+  std::array<std::uint64_t, 6> objects{};
+  using Scan = lodestar::PhaseScan;
+  Scan::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.image = &w.sys->image();
+  for (std::size_t i = 0; i < 6; ++i) {
+    objects[i] = w.mem.alloc(0x100);
+    w.mem.put<std::uint64_t>(w.at(statics[i]), objects[i]);
+    o.targets.push_back({Scan::kStatic, static_cast<std::uint32_t>(1000 + i), rva(w.at(statics[i])), 0, 1, 0x100, 0b111,
+                         false});
+  }
+  o.patterns = {Scan::Pattern{Scan::kLevel, 1, 0b010, 0b101, {}}};
+  Scan scan(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 20'000'000;
+  const auto state = [&](bool on) {
+    for (const std::uint64_t at : objects) w.mem.put<std::uint32_t>(at + 0x40, on ? 7 : 0);
+  };
+  // One read of the scan's: a target's copy, or a pass's end. Whether the pass ended.
+  const auto one = [&] {
+    reader.begin_tick();
+    return scan.step(gt, reader, now);
+  };
+  const auto whole_pass = [&] {
+    REQUIRE(scan.due(now));
+    for (int i = 0; i < 20; ++i) {
+      if (one()) return;
+    }
+    FAIL("the pass did not end");
+  };
+  // Phase 0: off, one whole pass.
+  state(false);
+  scan.mark(now);
+  now += 2'000'000;
+  whole_pass();
+  // Phase 1: on; a whole pass, then a second that the next mark overtakes after three of its six copies.
+  now += 10'000'000;
+  state(true);
+  scan.mark(now);
+  now += 2'000'000;
+  whole_pass();
+  now += 3'000'000;
+  REQUIRE(scan.due(now));
+  for (int i = 0; i < 3; ++i) CHECK_FALSE(one());
+  state(false);  // the tester leaves the state and gives the mark
+  now += 100'000;
+  scan.mark(now);
+  CHECK(one());  // the pass ends at its next step, with nothing more copied
+  // Phase 2: off; a whole pass, then one begun just inside the window and still under way eleven seconds after
+  // the mark, when the tester has already gone on (the state is on again) and no mark has come.
+  now += 2'000'000;
+  whole_pass();
+  now += 4'800'000;  // 6.8 s after the mark
+  REQUIRE(scan.due(now));
+  for (int i = 0; i < 2; ++i) CHECK_FALSE(one());
+  now += 4'500'000;  // 11.3 s after the mark
+  state(true);
+  CHECK(one());
+  CHECK_FALSE(scan.due(now));
+  const lodestar::PhaseFound f = scan.found();
+  REQUIRE(f.overtaken_by.size() == Scan::kPhases);
+  REQUIRE(f.late_by.size() == Scan::kPhases);
+  CHECK(f.overtaken_by[0] == 0);
+  CHECK(f.overtaken_by[1] == 1);
+  CHECK(f.overtaken_by[2] == 0);
+  CHECK(f.late_by[1] == 0);
+  CHECK(f.late_by[2] == 1);
+  CHECK(f.copies_by[0] == 6);
+  CHECK(f.copies_by[1] == 9);   // a whole pass and three of the overtaken one
+  CHECK(f.copies_by[2] == 8);   // a whole pass and two of the late one
+  REQUIRE(f.patterns.size() == 1);
+  CHECK(f.patterns[0].targets == 6);
+  CHECK(f.patterns[0].wholes == 6);  // the field in every object: no copy of the other state was folded in
+  for (const lodestar::PhaseHit& h : f.patterns[0].hits) CHECK(h.offset == 0x40);
+  lodestar::Found found;
+  found.phases = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"phase_overtaken\": [0, 1, 0") != std::string::npos);
+  CHECK(text->find("\"phase_late\": [0, 0, 1") != std::string::npos);
+}
+
+TEST_CASE("in game: the search for the camera's matrix finds it by the player's position and counts what it does") {
+  // An invented camera: its object points, at 0x18, at an object that holds the camera's own transform at 0x10 as
+  // rows (right, up, forward, position; y up) and a field of view just after it. The camera stands five metres
+  // behind the player and looks at it. Beside it, a frame of unit axes far from the player, which is no candidate.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t camera = w.mem.alloc(0x100), view = w.mem.alloc(0x100), other = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_camera"), camera);
+  w.mem.put<std::uint64_t>(camera + 0x18, view);
+  w.mem.put<std::uint64_t>(camera + 0x28, other);
+  // (An identity, at the origin.)
+  for (int i = 0; i < 4; ++i) w.mem.put<float>(other + 0x20 + static_cast<std::uint64_t>(i) * 20, 1.0f);
+  using Seek = lodestar::CameraSeek;
+  Seek seek(Seek::Options{&w.sys->image(), rva(w.at("st_camera"))});
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 30'000'000;
+  std::array<float, 3> player{1000.0f, 50.0f, 2000.0f};
+  float heading = 0.3f, pitch = 0.0f;
+  const auto place = [&] {
+    const float fx = std::sin(heading) * std::cos(pitch), fy = std::sin(pitch);
+    const float fz = std::cos(heading) * std::cos(pitch);
+    const float rx = std::cos(heading), ry = 0.0f, rz = -std::sin(heading);
+    const float ux = fy * rz - fz * ry, uy = fz * rx - fx * rz, uz = fx * ry - fy * rx;  // forward cross right
+    const float m[16] = {rx, ry, rz, 0, ux, uy, uz, 0, fx, fy, fz, 0,
+                         player[0] - 5 * fx, player[1] + 1.5f - 5 * fy, player[2] - 5 * fz, 1};
+    for (int i = 0; i < 16; ++i) w.mem.put<float>(view + 0x10 + static_cast<std::uint64_t>(i) * 4, m[i]);
+    w.mem.put<float>(view + 0x50, 0.9f);  // the field of view
+    w.mem.put<float>(view + 0x54, 0.3f + static_cast<float>((now / 1'000'000) % 7) / 10.0f);  // one that never rests
+  };
+  // One second of the round: the reader's position, then the search's steps.
+  const auto second = [&] {
+    now += 1'000'000;
+    place();
+    seek.position(player, now);
+    for (int i = 0; i < 40 && seek.due(); ++i) {
+      reader.begin_tick();
+      seek.step(gt, reader, now);
+    }
+  };
+  CHECK_FALSE(seek.due());  // no position yet
+  for (int i = 0; i < 6; ++i) second();                          // span 0: nothing moves
+  seek.mark();
+  for (int i = 0; i < 12; ++i) { heading += 0.55f; second(); }  // span 1: once round to the right, and a little more
+  seek.mark();
+  for (int i = 0; i < 4; ++i) { pitch += 0.2f; second(); }      // span 2: up, then down
+  for (int i = 0; i < 8; ++i) { pitch -= 0.2f; second(); }
+  seek.mark();
+  pitch = 0.0f;
+  second();
+  for (int i = 0; i < 8; ++i) {                                 // span 3: the player walks, the camera with it
+    player[0] += 2.0f * std::sin(heading);
+    player[2] += 2.0f * std::cos(heading);
+    second();
+  }
+  const lodestar::CameraFound f = seek.found();
+  CHECK(f.searches >= 2);
+  CHECK(f.objects == 3);  // the camera's own, and the two it points to
+  CHECK(f.without_player == 0);
+  REQUIRE(f.candidates.size() == 1);
+  const lodestar::CameraTold& c = f.candidates[0];
+  CHECK_FALSE(c.own);
+  CHECK(c.via == 0x18);
+  CHECK(c.offset == 0x10);
+  CHECK_FALSE(c.columns);
+  CHECK(c.looks >= 38);
+  CHECK(c.shaped == c.looks);
+  CHECK(c.nearby == c.looks);
+  CHECK_FALSE(c.inverse);
+  CHECK(c.towards == c.looks);
+  CHECK(c.away == 0);
+  CHECK(c.cross_plus == c.looks);
+  CHECK(c.cross_minus == 0);
+  CHECK(c.up_level >= c.looks - 8);          // not while it looks far up or down
+  CHECK(c.turn_plus_by[0] == 0);
+  CHECK(c.turn_plus_by[1] >= 11);
+  CHECK(c.turn_minus_by[1] == 0);
+  CHECK(c.round_plus_by[1] == 1);
+  CHECK(c.round_minus_by[1] == 0);
+  CHECK(c.round_plus_by[0] == 0);
+  CHECK(c.rose_by[2] >= 3);
+  CHECK(c.fell_by[2] >= 7);
+  CHECK(c.swung_by[2] == 1);
+  CHECK(c.swung_by[1] == 0);
+  CHECK(c.moved_by[3] >= 7);
+  CHECK(c.follows_by[3] == c.moved_by[3]);
+  CHECK(c.moved_by[0] == 0);
+  CHECK(c.still_fractions == std::vector<std::uint32_t>{0x50});  // the field of view; not the restless one
+  CHECK(c.still_classes == std::vector<std::uint32_t>{2});
+  // The same camera kept as the other transform, from the world to the camera, by rows: a second search finds it
+  // as an inverse, with the same axes and the same position.
+  {
+    const std::uint64_t camera2 = w.mem.alloc(0x100), view2 = w.mem.alloc(0x100);
+    w.mem.put<std::uint64_t>(w.at("st_camera"), camera2);
+    w.mem.put<std::uint64_t>(camera2 + 0x20, view2);
+    Seek other_way(Seek::Options{&w.sys->image(), rva(w.at("st_camera"))});
+    const float fx = std::sin(heading), fz = std::cos(heading), rx = std::cos(heading), rz = -std::sin(heading);
+    const float cx = player[0] - 5 * fx, cy = player[1] + 1.5f, cz = player[2] - 5 * fz;
+    // Rows of the inverse: the axes across the block; the fourth row is minus the position along each axis.
+    const float v[16] = {rx, 0, fx, 0, 0, 1, 0, 0, rz, 0, fz, 0, -(cx * rx + cz * rz), -cy, -(cx * fx + cz * fz), 1};
+    for (int i = 0; i < 16; ++i) w.mem.put<float>(view2 + 0x40 + static_cast<std::uint64_t>(i) * 4, v[i]);
+    for (int s2 = 0; s2 < 4; ++s2) {
+      now += 1'000'000;
+      other_way.position(player, now);
+      for (int i = 0; i < 40 && other_way.due(); ++i) {
+        reader.begin_tick();
+        other_way.step(gt, reader, now);
+      }
+    }
+    const lodestar::CameraFound g = other_way.found();
+    REQUIRE(g.candidates.size() == 1);
+    CHECK(g.candidates[0].inverse);
+    CHECK_FALSE(g.candidates[0].columns);
+    CHECK(g.candidates[0].via == 0x20);
+    CHECK(g.candidates[0].offset == 0x40);
+    CHECK(g.candidates[0].towards == g.candidates[0].looks);
+    CHECK(g.candidates[0].cross_plus == g.candidates[0].looks);
+    CHECK(g.candidates[0].nearby == g.candidates[0].looks);
+  }
+  lodestar::Found found;
+  found.camera = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"camera_seek\"") != std::string::npos);
+  CHECK(text->find("1000") == std::string::npos);  // no position
+}
+
+TEST_CASE("in game: the search for where near characters are listed notes a handle's and an address's place") {
+  // An invented characters manager: at 0x40 a pointer to a list of handles, at 0x60 a pointer to a list of
+  // characters' addresses, and at 0x80 a handle kept in the manager's own object.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x200), handles = w.mem.alloc(0x100), addresses = w.mem.alloc(0x100);
+  const std::uint64_t summon = w.mem.alloc(0x100);
+  const std::uint64_t summon_handle = 0xFFF0'0001'0000'0123ull;
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x40, handles);
+  w.mem.put<std::uint64_t>(manager + 0x60, addresses);
+  using Seek = lodestar::HandleSeek;
+  Seek seek(Seek::Options{&w.sys->image(), rva(w.at("st_characters"))});
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 40'000'000;
+  const auto seconds = [&](int n) {
+    for (int s = 0; s < n * 30; ++s) {
+      now += 33'333;
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  seconds(4);  // nobody wanted: nothing is read
+  CHECK(seek.found().seeks == 0);
+  seek.mark();
+  // The summon appears: the game lists its handle, its address, and keeps its handle in the manager.
+  w.mem.put<std::uint64_t>(handles + 0x10, summon_handle);
+  w.mem.put<std::uint64_t>(addresses + 0x8, summon);
+  w.mem.put<std::uint64_t>(manager + 0x80, summon_handle);
+  const Seek::Wanted wanted[1] = {{summon_handle, summon}};
+  seek.wanted(wanted);
+  seconds(7);
+  seek.wanted({});
+  seek.mark();
+  seconds(4);
+  const lodestar::HandleFound f = seek.found();
+  CHECK(f.seeks >= 3);
+  CHECK(f.seeks <= 4);
+  CHECK(f.seeks_by[1] == f.seeks);
+  CHECK(f.seeks_by[0] == 0);
+  CHECK(f.seeks_by[2] == 0);
+  CHECK(f.objects == 3);  // the manager's own, and the two lists (the summon's own object is not followed)
+  REQUIRE(f.candidates.size() == 3);
+  const auto has = [&](bool own, std::uint32_t via, std::uint32_t offset, bool address) {
+    return std::any_of(f.candidates.begin(), f.candidates.end(), [&](const lodestar::HandleTold& t) {
+      return t.own == own && t.via == via && t.offset == offset && t.address == address && t.hits == f.seeks &&
+             t.hits_by[1] == f.seeks;
+    });
+  };
+  CHECK(has(false, 0x40, 0x10, false));
+  CHECK(has(false, 0x60, 0x8, true));
+  CHECK(has(true, 0, 0x80, false));
+  lodestar::Found found;
+  found.handles = f;
+  found.kinds.push_back({5, 40, std::vector<std::uint32_t>(16, 0)});
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"handle_seek\"") != std::string::npos);
+  CHECK(text->find("\"kind_value\": 5") != std::string::npos);
+  CHECK(text->find("18442521888681984291") == std::string::npos);  // no handle
+}
+
+TEST_CASE("in game: the watch of listed fields counts by span, and tells a value and a time only where asked") {
+  // Invented objects: a menus' object whose field reads 1, then 2, as two menus open; a loading object with a
+  // count; and a main player with a flag that is set while it rides and a bit that is set while it is dead.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x100), hero = w.mem.alloc(0x800);
+  const std::uint64_t menus = w.mem.alloc(0x100), loading = w.mem.alloc(0x80);  // the second ends sooner
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x10, hero);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(w.at("st_hud"), loading);
+  using Watch = lodestar::FieldWatch;
+  Watch::Options o;
+  o.image = &w.sys->image();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.main_player_word = 0x10;
+  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0x1C, 32, true, true, true});
+  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0xA4, 32, true, false, false});
+  o.fields.push_back({Watch::kStatic, 1011, rva(w.at("st_hud")), 0x44, 32, true, false, true});
+  o.fields.push_back({Watch::kPlayer, 0, 0, 0x790, 32, false, false, false});
+  o.fields.push_back({Watch::kPlayer, 0, 0, 0x538, 28, false, false, false});
+  o.fields.push_back({Watch::kPlayer, 0, 0, 0x7FE, 32, false, false, false});  // not a field's place: left out
+  o.fields.push_back({Watch::kStatic, 1010, rva(w.at("st_menus")), 0x100, 32, true, false, false});  // past the span
+  Watch watch(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 50'000'000;
+  w.mem.put<std::uint32_t>(loading + 0x44, 7);
+  w.mem.put<std::uint32_t>(hero + 0x7A0, 0x1234'5678);  // a number of the character's the watch never tells
+  // Thirty milliseconds a step, as the reader's thread goes.
+  const auto run = [&](std::uint32_t ms) {
+    for (std::uint32_t t = 0; t < ms; t += 30) {
+      now += 30'000;
+      reader.begin_tick();
+      if (watch.due(now)) watch.step(gt, reader, now);
+    }
+  };
+  run(3000);                                        // span 0: all quiet
+  watch.mark(now);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 1);       // span 1: the first menu
+  run(3000);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0);
+  run(1500);
+  watch.mark(now);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 2);       // span 2: the second menu, and the player rides
+  w.mem.put<std::uint32_t>(hero + 0x790, 1);
+  run(3000);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0);
+  w.mem.put<std::uint32_t>(hero + 0x790, 0);
+  watch.mark(now);
+  w.mem.put<std::uint32_t>(loading + 0x44, 8);     // span 3: a loading screen, and the player dead for a while
+  w.mem.put<std::uint32_t>(hero + 0x538, 1u << 28);
+  run(3000);
+  w.mem.put<std::uint32_t>(hero + 0x538, 0);
+  run(2000);
+  const lodestar::FieldsFound f = watch.found();
+  REQUIRE(f.fields.size() == 5);
+  CHECK(f.fast_passes >= 140);                      // ten a second over some 15.5 s
+  CHECK(f.fast_passes <= 160);
+  CHECK(f.slow_passes >= 15);
+  CHECK(f.slow_passes <= 16);
+  CHECK(f.absent == 0);
+  REQUIRE(f.mark_ms.size() == 3);
+  CHECK(f.mark_ms[0] >= 2900);
+  CHECK(f.mark_ms[0] <= 3100);
+  const lodestar::FieldTold& screen = f.fields[0];
+  CHECK(screen.offset == 0x1C);
+  CHECK(screen.fast);
+  CHECK(screen.looks == f.fast_passes);
+  CHECK(screen.changes == 4);
+  CHECK(screen.values_seen == 3);
+  CHECK(screen.values == std::vector<std::uint32_t>{0, 1, 2});
+  CHECK(screen.change_to == std::vector<std::uint32_t>{1, 0, 2, 0});
+  REQUIRE(screen.change_ms.size() == 4);
+  CHECK(screen.change_ms[0] >= f.mark_ms[0]);       // within a tenth of a second of the change
+  CHECK(screen.change_ms[0] <= f.mark_ms[0] + 130);
+  CHECK(screen.set_by[0] == 0);
+  CHECK(screen.set_by[1] >= 28);
+  CHECK(screen.set_by[2] >= 28);
+  CHECK(screen.set_by[3] == 0);
+  CHECK(screen.changes_by[1] == 2);
+  // The second field of the same object: counted in the same copies, and nothing told of its values or times.
+  CHECK(f.fields[1].looks == screen.looks);
+  CHECK(f.fields[1].changes == 0);
+  CHECK(f.fields[1].values.empty());
+  CHECK(f.fields[1].change_ms.empty());
+  // The count: one change, a rise by one, with its time and no value.
+  const lodestar::FieldTold& count = f.fields[2];
+  CHECK(count.changes == 1);
+  CHECK(count.rose == 1);
+  CHECK(count.changes_by[3] == 1);
+  CHECK(count.change_ms.size() == 1);
+  CHECK(count.change_to.empty());
+  CHECK(count.values.empty());
+  CHECK(count.values_seen == 2);
+  // The main player's: once a second, counts only.
+  const lodestar::FieldTold& ride = f.fields[3];
+  CHECK_FALSE(ride.fast);
+  CHECK(ride.looks == f.slow_passes);
+  CHECK(ride.set >= 2);
+  CHECK(ride.set <= 4);
+  CHECK(ride.set == ride.set_by[2]);
+  CHECK(ride.values.empty());
+  CHECK(ride.change_ms.empty());
+  const lodestar::FieldTold& dead = f.fields[4];
+  CHECK(dead.bit == 28);
+  CHECK(dead.set >= 2);
+  CHECK(dead.set <= 4);
+  CHECK(dead.set == dead.set_by[3]);
+  // The main player gone: counted, and nothing read of it.
+  w.mem.put<std::uint64_t>(manager + 0x10, 0);
+  run(2000);
+  const lodestar::FieldsFound gone = watch.found();
+  CHECK(gone.absent >= 1);
+  CHECK(gone.fields[3].looks == ride.looks);
+  // The report holds the menu's values and no number of the character's.
+  lodestar::Found found;
+  found.fields = gone;
+  const auto text = lodestar::write_report(found);  // refused where a key is not the vocabulary's
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"field_watch\"") != std::string::npos);
+  CHECK(text->find("\"values_told\": [0, 1, 2]") != std::string::npos);
+  CHECK(text->find("305419896") == std::string::npos);
+}
+
 TEST_CASE("in game: the scan by phases tells where a field or a bit fits the tester's phases, and never a value") {
   // Invented objects. A menus' object with a field that is 1 while the menu is open, and a flags' word of which
   // one bit is set then while its low bits never keep still. A part of the main player with a field that reads 3

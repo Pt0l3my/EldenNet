@@ -1,0 +1,143 @@
+# T14 (MEM §12.11, §12.14): `beckons(P)` per stage, talk history and record, hand-written from §12.14's rules for
+# speak.hpp's pure function. Each table is one case; the persona's side is the Lantern-Keeper's (its base stage
+# `default` beckons, `awake`, `approach = "none"`) and an invented second stage, `second`, that beckons too.
+#   frame       = "none" (no flag frame yet), "start" (the journey's first frame at 2 s of play: its start), "ng"
+#                 (the NG+ transition's frame, at 3600 s) or "mid" (a journey adopted mid-playthrough: 3600 s)
+#   stage       = "default" (the base stage) or "second"
+#   beckon      = whether S sets `beckon` (default true)
+#   talked      = S.talked as the stage machine evaluates it: "T", "F", "U", or "unset" (default)
+#   state       = "awake" (default), "asleep", "senseless" or "unknown"
+#   stage_pt    = the latest StageChanged{P, to: S} recorded, in seconds of play; absent: none
+#   talk_end_pt = P's latest NativeTalkEnded, in seconds; absent: none
+#   forgot_pt   = P's latest "Forget this NPC", in seconds; absent: none
+#   expect      = the stage that beckons, or "none"
+# S3 not passed is the gates' (every persona own line is held `before_s3`: test_gates.cpp), not the motive's.
+schema = 1
+
+[no_talk]
+frame = "start"
+stage = "default"
+expect = "default"                 # a journey seen from its start, and no talk since
+
+[no_frame]
+frame = "none"
+stage = "default"
+expect = "none"                    # nothing is known until the first frame
+
+[no_beckon]
+frame = "start"
+stage = "default"
+beckon = false
+expect = "none"
+
+[native_talk_at_stage]
+frame = "start"
+stage = "default"
+talk_end_pt = 400
+expect = "none"                    # the Tarnished talked with P at this stage
+
+[new_stage]
+frame = "start"
+stage = "second"
+stage_pt = 900
+talk_end_pt = 400
+expect = "second"                  # the talk was at the earlier stage
+
+[talk_10s_before_stage]
+frame = "start"
+stage = "second"
+stage_pt = 900
+talk_end_pt = 890
+expect = "none"                    # ending 10 s before StageChanged counts as talked (the settle window)
+
+[talk_11s_before_stage]
+frame = "start"
+stage = "second"
+stage_pt = 900
+talk_end_pt = 889
+expect = "second"                  # more than 10 s before does not
+
+[talked_T]
+frame = "start"
+stage = "default"
+talked = "T"
+expect = "none"
+
+[talked_U]
+frame = "start"
+stage = "default"
+talked = "U"
+expect = "none"                    # Unknown counts as talked
+
+[talked_F]
+frame = "start"
+stage = "default"
+talked = "F"
+expect = "default"
+
+[talked_F_but_talk_seen]
+frame = "start"
+stage = "default"
+talked = "F"
+talk_end_pt = 400
+expect = "none"                    # the record saw a talk the flag has not caught up with
+
+[mid_no_flag]
+frame = "mid"
+stage = "default"
+expect = "none"                    # adopted mid-playthrough: talks before the record are unseen
+
+[mid_flag_F]
+frame = "mid"
+stage = "default"
+talked = "F"
+expect = "default"                 # a verified `talked` of F beckons whatever the record
+
+[mid_live_stage]
+frame = "mid"
+stage = "second"
+stage_pt = 4000
+expect = "second"                  # a StageChanged recorded live after the first frame
+
+[ng_start]
+frame = "ng"
+stage = "default"
+expect = "default"                 # the NG+ transition's frame is the new journey's start
+
+[forgot]
+frame = "start"
+stage = "default"
+forgot_pt = 300
+expect = "none"                    # "Forget this NPC": no beckon until a later live StageChanged
+
+[forgot_then_stage]
+frame = "start"
+stage = "second"
+stage_pt = 900
+forgot_pt = 300
+expect = "second"
+
+[forgot_at_stage]
+frame = "start"
+stage = "second"
+stage_pt = 900
+forgot_pt = 895
+expect = "none"                    # forgotten within 10 s of the stage's start: untrusted
+
+[asleep]
+frame = "start"
+stage = "default"
+state = "asleep"
+expect = "none"
+
+[senseless]
+frame = "start"
+stage = "default"
+state = "senseless"
+expect = "none"
+
+[state_unknown]
+frame = "start"
+stage = "default"
+state = "unknown"
+expect = "none"

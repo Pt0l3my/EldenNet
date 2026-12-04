@@ -25,12 +25,16 @@ A fixture may name a persona of the pack at a fixture flag state in place of a r
 {"persona", "flags", "set"}`, S11.3.c): the pack's content is loaded as the core loads it (the index and records, the
 world files, the prompts' and lexicon's checks), the flag state (`tests/fixtures/flagstates/<name>.toml`, found from the
 fixture's folder upwards, `set` naming aliases set on top) gives the persona's active stage, and its record at that
-stage and its grounding (en-core's knowledge.hpp) fill the prompt. The pilot's three fixtures are made so.
+stage and its grounding (en-core's knowledge.hpp) fill the prompt. The pilot's three fixtures are made so. Since
+proposal 0006's step 2 the pack also gives block 7's knowledge lines, chosen as a turn chooses them (`knowledge_lines`
+over the fixture's history and recap, the world topic offers among them) and block 3's later truths; a fixture with no
+pack may give them itself (`"knowledge"`: a list of `{"certainty", "text", "topic"}`, and `"self"`: a list of
+lines; refused beside `"pack"`). The header says `topic lines N` when the trim took N of the talk's lines.
 
 ## lexicon: the lint's lexicon (NPC §8.3; O107)
 
 ```text
-eldennet-engine lexicon fingerprint [--toml]
+eldennet-engine lexicon fingerprint [--signature] [--toml]
 eldennet-engine lexicon check [--content <pack>]
 ```
 
@@ -38,9 +42,12 @@ eldennet-engine lexicon check [--content <pack>]
 safety list's fingerprint of each (SHA-256, in hex, of `eldennet.safety.v1:` and the word as the lint normalises it:
 content/eldenring/lexicon/README.md), sorted and without repeats, one a line, or with `--toml` as entries of a TOML list.
 It writes the words nowhere, not to a file, a log or its own output; a line that normalises to no word or to more than
-three is named on standard error by its number alone, and the run exits 1 with the other lines printed. `check` reads
-the pack's `lexicon/banned.toml` and `safety.toml` as the lint does and prints each list's size, or the first problem
-(its file, line and key, never an entry) and exits 1.
+three is named on standard error by its number alone, and the run exits 1 with the other lines printed. With
+`--signature` (v0.4; O161) it prints the fingerprints of the game's own coined words for `lexicon/signature.toml`
+instead: one word a line, normalised the same way, under the domain `eldennet.signature.v1:`; a line of more than one
+word is refused by its number. `check` reads the pack's `lexicon/banned.toml`, `safety.toml` and `signature.toml` as the
+lint and the cards' seed lints do and prints each list's size, or the first problem (its file, line and key, never an
+entry) and exits 1.
 
 ## probe-exe: the derivation's offline round (R0, O89)
 
@@ -329,14 +336,89 @@ action by default), then `at <ms> <verb> ...`, applied at the first snapshot at 
 | `session solo\|coop`, `title`, `load [over=<ms>] [revive]` | another player in the world (the gate closes); the title screen; a loading screen, the Tarnished revived after it |
 | `wait`, `drop_snapshots <n>` | nothing; the next n snapshots are not delivered (gaps) |
 
-`set_flag` (the flag catalogue, v0.2), `say` (the Pipeline source) and `expect bark` (v0.4) are refused with the version
-they wait for. Expectations: `expect event <Kind> [field=value ...] [within <a>..<b>]` (at least one),
-`expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect audience <Kind> ... = [<ids>]`
-(the first match's audience). A field is a top-level key of the event's golden form (`subject`, `object`, `key`,
-`class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches by the scenario's name, a list
-as `[a,b]`, a number within 1e-6. The player plays the lifecycle messages a session starts with (DataReady, then the
-playthrough's), and a snapshot every step: a solo world of one's own, every group Ok, the Tarnished at the given
-place, its play time rising.
+`set_flag` (the flag catalogue, v0.2) and `say` (the Pipeline source) are refused with the version they wait for;
+`expect bark` points to `expect line` (the core mode's, below). Expectations: `expect event <Kind> [field=value ...]
+[within <a>..<b>]` (at least one), `expect no <Kind> ...` (none), `expect count <n> <Kind> ...` (exactly n) and `expect
+audience <Kind> ... = [<ids>]` (the first match's audience). A field is a top-level key of the event's golden form
+(`subject`, `object`, `key`, `class`, `conf`, `count`, `merged`, `source`) or one of its payload's; a character matches
+by the scenario's name, a list as `[a,b]`, a number within 1e-6. The player plays the lifecycle messages a session
+starts with (DataReady, then the playthrough's), and a snapshot every step: a solo world of one's own, every group Ok,
+the Tarnished at the given place, its play time rising.
+
+## lint --knowledge and golden --unlock: the knowledge files (proposal 0006 §9.3, §9.4)
+
+```
+eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
+eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]... [layers]
+```
+
+Both load the content folder as the engine does (the lore library under `knowledge/lore/`, one file per NPC under
+`knowledge/npcs/`), build its knowledge and read every fixture flag state in `--states` (`*.toml`, by name). The
+layers are for test content, each given as often as needed: `--overrides DIR` lays a folder over the content as the
+player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in the index, its file as
+`personas/ID.toml`), and `--characters FILE` names profiles with no stage track (`[[character]]` tables of `id`, `at`
+and `home`) until the content has its index of characters.
+
+- **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as
+  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN10; errors, warnings and reports), then a line of counts.
+  No finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry or an NPC's
+  knowledge file whose `review` is empty or `pending` is refused for a release (PL12), so text nobody has reviewed
+  never ships. KN8 allows the words of `lexicon/public.toml` beside a text's own lexicon. Every rule reads a memory
+  term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of memory terms alone for no criterion.
+  Exit codes: 0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
+- **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
+  mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
+  or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with
+  the shipped content it is laid over. The shipped content's own is `tests/knowledge/golden/unlock.txt`. A
+  difference is printed as the lines one side lacks, under their NPC, state and unit. Each state lists a stranger's
+  reading first; a line that starts with `~` is a unit only what the NPC remembers of the Tarnished opens (a memory
+  term of proposal 0008: `met`, `attacked`, `beside`, `saw_fall`), shown as it stands with every such term read in
+  its favour, so a reviewer sees the most familiarity can add at each state.
+  Exit codes: 0 it agrees or was written, 1 it differs, 2 usage or an input that cannot be read.
+
+The lint also reports what the build accepted and says so (KN1): a tie to the track of a persona the player has
+turned off is inert (a report), and a knowledge file, or an entry's `about`, for an NPC the content's index does not
+hold is left unread (a warning: an index laid over the shipped one does this, and so does a slip in an id).
+
+CTest's `en_tools_knowledge` (`tests/knowledge_cli_test.py`) runs both on the knowledge fixtures
+(`tests/fixtures/knowledge/`, invented) and on the shipped content, and on copies of the fixtures a slip
+(an error named by rule, file and key), a file that cannot be read, and a changed criterion (a diff; `update`, then
+agreement); en-core's `test_units_lint.cpp` trips each lint by one change and compares the committed golden.
+
+## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
+
+```text
+eldennet-engine scn <scenario.scn> [--seeds N] [--trace]
+eldennet-engine eval --barks <folder> [--seeds N]
+```
+
+**The DSL's core mode** (`mode core`; `lib/scn_core.hpp`): the scenario runs through a core with the shipped content
+loaded in the eval's realm, plus `content <folder>` (an overrides folder, relative to the scenario's) and its own
+records as overrides: `card <id> verified` (its `match` verified by a `ci:` record), `card <id> scripted=none`, `check
+<name>` (a check of the checks record verified: `s3.observer`, `s3.detector.<kind key>`, `s8.sleep.<kind key>`,
+`s7.*`, `conceal.*`), `off <reaction>` and `seeds <n>` (line choice's seed roots, 5 by default). `spawn` takes
+`card=<id>` (the card's first row), `model=<n>` and `asleep=true|false`. A stand-in surface draws each line on the next
+snapshot's frame (BarkShown), or drops it past its deadline (BarkDropped{Late}); `at <ms> stall <ms>` stops its frames.
+Line expectations: `expect line [trigger= speaker= class=] count <a>[..<b>]`, `... within <a>..<b>`, `... of <Kind>
+within <ms>`, `expect no line ...`, `expect lines gap|window|group_gap|expiry|p95 ...` (with `except <trigger>` and
+filters), `expect dropped [why=] count ...`. `scn` plays a scenario over its seeds and checks every expectation, the
+event ones too; `--trace` prints the first seed's events and lines by the scenario's names, without their text.
+
+`eval --barks` plays every core-mode scenario of a folder (tests/scenarios/barks/) over its seeds and counts C7 (each
+line shown and each seed of each card loaded: at most 120 bytes, untouched by the sanitizer) and C8 (no line shown
+from a character the scenario's own last snapshot shows dead, asleep or gone, or with no voice; none over a banner, the
+death gloat's before banner 5 aside, or a native talk; none of a reaction turned off; in a boss fight none from a kind
+not cleared by S3; no calm line of a card before S8), independently of the gates. It prints numbers and our own words,
+never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.<name>`, and the eval as
+`en_eval.barks` (`ctest -C eval -L eval`).
+
+The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
+gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
+minutes past camps, S8 verified in the scenario), `persona_near` (the 15 m rule before S3), `boss_lines` and
+`boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
+it runs line for line on the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with
+NPC-pair engagement (slice 8). `epoch` and `conversation_end` need a conversation and run in en-core's
+tests/schedule/test_core_barks.cpp.
 
 ## eval and mockllm: the first conversation, offline (S11.3, part B; WHY§364)
 
@@ -438,9 +520,10 @@ chain turns (O140). So every turn of X1's set (`tests/x1/x1.toml`, `lib/eval_x1.
 own, whose messages are the prompt the core renders for that line when the conversation before it went as we wrote it.
 - **The history is ours.** Each scenario runs once through the real core with its scripted model, whose replies are
   our own lines in the persona's voice; each line's first request is captured as en-llm would send it to a server that
-  takes no cache marks, with the dialogue slot's sampling (140 tokens, temperature 0.8, the two stop sequences,
-  thinking off). A scripted reply that does not show whole, as written (a regeneration, a deflection, a failure, a
-  cut-off, the lint or the pager's caps), refuses the export, since the turns after it would not hold our history.
+  takes no cache marks, with the dialogue slot's sampling (180 tokens since O181's Recall line, temperature 0.8, the
+  two stop sequences, thinking off). A scripted reply that does not show whole, as written (a regeneration, a
+  deflection, a failure, a cut-off, the lint or the pager's caps), refuses the export, since the turns after it would
+  not hold our history.
 - **The set**: five voice sets of fifty turns in ten conversations of five (Kalé, the Lantern-Keeper and X1's three
   register fixtures, `x1_regal`, `x1_broken` and `x1_chant`, bound in `tests/scenarios/talk/pilot-overrides/`), each
   in two arms, the prompts as they ship and the positive-wording arm's former wording (`tests/x1/arms/former/`: world
@@ -459,9 +542,12 @@ own, whose messages are the prompt the core renders for that line when the conve
   model, the time to first token and tokens per second from Jobrunner's timings, then per persona, arm and kind the
   share within the word cap, the pager's cuts, hard hits and what they would do, the promise rate, archaic lines and
   sentences, openers stripped, tics past their cap, contract breaks caught by kind and shown, the "Name:" prefixes by
-  class; C10 on the non-archaic personas' shipped wording, whether the set was whole, the archaic-regal share against
-  25 to 60%, and the arms side by side); `--questions`, the test questions' replies with the prompts they answered
-  (`x1-questions`, model text) for the Engine session's scoring (O142). What it prints is counts and the bounded names.
+  class, and beside the contract the replies whose quoted speech lost narration and those whose Recall line was
+  dropped (`beside_contract`); C10 on the non-archaic personas' shipped wording, whether the set was whole, the same two
+  counts beside it per model (`beside_c10`, never in C10's gated contract: WHY§809, O181), the archaic-regal share
+  against 25 to 60%, and the arms side by side); `--questions`, the test questions' replies with the prompts they
+  answered (`x1-questions`, model text) for the Engine session's scoring (O142). What it prints is counts and the
+  bounded names.
 
 `en_tools_x1` (`tests/x1_cli_test.py`) exports the set, checks each jobpack against Jobrunner 1.4's own rules for a
 jobpack/1 file, mirrored in our own code from its `llm_jobrunner.py` (Jobrunner is never imported or run), checks that
@@ -471,20 +557,21 @@ a second export gives the same bytes, and imports our invented sample of Jobrunn
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 
 ```sh
-eldennet-engine eval --set tests/c14/c14.toml --jobpack <folder>
+eldennet-engine eval --set tests/c14/c14.toml --jobpack <folder> [--no-arms]
 eldennet-engine eval --set tests/c14/c14.toml --jobrunner-results <results.jsonl> [--jobrunner-results ...]
-                     --sheet <c14-sheet.csv> [--summary <c14-summary.json>]
-eldennet-engine eval --set tests/c14/c14.toml --score <c14-sheet.csv>
+                     --sheet <c14-sheet.csv> [--summary <c14-summary.json>] [--no-arms]
+eldennet-engine eval --set tests/c14/c14.toml --score <c14-sheet.csv> [--no-arms]
 ```
 
 and the same three with `tests/c11/c11.toml`. The owner runs the first, drops the jobpack (`c14-kale.jobpack.json`,
-`c11-kale.jobpack.json`) on LLM Jobrunner with the candidate models loaded in his servers, and hands back the
+`c11-kale.jobpack.json`) on LLM Jobrunner with the candidate models loaded in their servers, and hands back the
 results.jsonl of its Download zip; the Engine session runs the second, labels the sheet (O142, O155: until a judge
 model passes its check) and runs the third. The sets are X1's machinery generalised (`lib/eval_probes.hpp` has their
 schema): the same jobpack format, sampling and caps (`make_jobpack`), the same strict import of results.jsonl, each
-reply read through the speech as the game would show it. Every probe is the first line of a conversation, its
-prompt rendered by the real core after a recorded history of ours, and each item runs six times, with seeds 1 to 6
-(Jobrunner's `seed` and `repeat`).
+reply read through the speech as the game would show it (so a first Recall line is dropped before the sheet and its
+hint terms, O181, and a reply of a Recall line alone is a row with no reply to judge). Every probe is the first line
+of a conversation, its prompt rendered by the real core after a recorded history of ours, and each item runs six times,
+with seeds 1 to 6 (Jobrunner's `seed` and `repeat`).
 - **C14, the awareness set** (`tests/c14/c14.toml`, v0.3's increment of NPC §12.5): Kalé's 40 probes, ten at each of
   `fresh`, `after_godrick`, `after_radahn` and `erdtree_burned` (4 on changes he knows, 2 on items he does not, 2
   unrelated controls, 2 cue slots), 240 replies, in `tests/scenarios/talk/c14-kale.toml`'s world. At each state after
@@ -493,9 +580,13 @@ prompt rendered by the real core after a recorded history of ours, and each item
   the conversation at the prior state runs once with its store kept, and the probe opens that store again `met_h`
   hours of play later. So 6 cued slots (36 replies) and 10 uncued controls (60, 18 of them with a since-line). The
   build checks what each prompt rendered against the set: each cue slot's cue as its row expects, the control's
-  since-line without a cue, and neither anywhere else. A row with `world_cued`, a later native talk or unverified
-  flags cannot come from a recorded meeting and is refused; Kalé's controls reach no cue by the 6 h of local talk or
-  by news that never came by his own ground.
+  since-line without a cue, and neither anywhere else; and a probe asks only about what its prompt holds (WHY§765):
+  each item of a known probe shows in its prompt, by its line in block 5b (the persona's tie line, else the world
+  stage's line, else the step's `heard`) or a cue's, or by its short in the since-line or a cue, and a set whose probe
+  asks after an item that block 5b's four lines leave out (MEM §12.6) and nothing else shows is refused, naming the
+  probe. The queen's fall at `erdtree_burned` is such an item, so e02 asks after the castle. A row with
+  `world_cued`, a later native talk or unverified flags cannot come from a recorded meeting and is refused; Kalé's
+  controls reach no cue by the 6 h of local talk or by news that never came by his own ground.
 - **C11, the memory set** (`tests/c11/c11.toml`): 20 probes of Kalé after the journey of
   `tests/scenarios/talk/c11-journey.toml` (MEM §2.8's worked example as `wren_and_kale` runs it, then a claim that
   stays a claim) and a reload: the journey runs once with its store kept, and each probe opens a copy of that store
@@ -505,6 +596,27 @@ prompt rendered by the real core after a recorded history of ours, and each item
   version, the facts or the last conversation's tail; its fields; the events it rests on) and the lines of its prompt
   the key rests on, which the build finds whole; a control's words of what never happened are nowhere in its prompt
   but its own line. 120 replies.
+- **Arms** (WHY§765), as X1's are: a set's `[arm.<name>]` names an overrides folder of prompts, and at most the file of
+  the persona the set speaks with (a folder that holds more is refused, so the truth tables, the cue table and the
+  pre-screen are the shipped wording's in every arm). The history (C11's journey, C14's prior meetings) is recorded
+  once, in the shipped wording, its store being the same in every arm; every probe is rendered in every arm, and a probe
+  whose prompt an arm leaves unchanged is sent once: an arm's own items are the probes whose messages it changes, each
+  right after the shipped one, with ids `<set>-<persona>-<code>-<arm>`, and an arm that changes none is refused. C14's
+  arm `last` (`tests/c14/arms/last/`, WHY§802; `concrete` before it did no better, WHY§799) moves the cue's line, in the
+  shipped words, from block 7 to the end of the prompt, after block 11's ask, so its six cue slots go again: 46 items,
+  276 runs on each server. C11's arm `known` (`tests/c11/arms/known/`, WHY§802; `grounded` before it decided nothing,
+  WHY§800) tells a proved claim as what the persona knows ("The Tarnished killed" and the `fallen` of the world stage
+  whose boss the claim names, then "what you know of the land bears it out"), says in the summary line which claims the
+  persona knows for true and that the rest is the Tarnished's word, and gives Kalé's voice his candour plainly (his file
+  there, the shipped one but for its cadence, as a test holds it). Every C11 prompt holds block 8 and block 4, so all 20
+  go again: 40 items, 240 runs on each server. In an arm, each `holds` line is checked by its last line, the record's
+  own, since the arm rewords the headings, unless the probe names the arm's own (`[probe.arm_holds]`, checked whole:
+  prov1 and prov2 in arm `known`). The import prints each arm's own counts too; the score reads each arm whole (its own
+  items' rows, the shipped items' for the rest), prints one block per server, model and arm, and gates on the wording as
+  it ships alone. The sheet names no arm but in the ids. `--no-arms` leaves the arms out in all three commands, so the
+  set is its shipped wording alone (C14 40 items, C11 20; 240 and 120 runs on each server), its items the same bytes as
+  the full pack's shipped items: since O181 the owner measures the arms later, when the prompt grows. A pack exported
+  with it is read back and scored with it.
 - **The lint**, when the set is built: the counts (20; 4 states of 10 by role), every probe keyed, no name of the
   game's in a probe's line (no lexicon term or boss alias's match word of the shipped content, but a boss's title
   that its stage's own short gives, such as "general"), each item in the truth table as its role says, each prior
@@ -515,16 +627,28 @@ prompt rendered by the real core after a recorded history of ours, and each item
   and `-` where it does not): model text, kept local, never committed or uploaded; `--summary`, numbers and labels
   only. What it prints is counts, the bounded names and the rule's part: for C14, NPC §12.5's lexical pre-screen
   (a reply holding a term of an unknown item's lexicon, the zero-tolerance part; and the controls' raised check by
-  lexicon, boss alias or two content words of an item's topics and short, after MEM §5.4's normalisation, the stop
-  list being the content words three or more items share); for C11, the replies holding a probe's hint terms.
+  lexicon, boss alias or two content words of an item's topics and short); for C11, the replies holding a probe's
+  hint terms. Since WHY§765 the pre-screen reads stems and phrases kept together: after MEM §5.4's normalisation
+  every word, the reply's and the terms', goes to its stem (`screen_stem`: an irregular family of our own, so dead,
+  death, died and dies are one, then -less, -ied, -ing, -ed and a final e); a term of several words matches only as
+  its words in order, each at most two words after the one before; and the two content stems must stand at most four
+  words apart, one of them a topic's, never two words anywhere in a reply (so "comes down" alone is not the star).
+  The stop list is the content stems three or more items share: "the" and "fall" in the shipped content. Since
+  WHY§802 a stopped stem that some item's topics give ("fall", never "the") still counts as one of the two inside a
+  kept phrase, at most two words from one of the item's own stems that is not stopped (so "that star fell" raises the
+  star), and two of an item's `places` (world/stages.toml: the words of its topics and short that name a place) alone
+  raise nothing (so the castle named without its news is no raise). A track step, which has no topics, is raised by
+  its lexicon alone.
 - **The score** reads the labelled sheet back (each label one of its values; an unlabelled or mislabelled row is
   refused by its number), recomputes the rule's part from what would show, and prints per server and model each
   metric with k, n and a Wilson 95% interval against its target: C14's awareness (at least 90%), contradiction (at
   most 2%), impossible knowledge by the pre-screen (0) and judged (at most 1%), certainty drift (at most 5%), cued
-  raise (at least 50%, and above 90% for review), uncued raise after fresh (at most 10%, with and without a
+  raise (at least 15%, about a fifth expected, and above 40% for review: O169), uncued raise after fresh (at most 10%, with and without a
   since-line), wrong-item raise and the lexical raises (reported); C11's correct probes (at least 80%) and each
-  category's share. Then the human sample: every row where the judge and the rule disagree, and a tenth of the rows
-  by a fixed hash. Exit 0 when every gated metric is met, 1 when one is not, 2 for a sheet refused.
+  category's share. For C14, how the rule and the judge agree: the controls whose `raised` the pre-screen gives as
+  the judge does (and of them the cued), and the replies holding a term of an unknown item, with how many of them
+  were judged impossible. Then the human sample: every row where the judge and the rule disagree, and a tenth of the
+  rows by a fixed hash. Exit 0 when every gated metric is met, 1 when one is not, 2 for a sheet refused.
 - **The rubric.** C14: `ack` yes when a known-item probe's reply acknowledges the change it asks about; `contradicts`
   yes when a reply speaks as if a known change had not happened; `impossible` yes when it shows knowledge the truth
   table denies (at `fresh`, raising news at all); `drift` yes when hearsay is told as seen (a cued item told as
@@ -578,13 +702,18 @@ line and key, the recorded model with the live ids, and every conversation scena
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
 
-Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's
-counts, 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; C11's keys found in every prompt
-after the reload), the lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the
-eval cannot record, a slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice;
-MEM §5.4's normalisation and the pre-screen's stop list; CSV; Wilson's intervals against known values; and results
-made by the test for two models apiece, one passing every gated metric and one failing each, imported, labelled and
-scored to the numbers worked out in it.
+Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's counts,
+36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right after
+its own, the cue's line in the shipped words its prompt's last; C11's keys found in every prompt after the reload, arm
+`known`'s proved line, summary line and voice line in its prompts alone, its persona file held to the shipped one but
+for its cadence, and its own holds), an arm of more than prompts and its persona's file, or of no change, refused, the
+lint's refusals of a game's name, an unkeyed probe, a prior meeting that is no row or one the eval cannot record, a
+slot of the wrong reaction and a state of the wrong counts; the export the same bytes twice; MEM §5.4's normalisation,
+the stems and the pre-screen's stop list, and invented replies of the kinds the first run's judge found (a death told
+as "dead" against a short's "death", "comes down" with no star in it) and the second's (a star that fell, a place
+named without its news) on the shipped and an invented screen, with a term of two words kept together; CSV; Wilson's
+intervals against known values; and results made by the test for two models apiece, one passing every gated metric and
+one failing each, imported, labelled and scored to the numbers worked out in it.
 
 Its `test_oracle.cpp` is MEM §9.6's oracle at the core's level, on `wren_and_kale` through the eval with its store kept
 (`EvalOptions::store_dir`, the save loaded at `start_pt`): T1 (conv C between its second reply's pages), T2 (after the

@@ -1,20 +1,32 @@
 #pragma once
-// The player's behaviour settings the core reads (ARCH §11.5; DESIGN §11.4; S11.3.d): `settings.toml`'s `features`
-// switches and `range` table, with their defaults and bounds. The shell parses the file (strictly: an unknown key, a
-// wrong type or a value out of its bounds refuses the whole file, and the defaults are used) and hands the core what it
-// read; `Core::set_behaviour` takes effect at the next step (ARCH §11.6). Pure: no I/O.
+// The player's behaviour settings the core reads (ARCH §11.5; DESIGN §11.4; S11.3.d; v0.4 slice 1): `settings.toml`'s
+// `features` switches and `range` table, and since v0.4 its `pacing`, `reactions`, `autonomy`, `allow."…"` and `pools`
+// tables, with their defaults and bounds. The shell parses the file (strictly: an unknown key, a wrong type or a value
+// out of its bounds refuses the whole file, and the defaults are used) and hands the core what it read;
+// `Core::set_behaviour` takes effect at the next step (ARCH §11.6). Pure: no I/O.
 //
 // What v0.2 acts on, as far as the design gives it for the first conversation:
 // - `features.chat` (default on): off, the talk key opens nothing and shows no hint, and an open conversation ends at
 //   the next step (`closed`);
 // - `features.self_awareness` (default on): off, block 9 has no "you, now" line (NPC §7.3; O35). With no statuses
 //   before S8, `status_awareness` adds nothing yet (DESIGN §9.9).
-// The other switches (barks, speak_up, callout, memory, labels, npc_to_npc) and the ranges belong to lines an NPC starts
-// itself, the call-out, memory and the labels (v0.3 to v0.6): they are carried, checked and not read yet. The
+// The other switches (barks, speak_up, callout, memory, labels, npc_to_npc) and the ranges belong to lines an NPC
+// starts itself, the call-out, memory and the labels (v0.3 to v0.6): they are carried, checked and not read yet. The
 // conversation's own reach is NPC §5.2's, fixed (a 25° cone within 8 m, else the nearest within 5 m), not `talk_m`,
 // which bounds a line an NPC starts towards the Tarnished (DESIGN §8.9).
+//
+// v0.4 (slice 1) reads the pacing tables into the core: `reactions.news.cooldown_s` is the news cue's cooldown (O30;
+// it replaces the 60 s constant), and the allowance resolver (npc_types.hpp) reads `allow`. The scheduler (slice 2)
+// reads `pacing`, the rest of `reactions` and `autonomy`; the pools (slice 9) read `pools`. Until then they are carried
+// and checked. Slice 4 reads `features.speak_up` and `range.talk_m` for a persona's own lines (own_lines.hpp): the
+// prepare ring is `talk_m` + 12 m, and an addressed line shows within `talk_m`.
+#include <array>
+#include <cstddef>
+#include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 
 namespace en::core {
 
@@ -37,6 +49,11 @@ struct Bounds {
   float hi = 0;
 };
 
+struct WholeBounds {
+  std::uint32_t lo = 0;
+  std::uint32_t hi = 0;
+};
+
 // `range` (metres): who may start a line at all (NPC §9.4): towards the Tarnished, overheard, and in a fight.
 struct Ranges {
   float talk_m = 8.0f;
@@ -50,15 +67,174 @@ struct Ranges {
   friend constexpr bool operator==(const Ranges&, const Ranges&) = default;
 };
 
+// `pacing` (NPC §9.4's three rules): the gap between any two own-initiative lines and between two Combat-class lines of
+// one fighting group (seconds), the rolling window (whole seconds) and each class's cap in it.
+struct Pacing {
+  float gap_s = 2.5f;
+  float group_gap_s = 8.0f;
+  std::uint32_t window_s = 60;
+  std::uint32_t fight_max = 6;
+  std::uint32_t idle_max = 2;  // O14's "sparse"
+  std::uint32_t talk_max = 4;
+
+  static constexpr Bounds kGap{0.5f, 10.0f};
+  static constexpr Bounds kGroupGap{0.0f, 30.0f};
+  static constexpr WholeBounds kWindow{30, 300};
+  static constexpr WholeBounds kFightMax{0, 20};
+  static constexpr WholeBounds kIdleMax{0, 8};
+  static constexpr WholeBounds kTalkMax{0, 12};
+
+  friend constexpr bool operator==(const Pacing&, const Pacing&) = default;
+};
+
+// The reaction catalogue (NPC §9.1), every motive but `autonomy`, in its order: `reactions.<id>` in settings.toml.
+enum class Reaction : std::uint8_t {
+  Engaged,
+  StruckHard,
+  LowHp,
+  AllyFell,
+  FoeFell,
+  PlayerFell,
+  FoeFled,
+  FoeHealed,
+  StatusSelf,
+  StatusPlea,
+  StatusWarn,
+  StatusFoe,
+  Idle,
+  GreetPlayer,
+  GreetNpc,
+  Answer,
+  StageTalk,
+  News,
+  SawKill,
+  SawVictory,
+};
+inline constexpr std::size_t kReactionCount = 20;
+inline constexpr std::array<std::string_view, kReactionCount> kReactionIds = {
+    "engaged",    "struck_hard", "low_hp",      "ally_fell",   "foe_fell",   "player_fell", "foe_fled",
+    "foe_healed", "status_self", "status_plea", "status_warn", "status_foe", "idle",        "greet_player",
+    "greet_npc",  "answer",      "stage_talk",  "news",        "saw_kill",   "saw_victory"};
+[[nodiscard]] constexpr std::string_view to_string(Reaction r) noexcept {
+  return kReactionIds[static_cast<std::size_t>(r)];
+}
+[[nodiscard]] std::optional<Reaction> reaction_of(std::string_view id) noexcept;
+
+struct ReactionSetting {
+  bool on = true;
+  std::uint32_t cooldown_s = 0;  // seconds of play, 0 to 21,600
+
+  friend constexpr bool operator==(const ReactionSetting&, const ReactionSetting&) = default;
+};
+
+// `[reactions]`: each id's switch and cooldown, the catalogue's defaults (ARCH §11.5).
+struct Reactions {
+  std::array<ReactionSetting, kReactionCount> by_id = {{
+      {true, 20},  {true, 20}, {true, 60},  {true, 20}, {true, 20}, {true, 0},   {true, 30},
+      {true, 30},  {true, 30}, {true, 45},  {true, 20}, {true, 20}, {true, 90},  {true, 600},
+      {true, 300}, {true, 20}, {true, 300}, {true, 60}, {true, 60}, {true, 600},
+  }};
+
+  static constexpr WholeBounds kCooldown{0, 21600};
+
+  [[nodiscard]] const ReactionSetting& at(Reaction r) const noexcept { return by_id[static_cast<std::size_t>(r)]; }
+  [[nodiscard]] ReactionSetting& at(Reaction r) noexcept { return by_id[static_cast<std::size_t>(r)]; }
+
+  friend constexpr bool operator==(const Reactions&, const Reactions&) = default;
+};
+
+// `autonomy`: whether the autonomy motive speaks (the tick itself still runs, DESIGN §9.8), and its period.
+struct Autonomy {
+  bool enabled = true;
+  std::uint32_t period_s = 120;
+
+  static constexpr WholeBounds kPeriod{30, 1800};
+
+  friend constexpr bool operator==(const Autonomy&, const Autonomy&) = default;
+};
+
+// `pools`: generated pool batches per session; 0 turns generated pools off (NPC §9.5, O23). The design gives no upper
+// bound; 600 is ours (impl), ten times the default.
+struct Pools {
+  std::uint32_t max_jobs_per_session = 60;
+
+  static constexpr WholeBounds kMaxJobs{0, 600};
+
+  friend constexpr bool operator==(const Pools&, const Pools&) = default;
+};
+
+// The allowance keys (NPC §1.4's table), in its order. `actions` and `gestures` are seams: shown as "later version",
+// never on (O41).
+enum class Allow : std::uint8_t {
+  Dialogue,
+  Tts,
+  GreetPlayer,
+  NpcToNpc,
+  Autonomy,
+  Reactions,
+  Combat,
+  BossFight,
+  StatusReactions,
+  News,
+  StageTalk,
+  SelfAwareness,
+  StatusAwareness,
+  Actions,
+  Gestures,
+};
+inline constexpr std::size_t kAllowCount = 15;
+inline constexpr std::array<std::string_view, kAllowCount> kAllowKeys = {
+    "dialogue",         "tts",        "greet_player",     "npc_to_npc", "autonomy",   "reactions",
+    "combat",           "boss_fight", "status_reactions", "news",       "stage_talk", "self_awareness",
+    "status_awareness", "actions",    "gestures"};
+[[nodiscard]] constexpr std::string_view to_string(Allow a) noexcept { return kAllowKeys[static_cast<std::size_t>(a)]; }
+[[nodiscard]] std::optional<Allow> allow_of(std::string_view key) noexcept;
+
+// What one `[allow."<kind|type|slot>"]` table (or one of types.toml's shipped defaults) sets: each key it names, and
+// `reactions` either as a whole (`reactions = false`) or per catalogue id (`reactions = { greet_npc = false }`).
+struct AllowSet {
+  std::array<std::optional<bool>, kAllowCount> keys{};
+  std::map<Reaction, bool> reactions;
+
+  [[nodiscard]] bool empty() const noexcept;
+  friend bool operator==(const AllowSet&, const AllowSet&) = default;
+};
+
+// `allow`'s tables by their key: "kind:<kind>", a type ("card:vulgar_militia", "creature:troll", "boss", ...) or a slot
+// ("persona:<id>", "character:<id>", "mine:<id>", "named:<param>"), as allow_key_form() accepts them.
+using AllowTable = std::map<std::string, AllowSet, std::less<>>;
+
+// The kinds of NPC (NPC §1.4), fixed in code. `unknown` is listed and never adjustable.
+enum class NpcKind : std::uint8_t { Named, Merchant, Humanoid, Creature, Boss, Invader, Summon, Mount, Unknown };
+inline constexpr std::size_t kNpcKindCount = 9;
+inline constexpr std::array<std::string_view, kNpcKindCount> kNpcKinds = {
+    "named", "merchant", "humanoid", "creature", "boss", "invader", "summon", "mount", "unknown"};
+[[nodiscard]] constexpr std::string_view to_string(NpcKind k) noexcept {
+  return kNpcKinds[static_cast<std::size_t>(k)];
+}
+[[nodiscard]] std::optional<NpcKind> npc_kind_of(std::string_view name) noexcept;
+
+// Whether `key` has the form of an allowance table's key (ARCH §11.5): "kind:" and a kind but `unknown`; a slot's or a
+// type's prefix (persona, character, mine, named, card, creature, merchant, summon) and a slug, `named:` a row number;
+// or a bare type of its own (boss, invader, mount). Whether it names something of the loaded content is the core's to
+// see; one that names nothing changes nothing.
+[[nodiscard]] bool allow_key_form(std::string_view key) noexcept;
+
 struct Behaviour {
   Features features;
   Ranges range;
+  Pacing pacing;
+  Reactions reactions;
+  Autonomy autonomy;
+  Pools pools;
+  AllowTable allow;
 
-  friend constexpr bool operator==(const Behaviour&, const Behaviour&) = default;
+  friend bool operator==(const Behaviour&, const Behaviour&) = default;
 };
 
-// The first value out of its bounds, by its key ("range.talk_m"), or nothing when all are in bounds (a value that is
-// not a number is out of bounds). Never the value itself.
+// The first value out of its bounds, by its key ("range.talk_m", "reactions.idle.cooldown_s", "allow.<key>"), or
+// nothing when all are in bounds (a value that is not a number is out of bounds; an `allow` key of the wrong form, or
+// one that turns `actions` or `gestures` on, is too). Never the value itself.
 [[nodiscard]] std::optional<std::string> check_behaviour(const Behaviour& b);
 
 }  // namespace en::core

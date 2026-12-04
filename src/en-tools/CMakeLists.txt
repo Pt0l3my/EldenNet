@@ -20,11 +20,13 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # Invented recordings written as eldennet.dll's core thread writes them, for rec-stats, replay and spike-report.
   add_executable(en_tools_write_recording ${CMAKE_CURRENT_SOURCE_DIR}/tests/write_recording.cpp)
   target_link_libraries(en_tools_write_recording PRIVATE en_shell en_core)
-  # The scenario DSL and the golden runner (part 11), and each route's golden check as CI runs it.
+  # The scenario DSL and the golden runner (part 11), and each route's golden check as CI runs it; since v0.4 the DSL's
+  # core mode (test_scn_core.cpp).
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
   add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scn.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_eval.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialogue_prompt.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scn_core.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_eval.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialogue_prompt.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tap.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x1.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_oracle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probes.cpp)
   target_link_libraries(en_tools_tests PRIVATE en_tools_scn en_doctest)
@@ -39,6 +41,12 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   foreach(_en_route IN LISTS _en_routes)
     get_filename_component(_en_name ${_en_route} NAME_WE)
     add_test(NAME en_golden.${_en_name} COMMAND eldennet-engine golden check ${_en_route})
+  endforeach()
+  # The core mode's scenarios (tests/scenarios/barks/*.scn; NPC 9.6, v0.4): each over its seed roots of line choice.
+  file(GLOB _en_bark_routes CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tests/scenarios/barks/*.scn)
+  foreach(_en_route IN LISTS _en_bark_routes)
+    get_filename_component(_en_name ${_en_route} NAME_WE)
+    add_test(NAME en_scn.${_en_name} COMMAND eldennet-engine scn ${_en_route})
   endforeach()
   # The prompt goldens (tests/fixtures/prompt/*.prompt.json): each fixture rendered twice (T5) and compared.
   file(GLOB _en_prompt_fixtures CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tests/fixtures/prompt/*.prompt.json)
@@ -70,6 +78,10 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       set_tests_properties(en_eval.${_en_name}.recorded PROPERTIES LABELS eval)
     endif()
   endforeach()
+  # C7 for seeds and C8 for barks and ambient lines (DESIGN 1.3, 16.3; v0.4): every core-mode scenario over its seeds.
+  add_test(NAME en_eval.barks CONFIGURATIONS eval
+    COMMAND eldennet-engine eval --barks ${PROJECT_SOURCE_DIR}/tests/scenarios/barks)
+  set_tests_properties(en_eval.barks PROPERTIES LABELS eval)
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/eval-reports)
   find_package(Python3 COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
@@ -96,5 +108,11 @@ if(EN_BUILD_TESTS AND NOT WIN32)
         --engine $<TARGET_FILE:eldennet-engine> --c11 ${PROJECT_SOURCE_DIR}/tests/c11/c11.toml
         --c14 ${PROJECT_SOURCE_DIR}/tests/c14/c14.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
         --work ${CMAKE_CURRENT_BINARY_DIR}/probes_cli)
+    # The knowledge files (proposal 0006): the fixtures' lints and unlock golden, the shipped content's lints, a slip
+    # and a changed criterion on copies of the fixtures.
+    add_test(NAME en_tools_knowledge
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/knowledge_cli_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR}
+        --work ${CMAKE_CURRENT_BINARY_DIR}/knowledge_cli)
   endif()
 endif()

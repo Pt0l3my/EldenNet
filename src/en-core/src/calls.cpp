@@ -117,12 +117,21 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
     }
     return;
   }
+  if (n.what == CallNote::What::RecallLine) {  // the trace's alone: the request's whose answer counts (O181)
+    Entry* of = by_request(n.request);
+    if (of != nullptr && of->requests.back() == n.request) {
+      of->row.recall_line = std::string(utf8_cut(n.text, pr::kCallTextMaxBytes));
+      settle(*of);
+    }
+    return;
+  }
   if (by_request(n.request) != nullptr) return;
   if (e == nullptr) {
     e = &make(CallStart{n.slot, pr::CallPurpose::Reply, n.speaker}, at_ms);
     e->reply = std::make_pair(n.conv, n.reply);
   }
   e->requests.push_back(n.request);  // a regeneration's: its answer is the one that counts now
+  e->row.recall_line.clear();        // and its own Recall line, if it writes one
   e->ended = false;
   e->end = pr::ErrorClass::None;
   settle(*e);
