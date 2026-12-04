@@ -25,7 +25,7 @@ and say it? Then each of Kalé's new links by the same question asked of him, an
   Shattering's entry already uses.
 - **Two units are at spoiler 1** and wait for the first Great Rune: how the rot came on Caelid, and whose side the
   trolls took in the giants' war. Nothing is above spoiler 1. Kalé links neither.
-- **Five lines were reworded during the review, each because it said more than anything holds.** Wild trolls had
+- **Six lines were reworded during the review, each because it said more than anything holds.** Wild trolls had
   "slipped their chains" (now: "serve no one"); an Evergaol stood "on a lonely height" (not all do: "in a lonely
   place") and "few come back out" of one (now only that whoever steps in faces the prisoner alone); the herds ran wild
   "now that few are left to herd or hunt them" (now: "no one herds them"); the churches were roofless "since the war"

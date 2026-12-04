@@ -656,7 +656,7 @@ and `beasts/grazers` are added to the kit's first plan of subcategories; `things
 wait for the first Great Rune (how the rot came; the trolls' side in the giants' war); no one is named, and
 "Evergaol" is the map's word (O191).
 
-**Reviewed by Lore (O194)**, on `docs/lore/reviews/B8-ways-and-works.md`. Five lines were reworded in the review
+**Reviewed by Lore (O194)**, on `docs/lore/reviews/B8-ways-and-works.md`. Six lines were reworded in the review
 because each said more than anything holds (a cause, a number, a history that was ours): the sheet lists them. It
 is B7's fault of the singing bats again, so the review now asks of every clause "what holds this?" before the
 build, not after a peer's question.
