@@ -6,7 +6,7 @@ shut, is `places/liurnia`'s (`lake_country#academy`, level 0).
 
 ### academy_folk: the academy's sorcerers
 - **Held to be so:**
-  - [GK s0] The academy trains sorcerers and sends few of them out.
+  - [GK s0] The academy trains sorcerers, and its gates are shut to strangers.
   - [GK s0] Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that
     they belong to.
   - [GK s1] The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
@@ -17,3 +17,5 @@ shut, is `places/liurnia`'s (`lake_country#academy`, level 0).
   (level 2); the masters the schools are named for; the sorcerers cast out and why.
 - **Test questions:** who rules the academy; why it shut.
 - **Lexicon:** none ("academy" is written small here).
+- **Later (2026-12-04):** the first line read "and sends few of them out", the primer's own count. The Engine
+  session asked what holds it; what is seen is an academy whose gates are shut to strangers, so the line says that.

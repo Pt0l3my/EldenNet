@@ -37,6 +37,12 @@ and say it?), and each clause by "what holds this?".
 - **No doubt for the owner.** No first use of a character's name, nothing of spoiler 2 or more, no disputed lore
   stated as fact, no rule bent, no change of format or cap.
 
+Three more lines changed after the review, on the Engine session's questions, each to what is seen or held:
+the academy "sends few of them out" (a count; now "its gates are shut to strangers"); "Some Tarnished ride a horned
+steed" (more than one rider is held by nothing; now only the steed and its whistle); and of the omens "Common folk
+cast them out; noble houses have the horns cut away" (the casting out rests on nothing; now the cutting, and that
+many do not live through it). The research notes record each check (Later).
+
 **Nothing moves.** No file links these, so the unlock golden is unchanged, both job packs (C11, C14) are
 byte-identical to B8's, and no prompt golden changes.
 
@@ -46,7 +52,7 @@ byte-identical to B8's, and no prompt golden changes.
   > Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
   Found by: jellyfish, floating spirit, drifting light.
 - `lore.beasts.spirit_beasts.spirits#steed` (spoiler 0)
-  > Some Tarnished ride a horned steed that comes at a whistle and is gone when it is not wanted.
+  > A horned steed comes at its rider's whistle, and is gone when it is not wanted.
   Found by: steed, horse, mount, whistle.
 
 ## customs/war.toml
@@ -73,7 +79,7 @@ byte-identical to B8's, and no prompt golden changes.
 ## peoples/omens.toml
 
 - `lore.peoples.omens.horned` (spoiler 1, once the Tarnished holds a Great Rune)
-  > Children born with horns are called omens. Common folk cast them out; noble houses have the horns cut away.
+  > Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
   Found by: omen, horned child, born with horns.
 - `lore.peoples.omens.horned#hunters` (spoiler 1)
   > Hunters in grim masks make a trade of killing omens.
@@ -82,7 +88,7 @@ byte-identical to B8's, and no prompt golden changes.
 ## peoples/sorcerers.toml
 
 - `lore.peoples.sorcerers.academy_folk` (spoiler 0)
-  > The academy trains sorcerers and sends few of them out.
+  > The academy trains sorcerers, and its gates are shut to strangers.
   Found by: sorcerer, scholar, student of the academy.
 - `lore.peoples.sorcerers.academy_folk#crowns` (spoiler 0)
   > Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they

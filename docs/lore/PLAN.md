@@ -694,3 +694,7 @@ personas arrive, than on more unlinked ground.
 **A seventh rewording in B8, after its merge.** The Engine session asked what holds "Few priests are left ... those
 who still pray do it alone" (`churches#priests`); nothing does, so the line says what is seen: most churches have no
 priest now, and stand open to whoever passes. The review's question caught six such clauses and missed this one.
+
+**Three more in B9, the same way.** "Sends few of them out", "Some Tarnished ride" and "Common folk cast them
+out" each claimed more than is held; the sheet lists what they say now. Two of the three came from the primer:
+a primer claim labelled GK is still to be asked "what holds this?" before it becomes a line.
