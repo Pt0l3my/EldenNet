@@ -926,6 +926,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 901 | 2026-12-04 | The library grows ahead of the roster: general ground at spoiler 0 and 1 is written while personas and S6 wait | METHOD | #lore #knowledge |
 | 902 | 2026-12-04 | The public lexicon takes names anyone says from the first hour, and no character's name | DECIDED | #lore #lexicon |
 | 903 | 2026-12-04 | The alias lint does not refuse one word under two tables in its singular and plural forms | FACT | #lore #topics |
+| 904 | 2026-12-04 | The owner accepted B6 as written: thirty-three library entries and two NPC files, all reviewed | DECIDED | #lore #review |
+| 905 | 2026-12-04 | Shipped knowledge reads three game conditions today; spike S6 confirms each, and no entry written waits for it | FACT | #lore #spikes |
 
 ## Entries
 
@@ -13015,3 +13017,24 @@ WHY§883, WHY§885, S11.2.de
 - A plural's ending is set aside when aliases are matched, but the lint did not refuse the same word under two alias
   tables as singular and plural (B6's `mage` beside the academy's `mages`). Found by reading the sheet; `mage` was
   removed before the commit. A KN check for it is cheap and Lore builds it next, with its fixture.
+
+### 904. The owner accepted B6 as written: thirty-three library entries and two NPC files, all reviewed
+
+`2026-12-04` · DECIDED (owner) · `#lore` `#review` · refs: docs/lore/reviews/B6-basics.md, WHY§901, §896
+
+- Told that B6's sheet was the one thing waiting on them, the owner wrote to the Lore session: "yea that's fine, carry
+  on". Read as the sheet accepted as written. feat/lore 6aef5f1 sets the review ids only; no text and no golden moved,
+  and the release lint passes on the shipped content (33 entries, 2 NPC files).
+
+### 905. Shipped knowledge reads three game conditions today; spike S6 confirms each, and no entry written waits for it
+
+`2026-12-04` · FACT · `#lore` `#spikes` · refs: O173, S14.1.d, WHY§901
+
+- All 33 library entries are spoiler 0 or 1, and O173 holds back only spoiler 2 and above on unverified flags, so none
+  waits for spike S6 before it may ship.
+- Three game conditions are read by shipped lines, and S6's run on a real install should confirm each: the castle
+  fallen, `world('castle_fallen')` (the later forms of lore.places.limgrave.castle#lord and #warden, and Kalé's news
+  line `castle`); the star fallen (Kalé's news line `star`); a Great Rune held, `runes >= 1` (eight spoiler-1 units).
+  `met >= 2` is memory, not the game.
+- What waits for S6 is unwritten: any unit of spoiler 2 or more, and the stage tracks the v0.5 personas' files read
+  through `during()` and `since()`. Found by Lore, answering the owner's question.

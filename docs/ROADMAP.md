@@ -2387,6 +2387,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     0.2.94 to 0.2.111 at once. D331's lint passes on EldenNet's page data at minor 22 (newest field 1.22); the floor
     stays 0.2.70; AI › Payloads' in-game goldens moved by the wrap and AI › Providers' by D327, no browser golden.
 
+- df One structure golden for both views, U6 (GraceUI 0.2.112) [done]
+  - refs: GraceUI:D333, GraceUI:D252, GraceUI:D254
+  - gives: GraceUI's D333, on main 2026-12-04 (protocol 1.26, ABI 1.14 and graceui.h unchanged; GraceUI's
+    docs/eldennet-changes.md §139): grace-view dumps each page's focus stops in order, with label, value and state, and
+    the browser's DOM must equal it line for line. Its fixes: in game a setting's row writes its effect timing faint
+    after its badge, as the browser did; the browser's Quick switches follow the open page's space; in game a table
+    read a page at a time shows its filter bar first; both views' search field reads "Search pages and settings".
+    For EldenNet: nothing to change; at the next pin, its in-game goldens and preview shots of rows whose effect is
+    not now are checked for a crowded line. Next on GraceUI's side: the same check over any space, EldenNet's included.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3031,6 +3040,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: O10, O30, MEM§12
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
+  - refs: O173, WHY§905
+  - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
+    conditions as of 2026-12-04, and S6's run list covers them: the castle fallen (`world('castle_fallen')`), the
+    star fallen, and a Great Rune held (`runes >= 1`). Every unit of spoiler 2 or more, and the v0.5 personas'
+    stage tracks, wait for it (O173).
 - e Proposal 0006 step 1: the knowledge files' formats, criteria, units, news segments, lints and unlock golden [done]
   - refs: O171, O172, O173, O180, WHY§834, WHY§835, WHY§836, WHY§837
   - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
@@ -3090,6 +3104,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     B6, what everyone knows (six entries, 18 units, four at spoiler 1), built the same day while those wait (feat/lore
     fca012a, merged at c4a7551; WHY§901, §902), pending the owner's review of its sheet with Kalé's file; next, a
     lint for one alias word under two tables (WHY§903). Thirty-three entries: twenty-seven reviewed, six waiting.
+    B6 reviewed by the owner the same day, as written (feat/lore 6aef5f1; WHY§904): thirty-three entries, all
+    reviewed. Open: O192, the cap on a character's library links (Kalé links 61 of 64).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

@@ -3905,3 +3905,22 @@ them. Reviewed texts keep their wording until a pass of their own (Lore's N1) re
 player's use of the map's names find them meanwhile.
 
 **Follows from.** O174 (the library's categories); proposal 0006 §3; PL12. Widens Lore's brief for places.
+
+## O192
+
+**The cap on a character's library links** · *Open since 2026-12-04 (asked by the Lore session)*
+
+**Question.** Proposal 0006 §5 holds an NPC's knowledge file to at most 64 linked units of the library. After six
+batches of general ground Kalé links 61, and the library is 33 entries of a planned hundred files or so. A road trader
+who has dealt with travellers all his life would plausibly speak to most of the spoiler-0 ground (what everyone knows),
+and from here on each new batch can give him almost nothing. The cap is one constant (`kLinkedUnitsMax`,
+knowledge.cpp); a turn still shows at most four always-lines and three topic lines whatever the count, so prompts do
+not grow with it. **Options:** (a) keep 64: a character links only what is most its own, and the rest of the library
+stays out of its mouth; (b) raise the cap to 128: links are short, the selection reads only open units, and the
+per-turn caps keep block 7 at 280 tokens; (c) keep 64 and add a set of common units every profile gets by topic without
+linking them ("what everyone knows"), with a persona's opt-out: a larger change, a second way for a unit to open
+against O179's plain links, better judged with the roster's first batch, when 140 profiles would otherwise each link
+the same basics. **Recommended:** (b) now, and (c) asked again with the roster's first batch. If (b), Lore builds it:
+the constant, its lint message and test, and proposal 0006 §5's number.
+
+**Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
