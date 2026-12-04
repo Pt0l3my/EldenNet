@@ -505,6 +505,9 @@ class Knowledge {
   [[nodiscard]] std::span<const TopicAlias> aliases() const noexcept { return aliases_; }
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
+  // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
+  // knows the public lexicon's, so a line may name a persona without the name entering lexicon/public.toml.
+  [[nodiscard]] std::span<const std::string> persona_names() const noexcept { return persona_names_; }
   // An item's topics: a world stage's; a track step has none.
   [[nodiscard]] std::span<const std::string> topics_of(std::string_view item) const;
 
@@ -547,6 +550,7 @@ class Knowledge {
   std::vector<Note> notes_;
   std::vector<TopicAlias> aliases_;
   std::vector<std::string> public_lexicon_;
+  std::vector<std::string> persona_names_;
 };
 
 // MEM §5.4's matching, for the selection and its tests: a text's words (accents folded, lower case, punctuation as

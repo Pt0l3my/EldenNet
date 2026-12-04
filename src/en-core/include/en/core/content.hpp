@@ -190,6 +190,7 @@ struct Persona {
   std::string file;
   ContentOrigin origin = ContentOrigin::Shipped;  // its file's: the shipped pack's, or the player's overrides'
   std::string display_name_fallback;  // the runtime NpcName wins once text is read (§2.7)
+  std::string title;  // O196: a title kept apart from the name ("the Seamster"); empty: none (block 2)
   Register reg = Register::Formal;
   std::uint8_t reply_words_max = 40;
   std::vector<std::string> address_forms;

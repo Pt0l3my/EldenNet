@@ -19,6 +19,7 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | Field | Into |
 |---|---|
 | `register` (default `formal`), `pronouns` (default `they`), `reply_words_max` (default 40, clamped to 10–60) | `register`, `pronoun`, `possessive`, `words_max` |
+| `title` (optional: a title kept apart from the name, O196; block 2 says so only when it is set) | `persona.title` |
 | `public.role`, `public.summary`, `public.appearance` | `persona.role`, `.summary`, `.appearance` |
 | `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list) | `persona.…` |
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
@@ -26,13 +27,14 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | `stage.identity` | `persona.identity` |
 | `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist` |
 
-Phrases (`public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the templates
-end their clauses.
+Phrases (`title`, `public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the
+templates end their clauses.
 
 ## The template data
 
 Every name is always present (null, `""` or `[]` when unset), so the templates' names are fixed and the load's lint
-checks them: `name` (as the game shows it), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
+checks them: `name` (as the game shows it), `name_alone` (block 2's: `name` less a trailing `persona.title` after a
+space or comma, compared without regard to case; whole when it is only the title or has no title; O196), `pronoun`, `possessive`, `register`, `words_max`, `persona.*` and
 `stage.*` (above); `persona.self` (block 3's later truths: the open `self` units of the NPC's knowledge file, in the
 file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
 lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
