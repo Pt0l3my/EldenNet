@@ -3141,6 +3141,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     its research note keeps a fallback to spoiler 1 if a run in game shows the singers only in later regions.
     K2 the same day: O192's cap of 128 built (O192 decided; WHY§919); Kalé links 38 more general lines, 99 of 128,
     reviewed by Lore under O194 (feat/lore f7b6c37, merged at 6f2c947; WHY§920 to §923); no C11 or C14 item moves.
+    B8 the same day, the land's ways and works: seven entries of general ground (18 units; 46 entries), reviewed by
+    Lore under O194; Kalé links fifteen, 114 of 128 (feat/lore c3104e3, merged at 38f8e01; WHY§925 to §927); no C11 or
+    C14 item moves.
+    B9 the same day, peoples apart and the land at war: six entries of general ground (15 units; 52 entries), reviewed
+    by Lore under O194 and linked by nobody yet (feat/lore dbcbf80, merged at d16f7f8; WHY§928); nothing moves. The
+    ground at spoiler 0 and 1 is then nearly written out (WHY§929); Lore turns to the five v0.5 personas' files.
+    Three B9 lines were reworded the same day on the Engine's reading, two of them primer claims (feat/lore 4a063f4,
+    merged at e1a2da2; WHY§930). The owner then freed the personas' names and titles (O196): the persona keeps the
+    title apart from the name, the prompt says which is which, and the speaker chooses. Next, Boc's persona as an
+    unbound draft so his knowledge file loads (the Engine, with O196's title and, once decided, O193's fields).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

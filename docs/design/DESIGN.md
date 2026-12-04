@@ -2817,4 +2817,5 @@ and a later decision amends an earlier one by a note, never by rewriting it.
 | [O193](../DECISIONS.md#o193) | A named character's race and allegiance: prose only, the cards' two fields with code-only tags, or tags alone? | Recommended: (b) the cards' fields and tags; Engine builds, Lore writes | Open |
 | [O194](../DECISIONS.md#o194) | Who reviews the library's descriptions? | Lore reviews them; the owner is asked only about doubts and complex decisions | Decided 2026-12-04 |
 | [O195](../DECISIONS.md#o195) | The twenty-sixth read round's tasks and readings, the invader and a native talk? | As recommended, with the invader and a talk; no subtitle's words in a report | Decided 2026-12-04 |
+| [O196](../DECISIONS.md#o196) | May the library and the knowledge files use the personas' names, and in what form? | Names and titles both free; the data keeps them apart, the prompt says which is which, the speaker chooses | Decided 2026-12-04 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

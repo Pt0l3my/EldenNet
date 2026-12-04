@@ -947,6 +947,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 922 | 2026-12-04 | A word said of other things all day is no topic: use the phrase | METHOD | #lore #topics |
 | 923 | 2026-12-04 | K2: Kalé links 99 of 128 units, fact for what a man of the road meets and rumour for what travellers tell | FACT | #lore #kale |
 | 924 | 2026-12-04 | An NPC's subtitles are read at run time on the player's PC, never carried in a report | DECIDED | #lodestar #gal #native-talk |
+| 925 | 2026-12-04 | B8: seven entries of general ground, the land's ways and works; 46 entries in all | FACT | #lore #library |
+| 926 | 2026-12-04 | A review asks of every clause what holds it; B8's reworded six that added a cause, a count or a history | METHOD | #lore #review |
+| 927 | 2026-12-04 | One file at 114 of 128 after two batches of general ground: the case for O192's (c) | LIKELY | #lore #cap |
+| 928 | 2026-12-04 | B9: six entries of peoples apart and the land at war; 52 entries in all, linked by nobody yet | FACT | #lore #library |
+| 929 | 2026-12-04 | General ground at spoiler 0 and 1 is nearly written out; the next batches serve the roster's characters | LIKELY | #lore #plan |
+| 930 | 2026-12-04 | A primer claim is asked what holds it like any other: the primer maps what to write, it holds no clause | METHOD | #lore #review #primer |
 
 ## Entries
 
@@ -13231,3 +13237,64 @@ WHY§883, WHY§885, S11.2.de
 - So round 26 seeks the talk's signal, the line's number if the game keeps one and, where it costs the owner no extra
   task, where a subtitle lies in memory and how long it is, as counts. Reading the words in game is a later feature,
   with the native talk's lines (S9, S10).
+
+### 925. B8: seven entries of general ground, the land's ways and works; 46 entries in all
+
+`2026-12-04` · FACT · `#lore` `#library` · refs: docs/lore/reviews/B8-ways-and-works.md, docs/lore/PLAN.md part 23
+
+- Trolls, the scarlet rot as a sickness, the Evergaols, smithing and the mine tunnels, the roads by night, the
+  roadside churches and the herds: 18 units at spoiler 0 and 1, two of them behind `runes >= 1` (how the rot came,
+  the trolls' side in the giants' war). No one is named; "Evergaol" is the map's word for the kind (O191).
+- Three alias tables (jail to gaol; blacksmith and smithy to smith; plague and pestilence to rot). customs/law and
+  beasts/grazers join the kit's plan of subcategories; things has its first file. Kalé links fifteen of them (99 to
+  114 of 128). Built on feat/lore c3104e3, merged at 38f8e01; no C11 or C14 item moves.
+
+### 926. A review asks of every clause what holds it; B8's reworded six that added a cause, a count or a history
+
+`2026-12-04` · METHOD · `#lore` `#review` · refs: docs/lore/reviews/B8-ways-and-works.md, WHY§907, O194
+
+- Before the build, Lore's review asks of every clause "what holds this?". B8's reworded six lines that each added
+  something of ours: trolls that "slipped their chains", gaols "on a lonely height", "few come back out", herds wild
+  "now that few are left to herd them", churches roofless "since the war", cellars with "the old household".
+- The same fault as B7's singing bats, caught this time before the push.
+- Later (2026-12-04): a seventh, caught after the merge by the Engine's reading: churches#priests ("Few priests are
+  left ... those who still pray do it alone") now says only what is seen (feat/lore a4ac52c, merged at 1e96ca5).
+
+### 927. One file at 114 of 128 after two batches of general ground: the case for O192's (c)
+
+`2026-12-04` · LIKELY · `#lore` `#cap` · refs: O192, docs/lore/PLAN.md part 23, WHY§919
+
+- Kalé links 114 of his 128 units after K2 and B8, nearly all of them general ground that any traveller would share.
+  That is the case for O192's option (c): a shared set of common units a file takes by one link. Lore puts it to the
+  owner with the roster's first batch; until then Kalé's remaining room is kept for what is his own.
+
+### 928. B9: six entries of peoples apart and the land at war; 52 entries in all, linked by nobody yet
+
+`2026-12-04` · FACT · `#lore` `#library` · refs: docs/lore/reviews/B9-peoples-apart.md, docs/lore/PLAN.md part 24
+
+- The academy's sorcerers, the omens, the albinaurics, the hosts at war, the spirit beasts of the roads, the stars and
+  the moon: 15 units, seven of them at spoiler 1 behind `runes >= 1`. No one is named: the lake's royal house, the
+  general who holds the stars and the steed stay unnamed; "Albinauric" is the people's own name, in its lexicon.
+- Two alias tables (astrology and stargazing to stargazer; catapult and bolt-thrower to ballista). No NPC file links
+  them yet; Kalé stays at 114 of 128. Built on feat/lore dbcbf80, merged at d16f7f8; no C11 or C14 item moves.
+
+### 929. General ground at spoiler 0 and 1 is nearly written out; the next batches serve the roster's characters
+
+`2026-12-04` · LIKELY · `#lore` `#plan` · refs: docs/lore/PLAN.md part 24, O194, S14.1.b
+
+- After B9: six places, twelve peoples, nine powers, six customs, nine kinds of beast, one file of things and the
+  Shattering. What remains at these levels needs names (the houses under figures, the ages under history) or the
+  game's item names (things); each is a question for the owner when a character needs it (O194).
+- So the next batches are better spent on the first characters' knowledge files than on more ground that nobody
+  links: the five v0.5 personas first (S14.1.b), then the roster's first batch (S14.2).
+
+### 930. A primer claim is asked what holds it like any other: the primer maps what to write, it holds no clause
+
+`2026-12-04` · METHOD · `#lore` `#review` `#primer` · refs: docs/lore/reviews/B9-peoples-apart.md, WHY§926
+
+- The Engine's reading of B9 doubted three lines, and Lore reworded all three (feat/lore 4a063f4, merged at e1a2da2): the academy's gates
+  shut to strangers, a horned steed that comes at its rider's whistle, and omens whose horns are cut away soon after
+  birth. Two of the three came from the primer as general-knowledge claims ("sends few of them out", "common folk cast
+  them out").
+- So a primer claim labelled general knowledge is asked "what holds this?" before it becomes a line, as any other
+  clause is. The primer is our map of what to write, not a source that holds a clause.

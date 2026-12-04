@@ -4007,3 +4007,39 @@ lies in memory and how long it is, never a letter, is sought too where it costs 
 EldenNet can later read a subtitle at run time on the player's PC, as it reads names (WHY§924).
 
 **Follows from.** O182 (round 25); WHY§917 (the order); O111 (research and what leaves the PC).
+
+## O196
+
+**May the library and the knowledge files use the personas' names?** · *Open since 2026-12-04 (the Lore session's
+question, put to the owner by Lore) · Decided by the owner 2026-12-04*
+
+**Question.** No line of the library or of an NPC's knowledge file has used a character's name yet: B2 to B9 name no
+one, and Kalé's own file speaks of him without his name. The five v0.5 personas' knowledge files (S14.1.b) are next, and
+by O194 the first use of a character's name is the owner's to decide. May lines of the library and of the knowledge
+files use the personas' names (Kalé, Boc, Blaidd, Alexander, Patches, Varré)? **Options:** (a) plain names only, in a
+character's own file and in library lines about them, each at the spoiler level where the name is learnt, with no title
+or epithet of the game's; (b) names with the game's epithets too; (c) no names: every line says "a seamster", "a jar"
+and the like. **Recommended:** (a). Other named figures (the demigods, the Hold's people) stay a separate question when
+first needed.
+
+**Owner's words.** "I would like to give freedom with names, make the LLM aware which part is the name and the rest is
+title, and it can choose to use it or just mention name." (to the Lore session, 2026-12-04; checked against that
+session's record). The question the owner saw named the six and offered plain names (recommended), names with the
+game's epithets, or no names.
+
+**Outcome.** Neither option as written: names are free for the six, and so are the game's titles and epithets for them,
+on one condition. A character's data holds the name and the title apart, the prompt tells the model which part is the
+name and which the title, and the speaker chooses whether to say the title or only the name.
+
+**As applied.** (1) The Engine session adds the title beside `display_name_fallback` in the persona file, and one
+line to the block that names a character, rendered only where a title is set, so prompts without one are unchanged;
+it builds this with O193's fields. (2) Lore's library and knowledge-file lines use the plain name, each at the spoiler
+level where it is learnt, and leave the title to the data and the speaker. (3) KN8 learns the six names from the
+persona files' own names, not from the public lexicon, so each name has one home. (4) Scope, by Lore's reading: the
+answer is recorded for the six; for any other named figure Lore applies the same rule when one is first needed and
+tells the owner it has done so, asking only where a name is itself a spoiler.
+
+**Follows from.** O194 (what still goes to the owner); O191 (the map's words for kinds); O43, O45 and O46 (the roster,
+matched by id, and the bio's layers); a persona's `display_name_fallback`, which already holds Kalé's name for the
+pages.
+
