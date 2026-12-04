@@ -868,6 +868,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 843 | 2026-12-04 | The pipeline drops the Recall line and keeps it for the reply's trace | DECIDED | #speech #sanitizer #pages |
 | 844 | 2026-12-04 | What shows nothing of its own text is a hard hit; narration counted beside C10 | DECIDED | #speech #lint #eval #x1 |
 | 845 | 2026-12-04 | Probe sets without their arms; slice 13's packs kept for the re-measure | METHOD | #eval #c11 #c14 #x1 |
+| 846 | 2026-12-04 | A persona's own lines run inside the bark scheduler, one line at a time | DECIDED | #engine #barks |
+| 847 | 2026-12-04 | The speaking-up record: the store's facts while the file is open, the session's otherwise | DECIDED | #engine #memory |
+| 848 | 2026-12-04 | NativeTalkEnded names no persona before S3, so the fold's "talked" cannot fire from a native talk | FACT | #engine #augur #s3 |
+| 849 | 2026-12-04 | Own-initiative calls carry their purpose and their epoch | FACT | #engine #llm |
+| 850 | 2026-12-04 | An unshown discard blocks ring entry per cooldown key | DECIDED | #engine #barks |
+| 851 | 2026-12-04 | Rule 0 answers the line in place: not committed again, the box's first line, block 6's first turn | DECIDED | #engine #conversation |
+| 852 | 2026-12-04 | The scenarios' stand-in model and flags are opt-in | METHOD | #engine #tests |
+| 853 | 2026-12-04 | No verified flag, no frame, no beckon: the motive waits for S6 in game | FACT | #engine #knowledge #s6 |
+| 854 | 2026-12-04 | Own lines after O181: no Recall ask, the line or its seed, and the caps | DECIDED | #engine #speech |
+| 855 | 2026-12-04 | One failed case of en_llm_tests in MinGW's build under Wine, not seen again in 15 runs | LIKELY | #engine #tests #wine |
 
 ## Entries
 
@@ -12358,3 +12368,102 @@ GraceUI D254, D274, engine 889f763
   `max_tokens` (140 to 180): C11 20 items (120 runs), C14 40 (240), X1 voice-1 200, voice-2 300 (both still half its
   former arm, as the set defines), questions 12 by 3; 896 runs a server in all. Kept, not sent: C11 and C14 are
   measured again when the prompt grows, after Lore's M2 (O181's note).
+
+### 846. A persona's own lines run inside the bark scheduler, one line at a time
+
+`2026-12-04` · DECIDED · `#engine` `#barks` · refs: DESIGN§8.9, NPC§5.9, NPC§9.4, NPC§9.8
+
+- `OwnLines` lives in `Barks` and shares its pacer, gates and triggers (`greet_player`, `stage_talk`, `autonomy`, each
+  `live_then_seed`, Autonomous class), so the reservation rule (NPC §9.4) holds for live calls without a second
+  scheduler. It holds one line at a time for all personas: the nearest persona's edge first, its motives in priority
+  order (stage_talk, then greet_player, then autonomy). A crowd of personas waits its turn; v0.4 has one persona in
+  game at a time at most, and none until S3.
+- Its requests and views take id ranges of their own (requests from 1<<49, below memory's; views from 0x40000000),
+  so the core routes their answers without a table. The view id is the `LineId` of `Opener::Npc` (rule 0).
+
+### 847. The speaking-up record: the store's facts while the file is open, the session's otherwise
+
+`2026-12-04` · DECIDED · `#engine` `#memory` · refs: MEM§12.14, MEM§2.2, O32
+
+- `spoke_pt` (per spoken key), `stage_pt` (per stage) and `talk_ended_pt` are facts folded from NpcSaid (with its
+  scope and no conversation), StageChanged and NativeTalkEnded, so cooldowns survive a reload and follow a rollback;
+  while no file is open the core keeps the same three in RAM for the session.
+- Not stored: the journey's first flag frame (whether it came under 60 s of play) and "Forget this NPC"'s time. After
+  a reload the base stage is untrusted until a StageChanged, so the motive fails closed (no beckon without a verified
+  `talked`). Storing the first frame (and Forget's time) is a small later change to the playthrough system, which is
+  Lore's.
+
+### 848. NativeTalkEnded names no persona before S3, so the fold's "talked" cannot fire from a native talk
+
+`2026-12-04` · FACT · `#engine` `#augur` `#s3` · refs: MEM§12.14, ARCH§8.6, content/eldenring/augur/world.toml
+
+- `native_talk_started` and `native_talk_ended` have world subjects ("no persona yet; S3 picks the signals"), so
+  `NativeTalkEnded{P}` never carries P in v0.4. `beckons` reads `talk_ended_pt` as designed, but nothing writes it
+  until the native talk is attributed (S3's lock). Until then a stage with no `talked` flag beckons again after a
+  native talk, each 300 s at most (stage_talk's cooldown); speak_up.scn's "none after a native talk" waits for it.
+  Fail-safe either way: the line is ours, short, and paced.
+
+### 849. Own-initiative calls carry their purpose and their epoch
+
+`2026-12-04` · FACT · `#engine` `#llm` · refs: ARCH§6.8, NPC§9.4, en-llm service.cpp
+
+- `dialogue_request` gives a Reply; an own line's call must be `Purpose::OwnInitiative` with the input epoch it was
+  made at, or the client takes it for a reply (never cancelled by the epoch, sent past the bound). The own lines set
+  both, and the core test checks them.
+
+### 850. An unshown discard blocks ring entry per cooldown key
+
+`2026-12-04` · DECIDED · `#engine` `#barks` · refs: NPC§5.9
+
+- NPC §5.9 bounds the cost "per key between shown lines", so a Tarnished passing at 15 m costs one stage_talk call
+  and, on the next ring entry, one greet_player call; then nothing until CameNear or a line shows. speak_up.scn counts
+  both. A greeting is not discarded on a stage change (only stage_talk's motive is re-checked), which the design does
+  not ask for.
+
+### 851. Rule 0 answers the line in place: not committed again, the box's first line, block 6's first turn
+
+`2026-12-04` · DECIDED · `#engine` `#conversation` · refs: NPC§5.2, NPC§5.9, NPC§6.1
+
+- The own line was committed when it showed (its NpcSaid with no conversation), so a conversation opened by rule 0
+  only carries it: the first Persona turn (block 6) and the first line of the history strip, with `opened_by =
+  Npc(line)`. An own line nobody answers is no meeting: the facts count meetings from conversations and native talks
+  only. Rule 0 still asks the observer (fail closed), like every other opening.
+
+### 852. The scenarios' stand-in model and flags are opt-in
+
+`2026-12-04` · METHOD · `#engine` `#tests` · refs: NPC§9.6, DESIGN§16.3
+
+- `model echo|silence|fail` (and `at <ms> model ...`) answers own lines' calls on the next snapshot with our own
+  words from the task's motive line; `flags on` answers the watch list with a frame of valid, false flags;
+  `play_time` sets the journey's play time. All three are off by default, so no existing golden moves. C8's own-line
+  rows: before S3's observer, from no persona, from a hostile, in a boss fight, addressed beyond range.talk_m.
+
+### 853. No verified flag, no frame, no beckon: the motive waits for S6 in game
+
+`2026-12-04` · FACT · `#engine` `#knowledge` `#s6` · refs: MEM§12.14, MEM§6.2, content/eldenring/flags/catalog.toml
+
+- The watch list holds verified aliases only, and the shipped catalogue has none, so the core asks the game task for
+  no flags, no frame comes, and `beckons` (which requires the first frame) is false for every persona: stage_talk
+  stays silent in game until S6 verifies flags; greetings and autonomy do not need a frame. speak_up.scn runs on the
+  pilot's test catalogue (`tests/scenarios/talk/pilot-overrides`, invented ids verified by `ci:` records in the eval's
+  realm alone) with `flags on`.
+
+### 854. Own lines after O181: no Recall ask, the line or its seed, and the caps
+
+`2026-12-04` · DECIDED · `#engine` `#speech` · refs: O181, WHY§809, NPC§7.8, NPC§8.2, NPC§4.5
+
+- An own line's task (11_unasked.j2) replaces block 11, so it never asks for the Recall line: the motive and the
+  record are already the prompt's, and a short line has nothing to recall for. If a model writes one anyway, the
+  sanitizer's step 1 drops it as for a reply; a line that is all Recall, or interjections alone (WHY§809's end()),
+  leaves nothing, and an own line with nothing is its seed: never regenerated or deflected, so `end()` is not asked.
+- Its prompt is blocks 1 to 9, no block 10 and the task at 120 tokens (lint W5), under block 11's 130 since O181: at
+  most 3,490 − 120 − 130 + 120 = 3,360 of the hard 3,500. It takes the dialogue slot's 180 tokens, ample for 20 words.
+
+### 855. One failed case of en_llm_tests in MinGW's build under Wine, not seen again in 15 runs
+
+`2026-12-04` · LIKELY · `#engine` `#tests` `#wine` · refs: WHY§846, S13.2.j
+
+- Slice 4's three-toolchain check (feat/engine db508d5) had MinGW's en_llm_tests at 183 of 184 under Wine once; the
+  same build passed 184 of 184 in 15 runs after it, and clang-cl's passed too. Slice 4 changes nothing in en-llm, so it
+  is most likely a timing case of the model client's tests under Wine. The first run's output was filtered to its
+  totals, so the case is not known; a failure seen again is to be kept whole and named.

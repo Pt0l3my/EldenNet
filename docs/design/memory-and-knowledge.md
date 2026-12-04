@@ -2385,6 +2385,14 @@ beckons(P, now):
 
 **Tests.** T14 (§12.11).
 
+*Since 2026-12-04, as built (v0.4 slice 4; WHY§847, §848, §853):* `spoke_pt` (by spoken key), `stage_pt` (by stage) and
+`talk_ended_pt` are facts folded from `NpcSaid` (with its scope and no conversation), `StageChanged` and
+`NativeTalkEnded`, so cooldowns survive a reload and follow a rollback; with no file open the core keeps the same three
+for the session. The journey's first flag frame and Forget this NPC's time are kept in RAM only, so after a reload the
+base stage is untrusted until its next `StageChanged` (the motive fails closed). `NativeTalkEnded` names no persona
+before S3, so a stage with no `talked` flag beckons again after a native talk, at most every 300 s. With no verified
+flag in the shipped catalogue no frame comes, and no stage beckons in game until S6.
+
 ---
 
 ## 13. The lived layer

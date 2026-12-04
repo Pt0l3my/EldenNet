@@ -2894,7 +2894,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     T6's pace; the core's tracked heads and the DLL's render feed; `BarkShown` and `BarkDropped`; C4 for the bark
     slots; the first clang-cl build of v0.4's code fixed; the fake game's four barks cases (161 of 161 under Wine).
     Labels in game wait for S1's camera group, and every card line for S7 and S3's records. Next: slice 4, own lines
-    of profiled NPCs (the pilot's half).
+    of profiled NPCs (the pilot's half). Slice 4 built and merged on 2026-12-04 (S13.2.j).
 - b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
@@ -2921,11 +2921,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     owner's key. Folded into the design the same day (S10.1.j).
 - i Stance, unseen attackers and the concealed Tarnished, as spikes S7 and S8 verify their reads
   - refs: DESIGN§6.5, WHY§98
-- j The pacing core and the Autonomous class; the pilot's own-initiative lines, his autonomy and subjects, and target rule 0
+- j The pacing core and the Autonomous class; the pilot's own-initiative lines, his autonomy and subjects, and target rule 0 [active]
   - needs: S11.1.b
-  - refs: DESIGN§9.4, DESIGN§8.9, O31, O145, O147, NPC§5.2, WHY§420
+  - refs: DESIGN§9.4, DESIGN§8.9, O31, O145, O147, NPC§5.2, WHY§420, WHY§846
   - gives: moved from S12.1.c on 2026-11-27 by O147, so that they ship whole: with the speaking-up settings, and
     working in game only once spike S3 and the pilot's S6 have passed.
+    Built offline as v0.4 slice 4 on 2026-12-04 (engine 53ad0fc to 3795498, merged into feat/engine at db508d5; GCC
+    59 of 59, MinGW and clang-cl with no warning, en_core_tests 390 and en_llm_tests 184 under Wine in each; WHY§846 to
+    §855): Augur's CameNear and the staggered autonomy tick; a persona's own lines in the bark scheduler, one at a time,
+    on the Autonomous class (greetings, stage talk, autonomy), with 11_unasked.j2's task and the seed when nothing is
+    left; the speaking-up facts in the store (`spoke_pt`, `stage_pt`, `talk_ended_pt`); beckons; target rule 0, the
+    line answered within 10 s; `speak_up.scn` and C8's own-line rows. Nothing plays in game until S3's observer and
+    S6's verified flags; the journey's first flag frame and Forget's time stay in RAM, Lore's to store (WHY§847).
 - k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Requests [next]
   - refs: O183, O184, O185, O186, O187, PAGES§3, PAGES§4.6.2, PAGES§4.8, PAGES§4.9, WHY§843
   - gives: the owner's answer to O183 (2026-12-04): what was sent and what came back, visible to the player, not only

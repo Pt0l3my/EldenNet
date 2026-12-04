@@ -1578,6 +1578,10 @@ refused or not-now box toasts "Chat cannot take the keyboard just now.", which d
 *2026-11-21, O97:* the target this order gives is the header's target, the rules' pick for the addressee of each line
 the player sends (§5.1, §9.2).
 
+*Since 2026-12-04, as built (v0.4 slice 4; WHY§851):* rule 0 answers the line in place. The own line was committed when
+it showed (its `NpcSaid` with no conversation), so the conversation it opens only carries it, as the first Persona turn
+of block 6 and the first line of the history strip, and it still asks S3's observer, as every opening does.
+
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
 ### 5.3 Conversable predicate
@@ -1725,6 +1729,17 @@ A persona may start a line to the Tarnished itself: a greeting, quest business (
 - **Unanswered:** the line is a stored `NpcSaid{conv: None}`. It is no meeting, folds no `world_seen` and moves no `met_count` (MEM §2.2); it enters the persona's own recent lines (block 6c) and its memory job as a "said unasked" note (MEM §2.6, §4.3).
 - **Asleep or senseless:** a persona whose `state` is `asleep` or `senseless` (§3.2) starts no line, and the talk key shows a status toast instead of opening chat: "(Kalé is asleep.)" / "(Boc does not stir.)". A persona whose `state` is `unknown` (§3.6) starts no line either, but chat is unaffected.
 
+
+*Since 2026-12-04, as built (v0.4 slice 4; WHY§846 to §854):* own lines run inside the bark scheduler, sharing its pacer,
+gates and triggers (`greet_player`, `stage_talk`, `autonomy`, each live then seed, on the Autonomous class), one line at
+a time for all personas, the nearest persona's motive first, stage talk before a greeting before autonomy. Their calls
+carry `OwnInitiative` and the input epoch they were made at (WHY§849). The prompt is blocks 1 to 9 with the own-line
+task (`11_unasked.j2`, 120 tokens) in block 11's place, no block 10 and no Recall ask: at most 3,360 tokens (WHY§854);
+the Source line above, blocks 1 to 5b, is the design's earlier form. A line with nothing left after the speech
+pipeline is its seed, never regenerated or deflected. An unshown line blocks ring entry for its cooldown key alone
+(WHY§850); a ready greeting is not discarded on a stage change. Not built yet: block 6 (c)'s "said unasked" note, the
+news cue on a greeting, and the label for an addressed line (it shows on the page only). Nothing plays in game until
+S3's observer and S6's verified flags (WHY§853).
 ---
 
 ## 6. Conversation state machine
