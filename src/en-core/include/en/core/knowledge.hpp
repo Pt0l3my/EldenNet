@@ -241,8 +241,24 @@ struct KnowledgePersona {
   struct TieInfo {
     Tie tie;
     std::optional<std::size_t> when;  // its program; none: always
+    // A `news` segment's tie (proposal 0006 §4.1, by = "tie"): its criteria, any one of which makes it active, each
+    // with the highest spoiler it reads; `when` is then unused.
+    std::string segment;
+    std::vector<std::size_t> any;
+    std::vector<std::uint8_t> reads;
   };
   std::vector<TieInfo> ties;
+  // A `news` segment with by = "own": the Own path for a world stage while its criteria hold, as a stage's `knows`
+  // gives it, with the segment's own line when it has one.
+  struct OwnInfo {
+    std::string item;
+    std::string segment;
+    std::vector<std::size_t> any;
+    std::vector<std::uint8_t> reads;
+    std::uint8_t spoiler = 0;
+    std::string line;
+  };
+  std::vector<OwnInfo> owns;
 };
 
 // A known item with what block 5b needs of it: whether an active tie covers it (with or without a certainty), its rank,
@@ -253,6 +269,7 @@ struct KnownLine {
   int rank = 0;
   std::string line;
   std::vector<std::string> supersedes;
+  std::vector<std::string> segments;  // the `news` segments of its own file that give it (0006 §4.1), in file order
 };
 
 // News since the last meeting (MEM §12.6, §12.13; v0.3): what the store recorded of the persona, which the since-line

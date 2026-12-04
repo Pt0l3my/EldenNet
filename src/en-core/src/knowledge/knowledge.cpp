@@ -620,6 +620,37 @@ struct KnowledgeEval {
   }
 };
 
+namespace {
+
+// A persona's content stage (0006 §4.4; NPC §3.2's strict rule): the last stage up to the active one that shows
+// something of its own and whose when holds. A stage that only restricts takes the one before it, the base stage
+// always holds, and an unverified stage is never the content stage.
+void settle_content(NpcEval& npc, const KnowledgePersona& p, std::size_t active, KnowledgeEval& e) {
+  if (p.stages.empty()) return;
+  npc.tracked = true;
+  npc.content = 0;
+  npc.content_when = p.stages[0].when;
+  active = std::min(active, p.stages.size() - 1);
+  for (std::size_t i = 1; i <= active; ++i) {
+    if (p.stages[i].shows && e.run(p.stages[i].when) == Tri::T) {
+      npc.content = i;
+      npc.content_when = p.stages[i].when;
+    }
+  }
+}
+
+// A list of criteria of which any one holds: True, and by MEM §7.4 on its own at a spoiler of 2 or more (O173).
+bool any_holds(KnowledgeEval& e, const std::vector<std::size_t>& any, const std::vector<std::uint8_t>& reads, std::uint8_t spoiler) {
+  for (std::size_t i = 0; i < any.size(); ++i) {
+    if (e.run(any[i]) != Tri::T) continue;
+    const std::uint8_t read = i < reads.size() ? reads[i] : std::uint8_t{3};
+    if (std::max(spoiler, read) < 2 || e.atoms_ok(any[i])) return true;
+  }
+  return false;
+}
+
+}  // namespace
+
 const char* to_string(Tri v) noexcept { return v == Tri::T ? "T" : v == Tri::F ? "F" : "U"; }
 const char* to_string(Certainty v) noexcept {
   const auto i = static_cast<std::size_t>(v);
@@ -1162,6 +1193,76 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (const std::size_t slot : c->programs) c->reads.push_back(reads(slot, 0));
     }
   }
+  // The news segments (0006 §4.1), as known(P)'s inputs: by = "tie" what an [[awareness.tie]] gives, by = "own" what
+  // a stage's `knows` gives. The persona file's own fields are still read until step 2 ends, and one item given both
+  // ways is refused.
+  for (const NpcKnowledge& n : k.files_.npcs) {
+    KnowledgePersona* who = nullptr;
+    for (KnowledgePersona& p : k.personas_) {
+      if (p.id == n.npc) who = &p;
+    }
+    for (KnowledgePersona& c : k.characters_) {
+      if (c.id == n.npc) who = &c;
+    }
+    if (who == nullptr) continue;  // refused above
+    std::set<std::string> items;
+    for (const Segment& seg : n.segments) {
+      if (!seg.news) continue;
+      const NewsRef& news = *seg.news;
+      const std::string& item = news.item;
+      if (item.size() < 3) continue;  // the reader refused it
+      if (!items.insert(item).second) errors.add(n.file, seg.line, seg.at + ".news: another news segment of this file names the same item");
+      const std::string name = item.substr(2);
+      std::uint8_t item_spoiler = 0;
+      if (item[0] == 'w') {
+        const auto x = b.world_index(name);
+        if (!x) {
+          errors.add(n.file, seg.line, seg.at + ".news: names no world stage");
+          continue;
+        }
+        item_spoiler = k.stages_[*x].spoiler;
+        if (seg.spoiler < item_spoiler) errors.add(n.file, seg.line, seg.at + ".spoiler: at least its item's");
+      } else {
+        const bool track = std::any_of(k.tracks_.begin(), k.tracks_.end(), [&](const Track& t) { return t.id == name; });
+        const bool persona = std::any_of(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == name; });
+        // A persona the player turned off: its track is silent, and the tie with it.
+        const bool off = !persona && std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == name; });
+        if (off) continue;
+        if (name == n.npc) {
+          errors.add(n.file, seg.line, seg.at + ".news: never the NPC's own track (W8)");
+        } else if (!track && !persona) {
+          errors.add(n.file, seg.line, seg.at + ".news: names no track");
+        } else if (!news.from.empty() && !b.stage_slot.contains({name, news.from})) {
+          errors.add(n.file, seg.line, seg.at + ".from: names no step of its track");
+        }
+      }
+      const std::string line = seg.parts.empty() ? std::string() : seg.parts.front().versions.front().text;
+      if (news.own) {
+        const bool stage_knows = std::any_of(who->stages.begin(), who->stages.end(), [&](const KnowledgePersona::StageInfo& st) {
+          return std::find(st.knows.begin(), st.knows.end(), item) != st.knows.end();
+        });
+        if (stage_knows) errors.add(n.file, seg.line, seg.at + ".news: a stage of its persona file knows the same item: give it one way");
+        who->owns.push_back(KnowledgePersona::OwnInfo{item, seg.id, seg.when.programs, seg.when.reads, seg.spoiler, line});
+      } else {
+        const bool tied = std::any_of(who->ties.begin(), who->ties.end(), [&](const KnowledgePersona::TieInfo& t) {
+          return t.segment.empty() && t.tie.item == item;
+        });
+        if (tied) errors.add(n.file, seg.line, seg.at + ".news: its persona file ties the same item: give it one way");
+        KnowledgePersona::TieInfo ti;
+        ti.tie.item = item;
+        ti.tie.certainty = seg.certainty;
+        ti.tie.from = news.from;
+        ti.tie.line = line;
+        ti.tie.spoiler = seg.spoiler;
+        ti.tie.played = news.played;
+        ti.tie.evidence = news.evidence;
+        ti.segment = seg.id;
+        ti.any = seg.when.programs;
+        ti.reads = seg.when.reads;
+        who->ties.push_back(std::move(ti));
+      }
+    }
+  }
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   return k;
@@ -1359,6 +1460,10 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
   const KnowledgePersona::StageInfo& s = p.stages[std::min(at_stage, p.stages.size() - 1)];
   KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::vector<std::optional<Tri>>(stages_.size())};
   for (std::size_t x = 0; x < stages_.size() && x < view.stages.size(); ++x) e.world[x] = view.stages[x];
+  // A news segment's criteria may read during() and since(): the persona's own content stage (never knows()).
+  NpcEval me;
+  if (persona < personas_.size()) settle_content(me, p, at_stage, e);
+  e.npc = &me;
 
   const auto region_sky = [&](const std::string& key) {
     for (const Region& r : regions_) {
@@ -1368,7 +1473,9 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
   };
   // An active tie: its when holds, it passes MEM §7.4 at spoiler ≥ 2, and a played tie cites its evidence (W8).
   const auto active = [&](const KnowledgePersona::TieInfo& t, std::uint8_t item_spoiler) {
-    if (t.when) {
+    if (!t.any.empty()) {
+      if (!any_holds(e, t.any, t.reads, std::max(t.tie.spoiler, item_spoiler))) return false;
+    } else if (t.when) {
       if (e.run(*t.when) != Tri::T) return false;
       if (std::max(t.tie.spoiler, item_spoiler) >= 2 && !e.atoms_ok(*t.when)) return false;
     }
@@ -1413,6 +1520,15 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
       paths.emplace_back(Certainty::Fact, Path::Own);
       own = true;
     }
+    std::vector<std::string> segments;
+    std::string own_line;
+    for (const auto& o : p.owns) {
+      if (o.item != it.id || !any_holds(e, o.any, o.reads, std::max(o.spoiler, it.spoiler))) continue;
+      paths.emplace_back(Certainty::Fact, Path::Own);  // its own, held as fact whatever it hears (0006 §4.1)
+      own = true;
+      segments.push_back(o.segment);
+      if (own_line.empty()) own_line = o.line;
+    }
     for (const Seen& w : seen) {
       if (w.item == it.id) paths.emplace_back(w.certainty, Path::Kept);
     }
@@ -1429,6 +1545,7 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
       }
       if (!cover || !active(t, it.spoiler)) continue;
       tied = true;  // an active tie, with or without a certainty: prominence, and its own line (MEM §12.6)
+      if (!t.segment.empty()) segments.push_back(t.segment);
       if (tie_line.empty()) tie_line = t.tie.line;
       if (!t.tie.certainty) continue;
       own = true;  // own affairs: a tie with a certainty covers it (MEM §12.5)
@@ -1457,8 +1574,9 @@ std::vector<KnownLine> Knowledge::known_lines(std::size_t persona, const FlagSta
     l.known = Known{it.id, best.first, best.second, own};
     l.tied = tied;
     l.rank = it.world != nullptr ? it.world->rank : 0;  // a track step has no rank (MEM §12.6)
-    l.line = !tie_line.empty() ? tie_line : it.world != nullptr ? it.world->line : it.heard;
+    l.line = !tie_line.empty() ? tie_line : !own_line.empty() ? own_line : it.world != nullptr ? it.world->line : it.heard;
     l.supersedes = it.world != nullptr ? it.world->supersedes : std::vector<std::string>{};
+    l.segments = std::move(segments);
     out.push_back(std::move(l));
     if (out.size() >= kKnownMax) break;
   }
@@ -1555,6 +1673,7 @@ struct KnowledgeUnits {
   const Knowledge& k;
   NpcEval npc;
   KnowledgeEval e;
+  std::vector<KnownLine> lines;  // known(P), with the news segments that give each item
 
   KnowledgeUnits(const Knowledge& knowledge, std::size_t subject, const FlagState& fs, const WorldView& view,
                  std::span<const Seen> seen)
@@ -1562,21 +1681,11 @@ struct KnowledgeUnits {
         e{k.programs_, k.stage_when_, k.stages_, k.regions_, k.catalogue_, fs, std::vector<std::optional<Tri>>(k.stages_.size())} {
     for (std::size_t x = 0; x < k.stages_.size() && x < view.stages.size(); ++x) e.world[x] = view.stages[x];
     npc.knows.assign(k.stages_.size(), std::nullopt);
-    // The content stage (NPC §3.2's strict rule): the last stage up to the active one that shows something of its
-    // own and whose when holds; a stage that only restricts takes the one before it, and the base stage always holds.
-    if (subject < k.personas_.size() && subject < view.personas.size() && !k.personas_[subject].stages.empty()) {
-      const KnowledgePersona& p = k.personas_[subject];
-      npc.tracked = true;
-      npc.content_when = p.stages[0].when;
-      const std::size_t active = std::min(view.personas[subject], p.stages.size() - 1);
-      for (std::size_t i = 1; i <= active; ++i) {
-        if (p.stages[i].shows && e.run(p.stages[i].when) == Tri::T) {
-          npc.content = i;
-          npc.content_when = p.stages[i].when;
-        }
-      }
+    if (subject < k.personas_.size() && subject < view.personas.size()) {
+      settle_content(npc, k.personas_[subject], view.personas[subject], e);
     }
-    for (const KnownLine& l : k.known_lines(subject, fs, view, seen)) {
+    lines = k.known_lines(subject, fs, view, seen);
+    for (const KnownLine& l : lines) {
       if (l.known.item.rfind("w:", 0) != 0) continue;
       for (std::size_t x = 0; x < k.stages_.size(); ++x) {
         if (k.stages_[x].id == std::string_view(l.known.item).substr(2)) npc.knows[x] = l.known.certainty;
@@ -1683,7 +1792,24 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
   const std::pair<std::size_t, std::size_t> own_key{kNoPart, kNoPart};
   for (std::size_t si = 0; si < file->segments.size(); ++si) {
     const Segment& seg = file->segments[si];
-    if (seg.block == UnitBlock::News) continue;  // known(P)'s, and block 5b's
+    if (seg.block == UnitBlock::News) {
+      // known(P)'s, and block 5b's: open while the segment gives the NPC an item it knows, as surely as it holds it.
+      for (const KnownLine& l : u.lines) {
+        if (std::find(l.segments.begin(), l.segments.end(), seg.id) == l.segments.end()) continue;
+        OpenUnit o;
+        o.id = seg.id;
+        o.via = seg.id;
+        o.block = UnitBlock::News;
+        o.certainty = l.known.certainty;
+        o.spoiler = seg.spoiler;
+        o.text = l.line;
+        o.lexicon = seg.lexicon;
+        out.push_back(std::move(o));
+        keys.push_back(own_key);
+        break;
+      }
+      continue;
+    }
     const ChainLevel top{&seg.when, seg.spoiler, false};
     const auto unit = [&](const Pick& p, const KnPart& part) {
       OpenUnit o;

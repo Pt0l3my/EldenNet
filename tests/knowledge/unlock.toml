@@ -13,6 +13,9 @@
 #   watch part is shut for it.
 # - Versions: the persona is given the watch part's first version, then its second from the castle's fall on; the
 #   third never, since the capital's ash reaches it by no path.
+# - News: the toll-warden's own line for the star shows once the star has fallen and it has seen it (fact, the sky);
+#   its tie to the persona's road gives it that road's news as rumour from the persona's stage castle_news on. A news
+#   unit has no mode, and its certainty is known(P)'s.
 # - A linked unit is held no more surely than its link says, nor than the NPC holds the news the library's criteria
 #   read: the repairs part reads the queen's fall, a rumour to the toll-warden, under a link held as fact.
 schema = 1
@@ -31,6 +34,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "shut"
+"star"                                      = "shut"
+"stranger_road"                             = "shut"
 
 # Nothing has fallen.
 [fresh.test_stake]
@@ -55,6 +60,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "self - - text s1"
+"star"                                      = "shut"
+"stranger_road"                             = "news - rumour text s1"
 
 # The castle's fall: the persona's own stage (fact), the toll-warden's region (rumour).
 [after_godrick.test_stake]
@@ -79,6 +86,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "self - - text s1"
+"star"                                      = "shut"
+"stranger_road"                             = "news - rumour text s1"
 
 # And the queen's: near the persona's home, word of the road for the toll-warden (rumour both).
 [two_runes.test_stake]
@@ -103,6 +112,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
 
 # The castle, the general and the star; the queen stands.
 [after_radahn.test_stake]
@@ -127,6 +138,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "self - - text s1"
+"star"                                      = "shut"
+"stranger_road"                             = "news - rumour text s1"
 
 # The castle, the queen and the manor's lord (spoiler 2, far: no path to the grassland).
 [after_rykard.test_stake]
@@ -151,6 +164,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
 
 # The capital's king (spoiler 2, far: no path), and the fixture's spoiler-2 entry opens by his flag.
 [after_morgott.test_stake]
@@ -175,6 +190,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
 
 # As after the king.
 [after_mohg.test_stake]
@@ -199,6 +216,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
 
 # The burning, seen in the sky.
 [erdtree_burned.test_stake]
@@ -223,6 +242,8 @@ schema = 1
 "lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
 "keeper"                                    = "self - - text s0"
 "keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
 
 # The capital's ash (spoiler 3, far) reaches the grassland by no path: the earlier version stays.
 [ashen.test_stake]

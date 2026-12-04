@@ -25,7 +25,7 @@ std::string probe_file(const std::string& npc, const std::vector<std::string>& w
     text += "\n[[segment]]\nid = \"p" + std::to_string(i) + "\"\nwhen = " + whens[i] + "\n";
     if (block == "known") text += "mode = \"always\"\ncertainty = \"fact\"\ntext = \"A probe.\"\n";
     if (block == "self") text += "block = \"self\"\ntext = \"You are a probe.\"\n";
-    if (block == "news") text += "block = \"news\"\nnews = \"w:star_fallen\"\n";
+    if (block == "news") text += "block = \"news\"\nnews = \"w:star_fallen\"\nspoiler = 1\n";
   }
   return text;
 }

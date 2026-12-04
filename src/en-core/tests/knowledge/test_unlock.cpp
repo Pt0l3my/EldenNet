@@ -28,6 +28,7 @@ std::string row(const OpenUnit& u) {
   const std::string how = u.version < 0 ? "text" : "v" + std::to_string(u.version);
   const std::string spoiler = " s" + std::to_string(u.spoiler);
   if (u.block == UnitBlock::Self) return "self - - " + how + spoiler;
+  if (u.block == UnitBlock::News) return std::string("news - ") + (u.certainty ? to_string(*u.certainty) : "-") + " " + how + spoiler;
   return std::string(to_string(u.block)) + " " + to_string(u.mode) + " " + (u.certainty ? to_string(*u.certainty) : "-") + " " + how +
          spoiler;
 }
@@ -83,7 +84,7 @@ TEST_CASE("K3: the open units equal tests/knowledge/unlock.toml for each fixture
       CHECK(std::set<std::string>(given.begin(), given.end()).size() == open.size());
     }
   }
-  CHECK(rows == 9 * (12 + 6));
+  CHECK(rows == 9 * (14 + 6));
 }
 
 TEST_CASE("K3: a unit carries its segment's route, the library's topics and the text of the version given") {
