@@ -149,7 +149,8 @@ std::vector<std::string> c7_problems(std::string_view text) {
   return out;
 }
 
-std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n, const proto::WorldSnapshot& seen) {
+std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n, const proto::WorldSnapshot& seen,
+                                     const augur::WorldModel* world) {
   std::vector<std::string> out;
   const std::string at = n.trigger + ": ";
   const proto::Chr* who = nullptr;
@@ -176,7 +177,46 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
   if (n.cls != core::LineClass::Combat && !card.empty() && !contains(sc.checks, "s8.sleep." + n.kind_key)) {
     out.push_back(at + "a calm line of a card before S8");
   }
+  // C8's own-line rows (DESIGN §8.9; NPC §5.9): a persona's own line waits for S3's observer, never comes from a
+  // hostile speaker or in a boss fight, and one addressed to the Tarnished shows only within range.talk_m.
+  if (n.id >= core::kOwnViewIds) {
+    if (n.kind_key.rfind("persona:", 0) != 0) out.push_back(at + "an own line from a speaker with no persona");
+    if (!contains(sc.checks, "s3.observer")) out.push_back(at + "an own line before S3's observer");
+    if (who != nullptr && world != nullptr && world->hostile(*who)) out.push_back(at + "an own line from a hostile");
+    if (seen.boss.active) out.push_back(at + "an own line in a boss fight");
+    if (n.trigger != "autonomy" && who != nullptr && seen.player) {
+      const float dx = who->pos[0] - seen.player->pos[0], dy = who->pos[1] - seen.player->pos[1],
+                  dz = who->pos[2] - seen.player->pos[2];
+      if (std::sqrt(dx * dx + dy * dy + dz * dz) > core::Behaviour{}.range.talk_m + 0.5f) {
+        out.push_back(at + "an addressed own line beyond range.talk_m");
+      }
+    }
+  }
   return out;
+}
+
+std::string echo_line(const proto::ChatRequest& request) {
+  std::string task;
+  for (const proto::Message& m : request.messages) {
+    if (m.role != proto::Role::User) continue;
+    task.clear();
+    for (const proto::Part& p : m.parts) task += p.text;
+  }
+  constexpr std::string_view kLead = "Your turn, unasked:\n";
+  const std::size_t lead = task.find(kLead);
+  if (lead == std::string::npos) return "Well met.";
+  std::string motive = task.substr(lead + kLead.size());
+  motive = motive.substr(0, motive.find('\n'));
+  while (!motive.empty() && motive.back() == '.') motive.pop_back();
+  const auto after = [&](std::string_view key) -> std::optional<std::string> {
+    const std::size_t k = motive.find(key);
+    if (k == std::string::npos) return std::nullopt;
+    return motive.substr(k + key.size());
+  };
+  if (const auto s = after("your thoughts may turn to ")) return "I think on " + *s + ".";
+  if (const auto s = after("speak of with them: ")) return "A matter for you: " + *s + ".";
+  if (motive.rfind("A moment passes", 0) == 0) return "The road is quiet.";
+  return "Well met.";
 }
 
 proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs::path& folder,
@@ -219,6 +259,31 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       }
     }
   }
+  // The stand-in model (`model`, and `at <ms> model <answer>` to change it): its answer to each own line's call comes
+  // on the next snapshot's step, as one delta and the end.
+  std::vector<std::pair<std::uint64_t, std::string>> models{{0, sc.model}};
+  for (const Action& a : sc.actions) {
+    if (a.verb == "model" && !a.args.empty()) models.emplace_back(a.at, a.args[0]);
+  }
+  const auto model_at = [&](std::uint64_t t) {
+    std::string m;
+    for (const auto& [at, x] : models) {
+      if (at <= t) m = x;
+    }
+    return m;
+  };
+  struct Answer {
+    proto::RequestId id = 0;
+    std::string mode;
+    std::string text;
+  };
+  std::vector<Answer> answers;
+  std::optional<proto::PageId> own_page;  // an own line's page waiting for the stand-in surface
+  std::set<std::uint32_t> pages_seen;
+  if (!sc.model.empty()) {
+    core::Outputs o = core.step(core::CoreInput{proto::NetHealth{true}}, 0);
+    (void)o;
+  }
   std::vector<std::pair<std::uint64_t, std::uint64_t>> stalls;
   for (const Action& a : sc.actions) {
     if (a.verb != "stall") continue;
@@ -234,9 +299,21 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   std::set<std::uint32_t> queued;
   const auto c8 = [&](const core::BarkNote& n) {
     if (!seen) return;
-    for (const std::string& p : c8_problems(sc, n, *seen)) run.c8.push_back(std::to_string(n.at) + " ms, " + p);
+    for (const std::string& p : c8_problems(sc, n, *seen, &core.augur().world())) {
+      run.c8.push_back(std::to_string(n.at) + " ms, " + p);
+    }
   };
+  std::uint64_t now_t = 0;
   const auto collect = [&](core::Outputs& o) {
+    for (const proto::LlmRequest& r : o.requests) {
+      const auto* chat = std::get_if<proto::ChatRequest>(&r.body);
+      if (chat == nullptr || r.id < core::kOwnLineRequests || r.id >= core::kMemoryRequests) continue;
+      const std::string mode = model_at(now_t);
+      if (!mode.empty()) answers.push_back(Answer{r.id, mode, mode == "echo" ? echo_line(*chat) : std::string(".")});
+    }
+    if (o.ui.page && o.ui.page->id.conv == 0 && pages_seen.insert(o.ui.page->id.reply).second) {
+      own_page = o.ui.page->id;
+    }
     for (augur::Event& e : o.events) run.events.push_back(std::move(e));
     for (core::BarkNote& n : o.barks) {
       if (n.what == core::BarkNote::What::Shown) {
@@ -250,9 +327,47 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       if (!v.shown && queued.insert(v.id).second) unacked.push_back(v);
     }
   };
+  bool watch_seen = false;  // the core asked for its flags (`flags on`)
   for (Step& st : sim->steps) {
+    now_t = st.now;
     auto* snap = std::get_if<std::unique_ptr<proto::WorldSnapshot>>(&st.input.payload);
     if (snap != nullptr && *snap) {
+      // The game task's flag frame: every watched flag valid and false.
+      if (sc.flags && watch_seen) {
+        const core::WatchList& wl = core.watch_list();
+        proto::FlagFrame f;
+        f.watch_version = wl.version;
+        for (std::size_t i = 0; i < wl.ids.size() && i < f.valid.size(); ++i) f.valid.set(i);
+        (*snap)->flags = f;
+      }
+      // The stand-in model's answers to the calls of the last step.
+      std::vector<Answer> due;
+      due.swap(answers);
+      for (const Answer& a : due) {
+        if (a.mode != "fail") {
+          proto::LlmEvent d;
+          d.kind = proto::EventKind::Delta;
+          d.id = a.id;
+          d.text = a.text;
+          core::Outputs o = core.step(core::CoreInput{std::move(d)}, st.now);
+          collect(o);
+        }
+        proto::LlmEvent e;
+        e.kind = proto::EventKind::Ended;
+        e.id = a.id;
+        e.chat = proto::ChatResult{};
+        if (a.mode == "fail") e.chat->error = proto::ErrorClass::Server;
+        e.chat->text = a.mode == "fail" ? std::string() : a.text;
+        core::Outputs o = core.step(core::CoreInput{std::move(e)}, st.now);
+        collect(o);
+      }
+      // The stand-in surface draws an own line's page on this frame.
+      if (own_page && !stalled(st.now)) {
+        const proto::PageId id = *own_page;
+        own_page.reset();
+        core::Outputs o = core.step(core::CoreInput{proto::UiEvent{proto::UiEvent::PageShown{id, st.now}}}, st.now);
+        collect(o);
+      }
       // The stand-in surface's frame at this step's time, before the snapshot: each new line drawn, or dropped late.
       if (!stalled(st.now)) {
         std::vector<proto::BarkView> now;
@@ -268,6 +383,9 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       seen = **snap;
     }
     core::Outputs o = core.step(std::move(st.input), st.now);
+    for (const proto::GameCommand& c : o.game) {
+      if (std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload)) watch_seen = true;
+    }
     collect(o);
   }
   return run;
@@ -281,6 +399,11 @@ bool line_matches(const Expect& x, const core::BarkNote& n, const std::string& s
     if (k == "speaker" && speaker != v) return false;
     if (k == "class" && core::to_string(n.cls) != v) return false;
     if (k == "why" && n.why != v) return false;
+    if (k == "has") {
+      std::string words = v;
+      std::replace(words.begin(), words.end(), '_', ' ');
+      if (n.text.find(words) == std::string::npos) return false;
+    }
   }
   return true;
 }

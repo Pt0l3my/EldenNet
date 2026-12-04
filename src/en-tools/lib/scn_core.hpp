@@ -58,7 +58,14 @@ struct CoreRun {
 // C7 for one line of ours: what is wrong with it, in our words, or nothing.
 [[nodiscard]] std::vector<std::string> c7_problems(std::string_view text);
 // C8 for one line shown, against the scenario's own last snapshot processed: what is wrong, in our words, or nothing.
+// An own line's rows (a line a persona starts itself, DESIGN §8.9; v0.4 slice 4) read its speaker's hostility from
+// Augur's world model when one is given.
 [[nodiscard]] std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n,
-                                                   const proto::WorldSnapshot& seen);
+                                                   const proto::WorldSnapshot& seen,
+                                                   const augur::WorldModel* world = nullptr);
+
+// The stand-in model's line for an own line's call (`model echo`): ours, from the motive line of its task (block 11,
+// 11_unasked.j2), so a scenario can tell a greeting, a beckon and an autonomy subject apart.
+[[nodiscard]] std::string echo_line(const proto::ChatRequest& request);
 
 }  // namespace en::tools

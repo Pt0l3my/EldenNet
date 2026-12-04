@@ -39,6 +39,7 @@ struct Road {
   bool engaged = false;
   bool live = false;  // a call may go (L3 or above)
   bool conversation_open = false;
+  bool native_talk = false;
   StageHold hold = StageHold::None;
   std::optional<Beckon> beckon;
   std::map<std::string, PlayMs> spoke;
@@ -82,6 +83,7 @@ struct Road {
     w.player_pos = std::array<float, 3>{0, 0, 0};
     w.epoch = epoch;
     w.conversation_open = conversation_open;
+    w.native_talk = native_talk;
     w.player_engaged = engaged;
     BarkActor a;
     a.handle = proto::ChrHandle{kKeeper};
@@ -387,4 +389,24 @@ TEST_CASE("own lines: a new input epoch cancels the call and discards the line; 
   CHECK(r.count(BarkNote::What::Dropped, "epoch") == 1);
   CHECK(r.barks.pacer().in_window(LineClass::Autonomous, 1100) == 1);
   CHECK(r.barks.pacer().key_free("greet_player|p:keeper_test", 1100));
+}
+
+TEST_CASE("own lines: a conversation opening or native talk nearby discards a prepared line, and frees its key") {
+  for (const bool talk : {false, true}) {
+    CAPTURE(talk);
+    Road r;
+    r.dist = 15.0f;
+    r.at(1000);  // ring entry: the seed greeting, ready
+    REQUIRE(r.count(BarkNote::What::Admitted) == 1);
+    if (talk) {
+      r.native_talk = true;  // within 20 m of the speaker
+    } else {
+      r.conversation_open = true;
+    }
+    r.at(1250);
+    CHECK(r.count(BarkNote::What::Dropped, talk ? "native_talk" : "conversation") == 1);
+    CHECK(r.said.empty());
+    CHECK(r.barks.pacer().key_free("greet_player|p:keeper_test", 1250));
+    CHECK(r.barks.pacer().in_window(LineClass::Autonomous, 1250) == 1);  // the slot stays spent
+  }
 }
