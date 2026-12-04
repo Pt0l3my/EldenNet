@@ -895,6 +895,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 870 | 2026-12-04 | A conversation reads the four memory counts once, at its open | FACT | #lore #knowledge #memory |
 | 871 | 2026-12-04 | KN3 and KN4 in the favouring reading miss a gap only a stranger meets | LIKELY | #lore #lint |
 | 872 | 2026-12-04 | The designs folded as built for proposals 0006 and 0008; one news segment per item per file | FACT | #lore #design |
+| 873 | 2026-12-04 | The owner accepted the grassland sheet and the library's subcategory plan | DECIDED | #lore #review #owner |
+| 874 | 2026-12-04 | A review's id is its sheet's name; an NPC's knowledge file is reviewed whole | METHOD | #lore #review |
+| 875 | 2026-12-04 | B3 puts the later personas' first meetings' ground in the library before their files | FACT | #lore #content |
 
 ## Entries
 
@@ -12627,3 +12630,29 @@ GraceUI D254, D274, engine 889f763
   §6.5 holds during(), since() and the four memory terms; MEM §12.2 holds ties and own stakes as news segments.
 - One limit stands written there: one news segment per item per file, so a line narrower than its stake cannot be
   written apart (Blaidd's star, NPC §3.6); widen the rule when a persona needs it.
+
+### 873. The owner accepted the grassland sheet and the library's subcategory plan
+
+`2026-12-04` · DECIDED · `#lore` `#review` `#owner` · refs: docs/lore/reviews/B2-grassland.md, docs/lore/PLAN.md part 13, PL12
+
+- The owner accepted the grassland sheet (nine library entries, 32 units, Kalé's and the Lantern-Keeper's knowledge
+  files, the public lexicon, the aliases) and the kit's subcategory plan, leaving topic words and game references to the
+  author: "They look fine to me [...] If it looks fine to you then carry on." The files record review = "B2-grassland".
+- A review record (PL12), not a design decision, so it takes no O-number.
+
+### 874. A review's id is its sheet's name; an NPC's knowledge file is reviewed whole
+
+`2026-12-04` · METHOD · `#lore` `#review` · refs: PL12, KN10, docs/lore/PLAN.md part 13
+
+- A review's id in a knowledge file is the name of its sheet under docs/lore/reviews. An NPC's knowledge file is
+  reviewed as a whole, so a new link returns it to "pending" until the next sheet is answered; a library entry carries
+  its own record, so adding entries to a reviewed file leaves the reviewed ones as they are. The sheet for a batch lists
+  only what waits.
+
+### 875. B3 puts the later personas' first meetings' ground in the library before their files
+
+`2026-12-04` · FACT · `#lore` `#content` · refs: docs/authoring/lore, docs/lore/reviews/B3-first-meetings.md
+
+- B3 put the ground of the five later personas' first meetings into the library before their files exist (the hill and
+  its tower, the grassland's river and shore, demi-humans, living jars, the Two Fingers): seven entries, 23 units, each
+  leaving out what belongs to a character's own road (who shelters, who robs, who was robbed).

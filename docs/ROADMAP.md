@@ -3028,6 +3028,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     D1 done on 2026-12-04 (docs/lore ff082a2, merged into design/v1-proposal; WHY§872): the designs folded as built for
     proposals 0006 and 0008 (MEM §5, §6.4, §6.5, §7.4, §12; NPC §3, §4.5, §7.3; DESIGN §10.4). Step 2 is done but for P1
     (i, the Engine session's) and the owner's review of the grassland's entries.
+    The library: B2 reviewed by the owner on 2026-12-04 (WHY§873, §874); B3, the first meetings' ground (seven entries,
+    23 units), built the same day (feat/lore 9fa596e; WHY§875), pending the owner's review of
+    docs/lore/reviews/B3-first-meetings.md, and merged into feat/engine (6b4a71a). Next with the v0.5 personas: their
+    own knowledge files, and the library's next places and peoples.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
