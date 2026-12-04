@@ -177,8 +177,6 @@ diction = "River words."
 deflection = "Changes the subject to the weather."
 openers = ["So,"]
 tics = [ { text = "Mark my words.", max_per_conversation = 2 } ]
-[knowledge]
-always = ["kb.test.ford"]
 [[stages]]
 id = "base"
 when = "true"
@@ -194,7 +192,6 @@ forbid = ["where the boats went"]
 id = "later"
 when = "runes >= 2"
 gist = "You have met before."
-unlock = { text = "You owe the traveller a favour now, for the nets.", kb = ["kb.test.nets"] }
 )toml";
   const auto files = pack_of(kIndex, kFull);
   auto pack = load_content(files);
@@ -211,14 +208,51 @@ unlock = { text = "You owe the traveller a favour now, for the nets.", kb = ["kb
   std::sort(want.begin(), want.end());
   CHECK(got == want);
   CHECK(p.resolved(1)["stage"]["road"] == "You mend nets by the ford.");  // inherited
-  CHECK_FALSE(p.resolved(1)["stage"]["unlock"].contains("kb"));
   got.clear();
   leaves(p.resolved(0), "", got);
   CHECK(std::find(got.begin(), got.end(), "stage.identity") != got.end());
-  CHECK(std::find(got.begin(), got.end(), "stage.unlock.text") == got.end());
 }
 
-TEST_CASE("a stage inherits road, at, hears and knows; chat and the rest never") {
+TEST_CASE("M3: the four keys proposal 0006 moved are refused, each with where its content went") {
+  // What an NPC knows left the persona file for knowledge/npcs/<id>.toml: the old keys name it, and nothing of a
+  // value is quoted.
+  struct Row {
+    const char* from;
+    const char* to;
+    const char* words;
+  };
+  const std::vector<Row> rows = {
+      {"[[stages]]\nid = \"base\"", "[knowledge]\nalways = [\"kb.test.ford\"]\n[[stages]]\nid = \"base\"",
+       "knowledge: is no key of a persona file since proposal 0006: what the NPC knows is its knowledge file's segments "
+       "and links (knowledge/npcs/<id>.toml)"},
+      {"[[stages]]\nid = \"base\"",
+       "[[awareness.tie]]\nitem = \"w:castle_fallen\"\n[[stages]]\nid = \"base\"",
+       "awareness.tie: is no key of a persona file since proposal 0006: a tie is a segment of block \"news\" in the NPC's "
+       "knowledge file (knowledge/npcs/<id>.toml)"},
+      {"gist = \"You have met before.\"", "gist = \"You have met before.\"\nknows = [\"w:castle_fallen\"]",
+       "stages[1].knows: is no key of a stage since proposal 0006: write a segment of block \"news\" with by = \"own\", "
+       "opened by since('<stage>'), in the NPC's knowledge file (knowledge/npcs/<id>.toml)"},
+      {"gist = \"You have met before.\"", "gist = \"You have met before.\"\nunlock = { text = \"You owe a favour now.\" }",
+       "stages[1].unlock: is no key of a stage since proposal 0006: write a segment of block \"self\", opened by "
+       "since('<stage>'), in the NPC's knowledge file (knowledge/npcs/<id>.toml)"},
+  };
+  for (const Row& r : rows) {
+    std::string text = kWren;
+    const auto at = text.find(r.from);
+    REQUIRE_MESSAGE(at != std::string::npos, r.from);
+    text.replace(at, std::string_view(r.from).size(), r.to);
+    const auto pack = load_content(pack_of(kIndex, text.c_str()));
+    REQUIRE_MESSAGE(!pack.has_value(), r.words);
+    std::string all;
+    for (const ContentError& e : pack.error()) all += describe(e) + "\n";
+    CAPTURE(all);
+    CHECK(all.find(r.words) != std::string::npos);
+    CHECK(all.find("kb.test.ford") == std::string::npos);
+    CHECK(all.find("favour") == std::string::npos);
+  }
+}
+
+TEST_CASE("a stage inherits road, at and hears; chat and the rest never") {
   const auto files = pack_of(kIndex, kWren);
   auto pack = load_content(files);
   REQUIRE(pack.has_value());

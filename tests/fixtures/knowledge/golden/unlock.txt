@@ -11,6 +11,8 @@ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
     No one of the castle keeps the bridge's watch any longer.
 known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
+news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 
 == test_stake @ after_mohg
 known topic fact s0 text road
@@ -23,6 +25,8 @@ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
+news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 
 == test_stake @ after_morgott
 known topic fact s0 text road
@@ -35,6 +39,8 @@ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
+news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 
 == test_stake @ after_radahn
 known topic fact s0 text road
@@ -45,6 +51,8 @@ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
     No one of the castle keeps the bridge's watch any longer.
 known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
+news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 
 == test_stake @ after_rykard
 known topic fact s0 text road
@@ -55,6 +63,8 @@ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
     No one of the castle keeps the bridge's watch any longer.
 known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
+news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 
 == test_stake @ ashen
 known topic fact s0 text road
@@ -67,6 +77,8 @@ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
+news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 
 == test_stake @ erdtree_burned
 known topic fact s0 text road
@@ -79,6 +91,8 @@ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
+news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 
 == test_stake @ fresh
 known topic fact s0 text road
@@ -97,6 +111,8 @@ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
     No one of the castle keeps the bridge's watch any longer.
 known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
+news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
 
 == test_tollwarden @ after_godrick
 known always fact s0 text post

@@ -27,6 +27,11 @@ std::string probe_file(const std::string& npc, const std::vector<std::string>& w
     if (block == "self") text += "block = \"self\"\ntext = \"You are a probe.\"\n";
     if (block == "news") text += "block = \"news\"\nnews = \"w:star_fallen\"\nspoiler = 1\n";
   }
+  // The fixture persona's own stake, as its files give it: from `castle_news` on it knows of the castle's fall.
+  if (npc == "test_stake") {
+    text += "\n[[segment]]\nid = \"castle\"\nblock = \"news\"\nby = \"own\"\nwhen = [\"since('castle_news')\"]\n"
+            "news = \"w:castle_fallen\"\nspoiler = 1\n";
+  }
   return text;
 }
 
@@ -310,12 +315,23 @@ TEST_CASE("K2: during() and since() over a stage that only restricts, and over a
   CHECK(value(w, "test_stake", 0, none) == T);
   CHECK(value(w, "test_stake", 2, none) == F);
 
-  // A stage that shows nothing of its own is never named by during() or since().
-  auto errors = units_errors([&](std::vector<ContentFile>& files) {
+  // M3 (plan point 7): a stage the NPC's knowledge file names shows something of its own, as one that sets a field of
+  // the persona file does. So since('hushed') is taken, and the strict rule then holds that stage too: with the
+  // queen's fall unverified it is inactive, where the stage that only muted stayed active (above).
+  CHECK_FALSE(w.pack.persona("test_stake")->stages[2].shows);
+  const UnitsWorld named = units_world_with([&](std::vector<ContentFile>& files) {
     hushed(files);
-    replace_file(files, kStakeFile, probe_file("test_stake", {"[\"since('hushed')\"]"}));
+    replace_file(files, kStakeFile, probe_file("test_stake", {"[\"since( 'hushed' )\"]", "[\"during('castle_news')\"]"}));
   });
-  CHECK_MESSAGE(any_has(errors, "segment[0].when[0]: during() and since() name a stage that shows something of its own"), joined(errors));
+  REQUIRE(named.pack.persona("test_stake")->stages.size() == 3);
+  CHECK(named.pack.persona("test_stake")->stages[1].shows);  // named by the probe and by its own stake
+  CHECK(named.pack.persona("test_stake")->stages[2].shows);
+  CHECK(named.knowledge.derive(two).personas[stake] == 2);
+  CHECK(value(named, "test_stake", 0, two) == T);
+  CHECK(value(named, "test_stake", 1, two) == F);  // the content stage is `hushed` now
+  CHECK(named.knowledge.derive(queen_lead).personas[stake] == 1);
+  CHECK(value(named, "test_stake", 0, queen_lead) == F);
+  CHECK(value(named, "test_stake", 1, queen_lead) == T);
 }
 
 TEST_CASE("K2: each kind of file takes its own atoms, and the rest are refused in fixed words") {

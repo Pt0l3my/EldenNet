@@ -167,13 +167,14 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
   shell hands over: the shipped pack's, then the overrides folder's, each of which replaces the shipped file of its
   path whole. Every file passes en-proto's `unsafe_for_toml` first (so a record has no multi-line string), its cap
   (64 KB, a persona's 16 KB) and a schema of ours written from NPC §3.1's table: unknown keys, types, the closed values,
-  counts and caps in words and characters, the base stage's `when = "true"` with its `road`, `at` and `state`, no
-  `unlock` on it, `beckon` with `beckon_src`, a `ci:` source only on a test persona, ids unique, a param row or an
-  entity id bound to one persona, the record's id its row's. An error names the file, the line and the key in fixed
+  counts and caps in words and characters, the base stage's `when = "true"` with its `road`, `at` and `state`, the
+  four keys proposal 0006 moved to the knowledge file (`[knowledge]`, `[[awareness.tie]]`, a stage's `knows` and
+  `unlock`) refused with where their content went, `beckon` with `beckon_src`, a `ci:` source only on a test
+  persona, ids unique, a param row or an entity id bound to one persona, the record's id its row's. An error names the file, the line and the key in fixed
   words and never quotes a value; at most 64, then a count. The record is kept as JSON (`Persona::record`) beside the
   fields the conversation and the lint act on; `Persona::resolved(stage)` is what part A's renderer takes
   (`DialogueContext::record`): exactly the fields it reads (prompt.hpp's `kRecordFields`), as the file holds them,
-  with `stage` the active stage, its `road`, `at`, `hears` and `knows` inherited; nothing else is kept, so what is
+  with `stage` the active stage, its `road`, `at` and `hears` inherited; nothing else is kept, so what is
   never rendered (the stages' `forbid`, `when`, gate fields and `beckon*`, the id, `seed` and `deflections`, knowledge
   and awareness) never reaches it. Files outside `identity/` and `personas/` are kept as they are, the overrides
   applied (`ContentPack::others`), for part A's prompts and lexicons (`speech_content.hpp`, below). The shipped index and records are built in (`builtin_content()`, as the rule files are); v0.2
@@ -202,8 +203,9 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
   folder, `tests/scenarios/talk/overrides/`, binds the test persona to the fake game's invented row 81100. The
   directory compiles each stage's `when` with v0.1's predicates: the active stage is the last whose `when` holds, and a
   `when` they refuse (flag(), boss(), stage(), region()) is Unknown, so its stage is active only
-  if it only restricts (§3.2); the core's conversation takes the stage from the knowledge's view instead (below), whose
-  predicates read the catalogue. v0.2 reads no text or params: no `expect_name_id` check, and the name is the record's
+  if it only restricts (§3.2; a stage the NPC's knowledge file names in a `during()` or `since()` shows something of
+  its own, as one with a showing field does: `load_content` marks it so); the core's conversation takes the stage
+  from the knowledge's view instead (below), whose predicates read the catalogue. v0.2 reads no text or params: no `expect_name_id` check, and the name is the record's
   `display_name_fallback`.
 - **The conversation** (`conversation.hpp`, `src/conversation/`; NPC §5, §6, §8.4, §8.7, §10.5; DESIGN §8). A pure
   object the core steps after Augur on every input, with the newest snapshot, the lifecycle, the ladder and the
