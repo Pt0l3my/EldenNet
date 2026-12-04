@@ -1,0 +1,255 @@
+# The unlock tables (proposal 0006 §9.4, step 1's K3): the units open for each fixture NPC at each fixture state,
+# written by hand from the proposal's rules and the fixtures (tests/fixtures/knowledge/), apart from the code they
+# test, as T2's tables are (expect.toml). Every unit the NPC's file can give is listed at every state: "shut", or
+# "<block> <mode> <certainty> <text|vN> s<effective spoiler>", where vN is the version given of a part with versions
+# and a self unit has no mode and no certainty. Invented test data, our own.
+#
+# The toll-warden (a character: at and home limgrave, hears all) has the castle's fall as its region's talk (rumour),
+# the queen's and the general's as word of the road (rumour), the star and the burning from the sky (fact). The
+# fixture persona (at limgrave, home the lake country) holds the castle's fall as its own (fact) once its stage
+# castle_news holds. The news of spoiler 2 or more in a far region reaches neither.
+#
+# - A stand-in: once the toll-warden has the castle's news its own view (watch_view) shows, and the library's
+#   watch part is shut for it.
+# - Versions: the persona is given the watch part's first version, then its second from the castle's fall on; the
+#   third never, since the capital's ash reaches it by no path.
+# - News: the toll-warden's own line for the star shows once the star has fallen and it has seen it (fact, the sky);
+#   its tie to the persona's road gives it that road's news as rumour from the persona's stage castle_news on. A news
+#   unit has no mode, and its certainty is known(P)'s.
+# - A linked unit is held no more surely than its link says, nor than the NPC holds the news the library's criteria
+#   read: the repairs part reads the queen's fall, a rumour to the toll-warden, under a link held as fact.
+schema = 1
+
+# Nothing has fallen.
+[fresh.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "shut"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic fact v0 s0"
+"lore.places.limgrave.toll_bridge#repairs"  = "shut"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "shut"
+"lore.places.limgrave.gully_ford"           = "shut"
+"lore.history.test_age.burning"             = "shut"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "shut"
+"star"                                      = "shut"
+"stranger_road"                             = "shut"
+
+# Nothing has fallen.
+[fresh.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "shut"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v0 s0"
+"lore.places.limgrave.gully_ford"           = "shut"
+"lore.history.test_age.burning"             = "shut"
+"hope"                                      = "self - - text s0"
+
+# The castle's fall: the persona's own stage (fact), the toll-warden's region (rumour).
+[after_godrick.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "known always fact text s1"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "shut"
+"lore.places.limgrave.toll_bridge#repairs"  = "shut"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "known topic belief text s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "shut"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "self - - text s1"
+"star"                                      = "shut"
+"stranger_road"                             = "news - rumour text s1"
+
+# The castle's fall: the persona's own stage (fact), the toll-warden's region (rumour).
+[after_godrick.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "known topic fact text s1"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v1 s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "shut"
+"hope"                                      = "shut"
+
+# And the queen's: near the persona's home, word of the road for the toll-warden (rumour both).
+[two_runes.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "known always fact text s1"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "shut"
+"lore.places.limgrave.toll_bridge#repairs"  = "known topic rumour v0 s1"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "known topic belief text s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "shut"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "self - - text s1"
+"star"                                      = "shut"
+"stranger_road"                             = "news - rumour text s1"
+
+# And the queen's: near the persona's home, word of the road for the toll-warden (rumour both).
+[two_runes.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "known topic fact text s1"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v1 s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "shut"
+"hope"                                      = "shut"
+
+# The castle, the general and the star; the queen stands.
+[after_radahn.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "known always fact text s1"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "shut"
+"lore.places.limgrave.toll_bridge#repairs"  = "shut"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "known topic belief text s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "shut"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
+
+# The castle, the general and the star; the queen stands.
+[after_radahn.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "known topic fact text s1"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v1 s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "shut"
+"hope"                                      = "shut"
+
+# The castle, the queen and the manor's lord (spoiler 2, far: no path to the grassland).
+[after_rykard.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "known always fact text s1"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "shut"
+"lore.places.limgrave.toll_bridge#repairs"  = "known topic rumour v0 s1"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "known topic belief text s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "shut"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "self - - text s1"
+"star"                                      = "shut"
+"stranger_road"                             = "news - rumour text s1"
+
+# The castle, the queen and the manor's lord (spoiler 2, far: no path to the grassland).
+[after_rykard.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "known topic fact text s1"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v1 s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "shut"
+"hope"                                      = "shut"
+
+# The capital's king (spoiler 2, far: no path), and the fixture's spoiler-2 entry opens by his flag.
+[after_morgott.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "known always fact text s1"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "shut"
+"lore.places.limgrave.toll_bridge#repairs"  = "known topic rumour v0 s1"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "known topic belief text s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "known topic rumour text s2"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
+
+# The capital's king (spoiler 2, far: no path), and the fixture's spoiler-2 entry opens by his flag.
+[after_morgott.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "known topic fact text s1"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v1 s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "known topic rumour text s2"
+"hope"                                      = "shut"
+
+# As after the king.
+[after_mohg.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "known always fact text s1"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "shut"
+"lore.places.limgrave.toll_bridge#repairs"  = "known topic rumour v0 s1"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "known topic belief text s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "known topic rumour text s2"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
+
+# As after the king.
+[after_mohg.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "known topic fact text s1"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v1 s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "known topic rumour text s2"
+"hope"                                      = "shut"
+
+# The burning, seen in the sky.
+[erdtree_burned.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "known always fact text s1"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "shut"
+"lore.places.limgrave.toll_bridge#repairs"  = "known topic rumour v0 s1"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "known topic belief text s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "known topic rumour text s2"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
+
+# The burning, seen in the sky.
+[erdtree_burned.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "known topic fact text s1"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v1 s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "known topic rumour text s2"
+"hope"                                      = "shut"
+
+# The capital's ash (spoiler 3, far) reaches the grassland by no path: the earlier version stays.
+[ashen.test_tollwarden]
+"post"                                      = "known always fact text s0"
+"post#slack"                                = "known always fact text s1"
+"lore.places.limgrave.toll_bridge"          = "known topic fact text s0"
+"lore.places.limgrave.toll_bridge#watch"    = "shut"
+"lore.places.limgrave.toll_bridge#repairs"  = "known topic rumour v0 s1"
+"lore.peoples.tollfolk.wardens#trade"       = "known topic fact text s0"
+"watch_view"                                = "known topic belief text s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "known topic rumour text s2"
+"lore.figures.strangers.waiting_stranger"   = "known topic rumour text s0"
+"keeper"                                    = "self - - text s0"
+"keeper#doubt"                              = "self - - text s1"
+"star"                                      = "news - fact text s1"
+"stranger_road"                             = "news - rumour text s1"
+
+# The capital's ash (spoiler 3, far) reaches the grassland by no path: the earlier version stays.
+[ashen.test_stake]
+"road"                                      = "known topic fact text s0"
+"road#quiet"                                = "known topic fact text s1"
+"lore.places.limgrave.toll_bridge#watch"    = "known topic rumour v1 s1"
+"lore.places.limgrave.gully_ford"           = "known topic rumour text s1"
+"lore.history.test_age.burning"             = "known topic rumour text s2"
+"hope"                                      = "shut"

@@ -1,0 +1,335 @@
+// The knowledge files (units.hpp; proposal 0006 §3, §4.1): the invented library and the two NPCs' files load, and
+// every rule of the two formats is refused in a variant of a fixture, with the error's fixed words. Invented data.
+#include <doctest.h>
+
+#include <string>
+#include <vector>
+
+#include "units_rig.hpp"
+
+using namespace en;
+using namespace en::core;
+using namespace en::core::test;
+
+namespace {
+
+const std::string kBridge = "knowledge/lore/places/limgrave.toml";
+const std::string kFolk = "knowledge/lore/peoples/tollfolk.toml";
+const std::string kAge = "knowledge/lore/history/test_age.toml";
+const std::string kStrangers = "knowledge/lore/figures/strangers.toml";
+const std::string kWarden = "knowledge/npcs/test_tollwarden.toml";
+const std::string kStake = "knowledge/npcs/test_stake.toml";
+
+// A variant of a fixture and the words its error must hold.
+struct Refused {
+  const char* rule;
+  std::string path, from, to;
+  const char* words;
+};
+
+void check_refused(const std::vector<Refused>& rows) {
+  for (const Refused& r : rows) {
+    CAPTURE(r.rule);
+    const std::vector<std::string> errors = units_errors_with(r.path, r.from, r.to);
+    CHECK_MESSAGE(any_has(errors, r.words), joined(errors));
+    // An error names its file, and never a value of the file.
+    for (const std::string& e : errors) CHECK(e.find("knowledge/") != std::string::npos);
+  }
+}
+
+std::string repeat(const std::string& s, std::size_t n) {
+  std::string out;
+  for (std::size_t i = 0; i < n; ++i) out += s;
+  return out;
+}
+
+}  // namespace
+
+TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segments, links and news") {
+  const UnitsWorld w = units_world();
+  const KnowledgeFiles& files = w.knowledge.knowledge_files();
+  REQUIRE(files.entries.size() == 5);
+  REQUIRE(files.npcs.size() == 2);
+
+  // Files by path, entries in file order.
+  CHECK(files.entries[0].id == "lore.figures.strangers.waiting_stranger");
+  CHECK(files.entries[0].about == "test_stake");
+  CHECK(files.entries[1].id == "lore.history.test_age.burning");
+
+  const LoreEntry* bridge = files.entry("lore.places.limgrave.toll_bridge");
+  REQUIRE(bridge != nullptr);
+  CHECK(bridge->category == "places");
+  CHECK(bridge->subcategory == "limgrave");
+  CHECK(bridge->slug == "toll_bridge");
+  CHECK(bridge->ids == std::vector<std::int64_t>{900001});
+  CHECK(bridge->drafted == "hand");
+  // Its own text is its first part, `base`; then its parts in file order.
+  REQUIRE(bridge->parts.size() == 3);
+  CHECK(bridge->parts[0].id == "base");
+  CHECK_FALSE(bridge->parts[0].versioned);
+  CHECK(bridge->parts[0].versions.size() == 1);
+  const KnPart* watch = bridge->part("watch");
+  REQUIRE(watch != nullptr);
+  CHECK(watch->versioned);
+  REQUIRE(watch->versions.size() == 3);
+  // A part without a `when` takes ["true"]; each level's spoiler defaults to its parent's.
+  CHECK_FALSE(watch->when.given);
+  CHECK(watch->when.source == std::vector<std::string>{"true"});
+  CHECK(watch->spoiler == 0);
+  CHECK(watch->versions[0].spoiler == 0);
+  CHECK(watch->versions[1].spoiler == 1);
+  CHECK(watch->versions[2].spoiler == 3);
+  CHECK(watch->versions[2].when.source == std::vector<std::string>{"world('capital_ashen')"});
+  const KnPart* repairs = bridge->part("repairs");
+  REQUIRE(repairs != nullptr);
+  CHECK(repairs->silent);
+  CHECK(repairs->versions[0].spoiler == 1);
+
+  const LoreEntry* ford = files.entry("lore.places.limgrave.gully_ford");
+  REQUIRE(ford != nullptr);
+  CHECK(ford->when.source.size() == 2);
+  CHECK(ford->see == std::vector<std::string>{"lore.places.limgrave.toll_bridge#watch"});
+
+  // An entry of parts alone has no `base`.
+  const LoreEntry* wardens = files.entry("lore.peoples.tollfolk.wardens");
+  REQUIRE(wardens != nullptr);
+  REQUIRE(wardens->parts.size() == 2);
+  CHECK(wardens->parts[0].id == "trade");
+  CHECK(wardens->part("oath")->when.given);
+
+  const NpcKnowledge* warden = files.npc("test_tollwarden");
+  REQUIRE(warden != nullptr);
+  REQUIRE(warden->segments.size() == 7);
+  const Segment& post = warden->segments[0];
+  CHECK(post.block == UnitBlock::Known);
+  CHECK(post.mode == UnitMode::Always);
+  CHECK(post.certainty == Certainty::Fact);
+  CHECK(post.priority == 80);
+  REQUIRE(post.parts.size() == 2);
+  CHECK(post.parts[0].id == "base");
+  CHECK(post.parts[1].id == "slack");
+  CHECK(post.parts[1].spoiler == 1);
+  const Segment& bridge_link = warden->segments[1];
+  CHECK(bridge_link.mode == UnitMode::Topic);
+  CHECK(bridge_link.priority == 50);
+  CHECK(bridge_link.parts.empty());
+  CHECK(bridge_link.link.size() == 2);
+  const Segment& view = warden->segments[2];
+  CHECK(view.over == "lore.places.limgrave.toll_bridge#watch");
+  CHECK(view.certainty == Certainty::Belief);
+  const Segment& keeper = warden->segments[4];
+  CHECK(keeper.block == UnitBlock::Self);
+  CHECK_FALSE(keeper.certainty.has_value());
+  CHECK(keeper.parts.size() == 2);
+  const Segment& star = warden->segments[5];
+  CHECK(star.block == UnitBlock::News);
+  REQUIRE(star.news.has_value());
+  CHECK(star.news->item == "w:star_fallen");
+  CHECK_FALSE(star.news->own);
+  CHECK(star.parts.size() == 1);
+  const Segment& road = warden->segments[6];
+  REQUIRE(road.news.has_value());
+  CHECK(road.news->item == "q:test_stake");
+  CHECK(road.news->from == "castle_news");
+  CHECK(road.certainty == Certainty::Rumour);
+  CHECK(road.parts.empty());
+
+  const NpcKnowledge* stake = files.npc("test_stake");
+  REQUIRE(stake != nullptr);
+  CHECK(stake->segments.size() == 4);
+  CHECK(std::string(to_string(UnitBlock::Self)) == "self");
+  CHECK(std::string(to_string(UnitMode::Always)) == "always");
+}
+
+TEST_CASE("K1: a library reference is an entry's id, or an entry's and a part's") {
+  const auto entry = parse_lore_ref("lore.places.limgrave.toll_bridge");
+  REQUIRE(entry.has_value());
+  CHECK(entry->entry == "lore.places.limgrave.toll_bridge");
+  CHECK(entry->part.empty());
+  const auto part = parse_lore_ref("lore.places.limgrave.toll_bridge#watch");
+  REQUIRE(part.has_value());
+  CHECK(part->entry == "lore.places.limgrave.toll_bridge");
+  CHECK(part->part == "watch");
+  for (const char* bad : {"", "lore", "lore.places.limgrave", "kb.places.limgrave.toll_bridge", "lore.places.limgrave.toll_bridge#",
+                          "lore.places.limgrave.toll_bridge#watch#2", "lore.places.limgrave.toll_bridge.watch",
+                          "lore.Places.limgrave.toll_bridge", "lore..limgrave.toll_bridge", "lore.places.limgrave.toll bridge"}) {
+    CAPTURE(bad);
+    CHECK_FALSE(parse_lore_ref(bad).has_value());
+  }
+}
+
+TEST_CASE("K1: the shipped content holds no knowledge file yet, and builds as before") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  auto k = Knowledge::build(*pack);
+  REQUIRE(k.has_value());
+  CHECK(k->knowledge_files().entries.empty());
+  CHECK(k->knowledge_files().npcs.empty());
+}
+
+TEST_CASE("K1: the library's schema, caps and ids are refused in fixed words") {
+  check_refused({
+      {"an unknown key", kBridge, "ids     = [900001]", "ids     = [900001]\ncolour  = \"grey\"", "has an unknown key"},
+      {"schema 1 only", kBridge, "schema = 1", "schema = 2", "schema: must be a whole number from 1 to 1"},
+      {"the id agrees with the file", kBridge, "lore.places.limgrave.gully_ford\"", "lore.places.liurnia.gully_ford\"",
+       "must be lore.<category>.<subcategory>.<slug>, as its file is named"},
+      {"ids are unique", kBridge, "lore.places.limgrave.gully_ford\"", "lore.places.limgrave.toll_bridge\"",
+       "is not unique in the library"},
+      {"when is required", kAge, "when    = [\"flag('story.erdtree_burned')\", \"boss('morgott')\"]\n", "", "entry[0].when: is missing"},
+      {"at most four criteria", kAge, "\"boss('morgott')\"]", "\"boss('morgott')\", \"true\", \"runes >= 1\", \"runes >= 2\"]",
+       "entry[0].when"},
+      {"spoiler is required", kAge, "spoiler = 2\n", "", "entry[0].spoiler: is missing"},
+      {"spoiler 0 to 3", kAge, "spoiler = 2", "spoiler = 4", "entry[0].spoiler: must be a whole number from 0 to 3"},
+      {"at least two topics", kAge, "[\"fire\", \"smoke\", \"burning\"]", "[\"fire\"]", "entry[0].topics"},
+      {"a text of 300 characters", kAge, "Smoke stands", repeat("Smoke stands ", 24), "entry[0].text: is longer than 300 characters"},
+      {"a text or parts", kAge, "text    = \"Smoke", "note    = \"Smoke", "entry[0]: needs a text or its parts"},
+      {"a part's spoiler", kFolk, "spoiler = 0", "spoiler = 2", "entry[0].part[1].spoiler: at least its parent's"},
+      {"a version's spoiler", kBridge, "when = [\"world('queen_fallen')\"]", "when = [\"world('queen_fallen')\"]\n    spoiler = 0",
+       "entry[0].part[1].version[0].spoiler: at least its part's"},
+      {"base is the entry's own text", kBridge, "id     = \"watch\"", "id     = \"base\"", "base is the name of the parent's own text"},
+      {"part ids are unique", kBridge, "id      = \"repairs\"", "id      = \"watch\"", "entry[0].part[1].id: is not unique in its parent"},
+      {"a text or versions, never both", kBridge, "id     = \"watch\"", "id     = \"watch\"\n  text   = \"Both.\"",
+       "holds one text or its versions, never both"},
+      {"a part needs a text", kFolk, "  text = \"The wardens of the bridge", "  note = \"The wardens of the bridge", "unknown key"},
+      {"silent is for versions", kFolk, "topics  = [\"oath\"]", "topics  = [\"oath\"]\n  silent  = true",
+       "entry[0].part[1].silent: only a part with versions can be silent"},
+      {"a version needs its criteria", kBridge, "    when = [\"true\"]\n", "", "entry[0].part[0].version[0].when: is missing"},
+      {"see resolves", kBridge, "see     = [\"lore.places.limgrave.toll_bridge#watch\"]", "see     = [\"lore.places.limgrave.toll_bridge#gate\"]",
+       "entry[1].see[0]: names no entry or part of the library"},
+      {"about is a figure's", kBridge, "ids     = [900001]", "about   = \"test_stake\"", "about: only a figures entry tells of a profile"},
+      {"about names a profile", kStrangers, "about   = \"test_stake\"", "about   = \"test_nobody\"",
+       "about: names no persona or character of the content"},
+      {"content is base or dlc", kStrangers, "content = \"base\"", "content = \"both\"", "entry[0].content"},
+      {"ids are whole numbers", kBridge, "ids     = [900001]", "ids     = [\"nine\"]", "entry[0].ids"},
+      {"shipped entries are reviewed", kBridge, "review  = \"fixture\"\ntext    = \"A stone", "text    = \"A stone",
+       "a shipped entry records how it was drafted and its review"},
+  });
+}
+
+TEST_CASE("K1: an entry holds at most eight parts, its own text among them") {
+  std::string parts;
+  for (int i = 0; i < 8; ++i) parts += "\n  [[entry.part]]\n  id = \"p" + std::to_string(i) + "\"\n  text = \"One more part.\"\n";
+  const auto errors = units_errors_with(kAge, "text    = \"Smoke", "text    = \"Smoke");
+  CHECK(errors.empty());
+  const auto many = units_errors([&](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kAge) f.text += parts;
+    }
+  });
+  CHECK_MESSAGE(any_has(many, "entry[0]: holds more than 8 parts, its own text among them"), joined(many));
+}
+
+TEST_CASE("K1: a library file's place is its category and subcategory") {
+  const std::string entry = "schema = 1\n[[entry]]\nid = \"lore.CAT.SUB.rain\"\nwhen = [\"true\"]\nspoiler = 0\n"
+                            "topics = [\"rain\", \"weather\"]\ndrafted = \"hand\"\nreview = \"fixture\"\ntext = \"It rains.\"\n";
+  const auto with = [&](std::string category, std::string sub) {
+    std::string text = entry;
+    text.replace(text.find("CAT"), 3, category);
+    text.replace(text.find("SUB"), 3, sub);
+    return text;
+  };
+  CHECK(units_errors_adding("knowledge/lore/customs/weather.toml", with("customs", "weather")).empty());
+  auto errors = units_errors_adding("knowledge/lore/weather/rain.toml", with("weather", "rain"));
+  CHECK_MESSAGE(any_has(errors, "is in no category of the library"), joined(errors));
+  errors = units_errors_adding("knowledge/lore/places/nowhere.toml", with("places", "nowhere"));
+  CHECK_MESSAGE(any_has(errors, "a place's subcategory is a region of regions.toml"), joined(errors));
+  errors = units_errors_adding("knowledge/lore/customs.toml", with("customs", "weather"));
+  CHECK_MESSAGE(any_has(errors, "a library file is knowledge/lore/<category>/<subcategory>.toml"), joined(errors));
+  errors = units_errors_adding("knowledge/lore/customs/trade/weather.toml", with("customs", "weather"));
+  CHECK_MESSAGE(any_has(errors, "a library file is knowledge/lore/<category>/<subcategory>.toml"), joined(errors));
+  errors = units_errors_adding("knowledge/npcs/west/test_stake.toml", "schema = 1\nnpc = \"test_stake\"\n");
+  CHECK_MESSAGE(any_has(errors, "a personal file is knowledge/npcs/<id>.toml"), joined(errors));
+}
+
+TEST_CASE("K1: a personal file's schema, caps and the rules of each block are refused in fixed words") {
+  check_refused({
+      {"an unknown key", kWarden, "priority  = 80", "priority  = 80\ncolour    = \"grey\"", "has an unknown key"},
+      {"npc is the file's name", kWarden, "npc    = \"test_tollwarden\"", "npc    = \"test_stake\"", "npc: must be the file's name"},
+      {"segment ids are unique", kWarden, "id        = \"bridge\"", "id        = \"post\"", "segment[1].id: is not unique in its file"},
+      {"when is required", kWarden, "id        = \"bridge\"\nwhen      = [\"true\"]", "id        = \"bridge\"", "segment[1].when: is missing"},
+      {"block is one of three", kWarden, "block = \"self\"", "block = \"lore\"", "segment[4].block"},
+      {"a known segment's certainty", kWarden, "mode      = \"always\"\ncertainty = \"fact\"", "mode      = \"always\"",
+       "segment[0].certainty: a known segment needs one"},
+      {"priority 0 to 100", kWarden, "priority  = 80", "priority  = 101", "segment[0].priority"},
+      {"a known text of 300 characters", kWarden, "The toll at the bridge", repeat("The toll at the bridge ", 14),
+       "segment[0].text: is longer than 300 characters"},
+      {"a known segment holds something", kWarden,
+       "link      = [\"lore.places.limgrave.toll_bridge\", \"lore.peoples.tollfolk.wardens#trade\"]", "ephemeral = false",
+       "segment[1]: needs a text, its parts or a link"},
+      {"a unit by topic has topics", kWarden, "topics    = [\"watch\", \"guard\"]", "topics    = [\"watch\"]",
+       "segment[2].topics: a unit chosen by topic needs at least 2 topics"},
+      {"a link resolves", kWarden, "\"lore.peoples.tollfolk.wardens#trade\"]", "\"lore.peoples.tollfolk.wardens#cord\"]",
+       "segment[1].link[1]: names no entry or part of the library"},
+      {"a link is a reference", kWarden, "\"lore.peoples.tollfolk.wardens#trade\"]", "\"wardens\"]",
+       "segment[1].link[1]: names no entry or part of the library"},
+      {"a stand-in resolves", kWarden, "over      = \"lore.places.limgrave.toll_bridge#watch\"", "over      = \"lore.places.limgrave.gate\"",
+       "segment[2].over: names no entry or part of the library"},
+      {"a stand-in has its own text", kWarden,
+       "text      = \"The castle's men will be back on the bridge before the season turns.\"",
+       "link      = [\"lore.places.limgrave.gully_ford\"]", "segment[2].over: a stand-in needs its own text"},
+      {"news fields are a news segment's", kWarden, "priority  = 30", "news      = \"w:star_fallen\"", "segment[3].news: a news segment's only"},
+      {"a self segment takes no certainty", kWarden, "block = \"self\"", "block = \"self\"\ncertainty = \"fact\"",
+       "segment[4].certainty: a known segment's only"},
+      {"a self segment links nothing", kWarden, "block = \"self\"", "block = \"self\"\nlink = [\"lore.places.limgrave.toll_bridge\"]",
+       "segment[4].link: a known segment's only"},
+      {"a self text of 80 words", kWarden, "You have kept the toll", repeat("You have kept the toll ", 17),
+       "segment[4].text: is longer than 80 words"},
+      {"a self part's spoiler", kWarden, "id    = \"keeper\"\nblock = \"self\"", "id    = \"keeper\"\nblock = \"self\"\nspoiler = 2",
+       "segment[4].part[0].spoiler: at least its parent's"},
+      {"a news segment names its item", kWarden, "news    = \"w:star_fallen\"\n", "", "segment[5].news: a news segment names its item"},
+      {"a news item is a world stage or a track", kWarden, "news    = \"w:star_fallen\"", "news    = \"star_fallen\"",
+       "segment[5].news: must be w:<world stage> or q:<track>"},
+      {"a news line of 25 words", kWarden, "A star came down", repeat("A star came ", 7) + "down",
+       "segment[5].text: is longer than 25 words"},
+      {"a news line of 160 characters", kWarden, "no cart crossed the bridge that day", "no cart crossed thatdaynorthenextnorthedayafterthat" + repeat("x", 80),
+       "segment[5].text: is longer than 160 characters"},
+      {"a news segment holds no parts", kWarden, "spoiler = 1\ntext    = \"A star",
+       "spoiler = 1\n  [[segment.part]]\n  id = \"more\"\n  text = \"More.\"\n[[segment]]\nid = \"x\"\nwhen = [\"true\"]\nblock = \"self\"\ntext    = \"A star",
+       "segment[5].part: a news segment holds one line and no parts"},
+      {"a news segment takes no mode", kWarden, "news    = \"w:star_fallen\"", "news    = \"w:star_fallen\"\nmode    = \"always\"",
+       "segment[5].mode: a known segment's only"},
+      {"from is a track's", kWarden, "news    = \"w:star_fallen\"", "news    = \"w:star_fallen\"\nfrom    = \"castle_news\"",
+       "segment[5].from: a track's news only"},
+      {"own takes no certainty", kWarden, "news    = \"w:star_fallen\"", "news    = \"w:star_fallen\"\nby      = \"own\"\ncertainty = \"fact\"",
+       "segment[5].certainty: what is its own is held as fact, and takes none"},
+      {"a track's news needs a certainty", kWarden, "from      = \"castle_news\"\ncertainty = \"rumour\"", "from      = \"castle_news\"",
+       "segment[6].certainty: a track's news needs one"},
+      {"a track's news has no line", kWarden, "from      = \"castle_news\"", "from      = \"castle_news\"\ntext      = \"You heard.\"",
+       "segment[6].text: only a world stage's news has its own line"},
+      {"own is for a world stage", kWarden, "from      = \"castle_news\"", "by        = \"own\"", "segment[6].by: own is for a world stage"},
+      {"basis is flag or played", kWarden, "from      = \"castle_news\"", "basis     = \"heard\"", "segment[6].basis"},
+  });
+}
+
+TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB and 48 segments at most") {
+  // The toll-warden is no persona: without the characters' list its file names no one.
+  auto errors = units_errors([](std::vector<ContentFile>&) {}, false);
+  CHECK_MESSAGE(any_has(errors, "npc: names no persona or character of the content"), joined(errors));
+
+  errors = units_errors([](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == kStake) f.text += "\n# " + std::string(kNpcKnowledgeMaxBytes, 'x') + "\n";
+    }
+  });
+  CHECK_MESSAGE(any_has(errors, "knowledge/npcs/test_stake.toml"), joined(errors));
+  CHECK(errors.size() == 1);
+
+  errors = units_errors([](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path != kStake) continue;
+      for (int i = 0; i < 45; ++i) {
+        f.text += "\n[[segment]]\nid = \"s" + std::to_string(i) + "\"\nwhen = [\"true\"]\nblock = \"self\"\ntext = \"You wait.\"\n";
+      }
+    }
+  });
+  CHECK_MESSAGE(any_has(errors, "segment"), joined(errors));
+
+  // A persona the player turned off leaves its knowledge file unread, as its persona file is.
+  errors = units_errors([](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == "identity/personas.toml" && f.origin == ContentOrigin::Override) f.text += "enabled = false\n";
+      if (f.path == kStake) f.text += "\n[[segment]]\nid = \"road\"\nwhen = [\"true\"]\n";  // an error, were it read
+    }
+  });
+  CHECK_MESSAGE(errors.empty(), joined(errors));
+}

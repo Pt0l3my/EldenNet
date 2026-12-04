@@ -341,6 +341,34 @@ by the scenario's name, a list as `[a,b]`, a number within 1e-6. The player play
 starts with (DataReady, then the playthrough's), and a snapshot every step: a solo world of one's own, every group Ok,
 the Tarnished at the given place, its play time rising.
 
+## lint --knowledge and golden --unlock: the knowledge files (proposal 0006 §9.3, §9.4)
+
+```
+eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
+eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [layers]
+```
+
+Both load the content folder as the engine does (the lore library under `knowledge/lore/`, one file per NPC under
+`knowledge/npcs/`), build its knowledge and read every fixture flag state in `--states` (`*.toml`, by name). The
+layers are for test content, each given as often as needed: `--overrides DIR` lays a folder over the content as the
+player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in the index, its file as
+`personas/ID.toml`), and `--characters FILE` names profiles with no stage track (`[[character]]` tables of `id`, `at`
+and `home`) until the content has its index of characters.
+
+- **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as
+  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN9; errors, warnings and reports), then a line of counts.
+  No finding prints a value of a file. `--release` adds KN6's reports. Exit codes: 0 no error (warnings and reports
+  are printed), 1 an error, 2 usage or an input that cannot be read.
+- **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
+  mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
+  or rewrites it (`update`). A difference is printed as the lines one side lacks, under their NPC, state and unit.
+  Exit codes: 0 it agrees or was written, 1 it differs, 2 usage or an input that cannot be read.
+
+CTest's `en_tools_knowledge` (`tests/knowledge_cli_test.py`) runs both on the knowledge fixtures
+(`tests/fixtures/knowledge/`, invented) and the lint on the shipped content, and on copies of the fixtures a slip
+(an error named by rule, file and key), a file that cannot be read, and a changed criterion (a diff; `update`, then
+agreement); en-core's `test_units_lint.cpp` trips each lint by one change and compares the committed golden.
+
 ## scn and eval --barks: own-initiative lines, offline (v0.4 slice 2; NPC §9.6; DESIGN C6 to C8)
 
 ```text

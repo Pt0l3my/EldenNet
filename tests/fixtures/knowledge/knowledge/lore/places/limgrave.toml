@@ -1,0 +1,50 @@
+# Invented fixture lore (tests only, never shipped): a toll bridge that exists in no game. Our own words.
+schema = 1
+
+[[entry]]
+id      = "lore.places.limgrave.toll_bridge"
+when    = ["true"]
+spoiler = 0
+topics  = ["bridge", "toll", "gully"]
+src     = ["lore-note:test.bridge"]
+ids     = [900001]
+drafted = "hand"
+review  = "fixture"
+text    = "A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate."
+
+  # One part, three versions: the last in file order whose criteria hold is the one given (O172).
+  [[entry.part]]
+  id     = "watch"
+  topics = ["watch", "guard"]
+    [[entry.part.version]]
+    when = ["true"]
+    text = "Men of the castle keep the watch on the bridge."
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    spoiler = 1
+    text    = "No one of the castle keeps the bridge's watch any longer."
+    [[entry.part.version]]
+    when    = ["world('capital_ashen')"]
+    spoiler = 3
+    text    = "Grey ash drifts over the bridge, and no one keeps its watch."
+
+  # A part with no version at the early states, and meant so.
+  [[entry.part]]
+  id      = "repairs"
+  spoiler = 1
+  silent  = true
+    [[entry.part.version]]
+    when = ["world('queen_fallen')"]
+    text = "Masons from the lake country have begun to mend the bridge's far arch."
+
+# Two criteria, any one of which opens it: the news of the castle, or a journey far enough along.
+[[entry]]
+id      = "lore.places.limgrave.gully_ford"
+when    = ["world('castle_fallen')", "runes >= 2"]
+spoiler = 1
+topics  = ["ford", "gully", "crossing"]
+see     = ["lore.places.limgrave.toll_bridge#watch"]
+src     = ["lore-note:test.bridge"]
+drafted = "hand"
+review  = "fixture"
+text    = "Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing."

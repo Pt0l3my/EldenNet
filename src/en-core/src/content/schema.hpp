@@ -79,7 +79,7 @@ inline std::string shown(std::string_view s) {
 
 // ---- The schema ----
 
-enum class Kind : std::uint8_t { Str, StrList, Int, Bool, Num, Table, TableList, Region, RegionList };
+enum class Kind : std::uint8_t { Str, StrList, Int, Bool, Num, Table, TableList, Region, RegionList, IntList };
 
 struct Spec;
 
@@ -132,6 +132,13 @@ constexpr Field integer(std::string_view key, std::int64_t lo, std::int64_t hi) 
   f.kind = Kind::Int;
   f.lo = lo;
   f.hi = hi;
+  return f;
+}
+// A list of whole numbers, each within [lo, hi] (the library's `ids`, proposal 0006 §3.1).
+constexpr Field integers(std::string_view key, std::uint8_t max, std::int64_t lo, std::int64_t hi) {
+  Field f = integer(key, lo, hi);
+  f.kind = Kind::IntList;
+  f.max_count = max;
   return f;
 }
 constexpr Field boolean(std::string_view key) {
@@ -246,6 +253,24 @@ class Checker {
           error(n, path, "must be a table");
         }
         return;
+      case Kind::IntList: {
+        const auto* a = n.as_array();
+        if (a == nullptr) {
+          error(n, path, "must be an array of whole numbers");
+          return;
+        }
+        if (f.max_count != 0 && a->size() > f.max_count) {
+          error(n, path, "must hold at most " + std::to_string(f.max_count) + " entries");
+        }
+        for (std::size_t i = 0; i < a->size(); ++i) {
+          const auto* v = a->get(i)->as_integer();
+          if (v == nullptr || v->get() < f.lo || v->get() > f.hi) {
+            error(*a->get(i), path + "[" + std::to_string(i) + "]",
+                  "must be a whole number from " + std::to_string(f.lo) + " to " + std::to_string(f.hi));
+          }
+        }
+        return;
+      }
       case Kind::StrList:
       case Kind::RegionList:
       case Kind::TableList: {

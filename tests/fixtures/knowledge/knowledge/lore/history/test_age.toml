@@ -1,0 +1,13 @@
+# Invented fixture lore (tests only, never shipped). Its criteria read flags of spoiler 2, for O173's rule: at an
+# effective spoiler of 2 or more each criterion is checked on its own, and one with an unverified flag never opens.
+schema = 1
+
+[[entry]]
+id      = "lore.history.test_age.burning"
+when    = ["flag('story.erdtree_burned')", "boss('morgott')"]
+spoiler = 2
+topics  = ["fire", "smoke", "burning"]
+src     = ["lore-note:test.age"]
+drafted = "hand"
+review  = "fixture"
+text    = "Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out."
