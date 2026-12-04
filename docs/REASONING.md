@@ -928,6 +928,25 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 903 | 2026-12-04 | The alias lint does not refuse one word under two tables in its singular and plural forms | FACT | #lore #topics |
 | 904 | 2026-12-04 | The owner accepted B6 as written: thirty-three library entries and two NPC files, all reviewed | DECIDED | #lore #review |
 | 905 | 2026-12-04 | Shipped knowledge reads three game conditions today; spike S6 confirms each, and no entry written waits for it | FACT | #lore #spikes |
+| 906 | 2026-12-04 | A library entry may be spoiler 1 as a whole, every part inheriting its condition | METHOD | #lore #knowledge |
+| 907 | 2026-12-04 | Topics are tightened before the review, not at a character's first link | METHOD | #lore #topics |
+| 908 | 2026-12-04 | The review of descriptions is Lore's; the owner is asked about doubts and complex decisions | DECIDED | #lore #review |
+| 909 | 2026-12-04 | KN11 built: one alias word under two tables; its first run found one in the shipped file | FACT | #lore #topics |
+| 910 | 2026-12-04 | Round 25: `menus.open_kinds` confirmed; it reads nothing at the title screen and through the first load | FACT | #lodestar #gal |
+| 911 | 2026-12-04 | Round 25: the ride state at 0x7C8 confirmed as "not nothing"; it takes five values, nothing on foot | FACT | #lodestar #gal |
+| 912 | 2026-12-04 | The camera's own transform lies as rows (right, up, forward, position; y up), as WHY§812 first read it | FACT | #lodestar #gal #camera |
+| 913 | 2026-12-04 | A summoned spirit and an NPC invader are most likely not in the near list | FACT | #lodestar #gal #s1 |
+| 914 | 2026-12-04 | Before a search reads "the first N KiB" of an object, look at where its known fields lie | METHOD | #lodestar #method |
+| 915 | 2026-12-04 | A verdict of "seen after the mark" needs a span that ends with the task's own timed end | METHOD | #lodestar #method |
+| 916 | 2026-12-04 | No retry button for a task that fails, until a task exists that a second try can mend | DECIDED | #lodestar #owner |
+| 917 | 2026-12-04 | Round 26's order: the camera through the layout, the players' and summoned sets, then native talk | DECIDED | #lodestar #gal |
+| 918 | 2026-12-04 | The open kinds' bit 0x20 is most likely the notice as an invader arrives, not a menu | LIKELY | #lodestar #gal |
+| 919 | 2026-12-04 | O192 answered: a character's file links at most 128 units of the library | DECIDED | #lore #knowledge #cap |
+| 920 | 2026-12-04 | A part answers to its entry's topics too, so on the entry's topic it ties with the entry's first line | FACT | #lore #knowledge #selection |
+| 921 | 2026-12-04 | A segment of general ground ranks at or below the one holding the local line or the entry's first line | METHOD | #lore #authoring |
+| 922 | 2026-12-04 | A word said of other things all day is no topic: use the phrase | METHOD | #lore #topics |
+| 923 | 2026-12-04 | K2: Kalé links 99 of 128 units, fact for what a man of the road meets and rumour for what travellers tell | FACT | #lore #kale |
+| 924 | 2026-12-04 | An NPC's subtitles are read at run time on the player's PC, never carried in a report | DECIDED | #lodestar #gal #native-talk |
 
 ## Entries
 
@@ -13038,3 +13057,177 @@ WHY§883, WHY§885, S11.2.de
   `met >= 2` is memory, not the game.
 - What waits for S6 is unwritten: any unit of spoiler 2 or more, and the stage tracks the v0.5 personas' files read
   through `during()` and `since()`. Found by Lore, answering the owner's question.
+- *Later, 2026-12-04:* B7 adds six entries, all spoiler 0 or 1, and four more spoiler-1 units on `runes >= 1` (twelve
+  in all); it reads no new condition.
+
+### 906. A library entry may be spoiler 1 as a whole, every part inheriting its condition
+
+`2026-12-04` · METHOD · `#lore` `#knowledge` · refs: docs/proposals/0006-knowledge-segments.md §3.2, KN5, WHY§905
+
+- peoples/recusants carries `when = ["runes >= 1"]` and spoiler 1 on the entry itself, so every part inherits both.
+  It suits a thing that is only a rumour at the start of the journey: B2's "Some Tarnished hunt their own kind".
+- Drafted by Lore with B7 (feat/lore 154b576, merged at 12d54e9).
+
+### 907. Topics are tightened before the review, not at a character's first link
+
+`2026-12-04` · METHOD · `#lore` `#topics` · refs: docs/authoring/lore/README.md §4 point 4
+
+- A topic word that will one day be matched against ordinary talk (`letter`, `guide`, `bell`) is replaced by its
+  phrase (`manor's letter`, `hold's folk`, `spirit bell`) while the entry is still pending, since a reviewed field is
+  not changed in passing. Drafted by Lore with B7.
+
+### 908. The review of descriptions is Lore's; the owner is asked about doubts and complex decisions
+
+`2026-12-04` · DECIDED · `#lore` `#review` · refs: O194, PL12, KN10, docs/authoring/lore/README.md §4 step 7
+
+- The owner's words, to the Lore session while B7's sheet waited: "don't need to ask me about approving descriptions,
+  my input is needed for doubts and complex decisions".
+- Sheets stay each batch's record and say who reviewed it. The owner is asked, with a recommendation, about a first
+  use of a character's name, spoiler 2 or more, uncertain or disputed lore, a bent rule of the kit's §1, and any change
+  of format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5, merged at ed689a1).
+
+### 909. KN11 built: one alias word under two tables; its first run found one in the shipped file
+
+`2026-12-04` · FACT · `#lore` `#topics` · refs: WHY§903, units_lint.cpp, unit_select.cpp
+
+- An alias word under two tables, compared as the matcher compares it (a plural's ending aside), is an error where the
+  tables name different topics and a warning where they name the same one, or one table says it twice. A finding
+  names the file, the line and the indices, never a word of the file.
+- Its first run found `cost` beside `costs` in B2's money table, which a reader had missed since B2; `costs` went,
+  and matching is unchanged. The suite is 420 cases. Drafted by Lore.
+
+### 910. Round 25: `menus.open_kinds` confirmed; it reads nothing at the title screen and through the first load
+
+`2026-12-04` · FACT · `#lodestar` `#gal` · refs: WHY§614, WHY§833, docs/ops/probes/2026-11-22-l5.md
+
+- Read through the layout in 433 frames: something in the spans of the three menus opened on purpose, the travels'
+  maps and the quit, nothing in the eight spans between; the watch read the same number 4,102 times from the title
+  screen on. So WHY§614's three conditions hold: confirmed on 2.7.2.0 WW, the forty-first field.
+- Nothing at the title screen or through the first load. On the Equipment page 0x1 stood beside 0x10 (Lodestar's
+  name for it, `page`: a page of the main menu is up, a lead). 0x20 stood alone for 8.3 s, unexplained.
+
+### 911. Round 25: the ride state at 0x7C8 confirmed as "not nothing"; it takes five values, nothing on foot
+
+`2026-12-04` · FACT · `#lodestar` `#gal` · refs: WHY§614, WHY§833
+
+- Read through the layout in 425 frames: something while mounted (the start, two mounts, the ride to the invader),
+  nothing in the eight spans on foot; the watch agrees span by span. Confirmed as zero or not, the forty-second field.
+- It took five values, so the catalogue's two names (OnFoot, Riding) do not cover it: read_player's "Riding" by name
+  stays a lead. v0.4's gate reads "not nothing": riding, or getting on or off.
+
+### 912. The camera's own transform lies as rows (right, up, forward, position; y up), as WHY§812 first read it
+
+`2026-12-04` · FACT · `#lodestar` `#gal` `#camera` · refs: WHY§812
+
+- One block, read by rows, held every statement in 46 looks: unit axes at right angles, right cross up is forward,
+  forward towards the main player, up up (44), the position 2 to 20 m away (43); the heading grew in the turn's step
+  (12 looks, shrank in none), forward's height swung in the look's step, the position followed the walk (6 of 6).
+- By columns, or as either inverse, it failed one statement each. The fraction at 0x50 kept between 0.6 and 1.2
+  (most likely a vertical field of view) and the next above 1.2 (most likely the aspect). Leads: camera.view 0x8,
+  view.matrix 0x10, view.fov 0x50; round 26 reads them through the layout.
+
+### 913. A summoned spirit and an NPC invader are most likely not in the near list
+
+`2026-12-04` · FACT · `#lodestar` `#gal` `#s1` · refs: WHY§833
+
+- 9,649 sightings of the 48 nearest characters: 9,645 of type 5, four of type 7 in two frames. With a spirit beside
+  the main player for 15 s and an invader that killed it, no other type stood among them. LIKELY: neither is in the
+  near list. The spirit's "gathered" rests on two frames anywhere in 147 s and proves nothing; the invader's "not
+  gathered" stands. Chr.kind 5 for an NPC stands; 19 was not seen.
+- The list search read the manager's first 4 KiB, while its known fields lie at 0x10EF8, 0x1E508 and 0x1F1E8.
+
+### 914. Before a search reads "the first N KiB" of an object, look at where its known fields lie
+
+`2026-12-04` · METHOD · `#lodestar` `#method` · refs: WHY§913
+
+- The characters manager's known fields are 68 to 127 KiB in; a search of its first 4 KiB looked in a corner of it.
+
+### 915. A verdict of "seen after the mark" needs a span that ends with the task's own timed end
+
+`2026-12-04` · METHOD · `#lodestar` `#method` · refs: WHY§913
+
+- Over an open-ended span, anything in it satisfies the verdict, so it proves nothing (round 25's spirit).
+
+### 916. No retry button for a task that fails, until a task exists that a second try can mend
+
+`2026-12-04` · DECIDED · `#lodestar` `#owner` · refs: WHY§913, round 25's record
+
+- The owner, with round 25's files: "Would it be okay that repeat task that fails? you could add a clickable button
+  for tasks that fail. the I could try again, and if it keeps failing I could just give up and let you know. The
+  question is though whether or not it's usually my error or yours, if the latter then it's better to not waste time
+  with tasks that are just not working by design yet."
+- Every "Not gathered" so far was the round's fault (round 21's stay, round 22's menu and sprints, round 25's
+  invader), never the owner's, so a retry would cost them time and change nothing. Lodestar's recommendation, taken:
+  no button now; one when such a task exists. If the owner wants it anyway, Lodestar brings its shape to the Engine.
+
+### 917. Round 26's order: the camera through the layout, the players' and summoned sets, then native talk
+
+`2026-12-04` · DECIDED · `#lodestar` `#gal` · refs: WHY§833, WHY§848, WHY§912, WHY§913
+
+- (1) The camera's three leads read through the layout, with round 25's statements repeated: it costs the owner only
+  the four steps. (2) characters.player_set (0x10EF8) and the manager's whole object scanned by phases (no spirit, a
+  spirit, none, in one place), for a fight's sides and the `summon:spirit` tag. (3) The native talk's signals, so a
+  native talk names its persona (WHY§848). Crouching and invisibility still wait: what a character sees is not v0.4's.
+- The ride state's five values may be written by span as numbers; names only where a span shows one value alone.
+
+### 918. The open kinds' bit 0x20 is most likely the notice as an invader arrives, not a menu
+
+`2026-12-04` · LIKELY · `#lodestar` `#gal` · refs: WHY§706, WHY§910, WHY§917
+
+- 0x20 stood alone for 8.3 s, ending 16 s before the tester saw the invader ready. The owner, asked what was on screen:
+  "My guess is that invader warning message that pulses when an invader enters the realm." The timing fits.
+- If so it takes no input, and WHY§706's "a game menu is open" is `open_kinds` without 0x20 (Lodestar's name for the
+  bit: `notice`). No gate reads `open_kinds` yet outside the probe, so nothing changes now; round 26 has an invader
+  again and confirms it or not.
+
+### 919. O192 answered: a character's file links at most 128 units of the library
+
+`2026-12-04` · DECIDED · `#lore` `#knowledge` `#cap` · refs: O192, docs/proposals/0006-knowledge-segments.md §5
+
+- `kLinkedUnitsMax` is 128, 64 before; the loader's message is built from the constant. The owner let the
+  recommendation stand ("carry on", relayed by Lore). A common set every profile gets by topic (O192's c) is asked
+  again with the roster's first batch. Built by Lore with K2 (feat/lore f7b6c37, merged at 6f2c947).
+
+### 920. A part answers to its entry's topics too, so on the entry's topic it ties with the entry's first line
+
+`2026-12-04` · FACT · `#lore` `#knowledge` `#selection` · refs: unit_select.cpp, docs/lore/reviews/K2-kale-general.md
+
+- knowledge.cpp gives a part its entry's topics before its own, so priority, then id, decide a tie. Linked from a
+  segment of higher priority, a side line displaced the line the talk asked for: tree#minor (the lesser trees, in a
+  new segment at the default 50) took the Erdtree's own line in c14-kale-f04 and c14-kale-e01.
+- The Engine session leaves the selector as it is: the ranking rule (WHY§921) settles it, and a change would move
+  every pack. Reconsidered if a batch cannot be ranked round it.
+
+### 921. A segment of general ground ranks at or below the one holding the local line or the entry's first line
+
+`2026-12-04` · METHOD · `#lore` `#authoring` · refs: WHY§920, docs/authoring/lore/README.md §4 step 5
+
+- In an NPC's file, general ground (road_beasts 40, tarnished_talk and wonders 30) ranks at or below the segments
+  that hold the local line or an entry's first line, and every link batch is compared with the previous C11 and C14
+  packs, each moved item explained. No lint: the order is sometimes meant (Kalé's back_way). Drafted by Lore.
+
+### 922. A word said of other things all day is no topic: use the phrase
+
+`2026-12-04` · METHOD · `#lore` `#topics` · refs: docs/authoring/lore/README.md §4 step 4, WHY§907
+
+- guidance#rest lost `rest` and `gathers` for `resting`, `to rest`, `can rest` and `site of grace` before its first
+  link; text and review unchanged. Drafted by Lore.
+
+### 923. K2: Kalé links 99 of 128 units, fact for what a man of the road meets and rumour for what travellers tell
+
+`2026-12-04` · FACT · `#lore` `#kale` · refs: docs/lore/reviews/K2-kale-general.md, O194
+
+- Fact: beasts, the walking dead, the church, burial, prayer, grace as the blessing. Rumour: the Hold, the Fingers,
+  the gold light, ashes, recusants, sorcery, lesser trees, dragons, jars. Two spoiler-1 lines wait behind
+  `runes >= 1` by their entries' own criteria. Reviewed by Lore under O194; no C11 or C14 item moves.
+
+### 924. An NPC's subtitles are read at run time on the player's PC, never carried in a report
+
+`2026-12-04` · DECIDED · `#lodestar` `#gal` `#native-talk` · refs: O195, O111, WHY§848
+
+- The owner, on round 26's native talk: "yes let's do it and if possible also read their subtitles (what they say)."
+  A subtitle is the game's text: like a name, EldenNet may read it at run time from the player's own game, and no
+  report, record or file of ours carries a letter of it (O111's condition).
+- So round 26 seeks the talk's signal, the line's number if the game keeps one and, where it costs the owner no extra
+  task, where a subtitle lies in memory and how long it is, as counts. Reading the words in game is a later feature,
+  with the native talk's lines (S9, S10).

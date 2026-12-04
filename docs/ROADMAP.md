@@ -1340,6 +1340,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     characters manager and 1 KiB of up to 48 objects, only while a character of an unusual kind is near, counts only;
     O182's Later note); its README read by the Engine session and merged into feat/engine (347a1e3). Next: the owner's
     run.
+    Round 25 run and reviewed on 2026-12-04 (WHY§910 to §916; Lodestar's record in docs/ops/probes/2026-11-22-l5.md):
+    the menus' open kinds and the ride state confirmed (42 fields); the camera's transform found as leads, WHY§812's
+    first reading holding in 46 looks; a spirit's and an invader's type and the summoned set not found (most likely
+    not in the near list); no retry button yet (WHY§916). Next: round 26 in WHY§917's order, the camera through the
+    layout, the set of players and the summoned set, then the native talk's signals.
+    Round 26 decided on 2026-12-04 (O195): the camera's four steps, a spirit summoned and sent away by a rest, a mount,
+    a native talk and the NPC invader, no death and no level; the manager's whole object by phases and the player set
+    read; a subtitle's place and length sought as counts, never its words (WHY§924). Next: the round's README.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -2396,6 +2404,24 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     read a page at a time shows its filter bar first; both views' search field reads "Search pages and settings".
     For EldenNet: nothing to change; at the next pin, its in-game goldens and preview shots of rows whose effect is
     not now are checked for a crowded line. Next on GraceUI's side: the same check over any space, EldenNet's included.
+
+- dg The structure check over any space folder, EldenNet's pages included (GraceUI 0.2.113) [done]
+  - refs: GraceUI:D334, GraceUI:D333
+  - gives: GraceUI's D334, on main 2026-12-04 (protocol 1.26, ABI 1.14 and graceui.h unchanged; GraceUI's
+    docs/eldennet-changes.md §140): grace-dev's structure dump and the browser's check:space take a space folder. Grace
+    ran it over EldenNet's pages at feat/engine 382820f (19 pages, minor 22): both views agree line for line at
+    increments 0.2 and 1.0, 426 lines, so U6 holds for EldenNet's pages with nothing published; the pages are
+    unchanged at 12d54e9. Pages with published rows, cells and editors are not compared yet. For EldenNet: nothing to
+    change; at the next pin, the two commands join the pin's checks, with grace-dev's output as the golden.
+
+- dh GraceUI's folder checked at start, a half-copied install named (GraceUI 0.2.114) [done]
+  - refs: GraceUI:D335, GraceUI:D83
+  - gives: GraceUI's D335, on main 2026-12-04 (protocol 1.26, ABI 1.14 unchanged; GraceUI's docs/eldennet-changes.md
+    §141): before reading its fonts, graceui.dll checks every file its graceui.toml lists outside web/ by size and
+    SHA-256, leaves out a font that fails, and names the files in one notice, never a path; a folder with no
+    graceui.toml is not checked. GraceUI's own space publishes graceui.compatibility, EldenNet's line among the
+    connected mods. For EldenNet: nothing to change; the launcher's check before start (D83) stays first, and the
+    spike packager already copies GraceUI's folder whole with its graceui.toml and checks each file against it.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3107,6 +3133,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     B6 reviewed by the owner the same day, as written (feat/lore 6aef5f1, merged at c5ddb8d; WHY§904):
     thirty-three entries and both NPC files, all reviewed, so the shipped knowledge passes the release lint again.
     Open: O192, the cap on a character's library links (Kalé links 61 of 64).
+    B7, the Tarnished's own ground and the small beasts (six entries, 14 units, four at spoiler 1, linked by nobody
+    yet), built the same day (feat/lore 154b576, merged at 12d54e9; WHY§906, §907). The owner then gave the review of
+    descriptions to Lore (O194; WHY§908), and Lore reviewed B7 so, with KN11, the alias lint (feat/lore 95c44d5,
+    merged at ed689a1; WHY§909): thirty-nine entries and both NPC files, all reviewed. The one doubt, vermin's singing
+    bats, Lore settled the same day: the line now says only what is heard (feat/lore a94b546, merged at e9bef1f), and
+    its research note keeps a fallback to spoiler 1 if a run in game shows the singers only in later regions.
+    K2 the same day: O192's cap of 128 built (O192 decided; WHY§919); Kalé links 38 more general lines, 99 of 128,
+    reviewed by Lore under O194 (feat/lore f7b6c37, merged at 6f2c947; WHY§920 to §923); no C11 or C14 item moves.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

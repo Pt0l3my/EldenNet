@@ -3908,7 +3908,7 @@ player's use of the map's names find them meanwhile.
 
 ## O192
 
-**The cap on a character's library links** · *Open since 2026-12-04 (asked by the Lore session)*
+**The cap on a character's library links** · *Open since 2026-12-04 (asked by the Lore session) · Decided by the owner 2026-12-04, as recommended*
 
 **Question.** Proposal 0006 §5 holds an NPC's knowledge file to at most 64 linked units of the library. After six
 batches of general ground Kalé links 61, and the library is 33 entries of a planned hundred files or so. A road trader
@@ -3922,6 +3922,12 @@ linking them ("what everyone knows"), with a persona's opt-out: a larger change,
 against O179's plain links, better judged with the roster's first batch, when 140 profiles would otherwise each link
 the same basics. **Recommended:** (b) now, and (c) asked again with the roster's first batch. If (b), Lore builds it:
 the constant, its lint message and test, and proposal 0006 §5's number.
+
+**Owner's words.** Told by the Lore session "As the next step I'll raise it from 64 to 128 library lines per character
+unless you say otherwise", the owner replied "carry on" (relayed by the Lore session, 2026-12-04). **Outcome.** (b),
+by the owner letting the recommendation stand: a file links at most 128 units of the library (`kLinkedUnitsMax`), built
+by Lore with K2 (feat/lore f7b6c37). (c), a common set every profile gets by topic, is not decided: Lore asks it
+again with the roster's first batch.
 
 **Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
 
@@ -3948,3 +3954,56 @@ the lantern keeper now, and for every later persona and roster bio with its know
 
 **Follows from.** O38 (types and allowances); O43 and O46 (the roster and the bio's layers, proposal 0004); O86
 (positive grounding); npcs-and-dialogue §1.4.
+
+## O194
+
+**Who reviews the library's descriptions?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Since B2 every batch of the library and every NPC knowledge file went to the owner as a review sheet, and
+its texts waited at `review = "pending"`, which the release lint refuses (PL12, KN10), until the owner approved the
+sheet. B7's sheet was waiting when the owner answered without being asked a question.
+
+**Owner's words.** "don't need to ask me about approving descriptions, my input is needed for doubts and complex
+decisions" (to the Lore session, 2026-12-04, while B7's sheet waited). **Outcome.** The review of descriptions is the
+Lore session's; the owner is asked only about doubts and complex decisions.
+
+**As applied** (the authoring kit's §4 step 7, docs/authoring/lore/README.md): Lore reviews each batch by proposal 0006
+§9.2's question and records the review by its sheet's name; the sheet stays each batch's record, lists every unit and
+says who reviewed it, and is no longer sent for approval. The owner is asked, as a question with a recommendation, only
+where there is a doubt or a complex decision: a first use of a character's name, a unit of spoiler 2 or more, a line
+whose lore is uncertain or that the sources dispute, anything that bends a rule of the kit's §1, and any change of
+format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5).
+
+**Follows from.** PL12 and KN10 (a review record before release); proposal 0006 §9.2; O191 and O192 (questions that
+still go to the owner). Amends who reviews; the rule that nothing unreviewed ships is unchanged.
+
+## O195
+
+**The twenty-sixth read round: the camera through the layout, the player set, a spirit, native talk and the invader**
+· *2026-12-04 · Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-sixth read-only round (relayed in its message
+124), after round 25 (WHY§910 to §918) and in the order WHY§917 set: the round's tasks; new readings and new numbers in
+the report; the NPC invader again; and an NPC to talk to, for the native talk's signals.
+
+**Decision.** As recommended, with the invader and a native talk:
+- **The tasks** (about 12 minutes, no death and no level): stand beside a grace with a summoning spot by it; the four
+  camera steps as in round 25; summon a spirit and stay near it 15 s; rest at the grace and stand up, which sends the
+  spirit away, and stand 15 s; mount once for 12 s; talk to an NPC within a short walk; the NPC invader as the last
+  step; quit.
+- **New reading and new numbers:** the characters manager's whole object (about 128 KiB) once after each of about
+  eight confirmations; the first 1 KiB of the manager's player set once a second, and the characters listed in it, up
+  to 8 at 496 bytes each; in the report where things changed with the spirit, how many characters the player set holds
+  and their kind numbers by task, and the ride state's own numbers by task; never a position, a name or anything of
+  the character sheet.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read and write it (Recommended)" (the readings
+and numbers); "Yes, include it (Recommended)" (the invader); "yes let's do it and if possible also read their subtitles
+(what they say)." (the native talk) (question dialogs to the Lodestar session, 2026-12-04).
+
+**As applied.** The words an NPC says are the game's text and go into no report (O111's condition: nothing of the game
+is uploaded or shipped). Round 26 reads the talk's signal and the line's number if the game keeps one; where a subtitle
+lies in memory and how long it is, never a letter, is sought too where it costs the owner no extra task, so that
+EldenNet can later read a subtitle at run time on the player's PC, as it reads names (WHY§924).
+
+**Follows from.** O182 (round 25); WHY§917 (the order); O111 (research and what leaves the PC).
