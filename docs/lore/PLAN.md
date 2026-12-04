@@ -373,6 +373,45 @@ find it ready (0006 §10 step 3 waits for S6 and for the personas themselves):
   gained lines (270, none changed); 56 of 56 tests, with no prompt golden, T2 table, cue table or scenario moved.
 - **The sheet's generator** (kept outside the repository) takes `--pending` and lists only what waits for a review.
 
-Still open with the owner: the review of the B3 sheet. Next in the library, when the personas of v0.5 are in hand:
-their own files, and with them `places/liurnia`, `places/caelid`, `places/roundtable` and `peoples/recusants`.
+**The owner's answer on B3 (the same day):** accepted as written, with the remark that these batches are an example
+on selected content and that many more creatures and places are to come, which is so (the kit's §5). The seven
+entries and Kalé's file record `review = "B3-first-meetings"`, and a release passes the knowledge lints again.
+
+Nothing was open with the owner then. Part 14 goes on.
+
+## 14. B4: the grassland's neighbours (2026-12-04)
+
+**What waits for a check in game, and what does not.** Asked by the owner the same day. The checks are spike S6
+(roadmap S14.1.d, waiting): the owner plays to set moments with the development build recording which of the game's
+flags change, so that the catalogue's aliases are verified on a real install. Two things wait for it: any unit of
+spoiler 2 or more (O173: an unverified flag never opens one), and the stage tracks of the five later personas,
+which their knowledge files read through `during()` and `since()`. General ground at spoiler 0 and 1 waits for
+nothing, so the library goes on with it. Lodestar builds the package a run uses; the run is the owner's, and it is
+the Engine and Lodestar sessions' to plan.
+
+**B4.** Five entries, 13 units:
+
+| File | Entry | Units | Linked by |
+|---|---|---|---|
+| `places/weeping_peninsula.toml` | `headland` | 5 | Kalé, as rumour |
+| `peoples/soldiery.toml` | `hosts` | 2 | Kalé, as fact |
+| `peoples/commoners.toml` | `folk` | 2 | Kalé, as fact |
+| `peoples/nobles.toml` | `wandering` | 2 | Kalé, as fact |
+| `peoples/misbegotten.toml` | `servants` | 2 | Kalé, as rumour |
+
+- **The primer's level 1, read again.** Where the primer marks a general claim level 1 and the claim names no one
+  and gives nothing away (soldiers keep their lords' colours; a few noble houses keep a name), the entry is level
+  0, as B2 did for the soldiers at the gate: what is open at every state is level 0 (KN5). Each note says so where
+  it does it.
+- **The headland has no name in the texts.** The design's documents hold none that a text may use, so the entry
+  describes it. The sheet asks the owner whether to name it.
+- **One unit at spoiler 1:** the southern castle's rising, on `runes >= 1`.
+- **Kalé's file is pending again** (five new links). His three topic segments now give 22 links between them; block 7
+  still shows at most three units a turn, chosen by the talk's words.
+- **Verified by:** the KN lints with no error or warning; the unlock golden, which only gained lines (241); 56 of
+  56 tests; no prompt golden, T2 table, cue table or scenario moved.
+
+Open with the owner: the B4 sheet (`docs/lore/reviews/B4-neighbours.md`) and its three questions. Next general
+ground, by nearness to the grassland: `places/liurnia` and `places/caelid` as rumour from afar, `beasts`, and
+`customs/roads`; the later personas' own files when spike S6 and their stage tracks are in hand.
 

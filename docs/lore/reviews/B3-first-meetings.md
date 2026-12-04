@@ -29,6 +29,17 @@ Fingers.
 
 To answer: "all fine", or the unit's reference with the change wanted.
 
+## The owner's answer (2026-12-04)
+
+> First meeting dox looks good to me, but I take it this is n example of handling with selected content, since
+> there will be many more creatures and places.
+
+Read as: every unit and Kalé's new links are accepted as written. The seven entries and Kalé's knowledge file record
+it as `review = "B3-first-meetings"`, which is this sheet, and `lint --knowledge --release` passes on the shipped
+content again (KN10). On the second half: yes. These two batches are the method on a small, chosen ground, not the
+library's extent; the kit's §5 plans about a hundred subcategory files, and each is written, checked and reviewed
+the same way, batch by batch with the characters who link it.
+
 ## peoples/demi_humans.toml
 
 - `lore.peoples.demi_humans.packs` (spoiler 0)
