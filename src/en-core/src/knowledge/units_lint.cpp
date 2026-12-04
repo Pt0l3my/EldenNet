@@ -68,12 +68,18 @@ struct UnitLint {
     if (std::find(out.begin(), out.end(), f) == out.end()) out.push_back(std::move(f));
   }
 
+  // Every rule here reads a memory term in the unit's favour (proposal 0008 §3 rule 2): such a term only narrows,
+  // so what the lints find is found for the most a memory could open.
   bool open(const Criteria& c, std::size_t reader, std::size_t state, const WorldView& view, std::uint8_t spoiler) const {
-    return k.criteria(c, reader, states[state].state, view, spoiler).open;
+    return k.criteria(c, reader, states[state].state, view, spoiler, {}, kRecallFavour).open;
   }
 
-  static bool always(const Criteria& c) {
-    return std::any_of(c.source.begin(), c.source.end(), [](const std::string& s) { return s == "true"; });
+  // A level that holds whatever the playthrough: one of its criteria is `true`, or reads memory terms alone.
+  bool always(const Criteria& c) const {
+    for (std::size_t i = 0; i < c.source.size(); ++i) {
+      if (c.source[i] == "true" || k.unconditional(c, i)) return true;
+    }
+    return false;
   }
   static std::uint8_t most(const Criteria& c) {
     std::uint8_t m = 0;
@@ -232,7 +238,7 @@ struct UnitLint {
   void chain(const std::vector<const Criteria*>& levels, std::uint8_t spoiler, const std::string& file, std::size_t line,
              const std::string& at) {
     if (spoiler == 0) return;
-    if (std::all_of(levels.begin(), levels.end(), [](const Criteria* c) { return always(*c); })) {
+    if (std::all_of(levels.begin(), levels.end(), [&](const Criteria* c) { return always(*c); })) {
       add("KN5", LintLevel::Error, file, line, at + ": a unit of spoiler 1 or more is open at every state: its chain needs a criterion");
     }
   }
@@ -279,7 +285,7 @@ struct UnitLint {
     for (std::size_t s = 0; s < states.size(); ++s) {
       std::size_t always_open = 0;
       std::size_t self_words = 0;
-      for (const OpenUnit& u : k.open_units(*subject, states[s].state, views[s])) {
+      for (const OpenUnit& u : k.open_units(*subject, states[s].state, views[s], {}, kRecallFavour)) {
         if (u.block == UnitBlock::Known && u.mode == UnitMode::Always) ++always_open;
         if (u.block == UnitBlock::Self) self_words += lint_words(u.text).size();
       }
@@ -341,7 +347,9 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
   std::string out =
       "# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as\n"
       "# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120\n"
-      "# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.\n";
+      "# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.\n"
+      "# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is\n"
+      "# shut for a stranger, and shown here as it stands when every memory term reads in its favour.\n";
   // The text under its unit, folded at spaces so no line passes 120 columns (a word longer than a line stands alone).
   const auto fold = [&out](std::string_view text) {
     constexpr std::size_t kWidth = 116;
@@ -363,10 +371,24 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
     if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
     for (const LintState& s : states) {
       out += "\n== " + n.npc + " @ " + s.name + "\n";
-      for (const OpenUnit& u : k.open_units(*subject, s.state, k.derive(s.state))) {
-        out += std::string(to_string(u.block)) + " " + (u.block == UnitBlock::Known ? to_string(u.mode) : "-") + " " +
+      const WorldView view = k.derive(s.state);
+      const auto row = [](const OpenUnit& u) {
+        return std::string(to_string(u.block)) + " " + (u.block == UnitBlock::Known ? to_string(u.mode) : "-") + " " +
                (u.certainty ? to_string(*u.certainty) : "-") + " s" + std::to_string(u.spoiler) + " " +
                (u.version < 0 ? std::string("text") : "v" + std::to_string(u.version)) + " " + u.id + "\n";
+      };
+      // A stranger's reading first, then what only a memory opens or gives another version of.
+      const std::vector<OpenUnit> stranger = k.open_units(*subject, s.state, view);
+      for (const OpenUnit& u : stranger) {
+        out += row(u);
+        fold(u.text);
+      }
+      for (const OpenUnit& u : k.open_units(*subject, s.state, view, {}, kRecallFavour)) {
+        const bool same = std::any_of(stranger.begin(), stranger.end(), [&](const OpenUnit& o) {
+          return o.id == u.id && o.version == u.version && o.text == u.text && o.certainty == u.certainty;
+        });
+        if (same) continue;
+        out += "~ " + row(u);
         fold(u.text);
       }
     }

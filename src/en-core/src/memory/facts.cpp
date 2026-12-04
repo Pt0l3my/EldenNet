@@ -147,6 +147,18 @@ std::optional<std::int64_t> fact_number(const PersonaFacts& facts, std::string_v
   return v;
 }
 
+std::array<std::uint32_t, 4> recall_counts(const PersonaFacts* facts) noexcept {
+  std::array<std::uint32_t, 4> out{};
+  if (facts == nullptr) return out;
+  constexpr std::array<std::string_view, 4> keys = {fact::kMetCount, fact::kTimesAttacked, fact::kFoughtBeside,
+                                                    fact::kSeenPlayerDie};
+  for (std::size_t i = 0; i < keys.size(); ++i) {
+    const std::int64_t v = fact_number(*facts, keys[i]).value_or(0);
+    out[i] = static_cast<std::uint32_t>(std::clamp<std::int64_t>(v, 0, 0xFFFFFF));
+  }
+  return out;
+}
+
 std::vector<std::pair<std::string, std::string>> fact_pairs(const PersonaFacts& facts, std::string_view key) {
   std::vector<std::pair<std::string, std::string>> out;
   const FactRow* r = find_fact(facts, key);

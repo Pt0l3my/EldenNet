@@ -195,6 +195,23 @@ struct Seen {
   Certainty certainty = Certainty::Rumour;
 };
 
+// What an NPC remembers of the Tarnished, as a memory criterion reads it (proposal 0008; O188 to O190): four of the
+// facts the engine folds from what the NPC perceived (facts.hpp), taken once when a conversation opens and held to
+// its end. With no memory to read every count is 0 (O189): the NPC meets a stranger. `favour` is the reading of the
+// lints and the goldens: each memory term reads in the unit's favour whatever the counts, since such a term only
+// narrows and never opens a spoiler (0008 §3 rule 2).
+struct Recall {
+  std::uint32_t met = 0;       // met_count: earlier occasions they have spoken
+  std::uint32_t attacked = 0;  // times_attacked: the Tarnished has struck this NPC
+  std::uint32_t beside = 0;    // fought_beside: they have fought on the same side
+  std::uint32_t saw_fall = 0;  // seen_player_die: the NPC has watched the Tarnished fall
+  bool favour = false;
+
+  friend bool operator==(const Recall&, const Recall&) = default;
+};
+// The reading in the unit's favour: an upper bound on what any memory opens.
+inline constexpr Recall kRecallFavour{0, 0, 0, 0, true};
+
 // One persona's grounding at its active stage: its known set, and block 5b's lines (MEM §12.6).
 struct Grounding {
   std::size_t stage = 0;
@@ -217,11 +234,18 @@ struct KnowledgeView {
 
 // What Knowledge compiles (knowledge.cpp): a predicate as a program in postfix order, and each persona's stages and ties.
 struct KnowledgeOp {
-  enum class Code : std::uint8_t { Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since };
+  enum class Code : std::uint8_t {
+    Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since, Recall
+  };
   Code code = Code::Const;
   std::uint32_t a = 0;  // Const: 0 or 1; Flag: the alias; Runes, Journey: n; Region: the region; Stage: its program;
-                        // World, Knows: the world stage; During, Since: a stage of the file's own persona
+                        // World, Knows: the world stage; During, Since: a stage of the file's own persona; Recall: n
+                        // in its low 24 bits, which count in the next two (kRecallWhich), and bit 26 set when the
+                        // term stands under an odd number of `!`
 };
+inline constexpr std::uint32_t kRecallCountMask = 0xFFFFFF;
+inline constexpr std::uint32_t kRecallWhichShift = 24;
+inline constexpr std::uint32_t kRecallNegated = 1u << 26;
 
 struct KnowledgePersona {
   std::string id;
@@ -446,15 +470,20 @@ class Knowledge {
   // One level's criteria (a `when` of the knowledge files, compiled by build) for a subject at a state, at the
   // unit's effective spoiler: the highest along its chain.
   [[nodiscard]] CriteriaView criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
-                                      std::uint8_t spoiler, std::span<const Seen> seen = {}) const;
+                                      std::uint8_t spoiler, std::span<const Seen> seen = {},
+                                      const Recall& recall = {}) const;
+  // Criterion `i` of `c` holds whatever the playthrough: it is `true`, or reads memory terms alone (0008 §3 rule 2:
+  // read in the unit's favour). KN5's chain rule counts such a criterion as no criterion.
+  [[nodiscard]] bool unconditional(const Criteria& c, std::size_t i) const;
 
   // The units open for a subject at a state, in its file's order: each segment's own text and parts, then what it
   // links. A unit is open when every level of its chain holds (the segment's criteria, its part's, the entry's, the
   // entry's part's and the version's), each at the unit's effective spoiler; of a part's versions the last in file
   // order that holds is given (O172), and with none the part is silent; a stand-in (`over`) hides the library unit it
   // stands for while its own text is open (O180). Nothing here filters a reply: what is not open is not in the prompt.
+  // `recall` is what the NPC remembers of the Tarnished, for the memory terms of its own segments (proposal 0008).
   [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                                 std::span<const Seen> seen = {}) const;
+                                                 std::span<const Seen> seen = {}, const Recall& recall = {}) const;
 
   // Block 7's knowledge lines for a turn (MEM §5.4, §5.5): at most four `always` units, by priority and then the
   // file's order; then at most `talk.topic_slots` chosen by topic among the open `topic` units and the offered items
@@ -463,11 +492,12 @@ class Knowledge {
   // NPC's last; a line shown last turn adds a half. Deterministic: the same inputs give the same lines.
   [[nodiscard]] std::vector<KnowledgeLine> knowledge_lines(std::size_t subject, const FlagState& fs,
                                                            const WorldView& view, const TurnTalk& talk,
-                                                           std::span<const Seen> seen = {}) const;
+                                                           std::span<const Seen> seen = {},
+                                                           const Recall& recall = {}) const;
   // Block 3's later truths (0006 §5): the texts of the open `self` units, in the file's order, while they stay within
   // kSelfWordsMax words together.
   [[nodiscard]] std::vector<std::string> self_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
-                                                    std::span<const Seen> seen = {}) const;
+                                                    std::span<const Seen> seen = {}, const Recall& recall = {}) const;
   // A unit's text by its id and version, as `shown_context` records them, for the memory job's C line; empty when the
   // content no longer holds it.
   [[nodiscard]] std::string unit_text(std::string_view npc, std::string_view id, int version) const;

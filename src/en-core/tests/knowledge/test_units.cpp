@@ -107,7 +107,7 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
 
   const NpcKnowledge* warden = files.npc("test_tollwarden");
   REQUIRE(warden != nullptr);
-  REQUIRE(warden->segments.size() == 7);
+  REQUIRE(warden->segments.size() == 8);
   const Segment& post = warden->segments[0];
   CHECK(post.block == UnitBlock::Known);
   CHECK(post.mode == UnitMode::Always);
@@ -144,7 +144,7 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
 
   const NpcKnowledge* stake = files.npc("test_stake");
   REQUIRE(stake != nullptr);
-  CHECK(stake->segments.size() == 5);
+  CHECK(stake->segments.size() == 6);
   CHECK(std::string(to_string(UnitBlock::Self)) == "self");
   CHECK(std::string(to_string(UnitMode::Always)) == "always");
 }
