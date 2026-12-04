@@ -136,7 +136,31 @@ TEST_CASE("O196: block 2 tells the model a title is no part of the name, and onl
   const std::string after_a = a->messages[0].parts[1].text.substr(a->messages[0].parts[1].text.find("\n\n", 2));
   const std::string after_b = b->messages[0].parts[1].text.substr(b->messages[0].parts[1].text.find("\n\n", 2));
   CHECK(after_a == after_b);
+  // The game's name may carry the title: block 2 gives the name alone and the title once, in its clause; block 11
+  // keeps the name as the game shows it.
+  titled.name = "Ysolde the Weir-Warden";
+  auto r = prompt->render(titled.context());
+  REQUIRE(r);
+  const std::string sys = r->messages[0].joined();
+  CHECK(sys.find("Who you are:\nYou are Ysolde. Your title, the Weir-Warden, is not part of your name: use it or just "
+                 "give your name. Others see you as") != std::string::npos);
+  CHECK(sys.find("Weir-Warden") == sys.rfind("Weir-Warden"));  // once
+  CHECK(r->messages.back().joined().find("Ysolde the Weir-Warden") != std::string::npos);
+  // A name that is only the title stays whole.
+  titled.name = "The Weir-Warden";
+  r = prompt->render(titled.context());
+  REQUIRE(r);
+  CHECK(r->messages[0].joined().find("Who you are:\nYou are The Weir-Warden. Your title, the Weir-Warden,") !=
+        std::string::npos);
+  // An untitled persona's name is untouched, though it ends with the same words.
+  tools::PromptFixture untitled = fixture("first_meeting");
+  untitled.name = "Ysolde the Weir-Warden";
+  r = prompt->render(untitled.context());
+  REQUIRE(r);
+  CHECK(r->messages[0].joined().find("Who you are:\nYou are Ysolde the Weir-Warden. Others see you as") !=
+        std::string::npos);
   // An empty title is none.
+  titled.name = "Ysolde";
   titled.record["title"] = "";
   auto c = prompt->render(titled.context());
   REQUIRE(c);
