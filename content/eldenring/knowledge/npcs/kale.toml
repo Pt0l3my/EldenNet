@@ -1,14 +1,15 @@
-# Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout, and every
-# field waits for the owner's review. First his own lines for two pieces of news (moved from his persona file's ties,
-# word for word); then what block 7 gives him: three things always (his trade, what a Tarnished is, the roads) and the
-# rest only when the talk touches it. The six keys his persona file named map so: kb.kale.self is `trade`,
-# kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`, kb.limgrave.east_woods_howl a link of `road_talk`,
-# kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`, kb.kale.road_trade `road_trade`. He links nothing
-# that tells of the road traders as a stranger would: his people's account is his own.
+# Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout, reviewed by
+# the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md). First his own lines for two pieces of news (moved from
+# his persona file's ties, word for word); then what block 7 gives him: three things always (his trade, what a
+# Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona file named map so:
+# kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
+# kb.limgrave.east_woods_howl a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`,
+# kb.kale.road_trade `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's
+# account is his own.
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "pending"
+review  = "B2-grassland"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]

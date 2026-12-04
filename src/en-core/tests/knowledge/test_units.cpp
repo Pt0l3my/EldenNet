@@ -172,13 +172,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2: nine entries in four files, by path; each drafted with help and waiting for the owner's review (PL12), none
-  // above spoiler 1, and none of them a fixture's.
+  // B2: nine entries in four files, by path; each drafted with help and reviewed by the owner on the grassland sheet
+  // (PL12), none above spoiler 1, and none of them a fixture's.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
     CHECK_MESSAGE(e.drafted == "assisted", e.id);
-    CHECK_MESSAGE(e.review == "pending", e.id);
+    CHECK_MESSAGE(e.review == "B2-grassland", e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     CHECK_MESSAGE(e.spoiler <= 1, e.id);
     for (const KnPart& p : e.parts) {

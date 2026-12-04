@@ -185,7 +185,7 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on an unverified flag
   CHECK_MESSAGE(finds(found, {"KN6 report knowledge/lore/history/test_age.toml", "entry[0].when[0]: inert until its flags are verified"}),
                 joined(found));
   for (const std::string& f : found) {
-    // KN10: the shipped entries and files wait for the owner's review; a fixture's review is "fixture".
+    // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
     CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);

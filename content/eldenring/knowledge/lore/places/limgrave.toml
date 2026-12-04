@@ -2,7 +2,7 @@
 # docs/authoring/lore/places/limgrave.md and never from the game's text. Nothing here is above spoiler 1, and what
 # is open at every state is spoiler 0, as the lint asks (KN5): what a local would tell a newcomer in the first hour.
 # Each unit is one short sentence or two, since block 7 holds 280 tokens for everything an NPC knows at a turn.
-# Every field waits for the owner's review (PL12).
+# Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12).
 schema = 1
 
 [[entry]]
@@ -14,7 +14,7 @@ see     = ["lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.p
 src     = ["lore-note:places.limgrave.roads"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B2-grassland"
 text    = "One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs."
 
   [[entry.part]]
@@ -40,7 +40,7 @@ topics  = ["woods", "mist", "howl", "howling", "wolf"]
 src     = ["lore-note:places.limgrave.east_woods"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B2-grassland"
 text    = "A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark."
 
   [[entry.part]]
@@ -64,7 +64,7 @@ topics  = ["castle", "cliffs", "storm"]
 src     = ["lore-note:places.limgrave.castle"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B2-grassland"
 text    = "A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it."
 
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
@@ -98,7 +98,7 @@ topics  = ["church", "ruin", "shelter"]
 src     = ["lore-note:places.limgrave.church"]
 content = "base"
 drafted = "assisted"
-review  = "pending"
+review  = "B2-grassland"
 text    = "A ruined church stands beside the coast road, the first shelter north of the shore."
 
   [[entry.part]]
