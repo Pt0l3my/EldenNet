@@ -314,6 +314,27 @@ struct UnitLint {
         add("KN9", LintLevel::Report, std::string(kNpcKnowledgeDir) + id + ".toml", 0, "a profile has no knowledge file");
       }
     }
+    // KN11: one word of the Tarnished's under two alias tables, compared as the matcher compares it (a plural's ending
+    // aside). Where the tables name different topics the word would find both, which no one meant: an error. Where
+    // they name the same topic, or a table says it twice, it is only said twice: a warning.
+    const std::span<const TopicAlias> aliases = k.aliases();
+    for (std::size_t j = 0; j < aliases.size(); ++j) {
+      for (std::size_t n = 0; n < aliases[j].says.size(); ++n) {
+        bool found = false;
+        for (std::size_t i = 0; i <= j && !found; ++i) {
+          const std::size_t until = i == j ? n : aliases[i].says.size();
+          for (std::size_t m = 0; m < until && !found; ++m) {
+            if (!same_topic(aliases[i].says[m], aliases[j].says[n])) continue;
+            found = true;
+            const bool same = same_topic(aliases[i].topic, aliases[j].topic);
+            const std::string at = "alias[" + std::to_string(j) + "].says[" + std::to_string(n) + "]: ";
+            add("KN11", same ? LintLevel::Warn : LintLevel::Error, std::string(kAliasesPath), aliases[j].line,
+                at + (same ? "is said already for this topic, in alias[" : "stands for another topic in alias[") +
+                    std::to_string(i) + "]");
+          }
+        }
+      }
+    }
     // KN10 (release): a review still to come is no review record (PL12): nothing ships on a draft's word.
     if (options.release) {
       const auto pending = [](const std::string& review) { return review.empty() || review == "pending"; };

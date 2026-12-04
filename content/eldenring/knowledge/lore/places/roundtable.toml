@@ -1,0 +1,37 @@
+# The library: places / roundtable (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
+# roads). Our own words, written from the research note docs/authoring/lore/places/roundtable.md and never from the
+# game's text. The Hold as Tarnished speak of it, with no one in it named; what the Fingers ask there is spoiler 1 and
+# waits until the journey is under way (one Great Rune held). Its later changes wait for verified flags. Reviewed by
+# Lore on 2026-12-04, as the owner delegated that day (docs/lore/reviews/B7-tarnished-ground.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.places.roundtable.hold"
+when    = ["true"]
+spoiler = 0
+topics  = ["roundtable", "the hold", "tarnished gather"]
+see     = ["lore.powers.grace.tarnished", "lore.powers.fingers.two_fingers"]
+src     = ["lore-note:places.roundtable.hold"]
+lexicon = ["Roundtable", "Hold", "Two", "Fingers"]
+content = "base"
+drafted = "assisted"
+review  = "B7-tarnished-ground"
+text    = "Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them."
+
+  [[entry.part]]
+  id      = "peace"
+  topics  = ["no fighting", "truce", "bloodshed"]
+  text    = "No blood may be shed in the Roundtable Hold, and rivals sit at one table there."
+
+  [[entry.part]]
+  id      = "folk"
+  topics  = ["smith", "hold's folk", "given up"]
+  text    = "Some at the Roundtable Hold guide, some trade or smith, and some have given up the road."
+
+  # Tells what the Fingers ask, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "errand"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["audience", "fingers' errand", "hunt the shardbearers"]
+  text    = "The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the rest."

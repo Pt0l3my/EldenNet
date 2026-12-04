@@ -69,6 +69,11 @@ std::vector<std::string> topic_words(std::string_view text) {
   return words;
 }
 
+bool same_topic(std::string_view a, std::string_view b) {
+  const std::vector<std::string> x = topic_words(a);
+  return !x.empty() && same_phrase(x, topic_words(b));
+}
+
 bool topic_in(std::string_view term, std::span<const std::string> words, std::span<const TopicAlias> aliases) {
   const std::vector<std::string> t = topic_words(term);
   if (t.empty()) return false;

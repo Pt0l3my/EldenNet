@@ -24,7 +24,7 @@ says  = ["highway", "path", "way north"]
 topic = "road"
 
 [[alias]]
-says  = ["money", "cost", "costs"]
+says  = ["money", "cost"]
 topic = "runes"
 
 [[alias]]
@@ -159,3 +159,7 @@ topic = "faith"
 [[alias]]
 says  = ["cemetery", "burying", "bury"]
 topic = "burial"
+
+[[alias]]
+says  = ["falcon"]
+topic = "hawk"

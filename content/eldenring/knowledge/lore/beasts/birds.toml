@@ -1,0 +1,22 @@
+# The library: beasts / birds (proposal 0006 §3; B7, the Tarnished's own ground and the small beasts of the first
+# roads). Our own words, written from the research note docs/authoring/lore/beasts/birds.md and never from the game's
+# text. Everything here is spoiler 0. The bird-headed keepers of graves are customs/burial's. Reviewed by Lore on
+# 2026-12-04, as the owner delegated that day (docs/lore/reviews/B7-tarnished-ground.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.birds.birds"
+when    = ["true"]
+spoiler = 0
+topics  = ["eagle", "bird", "crag"]
+see     = ["lore.places.stormhill.hill"]
+src     = ["lore-note:beasts.birds.birds"]
+content = "base"
+drafted = "assisted"
+review  = "B7-tarnished-ground"
+text    = "Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground."
+
+  [[entry.part]]
+  id      = "warhawks"
+  topics  = ["war-hawk", "hawk", "falconer"]
+  text    = "The castle's soldiers fly war-hawks with blades bound to their talons."
