@@ -156,6 +156,27 @@
 #   sheet's eight attributes, the eight 32-bit numbers from 0x3C to 0x58 in the status screen's order (one rose
 #   by one with the level). The attributes have no label in the catalogue: no feature reads them (Engine,
 #   2026-11-29), and they are kept here for one that may.
+# - the twenty-fourth read-only round (2026-12-04; one run of the menus' plan). Confirmed by the rule below: the
+#   count of loading screens (the reader read it in 407 frames and it rose by one four times and never changed
+#   otherwise: after each of two travels, after the reload that follows the main player's death, and at the quit to
+#   the title; the watch of listed fields saw the same four rises at 0x44, and again at 0xD0, each at one time;
+#   the scan by phases told both fields again, none at the last stand on foot, one at the other grace, two back);
+#   and the most of the focus and of the stamina (each was another in one frame of the span in which the tester
+#   gained two levels, and in no other span, the loading screens' included; never below its number; the sheet
+#   scan's match beside each changed with it once). A rest at a grace does not count as a loading screen.
+#   The ride state's lead moves from 0x790 to 0x7C8. The reader read 0x790 through this file: it held something
+#   while the tester sat at a grace and through the fight as well as mounted, and took nine values or more: not
+#   the ride state. 0x7C8 read nothing on foot and one mounted, in the watch (set in the mounted spans, and in two
+#   looks of the fight's span that are not explained) and in the scan (both mounts against every other phase, the
+#   seat and the fight among them); the number at 0x7B8 changed in the same looks, between two values that are
+#   not nothing. A lead until the reader reads it through this file.
+#   The menus' object's 32-bit number at 0x1C is a set of bits, one for each kind of menu that is up: 0x10 with
+#   the main menu, 0x100 with the map, 0x1000 with the grace's own menu, 0x8000 beside 0x10 on the main menu's
+#   system page, 0x4 beside any of them while a prompt stands on top, and 0x80004 through a fade (sitting down at
+#   a grace and getting up, the death's screen, the map as it closes). Nothing with no menu up. It is not the
+#   catalogue's screen_state (the game's stage) and has no label there yet; no field of this file holds it.
+#   The bit at 0x53B (bit 4) was set in 10 of the 13 looks in which the main player's health read nothing, and in
+#   no other look of 407: seen in three runs now. The main player's death is still read from its health.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -365,7 +386,7 @@ copy_size = 0x800
 status = "lead"
 [class.player_character.fields]
 locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed" }
-ride_state = { off = 0x790, ty = "u32", group = "player" }
+ride_state = { off = 0x7C8, ty = "u32", group = "player" }
 
 [class.character_parts]
 copy_size = 0x70
@@ -381,9 +402,9 @@ status = "lead"
 hp = { off = 0x138, ty = "i32", group = "world", status = "confirmed" }
 max_hp = { off = 0x13C, ty = "i32", group = "world", status = "confirmed" }
 fp = { off = 0x148, ty = "i32", group = "world", status = "confirmed" }
-max_fp = { off = 0x14C, ty = "i32", group = "world" }
+max_fp = { off = 0x14C, ty = "i32", group = "world", status = "confirmed" }
 stamina = { off = 0x154, ty = "i32", group = "world", status = "confirmed" }
-max_stamina = { off = 0x158, ty = "i32", group = "world" }
+max_stamina = { off = 0x158, ty = "i32", group = "world", status = "confirmed" }
 
 [class.motion]
 copy_size = 0x80
@@ -410,7 +431,7 @@ distance = { off = 0x8, ty = "f32", group = "world", status = "confirmed" }
 copy_size = 0x100
 status = "lead"
 [class.loading.fields]
-load_counter = { off = 0x44, ty = "u32", group = "ui" }
+load_counter = { off = 0x44, ty = "u32", group = "ui", status = "confirmed" }
 
 [class.world_clock]
 copy_size = 0x20
