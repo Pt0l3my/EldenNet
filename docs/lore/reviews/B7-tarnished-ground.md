@@ -42,6 +42,10 @@ named, nothing is above spoiler 1, and nothing here is disputed lore), and recor
 `review = "B7-tarnished-ground"`, which is this sheet. From here on a sheet is each batch's record, not a request:
 the owner is asked only about doubts and complex decisions (the kit, §4 step 7).
 
+One line changed after that review, on the Engine session's question (it could not place singing bats in the game):
+`lore.beasts.vermin.vermin#bats` said "The oldest of them sing"; that they are the oldest was ours and held by
+nothing, so it now says only what is heard. The research note records the check (`beasts/vermin.md`, Later).
+
 ## beasts/birds.toml
 
 - `lore.beasts.birds.birds` (spoiler 0)
@@ -66,7 +70,8 @@ the owner is asked only about doubts and complex decisions (the kit, §4 step 7)
   > Rats as big as dogs run in packs in caves, cellars and catacombs.
   Found by: rat, vermin, cellar.
 - `lore.beasts.vermin.vermin#bats` (spoiler 0)
-  > Great bats hang in ruins and caves and hunt by night. The oldest of them sing, in something like a woman's voice.
+  > Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a
+  > woman's voice.
   Found by: bat, singing, night song.
 
 ## peoples/recusants.toml
