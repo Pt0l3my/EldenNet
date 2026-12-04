@@ -645,3 +645,30 @@ it is found by "resting", "to rest", "can rest" and "site of grace" now. The tex
 
 **Next.** More general ground at spoiler 0 and 1, ahead of the roster. Spoiler 2 and above, and the v0.5
 personas' files, still wait for the in-game check of flags (S14.1.d) and the personas.
+
+## 23. B8: the land's ways and works (2026-12-04)
+
+**Seven entries, 18 units, at spoiler 0 and 1**, each from its research note: the trolls (`peoples/giants`), the
+scarlet rot as a sickness (`powers/rot`), the Evergaols (`customs/law`), smithing, the mine tunnels and what
+travellers make (`things/crafts`), the roads by night (`customs/roads`), the roadside churches
+(`customs/faith`), and the wild herds (`beasts/grazers`). Forty-six entries in thirty-eight files. `customs/law`
+and `beasts/grazers` are added to the kit's first plan of subcategories; `things` has its first file. Two units
+wait for the first Great Rune (how the rot came; the trolls' side in the giants' war); no one is named, and
+"Evergaol" is the map's word (O191).
+
+**Reviewed by Lore (O194)**, on `docs/lore/reviews/B8-ways-and-works.md`. Five lines were reworded in the review
+because each said more than anything holds (a cause, a number, a history that was ours): the sheet lists them. It
+is B7's fault of the singing bats again, so the review now asks of every clause "what holds this?" before the
+build, not after a peer's question.
+
+**Kalé links fifteen** (114 of 128): the herds, the trolls, the night roads, the churches, smithing and making as
+fact; the rot as a sickness and the gaols as rumour. His new segment and links rank at or below the local lines.
+No C11 or C14 item moves, no prompt golden changes, and the unlock golden only gains.
+
+**The cap again.** One file is at 114 of 128 after two batches of general ground, which is the case for O192's
+(c): a shared set of common units that a file takes by one link. It goes to the owner with the roster's first
+batch, as agreed; until then Kalé's remaining room is kept for what is his own.
+
+**Next.** General ground still to write at spoiler 0 and 1: the lake country's and the peninsula's own customs,
+the sorcerers and the clergy as peoples, war as the land wages it now. Spoiler 2 and above, and the v0.5
+personas' files, wait for the in-game check of flags (S14.1.d) and the personas.
