@@ -498,3 +498,19 @@ Twenty-seven entries in all: nine reviewed, eighteen waiting on three sheets (B4
 
 Open with the owner: the three sheets. Next, with the v0.5 personas and spike S6: their knowledge files, and the
 entries they need.
+
+## 17. The owner's review of B4, B5 and N1 (2026-12-04)
+
+The owner answered the three waiting sheets together: "The docs look okay to me." Each sheet quotes it and says how
+it was read.
+
+- **Recorded as** `review = "B4-neighbours"` on B4's six entries, `"B5-beyond"` on B5's five and on Kalé's
+  knowledge file (that sheet shows his file whole), and `"N1-names"` on the seven entries N1 reworded. The nine
+  entries of B2 and B3 that N1 left alone keep their first sheets' names.
+- **The two questions the sheets asked stand as built**, since no change was asked: `back_way` opens at the second
+  meeting, and the characters' own lines keep their wording (Kalé's news line says "the castle on the cliffs").
+- **A release lint passes on the shipped content again** (KN10): twenty-seven entries and two NPC files, none
+  waiting. Texts did not change, so no golden moved.
+
+Twenty-seven entries in all, every one reviewed. Next, with the v0.5 personas and spike S6: their knowledge files,
+and the entries they need (`places/roundtable`, `peoples/recusants`, deeper Liurnia and Caelid).

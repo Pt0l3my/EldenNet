@@ -39,6 +39,18 @@ One line to look at in particular, because it came from our exchange and you hav
 `eldennet-engine lint --knowledge --release` refuses each of these until its review is recorded (KN10). To answer:
 "all fine", or the unit's reference with the change wanted.
 
+## The owner's answer (2026-12-04)
+
+> The docs look okay to me.
+
+Read as: every unit of this second form is accepted as written, `lore.history.shattering.war#linger` among them.
+The six entries record it as `review = "B4-neighbours"`, which is this sheet. Kalé's file, which links them, was
+shown whole on B5's sheet and carries that sheet's name.
+
+The answer was given on 2026-12-04 to the three sheets together (B4's, B5's and N1's), which were the ones
+waiting. With it every shipped entry and both NPC files are reviewed, and `lint --knowledge --release` passes on
+the shipped content again (KN10).
+
 ## history/shattering.toml
 
 - `lore.history.shattering.war` (spoiler 0)

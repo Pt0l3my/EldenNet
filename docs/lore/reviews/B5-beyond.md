@@ -33,6 +33,18 @@ rot in Caelid and whom its red soldiers serve; the one who howls in the Mistwood
 B4's six entries are still waiting too, on their own sheet (`docs/lore/reviews/B4-neighbours.md`); they are not
 repeated here. To answer: "all fine", or the unit's reference with the change wanted.
 
+## The owner's answer (2026-12-04)
+
+> The docs look okay to me.
+
+Read as: every unit and Kalé's two new segments are accepted as written, and the second meeting stays as the
+moment for `back_way`, since no change was asked. The five entries and Kalé's knowledge file record it as
+`review = "B5-beyond"`, which is this sheet.
+
+The answer was given on 2026-12-04 to the three sheets together (B4's, B5's and N1's), which were the ones
+waiting. With it every shipped entry and both NPC files are reviewed, and `lint --knowledge --release` passes on
+the shipped content again (KN10).
+
 ## beasts/bears.toml
 
 - `lore.beasts.bears.bears` (spoiler 0)
