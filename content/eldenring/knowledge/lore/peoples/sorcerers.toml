@@ -15,7 +15,7 @@ src     = ["lore-note:peoples.sorcerers.academy_folk"]
 content = "base"
 drafted = "assisted"
 review  = "B9-peoples-apart"
-text    = "The academy trains sorcerers and sends few of them out."
+text    = "The academy trains sorcerers, and its gates are shut to strangers."
 
   [[entry.part]]
   id      = "crowns"

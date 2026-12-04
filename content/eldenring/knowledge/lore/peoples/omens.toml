@@ -15,7 +15,7 @@ src     = ["lore-note:peoples.omens.horned"]
 content = "base"
 drafted = "assisted"
 review  = "B9-peoples-apart"
-text    = "Children born with horns are called omens. Common folk cast them out; noble houses have the horns cut away."
+text    = "Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it."
 
   [[entry.part]]
   id      = "hunters"
