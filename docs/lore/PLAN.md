@@ -514,3 +514,39 @@ it was read.
 
 Twenty-seven entries in all, every one reviewed. Next, with the v0.5 personas and spike S6: their knowledge files,
 and the entries they need (`places/roundtable`, `peoples/recusants`, deeper Liurnia and Caelid).
+
+## 18. B6: what everyone knows (2026-12-04)
+
+The library grows ahead of the roster (part 15): general ground at spoiler 0 and 1 needs no check in game and no
+persona, so it is written while the v0.5 personas and spike S6 wait. B6 is the ground under every conversation,
+the answers to a newcomer's first questions.
+
+| File | Entry | Units | Linked by |
+|---|---|---|---|
+| `powers/erdtree.toml` | `tree` | 3 | Kalé: the first line, as fact |
+| `powers/ring_and_runes.toml` | `ring` | 3 | Kalé: the first line and the Great Runes, as fact |
+| `powers/golden_order.toml` | `order` | 3 | Kalé: the first line, as fact |
+| `powers/sorcery.toml` | `glintstone` | 2 | nobody yet |
+| `customs/burial.toml` | `rites` | 4 | nobody yet |
+| `beasts/the_dead.toml` | `risen` | 3 | nobody yet |
+
+- **No one is named.** The queen is "the queen", as `history/shattering` has her, and the Great Runes' holders are
+  "the queen's children". The public lexicon gains Golden, Order, Great, Rune and Runes: two names anyone says from
+  the first hour. A character's name in the public lexicon is a larger step and is not taken here.
+- **Four units are level 1**, each on `runes >= 1`: the capital's sealed gates, the faith's hunters, the older rites
+  of death, and the faith's name for the risen dead.
+- **Some lines are a level lower than the primer holds them**, by the method of B4 and B5, and each note says so
+  where it does: a general thing that names no one and is seen or said from the first hour is level 0.
+- **Kalé links four units in a new segment, `old_order`**, and stands at 61 of 64. His file is pending again. The
+  Lantern-Keeper is a test persona and links nothing of the library, so that its prompt tests stay still.
+- **Topics were kept away from common words** (`faith` is the one exception, kept so that a question about the
+  land's faith finds its line): `grave`, `bones`, `spirit` and `shade` were dropped for `graveyard`, `undead`,
+  `phantom` and `pale shade`.
+- **What moved:** the unlock golden gained 72 lines (the four linked units at each of nine states) and lost none;
+  no prompt golden moved; of the C11 and C14 jobpacks' 86 items one moved, C14's `f04` ("What's become of the
+  great tree?"), whose prompt now holds the Erdtree's first line among what Kalé knows. No T2 table, cue table or
+  scenario moved.
+- **Verified by:** the KN lints with no error or warning; a release lint that refuses seven records (B6's six
+  entries and Kalé's file); 56 of 56 tests; the core tests under Wine; the core tests' build under clang-cl.
+
+Thirty-three entries in all: twenty-seven reviewed, six waiting on B6's sheet (`docs/lore/reviews/B6-basics.md`).
