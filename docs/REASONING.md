@@ -928,6 +928,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 903 | 2026-12-04 | The alias lint does not refuse one word under two tables in its singular and plural forms | FACT | #lore #topics |
 | 904 | 2026-12-04 | The owner accepted B6 as written: thirty-three library entries and two NPC files, all reviewed | DECIDED | #lore #review |
 | 905 | 2026-12-04 | Shipped knowledge reads three game conditions today; spike S6 confirms each, and no entry written waits for it | FACT | #lore #spikes |
+| 906 | 2026-12-04 | A library entry may be spoiler 1 as a whole, every part inheriting its condition | METHOD | #lore #knowledge |
+| 907 | 2026-12-04 | Topics are tightened before the review, not at a character's first link | METHOD | #lore #topics |
 
 ## Entries
 
@@ -13038,3 +13040,21 @@ WHY§883, WHY§885, S11.2.de
   `met >= 2` is memory, not the game.
 - What waits for S6 is unwritten: any unit of spoiler 2 or more, and the stage tracks the v0.5 personas' files read
   through `during()` and `since()`. Found by Lore, answering the owner's question.
+- *Later, 2026-12-04:* B7 adds six entries, all spoiler 0 or 1, and four more spoiler-1 units on `runes >= 1` (twelve
+  in all); it reads no new condition.
+
+### 906. A library entry may be spoiler 1 as a whole, every part inheriting its condition
+
+`2026-12-04` · METHOD · `#lore` `#knowledge` · refs: docs/proposals/0006-knowledge-segments.md §3.2, KN5, WHY§905
+
+- peoples/recusants carries `when = ["runes >= 1"]` and spoiler 1 on the entry itself, so every part inherits both.
+  It suits a thing that is only a rumour at the start of the journey: B2's "Some Tarnished hunt their own kind".
+- Drafted by Lore with B7 (feat/lore 154b576, merged at 12d54e9).
+
+### 907. Topics are tightened before the review, not at a character's first link
+
+`2026-12-04` · METHOD · `#lore` `#topics` · refs: docs/authoring/lore/README.md §4 point 4
+
+- A topic word that will one day be matched against ordinary talk (`letter`, `guide`, `bell`) is replaced by its
+  phrase (`manor's letter`, `hold's folk`, `spirit bell`) while the entry is still pending, since a reviewed field is
+  not changed in passing. Drafted by Lore with B7.

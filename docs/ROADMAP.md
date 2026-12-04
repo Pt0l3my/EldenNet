@@ -3107,6 +3107,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     B6 reviewed by the owner the same day, as written (feat/lore 6aef5f1, merged at c5ddb8d; WHY§904):
     thirty-three entries and both NPC files, all reviewed, so the shipped knowledge passes the release lint again.
     Open: O192, the cap on a character's library links (Kalé links 61 of 64).
+    B7, the Tarnished's own ground and the small beasts (six entries, 14 units, four at spoiler 1, linked by nobody
+    yet), built the same day (feat/lore 154b576, merged at 12d54e9; WHY§906, §907), pending the owner's review of its
+    sheet. Thirty-nine entries: thirty-three reviewed, six waiting.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
