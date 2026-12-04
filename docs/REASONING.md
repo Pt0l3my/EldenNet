@@ -930,6 +930,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 905 | 2026-12-04 | Shipped knowledge reads three game conditions today; spike S6 confirms each, and no entry written waits for it | FACT | #lore #spikes |
 | 906 | 2026-12-04 | A library entry may be spoiler 1 as a whole, every part inheriting its condition | METHOD | #lore #knowledge |
 | 907 | 2026-12-04 | Topics are tightened before the review, not at a character's first link | METHOD | #lore #topics |
+| 908 | 2026-12-04 | The review of descriptions is Lore's; the owner is asked about doubts and complex decisions | DECIDED | #lore #review |
+| 909 | 2026-12-04 | KN11 built: one alias word under two tables; its first run found one in the shipped file | FACT | #lore #topics |
 
 ## Entries
 
@@ -13058,3 +13060,23 @@ WHY§883, WHY§885, S11.2.de
 - A topic word that will one day be matched against ordinary talk (`letter`, `guide`, `bell`) is replaced by its
   phrase (`manor's letter`, `hold's folk`, `spirit bell`) while the entry is still pending, since a reviewed field is
   not changed in passing. Drafted by Lore with B7.
+
+### 908. The review of descriptions is Lore's; the owner is asked about doubts and complex decisions
+
+`2026-12-04` · DECIDED · `#lore` `#review` · refs: O194, PL12, KN10, docs/authoring/lore/README.md §4 step 7
+
+- The owner's words, to the Lore session while B7's sheet waited: "don't need to ask me about approving descriptions,
+  my input is needed for doubts and complex decisions".
+- Sheets stay each batch's record and say who reviewed it. The owner is asked, with a recommendation, about a first
+  use of a character's name, spoiler 2 or more, uncertain or disputed lore, a bent rule of the kit's §1, and any change
+  of format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5, merged at ed689a1).
+
+### 909. KN11 built: one alias word under two tables; its first run found one in the shipped file
+
+`2026-12-04` · FACT · `#lore` `#topics` · refs: WHY§903, units_lint.cpp, unit_select.cpp
+
+- An alias word under two tables, compared as the matcher compares it (a plural's ending aside), is an error where the
+  tables name different topics and a warning where they name the same one, or one table says it twice. A finding
+  names the file, the line and the indices, never a word of the file.
+- Its first run found `cost` beside `costs` in B2's money table, which a reader had missed since B2; `costs` went,
+  and matching is unchanged. The suite is 420 cases. Drafted by Lore.

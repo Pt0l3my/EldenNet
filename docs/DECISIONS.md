@@ -3948,3 +3948,25 @@ the lantern keeper now, and for every later persona and roster bio with its know
 
 **Follows from.** O38 (types and allowances); O43 and O46 (the roster and the bio's layers, proposal 0004); O86
 (positive grounding); npcs-and-dialogue §1.4.
+
+## O194
+
+**Who reviews the library's descriptions?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Since B2 every batch of the library and every NPC knowledge file went to the owner as a review sheet, and
+its texts waited at `review = "pending"`, which the release lint refuses (PL12, KN10), until the owner approved the
+sheet. B7's sheet was waiting when the owner answered without being asked a question.
+
+**Owner's words.** "don't need to ask me about approving descriptions, my input is needed for doubts and complex
+decisions" (to the Lore session, 2026-12-04, while B7's sheet waited). **Outcome.** The review of descriptions is the
+Lore session's; the owner is asked only about doubts and complex decisions.
+
+**As applied** (the authoring kit's §4 step 7, docs/authoring/lore/README.md): Lore reviews each batch by proposal 0006
+§9.2's question and records the review by its sheet's name; the sheet stays each batch's record, lists every unit and
+says who reviewed it, and is no longer sent for approval. The owner is asked, as a question with a recommendation, only
+where there is a doubt or a complex decision: a first use of a character's name, a unit of spoiler 2 or more, a line
+whose lore is uncertain or that the sources dispute, anything that bends a rule of the kit's §1, and any change of
+format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5).
+
+**Follows from.** PL12 and KN10 (a review record before release); proposal 0006 §9.2; O191 and O192 (questions that
+still go to the owner). Amends who reviews; the rule that nothing unreviewed ships is unchanged.
