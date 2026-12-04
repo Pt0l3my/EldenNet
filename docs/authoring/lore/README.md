@@ -8,8 +8,12 @@ written from. Notes are never shipped and never reach a prompt.
 
 - **Our own words.** Nothing here or in the library is game text: no line, description or caption, quoted or closely
   paraphrased. A note says what is so in the land, plainly, as we would explain it to a friend.
-- **Names** of places and characters are spelled as the design's documents already spell them. A note that needs a
-  name the documents do not hold describes the thing instead ("a recusant's quarry in Altus").
+- **Names** of characters are spelled as the design's documents already spell them. A note that needs a name the
+  documents do not hold describes the thing instead ("a recusant's quarry in Altus").
+- **Places are named as the game's map names them** (owner, 2026-12-04: "I see no issues naming places, that's not
+  a secret and player can see them on map and hear from NPCs", and a large region's subareas may be named to be
+  specific). A region's name joins the public lexicon; a site's name goes in its entry's own `lexicon`. A name is a
+  name only: what the map or a caption says about the place is still game text and is never used.
 - **The game scan gives ids and counts only** (the census, the devkit, DataPiler's share files): which places and
   characters exist. Never a name or a text from it.
 - **Notes come first.** An entry is drafted from its note alone (one offline call reading the note, the schema and

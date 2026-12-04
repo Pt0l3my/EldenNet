@@ -411,7 +411,24 @@ the Engine and Lodestar sessions' to plan.
 - **Verified by:** the KN lints with no error or warning; the unlock golden, which only gained lines (241); 56 of
   56 tests; no prompt golden, T2 table, cue table or scenario moved.
 
-Open with the owner: the B4 sheet (`docs/lore/reviews/B4-neighbours.md`) and its three questions. Next general
+**The owner's answers to the sheet's three questions (the same day), and what they changed:**
+
+- **Places are named as the map names them**, regions and their subareas alike (the owner's words are in the kit's
+  §1 and on the sheet). B4's peninsula and castle are named. B2's and B3's reviewed texts keep their wording until
+  a naming pass of their own (N1, below); meanwhile nine aliases let the map's names find them.
+- **The castle's rising is open from the start** (spoiler 0): it is under way before the Tarnished arrives. B4 now
+  has no unit above spoiler 0.
+- **The Shattering is the shared reason**, given as general context; how one character lives through it is its bio
+  and the model's voice. A sixth entry, `history/shattering` (`war`, four units), says what broke and that all live
+  in its wake, and nothing of who, why, death's cause or children. The common folk's line names it. Kalé links its
+  base and wake as fact, and the lingering old and the queen's absence as rumour.
+- B4 is therefore six entries, 17 units; the unlock golden only gained lines; 56 of 56 tests.
+
+**N1, proposed: the map's names in B2's and B3's texts.** It rewords reviewed units (Stormveil Castle, Stormhill,
+the Mistwood, the Church of Elleh, Stormgate), among them Kalé's always-shown line on the roads, so it moves the
+prompt goldens' block 7 and needs the Engine session's window and a sheet of its own.
+
+Open with the owner: the B4 sheet in its second form (`docs/lore/reviews/B4-neighbours.md`). Next general
 ground, by nearness to the grassland: `places/liurnia` and `places/caelid` as rumour from afar, `beasts`, and
 `customs/roads`; the later personas' own files when spike S6 and their stage tracks are in hand.
 
