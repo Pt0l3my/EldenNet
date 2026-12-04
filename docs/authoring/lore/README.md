@@ -1,0 +1,84 @@
+# The lore library: the authoring kit
+
+How the library's texts are researched and written (proposal 0006 §9.1; O171 to O180). The library is
+`knowledge/lore/<category>/<subcategory>.toml` in the content; this folder holds the research notes its entries are
+written from. Notes are never shipped and never reach a prompt.
+
+## 1. The rules, in short
+
+- **Our own words.** Nothing here or in the library is game text: no line, description or caption, quoted or closely
+  paraphrased. A note says what is so in the land, plainly, as we would explain it to a friend.
+- **Names** of places and characters are spelled as the design's documents already spell them. A note that needs a
+  name the documents do not hold describes the thing instead ("a recusant's quarry in Altus").
+- **The game scan gives ids and counts only** (the census, the devkit, DataPiler's share files): which places and
+  characters exist. Never a name or a text from it.
+- **Notes come first.** An entry is drafted from its note alone (one offline call reading the note, the schema and
+  the caps), then edited and accepted by a person, part by part and version by version.
+- **Nothing unlocks on general knowledge.** A claim labelled GK or LIKELY may shape what a text leaves out, and may be
+  written into an entry, but its criteria unlock at spoiler 2 or more only on flags verified in game (O173, S6).
+
+## 2. Evidence labels
+
+Every claim in a note carries one, with its spoiler level.
+
+| Label | Means | May it open a unit? |
+|---|---|---|
+| `F` | FACT in our research documents (cite the section: `F ER07§4.2`) | Yes, by the flags that section verifies |
+| `L` | LIKELY: our documents hold it as likely, or two independent kinds of evidence agree | At spoiler 0 or 1 |
+| `GK` | General knowledge of the game: what a player who finished it would tell; unverified by us | At spoiler 0 or 1 |
+| `S` | SPECULATION, or lore the game leaves open | Never as fact: `belief` or `rumour`, or left out |
+
+Spoiler levels are the content's (MEM §5.1): **0** public (true to a stranger at the first grace), **1** early (the
+first regions and what the land says of itself), **2** major (a demigod's fall, a late region, a quest's turn),
+**3** a reveal or an ending.
+
+## 3. A research note
+
+One file per subcategory, `docs/authoring/lore/<category>/<subcategory>.md`, one section per entry-to-be. A note's
+id is `lore-note:<category>.<subcategory>.<section>`, which an entry's `src` cites.
+
+```
+### <section>: <title>
+- **Held to be so:** the claims, one per line, each `[label s<level>]`.
+- **Who would know it, and from when:** kinds of people and regions; the earliest state (a world stage, a boss, a
+  place reached), in words. Criteria are written later, from this line.
+- **Versions:** what changes in what is held, and after which event (each a version-to-be, in order).
+- **Leaves out:** the later truths a text at each level must not hold or hint at.
+- **Test questions:** two or three questions a player might ask that the text must not answer too early (the
+  topics only; C9 and the review use them).
+- **Lexicon:** the proper nouns a text would introduce.
+```
+
+The **primer** (`primer/*.md`) is wider and flatter: six notes over the whole base game, claim by claim, so that
+later notes agree with each other. A subcategory's note cites the primer's claims it rests on and adds its own.
+
+## 4. From a note to an entry
+
+1. Write the note; label every claim.
+2. Draft the entry from the note (the roster's method, DESIGN §7.8): `text` at most 300 characters, impersonal,
+   standing alone; at most 8 parts and 4 versions to a part.
+3. Set `when` and `spoiler` from the note's "who would know it" and "versions" lines. A library entry reads no
+   region and no NPC: its `world('x')` means "the NPC that links it has that news".
+4. `eldennet-engine lint --knowledge` (KN1 to KN9), then read the unlock golden at each fixture state.
+5. The review (0006 §9.2): could this person, at this state and in this place, know and say it? A second reader
+   reads every unit of spoiler 2 or more. `drafted` and `review` record it.
+
+## 5. Subcategories
+
+The eight categories are closed (O174). Subcategories are ours to add; these are the first plan, to be cut or split
+as the batches show. A subcategory is a file, so its key is lowercase, at most 32 characters.
+
+| Category | Subcategories |
+|---|---|
+| `places` | The region keys of `regions.toml`, one file each: `limgrave`, `stormhill`, `weeping_peninsula`, `stormveil`, `liurnia`, `raya_lucaria`, `caelid`, `dragonbarrow`, `altus`, `gelmir`, `volcano_manor`, `leyndell`, `mountaintops`, `snowfield`, `haligtree`, `farum_azula`, `roundtable`, `underground`, `depths` |
+| `peoples` | `tarnished`, `merchants`, `commoners`, `soldiery`, `nobles`, `clergy`, `sorcerers`, `hunters`, `demi_humans`, `misbegotten`, `omens`, `albinaurics`, `jars`, `giants`, `beastmen`, `ancients`, `deathbound`, `recusants`, `blood_sworn`, `flame_touched` |
+| `figures` | By house or allegiance: `golden_lineage`, `carian`, `redmane`, `capital`, `manor`, `haligtree`, `blood`, `roundtable`, `wanderers`, `ancients` |
+| `history` | By age: `before_the_tree`, `age_of_the_tree`, `night_of_knives`, `shattering`, `stalemate`, `journey` |
+| `powers` | `grace`, `erdtree`, `ring_and_runes`, `golden_order`, `fingers`, `death`, `moon_and_stars`, `rot`, `blood`, `frenzy`, `giants_flame`, `dragons`, `sorcery`, `spirits`, `crucible`, `sleep` |
+| `beasts` | By kind: `wolves_and_hounds`, `birds`, `bears`, `dragons`, `the_dead`, `rot_born`, `shore_and_marsh`, `giants_kin`, `spirit_beasts`, `vermin` |
+| `things` | `arms`, `armour`, `relics`, `runes_and_coin`, `flasks`, `crafts`, `ashes`, `keys_and_tokens`, `glintstone` |
+| `customs` | `trade`, `faith`, `burial`, `roads`, `war`, `oaths`, `festivals`, `sayings` |
+
+`history/journey` holds what the land says of the present journey's great events only as lore (how folk speak of a
+fallen castle a season on); the events themselves stay world stages and news, which are `known(P)`'s (the owner's
+note on O171).
