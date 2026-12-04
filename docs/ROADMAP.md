@@ -2966,6 +2966,21 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: O10, O30, MEM§12
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
+- e Proposal 0006 step 1: the knowledge files' formats, criteria, units, news segments, lints and unlock golden [done]
+  - refs: O171, O172, O173, O180, WHY§834, WHY§835, WHY§836, WHY§837
+  - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
+    --knowledge` (KN1 to KN9) and `golden --unlock`; the hand-written unlock table (9 states by 20 units) matched; known(P)
+    equal for ties and own lines written the old way and as news segments. Nothing shipped changed. Built by Lore
+    (feat/lore e50f9e4), merged into feat/engine on 2026-12-04; pushed once the Engine session's builds pass (GCC,
+    MinGW under Wine, clang-cl).
+- f The lore authoring kit and the primer: six research notes over the base game, every claim labelled [done]
+  - refs: O171, O174
+  - gives: docs/authoring/lore/ (the kit and the primer) and docs/lore/PLAN.md, merged on 2026-12-04 (docs/lore
+    a122c00). The owner's review of the subcategory plan is open.
+- g Proposal 0006 step 2: M1 Kalé's ties as news segments, B2 the grassland's entries, M2 block 7, M3 the old fields
+  - refs: O171, O176, O177
+  - gives: M1 after v0.3 slice 13 merges (the Recall line changes the prompt goldens M1 keeps byte-identical); M2 in a
+    window the Engine session names, since it changes block 7, which C11 and C14 read.
 
 ### S14.2 The roster's first batch
 

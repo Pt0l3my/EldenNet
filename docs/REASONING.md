@@ -856,6 +856,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 831 | 2026-12-04 | Read the candidates side by side before binding one | METHOD | #lodestar #method |
 | 832 | 2026-12-04 | A pass over every static's object takes more than 9.5 s; with a hold of twelve seconds it is cut | METHOD | #lodestar #harness |
 | 833 | 2026-12-04 | The menus' bits and the summoned set: their names in the catalogue, and round 25's order for v0.4 | DECIDED | #lodestar #gal #v04 |
+| 834 | 2026-12-04 | during() and since() follow the content stage, and are never unknown | METHOD | #knowledge #criteria #stages |
+| 835 | 2026-12-04 | A personal knows() caps no certainty; only the library's world() does | METHOD | #knowledge #certainty |
+| 836 | 2026-12-04 | A criterion's `reads` counts positive reads only, and is the runtime floor for the verified-only check | METHOD | #knowledge #spoiler |
+| 837 | 2026-12-04 | Step 1's hand-written unlock table matched the engine at the first run | FACT | #knowledge #tests |
 
 ## Entries
 
@@ -12226,3 +12230,38 @@ GraceUI D254, D274, engine 889f763
   spirit summon's chr_type and the summoned set, the sides of a fight's lines and the `summon:spirit` tag; (4) an NPC
   invader's chr_type, only if one is within reach offline without a long detour. Crouching and an invisibility effect
   wait: what a character sees is not v0.4's.
+
+### 834. during() and since() follow the content stage, and are never unknown
+
+`2026-12-04` · METHOD · `#knowledge` `#criteria` `#stages` · refs: proposal 0006 §4.4, MEM§6.4, O173
+
+- A persona's knowledge file reads its own track with during('s') and since('s'). They follow the content stage: the
+  last stage at or before the active one that shows something of its own and whose `when` is true (the base stage
+  always counts). So they are true or false, never unknown, and at spoiler 2 or more their verified-only check is the
+  content stage's own `when`.
+- They may name only the base stage or a stage that shows something: a stage that only restricts is refused at build,
+  since nothing could ever be "during" it. (Lore, step 1.)
+
+### 835. A personal knows() caps no certainty; only the library's world() does
+
+`2026-12-04` · METHOD · `#knowledge` `#certainty` · refs: proposal 0006 §4.3, MEM§12.5
+
+- A linked unit's certainty is its segment's, weakened to the certainty at which the NPC holds each world stage the
+  library's own criteria read (a library world('x') compiles to knows('x') for the NPC that links it). A knows() the
+  NPC's own file writes weakens nothing: the author set that segment's certainty knowing what it rests on. (Lore.)
+
+### 836. A criterion's `reads` counts positive reads only, and is the runtime floor for the verified-only check
+
+`2026-12-04` · METHOD · `#knowledge` `#spoiler` · refs: O173, MEM§5.1, MEM§7.4
+
+- Per criterion the compile keeps the highest spoiler of the flags it reads positively and of the world stages it
+  names, through stage() too. At run time a criterion passes the verified-only check when max(the unit's effective
+  spoiler, its reads) is 2 or more, so a level that under-declares its spoiler still cannot open on an unverified flag;
+  KN5 reports the under-declaration as an error. (Lore.)
+
+### 837. Step 1's hand-written unlock table matched the engine at the first run
+
+`2026-12-04` · FACT · `#knowledge` `#tests` · refs: proposal 0006 §9.4, MEM§12.11
+
+- tests/knowledge/unlock.toml (two NPCs, nine fixture states, 20 units, written from the proposal's rules apart from
+  the code) agreed with Knowledge::open_units when first compared, before news rows were added by hand for K4. (Lore.)
