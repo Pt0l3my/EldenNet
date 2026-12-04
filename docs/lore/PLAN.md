@@ -311,4 +311,32 @@ the Tarnished.
 - **For D1:** MEM §6.5's grammar gains the four terms and where they may stand; MEM §5.4 and NPC §7.3 say the counts
   are read at a conversation's open. **For the review sheet:** its generator marks such a unit with its condition in
   words when the first shipped unit uses one.
-- **Next:** P1, then D1.
+- **Next:** D1 (part 12); P1 is with the Engine session to place (its files are the store's).
+
+## 12. D1: the designs folded as built (2026-12-04)
+
+The design documents now describe the knowledge system as M1 to M3 and K7 built it, where before they held the old
+knowledge base (one list of entries with `who` and `requires`, keyed from the persona file).
+
+- **MEM §5** is rewritten: the library and an NPC's own file (§5.1), what is open for an NPC (§5.2), selection per
+  turn with the own-text-first order, the aliases file as a list of `[[alias]]` tables and the lesson on topic words
+  (§5.4), rendering and `shown_context` (§5.5), and the checks (§5.6: KN1 to KN10, the unlock golden).
+- **MEM §6.4, §6.5, §7.4:** the modes table; `during()`, `since()` and the four memory terms in the grammar, with
+  where each term may stand; each criterion of a list passing the verified-only rule on its own (O173).
+- **MEM §12.2, §12.5 and the lints:** ties and own stakes as `news` segments of the knowledge file; `known(P)`'s Own
+  path reading them; W9 and W11 reworded; the fixture persona's description.
+- **NPC §3.1, §3.2, §3.4 to §3.6, §4.5, §7.3:** the four retired keys as rows that say where their content went;
+  the stage rule for a stage the knowledge file names; Kalé's, the Lantern-Keeper's and Blaidd's examples in the
+  built form; a character's own knowledge file; blocks 3 and 7 and the trim order.
+- **DESIGN §7.3, §7.8, §8.3, §10.4, §10.6** and game-data's E-9: the same, in overview.
+
+Two things the fold made plain, both for when the later personas are authored (after S6):
+
+- **One item, one `news` segment per file.** The older examples gave Blaidd a tie with a narrow `when` for his line
+  beside a stage's `knows` for his stake in the same news. As built that is one own segment, whose line holds as long
+  as the stake. If a persona needs the two apart, the rule is widened then: a tie and an own stake on one item, or
+  versions on a `news` segment's text.
+- **The illustrative personas of NPC §3.6** other than Blaidd keep their prose and tables; only the keys that no
+  longer load were reworded.
+
+Still open with the owner: the review of the grassland sheet, and the subcategory plan (the kit's §5).

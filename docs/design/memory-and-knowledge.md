@@ -747,77 +747,152 @@ Answer with one letter.
 
 ## 5. Knowledge base
 
-### 5.1 Entry schema (`knowledge/*.toml`)
+### 5.1 The library and an NPC's own file (proposal 0006; O171 to O180)
+
+What an NPC knows is in two layers of files, both in our own words:
+
+- **The library**, `knowledge/lore/<category>/<subcategory>.toml`: the world's lore, written once, for every NPC that
+  links it. Categories (O174): `places`, `peoples`, `figures`, `history`, `powers`, `beasts`, `things`, `customs`. An
+  entry's id, `lore.<category>.<subcategory>.<slug>`, is its reference; a part is `<id>#<part>`. Ids never reach a
+  prompt.
+- **An NPC's own file**, `knowledge/npcs/<id>.toml`, one per persona or character profile (O177): at most 16 KB and
+  48 segments. It says what that NPC knows: text of its own, and links to library entries.
 
 ```toml
+# knowledge/lore/places/<subcategory>.toml (illustrative, our own words)
+schema = 1
+
 [[entry]]
-key = "kb.caelid.red_castle_after"  # dotted slug; one key = one fact, possibly in several versions
-text = "Folk from the east say the red castle that called the warriors together has gone quiet since the general fell."
-requires = "knows('general_fallen')" # predicate, Unlock mode (§6.4); knows() = this persona has the news (§12.5)
-ephemeral = false                   # true: depends on a state flag and is meant to vanish with it (§5.3)
-who = ["kale", "boc"]               # or "all"
-region = []                         # optional RegionKeys of the place of the conversation; empty = anywhere
-mode = "topic"                      # always | topic
-topics = ["red castle", "festival", "warriors", "east"]   # topic mode: ≥ 2 words or phrases
-certainty = "rumour"                # fact | rumour | belief
-priority = 40                       # 0..100; higher wins within a key and in ranking
-spoiler = 1                         # 0 public · 1 early · 2 major · 3 reveal or ending
-lexicon = []                        # proper nouns this text introduces, declared for lints and review (§7.2)
+id      = "lore.places.leyndell.great_tree"
+when    = ["true"]                            # a list of criteria: any one opens it (§6.4, §6.5)
+spoiler = 0                                   # 0 public · 1 early · 2 major · 3 reveal or ending
+topics  = ["great tree", "golden crown"]      # ≥ 2 words or phrases (§5.4)
+lexicon = []                                  # proper nouns its texts introduce (§7.2)
+src     = ["lore-note:places.leyndell"]       # our research note; never rendered
+drafted = "hand"                              # provenance (PL12)
+review  = "pending"                           # a release refuses `pending` or empty (KN10)
+
+  [[entry.part]]
+  id = "crown"
+    [[entry.part.version]]                    # of a part's versions, the last in file order that holds is given
+    when = ["true"]
+    text = "A tree of vast size rises over the land, and its golden crown can be seen from far off."
+    [[entry.part.version]]                    # world() in the library reads as knows() for the NPC that links it
+    when    = ["world('erdtree_burned')"]
+    spoiler = 2
+    text    = "Where the great tree's golden crown stood over the land, there is fire and smoke."
 ```
 
-| Field | Rule (lint) |
-|---|---|
-| `text` | ≤ 300 chars; our own words; in-world voice; no second person; no catalogue alias or CJK |
-| `requires` | compiles (§6.5); catalogue aliases only; a `spoiler ≥ 1` entry may not be `"true"`; `world()` is not allowed; use `knows()` (§12.10, W11) |
-| `spoiler` | ≥ the highest `spoiler` of any flag appearing positively in `requires`, and ≥ the `spoiler` of any world stage named by `knows()` |
-| `lexicon` | every capitalised non-initial word of `text` must be in it or in `lexicon/public.toml` (§7.2) |
-| `who` | personas that exist or `"all"`; `who = "all"` with `spoiler ≥ 2` is an error |
+```toml
+# knowledge/npcs/<id>.toml (illustrative)
+schema  = 1
+npc     = "kale"
+drafted = "hand"
+review  = "pending"
 
-World stages are not KB entries (§12): a fact about the state of the land lives in `world/stages.toml`.
+[[segment]]
+id        = "trade"
+when      = ["true"]
+mode      = "always"                          # always | topic (the default); `known` segments only
+certainty = "fact"                            # fact | rumour | belief
+text      = "A lone trader lives by knowing which roads are watched, which are washed out, and who pays."
 
-### 5.2 Keys and overrides
+[[segment]]
+id        = "tree"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.places.leyndell.great_tree"]   # an entry with every part, or one part by `#part`; never a version
+```
 
-- **Candidate keys** for persona P: `P.knowledge.always` ∪ `P.knowledge.topics` ∪ the active stage's `unlock.kb` (NPC §3.1). The persona controls what it can know. Known world items not shown in block 5b are offered as extra topic candidates (§12.6).
-- **Variants:** all entries with a candidate key whose `who` admits P and whose `region` matches the current region.
-- **Override:** among variants whose `requires` is `T` (and that pass §7.4), the winner is the highest `priority`; ties go to the more specific `who` (persona list over `"all"`), then the region-specific variant, then file order. So a persona's own version replaces the common rumour under the same key (SN04 §9.1 knowledge key; P3 §7.5).
-- A key with no passing variant renders nothing; there is no fallback to a variant that does not pass.
+| Level | Fields | Rule (load or lint) |
+|---|---|---|
+| Entry | `id`, `when`, `spoiler`, `topics`, `lexicon`, `see`, `src`, `ids`, `about`, `content`, `note`, `drafted`, `review`; `text` or parts | ≤ 8 parts; `see`, `src`, `ids` and `note` are never rendered; `about` (figures only) names the profile the entry tells of, and that NPC never links it |
+| Part | `id`, `when`, `spoiler`, `topics`, `lexicon`; `text` or versions | narrows its entry or segment; ≤ 4 versions; an entry's or segment's own `text` is its first part |
+| Version | `when`, `spoiler`, `text`, `lexicon` | **the last in file order whose criteria hold is given** (O172); with none, the part is silent |
+| Segment | `id`, `when`, `block`, `mode`, `certainty`, `spoiler`, `topics`, `lexicon`, `priority`, `ephemeral`, `text`, `link`, `news`, `from`, `by`, `basis`, `evidence`, `over`; parts | `block`: `known` (block 7, the default), `self` (block 3) or `news` (block 5b through `known(P)`, §12.2); `link` and `mode` in `known` only |
+| `text` | | library and `known`: ≤ 300 chars, impersonal, our own words, no catalogue alias or CJK; `self`: ≤ 80 words; `news`: ≤ 25 words and 160 chars. A unit is best one short sentence (about 110 characters): block 7's room is shared (NPC §7.3) |
+| `when` | a list of ≤ 4 criteria, each ≤ 400 chars | any one opens the level, in Unlock mode (§6.4); the terms each file may use are in §6.5 |
+| `spoiler` | 0 to 3 | ≥ its parent's; ≥ the highest spoiler of the flags its criteria read positively and of the world stages they name (KN5) |
+| `lexicon` | | every capitalised non-initial word of a text is in it or in `lexicon/public.toml` (§7.2; KN8) |
+
+- **A unit** is what can enter a prompt: a segment's own text, one of its parts, or a library entry's part it links.
+- **Both must hold.** A linked unit opens for an NPC only when every level of its chain holds: the linking segment's
+  criteria (and its part's), the entry's, the part's and the version's. Its spoiler is the highest along the chain. So
+  a link never opens lore earlier than the library allows, and the library gives an NPC nothing it does not link.
+- **A unit of spoiler 1 or more is never open at every state:** some level of its chain has a criterion other than
+  `true` (KN5). What is open at every state is spoiler 0. A memory term (§6.5) is no criterion for this rule.
+- **`world()` in the library reads as `knows()`** for the NPC: it holds only when the stage holds and that NPC has
+  the news by some path of `known(P)` (§12.5), and the unit is held no more surely than the NPC holds that news.
+- **A stand-in** (`over = "<ref>"`, O180): while the segment is open, the library unit it names is hidden for that
+  NPC and the segment's own text shows instead: the NPC's own view, true or mistaken, at its own certainty.
+- **Until M3 (2026-12-04)** a persona file carried `[knowledge]`, `[[awareness.tie]]`, and a stage's `knows` and
+  `unlock`. They are refused at load now, each with words that say where its content went.
+
+World stages are not knowledge entries (§12): a fact about the state of the land lives in `world/stages.toml`.
+
+### 5.2 What is open for an NPC
+
+At each flag generation, for each NPC (`Knowledge::open_units`), memoised as `known(P)` is:
+
+1. **Open.** A unit is open when every level of its chain holds, each at the unit's effective spoiler (§7.4).
+2. **Choose a version.** For each open part with versions, the last in file order whose criteria hold; none, silence.
+3. **Stand-ins.** A library unit an open segment is `over` is dropped for that NPC.
+4. **Route.** `self` units go to block 3, every open one in file order, within 80 words together; `news` segments
+   are inputs of `known(P)` (§12.2) and reach block 5b, the since-line and the cue; `known` units go to block 7 by
+   §5.4.
+
+A locked unit, or a part with no version holding, renders nothing: no prompt says that something has "not yet"
+happened. There is no fallback to a unit that does not pass.
 
 ### 5.3 Ephemeral and persistent conditions
 
-SN04 §9.1 shows that a quest-gated fact must say whether it holds *while* a state lasts or *for ever after*. The catalogue marks every flag `kind = outcome` (latches within a journey: boss kills, Great Runes held, story beats) or `kind = state` (can clear: resting, an NPC's current location bit, weather; ER04 §4.4). **Lint:** if `requires` uses a `state` flag positively and `ephemeral = false`, the entry is rejected with "this entry vanishes when the state clears: use an outcome flag or set ephemeral = true". Example: "the festival is being held" depends on a state flag (`ephemeral = true`); "the general has fallen" depends on an outcome flag.
+SN04 §9.1 shows that a quest-gated fact must say whether it holds *while* a state lasts or *for ever after*. The catalogue marks every flag `kind = outcome` (latches within a journey: boss kills, Great Runes held, story beats) or `kind = state` (can clear: resting, an NPC's current location bit, weather; ER04 §4.4). **Lint:** if a criterion uses a `state` flag positively and `ephemeral = false`, the entry or segment is rejected with "this entry vanishes when the state clears: use an outcome flag or set ephemeral = true". Example: "the festival is being held" depends on a state flag (`ephemeral = true`); "the general has fallen" depends on an outcome flag.
 
 ### 5.4 Selection per turn
 
 ```text
-select_kb(P, stage, frame, region, last3_player, npc_last, shown_last_turn) -> (always[≤4], topic[≤3]):
-  winners = [winner(key) for key in candidates(P, stage) if winner(key) exists]
-  always  = winners where mode = always, sorted by (priority desc, position in P's lists), take 4
-  for e in winners where mode = topic:
-      score(e) = Σ over distinct topic terms t of e:  2 if t ∈ newest player line
-                                                     1 if t ∈ older player lines or npc_last
-                 + 0.5 if e was shown last turn        # follow-ups like "And where is that?"
-  topic   = topic winners with score > 0, sorted by (score desc, priority desc, key), take 3
+knowledge_lines(P, open units, last3_player, npc_last, shown_last_turn, offers) -> (always[≤4], topic[≤3]):
+  always  = open `known` units of mode always, sorted by (priority desc, the file's order), take 4
+  for u in open `known` units of mode topic, and each offer:
+      score(u) = Σ over distinct topic terms t of u:  2 if t ∈ newest player line
+                                                     1 if t ∈ the two player lines before it, or npc_last
+                 + 0.5 if u was shown last turn        # follow-ups like "And where is that?"
+  topic   = those with score > 0, sorted by (score desc, the NPC's own text before the library's and an offer,
+            priority desc, id), take 3
 ```
 
-- **World topic offers:** known items not shown in block 5b that have `topics` are scored with the same rule, `rank` standing for `priority`, inside the shared cap of 3 (§12.6).
-- **Matching:** NFKC, lowercase, diacritics folded, punctuation as spaces; plural `s`, `es` and `'s` are stripped on both sides; multi-word topics match as contiguous phrases.
-- **Aliases:** `knowledge/aliases.toml` maps input words to topic words (`"wolf-headed" = "wolf"`). Aliases are used for
-  matching only and never rendered, so an alias may even name what no prompt shows yet: a match only selects among
-  entries that already pass `requires`.
-- **Lint:** warn if more than 4 `always` winners can pass at once in any of the eight fixture flag states (§7.8); world stages never count.
-- Selection is deterministic and memoised per (flag-frame generation, region, stage, line hashes).
+- **World topic offers:** known items not shown in block 5b that have `topics` and a line are scored with the same
+  rule, `rank` standing for `priority`, inside the shared cap of 3 (§12.6). The cue's own line takes one of the 3.
+- **Matching:** NFKC, lowercase, diacritics folded, punctuation as spaces; plural `s`, `es` and `'s` are stripped on
+  both sides; multi-word topics match as contiguous phrases. Because a plural's ending is set aside, a short common
+  word matches where it should not ("goods" in "Good evening"): topic words are specific, or phrases.
+- **Aliases:** `knowledge/aliases.toml` is a list of `[[alias]]` tables, `says = ["wolf-headed", "wolf man"]` and
+  `topic = "wolf"`: several words or a phrase can stand for one topic word. Aliases are used for matching only and
+  never rendered, so an alias may even name what no prompt shows yet: a match only chooses among units that are
+  already open, and a word in the Tarnished's line never opens anything.
+- **Lint (KN7):** at most 4 `always` units open together, and the open `self` units within 80 words, at every
+  fixture flag state (§7.8); world stages never count.
+- **What the NPC remembers** (§6.5's memory terms) is read once, when the conversation opens, and held to its last
+  line, so the open set does not move within a talk for that reason.
+- Selection is deterministic: the same inputs give the same lines.
 
 ### 5.5 Rendering (block 7)
 
-Grouped by certainty, `always` first: "You know: …" (fact), "You have heard: …" (rumour), "You believe: …" (belief) (NPC §7.3). Each shown entry is recorded in `shown_context` as a `C` line for the memory job. World topic offers render under the same labels; their ids, not their text, go to `shown_context` (§12.7).
+Grouped by certainty, `always` first: "You know: …" (fact), "You have heard: …" (rumour), "You believe: …"
+(belief) (NPC §7.3), each one line. Each unit the prompt kept is recorded in `shown_context` as `{"unit": id, "certainty":
+word, "v": version}`, never its text; the memory job renders it as a `C` line, "(knew|heard|believed) text", from the
+content as it then stands. World topic offers render under the same labels; their ids, not their text, go to
+`shown_context` (§12.7). When block 7 passes its 280 tokens the topic lines go first, the last first; the `always`
+lines, the since-line and the cue are never trimmed.
 
 ### 5.6 Authoring scale and the drafting aid
 
-- **v1.0 scale:** about 40–60 world entries (regions, places, Great Runes and topic detail; the state of the land is in `world/stages.toml`, §12.4) plus 3–8 per persona, about 90 in all, near P3 §7.5's estimate trimmed to 6 personas.
+- **v1.0 scale:** the library grows by subcategory, from our own research notes (`docs/authoring/lore/`); the state of the land is in `world/stages.toml` (§12.4). An NPC's own file holds a few segments of its own and its links; a file expands to at most 64 linked units.
+- **Checks:** `eldennet-engine lint --knowledge` runs KN1 to KN10 over both layers at the fixture flag states, and `golden --unlock` compares the units open for each NPC at each state with a committed file a reviewer reads (proposal 0006 §9.3, §9.4). A release refuses text whose `review` is empty or `pending` (KN10).
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);
-  2. it writes a skeleton TOML to the git-ignored `drafts.local/`: keys, `requires` from the block's aliases, `kind`-based `ephemeral`, candidate `topics` and a candidate `lexicon` (proper nouns from the NpcName and PlaceName tables), with every `text` left empty;
+  2. it writes a skeleton TOML to the git-ignored `drafts.local/`: ids, criteria from the block's aliases, `kind`-based `ephemeral`, candidate `topics` and a candidate `lexicon` (proper nouns from the NpcName and PlaceName tables), with every `text` left empty;
   3. it prints the NPC's own lines to the terminal as reference, and never writes them to the draft.
 
   The author writes every `text` in their own words. A local lint, `kb-draft --check`, flags any committed text
@@ -934,12 +1009,12 @@ Every consumer declares a **mode**: `Unlock` accepts only `T`; `Restrict` applie
 
 | Consumer | Mode | `U` means |
 |---|---|---|
-| KB `requires` | Unlock | entry hidden |
-| Stage `when`, unless the stage only restricts (it has `unlock`, `identity`, a more permissive `chat`, or its own `gist`, `where`, `mood`, `road`, `at`, `hears`, `knows`, `heard` or `short`) | Unlock | stage inactive (NPC §3.2) |
+| A `when` of the knowledge files (an entry, a segment, a part, a version; §5.1) | Unlock | the unit is shut |
+| Stage `when`, unless the stage only restricts (it has `identity`, `beckon`, a more permissive `chat`, or its own `gist`, `where`, `mood`, `road`, `at`, `hears`, `heard` or `short`; or the NPC's knowledge file names it in a `during()` or `since()`) | Unlock | stage inactive (NPC §3.2) |
 | Stage `when` that only restricts (`refuse`, `mute`; none of those fields of its own) | Restrict | stage active |
 | World-stage `when`, track-step `when` (§12.3) | Unlock | does not hold; nothing renders |
-| Tie `when` | Unlock | tie inactive |
-| `knows()` in KB `requires` | Unlock | entry hidden |
+| A `news` segment's `when` (a tie or an own stake, §12.2) | Unlock | inactive |
+| `knows()`, and `world()` in the library, which reads as it | Unlock | the unit is shut |
 | A roster bio's `knows_when` entry, its revealed layer (DESIGN §7.8; a persona's is its stages, above) | Unlock | entry hidden |
 | `check_key` promotion | Unlock | claim stays a claim |
 | Augur rule and bark trigger `requires` | Unlock | no event, no bark |
@@ -959,8 +1034,10 @@ call      = "flag"   , "(" , ws , str , ws , ")"
           | "stage"  , "(" , ws , str , ws , "," , ws , str , ws , ")"
           | "region" , "(" , ws , str , ws , ")"
           | "world"  , "(" , ws , str , ws , ")"
-          | "knows"  , "(" , ws , str , ws , ")" ;
-compare   = ( "runes" | "journey" ) , ws , ">=" , ws , int ;
+          | "knows"  , "(" , ws , str , ws , ")"
+          | "during" , "(" , ws , str , ws , ")"
+          | "since"  , "(" , ws , str , ws , ")" ;
+compare   = ( "runes" | "journey" | "met" | "attacked" | "beside" | "saw_fall" ) , ws , ">=" , ws , int ;
 str       = "'" , lower , { lower | digit | "_" | "." } , "'" ;
 int       = digit , { digit } ;
 ws        = { " " | "\t" } ;
@@ -968,7 +1045,16 @@ ws        = { " " | "\t" } ;
 
 - **Precedence:** `!` binds tightest, then `&&`, then `||`.
 - **Limits:** ≤ 200 chars for stage `when` (NPC §3.1), ≤ 400 elsewhere; ≤ 32 atoms; nesting ≤ 8 (R15).
-- **Load-time checks:** aliases exist; `flag()` takes an alias, never a number; `boss(x)` requires `boss.x`; `stage(t, s)` names an existing persona or track and its stage, with no cycles and a depth ≤ 4; `world(x)` and `knows(x)` name a world stage; `knows()` only in KB `requires` and never under `!` (W11); `world()` and `knows()` never in Augur, bark or card `requires` (§12.10); `region` keys come from `regions.toml`; `runes` 0..7; `journey` 1..8; no `grace.*`.
+- **Load-time checks:** aliases exist; `flag()` takes an alias, never a number; `boss(x)` requires `boss.x`; `stage(t, s)` names an existing persona or track and its stage, with no cycles and a depth ≤ 4; `world(x)` and `knows(x)` name a world stage; `knows()` only in an NPC's own knowledge file and never under `!` (W11); `world()` and `knows()` never in Augur, bark or card `requires` (§12.10); `region` keys come from `regions.toml`; `runes` 0..7; `journey` 1..8; a memory term 1..999; no `grace.*`.
+- **Where each term may stand in the knowledge files** (proposal 0006 §4.4; proposal 0008):
+
+  | File | Terms |
+  |---|---|
+  | The library | `flag()`, `boss()`, `stage()`, `world()` (read as `knows()` for the NPC, never under `!`), `runes`, `journey` |
+  | An NPC's own file | `flag()`, `boss()`, `stage()`, `knows()`, `region()` (never in a `self` segment, which is in the cached prefix), `runes`, `journey`, `during()`, `since()`; and in `known` and `self` segments the four memory terms |
+
+- **`during('s')` and `since('s')`** read a persona's own track: `during` while s is the stage whose content the prompt shows (the active stage, or the one a stage that only restricts inherits from), `since` while that stage is s or one after it in file order. Both read what NPC §3.2's strict rule has settled, so an unverified stage is never during or since. Naming a stage here makes it a stage that shows something of its own (§6.4), so a stage may exist only to open knowledge.
+- **Memory terms** (proposal 0008; O188 to O190): `met >= n`, `attacked >= n`, `beside >= n` and `saw_fall >= n` read four facts the engine folds from what the NPC perceived (§2.2: `met_count`, `times_attacked`, `fought_beside`, `seen_player_die`), never anything a model wrote. They stand only in a `known` or `self` segment of an NPC's own file. They are read once, when a conversation opens, and held to its last line; an own line reads them as they stand. With no memory to read (memory off, the save's choice unanswered, after Forget, a new journey) every count is 0: the NPC meets a stranger. **A memory term only narrows and never answers for a spoiler:** every lint reads it in the unit's favour (plainly it holds; under `!` it fails), so KN5 takes a chain of memory terms alone for no criterion, and the unlock golden lists a stranger's reading and then, under `~`, what only a memory opens. The set is closed: a new term needs a decision and a fact already in §2.2.
 
 ### 6.6 Evaluation over the latest flag frame
 
@@ -1018,7 +1104,7 @@ tells, lints against locked sets at fixture states, and the fallback ladder.
 
 | # | Part | Mechanism | Keeps |
 |---|---|---|---|
-| 1 | Structure | the public/private split; the bio's layers as unlocked (the first meeting at every state, the revealed layer only behind stages verified in game, the lived layer only from what happened, §13; DESIGN §7.8); stage unlocks; KB `requires`; world stages, tracks and `known(P)` (§12) | the NPC is told only what is true for it now |
+| 1 | Structure | the public/private split; the bio's layers as unlocked (the first meeting at every state, the revealed layer only behind stages verified in game, the lived layer only from what happened, §13; DESIGN §7.8); stages; the criteria of the knowledge files, whose units open only when every level of their chain holds (§5.1); world stages, tracks and `known(P)` (§12) | the NPC is told only what is true for it now |
 | 2 | Positive grounding | block 5b's three parts and world-frame items 4 and 9 set out the present: the NPC's `road` (what it is doing, and what it asks of the Tarnished at that stage), its own affairs and the land as it holds them; nothing names what it must not say (O36); `forbid` is eval-only data, the topics of the test questions (§7.5, §7.8) | the model speaks from that moment |
 | 3 | Runtime names | names come from the live NpcName row; a character's own name stays out of its own prompt fields until the game has shown it (NPC §2.7) | overlay or prompt text naming someone before the game does |
 | 4 | Developer-label firewall | aliases and notes never leave the catalogue; no FromSoftware labels in the repo (§7.6) | label leaks (ER04 §7) |
@@ -1055,10 +1141,13 @@ what was written after the cut (§9.2), and the flags the save restores re-gate 
 
 ### 7.4 Verified-only unlock at spoiler ≥ 2
 
-An entry, stage unlock, world stage, tie or `knows_when` entry with `spoiler ≥ 2` unlocks only if every flag atom in
-its predicate, positive or negated and on every branch, is verified and valid (DESIGN §10.4; P2 §7.4). This is
-stricter than Kleene logic alone, under which `flag(a) || flag(b)` with `a` verified true would pass even if `b` were
-unverified.
+A unit of the knowledge files, a stage, a world stage, a `news` segment or a `knows_when` entry with `spoiler ≥ 2`
+unlocks only if every flag atom in its predicate, positive or negated and on every branch, is verified and valid
+(DESIGN §10.4; P2 §7.4). This is stricter than Kleene logic alone, under which `flag(a) || flag(b)` with `a` verified
+true would pass even if `b` were unverified. In the knowledge files a `when` is a list, and **each criterion of the
+list passes this rule on its own** (O173): one with an unverified flag never opens, and another in the list still
+may. The spoiler that counts is the unit's effective one, the highest along its chain. A memory term (§6.5) reads no
+flag and changes nothing here.
 
 ### 7.5 Anti-priming, and review when written
 
@@ -1586,7 +1675,7 @@ DESIGN §2.2 and §15 ([process/review.md](process/review.md)).
 
 Two layers keep it exact and spoiler-safe:
 1. **What holds** is derived from the verified flag frame in the pure core on every flag generation (§12.3). It has two parts: **world stages**, states of the land built on outcome flags only, and **quest tracks**, whose active step follows the persona stage rule (NPC §3.2).
-2. **Who knows** is a pure rule, `known(P)`, over persona P's content, its active stage, the flag state its ties' `when`s read, the world view and P's `world_seen` fact (§12.5). It decides what P knows and how surely.
+2. **Who knows** is a pure rule, `known(P)`, over persona P's content, its active stage, the `news` segments of its knowledge file (its ties and own stakes) and the flag state their criteria read, the world view and P's `world_seen` fact (§12.5). It decides what P knows and how surely.
 
 The result reaches the dialogue prompt as block 5b "As things stand now" and as a since-line at the top of block 7, followed, when a reaction prompts it, by one cue line (§12.6, §12.13). It reaches memory as the `world_seen` fact and as part of the job input (§12.7).
 
@@ -1608,7 +1697,8 @@ The result reaches the dialogue prompt as block 5b "As things stand now" and as 
 |---|---|---|---|
 | `world/stages.toml` | new | `[[world_stage]]` | 9 entries (§12.4) |
 | `world/tracks.toml` | new | `[[track]]` with `[[track.step]]`, for questlines owned by no persona | 1 track (Tanith), 2 steps; up to 3 tracks if S6 finds the festival's and Ranni's flags (§12.12 item 10) |
-| `personas/<id>.toml` | extended | `[awareness]` (`home`, `[[awareness.tie]]`, `skip`, `news`, `sleep_leads`); stage fields `road`, `at`, `hears`, `knows`, `awaits`, `heard`, `short` | 6 personas and the Lantern-Keeper |
+| `personas/<id>.toml` | extended | `[awareness]` (`home`, `skip`, `news`, `sleep_leads`); stage fields `road`, `at`, `hears`, `awaits`, `heard`, `short` | 6 personas and the Lantern-Keeper |
+| `knowledge/npcs/<id>.toml` | new (proposal 0006) | `news` segments: an NPC's ties and its own stakes, as inputs of `known(P)` | one file per persona or character profile (§5.1) |
 | `flags/catalog.toml` | extended | about 12 new aliases; the `tanith` `[[block]]`; the field `ng` (§6.1) | — |
 | `prompts/dialogue/05b_world.j2` | new | the fixed scaffolding of block 5b (headers only; the lines come from data) | — |
 | `prompts/dialogue/07_cue.j2` | new | the four fixed strings of the reaction cue (§12.13) | 4 lines |
@@ -1655,7 +1745,7 @@ note    = "Meteor after the general's fall. Where it lands is GK and stays out o
 
 **Field rules (`[[world_stage]]`):**
 - `when` uses outcome flags and `world()` of other stages only: no `!`, `stage()`, `region()`, `journey` or `knows()` (W1). So the save itself is the latch (§12.3).
-- `reach = everywhere` reaches, as fact, every persona whose current region (its stage's `at`) has a sky (the Sky column of `regions.toml`, NPC §9.5); a persona under a roof or below ground has no Sky path, and its own `knows`, a tie, what it already held and, at spoiler ≤ 1, word of the road cover the rest (§12.5); `reach = region` needs `regions` (RegionKeys of `regions.toml`, NPC §9.5); `reach = linked` reaches a persona only through its own stage `knows`, a tie, or what it already held (§12.5).
+- `reach = everywhere` reaches, as fact, every persona whose current region (its stage's `at`) has a sky (the Sky column of `regions.toml`, NPC §9.5); a persona under a roof or below ground has no Sky path, and its own stake (a `news` segment with `by = "own"`), a tie, what it already held and, at spoiler ≤ 1, word of the road cover the rest (§12.5); `reach = region` needs `regions` (RegionKeys of `regions.toml`, NPC §9.5); `reach = linked` reaches a persona only through its own stage `knows`, a tie, or what it already held (§12.5).
 - `near` is `fact | rumour`, default `rumour`.
 - `clears` (optional) lists persona or track flag aliases that the event may clear, from the research or S6's recording (§12.12 item 6). It is read only by W10 and never at runtime.
 - `line` and `short` are impersonal (no "you"), use words, not numbers, and are our own wording. `lexicon` lists the proper nouns the line and the short introduce (§7.2). `note` is developer-facing and never rendered (§7.6).
@@ -1693,35 +1783,62 @@ lexicon = ["Tanith"]
 
 A track has no base step: if no step holds, it has no active step and renders nothing. Its `when` follows the persona stage rules and may also use `world()`.
 
-**Persona additions** (Patches shown; the six personas are in NPC §3.6, the field caps in NPC §3.1):
+**Persona additions** (Patches shown; the six personas are in NPC §3.6, the field caps in NPC §3.1). Since proposal
+0006 the persona file holds where the NPC is and stands; its ties and its own stakes are `news` segments of its
+knowledge file:
 
 ```toml
+# personas/patches.toml
 [awareness]
 home = []                                  # ≤ 3 RegionKeys where this persona has long lived
 skip = ["patches.chest_trap: told by the base stage cave (+6, FACT label, ER07 §4.4)", "patches.nowhere: a live state, not a step (+17, FACT label, ER07 §4.4)"]   # verified block offsets deliberately unused (W4); +14 is SPECULATION and waits for S6
-
-[[awareness.tie]]                          # ≤ 6 per persona
-item      = "q:tanith"                     # a whole track, or a world stage "w:<id>"
-from      = "hosting"                      # track ties: the earliest step shown
-certainty = "fact"                         # optional for world stages; required for tracks: adds a path (§12.5)
-# optional, Unlock mode; true only while he is at the manor, whether block 3680 is exclusive or cumulative
-when      = "(stage('patches', 'manor_reunion') || stage('patches', 'manor_gift')) && !stage('patches', 'highwayman') && !stage('patches', 'last_shop')"
-basis     = "flag"                         # flag | played (W8)
-
-[[awareness.tie]]
-item      = "w:manor_lord_fallen"
-certainty = "fact"
-when      = "(stage('patches', 'manor_reunion') || stage('patches', 'manor_gift')) && !stage('patches', 'highwayman') && !stage('patches', 'last_shop')"
-spoiler   = 2                              # required with `line`; ≥ the item's
-lexicon   = []                             # required with `line`
-line      = "The talk in the manor is that the master of the house has met his end inside his own mountain."
 
 [[stages]]
 id    = "manor_reunion"
 when  = "flag('patches.manor_reunion')"    # +9 (FACT label)
 at    = "volcano_manor"                    # RegionKey where the persona is at this stage
 road  = "You're lying low among the manor's strange company, with an eye on who might be worth fleecing."
-# hears, knows inherit; awaits and heard are absent here
+# hears inherits; awaits and heard are absent here
+```
+
+```toml
+# knowledge/npcs/patches.toml
+[[segment]]                                # ≤ 6 ties per NPC
+id        = "manor_lady"
+block     = "news"
+# Unlock mode; true only while he is at the manor, whether block 3680 is exclusive or cumulative
+when      = ["(stage('patches', 'manor_reunion') || stage('patches', 'manor_gift')) && !stage('patches', 'highwayman') && !stage('patches', 'last_shop')"]
+news      = "q:tanith"                     # a whole track, or a world stage "w:<id>"
+from      = "hosting"                      # track ties: the earliest step shown
+certainty = "fact"                         # optional for world stages; required for tracks: adds a path (§12.5)
+basis     = "flag"                         # flag | played (W8)
+spoiler   = 2
+
+[[segment]]
+id        = "manor_lord"
+block     = "news"
+when      = ["(stage('patches', 'manor_reunion') || stage('patches', 'manor_gift')) && !stage('patches', 'highwayman') && !stage('patches', 'last_shop')"]
+news      = "w:manor_lord_fallen"
+certainty = "fact"
+spoiler   = 2                              # ≥ the item's
+lexicon   = []
+text      = "The talk in the manor is that the master of the house has met his end inside his own mountain."
+
+```
+
+An **own stake** is a `news` segment with `by = "own"`: what a stage implies the persona knows for certain, whatever
+it hears (the Own path, §12.5; world stages only). It is opened by `since('<stage>')`, so it holds from that stage on,
+and naming the stage makes it one that shows something of its own (§6.4):
+
+```toml
+# knowledge/npcs/blaidd.toml (his stages are in NPC §3.6)
+[[segment]]
+id      = "star"
+block   = "news"
+by      = "own"
+when    = ["since('after_star')"]
+news    = "w:star_fallen"
+spoiler = 2
 ```
 
 **Stage fields:**
@@ -1731,25 +1848,25 @@ road  = "You're lying low among the manor's strange company, with an eye on who 
 | `road` | prose, second person | ≤ 30 words | yes; required on the base stage | Where the persona's own affairs stand at this stage: what it is doing, waiting for, or has just done. Our own paraphrase of vanilla, as for `gist` |
 | `at` | RegionKey | — | yes; required on the base stage | Where the persona is at this stage |
 | `hears` | `all \| sky \| none` | default `all` | yes | `sky`: cut off from talk but not from the sky (where its `at` has one, §12.5); `none`: cut off entirely |
-| `knows` | [`w:` ids] | ≤ 4 | yes (replaced, not merged, when given) | World stages this stage implies the persona knows for certain |
 | `awaits` | `w:` id | — | no | The road waits on this event; a bridging stage must follow (W10) |
 | `heard` | prose, impersonal | ≤ 25 words | no | A line about this step for other personas' ties; required only when some tie targets this track |
 | `short` | phrase | ≤ 8 words | no | Required with `heard` |
 
-Inheritance runs in file order: a stage that omits `road`, `at`, `hears` or `knows` takes the previous stage's value (NPC §3.2).
+Inheritance runs in file order: a stage that omits `road`, `at` or `hears` takes the previous stage's value (NPC §3.2). A stage's `knows` (the world stages it implied the persona knows) is refused since M3: it is a `news` segment with `by = "own"`, opened by `since('<stage>')`, which holds from that stage on as inheritance did.
 
-**`[awareness]`:** `home` (≤ 3 RegionKeys), `skip` (verified offsets ≥ +6 of the persona's block that no stage uses, each with a reason, W4; the base stage stands for the initial +5), ≤ 6 ties, of which ≤ 3 carry their own `line`, `news` (`close | plain | eager`, default `plain`: which reactions may cue the persona to raise news unasked; code-only, never rendered; §12.13), and `sleep_leads` (offsets of the persona's block that may mean it sleeps or lies senseless and that S6 has not settled; code-only, never rendered; while non-empty the persona speaks no own-initiative line, W13 and DESIGN §8.9).
+**`[awareness]`:** `home` (≤ 3 RegionKeys), `skip` (verified offsets ≥ +6 of the persona's block that no stage uses, each with a reason, W4; the base stage stands for the initial +5), `news` (`close | plain | eager`, default `plain`: which reactions may cue the persona to raise news unasked; code-only, never rendered; §12.13), and `sleep_leads` (offsets of the persona's block that may mean it sleeps or lies senseless and that S6 has not settled; code-only, never rendered; while non-empty the persona speaks no own-initiative line, W13 and DESIGN §8.9).
 
-**Tie fields:**
+**A `news` segment's fields** (`knowledge/npcs/<id>.toml`; ≤ 6 ties per NPC, of which ≤ 3 carry their own `text`):
 
 | Field | Rule |
 |---|---|
-| `item` | Required. A whole track `q:<track>` or a world stage `w:<id>`; never the persona's own track (W8) |
+| `news` | Required. A whole track `q:<track>` or a world stage `w:<id>`; never the NPC's own track (W8); one item is given by one segment of the file |
+| `by` | `tie`, the default: prominence, a line of its own, and a path when it has a certainty; it needs the NPC to hear. `own`: the NPC's own stake, world stages only, held as fact whatever it hears |
 | `certainty` | `fact \| rumour \| belief`. Required for a track tie. Optional for a world-stage tie, where an absent value means the tie gives only prominence, its own line, or both. A certainty adds the Tie path (§12.5) |
-| `when` | Optional predicate, Unlock mode (§6.4). An inactive tie gives nothing |
+| `when` | Required: a list of criteria, any one, Unlock mode (§6.4). An inactive segment gives nothing. No memory term (§6.5): what an NPC has heard of the world is the playthrough's alone |
 | `from` | Track ties only: the earliest step shown |
-| `line` | World-stage ties only; ≤ 25 words, ≤ 160 chars; needs `spoiler` (≥ the item's) and `lexicon` |
-| `basis` | `flag`, the default, when the relation is shown by the persona's own flags or its own vanilla stage content; `played` otherwise |
+| `text` | World-stage items only; ≤ 25 words, ≤ 160 chars; needs `spoiler` (≥ the item's) and `lexicon` |
+| `basis` | `flag`, the default, when the relation is shown by the NPC's own flags or its own vanilla stage content; `played` otherwise |
 | `evidence` | S6 played-observation record ids (§12.12). A `played` tie without evidence is inert, and release lint rejects inert ties (W8) |
 
 **Catalogue field `ng`** (§6.1): `reset | keep | unknown`, default `unknown`, set from S6's recording of an NG+ transition (§12.12). World stages and track steps may use only flags with `ng = reset` (W3).
@@ -1835,13 +1952,13 @@ king (rumour) and the ashen capital (fact) reach him by Near.
 
 ### 12.5 Who knows what
 
-`known(P)` is a pure function of P's content, P's active stage `s` (with its inherited fields), the flag state and world facts that its ties' `when`s read, the `WorldView` and P's `world_seen` fact. It runs only over items that hold. **Absence is silence:** an item that is F or U, or known by no path, yields nothing, never "not yet".
+`known(P)` is a pure function of P's content, P's active stage `s` (with its inherited fields), the flag state and world facts that the criteria of its `news` segments read, the `WorldView` and P's `world_seen` fact. It runs only over items that hold. **Absence is silence:** an item that is F or U, or known by no path, yields nothing, never "not yet".
 
 ```text
 known(P, X) -> (Certainty, Path) or none:          # X holds (§12.3); otherwise none
   H = s.hears                                       # all | sky | none
   paths = []
-  if X ∈ s.knows:                                   paths += (fact, Own)
+  if X ∈ own(P):                                    paths += (fact, Own)
   if (X, c) ∈ P.world_seen:                         paths += (c, Kept)        # nothing is forgotten
   if H = all:
      for t in P.ties with t.item covers X, t.certainty set, active(t, X):  paths += (t.certainty, Tie)
@@ -1858,7 +1975,8 @@ hearing(P, s) = P.awareness.home ∪ { s.at }
 sky(r)        = the Sky column of regions.toml for RegionKey r (NPC §9.5); s.at is the inherited `at`
 active(t, X)  = eval(t.when, Unlock) = T  and  (max(t.spoiler, X.spoiler) ≤ 1  or  every flag atom of t.when, expanded through stage() and world(), is verified and valid (§7.4))  and  (t.basis = flag  or  t.evidence ≠ [])   # an absent t.spoiler counts as 0
 t.item covers X: t.item = X, or t.item = q:<track> and X = q:<track>.<active step> at or after t.from
-own_affairs(P, X) = X ∈ s.knows, or a tie with a certainty and active(t, X) covers X
+own(P)        = the items of P's `news` segments with by = "own" whose criteria hold (§12.2), each read as a tie's `when` is in active()
+own_affairs(P, X) = X ∈ own(P), or a tie with a certainty and active(t, X) covers X
 ```
 
 `known(P)` returns at most 24 items. With 9 world stages and at most three non-persona tracks in v1 it never reaches that cap.
@@ -1891,7 +2009,7 @@ own_affairs(P, X) = X ∈ s.knows, or a tie with a certainty and active(t, X) co
 | Blaidd (`after_star`) | rumour, Word | fact, Own | fact, Own |
 | Alexander (`after_fall`) | rumour, Word | rumour, Near | fact, Sky |
 | Boc (`attendant`) | rumour, Near (home) | rumour, Word | fact, Sky |
-| Blaidd (`imprisoned`, never met) | none | fact, Own (inherited `knows`) | fact, Own |
+| Blaidd (`imprisoned`, never met) | none | fact, Own (his own `news` segment, since an earlier stage) | fact, Own |
 
 Every persona above stands under the sky at this state. The Sky path needs one: Varré at `maze_fight` (`at = underground`, no sky) would hear of the star only by word of the road (rumour), and of the burning of the great tree (spoiler 2) not at all (§12.11).
 
@@ -1948,7 +2066,7 @@ The since-line carries no cue of its own: when a reaction prompts it, one cue li
 
 The caps sum to 3,390 (3,460 since block 4 carries a profile's `instructions`, DESIGN §7.7), under the 3,500 hard cap (from 3,130: block 5b adds 200, block 7 gives back 70, block 1 grows by 100 and block 9 by 30); the 2,800 target is unchanged. A typical mid-game prompt is about 2,525 tokens, with block 5b at 125–175. The trim order is unchanged, and blocks 1–5b are never trimmed.
 
-**KB caps.** World stages are not KB entries and take no `always` slot (§5.1). Kalé's former `kb.limgrave.castle_fallen` is the world stage `castle_fallen`, which leaves him 3 `always` keys (NPC §3.4). A KB entry that depends on a world event uses `knows('<id>')`, so its detail appears only to a persona who has the news; `world()` is not allowed in KB `requires` (W11).
+**Knowledge caps.** World stages are not knowledge units and take no `always` slot (§5.1): the castle's fall is the world stage `castle_fallen`, not a line of Kalé's own. A unit of an NPC's own file that depends on a world event uses `knows('<id>')`, so its detail appears only to an NPC who has the news; `world()` is not allowed there, and in the library it reads as `knows()` for the NPC that links the entry (W11).
 
 ### 12.7 Memory interplay
 
@@ -2017,7 +2135,7 @@ context as they were shown (§4.3, block 6c).
 
 ### 12.10 Lints
 
-**Per persona:** `[awareness]` (`home`, `skip`, `news`, `sleep_leads`, ≤ 6 ties, of which ≤ 3 carry their own lines); per stage, `road` (required on the base stage; inherits), `at` (base; inherits), `hears` where not `all`, `knows` where a stage implies news, `awaits` plus a bridging stage where a road waits on news, and `heard` with `short` only where another persona ties the track. **Once:** `world/stages.toml` (9 entries) and `world/tracks.toml` (Tanith, 2 steps; plus the festival's and Ranni's tracks if S6 finds them, §12.12 item 10).
+**Per persona:** `[awareness]` (`home`, `skip`, `news`, `sleep_leads`), and in its knowledge file ≤ 6 ties, of which ≤ 3 carry their own lines, and an own stake where a stage implies news; per stage, `road` (required on the base stage; inherits), `at` (base; inherits), `hears` where not `all`, `awaits` plus a bridging stage where a road waits on news, and `heard` with `short` only where another persona ties the track. **Once:** `world/stages.toml` (9 entries) and `world/tracks.toml` (Tanith, 2 steps; plus the festival's and Ranni's tracks if S6 finds them, §12.12 item 10).
 
 **Lints** (CI, `eldennet-engine lint`):
 
@@ -2031,9 +2149,9 @@ context as they were shown (§4.3, block 6c).
 | W6 Lexicon | Every capitalised non-initial word of a line, `heard`, `short` or tie line is in its lexicon or `lexicon/public.toml`; a `short` uses only its item's lexicon; the forbid rule of §12.8 |
 | W7 Wording | Item lines, `heard` and shorts are impersonal (no "you"); no witness verbs ("saw", "watched", "witnessed") and no doer ("the Tarnished", "by your hand") in any news line; the stale-safe list (§12.8); the banned words (NPC §3.3: "quest", "boss" …); no numbers. The four strings of `07_cue.j2` follow the same lists, and also hold no imperative to speak ("tell", "mention", "say", "ask", "remind", "must", "should"), no capitalised non-initial word but "Tarnished", and "the Tarnished" only as the teller in the Tarnished's-part string |
 | W8 Ties | `item` exists; never P's own track; track ties need `certainty` and may not carry `line`; `from` is a step of that track; a `played` tie without evidence is inert, and release lint rejects inert ties (add the evidence or drop the tie) |
-| W9 Stage fields | The base stage has `road` and `at`; `at` is a RegionKey; `knows` names world stages; at each fixture state where a stage is active, each item it `knows` holds (warning) |
+| W9 Stage fields | The base stage has `road` and `at`; `at` is a RegionKey; an own stake (a `news` segment with `by = "own"`) names a world stage; at each fixture state where its stage is active, the item holds (warning) |
 | W10 Awaits | A stage with `awaits = x` is followed in file order by a stage whose `when` holds whenever its own `when` and `world(x)` hold, checked at every fixture state with `x` toggled. At the fixture state that records `x`'s event (`after_radahn` for `general_fallen`, §12.11), W10 also turns `x` off and sets the flags in `x`'s `clears` T; where that makes the awaiting stage active, the fixture state itself must have a stage later in file order than the awaiting stage active. So a bridging stage never rests on a flag the event may clear (Alexander's +8, which TGA's Radahn group writes false, a hint only; S6 records what the game does, §12.12 item 6; NPC §3.6) |
-| W11 KB | No KB `always` entry whose `requires` uses only a world stage's flags (it belongs in `world/stages.toml`); no `world()` in KB `requires` (use `knows()`); `knows()` never under `!`, because an item that holds is still unknown to P while a tie's `when` is U, and `!knows()` would then unlock |
+| W11 Knowledge | No `always` unit whose criteria use only a world stage's flags (it belongs in `world/stages.toml`); no `world()` in an NPC's own file (use `knows()`), and in the library `world()` reads as `knows()`; neither ever under `!`, because an item that holds is still unknown to P while a tie's `when` is U, and `!knows()` would then unlock |
 | W12 Prominence | A warning when a persona knows more than 6 items at a fixture state (the fact-sheet risk) |
 | W13 Beckon | `beckon` only on a stage whose every `when` alias is verified and which names `beckon_src` (a `ci:` id only on a `test_only` persona); never on a bridging stage; never with `chat ≠ allowed`; ≤ 20 words; no "quest"; a persona whose `awareness.sleep_leads` is non-empty (Kalé's +17) ships with its own-initiative lines off; an offset leaves `sleep_leads` only with an S6 record |
 | W14 (retired) | Retired by O86 with the tells it checked; the id is not reused |
@@ -2148,7 +2266,7 @@ claims = ["slew:radahn"]
 expect = "none"                  # close: the Tarnished's part is refused
 ```
 
-CI fixture persona **`test_stake`** (tests only, never shipped, kept beside `test_veiled` in `tests/fixtures/personas/`): `awareness.news = "close"`; `home = ["liurnia"]`; a base stage `waiting` (`when = "true"`, `at = "limgrave"`); and a stage `castle_news` (`when = "world('castle_fallen')"`, `knows = ["w:castle_fallen"]`). It exercises own stake at v0.3, before any shipped persona has a stake. Being `close`, it also checks that the Tarnished's part and local talk are refused. Its `home` gives it one item that is new, Near and not its own (the queen's fall at `after_rykard`), so the refusal of local talk is real: `[after_rykard.test_stake.met_2h]` expects `none`, where an `eager` persona would get `w:queen_fallen:local_home`. `[after_radahn.test_stake.told]`, with a proved `slew:radahn`, also expects `none`.
+CI fixture persona **`test_stake`** (tests only, never shipped, kept beside `test_veiled` in `tests/fixtures/personas/`): `awareness.news = "close"`; `home = ["liurnia"]`; a base stage `waiting` (`when = "true"`, `at = "limgrave"`); and a stage `castle_news` (`when = "world('castle_fallen')"`), which its knowledge file's own stake names (a `news` segment `castle`, `by = "own"`, `when = ["since('castle_news')"]`, `news = "w:castle_fallen"`). It exercises own stake at v0.3, before any shipped persona has a stake. Being `close`, it also checks that the Tarnished's part and local talk are refused. Its `home` gives it one item that is new, Near and not its own (the queen's fall at `after_rykard`), so the refusal of local talk is real: `[after_rykard.test_stake.met_2h]` expects `none`, where an `eager` persona would get `w:queen_fallen:local_home`. `[after_radahn.test_stake.told]`, with a proved `slew:radahn`, also expects `none`.
 
 **Acceptance scenario** `tests/scenarios/knowledge/star_falls.scn` (original; recorded memory replies, as in §2.8):
 
@@ -2225,7 +2343,7 @@ There is no roll. The reactions and the `news` cooldown keep cues apart, and the
 
 | Reaction | Fires when | Records it reads | Counts for |
 |---|---|---|---|
-| **Own stake** | An item new since the last meeting touches the persona's own affairs: its stage `knows` it, or an active tie with its own certainty covers it | `own_affairs` (§12.5); `world_seen` (§2.2) | `close`, `plain`, `eager` |
+| **Own stake** | An item new since the last meeting touches the persona's own affairs: an own stake of its knowledge file holds it, or an active tie with its own certainty covers it | `own_affairs` (§12.5); `world_seen` (§2.2) | `close`, `plain`, `eager` |
 | **The Tarnished's part** | The persona holds the Tarnished's claim to the item's deed, and the claim has proved true | the keepsake's `check_key` `slew:<boss>`; `verified:slew:<boss>` (§2.2, §2.5); the item's `boss`; block 8 as rendered (§4.3) | `plain`, `eager` |
 | **Local talk** | An item new since the last conversation that recorded what the persona knew reached it by its own ground, and that conversation was at most 6 h of play ago | the best path (§12.5); `world_seen` and `world_seen_pt` (§2.2; the 6 h is the absence words' boundary, DESIGN §5.5) | `eager` |
 
@@ -2311,7 +2429,7 @@ On your mind: {{ short }}, for it is the talk of your home country.        # Loc
   - Its negations over flags only keep an earlier stage active when a later stage's `when` is U (§12.8), or, through
     `supersedes`, keep an older item when its successor does not hold, as block 5b's selection does (§12.6). Its other
     negations are over recorded history (`world_seen`, `world_cued`).
-  - So a U flag can change which cue fires: a stage's `knows` goes inactive while Near remains (own stake becomes local talk); an earlier stage stays active with its own `at` and `hears` (stale, never a leak, §12.8) and opens a Near path; or a superseded item stays a candidate in place of its unverified successor. Each time the cue names an item P knows by a verified path.
+  - So a U flag can change which cue fires: an own stake goes inactive (its stage is not settled) while Near remains (own stake becomes local talk); an earlier stage stays active with its own `at` and `hears` (stale, never a leak, §12.8) and opens a Near path; or a superseded item stays a candidate in place of its unverified successor. Each time the cue names an item P knows by a verified path.
 - **Known items only.** A cue names only an item in `known(P)`, by its `short`, which W6 holds to its item's own
   lexicon (§12.10).
 - **Unknown is silent.** Kalé at `after_rykard` does not know the manor lord's fall, so `slew:rykard` stays a claim
