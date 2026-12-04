@@ -1,4 +1,5 @@
-{# Block 2, identity (NPC §7.3): who the persona is, as a stranger would see it; part of cache B. At most 120 tokens. #}
+{# Block 2, identity (NPC §7.3): who the persona is, as a stranger would see it; part of cache B. At most 120 tokens.
+   A title is kept apart from the name (O196): the clause says which is which, and leaves the speaker free to use it. #}
 [ system ]
 Who you are:
-{% if empty(persona.identity) %}You are {{ name }}.{% else %}{{ persona.identity }}{% endif %}{% if not empty(persona.role) %} Others see you as {{ persona.role }}.{% endif %}{% if not empty(persona.summary) %} {{ persona.summary }}{% endif %}{% if not empty(persona.appearance) %} {{ persona.appearance }}{% endif %}
+{% if empty(persona.identity) %}You are {{ name }}.{% else %}{{ persona.identity }}{% endif %}{% if not empty(persona.title) %} Your title, {{ persona.title }}, is not part of your name: use it or just give your name.{% endif %}{% if not empty(persona.role) %} Others see you as {{ persona.role }}.{% endif %}{% if not empty(persona.summary) %} {{ persona.summary }}{% endif %}{% if not empty(persona.appearance) %} {{ persona.appearance }}{% endif %}

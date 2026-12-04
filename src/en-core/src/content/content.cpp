@@ -97,12 +97,13 @@ constexpr std::array<Field, 23> kStage = {
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kVoiceSpec{kVoice},
     kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion}, kSeedSpec{kSeed};
-constexpr std::array<Field, 21> kPersona = {
+constexpr std::array<Field, 22> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
     text("review", 0, 64),        // and its review record: a review's id, or "pending" until the owner's review
     required(text("display_name_fallback", 0, 32)),
+    text("title", 0, 48),  // O196: a title, never part of the name; block 2 tells the model which is which
     required(choice("register", kRegisters)),
     integer("reply_words_max", 10, 60),
     list("address_forms", 0, 3, 3),
@@ -345,6 +346,7 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     if (!known) errors.add(file.path, line_of(*t["private"]["honesty"].node()), "private.honesty: must start with truthful, guarded or liar");
   }
   p.display_name_fallback = t["display_name_fallback"].value_or(std::string());
+  p.title = t["title"].value_or(std::string());  // optional: empty means none (O196)
   p.reg = enum_of<Register>(t["register"].value_or(std::string()), kRegisters, Register::Formal);
   p.reply_words_max = static_cast<std::uint8_t>(t["reply_words_max"].value_or(std::int64_t{40}));
   p.address_forms = strings_at(t, "address_forms");

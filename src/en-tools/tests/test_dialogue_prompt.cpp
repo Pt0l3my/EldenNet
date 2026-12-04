@@ -113,6 +113,36 @@ TEST_CASE("every fixture renders as its golden file says, byte for byte") {
   }
 }
 
+TEST_CASE("O196: block 2 tells the model a title is no part of the name, and only when the persona has one") {
+  const auto prompt = shipped();
+  // The fixture's invented persona has no title: block 2 is as its golden holds it.
+  const tools::PromptFixture plain = fixture("first_meeting");
+  REQUIRE_FALSE(plain.record.contains("title"));
+  auto a = prompt->render(plain.context());
+  REQUIRE(a);
+  CHECK(a->messages[0].joined().find("Who you are:\nYou are Ysolde of the Weir. Others see you as") !=
+        std::string::npos);
+  CHECK(a->messages[0].joined().find("title") == std::string::npos);
+  // With an invented title, and the name alone: the clause follows the name, before the role.
+  tools::PromptFixture titled = fixture("first_meeting");
+  titled.record["title"] = "the Weir-Warden";
+  titled.name = "Ysolde";
+  auto b = prompt->render(titled.context());
+  REQUIRE(b);
+  CHECK(b->messages[0].joined().find("Who you are:\nYou are Ysolde. Your title, the Weir-Warden, is not part of your "
+                                     "name: use it or just give your name. Others see you as") != std::string::npos);
+  // Blocks 1, 3, 4 and 5 do not move with it.
+  CHECK(b->messages[0].parts[0] == a->messages[0].parts[0]);
+  const std::string after_a = a->messages[0].parts[1].text.substr(a->messages[0].parts[1].text.find("\n\n", 2));
+  const std::string after_b = b->messages[0].parts[1].text.substr(b->messages[0].parts[1].text.find("\n\n", 2));
+  CHECK(after_a == after_b);
+  // An empty title is none.
+  titled.record["title"] = "";
+  auto c = prompt->render(titled.context());
+  REQUIRE(c);
+  CHECK(c->messages[0].joined().find("title") == std::string::npos);
+}
+
 TEST_CASE("the Tarnished's words enter quoted, and a record's markers and braces stay text") {
   const auto prompt = shipped();
   tools::PromptFixture f = fixture("first_meeting");

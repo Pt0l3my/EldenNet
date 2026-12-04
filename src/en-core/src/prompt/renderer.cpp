@@ -221,6 +221,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   Reader r(*context.record, persona);
   json p;
   p["identity"] = r.text("stage.identity");
+  p["title"] = r.text("title", true);  // O196: block 2 tells the model it is a title, not part of the name
   p["role"] = r.text("public.role", true);
   p["summary"] = r.text("public.summary");
   p["appearance"] = r.text("public.appearance");

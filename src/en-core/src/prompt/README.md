@@ -19,6 +19,7 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | Field | Into |
 |---|---|
 | `register` (default `formal`), `pronouns` (default `they`), `reply_words_max` (default 40, clamped to 10–60) | `register`, `pronoun`, `possessive`, `words_max` |
+| `title` (optional: a title kept apart from the name, O196; block 2 says so only when it is set) | `persona.title` |
 | `public.role`, `public.summary`, `public.appearance` | `persona.role`, `.summary`, `.appearance` |
 | `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list) | `persona.…` |
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
@@ -26,8 +27,8 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | `stage.identity` | `persona.identity` |
 | `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist` |
 
-Phrases (`public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the templates
-end their clauses.
+Phrases (`title`, `public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the
+templates end their clauses.
 
 ## The template data
 

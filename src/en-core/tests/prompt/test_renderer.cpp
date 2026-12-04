@@ -221,6 +221,7 @@ TEST_CASE("the data: every name present, the record's types checked, defaults, n
   auto d = dialogue_data(c);
   REQUIRE(d);
   CHECK((*d)["persona"]["identity"].is_null());
+  CHECK((*d)["persona"]["title"].is_null());  // no title: none (O196)
   CHECK((*d)["persona"]["seeks"] == json::array({"dry boots", "a quiet ferry"}));
   CHECK((*d)["stage"]["mood"] == "watchful");  // a phrase loses its full stop
   CHECK((*d)["possessive"] == "her");

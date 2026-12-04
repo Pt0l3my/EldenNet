@@ -878,6 +878,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   // Ids are unique across world stages, tracks and personas (MEM §12.2), so world() and stage() never collide.
   std::set<std::string> ids;
   for (const Persona& p : pack.personas) ids.insert(p.id);
+  // Each persona's name (its display_name_fallback; O196): a word KN8 knows, as lexicon/public.toml's are.
+  for (const Persona& p : pack.personas) {
+    if (!p.display_name_fallback.empty()) k.persona_names_.push_back(p.display_name_fallback);
+  }
 
   // world/stages.toml: read first, compiled once every slot exists.
   struct Pending {

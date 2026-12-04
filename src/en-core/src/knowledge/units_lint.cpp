@@ -28,10 +28,11 @@ bool has_word(const std::vector<std::string>& words, std::string_view w) {
   return std::find(words.begin(), words.end(), w) != words.end();
 }
 
-// The capitalised words of a text that do not begin a sentence, without their punctuation and possessive.
-std::vector<std::string> proper_words(std::string_view text) {
+// The capitalised words of a text that do not begin a sentence, without their punctuation and possessive. With
+// `from_start`, the first word counts too (a name's words).
+std::vector<std::string> proper_words(std::string_view text, bool from_start = false) {
   std::vector<std::string> out;
-  bool initial = true;
+  bool initial = !from_start;
   std::size_t i = 0;
   while (i < text.size()) {
     while (i < text.size() && text[i] == ' ') ++i;
@@ -62,6 +63,7 @@ struct UnitLint {
   const UnitLintOptions& options;
   std::vector<UnitFinding> out;
   std::vector<WorldView> views;
+  std::vector<std::string> names;  // the words of the personas' names (O196), each known to KN8
 
   void add(const char* rule, LintLevel level, const std::string& file, std::size_t line, std::string words) {
     UnitFinding f{rule, level, file, line, std::move(words)};
@@ -110,7 +112,9 @@ struct UnitLint {
       const std::span<const std::string> pub = k.public_lexicon();
       const bool known = std::find(lexicon.begin(), lexicon.end(), w) != lexicon.end() ||
                          std::find(pub.begin(), pub.end(), w) != pub.end() ||
-                         std::find(options.public_lexicon.begin(), options.public_lexicon.end(), w) != options.public_lexicon.end();
+                         std::find(options.public_lexicon.begin(), options.public_lexicon.end(), w) !=
+                             options.public_lexicon.end() ||
+                         std::find(names.begin(), names.end(), w) != names.end();
       if (!known) {
         add("KN8", LintLevel::Error, file, line, at + ".text: a capitalised word is in neither its lexicon nor the public one (W6)");
         break;
@@ -359,7 +363,10 @@ std::string describe(const UnitFinding& f) {
 }
 
 std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states, const UnitLintOptions& options) {
-  UnitLint lint{k, states, options, {}, {}};
+  UnitLint lint{k, states, options, {}, {}, {}};
+  for (const std::string& name : k.persona_names()) {
+    for (std::string& w : proper_words(name, true)) lint.names.push_back(std::move(w));
+  }
   lint.run();
   return std::move(lint.out);
 }

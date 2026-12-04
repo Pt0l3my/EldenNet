@@ -13,7 +13,8 @@
 // - KN6 Verified (release, report): a criterion at spoiler 2 or more on a flag not verified in the game's realm is
 //   inert.
 // - KN7 Caps: at most four `always` units open per fixture state, and the open `self` units within 80 words.
-// - KN8 Wording: every capitalised non-initial word of a text in its lexicon or the public one (W6); the library's
+// - KN8 Wording: every capitalised non-initial word of a text in its lexicon or the public one (W6), or a word of a
+//   persona's name (its display_name_fallback, read from the pack's persona files; O196); the library's
 //   and a `known` segment's texts impersonal; a news line with no witness verb, no doer and no number; no text that
 //   says a later event has not happened (the stale-safe list); no "quest" (W7).
 // - KN9 Coverage (report): profiles with no knowledge file, and census ids no entry holds.
