@@ -3097,7 +3097,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     5.4's selection, block 7) and M3 (the old fields refused); the library's first notes as B0 (the authoring kit), B1
     (a primer of six research notes) and B2 (the grassland's first entries).
 - b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
-  - refs: O10, O30, MEM§12
+  - refs: O10, O30, MEM§12, O196
+  - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
+    pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
+    of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
+    WHY§934). Next: Lore's knowledge/npcs/boc.toml, then Alexander, Blaidd, Patches and Varré in the same way, and
+    O193's two fields once the owner decides. The pages' persona rows show no title yet.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
   - refs: O173, WHY§905

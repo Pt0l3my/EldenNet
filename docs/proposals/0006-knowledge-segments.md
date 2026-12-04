@@ -364,7 +364,7 @@ every unit of spoiler 2 or more.
 | KN5 Spoiler | Each level at least its parent's and its criteria's flags and world stages (W2); §4.4's chain rule |
 | KN6 Verified (release) | A route at spoiler 2 or more on an unverified flag is reported inert, as W8 reports ties |
 | KN7 Caps | The caps of §3.2, §4.1 and §5; at most 4 `always` open per fixture state; block 5b within W5 |
-| KN8 Wording | W6 and W7 on every text; library texts impersonal; no "quest"; `about` never linked by its NPC |
+| KN8 Wording | W6 and W7 on every text (W6 knowing the enabled personas' names since O196); library texts impersonal; no "quest"; `about` never linked by its NPC |
 | KN9 Coverage (report) | Census ids with no entry; profiles with no knowledge file |
 
 KN4 in full: at each fixture state (and with each world stage its versions name turned off, as W10 does), the version

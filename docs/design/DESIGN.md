@@ -865,7 +865,7 @@ Personas are prose in named fields; code owns the order, headers, state and pers
 
 | Group | Fields |
 |---|---|
-| Header | `register` (`archaic-regal \| formal \| colloquial \| broken \| chant`; ER04 §5), `reply_words_max` (≤ 60, default 40), `address_forms`, `pronouns`, `display_name_fallback` |
+| Header | `register` (`archaic-regal \| formal \| colloquial \| broken \| chant`; ER04 §5), `reply_words_max` (≤ 60, default 40), `address_forms`, `pronouns`, `display_name_fallback`, `title` (optional, kept apart from the name, O196) |
 | `public` (seen; the Stranger Test) | `summary` (≤ 60 words), `appearance` (≤ 40), `role` (≤ 20: what it does) |
 | `private` (its first-meeting self) | `personality` (≤ 80), `honesty` (`truthful \| guarded \| liar` plus ≤ 25 words), `claims` (≤ 80: what it says of its past to a stranger, true or not, with any cover story spelled out), `seeks[]` (≤ 3 × 15 words: what it openly says it wants), `ties[]` (≤ 4 × 20: `"Who: feeling"`, only the people it names at a first meeting). These replace `background`, `goals[]` and `relationships[]`; what the persona reveals later goes in the `self` segments of its knowledge file, each opened by `since('<stage>')` (O46; proposal 0006; MEM §5.1) |
 | Speaking up | `stirs[]` (2–6, ≤ 12 words each: what makes it speak up unasked, read by the speaker choice at shared places, §9.7) |

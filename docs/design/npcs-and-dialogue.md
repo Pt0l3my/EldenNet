@@ -418,7 +418,9 @@ flowchart LR
 ### 2.7 Reveals
 
 1. **On-screen name** = the runtime NpcName of the current row's `nameId` (text group). If text is down, it is `display_name_fallback`. It is used in the hint, the header, the page's speaker line and the feed. The overlay therefore reveals a name exactly when vanilla does.
-2. **Self-knowledge** = the active stage's `identity` line (block 2, §7.3), or the default "You are {display_name_fallback}." A persona with any `reveal_stage` row must give **every stage before the reveal** an explicit `identity` line, and its `display_name_fallback` must be the pre-reveal name (lint error otherwise).
+2. **Self-knowledge** = the active stage's `identity` line (block 2, §7.3), or the default "You are {name}.", where the name is the on-screen name less a trailing title (item 1; O196,
+   2026-12-04: "Boc the Seamster" with the title "the Seamster" reads "Boc"); a persona with a `title` gets one more
+   clause, which names the title as a title and leaves the speaker free to use it or give the name alone. A persona with any `reveal_stage` row must give **every stage before the reveal** an explicit `identity` line, and its `display_name_fallback` must be the pre-reveal name (lint error otherwise).
 3. **The speaking persona's own runtime NpcName never enters its prompt**, nor does a character's own (§4.5), which other prompts show by its `brief`. Other personas appear under their runtime names in `brief` mode, because that is what the player sees.
 4. **Runtime lint:** if the current row has `reveal_stage = S` and the active stage comes before `S` in file order, log `identity_lag` (debug and diag). The prompt keeps the stage identity (J3 #19).
 5. **Offline lint:** every `reveal_stage` names an existing stage. **Review when written** (O86): no pre-reveal
@@ -452,7 +454,8 @@ are shown directly, never prompted.
 | Field | Type | Cap | Audience | Notes |
 |---|---|---|---|---|
 | `id`, `schema` | slug, u32 | 32 chars; `= 1` | — | Must match `personas.toml` |
-| `display_name_fallback` | string | 32 chars | UI | The runtime NpcName wins (§2.7) |
+| `display_name_fallback` | string | 32 chars | UI | The runtime NpcName wins (§2.7); KN8 knows its words (O196) |
+| `title` | string | 48 chars, optional | block 2 | O196: a title kept apart from the name, such as "the Seamster"; one clause of block 2 when set, none otherwise (§2.7 item 2) |
 | `register` | enum `archaic-regal \| formal \| colloquial \| broken \| chant` | — | voice | Selects `registers/<r>.md` (§3.3) |
 | `reply_words_max` | u8 | 10–60, default 40 | contract | Blocks 5 and 11, and the cap (§8.5) |
 | `address_forms` | [string] | ≤ 3, ≤ 3 words each | voice | The first is the default |
@@ -1950,7 +1953,7 @@ sequenceDiagram
 | # | Block | Marker | Purpose | Source fields | Cap (tokens) | Cache | Trim priority |
 |---|---|---|---|---|---|---|---|
 | 1 | World frame | system | How people speak here; speech only; grounding; address; words; the moment set out under "As things stand now", spoken from as it is held, with news raised unasked only when it is on the persona's mind (O28, O36) | `dialogue/01_world_frame.md` | 450 | A, shared by every persona | Never |
-| 2 | Identity | system | Who you are, as a stranger would see you | `stage.identity` or the default; `public.role`; `public.summary`; `public.appearance` | 120 | B | Never |
+| 2 | Identity | system | Who you are, as a stranger would see you | `stage.identity` or the default; the `title` clause where set (O196); `public.role`; `public.summary`; `public.appearance` | 120 | B | Never |
 | 3 | Private self | system | Interior life at this state: the first-meeting self, then the later truths that are open | `private.personality`, `claims`, `seeks`, `ties`, `honesty`, less what the lived layer supersedes (MEM §13.6); the open `self` units of the knowledge file, in its order, ≤ 80 words together (MEM §5.2) | 350 | B | Never (schema caps bound it) |
 | 4 | Voice | system | Cadence and register; the profile's instructions last | `registers/<r>.md`; `voice.cadence`, `diction`, `deflection`, `openers`, `tics`; `instructions` ("Also: …", ≤ 70 tokens, §4.5–§4.7) | 230 | B | Never |
 | 5 | Reply contract | system | Output rules (§8.1) + the empty `actions_block` (DESIGN §13) | `dialogue/05_contract.md`; `reply_words_max` | 110 | B | Never |
@@ -1979,7 +1982,7 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 
 [system cache=B]
 Who you are:
-{{ identity_line }} Seen as {{ public.role }}. {{ public.summary }} {{ public.appearance }}
+{{ identity_line }} {{ title_clause }} Seen as {{ public.role }}. {{ public.summary }} {{ public.appearance }}
 Inside:
 {{ private.personality }}
 What you tell a stranger of your past: {{ private.claims }}

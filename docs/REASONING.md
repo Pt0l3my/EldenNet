@@ -956,6 +956,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 931 | 2026-12-04 | Until GraceUI 0.2.120 the browser view never loaded a web font, and no test compared faces | FACT | #graceui #fonts #browser |
 | 932 | 2026-12-04 | A WOFF2 with every table under the null transform passes Chromium's sanitiser; a wasm subsetter needs no tool | METHOD | #graceui #fonts |
 | 933 | 2026-12-04 | Alt+Tab with the menu open runs the close routine though the menu stays open: focus_lost is the clean sign | FACT | #graceui #input #spike |
+| 934 | 2026-12-04 | O196 built: a persona's title apart from its name, block 2's name less a trailing title, KN8 knows the names | FACT | #persona #prompt #knowledge |
 
 ## Entries
 
@@ -13324,3 +13325,18 @@ WHY§883, WHY§885, S11.2.de
 
 - D233's Alt+Tab with the menu open runs the close routine (reason focus_lost) while the menu stays open. So in
   exit_paths' in-game counts, focus_lost closes are the expected sign of a clean Alt+Tab, not a fault.
+
+### 934. O196 built: a persona's title apart from its name, block 2's name less a trailing title, KN8 knows the names
+
+`2026-12-04` · FACT · `#persona` `#prompt` `#knowledge` · refs: O196, S14.1.b, NPC §2.7, §3.1, §7.3
+
+- An optional `title` (48 characters) sits beside `display_name_fallback`. Block 2 adds one clause only where it is
+  set ("You are Boc. Your title, the Seamster, is not part of your name: use it or just give your name."), so Kalé's
+  and the lantern keeper's prompts stay byte-identical. Boc's block 2 is 117 of its 120 tokens: a titled persona with
+  a long summary will need its words trimmed.
+- The game's name may carry the title ("Boc the Seamster"), so block 2's name drops a trailing title after a space or
+  a comma (`name_alone`); a name that is only the title stays whole, and every other block keeps the full name.
+- KN8's W6 knows each word of an enabled persona's `display_name_fallback`, so a line may say "Boc" with nothing added
+  to the public lexicon; titles are not known words. Boc's persona is an unbound draft (no NpcParam row), and the
+  dashboard's Named NPCs lists him, without his title: the pages' persona row has no field for it yet.
+- Built on wip/names (a5ddced, db3612d), merged into feat/engine at a1ad707.
