@@ -891,6 +891,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 866 | 2026-12-04 | A stage the NPC's knowledge file names shows something of its own | DECIDED | #lore #knowledge #stages |
 | 867 | 2026-12-04 | The persona file's old knowledge keys are refused at load with where their content went | FACT | #lore #content #schema |
 | 868 | 2026-12-04 | A persona's record hash covers its comments, and seeded choices follow it | FACT | #engine #tests #method |
+| 869 | 2026-12-04 | Memory terms read in the unit's favour, not as true | DECIDED | #lore #knowledge #memory |
+| 870 | 2026-12-04 | A conversation reads the four memory counts once, at its open | FACT | #lore #knowledge #memory |
+| 871 | 2026-12-04 | KN3 and KN4 in the favouring reading miss a gap only a stranger meets | LIKELY | #lore #lint |
 
 ## Entries
 
@@ -12590,3 +12593,27 @@ GraceUI D254, D274, engine 889f763
   line in the Lantern-Keeper's file changed the order of its autonomy subjects and failed en_scn.autonomy_subjects.
 - METHOD: after any edit to a shipped persona file, a comment included, run the scenarios; leave the file alone when the
   edit is cosmetic.
+
+### 869. Memory terms read in the unit's favour, not as true
+
+`2026-12-04` · DECIDED · `#lore` `#knowledge` `#memory` · refs: proposal 0008 §3, knowledge.cpp recall_term, docs/lore/PLAN.md part 11
+
+- "Read as holding" (proposal 0008 §3 rule 2) is built as a reading in the unit's favour: a memory term that stands
+  plainly holds, and one under an odd number of `!` fails, so each criterion reads as the most any memory could open.
+- Reading every term as true would have shut `!(attacked >= 1)` and hidden the unit from the lints and the golden.
+
+### 870. A conversation reads the four memory counts once, at its open
+
+`2026-12-04` · FACT · `#lore` `#knowledge` `#memory` · refs: proposal 0008 §3 rules 4 and 5, conversation.cpp, core_own.cpp
+
+- A conversation reads met_count, times_attacked, fought_beside and seen_player_die once, in open(), and holds them to
+  its last line, so block 3 and block 7 do not move within a talk; an own line reads them when it is built. With no
+  store path open the four are 0 (O189).
+
+### 871. KN3 and KN4 in the favouring reading miss a gap only a stranger meets
+
+`2026-12-04` · LIKELY · `#lore` `#lint` · refs: units_lint.cpp, proposal 0008 §3
+
+- KN3 and KN4 run in the favouring reading, so a gap that only a stranger meets (a part open, every version waiting on a
+  memory) is not reported; the unlock golden's stranger reading shows it.
+- Worth a rule of its own if shipped content comes to use versions gated by memory.

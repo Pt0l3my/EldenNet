@@ -3025,12 +3025,25 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     own when the NPC's knowledge file names it; known(P) reads ties and own stakes from news segments alone. Merged into
     feat/engine the same day (29e7286). Next: K7 (h), then P1 (fold_trusted's two inputs stored with the playthrough),
     then D1.
-- h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [planned]
+- h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
   - gives: four atoms (`met`, `attacked`, `beside`, `saw_fall`) over counts the engine folds by rule, in `known` and
     `self` segments of an NPC's own file only, judged as holding by every spoiler rule; proposed by Lore on 2026-12-04
     and decided by the owner the same day (O188 to O190, each as recommended); slice K7, after M3.
+    K7 built on 2026-12-04 (feat/lore b24b4c2; WHY§869 to §871): `met`, `attacked`, `beside` and `saw_fall` (n from 1 to
+    999) in a `when` of a known or self segment of an NPC's own file, refused anywhere else; read once at a
+    conversation's open (an own line when it is built), 0 with no store path open; every lint reads them in the unit's
+    favour; the unlock golden shows a stranger's reading and, marked `~`, what a memory opens. No shipped unit uses one
+    yet. Merged into feat/engine the same day (d2a8eb2).
+- i P1: the two inputs of fold_trusted stored with the playthrough (the Engine session) [planned]
+  - needs: h
+  - refs: WHY§847, MEM§12
+  - gives: the journey's first flag frame (and whether it came under 60 s of play) and the time of "Forget this NPC"
+    kept in the playthrough file, not only in RAM for the session (WHY§847): Forget's time read back from the store's
+    `forgotten` rows (their latest at_pt per persona) when the file opens; the first frame a row of its own. It touches
+    the store's protocol and schema (en-proto store.hpp, en-store), en-core's store path, core.cpp and core_own.cpp, so
+    the Engine session builds it, after the payloads slice; Lore recommended so on 2026-12-04.
 
 ### S14.2 The roster's first batch
 
