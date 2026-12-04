@@ -898,6 +898,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 873 | 2026-12-04 | The owner accepted the grassland sheet and the library's subcategory plan | DECIDED | #lore #review #owner |
 | 874 | 2026-12-04 | A review's id is its sheet's name; an NPC's knowledge file is reviewed whole | METHOD | #lore #review |
 | 875 | 2026-12-04 | B3 puts the later personas' first meetings' ground in the library before their files | FACT | #lore #content |
+| 876 | 2026-12-04 | AI › Payloads shows en-llm's own serialised body, not a re-derivation of it | DECIDED | #ai #pages #privacy |
+| 877 | 2026-12-04 | Every own line of an NPC had merged into one Reply row of the calls record | FACT | #ai #calls #bug |
+| 878 | 2026-12-04 | Payloads' masks: keys when kept, word shapes when published | DECIDED | #ai #privacy |
+| 879 | 2026-12-04 | A decision's payload has no answer to show | FACT | #ai #gap |
+| 880 | 2026-12-04 | Forget drops every payload | DECIDED | #ai #memory #privacy |
+| 881 | 2026-12-04 | Worst-case memory of AI › Payloads | FACT | #ai #memory-use |
+| 882 | 2026-12-04 | GraceUI's caps on a document: a block past its cap goes silently, a document past 64 KiB entirely | FACT | #graceui #pages #ai |
+| 883 | 2026-12-04 | In game a code block's line ends in an ellipsis past about 100 characters; the browser scrolls | FACT | #graceui #pages #ai |
+| 884 | 2026-12-04 | A page added to EldenNet's rail moves the fake-game harness's key presses | METHOD | #tests #harness #pages |
+| 885 | 2026-12-04 | A protocol minor's floor alone did not promise that a space's fields reach the GraceUI it names | FACT | #graceui #pages |
 
 ## Entries
 
@@ -12656,3 +12666,123 @@ GraceUI D254, D274, engine 889f763
 - B3 put the ground of the five later personas' first meetings into the library before their files exist (the hill and
   its tower, the grassland's river and shore, demi-humans, living jars, the Two Fingers): seven entries, 23 units, each
   leaving out what belongs to a character's own road (who shelters, who robs, who was robbed).
+
+### 876. AI › Payloads shows en-llm's own serialised body, not a re-derivation of it
+
+`2026-12-04` · DECIDED · `#ai` `#pages` `#privacy` · refs: O183 to O187, proposal 0007 §9, PAGES §4.6.2, S13.2.k
+
+- "Sent" comes from the string en-llm hands to the transport. `StreamSink::on_body` is called just before each
+  attempt's `on_attempt`, and the service keeps up to 64 bodies for the DLL to take at each pump. The prompt is not
+  rebuilt from the request, so a backup, a stripped retry or a lowest-effort retry shows what it really sent.
+- The keeper parses the body in its own order. A message's text is the JSON string decoded (what the model read), and
+  every other field is shown as the body carried it.
+- en-llm's bodies are written by nlohmann's `json`, whose objects sort their keys, so the fields show in alphabetical
+  order (`max_tokens`, `model`, `reasoning`, `stop`, `stream`, …). That is the order sent, not a choice of the page.
+
+### 877. Every own line of an NPC had merged into one Reply row of the calls record
+
+`2026-12-04` · FACT · `#ai` `#calls` `#bug` · refs: PAGES §4.6.2, en-core calls.cpp `note()`, own_lines.cpp, S13.2.j
+
+- Own lines send a note with conversation 0 and reply 0. `CallRecord::note()` looked the row up with
+  `by_reply(0, 0)`, so every own line after the first joined the first's row as if it were a regeneration. AI ›
+  Requests showed one row for many calls.
+- Fixed with AI › Payloads: a note with conversation 0 makes an own-initiative row of its own. AI › Payloads keys on
+  the row, so the fix was needed for its first request and its regeneration to mean what they say.
+
+### 878. Payloads' masks: keys when kept, word shapes when published
+
+`2026-12-04` · DECIDED · `#ai` `#privacy` · refs: PV4, PV5, O185, proposal 0007 §9
+
+- Every configured key's value and secret header value (4 characters or more) is replaced by `[key]` in every text
+  before it is kept. Keys travel in headers, never in a body, so this is a defence, not a filter that is expected to
+  fire. A key-shaped string that is not a configured key is left alone, so that a prompt stays exact.
+- Paths, local addresses and URLs, and SteamID64s are masked by the shape of the word when the payload is published
+  (`[path]`, `[address]`, `[SteamID]`). A path-shaped model id is masked when it is kept. Masks are shapes, not
+  knowledge: a harmless word with a leading `/` or a backslash shows as `[path]`, and every mask stays visible.
+- The body's other fields get the SteamID mask only. Compact JSON writes a line break as `\n`, and a backslash would
+  make a stop list look like a path. Those fields are numbers, switches and our own JSON.
+- The player's character name is not masked (the owner's word, O185). The prompts call the player "the Tarnished" and
+  carry no character name.
+
+### 879. A decision's payload has no answer to show
+
+`2026-12-04` · FACT · `#ai` `#gap` · refs: O184, en-llm decide, proto `DecisionPick`
+
+- A decision request's body is kept like any other, but its end carries a `DecisionPick` (the pick, an error, a
+  latency) and no text. Its Received part can show only how it ended and the time.
+- Nothing in v1 submits a decision yet, so no player sees this. Showing a decision's answer would need en-llm to hand
+  its raw text up in the pick, when the first decision is built.
+
+### 880. Forget drops every payload
+
+`2026-12-04` · DECIDED · `#ai` `#memory` `#privacy` · refs: MEM §8 (Forget), PAGES §4.6.2
+
+- A call's row carries the speaker's name as shown, not the persona's id, so a Forget cannot be matched to calls
+  reliably. Rather than keep a forgotten person's words on a page, every payload goes when a Forget is carried out.
+  Rows already in the record are never filled again; new calls are kept as before.
+
+### 881. Worst-case memory of AI › Payloads
+
+`2026-12-04` · FACT · `#ai` `#memory-use` · refs: en-proto payloads.hpp bounds
+
+- Per call: two requests × (64 KiB of messages + 64 KiB of answer + 4 attempts × 8 KiB of fields) = 320 KiB.
+  - Kept: 20 calls ≈ 6.3 MiB; 200 with Developer views ≈ 62.5 MiB.
+  - Waiting for a row: 16 × 160 KiB ≈ 2.5 MiB.
+  - Streams in flight: up to 64 KiB each, gone at the end.
+  - en-llm's inbox: up to 64 bodies between two pumps, usually emptied each frame.
+  - Each watched member's last text: up to 60 KiB.
+- About 15 MiB at most normally and about 72 MiB with Developer views. All of it is in RAM only and gone at game close.
+
+### 882. GraceUI's caps on a document: a block past its cap goes silently, a document past 64 KiB entirely
+
+`2026-12-04` · FACT · `#graceui` `#pages` `#ai` · refs: GraceUI D251, grace-view document.h and document.cpp,
+web/src/model/document.ts (pinned f172c13)
+
+- Both views parse a document member alike. Past 64 KiB of the member's compact JSON (UTF-8 bytes, each escape
+  counted), the detail says "This document is too large to show." and draws nothing of it.
+- At most 400 blocks are drawn. A code block holds at most 16 KiB of decoded bytes and is never empty; a paragraph, a
+  note or a list item holds at most 2000 characters; a heading or the title at most 120; a list at most 100 items.
+  Headings are level 2 or 3. A block past its cap is left out with no word.
+- A document block takes no props: the whole member is one document, so a page gets one section per document. Its
+  empty state is GraceUI's own "Nothing to show.", so a page that needs its own words publishes them as a document.
+- So AI › Payloads keeps its member within 60 KiB and 390 blocks, with code blocks of at most 15 KiB, and cuts what
+  was sent first (the longest first, down to 1 KiB), then the reasoning, then the answer, each cut with a visible "N
+  bytes … left out, to fit the page." line. The keeper still holds every text whole. A call past one document shows
+  cut until GraceUI raises its cap or ships its held drawer member.
+
+### 883. In game a code block's line ends in an ellipsis past about 100 characters; the browser scrolls
+
+`2026-12-04` · FACT · `#graceui` `#pages` `#ai` · refs: grace-view page_view.cpp (document code blocks), grace.css
+`.doc__code`, tests/pages/golden/ai.payloads-1920x1080.txt
+
+- In game a code block draws each line once, at the block's width, with an ellipsis where it does not fit. At the
+  page goldens' size that is about 100 characters: the self-test's 172-character response format line shows its first
+  102.
+- The browser draws code with `white-space: pre` and a horizontal scroll, so every character is there.
+- Dialogue prompts have many longer lines. The prompt goldens have 14 of 59, 23 of 95 and 22 of 63 lines past 100
+  characters, the longest 387. AI › Payloads in game shows the head of each such line; the browser shows it whole.
+  A later GraceUI that wraps a code line in game would fix it with no change in EldenNet.
+
+### 884. A page added to EldenNet's rail moves the fake-game harness's key presses
+
+`2026-12-04` · METHOD · `#tests` `#harness` `#pages` · refs: tests/fakegame/harness.py (PAGES_KEYS, WORKSHOP_KEYS,
+EDITOR_KEYS, the pause case's live pages)
+
+- The harness reaches a page in game by counting Page Downs from Home. A new page before the target moves every count
+  past it. AI › Payloads moved three cases' counts (pages, workshop, editor), and the pause case lists the live pages.
+- The page goldens and the unit tests do not catch this: only the full harness under Wine does, at about 75 minutes.
+  When a page joins the rail, grep the harness for `:next` lists and "four pages"-style comments first.
+
+### 885. A protocol minor's floor alone did not promise that a space's fields reach the GraceUI it names
+
+`2026-12-04` · FACT · `#graceui` `#pages` · refs: GraceUI D264, D331, eldennet-changes §137, protocol §6.4
+
+- A protocol minor only adds optional fields, and both sides ignore unknown ones (§6.4). GraceUI refused page data
+  above its own minor (D264), but page data whose `minor` named a floor below one of its fields lost that field on an
+  older GraceUI without a word. Found by Grace while building the held drawer member.
+- GraceUI 0.2.110 (D331; lint only, protocol 1.26 and ABI 1.14 unchanged): `protocol.toml` names the minor each
+  page-data and settings field arrived in, and `tools/pages/build.py` refuses any field, block kind or component newer
+  than the page data's minor.
+- EldenNet's `pages.json` and `settings.json` at minor 22 use nothing newer than 1.22 and pass. Our own converter
+  writes the page data, so nothing runs this check for us: when EldenNet raises its floor or takes up a newer field,
+  run GraceUI's lint over the page data, or build it with GraceUI's `build.py --build --minor N`.

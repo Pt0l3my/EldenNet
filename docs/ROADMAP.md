@@ -2939,7 +2939,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     left; the speaking-up facts in the store (`spoke_pt`, `stage_pt`, `talk_ended_pt`); beckons; target rule 0, the
     line answered within 10 s; `speak_up.scn` and C8's own-line rows. Nothing plays in game until S3's observer and
     S6's verified flags; the journey's first flag frame and Forget's time stay in RAM, Lore's to store (WHY§847).
-- k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Requests [next]
+- k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Payloads [done]
   - refs: O183, O184, O185, O186, O187, PAGES§3, PAGES§4.6.2, PAGES§4.8, PAGES§4.9, WHY§843
   - gives: the owner's answer to O183 (2026-12-04): what was sent and what came back, visible to the player, not only
     with Developer views; O184 to O187 decided the same day: every call, no guard, both views, the whole answer with
@@ -2949,6 +2949,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Later the same day, the owner: "Just make EldenNet show the payloads. Prompts as sent and full response as a
     payload. Just like SkyrimNet does." Built as a page of its own, AI › Payloads, on GraceUI's master and detail (no
     GraceUI change): the prompt as sent and the full response as received, whole.
+    Built on 2026-12-04 (engine 68461a5, merged from wip/payloads; GCC 59 of 59, MinGW and clang-cl with no warning,
+    en_overlay_tests 140, en_shell_tests 49 and en_llm_tests 187 under Wine in each; WHY§876 to §885): AI › Payloads
+    after Requests, one row per call (an own line too); the detail holds each request's messages and settings as sent
+    and the answer, its reasoning and its Recall line as received, keys masked, and paths, addresses and SteamIDs
+    masked by their shape; one GraceUI document per call within its caps, cut longest first with the bytes left out
+    said; Forget drops every payload; Requests' Developer-only Recall column is gone. Left: a decision's own answer
+    (WHY§879); in game a code line is cut at about 100 characters, the browser scrolls (WHY§883); a call over 64 KiB
+    shows cut. The page's words are drafts for the owner's review.
 
 ### S13.3 GraceUI 0.4
 
