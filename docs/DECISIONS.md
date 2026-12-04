@@ -3766,6 +3766,13 @@ I would write it up as its own proposal first." (question dialogs, 2026-12-04).
 be shown to every player in AI › Requests' call details. Proposal 0007 works it out and asks O184 to O187; until they
 are decided the build keeps slice 13's Developer-only drawer column, and PAGES' rules stand as written.
 
+*Later, 2026-12-04 (the owner, in chat):* "Just make EldenNet show the payloads. Prompts as sent and full response as a
+payload. Just like SkyrimNet does." So the form is the plainest: each call's prompt exactly as sent and its full
+response exactly as received, whole, on a page of their own, AI › Payloads (a list of the calls and the chosen call's
+payload, GraceUI's master and detail, D215, as History › Conversations has it), in both views and with no gate. This
+replaces proposal 0007 §4's drawer section, its folded blocks and its marks, and needs nothing new of GraceUI. O184,
+O185 and O186 stand; O187's whole answer is the full response as received.
+
 **Follows from.** O181; PV4; PAGES §4.6.2; SP8; WHY§843.
 
 ## O184
@@ -3794,6 +3801,10 @@ today. **Recommended:** (a): the player sees it whenever they wish, and is told 
 **Owner's words.** "No guard, the payloads are supposed to he seen 100%, the user can show now the check." (question
 dialog, 2026-12-04). **Outcome.** (b): no confirmation and no Spoilers ribbon; the section opens like any other part of
 the drawer.
+
+*Later, 2026-12-04 (the owner, in chat):* "I was going to write that payloads are supposed to be seen 100%, fully. The
+user can decide not to check." That is the owner's meaning of the words above, which a typing slip garbled; the outcome,
+(b), stands.
 
 **Follows from.** O183; proposal 0007 §4, §6; SP8.
 

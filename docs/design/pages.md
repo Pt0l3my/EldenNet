@@ -453,6 +453,11 @@ dialog and Related card of GraceUI §4.2.4.
   key, a base URL, a server's own message or a path (invariant 5, PV5). `calls` keeps the payloads of the same 20 rows
   (200 in developer mode), in memory only, cleared when the game closes and, for a persona, by Forget this NPC.
   Home › Model calls links each row to it. This replaces slice 13's Developer-only Recall line.
+  *Later, 2026-12-04 (the owner: "Just make EldenNet show the payloads. Prompts as sent and full response as a payload.
+  Just like SkyrimNet does."):* the payloads move to a page of their own, AI › Payloads, a list of the calls kept and
+  the chosen call's prompt exactly as sent and full response exactly as received, on GraceUI's master and detail (D215);
+  the drawer section, its folded blocks and its marks above are not built. Requests' rows stay as they are, less slice
+  13's Recall line column.
 - **Related.** Models, System › Traces, System › Logs.
 - *Since 2026-11-24, as built (engine 2f27925; GraceUI D250, D252):* the slot is shown as its job's label ("Job"); the
   row drawer's fields are the table's last two columns, Why and Text shown, until GraceUI has a row drawer; the hour's

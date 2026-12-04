@@ -86,3 +86,16 @@ The owner answered the same day: every call (O184 a); no guard, in the owner's w
 seen 100%, the user can show now the check" (O185 b); both views (O186 a); the whole answer as it came (O187 a). So §4's
 confirmation and ribbon are dropped: the section opens like any other part of the drawer, and §6's second risk is the
 owner's to take. PAGES §3 invariant 1, §4.6.2, SP1 and PV4 carry it, by dated notes; roadmap S13.2.k builds it.
+
+## 9. The form, as the owner put it (2026-12-04)
+
+"Just make EldenNet show the payloads. Prompts as sent and full response as a payload. Just like SkyrimNet does." And:
+"payloads are supposed to be seen 100%, fully. The user can decide not to check." So §4's drawer section, its folded
+blocks and its marks give way to the plainest form: a page of its own, AI › Payloads, listing the calls kept (§4's 20,
+200 with Developer views) and showing the chosen one's prompt exactly as sent (each message with its role, in order, and
+the request's parameters) and its full response exactly as received (the model's whole text, its reasoning included when
+the provider sent it, the finish reason and the tokens), a regeneration as a request of its own. It is built on
+GraceUI's master and detail (D215), as History › Conversations is, so nothing new is asked of GraceUI. What is never
+shown stays as §2 has it: no key (a configured key's value is masked wherever it appears), no base URL or server's
+message, and no model id shaped like a path (PV5, since a local server's ids can be file paths holding the Windows user
+name).

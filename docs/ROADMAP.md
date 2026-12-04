@@ -2940,6 +2940,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     the Recall line and removals marked. Built next: `calls` keeps each request's messages and sampling and each answer
     whole; the drawer's section through GraceUI; the spoiler goldens' one exception; S12.3.a's Developer-only Recall
     line replaced by it.
+    Later the same day, the owner: "Just make EldenNet show the payloads. Prompts as sent and full response as a
+    payload. Just like SkyrimNet does." Built as a page of its own, AI › Payloads, on GraceUI's master and detail (no
+    GraceUI change): the prompt as sent and the full response as received, whole.
 
 ### S13.3 GraceUI 0.4
 
