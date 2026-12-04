@@ -704,8 +704,10 @@ a primer claim labelled GK is still to be asked "what holds this?" before it bec
 The Engine session named the next work: knowledge files for Boc, Alexander, Blaidd, Patches and Varré, Boc first.
 Three things stand before a file can land:
 
-1. **The names** (a question to the owner, asked 2026-12-04): whether lines may use the six personas' names, plain
-   and without the game's epithets (recommended), with epithets, or not at all.
+1. **The names** (asked 2026-12-04; answered the same day): "I would like to give freedom with names, make the LLM
+   aware which part is the name and the rest is title, and it can choose to use it or just mention name." So lines
+   may name the six; each character's data holds name and title apart (the persona files', so the Engine
+   session's), the prompt marks which is which, and the speaker chooses. Our own lines use the plain name.
 2. **A persona file for each** (the Engine session's): the loader reads a knowledge file only for an id that has a
    profile. Stubs are asked for; the full files follow O193's answer.
 3. **A stage track** for anything that changes with a character's steps. Until then a file holds only what is true
