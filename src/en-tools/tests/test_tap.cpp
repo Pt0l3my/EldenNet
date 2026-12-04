@@ -105,6 +105,22 @@ TEST_CASE("run_speech: one reply on its own, with a turn's context, as the conve
     CHECK(p.cut_by_pager);
     CHECK(p.model_sentences == 3);
   }
+  SUBCASE("a Recall line first (O181): dropped and counted, the reply alone shown; alone, it would regenerate") {
+    const SpeechPass p = run_speech(**tap, ctx, "Recall: they ask after the lamp; nothing above.\nThe lamp is lit.");
+    CHECK(p.shown == std::vector<std::string>{"The lamp is lit."});
+    CHECK(p.counts.recall_lines == 1);
+    CHECK(p.counts.removed[static_cast<std::size_t>(core::Removed::RecallLine)] == 1);
+    CHECK(p.model_words == 4);
+    CHECK_FALSE(p.stopped.has_value());
+    const SpeechPass alone = run_speech(**tap, ctx, "Recall: they ask after the lamp; nothing above.\n");
+    CHECK(alone.stopped == std::optional<core::LintAction>(core::LintAction::Regenerate));
+    CHECK_FALSE(alone.hit.has_value());
+    CHECK(alone.shown.empty());
+    const SpeechPass open = run_speech(**tap, ctx, "Recall: they ask after the lamp, and");
+    CHECK_FALSE(open.stopped.has_value());  // never closed: no sentence, the provider's path
+    CHECK(open.shown.empty());
+    CHECK(open.counts.recall_lines == 1);
+  }
   SUBCASE("a trailer is counted by the flow") {
     const SpeechPass p = run_speech(**tap, ctx, "Hm. The road is quiet.\nACT: trims the wick");
     CHECK(p.counts.trailers == 1);

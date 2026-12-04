@@ -42,8 +42,9 @@ enum class Removed : std::uint8_t {
   Character,   // 6: a character outside the whitelist
   LongToken,   // 6: a token of more than 24 chars
   Narration,   // 5: in a reply that opens with a double quotation mark, the text outside its quoted speech
+  RecallLine,  // 1: a first line beginning "Recall:" (O181), to its line break; the whole stream when none comes
 };
-inline constexpr std::size_t kRemovedKinds = 12;
+inline constexpr std::size_t kRemovedKinds = 13;
 
 struct Removal {
   Removed what = Removed::Markup;
@@ -71,6 +72,16 @@ enum class Flow : std::uint8_t {
   Stop,        // no sentence follows and nothing more is wanted (a run-on, the 4 KB cap): cancel the stream
 };
 
+// The reply's Recall line (O181; NPC §8.2 step 1): what the model first wrote of what the Tarnished's line takes for
+// granted, and whether the persona's memory holds it. Never shown, stored or committed: the reply's trace alone keeps
+// it (the calls' record, Developer views only).
+struct RecallLine {
+  std::string text;     // after its colon: controls dropped, spaces collapsed, emphasis trimmed, cut at 600 bytes
+  bool closed = false;  // its line break came, so what follows it is the reply; false: the stream ended inside it
+
+  friend bool operator==(const RecallLine&, const RecallLine&) = default;
+};
+
 struct SanitizeContext {
   // The speaker's names, for step 5's leading "Name:" besides the general pattern. Copied at open().
   std::span<const std::string> names;
@@ -89,6 +100,9 @@ class SentenceStream {
   virtual void finish(std::vector<Sentence>& out) = 0;
   // The trailer's text (step 2): the speaker's alone, logged and never shown (SN07 §11.4-A); nothing without one.
   [[nodiscard]] virtual std::optional<std::string> intent() const = 0;
+  // The Recall line (step 1, O181), once its line break came or the stream ended inside it; nothing without one, or
+  // while it is still coming. Part A's addition: the default has none.
+  [[nodiscard]] virtual std::optional<RecallLine> recall_line() const { return std::nullopt; }
 };
 
 class Sanitizer {

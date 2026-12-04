@@ -149,6 +149,7 @@ struct ReplyRun {
   std::unique_ptr<ReplyPager> pager;
   bool sentences_done = false;  // the pager was told no sentence follows
   bool kept_any = false;        // a sentence went into the pager
+  bool recall_noted = false;    // this request's Recall line went to the calls' record (O181)
   std::vector<Page> pages;      // sealed, by index
   std::optional<std::uint8_t> on_screen;
   Mono published_at = 0;
@@ -780,6 +781,7 @@ struct Conversation::Impl {
     r.pager = parts.pager.open(PageContext{p.reply_words_max});
     r.sentences_done = false;
     r.kept_any = false;
+    r.recall_noted = false;
     r.pages.clear();
     r.on_screen.reset();
     r.shown_at.reset();
@@ -880,7 +882,7 @@ struct Conversation::Impl {
     r.request = next_request++;
     r.live = true;
     proto::ChatRequest request = dialogue_request(std::move(*rendered));
-    out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name});
+    out->calls.push_back(CallNote{CallNote::What::Sent, r.request, conv->id, r.id, request.slot, conv->name, {}});
     out->requests.push_back(proto::LlmRequest::chat(r.request, std::move(request)));
     return true;
   }
@@ -952,14 +954,15 @@ struct Conversation::Impl {
       case proto::EventKind::Delta: {
         std::vector<Sentence> sentences;
         const Flow flow = r.stream->feed(e.text, sentences);
+        note_recall(r);
         const proto::RequestId request = r.request;
         if (!r.sentences_done) take(r, sentences);
         // The lint may have regenerated (a new request) or failed the reply (none, or the queued line's).
         if (conv && conv->reply && conv->reply->request == request && r.live && !r.sentences_done) {
-          if (flow == Flow::IntentOnly) end_sentences(r);
+          if (flow == Flow::IntentOnly) stream_ended(r);
           if (flow == Flow::Stop) {
             cancel_request(r);
-            end_sentences(r);
+            stream_ended(r);
           }
         }
         return;
@@ -977,9 +980,10 @@ struct Conversation::Impl {
         if (err == proto::ErrorClass::None || r.kept_any) {
           std::vector<Sentence> sentences;
           r.stream->finish(sentences);
+          note_recall(r);
           const proto::RequestId request = r.request;
           if (!r.sentences_done) take(r, sentences);
-          if (conv && conv->reply && conv->reply->request == request && !r.sentences_done && !r.live) end_sentences(r);
+          if (conv && conv->reply && conv->reply->request == request && !r.sentences_done && !r.live) stream_ended(r);
           return;
         }
         if (err == proto::ErrorClass::Cancelled) return;
@@ -995,6 +999,31 @@ struct Conversation::Impl {
     if (r.sentences_done) return;
     r.sentences_done = true;
     r.pager->end();
+  }
+
+  // No sentence follows from the stream (it ended, or the sanitizer said so). A reply that shows nothing of the
+  // model's for a reason of its own text is a hard hit of its first sentence (§8.4: regenerate once, then deflect),
+  // not the provider's error path: one with a Recall line and nothing after it (O181). Any other ends its sentences;
+  // one with none, a Recall line never closed among them, goes the provider's path as before.
+  void stream_ended(ReplyRun& r) {
+    if (!r.kept_any && !r.sentences_done) {
+      const std::optional<RecallLine> line = r.stream->recall_line();
+      if (line && line->closed) {
+        if (!r.regenerated) return regenerate(r, std::nullopt);
+        return deflect(r);
+      }
+    }
+    end_sentences(r);
+  }
+
+  // The reply's Recall line, once whole: to the calls' record alone, for the reply's trace (O181; never shown).
+  void note_recall(ReplyRun& r) {
+    if (r.recall_noted) return;
+    std::optional<RecallLine> line = r.stream->recall_line();
+    if (!line) return;
+    r.recall_noted = true;
+    out->calls.push_back(
+        CallNote{CallNote::What::RecallLine, r.request, conv->id, r.id, {}, {}, std::move(line->text)});
   }
 
   // Each sentence through the lint and into the pager, in order (NPC §8.2 steps 8 to 11, §8.4).
@@ -1040,7 +1069,7 @@ struct Conversation::Impl {
       return;
     }
     r.regenerated = true;
-    r.reminder = hit ? hit : std::optional<HardList>(HardList::Banned);
+    r.reminder = hit;  // none for a reply that showed nothing of its own (O181): the same prompt again
     open_parts(r);
     if (!send(r)) failure(ToastClass::Provider, proto::ToastLevel::Error, kNoPrompt);
   }
@@ -1049,7 +1078,7 @@ struct Conversation::Impl {
   void deflect(ReplyRun& r) {
     cancel_request(r);
     // The model's answer is withheld: what shows is the persona's own line (the calls' record reads it not shown).
-    out->calls.push_back(CallNote{CallNote::What::Withheld, r.request, conv->id, r.id, {}, {}});
+    out->calls.push_back(CallNote{CallNote::What::Withheld, r.request, conv->id, r.id, {}, {}, {}});
     const Persona& p = cast()->persona(conv->persona);
     if (p.deflections.empty()) {
       failure(ToastClass::Provider, proto::ToastLevel::Error, kProviderFailed);

@@ -76,6 +76,7 @@ struct SpeechCounts {
   std::uint32_t full = 0, over = 0;     // the pager's Take::Full and Take::Over
   std::uint32_t trailers = 0;           // a trailer began (step 2: Flow::IntentOnly); its text counts with no sentence
   std::uint32_t stream_stops = 0;       // a run-on or the 4 KB cap ended the stream (steps 3 and 0: Flow::Stop)
+  std::uint32_t recall_lines = 0;       // a Recall line was dropped (step 1, O181), with or without a sentence after
   std::optional<NameClass> name_class;  // set when step 5 took a "Name:"
   std::string name_prefix;              // that prefix, without its colon: model text, for the local reports only
 
@@ -123,7 +124,8 @@ class SpeechTap {
 struct SpeechPass {
   SpeechCounts counts;
   std::vector<std::string> shown;         // the sentences that would show, in order, as the lint fixed them
-  std::optional<core::LintAction> stopped;  // Regenerate (a hard hit in the first sentence), Stop (a later one)
+  // Regenerate (a hard hit in the first sentence, or a Recall line with nothing after it), Stop (a later one)
+  std::optional<core::LintAction> stopped;
   std::optional<core::HardList> hit;      // the list that stopped it
   std::uint32_t model_words = 0;          // the whole reply's words, every sentence the sanitizer gave
   std::uint32_t model_sentences = 0;

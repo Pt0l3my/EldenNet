@@ -2420,6 +2420,33 @@ TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and wor
   }
 }
 
+TEST_CASE("space: a reply's Recall line is in Requests' drawer with Developer views alone (O181)") {
+  Space s;
+  en::proto::CallsView v;
+  en::proto::CallRow r;
+  r.id = 5;
+  r.at_ms = 1000;
+  r.slot = en::proto::kDialogue;
+  r.outcome = en::proto::CallOutcome::Shown;
+  r.text = "The weir holds.";
+  r.recall_line = "An invented check of what the line takes for granted.";
+  v.rows.push_back(r);
+  SpaceFacts f = facts_of("world");
+  f.calls = &v;
+  const std::string off = s.body("calls", f).dump();
+  CHECK(off.find("recall_line") == std::string::npos);
+  CHECK(off.find("invented check") == std::string::npos);
+  s.set_value("debug.panel", true);
+  const json on = s.body("calls", f);
+  CHECK(on["requests"]["rows"][0]["recall_line"] == r.recall_line);
+  CHECK(on["requests"]["columns"].back() == json{{"id", "recall_line"}, {"label", "Recall line"}, {"drawer", true}});
+  CHECK_FALSE(on["home"]["rows"][0].contains("recall_line"));  // Home's card: the text shown alone
+  CHECK(on["home"].dump().find("invented check") == std::string::npos);
+  // No row with one: no column (absence is silent).
+  v.rows[0].recall_line.clear();
+  CHECK(s.body("calls", f)["requests"]["columns"].size() == 11);
+}
+
 TEST_CASE("space: Requests' body stays within GraceUI's frame to a page; the oldest rows give up their text first") {
   const Space s;
   en::proto::CallsView big;

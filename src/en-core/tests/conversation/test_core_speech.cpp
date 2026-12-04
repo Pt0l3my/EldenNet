@@ -40,6 +40,8 @@ struct Talk {
   Mono t = 0;
   std::vector<proto::LlmRequest> requests;
   std::vector<proto::RequestId> cancels;
+  std::vector<CallNote> notes;      // the conversation's notes for the calls' record
+  std::vector<std::string> toasts;  // every toast's text, as it came up
   Outputs last;
   std::optional<proto::PageId> acked;
 
@@ -56,6 +58,10 @@ struct Talk {
     last = core.step(std::move(input), t);
     for (auto& r : last.requests) requests.push_back(r);
     for (auto id : last.cancels) cancels.push_back(id);
+    for (const CallNote& n : last.calls) notes.push_back(n);
+    for (const proto::Toast& toast : last.ui.toasts) {
+      if (std::find(toasts.begin(), toasts.end(), toast.text) == toasts.end()) toasts.push_back(toast.text);
+    }
     return last;
   }
   // Time passes in snapshots of 250 ms; each speech page is acknowledged on its first frame.
@@ -151,6 +157,61 @@ TEST_CASE("the core's own speech: a banned word regenerates once with block 11's
   s.world(20);
   REQUIRE(s.shown().size() == 2);
   CHECK(s.shown()[1] == "The lamp shows the road, not the whole of it.");
+}
+
+TEST_CASE("the core's own speech: the Recall line before a reply is never shown or stored, and goes to its trace") {
+  Talk s;
+  s.say("You'll remember me from the bridge, surely?");
+  REQUIRE(s.requests.size() == 1);
+  // Block 11 asks for it (O181), in the persona's own name.
+  CHECK(s.prompt_of(0).find("First write one line that begins \"Recall:\"") != std::string::npos);
+  CHECK(s.prompt_of(0).find("answer as Lantern-Keeper") != std::string::npos);
+  // An invented reply, split inside the line: nothing goes up until its break, then the reply alone.
+  s.delta("Recall: a meeting at a bridge; ");
+  s.world(4);
+  CHECK((!s.last.ui.page || s.last.ui.page->kind != proto::PageKind::Speech));  // no speech page yet
+  s.delta("nothing above holds it.\nA bridge? ");
+  s.delta("Not on this lamp's road.");
+  s.ended();
+  s.world(20);
+  REQUIRE(s.shown().size() == 1);
+  CHECK(s.shown()[0] == "A bridge? Not on this lamp's road.");
+  for (const LoggedEvent& e : s.core.log().events()) CHECK(e.text.find("Recall") == std::string::npos);
+  // The calls' record has it, as the request's trace, once.
+  std::vector<std::string> recalled;
+  for (const CallNote& n : s.notes) {
+    if (n.what == CallNote::What::RecallLine) recalled.push_back(n.text);
+  }
+  CHECK(recalled == std::vector<std::string>{"a meeting at a bridge; nothing above holds it."});
+  CHECK(s.cancels.empty());
+}
+
+TEST_CASE("the core's own speech: a Recall line with nothing after it regenerates once, no reminder, then deflects") {
+  Talk s;
+  s.say("Is the lamp yours?");
+  s.delta("Recall: they ask after the lamp; nothing above.\n");
+  s.ended();
+  // A hard hit of the first sentence (§8.4): the same prompt again, no reminder of any list.
+  REQUIRE(s.requests.size() == 2);
+  CHECK(s.prompt_of(1) == s.prompt_of(0));
+  s.delta("Recall: the same.\n");
+  s.ended();
+  CHECK(s.requests.size() == 2);  // one regeneration only
+  s.world(20);
+  REQUIRE(s.shown().size() == 1);
+  CHECK(s.shown()[0] == "The lamp shows the road, not the whole of it.");  // the persona's deflection
+  CHECK(s.toasts.empty());
+}
+
+TEST_CASE("the core's own speech: a reply that never reaches its Recall line's break goes the provider's path") {
+  Talk s;
+  s.say("Is the lamp yours?");
+  s.delta("Recall: they ask after the lamp, and");
+  s.ended();
+  s.world(20);
+  CHECK(s.requests.size() == 1);  // no regeneration
+  CHECK(s.shown().empty());
+  CHECK(s.toasts == std::vector<std::string>{"No answer: the provider failed"});
 }
 
 TEST_CASE("the core's own speech: the pager's cap fills the reply and the stream is cancelled") {

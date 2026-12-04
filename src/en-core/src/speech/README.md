@@ -19,7 +19,7 @@ const en::core::SpeechPager pager;
 
 | Part | Header | What it does |
 |---|---|---|
-| `SpeechSanitizer` | `speech_sanitizer.hpp` | Steps 0 to 7 on a stream split anywhere; sentences given out once final; removals by reason and raw bytes, never their text; the trailer's intent; `withdraw()` for en-llm's Reset |
+| `SpeechSanitizer` | `speech_sanitizer.hpp` | Steps 0 to 7 on a stream split anywhere; sentences given out once final; removals by reason and raw bytes, never their text; the trailer's intent; the Recall line (O181) for the reply's trace; `withdraw()` for en-llm's Reset |
 | `SpeechLint` | `speech_lint.hpp` | The hard lists (safety by fingerprint, promise, banned) and §8.4's action; the soft list; the tally between replies; `parse_lexicon`; `safety_fingerprint`; `DeflectionRing` |
 | `SpeechPager` | `speech_pager.hpp` | §8.5's caps (`Take`), lazy sealing with page 1's 250 ms wait, the over-long split, a short sentence joining the next; `page_hold_ms`, `hold_ends` (Tab), `page_fits` |
 
@@ -31,6 +31,11 @@ const en::core::SpeechPager pager;
   reply go with it; those of a reply with no sentence go with none.
 - **Flow**: `IntentOnly` after a trailer (keep reading for `intent()`, no sentence follows), `Stop` after a run-on or
   the cap (cancel). Feeds after `Stop` are ignored.
+- **The Recall line** (O181, step 1): a reply's first line beginning `Recall:` is dropped to its line break, and
+  nothing after it is given out until the break comes. `recall_line()` gives its text once the break came (`closed`)
+  or the stream ended inside it (not closed, and no sentence follows): for the reply's trace alone, never shown or
+  stored. A closed line with no sentence after it is a hard hit of the first sentence for the conversation (regenerate
+  once with no reminder, then deflect); one never closed is a reply with no sentence, the provider's path.
 - **The lint's verdicts**: `Regenerate` and `Deflect` come only while no sentence of the reply has passed (a sentence
   the opener rule emptied is dropped, and one it left with an interjection alone is dropped too and leads the next
   that passes, so the next is still the first); after a verdict that ends the reply, every later

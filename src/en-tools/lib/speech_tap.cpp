@@ -15,7 +15,7 @@ namespace {
 
 constexpr std::array<const char*, core::kRemovedKinds> kRemovedNames = {
     "over_limit", "reasoning", "trailer", "run_on", "markup", "emoji",
-    "control",    "name_prefix", "quotes", "character", "long_token", "narration"};
+    "control",    "name_prefix", "quotes", "character", "long_token", "narration", "recall_line"};
 constexpr std::array<const char*, kSoftKinds> kSoftNames = {
     "opener", "repeated_opener", "duplicate", "tic_over_cap", "name_twice",
     "wider_promise", "unknown_noun", "archaic", "third_person"};
@@ -168,6 +168,7 @@ void SpeechCounts::add(const SpeechCounts& o) {
   over += o.over;
   trailers += o.trailers;
   stream_stops += o.stream_stops;
+  recall_lines += o.recall_lines;
 }
 
 // ---- The wrapped parts ----
@@ -203,6 +204,7 @@ struct SpeechTap::Impl {
       for (std::size_t i = from; i < out.size(); ++i) count_sentence(out[i], a_.context.names, a_.raw, a_.counts);
     }
     [[nodiscard]] std::optional<std::string> intent() const override { return inner_->intent(); }
+    [[nodiscard]] std::optional<core::RecallLine> recall_line() const override { return inner_->recall_line(); }
 
    private:
     std::unique_ptr<core::SentenceStream> inner_;
@@ -317,6 +319,7 @@ const core::Pager& SpeechTap::pager() const noexcept { return impl_->pager; }
 SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::string_view reply) {
   SpeechPass pass;
   std::vector<core::Sentence> sentences;
+  std::optional<core::RecallLine> recall;
   {
     const std::vector<std::string>& names = context.names;
     auto stream = tap.sanitizer().open(core::SanitizeContext{names});
@@ -324,6 +327,8 @@ SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::st
     const core::Flow f = stream->feed(reply, sentences);
     if (f == core::Flow::More) stream->finish(sentences);
     count_flow(f, pass.counts);
+    recall = stream->recall_line();
+    if (recall) ++pass.counts.recall_lines;
     for (const core::Sentence& s : sentences) {
       count_sentence(s, names, raw, pass.counts);
       pass.model_words += static_cast<std::uint32_t>(words_of(s.text));
@@ -362,6 +367,11 @@ SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::st
         if (v.action != core::LintAction::Stop) pass.shown.clear();
         break;
     }
+  }
+  // Nothing shown, the stream's sentences all taken: a Recall line and nothing after it is a hard hit of the first
+  // sentence, as the conversation has it (O181): the reply would regenerate.
+  if (open && pass.shown.empty() && !pass.stopped && recall && recall->closed) {
+    pass.stopped = core::LintAction::Regenerate;
   }
   return pass;
 }
