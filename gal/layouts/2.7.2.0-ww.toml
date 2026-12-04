@@ -475,6 +475,22 @@ status = "lead"
 matrix = { off = 0x10, ty = "mat4f", group = "camera" }
 fov = { off = 0x50, ty = "f32", group = "camera" }
 
+# The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth and twenty-fifth rounds saw them:
+# modal 0x4 (something over the menus takes the input: a prompt, or a fade), main 0x10 (the game's own menu in the
+# field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), fade 0x80000,
+# page 0x1 (a page of the main menu is up: seen on the Equipment page). notice 0x20 is a LEAD (WHY§918): seen
+# alone for some eight seconds as an NPC invader arrived, by the tester's guess the warning across the screen; it
+# takes no input. A bit this table does not name is told by its number.
+[bits.open_kinds.values]
+1 = "page"
+4 = "modal"
+16 = "main"
+32 = "notice"
+256 = "map"
+4096 = "grace"
+32768 = "system"
+524288 = "fade"
+
 [class.loading]
 copy_size = 0x100
 status = "lead"
