@@ -6,7 +6,7 @@ section. Ids are `lore-note:beasts.spirit_beasts.<section>`. Everything here is 
 ### spirits: the drifting jellyfish and the Tarnished's steed
 - **Held to be so:**
   - [GK s0] Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-  - [GK s0] Some Tarnished ride a horned steed that comes at a whistle and is gone when it is not wanted.
+  - [GK s0] A horned steed comes at its rider's whistle, and is gone when it is not wanted.
 - **Who would know it, and from when:** anyone on the first roads has seen the jellyfish; anyone who has met a mounted
   Tarnished, the steed.
 - **Versions:** none.
@@ -14,3 +14,5 @@ section. Ids are `lore-note:beasts.spirit_beasts.<section>`. Everything here is 
   the spirit beasts of the deep places (level 2).
 - **Test questions:** where the steed comes from.
 - **Lexicon:** none.
+- **Later (2026-12-04):** the steed's line read "Some Tarnished ride a horned steed". What holds is one rider's
+  steed, so the line says only what an onlooker sees (the Engine session's question).
