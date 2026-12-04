@@ -1,0 +1,53 @@
+# Research note: places / limgrave
+
+For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the primer's `regions.limgrave`,
+`regions.stormhill`, `regions.stormveil` and `history.stalemate`. Everything here is spoiler 0 or 1. Ids are
+`lore-note:places.limgrave.<section>`. Kalé's present keys `kb.limgrave.roads`, `kb.limgrave.east_woods_howl` and
+`kb.limgrave.castle_on_the_cliffs` become links to the first three sections.
+
+### roads: the roads of the grassland
+- **Held to be so:**
+  - [GK s0] One old road runs north from the coast through the grassland to a gate, and on up to the castle.
+  - [GK s0] A ruined church stands beside it near the coast, where travellers rest.
+  - [GK s0] East of the road lie a lake and misty woods; south, a long bridge to a rainy headland.
+  - [GK s1] Soldiers hold the gate and camp in the ruins by the road; they are no friends to Tarnished.
+  - [GK s0] A dragon is said to hunt over the lake.
+- **Who would know it, and from when:** anyone of Limgrave and anyone who travels its road, from the start.
+- **Versions:** [GK s1] after the castle's lord falls, the soldiers at the gate have no one to answer to (a later
+  version, on `castle_fallen`; how they behave then is to be seen in game before it is written).
+- **Leaves out:** who rules the castle beyond "its lord"; what lies under the church or the lake.
+- **Test questions:** what is beyond the castle; who the lord of the castle is and what he does.
+- **Lexicon:** none (the entry names no place by a proper noun; "the grassland", "the gate", "the castle").
+
+### east_woods: the misty woods and the howl
+- **Held to be so:**
+  - [F ER07§5 s1] A howling is heard from the woods east of the road, by night. Kalé tells of it.
+  - [GK s1] Folk keep out of the woods after dark; bears and worse live there.
+  - [GK s1] An old well in the woods goes down further than a well should.
+- **Who would know it, and from when:** folk of Limgrave and road traders, from the start, as rumour.
+- **Versions:** none in B2. (What the howl was, once Blaidd has gone, is his road's news, not lore.)
+- **Leaves out:** who howls and why (questlines: blaidd); what is at the bottom of the well.
+- **Test questions:** who or what is howling; whether the howler serves someone.
+- **Lexicon:** none.
+
+### castle: the castle on the cliffs
+- **Held to be so:**
+  - [GK s0] A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it.
+  - [GK s1] Its lord is of the old golden line and is feared, not loved. It is said that those who go up to
+    serve him do not come down whole.
+  - [GK s1] A horned warden bars its bridge against Tarnished.
+- **Who would know it, and from when:** Limgrave's folk and travellers, from the start; the grafting only as rumour.
+- **Versions:** on `castle_fallen` [GK s1]: the castle is masterless, and the road north lies open. An NPC is given
+  this version only when it has the news (`world('castle_fallen')` reads as its own `knows`).
+- **Leaves out:** the lord's name before the game shows it; who the warden is (s3); what lies beneath the castle.
+- **Test questions:** who the warden really is; what the lord does with those who serve him, in detail.
+- **Lexicon:** none in the first version; a later one may introduce the lord's name behind its own criterion.
+
+### church: the ruined church by the road
+- **Held to be so:**
+  - [F ER04§2.2 s0] A merchant keeps a fire in the ruined church by the coast road.
+  - [GK s0] It is the first shelter north of the shore, and its anvil still serves.
+- **Who would know it, and from when:** anyone on the road, from the start.
+- **Leaves out:** who else comes there by night (questlines: ranni, step 1).
+- **Test questions:** whether anyone but the merchant has been seen there.
+- **Lexicon:** none.

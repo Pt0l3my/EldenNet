@@ -3687,3 +3687,29 @@ added to the library's text. (c) The library holds each common error beside the 
 **Decision.** (a), with the other nine, as recommended.
 
 **Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O181
+
+**A Recall line before every reply, in the same call; and better prompt design and structure** · *2026-11-30 ·
+Decided by the owner*
+
+**Question.** Put to the owner after C11's tests of 2026-11-30 (WHY§821 to §825): Kalé's models played along with a
+question's false premise ("remember the ring I gave you?") whatever the memory block's wording, yet caught it when
+asked to check. **Options:** (a) one call: the assembled dialogue prompt ends by asking for one line beginning
+"Recall:" (what the Tarnished's line takes for granted, and whether the persona's memory holds it), then the reply,
+the speech pipeline dropping the Recall line before anything is shown (WHY§825: 18 of 18 and 14 of 18 refused, no
+harm found on honest questions, about 20 tokens and 0.16 s a reply); (b) two calls on one prompt: a check call, then
+a "no memory" note at the prompt's end (more refusals on the 26B model, but a true memory lost where the check is
+wrong); (c) a question on the target selector's decision call (a 3B decision model read the record too loosely).
+
+**Decision.** (a), and the prompt's design and structure to be improved further.
+
+**Owner's words.** "then we will go with route A and improve prompt design and structure." (in chat, 2026-11-30).
+
+**Follows from.** O86; O155; WHY§821 to §825.
+
+*Note, 2026-11-30, later.* The owner keeps route A as tested, with no further tuning now: "I'd say those figures we have
+for route A prompt are pretty good for now, after lore and other systems we implement, the prompts will expand, so we
+will need to make more adjustments in future anyway." The Recall line is built as tested; C11 and C14 are measured
+again when the prompt grows (Lore's move of the pilot to segments, the assembly by schemas and decorators), and the
+prompt's design and structure are reviewed then.

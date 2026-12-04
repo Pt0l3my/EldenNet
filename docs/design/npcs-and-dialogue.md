@@ -1916,7 +1916,7 @@ sequenceDiagram
 | 8 | The Tarnished, as you know them | user | Continuity | The Tarnished's own `public.summary` and `public.appearance`, when the player has written them (§4.7); journal summary; keepsakes by basis ("You saw…" / "The Tarnished told you…"); facts and disposition in words; `told_name` (told, asked or heard, MEM §2.2); the lived layer, after the disposition (MEM §13.6) | 450 | None | **2** (lowest-weight keepsakes, never the protected one) |
 | 9 | Here and now | user | The scene | Place (runtime PlaceName), time word, weather word (verified only), ≤ 4 nearby others (`brief`), the Tarnished (`observed`), ≤ 3 "just now" lines visible to this persona; the "you, now" line when the persona is hurt, fighting or afflicted (O35); heard lines share the 3 "just now" slots | 210 | None | **4** (nearby others) |
 | 10 | Recap | user | Answer the right line | The newest ≤ 3 player lines since the NPC last spoke, quoted (SN02 §4.3) | 120 | None | Never |
-| 11 | Task | user | The ask | Name, pronoun, `reply_words_max`; tic and name-use notes; regeneration note (§8.4); empty `actions_tail` | 40 | None | Never |
+| 11 | Task | user | The ask | Name, pronoun, `reply_words_max`; tic and name-use notes; regeneration note (§8.4); the Recall ask (O181: first one line, "Recall:", what the Tarnished's line takes for granted and whether the persona's memory holds it, then the reply); empty `actions_tail` | 40 | None | Never |
 
 Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a typical mid-game prompt is about 2,525). The cached prefix (blocks 1–5b) is ≤ 1,460 tokens. `max_tokens` is 140, temperature 0.8, and the stop sequences are `"\nThe Tarnished:"` and `"\nTarnished:"`. Reasoning is off per provider. The player's newest lines appear only in the recap until the NPC answers; then they move into history as bare dialogue, which keeps history byte-stable.
 
@@ -2118,7 +2118,7 @@ The sanitizer (§8.2) still strips name prefixes, quotation marks, asterisks, st
 | # | Step | Rule |
 |---|---|---|
 | 0 | Decode | Lossy UTF-8; NFC; raw stream capped at 4 KB (then cancel) |
-| 1 | Reasoning | Drop `<think>…</think>`, `<thinking>`, `<reasoning>` (any case). An unterminated tag swallows everything to its close or to the end of the stream |
+| 1 | Reasoning | Drop `<think>…</think>`, `<thinking>`, `<reasoning>` (any case). An unterminated tag swallows everything to its close or to the end of the stream. A first line beginning `Recall:` (O181) is dropped likewise, up to its line break, and never shown or stored; it is logged with the reply's trace |
 | 2 | Trailer | A line starting (after optional `*`, `` ` ``, `>`, a fence or spaces) with `ACT:` or `ACTION:` (any case): capture the rest of the stream as `npc_intent` (speaker-only audience, logged, never shown; SN07 §11.4-A) |
 | 3 | Dialogue run-on | `The Tarnished:` or `Tarnished:` at a line start ends the reply there (the model started writing the player's turn) |
 | 4 | Markup | Strip `<…>`, `<?…?>`, `[…]` spans, `(…)` spans ≤ 60 chars, `*…*` and `_…_`, markdown markers (`#`, `-`/`•` bullets, `>`, backticks, links → their text), emoji (Extended_Pictographic, variation selectors, ZWJ), and C0/C1 controls (a newline becomes a space) |

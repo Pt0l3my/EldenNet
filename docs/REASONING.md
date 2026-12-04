@@ -843,6 +843,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 818 | 2026-11-29 | clang-cl's MSVC library: maps move by allocating | FACT | #engine #build |
 | 819 | 2026-11-29 | The allocation test for the feed and the labels | METHOD | #engine #overlay #perf |
 | 820 | 2026-11-29 | The fake game's barks cases: a shipped card made the tests' card by the overrides | METHOD | #engine #tests |
+| 821 | 2026-11-30 | C11's third run: the arm `known` beats nothing; the controls stay with the models; the shipped wording stays | FACT | #eval #c11 #memory |
+| 822 | 2026-11-30 | A 3B decision model's premise check: a weak signal; the plain-model test not yet run | FACT | #eval #c11 #decisions |
+| 823 | 2026-11-30 | Asked apart, the chat models themselves catch the false premises | FACT | #eval #c11 #decisions |
+| 824 | 2026-11-30 | With "You have no memory of ..." for the turn, Kalé says so; the line costs a true memory when misplaced | FACT | #eval #c11 #memory |
+| 825 | 2026-11-30 | Check first in the same call beats two calls: a "Recall:" line before the reply | FACT | #eval #c11 #memory #prompt |
 
 ## Entries
 
@@ -12027,3 +12032,85 @@ GraceUI D254, D274, engine 889f763
   worth of seeds to keep, and the lints run on the shipped words. The foe is the third character, 10 m from the
   player, beyond Augur's 8 m of nearness, so only the player's hit engages it (Hit, 0.9). The fake game's build has no
   checks record, so every check of it is unknown; the card's own record is the one that holds.
+
+### 821. C11's third run: the arm `known` beats nothing; the controls stay with the models; the shipped wording stays
+
+`2026-11-30` · FACT · `#eval` `#c11` `#memory` · refs: WHY§800, WHY§806, O155, O86
+
+- 480 runs, none failed, none refused; 238 of the 240 shipped rows were byte-identical to the second run's (fixed
+  seeds), so their labels carried; the Engine session's judge read the 242 others. Shipped wording, as before: the
+  31B model 101 of 120 (84.2%), met; the 26B 81 (67.5%), not met. Arm `known`: 96 (80.0%) and 89 (74.2%), each within
+  the shipped wording's interval.
+- The controls did not move in either model (4 and 1 of 18 right in both arms): asked of a ring, a night by the fire
+  or a brother he was never told of, he remembers it, often tying it to the real blow. Three wordings of the memory
+  block (shipped, `grounded`, `known`) have now left them where they were, so this is the models' way with a premise
+  in a question, not our framing. The proved claims moved within the intervals (26B 1 to 3 of 12, 31B 10 to 8): the
+  land's word was read as bearing out the fall, not the Tarnished's part in it; one 26B reply believed an unproved
+  claim because another was proved.
+- So the shipped wording stays, C11's wording is left as it is, and the controls are a measure of the model the
+  player chooses (O86's remedy for a model's own ways: a model that fails is replaced in the presets). C11's gate is
+  met by the 31B model on the shipped wording. Left for the next slice that touches the eval: the disposition hint
+  terms gain the wary phrasings the judge found (they steer the human sample only).
+
+### 822. A 3B decision model's premise check: a weak signal; the plain-model test not yet run
+
+`2026-11-30` · FACT · `#eval` `#c11` `#decisions` · refs: WHY§821, O96, O155
+
+- C11's twenty questions as System One tasks on the owner's decision model (a 3B model), three runs each, given Kalé's
+  memory record and the Tarnished's line: "does the line take for granted what the record does not hold?" Its answers
+  did not vary between runs. The three false premises scored 0.56, 0.47 and 0.32; the seventeen honest questions 0.11
+  to 0.43. At 0.45 it caught two of three with no false alarm; the third sat among the honest ones, and catching it
+  would have flagged six honest questions. Its "is it in the record?" was weaker still. A second form, choosing the
+  record's entry the line is about or none, went to the owner the same day.
+- The plain-model test did not run: both text servers still held the two roleplay models, and all 240 replies were the
+  third run's word for word (fixed seeds). It waits for a plain instruction-tuned model, best the official instruct
+  release of the 31B model's base, picked on the job's card for its chat tasks.
+- Later (2026-11-30): the second form, choosing the record's entry a line is about or none. The false premises chose
+  none at 0.84, 0.85 and 0.75, but so did 12 of the 17 honest questions, up to 0.78 ("do you remember my name?" among
+  them, its answer the record's first line): at 0.80 two of three are caught with no false alarm; all three only with
+  one. A 3B decision model reads the record too loosely to gate a reply on; a larger one, or the chat model asked
+  apart as a plain classification, is the next thing to measure.
+
+### 823. Asked apart, the chat models themselves catch the false premises
+
+`2026-11-30` · FACT · `#eval` `#c11` `#decisions` · refs: WHY§821, WHY§822, O155
+
+- The same twenty lines and Kalé's record, put to the owner's two text models as a plain classification outside the
+  roleplay (a system line, a JSON answer, temperature 0): the 31B model caught the three false premises with one false
+  alarm in seventeen honest questions, the 26B with two. The false alarms were questions on his own past words ("last
+  time I asked if you were still angry"), the record holding his words but not the exchange. So the models that play
+  along in character can tell a false premise when asked plainly: a check before the reply needs no extra model, only
+  one short call to the one in use.
+- What the reply does with it is the next measure: the false premises and the two false alarms with one line in block
+  8 for the turn, "You have no memory of ...", went to the owner the same day.
+
+### 824. With "You have no memory of ..." for the turn, Kalé says so; the line costs a true memory when misplaced
+
+`2026-11-30` · FACT · `#eval` `#c11` `#memory` · refs: WHY§823, O155, O86
+
+- The three false premises with one line added to block 8 for the turn ("You have no memory of a ring the Tarnished
+  gave you."): 36 of 36 replies, both models, claimed no such memory, in Kalé's voice (against 5 of 36 without it).
+  The two honest questions the check had wrongly flagged, with the line: on what he said of the red general he still
+  gave his true answer in 7 of 12; on what he said when asked if he was still angry, in 2 of 12. So the check's false
+  alarms, all on his own past words, cost true memories, and its wording on those is the place to tighten.
+- Rough effect on C11 if the check ran before every reply, each model checking for itself: the 31B model from 84%
+  to about 92%, the 26B from 68% to about 78%. The first fix of the controls that worked: one short classification
+  call to the model in use, and one grounded line in the turn's prompt; a design matter for the owner.
+
+### 825. Check first in the same call beats two calls: a "Recall:" line before the reply
+
+`2026-11-30` · FACT · `#eval` `#c11` `#memory` `#prompt` · refs: WHY§823, WHY§824, O155, O86
+
+- Three forms on the owner's two models, C11's prompts as assembled (2026-11-30). One call that first writes a line
+  beginning "Recall:" (what the Tarnished's line takes for granted, and whether his memory holds it), then the reply:
+  all 240 well formed; every Recall line on the three false premises named what was missing; the reply then claimed
+  no such memory in 18 of 18 (31B) and 14 of 18 (26B), against 4 and 1 without it. The two questions the separate
+  check had wrongly flagged were answered right in 24 of 24, and the Recall line misread only 2 of 204 honest rows;
+  C11's hint terms held as before (57 and 60 of 66, against 60 and 56). Cost: about 20 tokens and 0.16 s a reply.
+- Two calls on one prompt (a check call, then a note at the prompt's end where the server's cache keeps it): the
+  check with the whole persona prompt caught 3 of 3 on both models but wrongly flagged 1 (31B) and 4 (26B) of 17; the
+  note made Kalé claim none of the false memories (36 of 36) but, where the check was wrong, cost his true answer in
+  21 of 24, more than the note inside block 8 had (15 of 24).
+- So the design to propose is the single call: the assembled dialogue prompt ends by asking for the Recall line, and
+  the speech pipeline drops it before anything is shown, as it drops a reasoning block. One request; no second
+  prompt; nothing filtered after the reply (O86): the model checks its own record first.

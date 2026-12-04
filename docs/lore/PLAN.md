@@ -1,0 +1,183 @@
+# Lore: the plan for proposal 0006's first two steps
+
+**Status: plan, 2026-12-04, by the knowledge session (Lore, O170), for the Engine session and the owner.** It covers
+[proposal 0006](../proposals/0006-knowledge-segments.md) §10's steps 1 and 2 and the library's first categories and
+research notes, as slices with what each verifies. A bare §n is a section of proposal 0006; MEM, NPC and DESIGN are the
+design documents. Where this plan and the proposal differ, the proposal holds, and where the proposal and the designs
+differ, the designs hold. Nothing here changes a decision; what the proposal leaves open is listed in part 6.
+
+## 1. Where things stand
+
+- **Decided:** O171 to O180, all as recommended, with the owner's note that memories, events, news and rumours stay
+  the memory system's and `known(P)`'s.
+- **In the engine** (`feat/engine`): the catalogue, the predicates in three values, `derive`, `known(P)`, block 5b, the
+  since-line and the cue; Kalé and the Lantern-Keeper; T2's tables; nine fixture states. Not built: the knowledge base
+  (MEM §5), block 7's knowledge lines, `knows()`, a stage's `unlock`, character profiles (`identity/characters.toml`),
+  `lexicon/public.toml`, a content lint in `eldennet-engine lint`.
+- **Branches:** code and content on `feat/lore` (from `feat/engine`), documents on `docs/lore` (from
+  `design/v1-proposal`); the Engine session merges both.
+- **Built, 2026-12-04:** step 1 (K1 to K6) on `feat/lore`, and B0 and B1 on `docs/lore`. Part 2 says what each
+  slice verified, part 6 what building it left open (points 7 to 12). Step 2 has not begun.
+
+## 2. Step 1: the format, the compiler and the lints, on invented fixtures
+
+Everything in step 1 runs on test content only: an invented library, `test_stake` and the toll-warden, under
+`tests/fixtures/knowledge/`. No shipped persona, world file or prompt changes, so nothing the evals read moves.
+
+| Slice | Builds | Verified by |
+|---|---|---|
+| K1 The files | The two formats (§3, §4.1), read strictly | Each rule with a failing fixture |
+| K2 Criteria | Lists, the atoms per file, `during()`, `since()`, `knows()` | Hand-written truth tables |
+| K3 Units | Links, chains, versions, stand-ins, routes | A hand-written unlock table per NPC and state |
+| K4 News | `news` segments as `known(P)`'s Own and Tie inputs | `known(P)` equal, written either way |
+| K5 Lints | KN1 to KN9 in `eldennet-engine lint --knowledge` | Each lint with a failing fixture; in CTest |
+| K6 Goldens | The unlock goldens and their update | A changed fixture shows as a diff |
+
+**K1 The files.** `knowledge/lore/<category>/<subcategory>.toml` (entries, parts, versions) and
+`knowledge/npcs/<id>.toml` (segments, parts, versions), each with `schema = 1`, unknown keys refused, every cap of §3.2
+and §4.1 held, errors in fixed words naming the file, the line and the key and never a value. Ids and references
+(KN1's load-time half): the eight categories; an entry's id agrees with its file; a place's subcategory is a region key;
+`link`, `over` and `see` resolve to an entry or a part, never a version; `about` names a profile; an NPC's file names a
+persona of the pack or a character (part 6, point 1). *Verifies:* the fixtures load; each schema rule, cap and
+reference rule is refused in a variant of a fixture, with the error's words checked.
+
+**K2 Criteria.** Each level's `when` as a list, any one opening it, in Unlock mode. The atoms per kind of file (§4.4):
+the library takes `flag()`, `boss()`, `stage()`, `world()`, `runes` and `journey`; a personal file takes `flag()`,
+`boss()`, `stage()`, `knows()`, `region()`, `runes`, `journey`, `during()` and `since()`. A library `world('x')` reads
+as `knows('x')` for the NPC that links it. `world()` and `knows()` are refused under `!`, `region()` in a `self`
+segment, and `knows()` in a `news` segment, which feeds `known(P)` itself. At an effective spoiler of 2 or more each
+criterion is checked on its own (O173). Built in the predicate compiler that `Knowledge::build` already uses, with
+three new atoms. *Verifies:* a truth table per atom in three values, written by hand; O173's case (a list of a
+verified and an unverified criterion opens, the same two joined by `||` do not); `during()` and `since()` over a
+stage that only restricts, and over an unverified stage; a state with no frame.
+
+**K3 Units.** The compile from files to units: a segment's own text and parts, and each linked entry or part, with
+its chain of criteria lists, its effective spoiler (the highest along the chain), its certainty (the link's, and no
+surer than the NPC holds a world stage its criteria read) and its versions. At a flag state, per NPC: which units are
+open, the version that holds (the last in file order, O172), what a stand-in hides (`over`, O180), and each unit's
+route (`self`, `news`, `known` always or by topic) with its priority. *Verifies:* an unlock table for each fixture NPC
+at each of the nine fixture states, written by hand from the proposal's rules apart from the code, as T2 is, and
+compared exactly; the proposal's two walk-throughs (§3.3's three versions, §4.5's four states) on invented stand-ins,
+among them the state where the later version's news reaches the NPC by no path and the earlier one stays; an
+unverified later version leaving the earlier one.
+
+**K4 News.** A `news` segment gives `known(P)` what a tie or a stage's `knows` gives today: `by = "tie"` the Tie path
+(with the segment's line as the tie line), `by = "own"` the Own path while its criteria hold. The old fields are still
+read until step 2 ends; one item given both ways is refused. `test_stake` moves to its knowledge file. *Verifies:*
+every test that reads `test_stake` passes unchanged (the cue tables among them); for a persona written both ways,
+`known(P)`, block 5b's lines, the since-line and the cue are equal at every fixture state.
+
+**K5 Lints.** KN1 to KN9 (§9.3) as a pure check in en-core and `eldennet-engine lint --knowledge <content folder>`,
+with `--release` for KN6. KN3 and KN4 run over the fixture states, with each world stage a version names also turned
+off, as W10 does. KN8 holds W6 and W7 on every text. KN9 is a report: profiles with no knowledge file now, census ids
+with no entry once a census file exists. *Verifies:* each lint has a fixture that trips it and one that passes; the
+fixtures' lint runs in CTest beside `lint --gal`.
+
+**K6 Goldens.** Per NPC and fixture state, the open units with block, mode, certainty, version and text, as a text
+file made by `eldennet-engine golden` and compared in CI. *Verifies:* the fixtures' goldens are committed; a changed
+criterion or version shows as a diff of the lines it moves, and nothing else.
+
+**Not in step 1:** block 7's choice per turn (MEM §5.4), any change to a prompt, `shown_context`, the F11 view.
+
+## 3. Step 2: Kalé and the Lantern-Keeper moved
+
+| Slice | Builds | Verified by |
+|---|---|---|
+| M1 The move | Kalé's two tie lines as `news` segments | Byte-identical prompts, T2 and cues |
+| M2 Block 7 | The seven KB keys as segments; MEM §5.4's selection; block 3's `self` lines | Block 7 alone moves |
+| M3 Retire | The old fields refused, with where the content went | The shipped content lints clean |
+
+**M1 The move.** `knowledge/npcs/kale.toml` and `knowledge/npcs/lantern_keeper.toml`; Kalé's two
+`[[awareness.tie]]` tables become `news` segments, field for field. *Verifies:* before and after the move, T2's tables,
+the cue tables, the seven prompt goldens and every prompt of the C11 and C14 jobpacks are byte-identical, compared by
+hash over every fixture state; the unlock goldens for both are committed.
+
+**M2 Block 7.** The six keys Kalé's file names and the Lantern-Keeper's one hold no text today. Each becomes a segment
+or a link to the first library entries (part 4), in our own words, marked for the owner's review. With them: MEM
+§5.4's selection over open units (at most four `always` and three by topic, the scores, the aliases), block 7's lines
+under their certainty labels, block 3's open `self` units after the first-meeting self, and unit ids in
+`shown_context`. *Verifies:* a selection table by hand; the prompt goldens differ from M1's in block 7 alone, shown to
+the Engine session as a diff before it lands; block 7 within its 280 tokens at every fixture state. **This is the one
+slice that changes what C11 and C14 read**: it lands only in a window the Engine session names.
+
+**M3 Retire.** `[knowledge]`, `[[awareness.tie]]`, `stages.knows` and `stages.unlock` are refused with fixed words
+that name the knowledge file. *Verifies:* the shipped content and the fixtures lint clean; the layer editor's tests
+pass.
+
+## 4. The library's first categories and research notes
+
+The library grows with the roster's batches (§9.1): each batch writes the subcategories its NPCs link, then their
+files. Every text is our own, written from our own notes, never from the game's text, and waits for the owner's
+review field by field.
+
+| Slice | Writes | Verified by |
+|---|---|---|
+| B0 The kit | `docs/authoring/lore/README.md`: the note's form, subcategories and rules | The Engine session's read |
+| B1 The primer | Six research notes over the whole base game | Evidence labels on every claim |
+| B2 The grassland | The first notes and entries: what Kalé and the Lantern-Keeper link | KN lints; unlock goldens |
+
+**B0 The kit.** One page: what a research note holds (what is held to be so, who in the land would know it and from
+when, its spoiler level, the later truths it must not give away, as topics for test questions), the evidence labels
+(FACT from our research documents, LIKELY, and general game knowledge, which may hide and never unlock until S6), and
+the subcategories of each of the eight categories.
+
+**B1 The primer.** Research notes, not shipped text, so that later batches agree with each other: `history` (by
+age), `powers`, `peoples`, `regions`, `questlines` (each named NPC's road, by step) and `playthrough` (the order a
+journey can take, and which world stage each step falls under). Written from ER04 §6 and §7, ER07 and general
+knowledge of the game, in our own words, each claim with its label and its spoiler level. They are what the roster's
+notes and every later entry are checked against.
+
+**B2 The grassland.** The first subcategories, all at spoiler 0 or 1: `places/limgrave` (the roads, the ruined church,
+the castle on the cliffs, the misty woods to the east), `peoples/merchants` (the road traders as folk know them, with
+nothing of why their caravans scattered), `powers/grace` (grace and the Tarnished, as anyone would tell it) and
+`customs/trade`. No `figures` entry yet: the first batch names no one.
+
+## 5. Order, and what others read
+
+K1, K2, K3, K4, K5, K6, with B0 and B1 beside them (documents only); then M1, B2, M2, M3, and the designs folded
+(D1: MEM §5, §6.4, §6.5, §7.4, §12.2, §12.5 and §12.10, NPC §3.1 and §4.5, DESIGN §10.4, as built, on `docs/lore`).
+Each slice is one or two commits; pushes at the end of step 1, after M1, and after M3.
+
+- Step 1 changes `src/en-core`'s knowledge part and adds files; it edits one file outside it, en-core's
+  `CMakeLists.txt` (the globs that build `knowledge/` and the fixtures in). No shipped content changes.
+- M1 changes `content/eldenring/personas/kale.toml` (the two ties leave it) and adds two files. M2 changes both
+  persona files (`[knowledge]` leaves them), `07_knowledge.j2`, `03_private.j2` and the prompt goldens' block 7.
+- Before each of M1, M2 and M3 the Engine session is told which files and when.
+
+## 6. What the proposal leaves open
+
+Read as below unless the Engine session or the owner says otherwise; none blocks step 1.
+
+1. **Characters.** The engine has no character index yet, so the compile takes the characters' ids as an input (the
+   toll-warden's in the fixtures) until `identity/characters.toml` has its reader.
+2. **An entry with a text and parts.** §3.2 says an entry has "either `text` or parts" and also that its text "is its
+   first part, `base`"; a segment has both (§4.5). Read as: both may stand, the text being part `base`.
+3. **A `news` segment** holds at most one line and no parts or versions in schema 1, as a tie does today.
+4. **`certainty`** is required on a `known` segment, refused on a `self` one, and optional on a `news` one, where an
+   absent value gives prominence and the line only, as a tie's does.
+5. **`lexicon/public.toml`** (MEM §7.2) is not in the content. KN8 needs it; M2 adds it with the names the design's
+   documents already use, for the owner's review.
+6. **Criteria that read what an NPC remembers** (the owner's note): a short proposal after step 2, once the files
+   meet the memory system in M2.
+
+Found while building step 1:
+
+7. **A stage whose only content is in the knowledge file.** `during()` and `since()` may name only the base stage or
+   a stage that shows something of its own (a stage "shows" by its persona file's fields today), and they follow the
+   last such stage whose `when` holds. When M3 takes `knows` and `unlock` out of the persona file, a stage can be left
+   showing nothing there. Recommended: the loader marks a stage as showing when the persona's knowledge file names
+   it, since the identity directory and the knowledge compile read the same mark.
+8. **K4's equality was proven on variants, not on `test_stake`'s own file.** The news tests build the fixture
+   persona without the knowledge fixtures, so its file stays as it is; a tie and an own line written both ways give
+   the same `known(P)` at 13 states and 14 priors for Kalé and for `test_stake`.
+9. **The content pack's hash does not cover the knowledge files** (they are among the pack's other files). If the
+   hash is to tell caches and goldens that content changed, it must.
+10. **A tie to a persona that is turned off.** A `news` segment's tie to such a track is inert, silently. The old
+    `[[awareness.tie]]` form is an error in the same case today; the two should agree after M1.
+11. **Characters reach the compile as an input** (point 1), defaulting to none, so the core's wiring is unchanged.
+12. **The eval probes read a persona's `awareness.tie` directly** (`eval_probes.cpp`); M1 must move that read too.
+
+## 7. Later, outside this plan
+
+The five other personas at v0.5 (§10 step 3); the roster batch by batch (step 4); C14's derived truth tables and the
+pre-screen's wider lexicon (§9.4); the F11 World tab's units; plugins' entries (O176).
