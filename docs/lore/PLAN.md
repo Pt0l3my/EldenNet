@@ -672,3 +672,21 @@ batch, as agreed; until then Kalé's remaining room is kept for what is his own.
 **Next.** General ground still to write at spoiler 0 and 1: the lake country's and the peninsula's own customs,
 the sorcerers and the clergy as peoples, war as the land wages it now. Spoiler 2 and above, and the v0.5
 personas' files, wait for the in-game check of flags (S14.1.d) and the personas.
+
+## 24. B9: peoples apart and the land at war (2026-12-04)
+
+**Six entries, 15 units, at spoiler 0 and 1**: the academy's sorcerers (`peoples/sorcerers`), the omens
+(`peoples/omens`), the albinaurics (`peoples/albinaurics`), how the hosts hold their ground (`customs/war`), the
+drifting jellyfish and the Tarnished's steed (`beasts/spirit_beasts`), and the stars and the moon
+(`powers/moon_and_stars`). Fifty-two entries in forty-four files. Seven units wait for the first Great Rune; no
+one is named. Reviewed by Lore (O194) on `docs/lore/reviews/B9-peoples-apart.md`; two lines were reworded there.
+
+**Nobody links them.** Kalé keeps his room, so nothing a character says changes: the unlock golden and both job
+packs are unchanged. With B7's unlinked units these wait for the roster, which is where O192's (c) is asked.
+
+**Where the general ground stands.** At spoiler 0 and 1 the library now holds the first three regions and the
+two beyond as rumour, the Hold, twelve peoples, nine powers, six customs, nine kinds of beast, one file of things
+and the Shattering. What is left at these levels is thin without names (the houses under `figures`, the ages under
+`history`) or without the game's item names (`things`): both are questions for the owner when the roster needs
+them, not ground to write around. The next batches are better spent on the roster's first characters, once the
+personas arrive, than on more unlinked ground.
