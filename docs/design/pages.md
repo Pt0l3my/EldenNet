@@ -453,6 +453,11 @@ dialog and Related card of GraceUI §4.2.4.
   key, a base URL, a server's own message or a path (invariant 5, PV5). `calls` keeps the payloads of the same 20 rows
   (200 in developer mode), in memory only, cleared when the game closes and, for a persona, by Forget this NPC.
   Home › Model calls links each row to it. This replaces slice 13's Developer-only Recall line.
+  *Later, 2026-12-04 (the owner: "Just make EldenNet show the payloads. Prompts as sent and full response as a payload.
+  Just like SkyrimNet does."):* the payloads move to a page of their own, AI › Payloads, a list of the calls kept and
+  the chosen call's prompt exactly as sent and full response exactly as received, on GraceUI's master and detail (D215);
+  the drawer section, its folded blocks and its marks above are not built. Requests' rows stay as they are, less slice
+  13's Recall line column.
 - **Related.** Models, System › Traces, System › Logs.
 - *Since 2026-11-24, as built (engine 2f27925; GraceUI D250, D252):* the slot is shown as its job's label ("Job"); the
   row drawer's fields are the table's last two columns, Why and Text shown, until GraceUI has a row drawer; the hour's
@@ -993,6 +998,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   device (GraceUI §7.2); no remote access.
 - **PV2. Write-only secrets.** Keys go in and never come out. A provider's base URL is shown on AI › Providers only.
   The character's name shows only in the top bar's Journey control and on pages about the player's own story.
+  *Since 2026-12-04 (O185, proposal 0007 §9):* it also shows on AI › Payloads, inside a prompt exactly as it was sent;
+  a payload is never masked for it. Keys, base URLs and path-shaped model ids stay masked there as everywhere.
 - **PV3. GraceUI keeps nothing.** GraceUI's framework rule (GraceUI §4.9), binding these pages too.
 - **PV4. Chat and model text stay on screen**: only on Home's Lines and Model calls cards, AI › Requests (shown text
   only), AI › Self-test and First light (the test line), History › Conversations, History › Memories and Workshop;
@@ -1000,6 +1007,8 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   *Since 2026-12-04 (O183 to O187):* AI › Requests also shows each call's whole payload, prompt and answer, in its
   payload section (§4.6.2); the rest of this rule stands, so it is never in a log, report, URL, title, toast history,
   search or file.
+  *Later, 2026-12-04 (proposal 0007 §9):* the payloads have a page of their own, AI › Payloads (§4.6.2), in place of
+  the drawer's section; the same holds for it.
 - **PV5. Scrubbing.** System › Logs and the Bug report scrub SteamID64, absolute paths and
   the Windows user name, the character's name, and base-URL hosts that are not a known public provider, and, with
   `dashboard.lan` (G9), the PC's network addresses and the paired devices' names.

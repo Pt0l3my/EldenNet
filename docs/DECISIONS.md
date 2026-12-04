@@ -3739,6 +3739,12 @@ and numbers); "yes I can do that, I'll station the player character near to one 
 time with the task." (the invader) (question dialogs, 2026-12-04). On round 24's seat at a grace, asked what the
 screen showed: "what was task 24 about?"; Lodestar explained, and the reading stays open (WHY§827).
 
+*Later, 2026-12-04 (to Lodestar, by question dialog):* asked again, outright, about the list search, which reads the
+first 4 KiB of the characters manager and the first 1 KiB of up to 48 objects it points to, every two seconds, only
+while a character of an unusual kind is near, the owner first asked back: "Is an invader read the same as a summoned
+spirit? Should we do a separate task for each?" Told that both are read by their kind number and each has its own task,
+the owner answered: "Yes, read them too (Recommended)".
+
 **Follows from.** O111; O143; O168; WHY§812; WHY§827; WHY§830; WHY§833.
 
 ## O183
@@ -3765,6 +3771,13 @@ I would write it up as its own proposal first." (question dialogs, 2026-12-04).
 **Outcome.** Neither (a), (b) nor (c): a call's payload, what was sent and what came back with its Recall line, is to
 be shown to every player in AI › Requests' call details. Proposal 0007 works it out and asks O184 to O187; until they
 are decided the build keeps slice 13's Developer-only drawer column, and PAGES' rules stand as written.
+
+*Later, 2026-12-04 (the owner, in chat):* "Just make EldenNet show the payloads. Prompts as sent and full response as a
+payload. Just like SkyrimNet does." So the form is the plainest: each call's prompt exactly as sent and its full
+response exactly as received, whole, on a page of their own, AI › Payloads (a list of the calls and the chosen call's
+payload, GraceUI's master and detail, D215, as History › Conversations has it), in both views and with no gate. This
+replaces proposal 0007 §4's drawer section, its folded blocks and its marks, and needs nothing new of GraceUI. O184,
+O185 and O186 stand; O187's whole answer is the full response as received.
 
 **Follows from.** O181; PV4; PAGES §4.6.2; SP8; WHY§843.
 
@@ -3795,6 +3808,10 @@ today. **Recommended:** (a): the player sees it whenever they wish, and is told 
 dialog, 2026-12-04). **Outcome.** (b): no confirmation and no Spoilers ribbon; the section opens like any other part of
 the drawer.
 
+*Later, 2026-12-04 (the owner, in chat):* "I was going to write that payloads are supposed to be seen 100%, fully. The
+user can decide not to check." That is the owner's meaning of the words above, which a typing slip garbled; the outcome,
+(b), stands.
+
 **Follows from.** O183; proposal 0007 §4, §6; SP8.
 
 ## O186
@@ -3820,3 +3837,50 @@ the payload that came back, and it shows why a line was cut or regenerated.
 arrived, the Recall line and each removal marked, beside what was shown.
 
 **Follows from.** O183; proposal 0007 §2, §4; NPC §8.2.
+
+## O188
+
+**Proposal 0008: adopt memory criteria?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Since proposal 0006 step 2 every criterion that opens an NPC's knowledge reads the playthrough; none reads
+what has passed between this NPC and this Tarnished, so a unit is as open at a first meeting as at a tenth. Proposal
+0008 adds four atoms for the criteria of an NPC's own knowledge file, each reading a count the engine folds by rule from
+stored events (MEM §2.2), never what a model wrote; every spoiler rule judges them as holding, so they only narrow.
+**Options:** (a) yes, as proposal 0008 §2 and §3 have them; (b) no: knowledge stays a function of the playthrough alone,
+and familiarity shows only in manner (block 8); (c) wider: criteria over keepsakes or the summary too. **Recommended:**
+(a): authors can write what an NPC confides, withholds or offers by what has passed between the two, and no spoiler rule
+is loosened; (c) would let a model's reading of the player's words open knowledge.
+
+**Owner's words.** "Yes, as proposed (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): memory criteria as
+proposal 0008 §2 and §3 have them; slice K7 after M3.
+
+**Follows from.** proposal 0006 §2 (the owner's note of 2026-11-30); proposal 0008 §1 to §3; MEM §2.2, §12.
+
+## O189
+
+**Proposal 0008: with no memory to read, nothing remembered or never open?** · *2026-12-04 · Decided by the owner*
+
+**Question.** With memory off, while the save's choice is unanswered, after Forget and at the start of a new journey,
+there are no counts to read. **Options:** (a) nothing remembered: every count reads 0, and the NPC meets a stranger, as
+block 8 already shows it; (b) never open: every unit a memory atom gates stays closed. **Recommended:** (a): consistent
+with the rest of the prompt; (b) would also close `!(attacked >= 1)`, and with it everything an NPC offers a peaceable
+stranger.
+
+**Owner's words.** "Every count is 0 (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): with no memory to
+read, every count reads 0 and the NPC meets a stranger.
+
+**Follows from.** O188; proposal 0008 §3 rule 5.
+
+## O190
+
+**Proposal 0008: the first set of memory atoms?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Proposal 0008 §2 lists four atoms, each on a fact the store holds today: `met` (talks this journey),
+`attacked` (times the Tarnished struck the NPC), `beside` (fights on the same side) and `saw_fall` (times the NPC
+watched the Tarnished fall). The set is closed; a new atom is added by a decision. **Options:** (a) the four; (b) only
+`met` and `attacked`, the others when a persona needs them. **Recommended:** (a): each has its fact in the store today.
+
+**Owner's words.** "All four (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): `met`, `attacked`, `beside`
+and `saw_fall`.
+
+**Follows from.** O188; proposal 0008 §2, §3 rule 6.

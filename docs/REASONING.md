@@ -878,6 +878,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 853 | 2026-12-04 | No verified flag, no frame, no beckon: the motive waits for S6 in game | FACT | #engine #knowledge #s6 |
 | 854 | 2026-12-04 | Own lines after O181: no Recall ask, the line or its seed, and the caps | DECIDED | #engine #speech |
 | 855 | 2026-12-04 | One failed case of en_llm_tests in MinGW's build under Wine, not seen again in 15 runs | LIKELY | #engine #tests #wine |
+| 856 | 2026-12-04 | A matrix sought by what it must be, read four ways | METHOD | #lodestar |
+| 857 | 2026-12-04 | Where the game lists a kind of character, sought by a member | METHOD | #lodestar |
+| 858 | 2026-12-04 | windows.h defines `near` and `far` as nothing | FACT | #build |
+| 859 | 2026-12-04 | A paced fake-game case's marks drift by up to a second and a half | METHOD | #harness |
+| 860 | 2026-12-04 | stb_truetype asserts on a glyph whose outline rises above a box topped at the baseline | FACT | #graceui |
+| 861 | 2026-12-04 | A font fuzz under ASan and UBSan over every font the check passes | METHOD | #graceui |
+| 862 | 2026-12-04 | KN5: a linked unit of spoiler 1 or more names what it waits for | FACT | #lore #knowledge #lint |
+| 863 | 2026-12-04 | Block 7's 280 tokens make a unit one short sentence | FACT | #lore #prompt #budget |
+| 864 | 2026-12-04 | Plural endings set aside make short common words match where they should not | FACT | #lore #matching |
+| 865 | 2026-12-04 | KN10: a pending review is refused by the release lint | DECIDED | #lore #release |
 
 ## Entries
 
@@ -12467,3 +12477,88 @@ GraceUI D254, D274, engine 889f763
   same build passed 184 of 184 in 15 runs after it, and clang-cl's passed too. Slice 4 changes nothing in en-llm, so it
   is most likely a timing case of the model client's tests under Wine. The first run's output was filtered to its
   totals, so the case is not known; a failure seen again is to be kept whole and named.
+
+### 856. A matrix sought by what it must be, read four ways
+
+`2026-12-04` · METHOD · `#lodestar` · refs: WHY§812, O182
+
+- A matrix is looked for by what it must be, not by a lead: sixteen fractions that read as three unit axes at right
+  angles and a position near the main player, read four ways (by rows or by columns, as the transform or its inverse);
+  what it does in the tester's steps (a turn, a look, a walk) then tells which reading is the camera's. Round 25
+  (package 0.1.0-lodestar.35, plan 7).
+
+### 857. Where the game lists a kind of character, sought by a member
+
+`2026-12-04` · METHOD · `#lodestar` · refs: O182
+
+- Where the game lists a kind of character is looked for by a member: the handle and the address of a near character of
+  an unusual type, sought in the manager's object and one step behind its pointers while that character is there. Only
+  the place and the counts are written, never the number or the address.
+
+### 858. windows.h defines `near` and `far` as nothing
+
+`2026-12-04` · FACT · `#build` · refs: round 25
+
+- windows.h defines `near` (and `far`) as nothing, so a member of that name in a header the DLL includes with windows.h
+  does not compile there and does in every other tree.
+
+### 859. A paced fake-game case's marks drift by up to a second and a half
+
+`2026-12-04` · METHOD · `#harness` · refs: tests/fakegame
+
+- In a paced fake-game case the marks come up to a second and a half later than the task count says, from run to run and
+  more in a Debug build; a state that must fall inside one span of eight seconds keeps two seconds clear of both its
+  marks.
+
+### 860. stb_truetype asserts on a glyph whose outline rises above a box topped at the baseline
+
+`2026-12-04` · FACT · `#graceui` · refs: GraceUI D329, 0.2.108
+
+- stb_truetype's rasteriser (Dear ImGui 1.93.0's imstb_truetype.h, stbtt__rasterize_sorted_edges) asserts that every
+  edge starts within the bitmap. A glyph whose box's top is at or below the baseline, but whose outline rises above it,
+  trips that assert at sizes where the box's top row rounds to the baseline.
+- In GraceUI's build IM_ASSERT throws; the bake caught it and baked again with half the mods' faces, then none, so one
+  bad face could cost every mod its faces. GraceUI's font check now refuses such glyphs.
+
+### 861. A font fuzz under ASan and UBSan over every font the check passes
+
+`2026-12-04` · METHOD · `#graceui` · refs: GraceUI D329, 0.2.108
+
+- Found by grace_font_stb_fuzz, which runs stb_truetype under ASan and UBSan on every font the check passes, in a fuzz
+  build alone. After the fix, strict runs went clean: 193,702 built fonts and 67,867 mutated real fonts.
+
+### 862. KN5: a linked unit of spoiler 1 or more names what it waits for
+
+`2026-12-04` · FACT · `#lore` `#knowledge` `#lint` · refs: proposal 0006 §9.3, docs/lore/PLAN.md part 9
+
+- KN5 refuses a linked unit of spoiler 1 or more whose chain holds no criterion, so what is open at every state must be
+  spoiler 0, and a spoiler-1 unit names what it waits for (a piece of news, a Great Rune held). Found when Kalé's first
+  links failed the lint; B2's entries were renumbered so.
+
+### 863. Block 7's 280 tokens make a unit one short sentence
+
+`2026-12-04` · FACT · `#lore` `#prompt` `#budget` · refs: NPC §7.3, MEM §5.4, docs/authoring/lore/README.md §4
+
+- Block 7's 280 tokens are shared by the since-line and the cue (up to 90), the stage's lines (Kalé about 88) and up to
+  seven knowledge lines, so a unit must be one short sentence (about 110 characters).
+- With B2's first entries (two or three sentences each) the always lines alone took about 175 tokens and every topic
+  line was trimmed. The entries were reshaped: one sentence, further points as parts with their own topics.
+
+### 864. Plural endings set aside make short common words match where they should not
+
+`2026-12-04` · FACT · `#lore` `#matching` · refs: MEM §5.4, tests/c11
+
+- Setting a plural's ending aside on both sides (MEM §5.4) makes short common words match where they should not: "goods"
+  in "Good evening", and the topic "ring" in a C11 control probe's remembered gift, which brought a unit holding one of
+  the probe's absent words into the prompt. Topic words are therefore specific or phrases ("elden ring"), and other
+  forms go in the aliases file.
+- METHOD: when adding topics, run the C11 and C14 probe tests, since a control probe's absent words must stay out of the
+  prompt.
+
+### 865. KN10: a pending review is refused by the release lint
+
+`2026-12-04` · DECIDED · `#lore` `#release` · refs: PL12, proposal 0006 §9.2, S14.4.a
+
+- A pending review is refused by the release lint (KN10), for library entries and NPC knowledge files; personas get the
+  same from the Engine session (S14.4.a). The shipped content has 11 such errors until the owner's review; without
+  --release it is clean.

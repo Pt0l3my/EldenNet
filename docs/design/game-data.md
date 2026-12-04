@@ -197,7 +197,7 @@ combat lines, once S3 has recorded its kind (C-4).
 | E-6 | A persona's hostility bits (+1, +2, +3) | Flags of its block | the persona file | S6 | **Spike** S6 · labels FACT, ER04 §4.5, ER07 §4.1 | DESIGN §8.1 |
 | E-7 | Related quests: tracks no persona owns | A track's block, or the festival's own flags | `world/tracks.toml` | S6 items 7 and 10; until then the ties stay deferred | **Spike** S6 · ER07 §4.8, §4.9 (headers only) | DESIGN §10.6; MEM §12.12 |
 | E-8 | Journeys and NG+ | `ng_lvl`; each alias's `ng` (reset or keep) | catalogue `ng` | S6 item 5 (one NG+ recording) | **Spike** S6 · `ng_lvl` FACT, ER05 §2 | DESIGN §10.5; MEM §12.9 |
-| E-9 | What each profiled NPC knows of it (`known(P)`, `known(C)`) | A pure rule over E-3 to E-8, its region (D-3) and `world_seen` | `regions.toml` (Sky), `awareness.home`, a persona's `awareness.tie` | MEM §12.11's tests; golden replays | **Spike** S6 (its inputs) | DESIGN §10.6; MEM §12.5 |
+| E-9 | What each profiled NPC knows of it (`known(P)`, `known(C)`) | A pure rule over E-3 to E-8, its region (D-3) and `world_seen` | `regions.toml` (Sky), `awareness.home`, the `news` segments of an NPC's knowledge file | MEM §12.11's tests; golden replays | **Spike** S6 (its inputs) | DESIGN §10.6; MEM §12.5 |
 | E-10 | The DLC's aliases | The same read; an invalid DLC alias reads Missing silently | catalogue `dlc = true` | validation at playthrough start; S6 in DLC saves for v1.1 | **Spike** S6 · no public DLC block dump, ER08 §1 | MEM §6.2; DESIGN §16.2 (v1.1) |
 
 ### 2.7 Conversation (F)

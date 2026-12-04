@@ -282,4 +282,153 @@ The persona file no longer says what an NPC knows: the knowledge file alone does
 - **Not in M3:** storing `fold_trusted`'s two inputs with the playthrough (part 9). It needs the store, not the
   content schema, so it is its own small slice, **P1**, after K7 and before D1; its files are named to the Engine
   session first.
-- **Next:** K7 (proposal 0008's four memory criteria), then P1, then D1.
+- **Next:** K7 (part 11), then P1, then D1.
+
+## 11. K7 as built (2026-12-04): memory criteria
+
+Proposal 0008, as the owner decided it (O188 to O190): an NPC's own segments may wait on what the NPC remembers of
+the Tarnished.
+
+- **Four terms** in a `when` of a `known` or `self` segment of an NPC's own file: `met >= n`, `attacked >= n`,
+  `beside >= n`, `saw_fall >= n`, with n from 1 to 999. They join the other terms with `&&`, `||`, `!` and brackets.
+  Anywhere else (the library, a `news` segment, a stage of a persona's track, the world files) the file is refused
+  at load, with words that say where such a term may stand.
+- **Read once.** A conversation takes the four counts from the store as it opens and holds them to its last line;
+  an own line reads them as they stand. With no memory to read (memory off, the save's choice unanswered, after
+  Forget, a new journey) every count is 0: the NPC meets a stranger.
+- **Only narrowing.** The lints read every memory term in the unit's favour: where it stands plainly it holds, and
+  where it stands under `!` it fails, so each criterion reads as the most any memory could open. KN5 therefore takes
+  a chain of memory terms alone for no criterion (a unit of spoiler 1 or more still needs a flag, a stage or a piece
+  of news), KN7 counts the `always` units a memory could open together, and the verified-only rule for spoiler 2 or
+  more is untouched, since a memory term reads no flag.
+- **The unlock golden shows both readings.** Each state lists what a stranger finds; a line that starts with `~` is
+  a unit only a memory opens (or another version it gives), as it stands with every term in its favour. The
+  hand-written tables stay a stranger's reading, with such units `shut`.
+- **Fixtures:** the toll-warden's `back_way` (`met >= 2 && !(attacked >= 1)`) and the fixture persona's `fear`
+  (`since('castle_news') && beside >= 1`, a `self` unit of spoiler 1). No shipped file uses a memory term yet.
+- **A limit to know:** the consistency warnings (KN3, KN4) are judged in the favouring reading too, so a part that
+  is open for a stranger while all its versions wait on a memory is not reported as a gap. The golden shows it.
+- **For D1:** MEM §6.5's grammar gains the four terms and where they may stand; MEM §5.4 and NPC §7.3 say the counts
+  are read at a conversation's open. **For the review sheet:** its generator marks such a unit with its condition in
+  words when the first shipped unit uses one.
+- **Next:** D1 (part 12); P1 is with the Engine session to place (its files are the store's).
+
+## 12. D1: the designs folded as built (2026-12-04)
+
+The design documents now describe the knowledge system as M1 to M3 and K7 built it, where before they held the old
+knowledge base (one list of entries with `who` and `requires`, keyed from the persona file).
+
+- **MEM §5** is rewritten: the library and an NPC's own file (§5.1), what is open for an NPC (§5.2), selection per
+  turn with the own-text-first order, the aliases file as a list of `[[alias]]` tables and the lesson on topic words
+  (§5.4), rendering and `shown_context` (§5.5), and the checks (§5.6: KN1 to KN10, the unlock golden).
+- **MEM §6.4, §6.5, §7.4:** the modes table; `during()`, `since()` and the four memory terms in the grammar, with
+  where each term may stand; each criterion of a list passing the verified-only rule on its own (O173).
+- **MEM §12.2, §12.5 and the lints:** ties and own stakes as `news` segments of the knowledge file; `known(P)`'s Own
+  path reading them; W9 and W11 reworded; the fixture persona's description.
+- **NPC §3.1, §3.2, §3.4 to §3.6, §4.5, §7.3:** the four retired keys as rows that say where their content went;
+  the stage rule for a stage the knowledge file names; Kalé's, the Lantern-Keeper's and Blaidd's examples in the
+  built form; a character's own knowledge file; blocks 3 and 7 and the trim order.
+- **DESIGN §7.3, §7.8, §8.3, §10.4, §10.6** and game-data's E-9: the same, in overview.
+
+Two things the fold made plain, both for when the later personas are authored (after S6):
+
+- **One item, one `news` segment per file.** The older examples gave Blaidd a tie with a narrow `when` for his line
+  beside a stage's `knows` for his stake in the same news. As built that is one own segment, whose line holds as long
+  as the stake. If a persona needs the two apart, the rule is widened then: a tie and an own stake on one item, or
+  versions on a `news` segment's text.
+- **The illustrative personas of NPC §3.6** other than Blaidd keep their prose and tables; only the keys that no
+  longer load were reworded.
+
+Still open with the owner when D1 was folded: the review of the grassland sheet, and the subcategory plan (the
+kit's §5). Both were answered the same day (part 13).
+
+## 13. The owner's review of B2, and B3: the first meetings' ground (2026-12-04)
+
+**The review.** The owner answered the grassland sheet and the subcategory plan the same day: both accepted, the
+topic words and the references to the game left to the author's judgement (the answer is quoted in
+`docs/lore/reviews/B2-grassland.md`). The nine entries and the two NPC files record `review = "B2-grassland"`; a
+review's id is its sheet's name. `lint --knowledge --release` passed on the shipped content at that commit.
+
+**B3.** The ground the other five personas are first met on, written before their files exist, so that their links
+find it ready (0006 §10 step 3 waits for S6 and for the personas themselves):
+
+| File | Entries | Units | Linked by |
+|---|---|---|---|
+| `places/stormhill.toml` (new) | `hill`, `tower` | 7 | Kalé: `hill` as fact, `tower` as rumour |
+| `places/limgrave.toml` | `river`, `shore` (added) | 4 | Kalé, as rumour |
+| `peoples/demi_humans.toml` (new) | `packs` | 4 | Kalé, as rumour |
+| `peoples/jars.toml` (new) | `living_jars` | 4 | nobody yet |
+| `powers/fingers.toml` (new) | `two_fingers` | 4 | nobody yet |
+
+- Everything is spoiler 0 but what a living jar holds and what poachers do for it, which are spoiler 1 and wait for
+  the first Great Rune, as the grassland's well does.
+- Each entry leaves out what belongs to a character's own road: who shelters in the shack, who robs by the river,
+  who was robbed on the shore. The notes name these under "Leaves out", and they are the test questions' topics.
+- **Kalé's file is pending again**, since it links new entries; his own lines did not change. The sheet is
+  `docs/lore/reviews/B3-first-meetings.md` and lists only what waits. A release is refused on eight records until
+  it is answered (seven entries and his file).
+- **Aliases:** six new tables; "wolves" now stands for "wolf" (a topic of the woods' entry and of the hill's
+  wolves), and no longer for "howl".
+- **Verified by:** the KN lints with no error or warning at the nine fixture states; the unlock golden, which only
+  gained lines (270, none changed); 56 of 56 tests, with no prompt golden, T2 table, cue table or scenario moved.
+- **The sheet's generator** (kept outside the repository) takes `--pending` and lists only what waits for a review.
+
+**The owner's answer on B3 (the same day):** accepted as written, with the remark that these batches are an example
+on selected content and that many more creatures and places are to come, which is so (the kit's §5). The seven
+entries and Kalé's file record `review = "B3-first-meetings"`, and a release passes the knowledge lints again.
+
+Nothing was open with the owner then. Part 14 goes on.
+
+## 14. B4: the grassland's neighbours (2026-12-04)
+
+**What waits for a check in game, and what does not.** Asked by the owner the same day. The checks are spike S6
+(roadmap S14.1.d, waiting): the owner plays to set moments with the development build recording which of the game's
+flags change, so that the catalogue's aliases are verified on a real install. Two things wait for it: any unit of
+spoiler 2 or more (O173: an unverified flag never opens one), and the stage tracks of the five later personas,
+which their knowledge files read through `during()` and `since()`. General ground at spoiler 0 and 1 waits for
+nothing, so the library goes on with it. Lodestar builds the package a run uses; the run is the owner's, and it is
+the Engine and Lodestar sessions' to plan.
+
+**B4.** Five entries, 13 units:
+
+| File | Entry | Units | Linked by |
+|---|---|---|---|
+| `places/weeping_peninsula.toml` | `headland` | 5 | Kalé, as rumour |
+| `peoples/soldiery.toml` | `hosts` | 2 | Kalé, as fact |
+| `peoples/commoners.toml` | `folk` | 2 | Kalé, as fact |
+| `peoples/nobles.toml` | `wandering` | 2 | Kalé, as fact |
+| `peoples/misbegotten.toml` | `servants` | 2 | Kalé, as rumour |
+
+- **The primer's level 1, read again.** Where the primer marks a general claim level 1 and the claim names no one
+  and gives nothing away (soldiers keep their lords' colours; a few noble houses keep a name), the entry is level
+  0, as B2 did for the soldiers at the gate: what is open at every state is level 0 (KN5). Each note says so where
+  it does it.
+- **The headland has no name in the texts.** The design's documents hold none that a text may use, so the entry
+  describes it. The sheet asks the owner whether to name it.
+- **One unit at spoiler 1:** the southern castle's rising, on `runes >= 1`.
+- **Kalé's file is pending again** (five new links). His three topic segments now give 22 links between them; block 7
+  still shows at most three units a turn, chosen by the talk's words.
+- **Verified by:** the KN lints with no error or warning; the unlock golden, which only gained lines (241); 56 of
+  56 tests; no prompt golden, T2 table, cue table or scenario moved.
+
+**The owner's answers to the sheet's three questions (the same day), and what they changed:**
+
+- **Places are named as the map names them**, regions and their subareas alike (the owner's words are in the kit's
+  §1 and on the sheet). B4's peninsula and castle are named. B2's and B3's reviewed texts keep their wording until
+  a naming pass of their own (N1, below); meanwhile nine aliases let the map's names find them.
+- **The castle's rising is open from the start** (spoiler 0): it is under way before the Tarnished arrives. B4 now
+  has no unit above spoiler 0.
+- **The Shattering is the shared reason**, given as general context; how one character lives through it is its bio
+  and the model's voice. A sixth entry, `history/shattering` (`war`, four units), says what broke and that all live
+  in its wake, and nothing of who, why, death's cause or children. The common folk's line names it. Kalé links its
+  base and wake as fact, and the lingering old and the queen's absence as rumour.
+- B4 is therefore six entries, 17 units; the unlock golden only gained lines; 56 of 56 tests.
+
+**N1, proposed: the map's names in B2's and B3's texts.** It rewords reviewed units (Stormveil Castle, Stormhill,
+the Mistwood, the Church of Elleh, Stormgate), among them Kalé's always-shown line on the roads, so it moves the
+prompt goldens' block 7 and needs the Engine session's window and a sheet of its own.
+
+Open with the owner: the B4 sheet in its second form (`docs/lore/reviews/B4-neighbours.md`). Next general
+ground, by nearness to the grassland: `places/liurnia` and `places/caelid` as rumour from afar, `beasts`, and
+`customs/roads`; the later personas' own files when spike S6 and their stage tracks are in hand.
+

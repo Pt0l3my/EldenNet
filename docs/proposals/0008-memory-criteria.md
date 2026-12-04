@@ -1,6 +1,7 @@
 # Proposal 0008: Criteria that read what an NPC remembers
 
-**Status: proposed 2026-12-04 by the knowledge session, for the owner. Its questions are O188, O189 and O190 (§6).**
+**Status: proposed 2026-12-04 by the knowledge session; decided the same day: O188 (a), O189 (a) and O190 (a), as
+recommended (§7).**
 It answers the owner's note of 2026-11-30 on proposal 0006 (§2 there: "there will be memories and event that happen,
 which are something the NPC lives through or player causes them"), which left it to this session to propose, "if it
 finds the need, criteria that read what an NPC remembers". A bare §n is a section of this proposal; 0006, MEM and NPC
@@ -109,3 +110,9 @@ prompt of an NPC whose file uses no memory atom, byte for byte.
 
 - *The four (recommended):* each has its fact in the store today.
 - *Only `met` and `attacked`:* the two an author reaches for first; the others when a persona needs them.
+
+## 7. Decided (2026-12-04)
+
+The owner answered the same day, each as recommended: adopt memory criteria as §2 and §3 have them (O188, "Yes, as
+proposed (Recommended)"); with no memory to read, every count is 0 (O189, "Every count is 0 (Recommended)"); the first
+set is the four atoms (O190, "All four (Recommended)"). Roadmap S14.1.h builds it as slice K7, after M3.
