@@ -458,6 +458,13 @@ dialog and Related card of GraceUI §4.2.4.
   the chosen call's prompt exactly as sent and full response exactly as received, on GraceUI's master and detail (D215);
   the drawer section, its folded blocks and its marks above are not built. Requests' rows stay as they are, less slice
   13's Recall line column.
+  *As built, 2026-12-04 (engine 68461a5; WHY§876 to §884):* AI › Payloads follows Requests in the AI group. Its master
+  lists the kept calls, newest first (time and purpose; speaker, model and outcome), and the chosen call is one GraceUI
+  document (D251) on the private topic `payload/<row>`: Sent (each attempt's settings as its body carried them, then
+  each message under its role) and Received (the answer and any reasoning whole, then the finish reason, the model,
+  the tokens, the times and how it ended). A call past GraceUI's document caps shows the head of each long text with
+  the bytes left out counted on the page; the keeper holds every text whole. Forget drops every payload, not only the
+  forgotten persona's (WHY§880). The page's words are drafts for the owner.
 - **Related.** Models, System › Traces, System › Logs.
 - *Since 2026-11-24, as built (engine 2f27925; GraceUI D250, D252):* the slot is shown as its job's label ("Job"); the
   row drawer's fields are the table's last two columns, Why and Text shown, until GraceUI has a row drawer; the hour's

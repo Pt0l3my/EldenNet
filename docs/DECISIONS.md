@@ -3884,3 +3884,67 @@ watched the Tarnished fall). The set is closed; a new atom is added by a decisio
 and `saw_fall`.
 
 **Follows from.** O188; proposal 0008 §2, §3 rule 6.
+
+## O191
+
+**May an authored text name a place the design's documents do not name?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Lore's brief let texts name places and characters only as the design's documents already did, so B4's
+first sheet described the rainy headland south of the long bridge and did not name it (question 1 of
+docs/lore/reviews/B4-neighbours.md, first form). **Options:** (a) name places as the game's map names them, regions and
+subareas alike; (b) name only what the design's documents already name, and describe the rest.
+
+**Owner's words.** "I see no issues naming places, that's not a secret and player can see them on map and hear from
+NPCs. It is part of Limgrave, but Limgrave is a large area, nothing wrong with naming subareas within a large one to be
+specific." (B4's sheet, answered to the Lore session, 2026-12-04.) **Outcome.** (a), for places only.
+
+**As applied** (the authoring kit's §1, docs/authoring/lore/README.md): a place is named as the map names it; a region's
+name joins the public lexicon, a site's name its entry's own lexicon. A name is a name only: what the map or a caption
+says about a place is still the game's text and is never copied. Characters' names stay as the design's documents spell
+them. Reviewed texts keep their wording until a pass of their own (Lore's N1) rewords and re-reviews them; aliases let a
+player's use of the map's names find them meanwhile.
+
+**Follows from.** O174 (the library's categories); proposal 0006 §3; PL12. Widens Lore's brief for places.
+
+## O192
+
+**The cap on a character's library links** · *Open since 2026-12-04 (asked by the Lore session)*
+
+**Question.** Proposal 0006 §5 holds an NPC's knowledge file to at most 64 linked units of the library. After six
+batches of general ground Kalé links 61, and the library is 33 entries of a planned hundred files or so. A road trader
+who has dealt with travellers all his life would plausibly speak to most of the spoiler-0 ground (what everyone knows),
+and from here on each new batch can give him almost nothing. The cap is one constant (`kLinkedUnitsMax`,
+knowledge.cpp); a turn still shows at most four always-lines and three topic lines whatever the count, so prompts do
+not grow with it. **Options:** (a) keep 64: a character links only what is most its own, and the rest of the library
+stays out of its mouth; (b) raise the cap to 128: links are short, the selection reads only open units, and the
+per-turn caps keep block 7 at 280 tokens; (c) keep 64 and add a set of common units every profile gets by topic without
+linking them ("what everyone knows"), with a persona's opt-out: a larger change, a second way for a unit to open
+against O179's plain links, better judged with the roster's first batch, when 140 profiles would otherwise each link
+the same basics. **Recommended:** (b) now, and (c) asked again with the roster's first batch. If (b), Lore builds it:
+the constant, its lint message and test, and proposal 0006 §5's number.
+
+**Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
+
+## O193
+
+**What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question)*
+
+**Question.** The game has no faction system (SN03 §11), so race and faction are our own labels. Three places hold
+them now. The type catalogue (`identity/types.toml`, O38) tags eight of its fourteen types with a race and a faction
+for the settings page's allowances; its game matches stay leads until spike S1. Every generic card carries
+`what_they_are` and `allegiance` in our own words, loaded and linted, and read by no prompt until generic lines are
+built (S13.2.c). A named character's persona has neither: what it is and whom it serves live only in the prose of
+`public.role`, `public.summary` and `private.ties`, and its links to the library's peoples entries say what it knows
+of a people, not what it is. **Options:** (a) leave it: the prose is enough, and the tags stay for generic types; (b)
+give the persona the cards' two fields, in our own words under the cards' lints: what it is in the first-meeting
+layer, as a stranger sees it, and whom it serves in its own prompts, as it would say it to a stranger; where the truth
+differs (a disguise, a hidden loyalty), the truth waits in the revealed layer behind a verified stage, as proposal
+0004 §3.2 does for any later truth. Add a code-only race and faction tag from the catalogue's words, which no prompt
+reads, so the settings page can group named characters with the types; (c) the code-only tags alone. **Recommended:**
+(b). It costs a line or two per prompt, gives the model and NPC-to-NPC exchanges a firm footing, and keeps spoilers
+where proposal 0004 puts them. If (b), the work splits as the owner suggested: the Engine session builds the fields,
+their lints, the prompt line and the tag check against the catalogue; the Lore session writes the values for Kalé and
+the lantern keeper now, and for every later persona and roster bio with its knowledge file, on its review sheets.
+
+**Follows from.** O38 (types and allowances); O43 and O46 (the roster and the bio's layers, proposal 0004); O86
+(positive grounding); npcs-and-dialogue §1.4.

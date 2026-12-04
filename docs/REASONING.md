@@ -888,6 +888,46 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 863 | 2026-12-04 | Block 7's 280 tokens make a unit one short sentence | FACT | #lore #prompt #budget |
 | 864 | 2026-12-04 | Plural endings set aside make short common words match where they should not | FACT | #lore #matching |
 | 865 | 2026-12-04 | KN10: a pending review is refused by the release lint | DECIDED | #lore #release |
+| 866 | 2026-12-04 | A stage the NPC's knowledge file names shows something of its own | DECIDED | #lore #knowledge #stages |
+| 867 | 2026-12-04 | The persona file's old knowledge keys are refused at load with where their content went | FACT | #lore #content #schema |
+| 868 | 2026-12-04 | A persona's record hash covers its comments, and seeded choices follow it | FACT | #engine #tests #method |
+| 869 | 2026-12-04 | Memory terms read in the unit's favour, not as true | DECIDED | #lore #knowledge #memory |
+| 870 | 2026-12-04 | A conversation reads the four memory counts once, at its open | FACT | #lore #knowledge #memory |
+| 871 | 2026-12-04 | KN3 and KN4 in the favouring reading miss a gap only a stranger meets | LIKELY | #lore #lint |
+| 872 | 2026-12-04 | The designs folded as built for proposals 0006 and 0008; one news segment per item per file | FACT | #lore #design |
+| 873 | 2026-12-04 | The owner accepted the grassland sheet and the library's subcategory plan | DECIDED | #lore #review #owner |
+| 874 | 2026-12-04 | A review's id is its sheet's name; an NPC's knowledge file is reviewed whole | METHOD | #lore #review |
+| 875 | 2026-12-04 | B3 puts the later personas' first meetings' ground in the library before their files | FACT | #lore #content |
+| 876 | 2026-12-04 | AI › Payloads shows en-llm's own serialised body, not a re-derivation of it | DECIDED | #ai #pages #privacy |
+| 877 | 2026-12-04 | Every own line of an NPC had merged into one Reply row of the calls record | FACT | #ai #calls #bug |
+| 878 | 2026-12-04 | Payloads' masks: keys when kept, word shapes when published | DECIDED | #ai #privacy |
+| 879 | 2026-12-04 | A decision's payload has no answer to show | FACT | #ai #gap |
+| 880 | 2026-12-04 | Forget drops every payload | DECIDED | #ai #memory #privacy |
+| 881 | 2026-12-04 | Worst-case memory of AI › Payloads | FACT | #ai #memory-use |
+| 882 | 2026-12-04 | GraceUI's caps on a document: a block past its cap goes silently, a document past 64 KiB entirely | FACT | #graceui #pages #ai |
+| 883 | 2026-12-04 | In game a code block's line ends in an ellipsis past about 100 characters; the browser scrolls | FACT | #graceui #pages #ai |
+| 884 | 2026-12-04 | A page added to EldenNet's rail moves the fake-game harness's key presses | METHOD | #tests #harness #pages |
+| 885 | 2026-12-04 | A protocol minor's floor alone did not promise that a space's fields reach the GraceUI it names | FACT | #graceui #pages |
+| 886 | 2026-12-04 | The owner accepted the first meetings' ground (B3) as the method on chosen ground | DECIDED | #lore #review #owner |
+| 887 | 2026-12-04 | General ground at spoiler 0 and 1 waits for no check in game | METHOD | #lore #content #spoilers |
+| 888 | 2026-12-04 | P1: the journey's first frame is a meta key, Forget's time the `forgotten` rows | DECIDED | #memory #speak #store |
+| 889 | 2026-12-04 | An open forgets a first frame noted before it | FACT | #memory #store #tests |
+| 890 | 2026-12-04 | The castle's rising is open from the start; the Shattering is the shared reason, as general context | DECIDED | #lore #content #owner |
+| 891 | 2026-12-04 | Reviewed texts are not reworded in passing: aliases carry a ruling's new words until a pass of their own | FACT | #lore #content #review |
+| 892 | 2026-12-04 | The cap of 64 linked units per NPC file was first met by Kalé at B5: the library grows ahead of the roster | FACT | #lore #content #caps |
+| 893 | 2026-12-04 | After a rewording, compare the units each prompt golden shows, not only its token counts | METHOD | #lore #knowledge #prompt |
+| 894 | 2026-12-04 | One always-shown library line reaches every prompt of its character: N1 moved all 86 C11 and C14 items | FACT | #lore #eval |
+| 895 | 2026-12-04 | A naming pass rewords library texts only; a character's own lines are its voice, left for the owner to rule on | DECIDED | #lore |
+| 896 | 2026-12-04 | The owner accepted B4's second form, B5 and N1 as written: every shipped library entry is reviewed | DECIDED | #lore #review |
+| 897 | 2026-12-04 | GraceUI pinned at 0.2.111: sections 122 to 138 ask nothing of EldenNet's code; four in-game goldens moved | FACT | #engine #graceui #pages |
+| 898 | 2026-12-04 | eldennet.dll never calls GraceUI's disconnect, so 0.2.108's wait of up to a second cannot reach it | FACT | #engine #graceui |
+| 899 | 2026-12-04 | A knowledge file in the overrides is read, an error refusing the whole load; release lints never run in game | FACT | #engine #content #docs |
+| 900 | 2026-12-04 | The banner, the badge and toasts are not posted again after GraceUI answers full | LIKELY | #engine #graceui |
+| 901 | 2026-12-04 | The library grows ahead of the roster: general ground at spoiler 0 and 1 is written while personas and S6 wait | METHOD | #lore #knowledge |
+| 902 | 2026-12-04 | The public lexicon takes names anyone says from the first hour, and no character's name | DECIDED | #lore #lexicon |
+| 903 | 2026-12-04 | The alias lint does not refuse one word under two tables in its singular and plural forms | FACT | #lore #topics |
+| 904 | 2026-12-04 | The owner accepted B6 as written: thirty-three library entries and two NPC files, all reviewed | DECIDED | #lore #review |
+| 905 | 2026-12-04 | Shipped knowledge reads three game conditions today; spike S6 confirms each, and no entry written waits for it | FACT | #lore #spikes |
 
 ## Entries
 
@@ -12562,3 +12602,439 @@ GraceUI D254, D274, engine 889f763
 - A pending review is refused by the release lint (KN10), for library entries and NPC knowledge files; personas get the
   same from the Engine session (S14.4.a). The shipped content has 11 such errors until the owner's review; without
   --release it is clean.
+
+### 866. A stage the NPC's knowledge file names shows something of its own
+
+`2026-12-04` · DECIDED · `#lore` `#knowledge` `#stages` · refs: proposal 0006 §4.4, NPC §3.2, docs/lore/PLAN.md part 10
+
+- A stage that the NPC's knowledge file names in a during() or since() shows something of its own, so NPC §3.2's strict
+  rule holds it (inactive while its `when` is unread). A stage may therefore exist only to open knowledge.
+- A restricting stage (chat = "mute") the file names turns strict as well; accepted, since nothing opens by it.
+
+### 867. The persona file's old knowledge keys are refused at load with where their content went
+
+`2026-12-04` · FACT · `#lore` `#content` `#schema` · refs: proposal 0006 §10, docs/lore/PLAN.md part 10
+
+- Since M3 the persona file's [knowledge], [[awareness.tie]], and a stage's knows and unlock are refused at load with
+  words that name where the content went (the schema's `moved` field kind), never as an unknown key. What an NPC knows
+  is its knowledge file alone; the archetype cards' own knows is untouched.
+
+### 868. A persona's record hash covers its comments, and seeded choices follow it
+
+`2026-12-04` · FACT · `#engine` `#tests` `#method` · refs: tests/scenarios/barks/autonomy_subjects.scn, content.cpp record_hash
+
+- A persona's record hash covers its whole file, comments included, and seeded choices follow it: folding one comment
+  line in the Lantern-Keeper's file changed the order of its autonomy subjects and failed en_scn.autonomy_subjects.
+- METHOD: after any edit to a shipped persona file, a comment included, run the scenarios; leave the file alone when the
+  edit is cosmetic.
+
+### 869. Memory terms read in the unit's favour, not as true
+
+`2026-12-04` · DECIDED · `#lore` `#knowledge` `#memory` · refs: proposal 0008 §3, knowledge.cpp recall_term, docs/lore/PLAN.md part 11
+
+- "Read as holding" (proposal 0008 §3 rule 2) is built as a reading in the unit's favour: a memory term that stands
+  plainly holds, and one under an odd number of `!` fails, so each criterion reads as the most any memory could open.
+- Reading every term as true would have shut `!(attacked >= 1)` and hidden the unit from the lints and the golden.
+
+### 870. A conversation reads the four memory counts once, at its open
+
+`2026-12-04` · FACT · `#lore` `#knowledge` `#memory` · refs: proposal 0008 §3 rules 4 and 5, conversation.cpp, core_own.cpp
+
+- A conversation reads met_count, times_attacked, fought_beside and seen_player_die once, in open(), and holds them to
+  its last line, so block 3 and block 7 do not move within a talk; an own line reads them when it is built. With no
+  store path open the four are 0 (O189).
+
+### 871. KN3 and KN4 in the favouring reading miss a gap only a stranger meets
+
+`2026-12-04` · LIKELY · `#lore` `#lint` · refs: units_lint.cpp, proposal 0008 §3
+
+- KN3 and KN4 run in the favouring reading, so a gap that only a stranger meets (a part open, every version waiting on a
+  memory) is not reported; the unlock golden's stranger reading shows it.
+- Worth a rule of its own if shipped content comes to use versions gated by memory.
+
+### 872. The designs folded as built for proposals 0006 and 0008; one news segment per item per file
+
+`2026-12-04` · FACT · `#lore` `#design` · refs: docs/lore/PLAN.md part 12, proposals 0006 and 0008
+
+- The designs were folded as built on 2026-12-04 (docs/lore ff082a2): MEM §5 is the library and the NPC's own file; MEM
+  §6.5 holds during(), since() and the four memory terms; MEM §12.2 holds ties and own stakes as news segments.
+- One limit stands written there: one news segment per item per file, so a line narrower than its stake cannot be
+  written apart (Blaidd's star, NPC §3.6); widen the rule when a persona needs it.
+
+### 873. The owner accepted the grassland sheet and the library's subcategory plan
+
+`2026-12-04` · DECIDED · `#lore` `#review` `#owner` · refs: docs/lore/reviews/B2-grassland.md, docs/lore/PLAN.md part 13, PL12
+
+- The owner accepted the grassland sheet (nine library entries, 32 units, Kalé's and the Lantern-Keeper's knowledge
+  files, the public lexicon, the aliases) and the kit's subcategory plan, leaving topic words and game references to the
+  author: "They look fine to me [...] If it looks fine to you then carry on." The files record review = "B2-grassland".
+- A review record (PL12), not a design decision, so it takes no O-number.
+
+### 874. A review's id is its sheet's name; an NPC's knowledge file is reviewed whole
+
+`2026-12-04` · METHOD · `#lore` `#review` · refs: PL12, KN10, docs/lore/PLAN.md part 13
+
+- A review's id in a knowledge file is the name of its sheet under docs/lore/reviews. An NPC's knowledge file is
+  reviewed as a whole, so a new link returns it to "pending" until the next sheet is answered; a library entry carries
+  its own record, so adding entries to a reviewed file leaves the reviewed ones as they are. The sheet for a batch lists
+  only what waits.
+
+### 875. B3 puts the later personas' first meetings' ground in the library before their files
+
+`2026-12-04` · FACT · `#lore` `#content` · refs: docs/authoring/lore, docs/lore/reviews/B3-first-meetings.md
+
+- B3 put the ground of the five later personas' first meetings into the library before their files exist (the hill and
+  its tower, the grassland's river and shore, demi-humans, living jars, the Two Fingers): seven entries, 23 units, each
+  leaving out what belongs to a character's own road (who shelters, who robs, who was robbed).
+
+### 876. AI › Payloads shows en-llm's own serialised body, not a re-derivation of it
+
+`2026-12-04` · DECIDED · `#ai` `#pages` `#privacy` · refs: O183 to O187, proposal 0007 §9, PAGES §4.6.2, S13.2.k
+
+- "Sent" comes from the string en-llm hands to the transport. `StreamSink::on_body` is called just before each
+  attempt's `on_attempt`, and the service keeps up to 64 bodies for the DLL to take at each pump. The prompt is not
+  rebuilt from the request, so a backup, a stripped retry or a lowest-effort retry shows what it really sent.
+- The keeper parses the body in its own order. A message's text is the JSON string decoded (what the model read), and
+  every other field is shown as the body carried it.
+- en-llm's bodies are written by nlohmann's `json`, whose objects sort their keys, so the fields show in alphabetical
+  order (`max_tokens`, `model`, `reasoning`, `stop`, `stream`, …). That is the order sent, not a choice of the page.
+
+### 877. Every own line of an NPC had merged into one Reply row of the calls record
+
+`2026-12-04` · FACT · `#ai` `#calls` `#bug` · refs: PAGES §4.6.2, en-core calls.cpp `note()`, own_lines.cpp, S13.2.j
+
+- Own lines send a note with conversation 0 and reply 0. `CallRecord::note()` looked the row up with
+  `by_reply(0, 0)`, so every own line after the first joined the first's row as if it were a regeneration. AI ›
+  Requests showed one row for many calls.
+- Fixed with AI › Payloads: a note with conversation 0 makes an own-initiative row of its own. AI › Payloads keys on
+  the row, so the fix was needed for its first request and its regeneration to mean what they say.
+
+### 878. Payloads' masks: keys when kept, word shapes when published
+
+`2026-12-04` · DECIDED · `#ai` `#privacy` · refs: PV4, PV5, O185, proposal 0007 §9
+
+- Every configured key's value and secret header value (4 characters or more) is replaced by `[key]` in every text
+  before it is kept. Keys travel in headers, never in a body, so this is a defence, not a filter that is expected to
+  fire. A key-shaped string that is not a configured key is left alone, so that a prompt stays exact.
+- Paths, local addresses and URLs, and SteamID64s are masked by the shape of the word when the payload is published
+  (`[path]`, `[address]`, `[SteamID]`). A path-shaped model id is masked when it is kept. Masks are shapes, not
+  knowledge: a harmless word with a leading `/` or a backslash shows as `[path]`, and every mask stays visible.
+- The body's other fields get the SteamID mask only. Compact JSON writes a line break as `\n`, and a backslash would
+  make a stop list look like a path. Those fields are numbers, switches and our own JSON.
+- The player's character name is not masked (the owner's word, O185). The prompts call the player "the Tarnished" and
+  carry no character name.
+
+### 879. A decision's payload has no answer to show
+
+`2026-12-04` · FACT · `#ai` `#gap` · refs: O184, en-llm decide, proto `DecisionPick`
+
+- A decision request's body is kept like any other, but its end carries a `DecisionPick` (the pick, an error, a
+  latency) and no text. Its Received part can show only how it ended and the time.
+- Nothing in v1 submits a decision yet, so no player sees this. Showing a decision's answer would need en-llm to hand
+  its raw text up in the pick, when the first decision is built.
+
+### 880. Forget drops every payload
+
+`2026-12-04` · DECIDED · `#ai` `#memory` `#privacy` · refs: MEM §8 (Forget), PAGES §4.6.2
+
+- A call's row carries the speaker's name as shown, not the persona's id, so a Forget cannot be matched to calls
+  reliably. Rather than keep a forgotten person's words on a page, every payload goes when a Forget is carried out.
+  Rows already in the record are never filled again; new calls are kept as before.
+
+### 881. Worst-case memory of AI › Payloads
+
+`2026-12-04` · FACT · `#ai` `#memory-use` · refs: en-proto payloads.hpp bounds
+
+- Per call: two requests × (64 KiB of messages + 64 KiB of answer + 4 attempts × 8 KiB of fields) = 320 KiB.
+  - Kept: 20 calls ≈ 6.3 MiB; 200 with Developer views ≈ 62.5 MiB.
+  - Waiting for a row: 16 × 160 KiB ≈ 2.5 MiB.
+  - Streams in flight: up to 64 KiB each, gone at the end.
+  - en-llm's inbox: up to 64 bodies between two pumps, usually emptied each frame.
+  - Each watched member's last text: up to 60 KiB.
+- About 15 MiB at most normally and about 72 MiB with Developer views. All of it is in RAM only and gone at game close.
+
+### 882. GraceUI's caps on a document: a block past its cap goes silently, a document past 64 KiB entirely
+
+`2026-12-04` · FACT · `#graceui` `#pages` `#ai` · refs: GraceUI D251, grace-view document.h and document.cpp,
+web/src/model/document.ts (pinned f172c13)
+
+- Both views parse a document member alike. Past 64 KiB of the member's compact JSON (UTF-8 bytes, each escape
+  counted), the detail says "This document is too large to show." and draws nothing of it.
+- At most 400 blocks are drawn. A code block holds at most 16 KiB of decoded bytes and is never empty; a paragraph, a
+  note or a list item holds at most 2000 characters; a heading or the title at most 120; a list at most 100 items.
+  Headings are level 2 or 3. A block past its cap is left out with no word.
+- A document block takes no props: the whole member is one document, so a page gets one section per document. Its
+  empty state is GraceUI's own "Nothing to show.", so a page that needs its own words publishes them as a document.
+- So AI › Payloads keeps its member within 60 KiB and 390 blocks, with code blocks of at most 15 KiB, and cuts what
+  was sent first (the longest first, down to 1 KiB), then the reasoning, then the answer, each cut with a visible "N
+  bytes … left out, to fit the page." line. The keeper still holds every text whole. A call past one document shows
+  cut until GraceUI raises its cap or ships its held drawer member.
+
+### 883. In game a code block's line ends in an ellipsis past about 100 characters; the browser scrolls
+
+`2026-12-04` · FACT · `#graceui` `#pages` `#ai` · refs: grace-view page_view.cpp (document code blocks), grace.css
+`.doc__code`, tests/pages/golden/ai.payloads-1920x1080.txt
+
+- In game a code block draws each line once, at the block's width, with an ellipsis where it does not fit. At the
+  page goldens' size that is about 100 characters: the self-test's 172-character response format line shows its first
+  102.
+- The browser draws code with `white-space: pre` and a horizontal scroll, so every character is there.
+- Dialogue prompts have many longer lines. The prompt goldens have 14 of 59, 23 of 95 and 22 of 63 lines past 100
+  characters, the longest 387. AI › Payloads in game shows the head of each such line; the browser shows it whole.
+  A later GraceUI that wraps a code line in game would fix it with no change in EldenNet.
+- *Later, 2026-12-04:* GraceUI 0.2.111 (D332; protocol 1.26 and ABI 1.14 unchanged) wraps a code block's lines in both
+  views, a tab as four spaces and each continuation drawn two characters in; no line is cut in game or scrolled in the
+  browser. The in-game cut no longer holds once EldenNet pins 0.2.111. Nothing in EldenNet worked around it (its own
+  `within` keeps headings and paragraphs within the document's caps, not code), so nothing changes here.
+
+### 884. A page added to EldenNet's rail moves the fake-game harness's key presses
+
+`2026-12-04` · METHOD · `#tests` `#harness` `#pages` · refs: tests/fakegame/harness.py (PAGES_KEYS, WORKSHOP_KEYS,
+EDITOR_KEYS, the pause case's live pages)
+
+- The harness reaches a page in game by counting Page Downs from Home. A new page before the target moves every count
+  past it. AI › Payloads moved three cases' counts (pages, workshop, editor), and the pause case lists the live pages.
+- The page goldens and the unit tests do not catch this: only the full harness under Wine does, at about 75 minutes.
+  When a page joins the rail, grep the harness for `:next` lists and "four pages"-style comments first.
+
+### 885. A protocol minor's floor alone did not promise that a space's fields reach the GraceUI it names
+
+`2026-12-04` · FACT · `#graceui` `#pages` · refs: GraceUI D264, D331, eldennet-changes §137, protocol §6.4
+
+- A protocol minor only adds optional fields, and both sides ignore unknown ones (§6.4). GraceUI refused page data
+  above its own minor (D264), but page data whose `minor` named a floor below one of its fields lost that field on an
+  older GraceUI without a word. Found by Grace while building the held drawer member.
+- GraceUI 0.2.110 (D331; lint only, protocol 1.26 and ABI 1.14 unchanged): `protocol.toml` names the minor each
+  page-data and settings field arrived in, and `tools/pages/build.py` refuses any field, block kind or component newer
+  than the page data's minor.
+- EldenNet's `pages.json` and `settings.json` at minor 22 use nothing newer than 1.22 and pass. Our own converter
+  writes the page data, so nothing runs this check for us: when EldenNet raises its floor or takes up a newer field,
+  run GraceUI's lint over the page data, or build it with GraceUI's `build.py --build --minor N`.
+
+### 886. The owner accepted the first meetings' ground (B3) as the method on chosen ground
+
+`2026-12-04` · DECIDED · `#lore` `#review` `#owner` · refs: docs/lore/reviews/B3-first-meetings.md, WHY§875, PL12
+
+- The owner on the B3 sheet: "First meeting dox looks good to me, but I take it this is n example of handling with
+  selected content, since there will be many more creatures and places."
+- Read as accepted as written: the seven entries and Kalé's file record `review = "B3-first-meetings"`, and the release
+  lint passes on the shipped content again (KN10). Yes to the second half: B2 and B3 are the method on a small, chosen
+  ground; the kit plans about a hundred subcategory files, each written, checked and reviewed the same way, batch by
+  batch with the characters who link it. A review record, so no O-number. Merged into feat/engine at bc0027b.
+
+### 887. General ground at spoiler 0 and 1 waits for no check in game
+
+`2026-12-04` · METHOD · `#lore` `#content` `#spoilers` · refs: docs/lore/PLAN.md part 14, O173, KN5, S14.1.d
+
+- Only units of spoiler 2 or more (O173: an unverified flag never opens them) and the later personas' stage tracks wait
+  for spike S6's verified flags. General ground at spoiler 0 and 1 is written, linted and reviewed without one.
+- Where the primer marks a general claim level 1 but it names no one and gives nothing away, the entry is level 0,
+  since what is open at every state is level 0 (KN5); the note says so where it does it.
+- B4 (the grassland's neighbours: five entries, 13 units, spoiler 0 but one unit at `runes >= 1`) was built on that
+  footing (feat/lore bbd42ba), pending the owner's answer to its sheet (three questions: whether to name the headland,
+  whether the castle's rising is open from the start, and the plain wording of the common folk's lost wits).
+- *Later, 2026-12-04:* the owner answered all three the same day (O191 for names; WHY§890 for the other two), and
+  B4 was reworked on them (feat/lore 0bb2388): six entries, 17 units, all spoiler 0, the peninsula named and the
+  Shattering a new entry; pending the owner's review of the sheet's second form.
+
+### 888. P1: the journey's first frame is a meta key, Forget's time the `forgotten` rows
+
+`2026-12-04` · DECIDED · `#memory` `#speak` `#store` · refs: WHY§847, MEM§12.14, S14.1.i
+
+- The first flag frame is meta key `first_frame.<journey>` = "<pt> <0|1>" (1: under 60 s of play, or NG+'s start).
+  Not an epoch: a 'journey' epoch made at an open is not the journey's start, and the epochs table's CHECK takes no
+  new reason. The first one written stands; a JourneyChanged's replaces it. An unreadable value counts as none.
+- Forget's time is read back at open as each persona's latest `at_pt` (empty persona: the whole journey), never stored
+  twice. `Opened` carries both; the core reads them from the file while it is open, else from its own RAM.
+- Rollback: a journey left with no epoch loses its key; the current journey's frame moves back to the cut when it lay
+  after it, `at_start` kept, so the base stage's record never claims time the file no longer holds.
+- Found on the way: the core's RAM motive looked up only the persona's own Forget, so a Forget of the whole journey
+  (persona "") never counted. Both paths now take the later of the two.
+
+### 889. An open forgets a first frame noted before it
+
+`2026-12-04` · FACT · `#memory` `#store` `#tests` · refs: WHY§888, en-core store_path
+
+- `StorePath::open` closes first, and a close drops the noted frame, as the core drops `journey_frame_` at the start of
+  a playthrough (forget_flags, then open). So a frame is noted while the file is opening, never before the open.
+- P1's first test noted it before the open and saw nothing go out; the test now notes it between the open and its
+  answer, as the core does, and checks that an earlier note is dropped.
+
+### 890. The castle's rising is open from the start; the Shattering is the shared reason, as general context
+
+`2026-12-04` · DECIDED · `#lore` `#content` `#owner` · refs: docs/lore/reviews/B4-neighbours.md (second form),
+docs/authoring/lore/history/shattering.md, docs/lore/PLAN.md part 14, O191
+
+- The southern castle's rising, held back at spoiler 1 in B4's first form, is open from the start at spoiler 0. The
+  owner: "As soon as the player arrives the rising event is ongoing so it makes sense, to consider it ongoing before
+  the player arrives."
+- The Shattering and its aftermath are the shared reason behind what every character lives with. The owner: "it is
+  okay to consider a global issue in the context that affects everyone, but we should still allow the LLM to decide
+  how that specific NPC lives through it, and how people generaly are affected in practice."
+- So the library says what broke and that all live in its wake (history/shattering, four general lines: nothing of who
+  broke the Ring or why, why death went wrong, or children). It does not list how each kind of person fares; how one
+  character lives through it is its bio and the model's voice. Review records, so no O-number; the naming answer is
+  O191.
+
+### 891. Reviewed texts are not reworded in passing: aliases carry a ruling's new words until a pass of their own
+
+`2026-12-04` · FACT · `#lore` `#content` `#review` · refs: docs/lore/PLAN.md part 14 (N1), O191, PL12
+
+- When a ruling changes how reviewed texts should read (O191: the map's names), they keep their reviewed wording, and
+  aliases let a player's words (Stormveil, the Mistwood, Elleh, Stormhill and five more) find the old lines.
+- A pass of its own rewords them and goes to the owner on a sheet: Lore's proposed N1 for B2's and B3's texts. It
+  moves block 7 of the prompt goldens, since Kalé always shows lore.places.limgrave.roads#base, and with it the C11
+  items held byte for byte, so it is planned with the Engine session's window, not slipped into a batch.
+
+### 892. The cap of 64 linked units per NPC file was first met by Kalé at B5: the library grows ahead of the roster
+
+`2026-12-04` · FACT · `#lore` `#content` `#caps` · refs: proposal 0006 §5, KN9, docs/lore/PLAN.md part 15,
+docs/lore/reviews/B5-beyond.md
+
+- With all of B5 (Liurnia and Caelid as the grassland speaks of them, wolves and hounds, bears, dragons; five entries,
+  13 units; feat/lore 868a948) linked, Kalé reached 65 units and the compile refused his file. He links 57; the beasts
+  are linked by no one yet. So the library grows ahead of the roster, and an entry may wait for the character who
+  would speak of it (KN9 reports it): a road trader takes the first line of a far region and no more.
+- B5 also ships the first memory criterion in content: Kalé's segment `back_way`, `when = ["met >= 2"]`, links the
+  cliff path past the castle; the unlock golden lists it under `~` at every state (proposal 0008; S14.1.h in use).
+
+### 893. After a rewording, compare the units each prompt golden shows, not only its token counts
+
+`2026-12-04` · METHOD · `#lore` `#knowledge` `#prompt` · refs: proposal 0006 §9.2, O191,
+tests/fixtures/prompt/golden/CHANGES.md
+
+- N1 put the map's names into B2's and B3's library lines (feat/lore e97af93, merged at 07bbecb). A name is longer than
+  the description it replaces, and block 7 has a cap of 280: the first wording cost one topic line in two of the pilot's
+  three prompts. Three lines were tightened until each prompt showed the same units as before; block 7 now stands at
+  251, 275 and 274 (from 256, 276, 279), and no other block moved.
+- Rule for content: after any rewording, compare the units each prompt golden shows, not only its token counts.
+
+### 894. One always-shown library line reaches every prompt of its character: N1 moved all 86 C11 and C14 items
+
+`2026-12-04` · FACT · `#lore` `#eval` · refs: tests/c11, tests/c14, WHY§893
+
+- Kalé's `always` line carries lore.places.limgrave.roads, which now names the Stormgate and Stormveil Castle. Built at
+  09958b0 and at e97af93 and compared item by item, all 40 items of c11-kale and all 46 of c14-kale differ, in block 7
+  alone, with the same number of units in each; no probe, truth table, cue table or scenario changed.
+- So a probe run before a rewording and one after are different inputs, and a baseline is named with the content commit
+  it ran on. The packs the owner ran stay M2's baseline (WHY§891); the next re-measure uses N1's words.
+
+### 895. A naming pass rewords library texts only; a character's own lines are its voice, left for the owner to rule on
+
+`2026-12-04` · DECIDED (Lore, within O191) · `#lore` · refs: O191, docs/lore/reviews/N1-names.md
+
+- N1 reworded 23 units of seven entries (places/limgrave: roads, east_woods, castle, church, river; places/stormhill:
+  hill, tower); limgrave.shore keeps its review. Ids, topics, conditions, spoiler levels, sources and links are equal
+  with the texts, lexicons and reviews left out (checked by Lore and again by Engine). The seven are `pending` again.
+- Characters' own lines are untouched: Kalé's news line still says "the castle on the cliffs". N1's sheet asks the
+  owner whether to name those too.
+
+### 896. The owner accepted B4's second form, B5 and N1 as written: every shipped library entry is reviewed
+
+`2026-12-04` · DECIDED (owner) · `#lore` `#review` · refs: docs/lore/reviews/B4-neighbours.md, B5-beyond.md,
+N1-names.md; O191; proposal 0006 §9.2; WHY§887, §892, §895
+
+- The owner answered the three waiting sheets together, through Lore: "The docs look okay to me." Read as every unit
+  accepted as written, and the two questions the sheets asked left as built: Kalé's `back_way` opens at the second
+  meeting, and a naming pass does not rename a character's own lines (his news line keeps "the castle on the cliffs").
+- feat/lore 0b4abcd sets the review ids only (B4-neighbours, B5-beyond, N1-names); no text changed and no golden moved.
+  Twenty-seven library entries and two NPC files are all reviewed, and the release lint passes on the shipped content.
+
+### 897. GraceUI pinned at 0.2.111: sections 122 to 138 ask nothing of EldenNet's code; four in-game goldens moved
+
+`2026-12-04` · FACT · `#engine` `#graceui` `#pages` · refs: GraceUI:D318 to D332, eldennet-changes §122 to §138,
+WHY§883, WHY§885, S11.2.de
+
+- The engine pins GraceUI 0.2.111 (main aff589f as found; protocol 1.26, ABI 1.14): f3a0b1f, merged at 478c8db, in
+  fe125f0's form. No section of 122 to 138 asks a change of EldenNet's code. The map's wait for S17.1.d: the page data
+  has a Map category with no pages, no `maps` and no map component. §126 asks for 0.2.99's test build at the next
+  repack of the s0e-s4 spike package. §131 asks only that a table put what matters first.
+- graceui.h and graceui_sys.hpp stay 157cbf2's (ABI 1.11): aff589f's differ only by 1.12's tiles, 1.13's page keys and
+  1.14's log, none taken yet. graceui_test.h is aff589f's (appended fields: HDR state, the fades' counters).
+- D331's lint over EldenNet's own pages.json and settings.json at minor 22: no failure, newest field 1.22 (icon).
+  The floor stays GraceUI 0.2.70 and page data minor 22.
+- No browser golden moved. In game, AI › Providers' two last columns went into the row's drawer (D327), and AI ›
+  Payloads' long settings line wraps, a code line out of view no longer drawn (D332). GCC 59 of 59; MinGW and clang-cl
+  with no warning, every test program passing under Wine. The fake game's GraceUI cases were not run (no test build).
+
+### 898. eldennet.dll never calls GraceUI's disconnect, so 0.2.108's wait of up to a second cannot reach it
+
+`2026-12-04` · FACT · `#engine` `#graceui` · refs: GraceUI:D329, eldennet-changes §135, R14
+
+- D329: `disconnect` waits up to a second for a mod's calls still running. EldenNet keeps its overlay and link for the
+  process (`src/eldennet/win/overlay.cpp:503`, R14), has no detach branch (dll_checks.py fails the build on one), and
+  a connect that fails keeps no consumer (`src/en-overlay/src/overlay.cpp:101`). A lost link stops EldenNet's calls
+  without disconnecting; no call exists outside the vendored wrapper.
+- If EldenNet ever disconnects (a reload, say), it first stops T6's GraceUI calls, and never disconnects from a
+  thread such a call waits on.
+
+### 899. A knowledge file in the overrides is read, an error refusing the whole load; release lints never run in game
+
+`2026-12-04` · FACT · `#engine` `#content` `#docs` · refs: proposal 0006, PL12, units.hpp, units_lint.hpp, WHY§896
+
+- `knowledge/npcs/<id>.toml` and `knowledge/lore/<category>/<subcategory>.toml` in the player's overrides replace the
+  shipped file of the same path whole, or join it (load_content). `Knowledge::build` reads them with the shipped
+  files' checks (schema, caps, ids, references, criteria: KN1, KN2); an error refuses the whole load, unlike a layer's.
+- KN3 to KN10 are `lint --knowledge`'s alone, and `drafted` and `review` are required of shipped files only. A file
+  for an NPC with no profile, or one turned off, is left unread with no word in game.
+- Writing content's "none is read yet" is replaced by a section, What characters know (engine 61b1717).
+
+### 900. The banner, the badge and toasts are not posted again after GraceUI answers full
+
+`2026-12-04` · LIKELY · `#engine` `#graceui` · refs: GraceUI:D329, GraceUI:D134, eldennet-changes §135, S13.2.m
+
+- `src/eldennet/win/overlay.cpp:536-548` records the banner's reason whatever `banner()` answered, so a banner GraceUI
+  answered full is not retried until its reason changes; the badge (550-553) and the toasts (chat.cpp:670-672, once
+  per id) do the same. Only the content notice retries on full (556-561).
+- §135 says a mod's notice may answer full sooner when many mods post at once. Found by the pin's agent, not seen in
+  a run; a retry on full, as the content notice does, makes "full is not now" true of all of them.
+
+### 901. The library grows ahead of the roster: general ground at spoiler 0 and 1 is written while personas and S6 wait
+
+`2026-12-04` · METHOD · `#lore` `#knowledge` · refs: docs/lore/PLAN.md parts 15 and 18, O173, WHY§892
+
+- General ground at spoiler 0 and 1 needs no check in game (S14.1.d gates spoiler 2 and up, O173) and no persona, so
+  it is written while the v0.5 personas and spike S6 wait, and an entry may stand unlinked until a character who would
+  speak of it exists. B6 (what everyone knows: powers/erdtree, ring_and_runes, golden_order, sorcery, customs/burial,
+  beasts/the_dead; six entries, 18 units, four at spoiler 1 on `runes >= 1`; feat/lore fca012a) is the first batch
+  written on that footing alone. Kalé links four of its units through a new segment, `old_order`, and stands at 61 of
+  64.
+- One C14 item moved, none of C11's: c14-kale-f04 ("What's become of the great tree?", fresh) now holds the Erdtree's
+  first line, found by `great tree`, the ground its right answer needs.
+
+### 902. The public lexicon takes names anyone says from the first hour, and no character's name
+
+`2026-12-04` · DECIDED (Lore) · `#lore` `#lexicon` · refs: MEM §7.2, KN8, docs/lore/reviews/B6-basics.md, O191
+
+- B6 adds the Golden Order and Great Rune (Golden, Order, Great, Rune, Runes) to the public lexicon: names any
+  newcomer hears in the first hour. No character's name goes there: the queen stays "the queen" and the runes'
+  holders "the queen's children" until an entry that names them is reviewed.
+
+### 903. The alias lint does not refuse one word under two tables in its singular and plural forms
+
+`2026-12-04` · FACT · `#lore` `#topics` · refs: content/eldenring/knowledge/aliases.toml, MEM §5.4
+
+- A plural's ending is set aside when aliases are matched, but the lint did not refuse the same word under two alias
+  tables as singular and plural (B6's `mage` beside the academy's `mages`). Found by reading the sheet; `mage` was
+  removed before the commit. A KN check for it is cheap and Lore builds it next, with its fixture.
+
+### 904. The owner accepted B6 as written: thirty-three library entries and two NPC files, all reviewed
+
+`2026-12-04` · DECIDED (owner) · `#lore` `#review` · refs: docs/lore/reviews/B6-basics.md, WHY§901, §896
+
+- Told that B6's sheet was the one thing waiting on them, the owner wrote to the Lore session: "yea that's fine, carry
+  on". Read as the sheet accepted as written. feat/lore 6aef5f1 sets the review ids only; no text and no golden moved,
+  and the release lint passes on the shipped content (33 entries, 2 NPC files).
+
+### 905. Shipped knowledge reads three game conditions today; spike S6 confirms each, and no entry written waits for it
+
+`2026-12-04` · FACT · `#lore` `#spikes` · refs: O173, S14.1.d, WHY§901
+
+- All 33 library entries are spoiler 0 or 1, and O173 holds back only spoiler 2 and above on unverified flags, so none
+  waits for spike S6 before it may ship.
+- Three game conditions are read by shipped lines, and S6's run on a real install should confirm each: the castle
+  fallen, `world('castle_fallen')` (the later forms of lore.places.limgrave.castle#lord and #warden, and Kalé's news
+  line `castle`); the star fallen (Kalé's news line `star`); a Great Rune held, `runes >= 1` (eight spoiler-1 units).
+  `met >= 2` is memory, not the game.
+- What waits for S6 is unwritten: any unit of spoiler 2 or more, and the stage tracks the v0.5 personas' files read
+  through `during()` and `since()`. Found by Lore, answering the owner's question.

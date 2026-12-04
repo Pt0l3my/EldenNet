@@ -2366,6 +2366,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     GraceUI 0.2.105 (dated notes on D325 and D327), a review's fixes: a live feed folded, on another tab or under
     Reduce motion no longer tints what came meanwhile; no tint past a page's eighth; a dropped slider entry no longer
     takes the next key; a narrow table's layout keeps the focus in view; the browser counts the drawer's mark column.
+    Checked at the pin of 0.2.111 (engine f3a0b1f, 2026-12-04; WHY§897): only AI › Providers' table folds in game, its
+    two last columns into the drawer, and no table's column order needed a change.
 - dd GraceUI › Log, the session's log lines on a page of their own (GraceUI 0.2.105) [done]
   - refs: GraceUI:D328, GraceUI:D323
   - gives: GraceUI's D328, on main 2026-11-29 (ABI 1.14 and protocol 1.26 unchanged; GraceUI's
@@ -2373,7 +2375,27 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     views and on this PC alone: the newest 500 lines GraceUI and its mods wrote this session, with a search, a line
     that seems to name a place on the PC left out as in the file. Nothing for EldenNet: its own log stays its Logs
     page; its lines through GraceUI's log slot (D323) would show there under its id once it writes any.
+- de A code block wraps its lines in both views (GraceUI 0.2.111) [done]
+  - refs: GraceUI:D332, GraceUI:D331, WHY§883, WHY§885
+  - gives: GraceUI's D332, on main 2026-12-04 (protocol 1.26 and ABI 1.14 unchanged; GraceUI's
+    docs/eldennet-changes.md §138): a document's code block and a report preview's code field wrap each line to their
+    width, a break after a space or inside a word wider than the line, each continuation drawn two characters in, a tab
+    as four spaces; in game only the lines in view are drawn, and the browser keeps each line's own text for copying.
+    Nothing for EldenNet to change: AI › Payloads reads whole in game from its next pin (WHY§883's Later line), which
+    takes 0.2.108 to 0.2.111 together, with 0.2.110's lint of page data by minor (D331; WHY§885).
+    Taken on 2026-12-04: the engine pinned GraceUI 0.2.111 (main aff589f; f3a0b1f, merged at 478c8db; WHY§897, §898),
+    0.2.94 to 0.2.111 at once. D331's lint passes on EldenNet's page data at minor 22 (newest field 1.22); the floor
+    stays 0.2.70; AI › Payloads' in-game goldens moved by the wrap and AI › Providers' by D327, no browser golden.
 
+- df One structure golden for both views, U6 (GraceUI 0.2.112) [done]
+  - refs: GraceUI:D333, GraceUI:D252, GraceUI:D254
+  - gives: GraceUI's D333, on main 2026-12-04 (protocol 1.26, ABI 1.14 and graceui.h unchanged; GraceUI's
+    docs/eldennet-changes.md §139): grace-view dumps each page's focus stops in order, with label, value and state, and
+    the browser's DOM must equal it line for line. Its fixes: in game a setting's row writes its effect timing faint
+    after its badge, as the browser did; the browser's Quick switches follow the open page's space; in game a table
+    read a page at a time shows its filter bar first; both views' search field reads "Search pages and settings".
+    For EldenNet: nothing to change; at the next pin, its in-game goldens and preview shots of rows whose effect is
+    not now are checked for a crowded line. Next on GraceUI's side: the same check over any space, EldenNet's included.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -2939,7 +2961,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     left; the speaking-up facts in the store (`spoke_pt`, `stage_pt`, `talk_ended_pt`); beckons; target rule 0, the
     line answered within 10 s; `speak_up.scn` and C8's own-line rows. Nothing plays in game until S3's observer and
     S6's verified flags; the journey's first flag frame and Forget's time stay in RAM, Lore's to store (WHY§847).
-- k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Requests [next]
+    Stored with the playthrough since 2026-12-04 (S14.1.i, built by the Engine session; WHY§888).
+- k Proposal 0007: a call's payload, its prompt and its Recall line, shown to every player in AI › Payloads [done]
   - refs: O183, O184, O185, O186, O187, PAGES§3, PAGES§4.6.2, PAGES§4.8, PAGES§4.9, WHY§843
   - gives: the owner's answer to O183 (2026-12-04): what was sent and what came back, visible to the player, not only
     with Developer views; O184 to O187 decided the same day: every call, no guard, both views, the whole answer with
@@ -2949,6 +2972,28 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Later the same day, the owner: "Just make EldenNet show the payloads. Prompts as sent and full response as a
     payload. Just like SkyrimNet does." Built as a page of its own, AI › Payloads, on GraceUI's master and detail (no
     GraceUI change): the prompt as sent and the full response as received, whole.
+    Built on 2026-12-04 (engine 68461a5, merged from wip/payloads; GCC 59 of 59, MinGW and clang-cl with no warning,
+    en_overlay_tests 140, en_shell_tests 49 and en_llm_tests 187 under Wine in each; WHY§876 to §885): AI › Payloads
+    after Requests, one row per call (an own line too); the detail holds each request's messages and settings as sent
+    and the answer, its reasoning and its Recall line as received, keys masked, and paths, addresses and SteamIDs
+    masked by their shape; one GraceUI document per call within its caps, cut longest first with the bytes left out
+    said; Forget drops every payload; Requests' Developer-only Recall column is gone. Left: a decision's own answer
+    (WHY§879); in game a code line is cut at about 100 characters, the browser scrolls (WHY§883); a call over 64 KiB
+    shows cut. The page's words are drafts for the owner's review.
+    GraceUI 0.2.111 (D332, the same day) wraps code lines in both views, so the in-game cut goes with EldenNet's next
+    pin, with no change of ours (WHY§883's Later line).
+    Gone at that pin (engine f3a0b1f, 2026-12-04; WHY§897): in game a long line wraps, drawn two characters in, and a
+    long call's lines are drawn as they scroll into view; the page's in-game goldens moved by that alone.
+- l EldenNet's own lines in GraceUI › Log (GraceUI 0.2.100, ABI 1.14's log)
+  - refs: GraceUI:D323, GraceUI:D328, WHY§897
+  - gives: the few lines that belong beside GraceUI's own about EldenNet, in fixed words: the connect's outcome, a
+    submit or panel refused, the view's hotkey left unbound, the faces' state; within 32 lines at once and 8 a second.
+    Through the table behind `has_cap("log")`, so an older GraceUI answers not yet; no header move and no change of
+    floor (the vendored 157cbf2 graceui.h declares the slot). The fake GraceUI's log answers ok behind the cap.
+- m The banner, the badge and toasts posted again after a full answer, as the content notice is
+  - refs: GraceUI:D329, GraceUI:D134, WHY§900
+  - gives: a notice that GraceUI answers full is retried, not taken as shown (WHY§900, LIKELY): eldennet.dll's
+    overlay records the banner's reason and the badge whatever GraceUI answered, and chat posts each toast once.
 
 ### S13.3 GraceUI 0.4
 
@@ -2995,6 +3040,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: O10, O30, MEM§12
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
+  - refs: O173, WHY§905
+  - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
+    conditions as of 2026-12-04, and S6's run list covers them: the castle fallen (`world('castle_fallen')`), the
+    star fallen, and a Great Rune held (`runes >= 1`). Every unit of spoiler 2 or more, and the v0.5 personas'
+    stage tracks, wait for it (O173).
 - e Proposal 0006 step 1: the knowledge files' formats, criteria, units, news segments, lints and unlock golden [done]
   - refs: O171, O172, O173, O180, WHY§834, WHY§835, WHY§836, WHY§837
   - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
@@ -3006,7 +3056,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: O171, O174
   - gives: docs/authoring/lore/ (the kit and the primer) and docs/lore/PLAN.md, merged on 2026-12-04 (docs/lore
     a122c00). The owner's review of the subcategory plan is open.
-- g Proposal 0006 step 2: M1 Kalé's ties as news segments, B2 the grassland's entries, M2 block 7, M3 the old fields
+- g Proposal 0006 step 2: M1 Kalé's ties as news segments, B2 the grassland's entries, M2 block 7, M3 the old fields [done]
   - refs: O171, O176, O177
   - gives: M1 after v0.3 slice 13 merges (the Recall line changes the prompt goldens M1 keeps byte-identical); M2 in a
     window the Engine session names, since it changes block 7, which C11 and C14 read.
@@ -3020,12 +3070,68 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     files; the release lint's KN10 refuses a pending review. Merged into feat/engine the same day (f238d65), where own
     lines take the always lines and the later truths too (8bd0948). Next: M3, then D1; the C11 and C14 packs are
     exported again for the owner's re-measure.
-- h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [planned]
+    M3 built on 2026-12-04 (feat/lore f51c333; WHY§866 to §868): the persona file's [knowledge], [[awareness.tie]], and
+    a stage's knows and unlock retired, each refused at load with where its content went; a stage shows something of its
+    own when the NPC's knowledge file names it; known(P) reads ties and own stakes from news segments alone. Merged into
+    feat/engine the same day (29e7286). Next: K7 (h), then P1 (fold_trusted's two inputs stored with the playthrough),
+    then D1.
+    D1 done on 2026-12-04 (docs/lore ff082a2, merged into design/v1-proposal; WHY§872): the designs folded as built for
+    proposals 0006 and 0008 (MEM §5, §6.4, §6.5, §7.4, §12; NPC §3, §4.5, §7.3; DESIGN §10.4). Step 2 is done but for P1
+    (i, the Engine session's) and the owner's review of the grassland's entries.
+    Both done on 2026-12-04: the grassland reviewed (WHY§873) and P1 built (i; WHY§888), so step 2 is done.
+    The library: B2 reviewed by the owner on 2026-12-04 (WHY§873, §874); B3, the first meetings' ground (seven entries,
+    23 units), built the same day (feat/lore 9fa596e; WHY§875), pending the owner's review of
+    docs/lore/reviews/B3-first-meetings.md, and merged into feat/engine (6b4a71a). Next with the v0.5 personas: their
+    own knowledge files, and the library's next places and peoples.
+    B3 reviewed by the owner the same day (feat/lore 73afa85; WHY§886): B2 and B3, sixteen entries, are the method on
+    chosen ground. B4 built the same day (feat/lore bbd42ba; WHY§887) and reworked on the owner's three answers (O191,
+    WHY§890): the Weeping Peninsula (named, with its castle), the Shattering and four peoples, six entries and 17 units,
+    all at spoiler 0 (feat/lore 0bb2388), pending the owner's review of the sheet's second form, with Kalé's file
+    pending again; merged into feat/engine at bc0027b (bbd42ba) and 1cb84b9 (0bb2388). Twenty-two entries in all,
+    sixteen reviewed. Proposed and given its window: N1, the map's names in B2's and B3's texts (WHY§891; it moves the
+    prompt goldens' block 7). The owner merged both branches into main the same day (pull requests 204, 205).
+    B5, Liurnia and Caelid as the grassland speaks of them and three beasts (five entries, 13 units, one at spoiler 1),
+    built the same day (feat/lore 868a948, merged at 09958b0; WHY§892), pending the owner's review of its sheet;
+    Kalé's back_way is the first shipped unit on a memory criterion (h in use), and he met the cap of 64 linked units.
+    N1, the map's names in B2's and B3's library lines (O191), built the same day (feat/lore e97af93, merged at
+    07bbecb; WHY§893 to §895): 23 units of seven entries reworded, their texts, lexicons and reviews alone, so the seven
+    wait for the owner's review again on N1's sheet; characters' own lines untouched, and the sheet asks about them.
+    Every C11 and C14 item moved, in block 7 alone: the packs the owner ran stay M2's baseline.
+    Twenty-seven entries in all: nine reviewed, eighteen waiting on three sheets (B4, B5, N1).
+    B4, B5 and N1 reviewed by the owner the same day, as written (feat/lore 0b4abcd, merged at 382820f; WHY§896):
+    all twenty-seven entries and both NPC files are reviewed, and the shipped knowledge passes the release lint.
+    Next for Lore, with the v0.5 personas and spike S6: their knowledge files and the entries they need.
+    B6, what everyone knows (six entries, 18 units, four at spoiler 1), built the same day while those wait (feat/lore
+    fca012a, merged at c4a7551; WHY§901, §902), pending the owner's review of its sheet with Kalé's file; next, a
+    lint for one alias word under two tables (WHY§903). Thirty-three entries: twenty-seven reviewed, six waiting.
+    B6 reviewed by the owner the same day, as written (feat/lore 6aef5f1, merged at c5ddb8d; WHY§904):
+    thirty-three entries and both NPC files, all reviewed, so the shipped knowledge passes the release lint again.
+    Open: O192, the cap on a character's library links (Kalé links 61 of 64).
+- h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
   - gives: four atoms (`met`, `attacked`, `beside`, `saw_fall`) over counts the engine folds by rule, in `known` and
     `self` segments of an NPC's own file only, judged as holding by every spoiler rule; proposed by Lore on 2026-12-04
     and decided by the owner the same day (O188 to O190, each as recommended); slice K7, after M3.
+    K7 built on 2026-12-04 (feat/lore b24b4c2; WHY§869 to §871): `met`, `attacked`, `beside` and `saw_fall` (n from 1 to
+    999) in a `when` of a known or self segment of an NPC's own file, refused anywhere else; read once at a
+    conversation's open (an own line when it is built), 0 with no store path open; every lint reads them in the unit's
+    favour; the unlock golden shows a stranger's reading and, marked `~`, what a memory opens. No shipped unit uses one
+    yet. Merged into feat/engine the same day (d2a8eb2).
+- i P1: the two inputs of fold_trusted stored with the playthrough (the Engine session) [done]
+  - needs: h
+  - refs: WHY§847, MEM§12
+  - gives: the journey's first flag frame (and whether it came under 60 s of play) and the time of "Forget this NPC"
+    kept in the playthrough file, not only in RAM for the session (WHY§847): Forget's time read back from the store's
+    `forgotten` rows (their latest at_pt per persona) when the file opens; the first frame a row of its own. It touches
+    the store's protocol and schema (en-proto store.hpp, en-store), en-core's store path, core.cpp and core_own.cpp, so
+    the Engine session builds it, after the payloads slice; Lore recommended so on 2026-12-04.
+    Built on 2026-12-04 (wip/p1 2049cb5, merged into feat/engine at f1666c3, test fix dcfbc4c; GCC 59 of 59, MinGW and
+    clang-cl with no warning, en_core_tests 419 and en_store_tests 63 under Wine in each; WHY§888, §889): the first
+    frame as meta key `first_frame.<journey>` (not an epoch, nor a row of its own), the first written standing and a
+    JourneyChanged's replacing it; a rollback moves it back to the cut, and a journey taken back whole loses it; Forget's
+    time read back from the `forgotten` rows at open; the core reads both from the file while it is open. A Forget of
+    the whole journey now counts for every persona's motive, in RAM too.
 
 ### S14.2 The roster's first batch
 
