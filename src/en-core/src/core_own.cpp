@@ -150,6 +150,26 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     ctx.tied = known_.personas[persona].tied;
     ctx.land = known_.personas[persona].land;
   }
+  // Block 7's knowledge lines and block 3's later truths, as a reply's (MEM §5.4; proposal 0006 §5), with no talk: the
+  // `always` lines alone, no line by topic and no offer, and what the store holds the persona to have been told.
+  std::vector<Seen> seen;
+  if (store_.mode() == StorePath::Mode::Open) {
+    if (const auto f = store_.facts().find(p.id); f != store_.facts().end()) {
+      for (const auto& [item, word] : fact_pairs(f->second, fact::kWorldSeen)) {
+        const Certainty c = word == "fact" ? Certainty::Fact : word == "belief" ? Certainty::Belief : Certainty::Rumour;
+        seen.push_back(Seen{item, c});
+      }
+    }
+  }
+  const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, TurnTalk{},
+                                                                            seen);
+  std::vector<KnowledgeText> known_texts;
+  for (const KnowledgeLine& l : known_lines) {
+    known_texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
+  }
+  const std::vector<std::string> self = knowledge_.self_lines(persona, flags_, known_.world, seen);
+  ctx.knowledge = known_texts;
+  ctx.self_lines = self;
   ctx.unasked = &task;
   auto r = conversation_.parts().prompt.render(ctx);
   if (!r) return std::nullopt;
