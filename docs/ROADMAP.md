@@ -2405,6 +2405,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     increments 0.2 and 1.0, 426 lines, so U6 holds for EldenNet's pages with nothing published; the pages are
     unchanged at 12d54e9. Pages with published rows, cells and editors are not compared yet. For EldenNet: nothing to
     change; at the next pin, the two commands join the pin's checks, with grace-dev's output as the golden.
+
+- dh GraceUI's folder checked at start, a half-copied install named (GraceUI 0.2.114) [done]
+  - refs: GraceUI:D335, GraceUI:D83
+  - gives: GraceUI's D335, on main 2026-12-04 (protocol 1.26, ABI 1.14 unchanged; GraceUI's docs/eldennet-changes.md
+    §141): before reading its fonts, graceui.dll checks every file its graceui.toml lists outside web/ by size and
+    SHA-256, leaves out a font that fails, and names the files in one notice, never a path; a folder with no
+    graceui.toml is not checked. GraceUI's own space publishes graceui.compatibility, EldenNet's line among the
+    connected mods. For EldenNet: nothing to change; the launcher's check before start (D83) stays first, and the
+    spike packager already copies GraceUI's folder whole with its graceui.toml and checks each file against it.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
