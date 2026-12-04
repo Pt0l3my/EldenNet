@@ -923,6 +923,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 898 | 2026-12-04 | eldennet.dll never calls GraceUI's disconnect, so 0.2.108's wait of up to a second cannot reach it | FACT | #engine #graceui |
 | 899 | 2026-12-04 | A knowledge file in the overrides is read, an error refusing the whole load; release lints never run in game | FACT | #engine #content #docs |
 | 900 | 2026-12-04 | The banner, the badge and toasts are not posted again after GraceUI answers full | LIKELY | #engine #graceui |
+| 901 | 2026-12-04 | The library grows ahead of the roster: general ground at spoiler 0 and 1 is written while personas and S6 wait | METHOD | #lore #knowledge |
+| 902 | 2026-12-04 | The public lexicon takes names anyone says from the first hour, and no character's name | DECIDED | #lore #lexicon |
+| 903 | 2026-12-04 | The alias lint does not refuse one word under two tables in its singular and plural forms | FACT | #lore #topics |
 
 ## Entries
 
@@ -12983,3 +12986,32 @@ WHY§883, WHY§885, S11.2.de
   per id) do the same. Only the content notice retries on full (556-561).
 - §135 says a mod's notice may answer full sooner when many mods post at once. Found by the pin's agent, not seen in
   a run; a retry on full, as the content notice does, makes "full is not now" true of all of them.
+
+### 901. The library grows ahead of the roster: general ground at spoiler 0 and 1 is written while personas and S6 wait
+
+`2026-12-04` · METHOD · `#lore` `#knowledge` · refs: docs/lore/PLAN.md parts 15 and 18, O173, WHY§892
+
+- General ground at spoiler 0 and 1 needs no check in game (S14.1.d gates spoiler 2 and up, O173) and no persona, so
+  it is written while the v0.5 personas and spike S6 wait, and an entry may stand unlinked until a character who would
+  speak of it exists. B6 (what everyone knows: powers/erdtree, ring_and_runes, golden_order, sorcery, customs/burial,
+  beasts/the_dead; six entries, 18 units, four at spoiler 1 on `runes >= 1`; feat/lore fca012a) is the first batch
+  written on that footing alone. Kalé links four of its units through a new segment, `old_order`, and stands at 61 of
+  64.
+- One C14 item moved, none of C11's: c14-kale-f04 ("What's become of the great tree?", fresh) now holds the Erdtree's
+  first line, found by `great tree`, the ground its right answer needs.
+
+### 902. The public lexicon takes names anyone says from the first hour, and no character's name
+
+`2026-12-04` · DECIDED (Lore) · `#lore` `#lexicon` · refs: MEM §7.2, KN8, docs/lore/reviews/B6-basics.md, O191
+
+- B6 adds the Golden Order and Great Rune (Golden, Order, Great, Rune, Runes) to the public lexicon: names any
+  newcomer hears in the first hour. No character's name goes there: the queen stays "the queen" and the runes'
+  holders "the queen's children" until an entry that names them is reviewed.
+
+### 903. The alias lint does not refuse one word under two tables in its singular and plural forms
+
+`2026-12-04` · FACT · `#lore` `#topics` · refs: content/eldenring/knowledge/aliases.toml, MEM §5.4
+
+- A plural's ending is set aside when aliases are matched, but the lint did not refuse the same word under two alias
+  tables as singular and plural (B6's `mage` beside the academy's `mages`). Found by reading the sheet; `mage` was
+  removed before the commit. A KN check for it is cheap and Lore builds it next, with its fixture.
