@@ -17,8 +17,9 @@ differ, the designs hold. Nothing here changes a decision; what the proposal lea
 - **Branches:** code and content on `feat/lore` (from `feat/engine`), documents on `docs/lore` (from
   `design/v1-proposal`); the Engine session merges both.
 - **Built, 2026-12-04:** step 1 (K1 to K6) on `feat/lore`, merged by the Engine session the same day; B0, B1 and
-  B2's research notes on `docs/lore`; and M1 on `feat/lore`, which lands after the Engine session's v0.3 slice 13
-  (it changes every prompt golden), with the byte-identity checks run again on the new goldens. Part 2 says what each
+  B2's research notes on `docs/lore` and its nine entries on `feat/lore`; and M1 on `feat/lore`, which lands after
+  the Engine session's v0.3 slice 13 (it changes every prompt golden), with the byte-identity checks run again on
+  the new goldens. Part 2 says what each
   slice verified, part 6 what building it left open and how the Engine session answered (points 7 to 12).
 
 ## 2. Step 1: the format, the compiler and the lints, on invented fixtures
@@ -200,7 +201,9 @@ pre-screen's wider lexicon (§9.4); the F11 World tab's units; plugins' entries 
   index laid over the shipped one leaves it unread, as it leaves the persona file; the lint warns, since a slip in an
   id reads the same).
 - **Point 12** (the probes): done in M1. They read an NPC's own news lines through the engine's reader.
-- **B2's entries** are drafted from the notes and committed as the pilot's persona is: `drafted = "assisted"` and
+- **B2's entries** (built 2026-12-04, a2cea91 on `feat/lore`: nine entries, 24 units, in four files; the owner's
+  review sheet is `docs/lore/reviews/B2-grassland.md`) are drafted from the notes and committed as the pilot's
+  persona is: `drafted = "assisted"` and
   `review = "pending"`, until the owner's review, field by field, gives each its record (PL12). A pending review
   is no review record, and a release needs one; no lint checks that yet, for personas or for the library, so it is a
   line for the release lints (K5's `--release`). No working draft is committed.
