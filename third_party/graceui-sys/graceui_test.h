@@ -50,6 +50,14 @@ enum {
   GRACEUI_TEST_QUEUE_ONLY_DIRECT = 4  /* the swap chain's device's only direct queue seen executing */
 };
 
+/* GraceUiTestState.hdr_path and .display_space (D321). */
+#define GRACEUI_TEST_HDR_DIRECT 0u   /* drawn into the back buffer as it is: SDR */
+#define GRACEUI_TEST_HDR_SCRGB 1u    /* composited in linear light: a 16-bit float buffer */
+#define GRACEUI_TEST_HDR_HDR10 2u    /* composited in BT.2020 with PQ: a 10-bit buffer in HDR */
+#define GRACEUI_TEST_DISPLAY_SDR 0u
+#define GRACEUI_TEST_DISPLAY_HDR10 1u
+#define GRACEUI_TEST_DISPLAY_UNKNOWN 2u
+
 typedef struct GraceUiTestState {
   uint32_t size;                  /* set by the caller to sizeof(GraceUiTestState) */
   uint32_t host;                  /* GRACEUI_TEST_HOST_* */
@@ -106,6 +114,12 @@ typedef struct GraceUiTestState {
   /* Appended for the in-game map (D301): */
   uint32_t map_uploads;           /* map textures recorded for the GPU (G26's upload counter) */
   uint32_t maps_drawn;            /* map texture slots drawable now */
+  /* Appended for the HDR path (D321): */
+  uint32_t hdr_path;              /* GRACEUI_TEST_HDR_*: how GraceUI's frame reaches the back buffer now */
+  uint32_t display_space;         /* GRACEUI_TEST_DISPLAY_*: the colour space of the display the swap chain is on */
+  uint32_t paper_white_nits;      /* the nits sRGB white is composited at: 80 outside HDR */
+  uint32_t buffer_format;         /* the bound swap chain's DXGI_FORMAT, 0 before a bind (0.2.99; reserved in 0.2.97) */
+  uint64_t hdr_composites;        /* frames composited from GraceUI's own frame into the back buffer */
 } GraceUiTestState;
 
 /* What Present's first bytes held when GraceUI installed its hook (D86's cue that another hook was there first). */
@@ -387,6 +401,10 @@ typedef struct GraceUiTestMenu {
   /* Appended for the map's marks baked into the atlas (D313): */
   uint32_t map_sprites;      /* 1 if the map's marks were baked into the atlas at warm-up; 0: drawn as shapes */
   uint32_t sprites_drawn;    /* items of the last list drawn from those sprites (a mark is four or five) */
+  /* Appended for what opens and a live feed's new rows (D325): */
+  uint32_t reveal_fade_frames; /* frames the present thread drew with something just opened fading in */
+  uint32_t tint_fade_frames;   /* and with a live feed's new rows' tint fading out after its hold */
+  uint32_t tints;              /* new rows' tints in the menu's last list (one an arrival of rows, at most 8) */
 } GraceUiTestMenu;
 
 /* Fills *out as far as out->size reaches (a caller built against an older header gets the fields it knows); answers 1,

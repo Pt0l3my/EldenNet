@@ -161,8 +161,8 @@ text    gold.hi       365, 260  178x28   clip1 glyphs 17 "0:11:30 · self-test"
 text    ink.mute      365, 288  194x25   clip1 glyphs 21 "talker-small · answered"
 text    ink.hi        365, 330  178x28   clip1 glyphs 17 "0:11:30 · self-test"
 text    ink.mute      365, 358  194x25   clip1 glyphs 21 "talker-small · answered"
-fill    ground.2      894, 201  986x1032 r5 clip1
-stroke  rule          894, 201  986x1032 r5 w1 clip1
+fill    ground.2      894, 201  986x1082 r5 clip1
+stroke  rule          894, 201  986x1082 r5 w1 clip1
 text    gold          919, 221  163x20   clip1 glyphs 15 "Sent and received"
 text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
 text    ink.mute      919, 246  903x25   clip1 glyphs 87 "The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or "
@@ -171,39 +171,40 @@ text    ink.hi        919, 316  272x35   clip1 glyphs 17 "0:11:30 · self-test"
 text    gold          919, 376   38x28   clip1 glyphs 4 "Sent"
 text    gold          919, 422   68x25   clip1 glyphs 8 "Settings"
 text    ink.body      919, 454  197x28   clip1 glyphs 20 "Provider: openrouter."
-fill    ground.well   919, 495  936x201  r3 clip1
+fill    ground.well   919, 495  936x251  r3 clip1
 text    ink.body      932, 508  131x25   clip1 glyphs 14 "max_tokens: 120"
 text    ink.body      932, 533  166x25   clip1 glyphs 18 "model: talker-small"
 text    ink.body      932, 558  245x25   clip1 glyphs 27 "reasoning: {"enabled":false}"
-text    ink.body      932, 583  910x25   clip1 glyphs 103 "response_format: {"json_schema":{"name":"lamp","schema":{"properties":{"bright":{"type":"integer"},"colour":{"type":"string"}},"type":"object"}},"type":"json_schema"}"
-text    ink.body      932, 608  105x25   clip1 glyphs 11 "stream: true"
-text    ink.body      932, 633  332x25   clip1 glyphs 37 "stream_options: {"include_usage":true}"
-text    ink.body      932, 658  140x25   clip1 glyphs 15 "temperature: 0.2"
-text    gold          919, 719   76x25   clip1 glyphs 8 "1. System"
-fill    ground.well   919, 752  936x51   r3 clip1
-text    ink.body      932, 765  376x25   clip1 glyphs 36 "Answer with JSON alone, as the schema asks."
-text    gold          919, 826   59x25   clip1 glyphs 6 "2. User"
-fill    ground.well   919, 859  936x51   r3 clip1
-text    ink.body      932, 872  621x25   clip1 glyphs 56 "Give the colour of a lamp's flame and how bright it burns, from 1 to 5."
-text    gold          919, 933   75x28   clip1 glyphs 8 "Received"
-text    gold          919, 978   51x25   clip1 glyphs 6 "Answer"
-fill    ground.well   919,1012  936x51   r3 clip1
-text    ink.body      932,1024  280x25   clip1 glyphs 29 "{"colour": "amber", "bright": 3}"
-text    ink.mute      919,1076    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1076  178x28   clip1 glyphs 17 "Finish reason: stop"
-text    ink.mute      919,1108    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1108  197x28   clip1 glyphs 17 "Tokens: 96 in, 24 out"
-text    ink.mute      919,1140    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1140  422x28   clip1 glyphs 36 "Time: first words after 0.38 s; 1.02 s in all"
-text    ink.mute      919,1173    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1173  150x28   clip1 glyphs 15 "Ended: Answered."
-fill    ground.2      894,1254  986x120  r5 clip1
-stroke  rule          894,1254  986x120  r5 w1 clip1
-text    gold          919,1274   67x20   clip1 glyphs 7 "Related"
-line    rule          919,1304  936x1    clip1
-text    ink.hi        934,1318   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute     1231,1318  565x25   clip1 glyphs 55 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-text    gold         1820,1318    9x28   clip1 glyphs 1 "→"
+text    ink.body      932, 583  149x25   clip1 glyphs 16 "response_format: "
+text    ink.body      950, 608  884x25   clip1 glyphs 101 "{"json_schema":{"name":"lamp","schema":{"properties":{"bright":{"type":"integer"},"colour":{"type":"s"
+text    ink.body      950, 633  420x25   clip1 glyphs 48 "tring"}},"type":"object"}},"type":"json_schema"}"
+text    ink.body      932, 658  105x25   clip1 glyphs 11 "stream: true"
+text    ink.body      932, 683  332x25   clip1 glyphs 37 "stream_options: {"include_usage":true}"
+text    ink.body      932, 708  140x25   clip1 glyphs 15 "temperature: 0.2"
+text    gold          919, 769   76x25   clip1 glyphs 8 "1. System"
+fill    ground.well   919, 802  936x51   r3 clip1
+text    ink.body      932, 815  376x25   clip1 glyphs 36 "Answer with JSON alone, as the schema asks."
+text    gold          919, 876   59x25   clip1 glyphs 6 "2. User"
+fill    ground.well   919, 909  936x51   r3 clip1
+text    ink.body      932, 922  621x25   clip1 glyphs 56 "Give the colour of a lamp's flame and how bright it burns, from 1 to 5."
+text    gold          919, 983   75x28   clip1 glyphs 8 "Received"
+text    gold          919,1028   51x25   clip1 glyphs 6 "Answer"
+fill    ground.well   919,1062  936x51   r3 clip1
+text    ink.mute      919,1126    9x28   clip1 glyphs 1 "•"
+text    ink.body      954,1126  178x28   clip1 glyphs 17 "Finish reason: stop"
+text    ink.mute      919,1158    9x28   clip1 glyphs 1 "•"
+text    ink.body      954,1158  197x28   clip1 glyphs 17 "Tokens: 96 in, 24 out"
+text    ink.mute      919,1190    9x28   clip1 glyphs 1 "•"
+text    ink.body      954,1190  422x28   clip1 glyphs 36 "Time: first words after 0.38 s; 1.02 s in all"
+text    ink.mute      919,1223    9x28   clip1 glyphs 1 "•"
+text    ink.body      954,1223  150x28   clip1 glyphs 15 "Ended: Answered."
+fill    ground.2      894,1304  986x120  r5 clip1
+stroke  rule          894,1304  986x120  r5 w1 clip1
+text    gold          919,1324   67x20   clip1 glyphs 7 "Related"
+line    rule          919,1354  936x1    clip1
+text    ink.hi        934,1368   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute     1231,1368  565x25   clip1 glyphs 55 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
+text    gold         1820,1368    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -222,4 +223,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 208 items, 7426 vertices, 21489 indices, 4 commands; check_draw_list: passes
+# 208 items, 7534 vertices, 21585 indices, 4 commands; check_draw_list: passes
