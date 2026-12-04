@@ -1,0 +1,147 @@
+# The library: places / limgrave (proposal 0006 §3; B2, the grassland). Our own words, written from the research note
+# docs/authoring/lore/places/limgrave.md and never from the game's text. Nothing here is above spoiler 1, and what
+# is open at every state is spoiler 0, as the lint asks (KN5): what a local would tell a newcomer in the first hour.
+# Each unit is one short sentence or two, since block 7 holds 280 tokens for everything an NPC knows at a turn.
+# Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.places.limgrave.roads"
+when    = ["true"]
+spoiler = 0
+topics  = ["road", "grassland", "gate", "coast"]
+see     = ["lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.places.limgrave.east_woods"]
+src     = ["lore-note:places.limgrave.roads"]
+content = "base"
+drafted = "assisted"
+review  = "B2-grassland"
+text    = "One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs."
+
+  [[entry.part]]
+  id      = "lie"
+  topics  = ["east", "south", "lake", "bridge", "headland"]
+  text    = "East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland."
+
+  [[entry.part]]
+  id      = "soldiers"
+  topics  = ["soldiers", "camp", "ruins", "gate"]
+  text    = "Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers."
+
+  [[entry.part]]
+  id      = "dragon"
+  topics  = ["dragon", "lake"]
+  text    = "A dragon is said to hunt over the lake."
+
+[[entry]]
+id      = "lore.places.limgrave.east_woods"
+when    = ["true"]
+spoiler = 0
+topics  = ["woods", "mist", "howl", "howling", "wolf"]
+src     = ["lore-note:places.limgrave.east_woods"]
+content = "base"
+drafted = "assisted"
+review  = "B2-grassland"
+text    = "A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark."
+
+  [[entry.part]]
+  id      = "beasts"
+  topics  = ["bear", "beast", "beasts"]
+  text    = "Bears live in the misty woods, and worse."
+
+  # Hints at what lies under the woods, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "well"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["the well", "a well", "old well"]
+  text    = "An old well in the woods goes down further than a well should."
+
+[[entry]]
+id      = "lore.places.limgrave.castle"
+when    = ["true"]
+spoiler = 0
+topics  = ["castle", "cliffs", "storm"]
+src     = ["lore-note:places.limgrave.castle"]
+content = "base"
+drafted = "assisted"
+review  = "B2-grassland"
+text    = "A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it."
+
+  # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
+  [[entry.part]]
+  id      = "lord"
+  topics  = ["lord", "ruler"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The lord of the castle is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    spoiler = 1
+    text    = "The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open."
+
+  [[entry.part]]
+  id      = "warden"
+  topics  = ["warden", "bridge", "horned"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "A horned warden bars the castle's bridge against all comers."
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    spoiler = 1
+    text    = "The horned warden who barred the castle's bridge is gone from it."
+
+[[entry]]
+id      = "lore.places.limgrave.church"
+when    = ["true"]
+spoiler = 0
+topics  = ["church", "ruin", "shelter"]
+src     = ["lore-note:places.limgrave.church"]
+content = "base"
+drafted = "assisted"
+review  = "B2-grassland"
+text    = "A ruined church stands beside the coast road, the first shelter north of the shore."
+
+  [[entry.part]]
+  id      = "anvil"
+  topics  = ["anvil", "smith"]
+  text    = "Travellers rest at the ruined church, and its anvil still serves."
+
+  [[entry.part]]
+  id      = "fire"
+  topics  = ["merchant", "trader"]
+  text    = "A road trader has kept a fire in the ruined church of late."
+
+# ---- B3: the river and the shore, reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md). ----
+
+[[entry]]
+id      = "lore.places.limgrave.river"
+when    = ["true"]
+spoiler = 0
+topics  = ["river", "gorge"]
+src     = ["lore-note:places.limgrave.river"]
+content = "base"
+drafted = "assisted"
+review  = "B3-first-meetings"
+text    = "A shallow river runs out of the lake in a gorge, between rock walls with caves in them."
+
+  [[entry.part]]
+  id      = "waylaid"
+  topics  = ["river cave", "robber", "robbed", "waylaid"]
+  text    = "Travellers have been waylaid in a cave on the river, and come out the lighter for it."
+
+[[entry]]
+id      = "lore.places.limgrave.shore"
+when    = ["true"]
+spoiler = 0
+topics  = ["shore", "beach", "tide"]
+see     = ["lore.peoples.demi_humans.packs"]
+src     = ["lore-note:places.limgrave.shore"]
+content = "base"
+drafted = "assisted"
+review  = "B3-first-meetings"
+text    = "West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches."
+
+  [[entry.part]]
+  id      = "dens"
+  topics  = ["shore cave", "demi-human", "dusk"]
+  text    = "Demi-humans den in the shore caves and come up towards the road at dusk."

@@ -65,6 +65,65 @@ TEST_CASE("personas: approached within 6 m for 1 s, a T event with no audience")
   CHECK(near[0].audience.empty());
 }
 
+TEST_CASE("personas: CameNear within range.talk_m for 1 s, re-armed beyond talk_m + 4 m, at the player's setting") {
+  Rig rig;
+  rig.ctx.persona(kKale, 0);
+  Mono t = 0;
+  // 9 m: beyond the default 8 m, nothing; 7 m for 1 s: one CameNear{Kalé, Tarnished}, a T event with no audience.
+  for (; t <= 2000; t += 250) rig.step(with(t, {chr(kKale, {9, 0, 0}, 1)}));
+  CHECK(rig.of<CameNear>().empty());
+  for (; t <= 2750; t += 250) rig.step(with(t, {chr(kKale, {7, 0, 0}, 1)}));
+  CHECK(rig.of<CameNear>().empty());  // 750 ms inside
+  for (; t <= 4000; t += 250) rig.step(with(t, {chr(kKale, {7, 0, 0}, 1)}));
+  auto near = rig.of<CameNear>();
+  REQUIRE(near.size() == 1);
+  CHECK(near[0].event_class == Class::T);
+  CHECK(near[0].audience.empty());
+  CHECK(std::get<CameNear>(near[0].kind).subject.kind == ActorRef::Kind::Persona);
+  CHECK(std::get<CameNear>(near[0].kind).other == ActorRef::player());
+  // Out to 11 m (within 8 + 4) and back: no re-arm; out to 13 m and back: CameNear again.
+  for (; t <= 6000; t += 250) rig.step(with(t, {chr(kKale, {11, 0, 0}, 1)}));
+  for (; t <= 8000; t += 250) rig.step(with(t, {chr(kKale, {5, 0, 0}, 1)}));
+  CHECK(rig.of<CameNear>().size() == 1);
+  for (; t <= 10000; t += 250) rig.step(with(t, {chr(kKale, {13, 0, 0}, 1)}));
+  for (; t <= 12000; t += 250) rig.step(with(t, {chr(kKale, {5, 0, 0}, 1)}));
+  CHECK(rig.of<CameNear>().size() == 2);
+  // The player's range.talk_m at 12 m: 11 m is within it, 15 m within its re-arm, 17 m beyond.
+  rig.augur.set_tuning(Tuning{12.0f, 120});
+  for (; t <= 14000; t += 250) rig.step(with(t, {chr(kKale, {17, 0, 0}, 1)}));
+  for (; t <= 16000; t += 250) rig.step(with(t, {chr(kKale, {11, 0, 0}, 1)}));
+  CHECK(rig.of<CameNear>().size() == 3);
+  // Generics never: CameNear between NPCs is slice 5's greet_npc.
+  Rig g;
+  for (Mono u = 0; u <= 3000; u += 250) g.step(with(u, {chr(kSoldier, {3, 0, 0}, 1)}));
+  CHECK(g.of<CameNear>().empty());
+}
+
+TEST_CASE("personas: AutonomyTick once per autonomy.period_s, in the persona's phase second, within talk_m only") {
+  Rig rig;
+  rig.ctx.persona(kKale, 0);
+  rig.ctx.persona(kKeeper, 1);
+  rig.augur.set_tuning(Tuning{8.0f, 30});
+  // Kalé at 5 m, the Keeper at 12 m (beyond talk_m), a generic at 4 m: 95 s of play, sampled every 250 ms.
+  for (Mono t = 0; t <= 95000; t += 250) {
+    rig.step(with(t, {chr(kKale, {5, 0, 0}, 1), chr(kKeeper, {12, 0, 0}, 1), chr(kSoldier, {4, 0, 0}, 1)}));
+  }
+  const auto ticks = rig.of<AutonomyTick>();
+  REQUIRE(ticks.size() >= 3);
+  REQUIRE(ticks.size() <= 4);
+  for (const Event& e : ticks) {
+    CHECK(e.event_class == Class::T);
+    CHECK(e.audience.empty());
+    const ActorRef who = std::get<AutonomyTick>(e.kind).subject;
+    CHECK(who.kind == ActorRef::Kind::Persona);
+    CHECK(who.handle.raw == kKale);
+    CHECK((e.t_mono_ms / 1000 + autonomy_phase(ChrHandle{kKale}, 30)) % 30 == 0);
+  }
+  // Phase-staggered: two handles rarely share a phase, and the phase is the handle's alone.
+  CHECK(autonomy_phase(ChrHandle{kKale}, 120) == autonomy_phase(ChrHandle{kKale}, 120));
+  CHECK(autonomy_phase(ChrHandle{kKale}, 120) < 120);
+}
+
 TEST_CASE("personas: an attack is direct for the victim, witnessed within 20 m, unseen beyond") {
   Rig rig;
   rig.ctx.persona(kKale, 0);

@@ -87,6 +87,11 @@ TEST_CASE("the caps: words to the cap, the crossing sentence within the cap + 10
   CHECK(p->push(sentence("One.")) == Take::Kept);
   CHECK(p->push(sentence("Two.")) == Take::Kept);
   CHECK(p->push(sentence("Three.")) == Take::Full);  // at most three sentences
+  p = pager.open(PageContext{40});
+  Sentence joined = sentence("Ah. One.");
+  joined.sentences = 2;  // the lint's held interjection and the sentence it leads (WHY 801): two of the three
+  CHECK(p->push(joined) == Take::Kept);
+  CHECK(p->push(sentence("Two.")) == Take::Full);
 
   p = pager.open(PageContext{20});
   CHECK(p->push(sentence(words(20))) == Take::Kept);  // the total may equal the cap

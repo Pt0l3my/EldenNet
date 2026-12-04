@@ -5,7 +5,8 @@
 # (MEM §6.4). `id = 0` is unresolved: never watched, always Unknown. The aliases are the ones v0.2's content uses: the
 # nine world stages (MEM §12.4), the great runes, Tanith's track and the pilot's block (NPC §3.4). A boss's `match`
 # words, which offer `slew:<boss>` to the memory job (MEM §2.5), are its name and the one-word title our own world
-# stages give it, where they give one that is its alone: "lord" is the castle's, the manor's and the blood lord's.
+# stages give it, where they give one that is its alone. Our lines tell the castle's, the manor's and the blood rites'
+# fallen apart by place and by deed, with no title (WHY§765), and "lord", which the game gives all three, is no one's.
 schema = 1
 
 [[block]]                              # Kalé's 20-flag block in the merchant states (ER07 §4.2)

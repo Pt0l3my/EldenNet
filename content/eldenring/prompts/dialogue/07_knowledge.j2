@@ -1,7 +1,8 @@
 {# Block 7, what you know now (NPC §7.3; MEM §12.6, §12.13): the since-line first, then at most one reaction cue and the
    cued item's own line when block 5b does not show it (the cue's four strings are fixed and ours: they live here, as
    the loader takes one part per block), then the stage's where, mood and gist. The since-line and the cue are never
-   trimmed, together at most 90 tokens. The KB lines wait for the knowledge base (v0.5). At most 280 tokens. #}
+   trimmed, together at most 90 tokens. Then the knowledge lines by certainty (MEM §5.5; proposal 0006 §5): what is
+   always shown first, then what the talk touches. At most 280 tokens. #}
 [ user ]
 {% if not (empty(since_line) and empty(cue.why)) %}
 {% if not empty(since_line) %}
@@ -27,4 +28,13 @@ On your mind: {{ cue.short }}, for it is the talk of your home country.
 What you know now:
 {% if not empty(stage.where) %}You are {{ stage.where }}.{% endif %}{% if not empty(stage.mood) %} You feel {{ stage.mood }}.{% endif %}
 {% if not empty(stage.gist) %}{{ stage.gist }}{% endif %}
+{% endif %}
+{% if not empty(kb.know) %}
+You know: {{ join(kb.know, " ") }}
+{% endif %}
+{% if not empty(kb.heard) %}
+You have heard: {{ join(kb.heard, " ") }}
+{% endif %}
+{% if not empty(kb.believe) %}
+You believe: {{ join(kb.believe, " ") }}
 {% endif %}

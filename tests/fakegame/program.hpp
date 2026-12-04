@@ -76,6 +76,21 @@ struct Options {
   // time). At level_at_s the hero gains a level: the sheet's level is one more, and the most of its focus ten.
   std::vector<std::uint32_t> menu_spans, mount_spans, lock_spans, exert_spans, travels;
   std::uint32_t level_at_s = 0;
+  // The menus (the twenty-fourth round). wide_leads: the fake game keeps three things again where the game was
+  // seen to keep them, by their places from each object's start: which menu is open (the menu desk's 0x1C: the
+  // number of menu_kinds for the span, or 1; nothing when none is), the count of loading screens (the veil
+  // keeper's 0x44), and in the player's object a flag while it is mounted (0x790) and a bit while its health is
+  // nothing (bit 4 of 0x53B). level_both: the level gained is two, and the most of the stamina is eight more too.
+  bool wide_leads = false, level_both = false;
+  std::vector<std::uint32_t> menu_kinds;
+  // The camera (the twenty-fifth round). camera_follow: the eye rig's view holds the camera's own transform as
+  // rows (right, up, forward, position; y up), five metres behind the player and looking at it; over cam_turn
+  // (from, to) it turns once round to the right and a little more, over cam_look it looks up, then down, then
+  // level. summon_span and invader_span (from, to): every other character near is of type 5; the sixth is of
+  // type 19 over the first span, and its handle stands in the roster's list of summons then; the seventh is of
+  // type 8 over the second.
+  bool camera_follow = false;
+  std::vector<std::uint32_t> cam_turn, cam_look, summon_span, invader_span;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game
@@ -161,6 +176,13 @@ struct Options {
   std::vector<std::uint64_t> grace_copy_at;
   std::vector<std::uint64_t> pad_chord_at;
   std::vector<std::uint64_t> lock_on_at;
+  // Own-initiative lines (v0.4 slice 3; the barks' cases): --foe-actor I puts the I-th character near (from 1) on a
+  // hostile team, 6 (a number of ours that EldenNet's core counts hostile, as its teams.toml would); --hit-foe-at F has
+  // the player strike it at frame F (its health a tenth of its most lower, its last hit the player's), with one
+  // `foe_hit` line; --no-camera leaves the camera's view unset, so that the camera group reads nothing.
+  std::uint32_t foe_actor = 0;
+  std::uint64_t hit_foe_at = 0;
+  bool no_camera = false;
   struct Probe {
     std::uint32_t rect[4] = {0, 0, 0, 0};  // x0, y0, x1, y1 in the back buffer's pixels
     std::uint32_t colour[3] = {0, 0, 0};

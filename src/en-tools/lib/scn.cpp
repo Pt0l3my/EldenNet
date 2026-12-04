@@ -50,6 +50,20 @@ std::vector<std::string_view> words(std::string_view line) {
   return out;
 }
 
+std::optional<std::pair<std::size_t, std::size_t>> count_range(std::string_view r) {
+  const std::size_t dots = r.find("..");
+  const auto a = to_u64(r.substr(0, dots));
+  const auto b = dots == std::string_view::npos ? a : to_u64(r.substr(dots + 2));
+  if (!a || !b || *a > *b) return std::nullopt;
+  return std::pair<std::size_t, std::size_t>{static_cast<std::size_t>(*a), static_cast<std::size_t>(*b)};
+}
+
+bool is_word(std::string_view s) {
+  return !s.empty() && s.size() <= 64 && std::all_of(s.begin(), s.end(), [](char c) {
+    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == ':';
+  });
+}
+
 // key=value among the words
 std::optional<std::string_view> opt(const std::vector<std::string>& args, std::string_view key) {
   for (const std::string& a : args) {
@@ -74,9 +88,10 @@ std::optional<std::array<float, 3>> vec3(std::string_view s) {
   return v;
 }
 
-constexpr std::array<std::string_view, 24> kVerbs = {
+constexpr std::array<std::string_view, 25> kVerbs = {
     "spawn", "despawn", "move",  "hit", "heal",  "kill",  "lock",    "unlock", "throw", "ride",  "place", "banner",
-    "boss",  "talk",    "ng",    "session", "title", "load", "wait", "drop_snapshots", "set_flag", "say", "", ""};
+    "boss",  "talk",    "ng",    "session", "title", "load", "wait", "drop_snapshots", "set_flag", "say", "stall",
+    "model", ""};
 
 }  // namespace
 
@@ -125,12 +140,54 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
         sc.end = *v;
         explicit_end = true;
       }
+    } else if (w[0] == "mode") {
+      if (w.size() != 2 || w[1] != "core") return fail("mode takes core");
+      sc.core = true;
+    } else if (w[0] == "content") {
+      if (w.size() != 2 || w[1].front() == '/' || w[1].find(':') != std::string_view::npos) {
+        return fail("content takes one folder, relative to the scenario's own");
+      }
+      sc.content = std::string(w[1]);
+    } else if (w[0] == "card") {
+      if (w.size() != 3 || !is_word(w[1])) return fail("card takes <id> verified or <id> scripted=none");
+      if (w[2] == "verified") {
+        sc.verified_cards.emplace_back(w[1]);
+      } else if (w[2] == "scripted=none") {
+        sc.scripted_none.emplace_back(w[1]);
+      } else {
+        return fail("card takes <id> verified or <id> scripted=none");
+      }
+    } else if (w[0] == "check") {
+      if (w.size() != 2 || !is_word(w[1])) return fail("check takes the name of a check of the checks record");
+      sc.checks.emplace_back(w[1]);
+    } else if (w[0] == "off") {
+      if (w.size() != 2 || !is_word(w[1])) return fail("off takes a reaction of the catalogue");
+      sc.off.emplace_back(w[1]);
+    } else if (w[0] == "play_time") {
+      const auto v = w.size() == 2 ? to_u64(w[1]) : std::nullopt;
+      if (!v || *v > kMaxEnd) return fail("play_time takes a time in ms");
+      sc.play_time = *v;
+    } else if (w[0] == "flags") {
+      if (w.size() != 2 || w[1] != "on") return fail("flags takes on");
+      sc.flags = true;
+    } else if (w[0] == "model") {
+      if (w.size() != 2 || (w[1] != "echo" && w[1] != "silence" && w[1] != "fail")) {
+        return fail("model takes echo, silence or fail");
+      }
+      sc.model = std::string(w[1]);
+    } else if (w[0] == "seeds") {
+      const auto v = w.size() == 2 ? to_u64(w[1]) : std::nullopt;
+      if (!v || *v < 1 || *v > 16) return fail("seeds is 1 to 16");
+      sc.seeds = static_cast<std::size_t>(*v);
     } else if (w[0] == "at") {
       const auto t = w.size() >= 3 ? to_u64(w[1]) : std::nullopt;
       if (!t || *t > kMaxEnd) return fail("at takes a time in ms and a verb");
       if (std::find(kVerbs.begin(), kVerbs.end(), w[2]) == kVerbs.end() || w[2].empty()) return fail("an unknown verb");
       if (w[2] == "set_flag") return fail("set_flag waits for the flag catalogue and FlagWatch (v0.2)");
       if (w[2] == "say") return fail("say waits for the Pipeline source and the chat (v0.2 on)");
+      if (w[2] == "model" && (w.size() != 4 || (w[3] != "echo" && w[3] != "silence" && w[3] != "fail"))) {
+        return fail("model takes echo, silence or fail");
+      }
       Action a;
       a.at = *t;
       a.line = n;
@@ -160,9 +217,92 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
         e.what = Expect::What::Audience;
         ++i;
       } else if (w[i] == "bark") {
-        return fail("bark rules are v0.4's: there is no bark to expect yet");
+        return fail("a line is expected with `expect line` (v0.4's core mode)");
+      } else if (w[i] == "line" || w[i] == "lines" || w[i] == "dropped") {
+        // the core mode's, below
       } else {
-        return fail("expect takes event, no, count or audience");
+        return fail("expect takes event, no, count, audience, line, lines or dropped");
+      }
+      if (i < w.size() && (w[i] == "line" || w[i] == "lines" || w[i] == "dropped")) {
+        if (e.what == Expect::What::No) {
+          if (w[i] != "line") return fail("expect no takes an event kind or line");
+          e.what = Expect::What::NoLine;
+        } else {
+          e.what = w[i] == "line" ? Expect::What::Line : w[i] == "lines" ? Expect::What::Lines : Expect::What::Dropped;
+        }
+        ++i;
+        if (e.what == Expect::What::Lines) {
+          if (i >= w.size()) return fail("expect lines takes gap, window, group_gap, expiry or p95");
+          e.rule = std::string(w[i++]);
+          const auto number = [&]() -> std::optional<std::uint64_t> {
+            return i < w.size() ? to_u64(w[i++]) : std::nullopt;
+          };
+          if (e.rule == "gap" || e.rule == "group_gap" || e.rule == "p95") {
+            const auto v = number();
+            if (!v) return fail("expect lines " + e.rule + " takes a time in ms");
+            e.ms = *v;
+          } else if (e.rule == "window") {
+            const auto v = number();
+            if (!v || i >= w.size() || w[i] != "max") return fail("expect lines window takes <ms> max <n>");
+            ++i;
+            const auto m = number();
+            if (!m) return fail("expect lines window takes <ms> max <n>");
+            e.ms = *v;
+            e.max = static_cast<std::size_t>(*m);
+          } else if (e.rule != "expiry") {
+            return fail("expect lines takes gap, window, group_gap, expiry or p95");
+          }
+          if (i + 1 < w.size() && w[i] == "except" && (e.rule == "gap" || e.rule == "window")) {
+            e.except = std::string(w[i + 1]);
+            i += 2;
+          }
+          for (; i < w.size(); ++i) {  // filters: the lines the rule is about
+            const std::size_t eq = w[i].find('=');
+            const std::string key = eq == std::string_view::npos ? std::string() : std::string(w[i].substr(0, eq));
+            if (key != "trigger" && key != "speaker" && key != "class") {
+              return fail("expect lines takes, past its rule, filters trigger=, speaker= or class=");
+            }
+            e.fields.emplace_back(key, std::string(w[i].substr(eq + 1)));
+          }
+          sc.expects.push_back(std::move(e));
+          continue;
+        }
+        for (; i < w.size(); ++i) {
+          if (w[i] == "count" && e.what != Expect::What::NoLine) {
+            const auto r = i + 1 < w.size() ? count_range(w[i + 1]) : std::nullopt;
+            if (!r) return fail("count takes <a> or <a>..<b>");
+            e.counted = *r;
+            ++i;
+          } else if (w[i] == "within") {
+            const std::string_view r = i + 1 < w.size() ? w[i + 1] : std::string_view{};
+            const std::size_t dots = r.find("..");
+            const auto a = dots != std::string_view::npos ? to_u64(r.substr(0, dots)) : std::nullopt;
+            const auto b = dots != std::string_view::npos ? to_u64(r.substr(dots + 2)) : std::nullopt;
+            if (!a || !b || *a > *b) return fail("within takes <from>..<to> in ms");
+            e.within = std::pair{*a, *b};
+            ++i;
+          } else if (w[i] == "of" && e.what == Expect::What::Line) {
+            if (i + 3 > w.size() || !augur::kind_index(w[i + 1]) || w[i + 2] != "within") {
+              return fail("of takes <Kind> within <ms>");
+            }
+            const auto ms = i + 3 < w.size() ? to_u64(w[i + 3]) : std::nullopt;
+            if (!ms) return fail("of takes <Kind> within <ms>");
+            e.of_kind = std::string(w[i + 1]);
+            e.ms = *ms;
+            i += 3;
+          } else {
+            const std::size_t eq = w[i].find('=');
+            if (eq == std::string_view::npos || eq == 0) return fail("a field is written field=value");
+            const std::string key(w[i].substr(0, eq));
+            if (key != "trigger" && key != "speaker" && key != "class" && key != "why" && key != "has") {
+              return fail("a line's field is trigger, speaker, class, why or has");
+            }
+            e.fields.emplace_back(key, std::string(w[i].substr(eq + 1)));
+          }
+        }
+        if ((e.what == Expect::What::Dropped) && !e.counted) return fail("expect dropped takes a count");
+        sc.expects.push_back(std::move(e));
+        continue;
       }
       if (i >= w.size() || !augur::kind_index(w[i])) return fail("an event kind of the catalogue is missing");
       e.kind = std::string(w[i++]);
@@ -201,6 +341,18 @@ proto::Expected<Scenario, ScnError> parse_scn(std::string_view text) {
     if (eol == text.size()) break;
   }
   if (sc.route.empty()) return proto::Unexpected{ScnError{0, "has no route line"}};
+  if (!sc.core) {
+    const auto core_action = [](const Action& a) {
+      return a.verb == "stall" || a.verb == "model" ||
+             std::any_of(a.args.begin(), a.args.end(), [](const std::string& x) { return x.rfind("card=", 0) == 0; });
+    };
+    const bool records = !sc.verified_cards.empty() || !sc.scripted_none.empty() || !sc.checks.empty() || sc.flags ||
+                         !sc.model.empty();
+    const bool core_only =
+        sc.content || records || !sc.off.empty() || std::any_of(sc.actions.begin(), sc.actions.end(), core_action) ||
+        std::any_of(sc.expects.begin(), sc.expects.end(), [](const Expect& x) { return x.what >= Expect::What::Line; });
+    if (core_only) return proto::Unexpected{ScnError{0, "uses the core mode's words without `mode core`"}};
+  }
   if (!explicit_end) sc.end = last_at + 3000;
   std::stable_sort(sc.actions.begin(), sc.actions.end(), [](const Action& a, const Action& b) { return a.at < b.at; });
   return sc;
@@ -220,6 +372,7 @@ struct Actor {
   bool present = false;
   std::uint8_t team = 0;
   std::uint32_t param = 0;
+  std::uint32_t model = 0;
   proto::Meter hp{1000, 1000};
   bool dead = false;
   std::optional<proto::ChrHandle> last_hit_by;
@@ -227,6 +380,7 @@ struct Actor {
   std::array<float, 3> pos{};
   bool on_screen = true;
   bool boss = false;
+  std::optional<bool> asleep;  // S8's reading (the core mode)
   Motion motion;
 };
 
@@ -264,7 +418,7 @@ float dist(const std::array<float, 3>& a, const std::array<float, 3>& b) {
   return std::sqrt(dx * dx + dy * dy + dz * dz);
 }
 
-std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t) {
+std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, const CardRow* cards) {
   const auto who = [&](std::string_view name) -> Actor* {
     if (name == "player") return &w.player;
     for (Actor& x : w.actors) {
@@ -311,6 +465,20 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t) {
       const auto n = to_u64(*v);
       if (!n || *n > 0xFFFFFFFFull) return "param is a whole number";
       x->param = static_cast<std::uint32_t>(*n);
+    }
+    if (const auto v = opt(a.args, "model")) {
+      const auto n = to_u64(*v);
+      if (!n || *n > 0xFFFFFFFFull) return "model is a whole number";
+      x->model = static_cast<std::uint32_t>(*n);
+    }
+    if (const auto v = opt(a.args, "card")) {
+      const auto row = cards != nullptr && *cards ? (*cards)(*v) : std::nullopt;
+      if (!row) return "card= names no card of the loaded content with a row";
+      x->param = *row;
+    }
+    if (const auto v = opt(a.args, "asleep")) {
+      if (*v != "true" && *v != "false") return "asleep is true or false";
+      x->asleep = *v == "true";
     }
     x->on_screen = std::find(a.args.begin(), a.args.end(), "offscreen") == a.args.end();
     return std::nullopt;
@@ -434,7 +602,8 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t) {
     ++w.counter;
     return std::nullopt;
   }
-  if (a.verb == "wait") return std::nullopt;
+  // stall and model: the stand-in surface's and the stand-in model's, not the world's
+  if (a.verb == "wait" || a.verb == "stall" || a.verb == "model") return std::nullopt;
   if (a.verb == "drop_snapshots") {
     const auto n = to_u64(arg(0));
     if (!n || *n > 10000) return "drop_snapshots takes a count";
@@ -471,7 +640,8 @@ std::string name_of(const Names& names, std::uint64_t handle) {
   return it != names.end() && it->first == handle ? it->second : std::string("unnamed");
 }
 
-proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_percent, std::uint64_t drop_seed) {
+proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_percent, std::uint64_t drop_seed,
+                                              const CardRow* cards) {
   Simulated out;
   World w;
   w.player.name = "player";
@@ -487,13 +657,15 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
   pr.slot = 0;
   (void)pr.name.try_assign("x");
   pr.archetype = 1;
-  pr.play_time_ms = 600000;
+  pr.play_time_ms = sc.play_time;
   out.steps.push_back(Step{0, core::CoreInput{proto::Lifecycle{pr}}});
   std::size_t next = 0;
   std::uint64_t seq = 0;
   for (std::uint64_t t = 0; t <= sc.end; t += sc.step) {
     for (; next < sc.actions.size() && sc.actions[next].at <= t; ++next) {
-      if (const auto e = apply(w, sc.actions[next], t)) return proto::Unexpected{ScnError{sc.actions[next].line, *e}};
+      if (const auto e = apply(w, sc.actions[next], t, cards)) {
+        return proto::Unexpected{ScnError{sc.actions[next].line, *e}};
+      }
     }
     for (const Actor& a : w.actors) set_name(out.names, a.handle, a.name);
     for (Actor* a : [&] {
@@ -554,7 +726,7 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
     p.fp = {100, 100};
     p.stamina = {100, 100};
     p.deaths = w.deaths;
-    p.play_time_ms = 600000 + t;
+    p.play_time_ms = sc.play_time + t;
     p.ng_lvl = w.ng;
     p.dead = w.player.dead;
     p.riding = w.riding;
@@ -578,6 +750,7 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
       proto::Chr c;
       c.handle.raw = a->handle;
       c.param = a->param;
+      c.model = a->model;
       c.team = a->team;
       c.hp = a->hp;
       c.dead = a->dead;
@@ -586,6 +759,8 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
       c.dist_m = dist(a->pos, w.player.pos);
       c.bearing_deg = 0;
       c.on_screen = a->on_screen;
+      c.asleep = a->asleep;
+      c.kind = 5;  // an NPC (ER01 §5.2)
       c.block = proto::BlockId::of(60, 40, 36, 0);
       c.pos = a->pos;
       (void)s->chars.try_push_back(c);
@@ -629,6 +804,7 @@ std::vector<std::string> check_expects(const Scenario& sc, const std::vector<aug
   };
   std::vector<std::string> failures;
   for (const Expect& x : sc.expects) {
+    if (x.what >= Expect::What::Line) continue;  // the core mode's lines: scn_core.hpp's check_lines
     std::vector<std::size_t> hits;
     for (std::size_t i = 0; i < js.size(); ++i) {
       const auto& j = js[i];
@@ -670,6 +846,11 @@ std::vector<std::string> check_expects(const Scenario& sc, const std::vector<aug
         if (got != x.audience) failures.push_back(where + "the audience differs");
         break;
       }
+      case Expect::What::Line:
+      case Expect::What::NoLine:
+      case Expect::What::Lines:
+      case Expect::What::Dropped:
+        break;
     }
   }
   return failures;

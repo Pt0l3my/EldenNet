@@ -380,9 +380,10 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
   return out;
 }
 
-std::vector<proto::UiEvent> Overlay::show(const proto::UiModel& model, std::uint64_t now_ms) {
+std::vector<proto::UiEvent> Overlay::show(const proto::UiModel& model, std::uint64_t now_ms,
+                                          const barks::Camera& camera) {
   if (lost_ || notices_only_ || !surfaces_) return {};
-  return surfaces_->show(model, now_ms);
+  return surfaces_->show(model, now_ms, camera);
 }
 
 std::uint32_t Overlay::answer_later(Space& space) {

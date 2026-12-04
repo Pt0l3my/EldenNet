@@ -1,5 +1,7 @@
-{# Block 11, the task (NPC §7.3, §8.4): the ask, a note for the tic that last had its turn (one at most, WHY§388), the
-   regeneration's reminder by category (never the word that hit), and the empty seam for actions. At most 70 tokens. #}
+{# Block 11, the task (NPC §7.3, §8.4): the Recall ask first (O181: one line beginning "Recall:", what the Tarnished's
+   line takes for granted and whether the memory above holds it, which the sanitizer drops before anything shows, NPC
+   §8.2 step 1), then the ask, a note for the tic that last had its turn (one at most, WHY§388), the regeneration's
+   reminder by category (never the word that hit), and the empty seam for actions. At most 130 tokens. #}
 [ user ]
 Your turn:
-Answer as {{ name }}, in {{ possessive }} own voice, in at most {{ words_max }} words.{% for tic in spent_tics %} {{ quote(tic) }} has had its turn; say the rest in other words.{% endfor %}{% if reminder == "banned" %} Use only words a person of this land would use.{% endif %}{% if reminder == "promise" %} Your part is talk alone; speak of what you think and feel.{% endif %}{% if reminder == "safety" %} Stay within decency, in your own voice.{% endif %}{{ actions_tail }}
+First write one line that begins "Recall:" and says what the Tarnished's line takes for granted, and whether your memory of the Tarnished above holds it. Then, on a new line, answer as {{ name }}, in {{ possessive }} own voice, in at most {{ words_max }} words.{% for tic in spent_tics %} {{ quote(tic) }} has had its turn; say the rest in other words.{% endfor %}{% if reminder == "banned" %} Use only words a person of this land would use.{% endif %}{% if reminder == "promise" %} Your part is talk alone; speak of what you think and feel.{% endif %}{% if reminder == "safety" %} Stay within decency, in your own voice.{% endif %}{{ actions_tail }}

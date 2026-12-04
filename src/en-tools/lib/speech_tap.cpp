@@ -15,7 +15,7 @@ namespace {
 
 constexpr std::array<const char*, core::kRemovedKinds> kRemovedNames = {
     "over_limit", "reasoning", "trailer", "run_on", "markup", "emoji",
-    "control",    "name_prefix", "quotes", "character", "long_token"};
+    "control",    "name_prefix", "quotes", "character", "long_token", "narration", "recall_line"};
 constexpr std::array<const char*, kSoftKinds> kSoftNames = {
     "opener", "repeated_opener", "duplicate", "tic_over_cap", "name_twice",
     "wider_promise", "unknown_noun", "archaic", "third_person"};
@@ -93,6 +93,7 @@ class ShadowedLint {
     return v;
   }
   [[nodiscard]] core::LintTally tally() const { return real_->tally(); }
+  core::LintVerdict end() { return real_->end(); }
 
  private:
   std::unique_ptr<core::ReplyLint> real_;
@@ -168,6 +169,7 @@ void SpeechCounts::add(const SpeechCounts& o) {
   over += o.over;
   trailers += o.trailers;
   stream_stops += o.stream_stops;
+  recall_lines += o.recall_lines;
 }
 
 // ---- The wrapped parts ----
@@ -203,6 +205,7 @@ struct SpeechTap::Impl {
       for (std::size_t i = from; i < out.size(); ++i) count_sentence(out[i], a_.context.names, a_.raw, a_.counts);
     }
     [[nodiscard]] std::optional<std::string> intent() const override { return inner_->intent(); }
+    [[nodiscard]] std::optional<core::RecallLine> recall_line() const override { return inner_->recall_line(); }
 
    private:
     std::unique_ptr<core::SentenceStream> inner_;
@@ -228,6 +231,7 @@ struct SpeechTap::Impl {
     ReplyLint(const core::Lint& lint, const core::LintContext& c, TapAttempt& a) : a_(a), lint_(lint, c) {}
     core::LintVerdict check(core::Sentence& s) override { return lint_.check(s, a_.counts); }
     [[nodiscard]] core::LintTally tally() const override { return lint_.tally(); }
+    core::LintVerdict end() override { return lint_.end(); }
 
    private:
     TapAttempt& a_;
@@ -317,6 +321,7 @@ const core::Pager& SpeechTap::pager() const noexcept { return impl_->pager; }
 SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::string_view reply) {
   SpeechPass pass;
   std::vector<core::Sentence> sentences;
+  std::optional<core::RecallLine> recall;
   {
     const std::vector<std::string>& names = context.names;
     auto stream = tap.sanitizer().open(core::SanitizeContext{names});
@@ -324,6 +329,8 @@ SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::st
     const core::Flow f = stream->feed(reply, sentences);
     if (f == core::Flow::More) stream->finish(sentences);
     count_flow(f, pass.counts);
+    recall = stream->recall_line();
+    if (recall) ++pass.counts.recall_lines;
     for (const core::Sentence& s : sentences) {
       count_sentence(s, names, raw, pass.counts);
       pass.model_words += static_cast<std::uint32_t>(words_of(s.text));
@@ -361,6 +368,16 @@ SpeechPass run_speech(const SpeechTap& tap, const ReplyContext& context, std::st
         open = false;
         if (v.action != core::LintAction::Stop) pass.shown.clear();
         break;
+    }
+  }
+  // Nothing shown, the stream's sentences all taken: interjections alone (WHY§809), or a Recall line and nothing
+  // after it (O181), is a hard hit of the first sentence, as the conversation has it: the reply would regenerate.
+  if (open && pass.shown.empty() && !pass.stopped) {
+    const core::LintVerdict end = lint.end();
+    if (end.action == core::LintAction::Regenerate || end.action == core::LintAction::Deflect) {
+      pass.stopped = end.action;
+    } else if (recall && recall->closed) {
+      pass.stopped = core::LintAction::Regenerate;
     }
   }
   return pass;

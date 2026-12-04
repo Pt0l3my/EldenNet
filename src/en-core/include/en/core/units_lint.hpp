@@ -1,0 +1,71 @@
+#pragma once
+// The knowledge files' lints and the unlock golden (proposal 0006 §9.3, §9.4), over a built Knowledge and the fixture
+// flag states. Pure. KN1 (ids and references), KN2 (criteria) and the files' caps are errors of Knowledge::build
+// itself; these are the checks that need the states, the chains and the wording:
+//
+// - KN1 (warn): a stand-in for a unit its file does not link.
+// - KN3 Narrowing (warn): a part or version whose own criteria hold at a fixture state where its parent is closed.
+// - KN4 Versions (warn): per versioned part and fixture state, also with each world stage its versions name turned
+//   off: a gap (the part is open and no version holds, unless it declares `silent = true`), a version that holds at
+//   no fixture state, and a later winner of a lower spoiler than an earlier version that also holds.
+// - KN5 Spoiler: each level's spoiler at least what its own criteria read (MEM §5.1), and no unit of an effective
+//   spoiler of 1 or more open at every state: some level of its chain has no `true` criterion.
+// - KN6 Verified (release, report): a criterion at spoiler 2 or more on a flag not verified in the game's realm is
+//   inert.
+// - KN7 Caps: at most four `always` units open per fixture state, and the open `self` units within 80 words.
+// - KN8 Wording: every capitalised non-initial word of a text in its lexicon or the public one (W6); the library's
+//   and a `known` segment's texts impersonal; a news line with no witness verb, no doer and no number; no text that
+//   says a later event has not happened (the stale-safe list); no "quest" (W7).
+// - KN9 Coverage (report): profiles with no knowledge file, and census ids no entry holds.
+//
+// The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
+// names its file, its line and its key in fixed words, never a value of the file.
+#include <cstddef>
+#include <cstdint>
+#include <span>
+#include <string>
+#include <vector>
+
+#include "en/core/knowledge.hpp"
+
+namespace en::core {
+
+enum class LintLevel : std::uint8_t { Error, Warn, Report };
+[[nodiscard]] const char* to_string(LintLevel v) noexcept;  // "error", "warn", "report"
+
+struct UnitFinding {
+  std::string rule;  // "KN4"
+  LintLevel level = LintLevel::Error;
+  std::string file;
+  std::size_t line = 0;
+  std::string words;
+
+  friend bool operator==(const UnitFinding&, const UnitFinding&) = default;
+};
+// "KN4 warn knowledge/lore/things/test_bridge.toml:12: entry[0].part[1]: ..."
+[[nodiscard]] std::string describe(const UnitFinding& f);
+
+// A fixture flag state by its name (MEM §7.8).
+struct LintState {
+  std::string name;
+  FlagState state;
+};
+
+struct UnitLintOptions {
+  bool release = false;                          // KN6, and KN10: a review of "pending" is an error
+  std::vector<std::string> public_lexicon;       // more public words, beside the content's lexicon/public.toml
+  std::vector<std::int64_t> census;              // the census's ids, once a census file exists (KN9)
+};
+
+[[nodiscard]] std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states,
+                                                  const UnitLintOptions& options = {});
+
+// The unlock golden (0006 §9.4; MEM §7.8): per NPC with a knowledge file and fixture state, the open units with their
+// block, mode, certainty, effective spoiler, the version given, their id and their text. Made by
+// `eldennet-engine golden update --unlock`, read by the reviewer and committed; a later change shows as a diff.
+// `only`: the NPCs it covers, by id (empty: every NPC with a knowledge file), so that a test content's golden does
+// not move with the shipped content it is laid over.
+[[nodiscard]] std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
+                                        std::span<const std::string> only = {});
+
+}  // namespace en::core

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <type_traits>
 #include <utility>
 
@@ -176,36 +177,64 @@ std::string banner_text(BannerReason r, std::string_view build, std::string_view
 // ---- Augur's side (ARCH §8; part 11) ----
 
 augur::Subject AugurView::classify(const proto::Chr& chr) const {
-  // The Tarnished; a persona by its binding (NpcParam row, then entity id: identity.hpp), at its active stage; every
-  // other character is Mute until cards and character profiles exist (v0.4).
+  // The Tarnished; then who.hpp's resolution: a persona by its binding (NpcParam row, then entity id), at its active
+  // stage; a card with its variant; every other character Mute. Before a load (no identity) personas alone resolve.
   augur::Subject s;
   if (player && chr.handle == *player) {
     s.kind = augur::Subject::Kind::Player;
     return s;
   }
   if (directory == nullptr) return s;
-  const auto bound = directory->index().resolve(chr);
-  if (!bound || bound->persona >= directory->size()) return s;
-  const Persona& p = directory->persona(bound->persona);
-  const std::size_t stage = active_stage(bound->persona);
+  std::optional<std::size_t> persona;
+  bool may_speak = true;
+  if (identity != nullptr && identity->loaded() && cache != nullptr) {
+    Sighting seen;
+    for (const proto::BossBar& b : boss.bars) {
+      if (b.handle == chr.handle) {
+        seen.bar_holder = true;
+        seen.bar_name_id = b.name_id;
+      }
+    }
+    const Resolved r = identity->resolve(chr, seen, build, *cache);
+    if (const auto* c = std::get_if<Target::Card>(&r.target.v)) {
+      s.kind = augur::Subject::Kind::Card;
+      s.card.index = static_cast<std::uint32_t>(c->index);
+      s.variant = c->variant;
+      return s;
+    }
+    if (const auto* p = std::get_if<Target::Persona>(&r.target.v)) persona = p->index;
+    may_speak = r.may_speak && !r.combat_only;
+  } else if (const auto bound = directory->index().resolve(chr)) {
+    persona = bound->persona;
+  }
+  if (!persona || *persona >= directory->size()) return s;
+  const Persona& p = directory->persona(*persona);
+  const std::size_t stage = active_stage(*persona);
   s.kind = augur::Subject::Kind::Persona;
-  s.persona.index = static_cast<std::uint32_t>(bound->persona);
+  s.persona.index = static_cast<std::uint32_t>(*persona);
   s.stage_muted = p.chat_at(stage) == ChatMode::Mute;
-  s.chat = p.chat_at(stage) == ChatMode::Allowed;
+  s.chat = p.chat_at(stage) == ChatMode::Allowed && may_speak;
   return s;
 }
 
 bool AugurView::eval(augur::PredicateId pred, const augur::EvalScope&) const { return predicates_.eval(pred, facts); }
 
 // MEM §1.2's candidates, but alive (Augur reads the dead bit): a persona of the loaded content, conscious at its active
-// stage (asleep or senseless leave audiences; unknown holds back only own-initiative lines) and not at a mute stage.
-// speech.toml's `perceivable` and `may_remember` come with cards (v0.4): every persona remembers until then.
+// stage (asleep or senseless leave audiences; unknown holds back only own-initiative lines) and not at a mute stage,
+// that speech.toml lets be perceived and remember (its `persona` entry, if it has one; NPC §1.3). A card is never a
+// PersonaId, so never an audience's.
 bool AugurView::persona_may_perceive(augur::PersonaId id) const {
   if (directory == nullptr || id.index >= directory->size()) return false;
   const Persona& p = directory->persona(id.index);
   const std::size_t stage = active_stage(id.index);
   const Conscious c = p.state_at(stage);
-  return c != Conscious::Asleep && c != Conscious::Senseless && p.chat_at(stage) != ChatMode::Mute;
+  if (c == Conscious::Asleep || c == Conscious::Senseless || p.chat_at(stage) == ChatMode::Mute) return false;
+  if (identity != nullptr && identity->loaded()) {
+    if (const SpeechEntry* e = identity->speech().find(SpeechKey{p.id, {}, 0, 0}); e != nullptr) {
+      return e->perceivable && e->may_remember;
+    }
+  }
+  return true;
 }
 
 std::size_t AugurView::active_stage(std::size_t persona) const noexcept {
@@ -280,6 +309,15 @@ void Core::init() {
   hostile_teams_ = world_facts().hostile_teams;
   view_.directory = &directory_;  // empty until a load: every character is Mute until then
   view_.known = &known_;
+  view_.identity = &identity_;
+  view_.cache = &id_cache_;
+  barks_.set_content(&triggers_, &directory_);
+}
+
+void Core::set_game_build(std::string key) {
+  if (key == view_.build) return;
+  view_.build = std::move(key);
+  id_cache_.clear();  // the checks record may say otherwise now
 }
 
 Core::~Core() = default;
@@ -306,9 +344,23 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   // Quest and world awareness: the world files and every predicate compiled (knowledge.hpp); errors refuse the pack.
   auto knowledge = Knowledge::build(*pack);
   if (!knowledge) return knowledge.error();
-  content_warnings_ = pack->warnings;  // disable.toml's, then block 2's, then the player's layers'
+  // Who may speak (who.hpp): the speech table, the cards and their seed lints, the types and the checks records; errors
+  // refuse the pack.
+  std::vector<ContentError> identity_warnings;
+  auto identity = Identity::build(*pack, speech->lint->lexicon(), realm, hostile_teams_, content_gen_ + 1,
+                                  identity_warnings);
+  if (!identity) return identity.error();
+  // The own-initiative triggers (triggers.hpp), checked against Augur's registry; errors refuse the pack.
+  auto triggers = Triggers::from(pack->others);
+  if (!triggers) return triggers.error();
+  content_warnings_ = pack->warnings;  // disable.toml's, then block 2's, then who.hpp's, then the player's layers'
   content_warnings_.insert(content_warnings_.end(), speech->warnings.begin(), speech->warnings.end());
+  content_warnings_.insert(content_warnings_.end(), identity_warnings.begin(), identity_warnings.end());
   for (const LayerFinding& f : layer_findings) content_warnings_.push_back(to_content_error(f));
+  // Knowledge's notes: ties left inert by a persona the player turned off.
+  for (const Knowledge::Note& n : knowledge->notes()) {
+    if (!n.unheld) content_warnings_.push_back(n.at);
+  }
   layer_findings_ = std::move(layer_findings);
   if (builtin_) {
     builtin_->lint.current = std::move(speech->lint);
@@ -321,6 +373,11 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
     }
   }
   directory_ = Directory::build(std::move(*pack), realm, predicates_);
+  identity_ = std::move(*identity);
+  ++content_gen_;
+  id_cache_.clear();
+  triggers_ = std::move(*triggers);
+  barks_.clear();
   knowledge_ = std::move(*knowledge);
   realm_ = realm;
   watch_ = knowledge_.watch(realm, ++watch_version_);
@@ -341,6 +398,7 @@ void Core::forget_flags() {
   known_ = knowledge_.view(flags_);
   flags_read_ = false;
   stage_moves_.clear();
+  journey_frame_.reset();  // the next first frame says where the journey stood (speak.hpp)
 }
 
 // MEM §6.6: the flag state from the newest processed frame of the current watch list; the view only when it changes.
@@ -360,6 +418,12 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
                                 static_cast<std::uint32_t>(view.personas[i].stage)});
       }
     }
+  }
+  // The journey's first flag frame (speak.hpp): at its start when under 60 s of play (or the NG+ transition, which
+  // speak_record notes), so the base stage's record covers every talk since.
+  if (!flags_read_ && !journey_frame_ && s.player) {
+    const auto pt = static_cast<proto::Pt>(s.player->play_time_ms);
+    journey_frame_ = JourneyFrame{pt, pt < kJourneyStartMs};
   }
   flags_read_ = true;
   known_ = std::move(view);
@@ -405,6 +469,10 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
         }
         if (to == Phase::Loading) facts.push_back(augur::LifeFact{augur::FactKind::LoadingStarted, 0, {}});
         if (to == Phase::Title) facts.push_back(augur::LifeFact{augur::FactKind::TitleReached, 0, {}});
+        if (to == Phase::Loading || to == Phase::Title) {
+          id_cache_.clear();  // handles are not kept across (NPC §2.3)
+          barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
+        }
         break;
       }
       case Change::What::GateOpened:
@@ -429,8 +497,10 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
     } else {
       view_.player.reset();
     }
+    view_.boss = s->boss;
   }
   augur::EventBatch batch;
+  augur_.set_tuning(augur::Tuning{behaviour_.range.talk_m, behaviour_.autonomy.period_s});
   augur_.step(augur::AugurInput{s, facts}, now, view_, batch);
   for (const auto& [persona, from, to] : stage_moves_) {
     augur::Event ev;
@@ -463,7 +533,10 @@ Outputs Core::step(CoreInput input, Mono now) {
   const proto::WorldSnapshot* snapshot = nullptr;
   const proto::Lifecycle* lifecycle = nullptr;
   const proto::UiEvent* ui = nullptr;
+  const proto::UiEvent* bark_ui = nullptr;  // the bark scheduler's own: BarkShown and BarkDropped
+  const proto::UiEvent* own_ui = nullptr;   // an own line's page shown (no conversation)
   const proto::LlmEvent* llm = nullptr;
+  const proto::LlmEvent* own_llm = nullptr;  // an own line's call
   std::visit(Overloaded{
                  [&](std::unique_ptr<proto::WorldSnapshot>& s) {
                    if (s) {
@@ -491,6 +564,12 @@ Outputs Core::step(CoreInput input, Mono now) {
                        choice_up_ = false;
                        choice_closed_at_ = now;  // asked again at the next safe moment
                      }
+                   } else if (std::holds_alternative<proto::UiEvent::BarkShown>(e.event) ||
+                              std::holds_alternative<proto::UiEvent::BarkDropped>(e.event)) {
+                     bark_ui = &e;
+                   } else if (const auto* p = std::get_if<proto::UiEvent::PageShown>(&e.event);
+                              p != nullptr && p->page.conv == 0) {
+                     own_ui = &e;  // an own line's page: no conversation's
                    } else {
                      if (std::holds_alternative<proto::UiEvent::OpenChat>(e.event) &&
                          store_.mode() == StorePath::Mode::Choice) {
@@ -502,6 +581,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](proto::LlmEvent& e) {
                    if (e.id >= kMemoryRequests) {
                      on_memory_event(e, now, out);  // the memory job's: never the conversation's
+                   } else if (e.id >= kOwnLineRequests) {
+                     own_llm = &e;  // an own line's (own_lines.hpp)
                    } else {
                      llm = &e;
                    }
@@ -518,7 +599,10 @@ Outputs Core::step(CoreInput input, Mono now) {
                    if (!can_forget(f.journey)) return;
                    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
                                                                : 0;
-                   if (store_.forget(f.journey, f.persona, pt)) ++forgets_;
+                   if (store_.forget(f.journey, f.persona, pt)) {
+                     ++forgets_;
+                     forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
+                   }
                  },
                  [&](CoreInput::StoreBacklog& b) {
                    if (b.behind && !backlog_.behind) {
@@ -546,8 +630,147 @@ Outputs Core::step(CoreInput input, Mono now) {
     last_ = std::move(held);  // the newest, which the conversation reads until the next one
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
+  run_barks(at, bark_ui, own_ui, own_llm, out);
+  track_barks(out);
   run_memory(at, out);
   return out;
+}
+
+// ---- Own-initiative lines (barks.hpp; v0.4 slice 2) ----
+
+BarkWorld Core::bark_world(Mono at) const {
+  BarkWorld w;
+  const proto::WorldSnapshot* s = last_.get();
+  const PlayMs play = s != nullptr && s->player ? static_cast<PlayMs>(s->player->play_time_ms) : 0;
+  w.now = PaceClock{at, play};
+  w.epoch = conversation_.epoch();
+  w.conversation_open = conversation_.state() != proto::ConvState::Closed;
+  w.quiet_until = conversation_.barks_quiet_until();
+  w.active = state_.phase == Phase::InWorld && !state_.dormant && s != nullptr && s->player.has_value();
+  if (s == nullptr || !s->player || !identity_.loaded()) return w;
+  w.hud_default = s->ui.hud == proto::HudState::Default;
+  w.banner = s->ui.banner;
+  w.player_pos = s->player->pos;
+  w.player_dead = s->player->dead;
+  w.boss_active = s->boss.active;
+  for (const proto::BossBar& b : s->boss.bars) w.bar_holders.push_back(b.handle);
+  const augur::WorldModel& wm = augur_.world();
+  w.native_talk = wm.world().native_talk_since.has_value();
+  w.journey = s->player->ng_lvl;
+  w.player_engaged = !engaged_.empty();
+  if (s->place) w.region = s->place->region;
+  w.clock = s->clock;
+  const TypeTable& types = identity_.types();
+  for (const augur::Tracker& tr : wm.trackers()) {
+    if (!tr.present) continue;
+    BarkActor a;
+    a.handle = tr.handle;
+    a.ref = augur::ActorRef::of(tr.subject, tr.handle);
+    a.pos = tr.chr.pos;
+    a.dist_m = std::isfinite(tr.chr.dist_m) ? tr.chr.dist_m : 1e9f;
+    a.dead = tr.chr.dead;
+    a.asleep = tr.chr.asleep;
+    a.on_screen = tr.chr.on_screen;
+    a.hostile = wm.hostile(tr.chr);
+    a.side = augur::WorldModel::side_of(tr);
+    a.engaged = augur::WorldModel::combatant(tr);
+    a.squad = tr.eng.squad;
+    Sighting seen;
+    for (const proto::BossBar& b : s->boss.bars) {
+      if (b.handle == tr.handle) {
+        seen.bar_holder = true;
+        seen.bar_name_id = b.name_id;
+      }
+    }
+    const Resolved r = identity_.resolve_now(tr.chr, seen, view_.build);
+    a.combat_only = r.combat_only;
+    a.slots = r.slots;
+    if (seen.bar_holder && !std::holds_alternative<Target::Persona>(r.target.v)) {
+      // A bar holder that is no persona is its boss's kind, whatever card it fell back to, and has no voice until a
+      // character profile binds it (NPC §9.11; slice 6).
+      a.kind_key = "boss:" + std::to_string(types.boss_family(tr.chr.param));
+      a.scripted = types.boss_scripted(tr.chr.param);
+    } else if (const auto* p = std::get_if<Target::Persona>(&r.target.v);
+               p != nullptr && p->index < directory_.size()) {
+      const Persona& persona = directory_.persona(p->index);
+      a.voice = r.may_speak && !tr.subject.stage_muted;
+      a.persona = p->index;
+      a.name = persona.display_name_fallback;
+      a.kind_key = "persona:" + persona.id;
+      a.stage_hold = stage_hold(p->index);
+    } else if (const auto* c = std::get_if<Target::Card>(&r.target.v);
+               c != nullptr && c->index < identity_.cards().cards.size()) {
+      a.card = &identity_.cards().cards[c->index];
+      a.voice = r.may_speak;
+      // The feed's name for a card (NPC §10.3, §10.4): its label_fallback, our own words, until the runtime NpcName
+      // reaches the core (S2's text in game).
+      a.name = a.card->label_fallback;
+      a.kind_key = "card:" + a.card->id;
+      a.scripted = a.card->scripted;
+      a.voicer = a.card->scripted == Scripted::None ? Voicer::None : Voicer::Card;
+    } else if (r.slots.live == NpcKind::Invader || r.slots.kind == NpcKind::Invader) {
+      a.kind_key = "invader";
+      a.voicer = Voicer::Invader;
+    } else if (tr.chr.kind == kChrTypeWhiteSummonNpc && r.rule == Rule::Summon) {
+      a.kind_key = "summon:npc";
+      a.voicer = Voicer::SummonNpc;
+    } else if (r.slots.kind == NpcKind::Merchant) {
+      a.kind_key = "merchant";
+      a.voicer = Voicer::Merchant;
+    } else if (r.slots.kind == NpcKind::Named) {
+      a.kind_key = "named:" + std::to_string(types.named_family(tr.chr.param));
+      a.scripted = types.named_scripted(tr.chr.param);
+      a.voicer = Voicer::Named;
+    } else {
+      a.kind_key = r.slots.type;
+    }
+    w.actors.push_back(std::move(a));
+  }
+  return w;
+}
+
+void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::LlmEvent* own_llm,
+                     Outputs& out) {
+  speak_record(out.events);
+  BarksIn in;
+  in.events = &out.events;
+  in.ui = ui;
+  in.world = bark_world(at);
+  // The own lines' (own_lines.hpp): a call only where the conversation could make one (C4: L3 or above, AI allowed,
+  // not paused), and the lower third only while the conversation shows no page.
+  in.own.ui = own_ui;
+  in.own.llm = own_llm;
+  in.own.speech = state_.level >= Level::L3 && out.ai_allowed && !state_.ai_paused;
+  in.own.page_free = !out.ui.page.has_value();
+  in.own.parts = content_loaded_ ? &conversation_.parts() : nullptr;
+  in.own.host = own_host();
+  BarkContext ctx;
+  ctx.behaviour = &behaviour_;
+  ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
+  ctx.checks = &identity_.checks().record(view_.build);
+  ctx.realm = realm_;
+  ctx.limits = triggers_.limits();
+  BarksOut b = barks_.step(std::move(in), ctx);
+  out.ui.barks = std::move(b.views);
+  // The own line's call and display, and every persona's line shown as its own NpcSaid (P).
+  for (proto::LlmRequest& r : b.own.requests) out.requests.push_back(std::move(r));
+  for (CallNote& n : b.own.calls) out.calls.push_back(std::move(n));
+  for (const proto::RequestId id : b.own.cancels) out.cancels.push_back(id);
+  if (b.own.page && !out.ui.page) out.ui.page = std::move(b.own.page);
+  for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
+  for (const OwnSaid& s : b.own.said) own_said(s, out);
+  for (augur::Event& e : b.said) {
+    e.id = augur_.next_id();
+    if (last_ && last_->player) e.place.block = last_->player->block;
+    if (last_ && last_->place) {
+      e.place.place_id = last_->place->place_id;
+      e.place.region = last_->place->region;
+    }
+    augur_.resolve_audience(e, view_);
+    out.events.push_back(std::move(e));
+  }
+  out.barks = std::move(b.notes);
+  for (BarkNote& n : b.own.notes) out.barks.push_back(std::move(n));
 }
 
 // ARCH §6.8: L2, then L4 with a healthy dialogue model and every group up, L3 with one optional group tripped, and
@@ -599,6 +822,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;
   w.self_awareness = behaviour_.features.self_awareness;
+  w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;  // O30
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.pages_held = backlog_.pages_held;
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
@@ -606,7 +830,12 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.world_model = &knowledge_;
     w.flags = &flags_;
   }
+  // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
+  if (const auto& a = barks_.own().answer(); a && at < a->until) {
+    w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
+  }
   ConversationOutput co = conversation_.step(in);
+  if (conversation_.state() != proto::ConvState::Closed) barks_.own().answered();  // the window closes
   for (const Commit& c : co.commits) log_.apply(c);  // in the same step (NPC §8.7 item 5), and to the store below
   store_.write(out.events, directory_, content_loaded_ ? &known_ : nullptr, at);
   speech_events(co.commits, at, out);
@@ -735,7 +964,9 @@ void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& o
     const auto conv = static_cast<augur::ConvId>(c.conv);
     switch (c.kind) {
       case Commit::Kind::Started:
-        ev.kind = augur::ConversationStarted{persona, conv, augur::Opener{}};
+        ev.kind = augur::ConversationStarted{
+            persona, conv,
+            c.opened_by ? augur::Opener{augur::Opener::Kind::Npc, *c.opened_by} : augur::Opener{}};
         ev.event_class = augur::Class::T;
         ev.subject = partner;
         ev.radius = augur::Radius::None;
@@ -1006,7 +1237,23 @@ void Core::raise_banner(BannerReason r, Mono at, Outputs& out) {
 void Core::track_none(Outputs& out) {
   if (tracked_none_sent_) return;
   tracked_none_sent_ = true;
+  tracked_ = proto::GameCommand::SetTracked{};
   out.game.push_back(proto::GameCommand{proto::GameCommand::SetTracked{}});
+}
+
+// The render feed's heads (ARCH §7.4): the speakers of the lines in the model a label may show (surface Label), each
+// once, at most eight, the oldest line's first; a SetTracked whenever they change, and SetTracked{} once none is left.
+void Core::track_barks(Outputs& out) {
+  proto::GameCommand::SetTracked want;
+  for (const proto::BarkView& v : out.ui.barks) {
+    if (v.surface != proto::BarkSurface::Label) continue;
+    if (std::find(want.handles.begin(), want.handles.end(), v.speaker) != want.handles.end()) continue;
+    if (!want.handles.try_push_back(v.speaker)) break;
+  }
+  if (want == tracked_) return;
+  tracked_ = want;
+  if (want.handles.size() == 0) tracked_none_sent_ = true;
+  out.game.push_back(proto::GameCommand{std::move(want)});
 }
 
 void Core::on_lifecycle(const proto::Lifecycle& l, Mono now, Outputs& out) {

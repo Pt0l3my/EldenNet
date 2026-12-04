@@ -106,6 +106,45 @@ TEST_CASE("squads: the same side within 20 m of a member engaged within 10 s joi
   CHECK(r.augur.world().squads().size() == 2);
 }
 
+// v0.4 (NPC 9.3, ARCH 8.7): a card's side is its card, whatever its live team; a character that is no card keeps its
+// team. So two cards on one team are two sides, one card over two teams one side, and AllyDied's witnesses follow.
+TEST_CASE("squads and sides by card: the same card is one side, another card or a plain team another") {
+  Rig r;
+  const auto card = [&](std::uint64_t h, std::uint32_t index) {
+    Subject s;
+    s.kind = Subject::Kind::Card;
+    s.card.index = index;
+    r.ctx.classes[h] = s;
+  };
+  constexpr std::uint64_t kD = 0x240;
+  card(kA, 3);
+  card(kB, 3);
+  card(kC, 4);
+  r.step(at(0, {chr(kA, {6, 0, 0}), chr(kB, {7, 1, 0}, 9), chr(kC, {7, 2, 0}), chr(kD, {6, -2, 0})}));
+  const auto e = r.of<Engaged>();
+  REQUIRE(e.size() == 4);
+  std::map<std::uint64_t, SquadId> squad;
+  for (const Event& ev : e) squad[ev.subject->handle.raw] = std::get<Engaged>(ev.kind).squad;
+  CHECK(squad[kA] == squad[kB]);  // one card over teams 6 and 9
+  CHECK(squad[kC] != squad[kA]);  // another card on team 6
+  CHECK(squad[kD] != squad[kA]);  // team 6 with no card
+  CHECK(squad[kD] != squad[kC]);
+  CHECK(r.augur.world().stance(ActorRef{ActorRef::Kind::Card, ChrHandle{kA}, 3, 0},
+                               ActorRef{ActorRef::Kind::Card, ChrHandle{kB}, 3, 0}) == Stance::Ally);
+  CHECK(r.augur.world().stance(ActorRef{ActorRef::Kind::Card, ChrHandle{kA}, 3, 0},
+                               ActorRef{ActorRef::Kind::Card, ChrHandle{kC}, 4, 0}) == Stance::Bystander);
+  proto::Chr dead = chr(kA, {6, 0, 0});
+  dead.dead = true;
+  dead.hp.cur = 0;
+  r.step(at(250, {dead, chr(kB, {7, 1, 0}, 9), chr(kC, {7, 2, 0}), chr(kD, {6, -2, 0})}));
+  const auto died = r.of<AllyDied>();
+  REQUIRE(died.size() == 1);
+  const auto& d = std::get<AllyDied>(died[0].kind);
+  CHECK(d.side == SideId{SideId::Kind::Card, 3});
+  REQUIRE(d.witnesses.size() == 1);
+  CHECK(d.witnesses[0].raw == kB);
+}
+
 TEST_CASE("the combat state: damage, an engagement at 0.6, or a boss; 8 s after the last signal") {
   Rig r;
   r.step(at(0, {chr(kA, {50, 0, 0})}));

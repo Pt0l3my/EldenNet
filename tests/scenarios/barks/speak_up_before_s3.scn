@@ -1,0 +1,20 @@
+# Speaking up before S3 (DESIGN §8.9; NPC §9.6's speak_up): with the observer unverified, the Lantern-Keeper prepares
+# nothing and says nothing to the Tarnished, though the beckon is armed (flags from the journey's start). C8's own-line
+# row "before S3's observer" would catch a line. Our own positions.
+route speak-up-before-s3
+mode core
+seeds 2
+step 250
+end 300000
+content ../talk/pilot-overrides
+flags on
+play_time 2000
+
+at 0       spawn player hp=1000/1000 pos=0,0,40
+at 0       place 61001
+at 0       spawn keeper param=81100 team=1 pos=0,0,0 hp=100/100
+at 10000   move player to=0,0,6
+
+expect event CameNear subject=keeper
+expect no line
+expect dropped count 0

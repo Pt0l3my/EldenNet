@@ -38,11 +38,13 @@ enum class Removed : std::uint8_t {
   Emoji,       // 4: Extended_Pictographic, variation selectors, ZWJ
   Control,     // 4: C0 and C1 controls (a newline becomes a space, and that counts nothing)
   NamePrefix,  // 5: a leading "Name:"
-  Quotes,      // 5: quotation marks around a whole sentence or reply
+  Quotes,      // 5: quotation marks around a whole sentence or reply, and every double one of quoted speech
   Character,   // 6: a character outside the whitelist
   LongToken,   // 6: a token of more than 24 chars
+  Narration,   // 5: in a reply that opens with a double quotation mark, the text outside its quoted speech
+  RecallLine,  // 1: a first line beginning "Recall:" (O181), to its line break; the whole stream when none comes
 };
-inline constexpr std::size_t kRemovedKinds = 11;
+inline constexpr std::size_t kRemovedKinds = 13;
 
 struct Removal {
   Removed what = Removed::Markup;
@@ -56,6 +58,9 @@ struct Sentence {
   std::string text;
   std::uint8_t index = 0;        // its place among the reply's sentences, from 0
   std::vector<Removal> removed;  // what steps 1 to 6 took out of the raw text it came from, by reason
+  // How many of the reply's sentences it holds: 2 once the lint has joined a held interjection to it (NPC §3.3's
+  // opener rule, WHY§801), so that the pager's cap of three counts both as before.
+  std::uint8_t sentences = 1;
 
   friend bool operator==(const Sentence&, const Sentence&) = default;
 };
@@ -65,6 +70,16 @@ enum class Flow : std::uint8_t {
   More,        // keep streaming
   IntentOnly,  // a trailer began (step 2): no sentence follows; read the rest of the stream, which is the intent
   Stop,        // no sentence follows and nothing more is wanted (a run-on, the 4 KB cap): cancel the stream
+};
+
+// The reply's Recall line (O181; NPC §8.2 step 1): what the model first wrote of what the Tarnished's line takes for
+// granted, and whether the persona's memory holds it. Never shown, stored or committed: the reply's trace alone keeps
+// it (the calls' record, Developer views only).
+struct RecallLine {
+  std::string text;     // after its colon: controls dropped, spaces collapsed, emphasis trimmed, cut at 600 bytes
+  bool closed = false;  // its line break came, so what follows it is the reply; false: the stream ended inside it
+
+  friend bool operator==(const RecallLine&, const RecallLine&) = default;
 };
 
 struct SanitizeContext {
@@ -85,6 +100,9 @@ class SentenceStream {
   virtual void finish(std::vector<Sentence>& out) = 0;
   // The trailer's text (step 2): the speaker's alone, logged and never shown (SN07 §11.4-A); nothing without one.
   [[nodiscard]] virtual std::optional<std::string> intent() const = 0;
+  // The Recall line (step 1, O181), once its line break came or the stream ended inside it; nothing without one, or
+  // while it is still coming. Part A's addition: the default has none.
+  [[nodiscard]] virtual std::optional<RecallLine> recall_line() const { return std::nullopt; }
 };
 
 class Sanitizer {
@@ -125,7 +143,7 @@ enum class LintAction : std::uint8_t {
 
 struct LintVerdict {
   LintAction action = LintAction::Pass;
-  std::optional<HardList> hit;  // the hard list that hit: set for Regenerate, Deflect and Stop
+  std::optional<HardList> hit;  // the hard list that hit: set for check()'s Regenerate, Deflect and Stop
   std::vector<SoftHit> soft;    // the sentence's soft hits
 
   friend bool operator==(const LintVerdict&, const LintVerdict&) = default;
@@ -166,6 +184,10 @@ class ReplyLint {
   virtual LintVerdict check(Sentence& sentence) = 0;
   // After the reply: what the next reply's context carries.
   [[nodiscard]] virtual LintTally tally() const = 0;
+  // No sentence follows (the stream ended, or the sanitizer said so): Regenerate, or Deflect on the regeneration, with
+  // no list, when none passed and the opener rule left the reply with interjections alone (§8.4, WHY§809); else Pass.
+  // Part A's addition: the default is Pass.
+  virtual LintVerdict end() { return {}; }
 };
 
 class Lint {

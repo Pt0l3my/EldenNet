@@ -1,0 +1,23 @@
+# The 15 m rule before S3 (NPC §9.6's persona_near; DESIGN §8.7), in the core mode, with the test persona bound by the
+# talk scenarios' overrides (row 81100, the eval's realm alone): S3's observer has not passed, so a soldier within 15 m
+# of the persona says nothing, and one beyond it speaks. Our own positions and numbers.
+route persona-near
+mode core
+seeds 5
+step 250
+end 20000
+content ../talk/overrides
+card godrick_soldier verified
+card godrick_soldier scripted=none
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn keeper param=81100 team=1 pos=0,0,6 hp=100/100
+at 0     spawn near card=godrick_soldier team=6 pos=10,0,12 hp=500/500
+at 0     spawn far card=godrick_soldier team=6 pos=-14,0,-14 hp=500/500
+at 2000  hit player -> near dmg=10
+at 13000 hit player -> far dmg=10
+
+expect event Engaged subject=near via=Hit
+expect no line speaker=near
+expect line trigger=engaged speaker=far count 1

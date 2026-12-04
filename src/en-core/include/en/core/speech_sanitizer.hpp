@@ -7,6 +7,10 @@
 //   0  Decode: lossy UTF-8 (a broken sequence is one U+FFFD), NFC within Latin-1 and Latin Extended-A, the raw stream
 //      capped at 4 KB (what is past it is OverLimit, and the stream stops: Flow::Stop).
 //   1  Reasoning: <think>, <thinking> and <reasoning> (any case) to their own close; an unclosed one to the end.
+//      Then the Recall line (O181): a first line that begins, after white space and '*' or '_', with "Recall" (any
+//      case), '*' or '_' again and a colon, to its line break (\n, \r or \r\n). Nothing after it is given out until
+//      the break comes; a stream that ends inside it is all Recall line and gives no sentence. Its text after the
+//      colon is recall_line()'s (RecallLine), for the reply's trace; never a sentence's.
 //   2  Trailer: a line starting (after spaces, tabs, '*', '`', '>' or '~') with ACT: or ACTION: (any case) ends the
 //      reply's speech; the rest of the stream, after the colon, is the intent (Flow::IntentOnly).
 //   3  Run-on: a line starting so with "The Tarnished:" or "Tarnished:" (any case) ends the reply (Flow::Stop).
@@ -15,6 +19,12 @@
 //      alone; a lone one is taken out alone); a heading's '#', a bullet's '-', '+', '*' or '•' and a quote's '>' at a
 //      line's start; backticks; emoji, variation selectors and the joiner (Emoji); C0 and C1 controls (Control), where
 //      a newline, a carriage return or a tab becomes a space and counts nothing.
+//   5  Frame, on the whole text: quoted speech. A reply whose first character, after white space and a leading
+//      "Name:", is a double quotation mark (" “ ” „ « ») keeps what stands inside its marks alone: the narration
+//      between spans and after the last is Narration, every double mark Quotes; marks pair from the first, a quote
+//      within a quote is speech, a span left open runs to the end, and a span that loses narration after it ends in a
+//      full stop where a capital or nothing follows. A reply that opens with a word is untouched by it, and single
+//      marks are never a span's (sanitizer.cpp's comment holds the rule whole).
 //   7  Split (NPC §8.6): '.', '!', '?', "..." or "…" (a run of them), then closing quotes, then white space or the
 //      stream's end; "..." before a lower-case word is no boundary. The open fragment is held.
 //   5  Frame, per sentence: a leading "Name:" of the reply's first sentence (one of the context's names, any case, or
@@ -39,6 +49,7 @@ namespace en::core {
 inline constexpr std::size_t kRawStreamMax = 4096;  // NPC §8.5: the raw stream's cap
 inline constexpr std::size_t kTokenCharsMax = 24;   // step 6: a longer token is dropped
 inline constexpr std::size_t kParenSpanMax = 60;    // step 4: (...) spans of at most this many characters inside
+inline constexpr std::size_t kRecallLineMaxBytes = 600;  // step 1: the Recall line's text kept for the trace
 
 class SpeechSanitizer final : public Sanitizer {
  public:

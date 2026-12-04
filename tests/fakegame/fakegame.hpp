@@ -512,7 +512,11 @@ class PlayerActor : public Actor {
   void think(float dt) override;
   std::uint32_t actor_kind() const override;
   PlayerFields p{};
+  // Up to 2 KiB of nothing, as the game's own player object is long: --wide-leads writes a ride's flag and a
+  // death's bit far into it, by their places from the object's start (world.cpp).
+  std::uint8_t wide[0x800 - 0x70]{};
 };
+static_assert(sizeof(PlayerActor) >= 0x800);
 
 struct NpcFields {
   std::uint32_t think_id;
@@ -646,6 +650,8 @@ struct ActorRosterFields {    // from +0x08
   std::uint32_t player_count; // 0x38
   std::uint32_t spare2;       // 0x3C
   Actor* main_player;         // 0x40: null at the title and while loading
+  std::uint64_t* summons;     // 0x48: the handles of the characters the player has summoned (--summon-span)
+  std::uint64_t summon_count; // 0x50
 };
 class ActorRosterImp {
  public:
@@ -672,6 +678,7 @@ class MenuDeskImp {  // CSMenuMan's role
   std::uint32_t spare = 0;        // 0x08
   std::int32_t screen_state = 1;  // 0x0C: 1 title, 2 loading, 4 in game
   PopupState* popup = nullptr;    // 0x10
+  std::uint32_t wide[0x40]{};     // 0x18: --wide-leads writes which menu is open at 0x1C of the object
 };
 
 struct GaugeBar {
@@ -692,6 +699,7 @@ class VeilKeeperImp {  // CSNowLoadingHelper's role
   virtual std::uint32_t veil_kind() const;
   std::uint32_t load_counter = 0;  // 0x08
   std::uint32_t spare = 0;
+  std::uint32_t wide[0x40]{};      // 0x10: --wide-leads keeps the count again at 0x44 of the object
 };
 
 class SkyClockImp {  // WorldAreaTime's role

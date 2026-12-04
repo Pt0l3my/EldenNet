@@ -27,7 +27,6 @@ constexpr std::array<std::string_view, 3> kChat = {"allowed", "refuse", "mute"};
 constexpr std::array<std::string_view, 4> kState = {"awake", "asleep", "senseless", "unknown"};
 constexpr std::array<std::string_view, 3> kApproach = {"none", "native", "unknown"};
 constexpr std::array<std::string_view, 3> kNews = {"close", "plain", "eager"};
-constexpr std::array<std::string_view, 3> kCertainty = {"fact", "rumour", "belief"};
 constexpr std::array<std::string_view, 2> kDrafted = {"hand", "assisted"};
 
 // NPC §3.1's table, field by field.
@@ -48,30 +47,28 @@ constexpr std::array<Field, 5> kVoice = {
     words1(list("openers", 0, 4)),
     tables("tics", 0, 3, &kTicSpec),
 };
-constexpr std::array<Field, 2> kKnowledge = {list("always", 0, 8, 0, 64), list("topics", 0, 16, 0, 64)};
-constexpr std::array<Field, 9> kTie = {
-    required(text("item", 0, 64)),
-    choice("certainty", kCertainty),
-    text("when", 0, 400),
-    text("from", 0, 64),
-    text("line", 25, 160),
-    integer("spoiler", 0, 3),
-    list("lexicon", 0, 0, 0, 64),
-    text("basis", 0, 32),
-    list("evidence", 0, 0, 0, 64),
-};
-constexpr Spec kTieSpec{kTie};
+// The four keys proposal 0006 moved out of the persona file (its §7; M3): each is refused, and says where it went.
+constexpr std::string_view kMovedKnowledge =
+    "is no key of a persona file since proposal 0006: what the NPC knows is its knowledge file's segments and links "
+    "(knowledge/npcs/<id>.toml)";
+constexpr std::string_view kMovedTie =
+    "is no key of a persona file since proposal 0006: a tie is a segment of block \"news\" in the NPC's knowledge file "
+    "(knowledge/npcs/<id>.toml)";
+constexpr std::string_view kMovedKnows =
+    "is no key of a stage since proposal 0006: write a segment of block \"news\" with by = \"own\", opened by "
+    "since('<stage>'), in the NPC's knowledge file (knowledge/npcs/<id>.toml)";
+constexpr std::string_view kMovedUnlock =
+    "is no key of a stage since proposal 0006: write a segment of block \"self\", opened by since('<stage>'), in the "
+    "NPC's knowledge file (knowledge/npcs/<id>.toml)";
 constexpr std::array<Field, 5> kAwareness = {
     regions("home", 3),
-    tables("tie", 0, 6, &kTieSpec),
+    moved("tie", kMovedTie),
     list("skip", 0, 12, 0, 120),
     list("sleep_leads", 0, 20, 0, 8),
     choice("news", kNews),
 };
 constexpr std::array<Field, 2> kCompanion = {text("skills", 60), text("beside", 40)};
 constexpr std::array<Field, 2> kSeed = {list("greet", 3, 3, 20), list("beckon", 3, 3, 20)};
-constexpr std::array<Field, 2> kUnlock = {text("text", 80), list("kb", 0, 6, 0, 64)};
-constexpr Spec kUnlockSpec{kUnlock};
 constexpr std::array<Field, 23> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
@@ -82,11 +79,11 @@ constexpr std::array<Field, 23> kStage = {
     text("road", 30),
     region("at"),
     choice("hears", kHears),
-    list("knows", 0, 4, 0, 64),
+    moved("knows", kMovedKnows),
     text("awaits", 0, 64),
     text("heard", 25),
     text("short", 8),
-    table("unlock", &kUnlockSpec),
+    moved("unlock", kMovedUnlock),
     list("forbid", 0, 6, 12),
     choice("chat", kChat),
     text("beckon", 20),
@@ -98,7 +95,7 @@ constexpr std::array<Field, 23> kStage = {
     text("approach_played", 0, 64),
 };
 constexpr Spec kStageSpec{kStage};
-constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kVoiceSpec{kVoice}, kKnowledgeSpec{kKnowledge},
+constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kVoiceSpec{kVoice},
     kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion}, kSeedSpec{kSeed};
 constexpr std::array<Field, 21> kPersona = {
     required(text("id", 0, 32)),
@@ -117,7 +114,7 @@ constexpr std::array<Field, 21> kPersona = {
     table("public", &kPublicSpec),
     table("private", &kPrivateSpec),
     table("voice", &kVoiceSpec),
-    table("knowledge", &kKnowledgeSpec),
+    moved("knowledge", kMovedKnowledge),
     table("awareness", &kAwarenessSpec),
     table("companion", &kCompanionSpec),
     table("seed", &kSeedSpec),
@@ -171,7 +168,7 @@ constexpr Spec kDisableSpec{kDisable};
 // warning, never an error (S11.3.g): every card's, since v0.2 ships none; a list v0.2 does not act on yet (characters,
 // kb, triggers, rules) draws one warning. The file's schema is checked as any content's: an unknown key or a wrong
 // type is an error. A warning names the key and the item's place, never the id.
-void read_disable(const ContentFile& file, ContentPack& pack, Errors& errors) {
+void read_disable(const ContentFile& file, ContentPack& pack, const std::set<std::string>& card_files, Errors& errors) {
   const std::size_t before = errors.count();
   auto table = parse(file, kContentFileMaxBytes, errors);
   if (!table) return;
@@ -198,7 +195,15 @@ void read_disable(const ContentFile& file, ContentPack& pack, Errors& errors) {
   }
   if (const auto* list = (*table)["cards"].as_array()) {
     for (std::size_t i = 0; i < list->size(); ++i) {
-      warn(line_of(*list->get(i)), "cards[" + std::to_string(i) + "]: names no shipped card, so nothing is turned off");
+      const toml::node& n = *list->get(i);
+      const std::string id = n.value_or(std::string());
+      if (!card_files.contains("archetypes/" + id + ".toml")) {
+        warn(line_of(n), "cards[" + std::to_string(i) + "]: names no shipped card, so nothing is turned off");
+        continue;
+      }
+      if (std::find(pack.disabled_cards.begin(), pack.disabled_cards.end(), id) == pack.disabled_cards.end()) {
+        pack.disabled_cards.push_back(id);
+      }
     }
   }
   for (const char* key : {"characters", "kb", "triggers", "rules"}) {
@@ -281,6 +286,39 @@ std::vector<PersonaRow> read_index(const ContentFile& file, Errors& errors) {
   return rows;
 }
 
+// ---- knowledge/npcs/<id>.toml, for the stages it names ----
+
+// The stages a knowledge file's criteria name through during('s') and since('s') (proposal 0006 §4.4), from every
+// `when` list of the file. Such a stage shows something of its own, as one that sets a field of the persona file
+// does: the strict rule (NPC §3.2) then holds it inactive while its `when` is Unknown, so nothing a knowledge file
+// opens rests on an unverified stage. A file that does not parse names none; units.cpp reports it.
+void stages_named(const toml::node& n, std::set<std::string>& out) {
+  if (const toml::table* t = n.as_table()) {
+    for (auto&& [k, v] : *t) {
+      const toml::array* list = k.str() == "when" ? v.as_array() : nullptr;
+      if (list == nullptr) {
+        stages_named(v, out);
+        continue;
+      }
+      for (const toml::node& item : *list) {
+        const std::string text = item.value_or(std::string());
+        for (const std::string_view atom : {std::string_view("during"), std::string_view("since")}) {
+          for (std::size_t at = text.find(atom); at != std::string::npos; at = text.find(atom, at + 1)) {
+            std::size_t i = text.find_first_not_of(" \t", at + atom.size());
+            if (i == std::string::npos || text[i] != '(') continue;
+            i = text.find_first_not_of(" \t", i + 1);
+            if (i == std::string::npos || text[i] != '\'') continue;
+            const std::size_t end = text.find('\'', i + 1);
+            if (end != std::string::npos) out.insert(text.substr(i + 1, end - i - 1));
+          }
+        }
+      }
+    }
+  } else if (const toml::array* a = n.as_array()) {
+    for (const toml::node& item : *a) stages_named(item, out);
+  }
+}
+
 // ---- personas/<id>.toml ----
 
 std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& row, Errors& errors) {
@@ -338,8 +376,9 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       s.chat = enum_of<ChatMode>(*v, kChat, ChatMode::Mute);
       s.own_chat = true;
     }
-    constexpr std::array<std::string_view, 12> kShows = {"unlock", "identity", "beckon", "gist", "where", "mood",
-                                                         "road",   "at",       "hears",  "knows", "heard", "short"};
+    // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
+    constexpr std::array<std::string_view, 10> kShows = {"identity", "beckon", "gist",  "where", "mood",
+                                                         "road",     "at",     "hears", "heard", "short"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
@@ -348,7 +387,6 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
         if (!st.contains(k)) errors.add(file.path, s.line, at + "." + std::string(k) + ": the base stage must set it");
       }
     }
-    if (i == 0 && st.contains("unlock")) errors.add(file.path, s.line, at + ".unlock: never on the base stage");
     if (st.contains("beckon") != st.contains("beckon_src")) {
       errors.add(file.path, s.line, at + ".beckon: needs beckon_src, and beckon_src needs beckon");
     }
@@ -401,7 +439,7 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer) const {
   if (const auto rs = record.find("stages"); rs != record.end() && rs->is_array() && !rs->empty()) {
     const std::size_t last = std::min(active, rs->size() - 1);
     nlohmann::json stage = (*rs)[last];
-    for (const char* k : {"road", "at", "hears", "knows"}) {
+    for (const char* k : {"road", "at", "hears"}) {
       if (stage.contains(k)) continue;
       for (std::size_t i = last; i-- > 0;) {
         if ((*rs)[i].contains(k)) {
@@ -511,7 +549,11 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
   pack.rows = read_index(*index->second, errors);
   if (const auto disable = by_path.find(std::string(kDisablePath)); disable != by_path.end()) {
     hash_file(*disable->second);
-    read_disable(*disable->second, pack, errors);
+    std::set<std::string> card_files;
+    for (const auto& [path, f] : by_path) {
+      if (path.rfind("archetypes/", 0) == 0) card_files.insert(path);
+    }
+    read_disable(*disable->second, pack, card_files, errors);
   }
   for (const PersonaRow& row : pack.rows) {
     if (!row.enabled) continue;
@@ -522,6 +564,19 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
     }
     hash_file(*f->second);
     if (auto p = read_persona(*f->second, row, errors)) pack.personas.push_back(std::move(*p));
+  }
+  // A stage the persona's knowledge file names shows something of its own (stages_named).
+  for (Persona& p : pack.personas) {
+    const auto f = by_path.find("knowledge/npcs/" + p.id + ".toml");
+    if (f == by_path.end() || f->second->text.size() > kContentFileMaxBytes) continue;
+    if (proto::unsafe_for_toml(f->second->text, proto::TomlText::Player)) continue;
+    const toml::parse_result parsed = toml::parse(f->second->text);
+    if (!parsed) continue;
+    std::set<std::string> named;
+    stages_named(parsed.table(), named);
+    for (std::size_t i = 1; i < p.stages.size(); ++i) {
+      if (named.contains(p.stages[i].id)) p.stages[i].shows = true;
+    }
   }
   // The player's layers (profile.hpp): read and held to their schema here, merged by the core once the speech parts
   // are loaded. A layer's errors refuse that layer alone; only the overrides hold one.
@@ -536,7 +591,9 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
   }
   for (const auto& [path, f] : by_path) {
     if (path.rfind(kLayerFolder, 0) == 0) continue;
-    if (path.rfind("identity/", 0) != 0 && path.rfind("personas/", 0) != 0 && path != kDisablePath) {
+    if (path != kPersonaIndexPath && path.rfind("personas/", 0) != 0 && path != kDisablePath) {
+      // The knowledge files (units.hpp) change what a prompt holds, as a persona file does: in the hash, by path.
+      if (path.rfind("knowledge/", 0) == 0) hash_file(*f);
       pack.others.push_back(ContentFile{path, f->text, f->origin});
     }
   }

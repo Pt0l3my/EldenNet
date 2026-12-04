@@ -29,6 +29,10 @@ constexpr std::array<const char*, 4> kVias = {"Hit", "LockClosing", "Near", "Loc
 constexpr std::array<const char*, 2> kAttackVias = {"HpDrop", "HostilityBit"};
 constexpr std::array<const char*, 2> kWhys = {"Timeout", "Distance"};
 constexpr std::array<const char*, 5> kLevels = {"Starting", "L1", "L2", "L3", "L4"};
+constexpr std::array<const char*, kMotiveCount> kMotives = {
+    "reply",       "engaged",     "struck_hard", "low_hp",     "ally_fell",    "foe_fell",   "player_fell", "foe_fled",
+    "foe_healed",  "status_self", "status_plea", "status_warn", "status_foe",  "idle",       "greet_player",
+    "greet_npc",   "answer",      "stage_talk",  "news",        "saw_kill",    "saw_victory", "autonomy"};
 
 static_assert(kSources.size() == static_cast<std::size_t>(SourceId::Subscriber) + 1);
 static_assert(kRadii.size() == static_cast<std::size_t>(Radius::Subject) + 1);
@@ -56,6 +60,7 @@ const char* to_string(EngageVia v) noexcept { return word_of(kVias, v); }
 const char* to_string(AttackVia v) noexcept { return word_of(kAttackVias, v); }
 const char* to_string(DisengageWhy v) noexcept { return word_of(kWhys, v); }
 const char* to_string(LadderLevel v) noexcept { return word_of(kLevels, v); }
+const char* to_string(Motive v) noexcept { return word_of(kMotives, v); }
 
 const char* to_string(DetectorKind v) noexcept {
   switch (v) {

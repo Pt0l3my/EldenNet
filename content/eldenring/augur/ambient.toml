@@ -1,0 +1,16 @@
+# Augur's ambient rules for v0.4 (DESIGN §6.5; ARCH §8.2's Timer; NPC §9.1's `idle`): our own, from the design's specs.
+
+# IdleNear: a card's idle check, once every 30 s for each card, phase-staggered by its handle, while it is alive,
+# unengaged, on screen and 8 to 30 m from the Tarnished (30 m is range.hear_m's upper bound: the scheduler holds the
+# remark to the player's setting, and to S8's sleep signal for the card's kind, O44) (T, 1.0). Audience: none; the
+# remark it drives is heard as NpcSaid.
+[[rule]]
+id = "idle_near"
+emits = "IdleNear"
+subjects = { kinds = ["generic"], alive = true }
+signal = "idle_due"
+detect = { kind = "rising_edge" }
+class = "T"
+confidence = 1.0
+audience = { radius = "none" }
+priority = 60

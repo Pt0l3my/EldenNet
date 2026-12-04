@@ -13,6 +13,7 @@
 //   on T6 its facts filled from the same sources, its events handled at each step, every command answered at once,
 //   and what a command changed applied (the log's detail now) and handed to T11 for settings.toml after 300 ms of
 //   quiet (D14). The space holds the log's lines from T1's first, through T11's tail, whether GraceUI answered or not.
+#include <algorithm>
 #include <map>
 #include <optional>
 #include <string>
@@ -683,14 +684,33 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
   }
 }
 
-std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now) noexcept {
+std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
+                                             const en::proto::RenderFeed* feed, bool camera_up) noexcept {
   std::vector<en::proto::UiEvent> out;
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);
   if (link == nullptr || link->lost) return out;
   const bool done = en::proto::ffi_guard(en::proto::Component::Overlay, false, [&] {
     en::overlay::Overlay& o = *link->overlay;
-    out = o.show(model, now);
+    // The render feed's stamp on the shared mono clock (QPC), for the labels' freshness.
+    const en::overlay::barks::Camera camera{feed, feed != nullptr ? feed->qpc_us / 1000 : 0, camera_up};
+    out = o.show(model, now, camera);
     for (const en::proto::UiEvent& e : out) log_ui(e);
+    // The own-initiative lines: each one's first frame with what it had there (a label, a chevron or its feed line
+    // alone), and each one dropped unshown, by its id and reason; never its text.
+    if (en::overlay::Surfaces* sf = o.surfaces()) {
+      const std::vector<en::overlay::barks::ShownNote> notes = sf->take_bark_notes();
+      for (const en::proto::UiEvent& e : out) {
+        if (const auto* b = std::get_if<en::proto::UiEvent::BarkShown>(&e.event)) {
+          const auto n = std::find_if(notes.begin(), notes.end(), [&](const auto& x) { return x.id == b->id; });
+          const bool label = n != notes.end() && n->label;
+          const bool chevron = n != notes.end() && n->chevron;
+          log(Line("bark").word("what", "shown").num("id", b->id).num("t_ms", b->t_ms).flag("label", label)
+                  .flag("chevron", chevron).flag("render", feed != nullptr && feed->camera_ok));
+        } else if (const auto* x = std::get_if<en::proto::UiEvent::BarkDropped>(&e.event)) {
+          log(Line("bark").word("what", "dropped").num("id", x->id).word("reason", en::proto::to_string(x->reason)));
+        }
+      }
+    }
     // The rollback choice's panel, once per time it is asked (MEM §9.1): its id, its bullets' count, and whether its
     // panel holds input; never its words.
     if (en::overlay::Surfaces* sf = o.surfaces(); sf != nullptr && model.choice && sf->choice_holding()) {

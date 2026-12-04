@@ -241,6 +241,7 @@ void run(HMODULE module) {
     s.game_version = e.file_version;
     s.game_version_known = true;
     s.build_supported = true;
+    s.build_key = e.key;
     s.region = e.region == en::gal::Region::Ww ? "ww" : "jp";
   }
   if (!s.game_version_known) {

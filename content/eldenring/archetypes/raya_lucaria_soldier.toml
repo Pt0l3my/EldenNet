@@ -1,0 +1,118 @@
+# A soldier of a sorcerers' academy's guard (NPC §4; DESIGN §7.4): our own card, every field and seed in our own words.
+# Its words wait for the owner's review sheet (O166). Its range is a community row name's lead (ER04 §2.7) until S1
+# verifies it (O162); until then this card never resolves, and a hostile one is the fallback card.
+id = "raya_lucaria_soldier"
+schema = 1
+review = "pending"
+match = { ranges = [[43120000, 43129999]], verified = false, evidence = [] }  # S1
+label_fallback = "Academy soldier"
+speech = "barks"
+scripted = "unknown"
+register = "formal"
+bark_words_max = 10
+lexicon = []
+ambient = true
+replies = true
+hostile_default = true
+what_they_are = "A soldier of a sorcerers' academy, drilled to guard scholars they do not understand."
+allegiance = "the academy and its masters, whose orders arrive sealed and are never explained"
+home = "the halls, stairs and bridges of a sorcerers' academy above a lake"
+knows = [
+  "The scholars do not answer to soldiers.",
+  "Some doors stay sealed by order, and no one asks why.",
+  "Sorcery is studied here, never taught to the guard.",
+  "Outsiders are not admitted.",
+]
+never = [
+  "remembering the Tarnished from an earlier fight",
+  "naming the Tarnished",
+  "any proper noun",
+  "game words",
+  "explaining how sorcery works",
+]
+subjects = [
+  "orders that arrive sealed and unexplained",
+  "a scholar who looked straight through them",
+  "the cold of the stone stairs",
+  "which doors are never to be opened",
+]
+
+[[variants]]
+id = "disciplined"
+weight = 3
+temperament = "Formal and correct; speaks in orders and reports."
+yields = "Holds position until relieved."
+
+[[variants]]
+id = "resentful"
+weight = 1
+temperament = "Bitter at being a guard among scholars; mutters about their masters."
+yields = "Retreats, cursing the scholars."
+
+[[variants]]
+id = "wary"
+weight = 2
+temperament = "Nervous of the sorcery all around; flinches at every flash of light."
+yields = "Falls back towards the doors."
+
+[seed]
+engaged = [
+  "Halt! You are not admitted here.",
+  "Intruder in the halls. Engage.",
+  "Form a line. Hold it there.",
+]
+struck_hard = [
+  "Agh! Hold, hold!",
+  "A heavy blow. I am still standing.",
+  "Steady... steady, I said!",
+]
+low_hp = [
+  "I cannot... hold this post...",
+  "Report... I need relief...",
+  "Fall back... to the doors...",
+]
+ally_fell = [
+  "A guard is down! Close the line!",
+  "We have lost one. Hold formation.",
+  "Fill the gap. Quickly!",
+]
+foe_fell = [
+  "Threat removed.",
+  "It is done. Resume your posts.",
+  "Down. Note it for the hall.",
+]
+player_fell = [
+  "The intruder is down.",
+  "Remove the body from the hall.",
+  "So ends the trespass, Tarnished.",
+]
+answer = [
+  "Acknowledged.",
+  "Understood. Holding.",
+  "As ordered.",
+]
+status_self = [
+  "Something is wrong with me...",
+  "My hands will not obey me.",
+  "I am unwell. Relieve me.",
+]
+status_warn = [
+  "You are afflicted. Fall back.",
+  "Your colour is wrong. Withdraw.",
+  "Step away, you are not well.",
+]
+idle = [
+  "The stairs never end in this place.",
+  "No word from the scholars.",
+  "Post held. Nothing to report.",
+]
+addressed = [
+  "State your business, or leave.",
+  "You have no leave to be here.",
+  "Speak plainly or be removed.",
+]
+greet_npc = [
+  "Relief at last. Report?",
+  "All quiet on your stair?",
+  "You are early. Good.",
+]

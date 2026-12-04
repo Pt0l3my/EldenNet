@@ -5,6 +5,29 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-04 `pilot_late` fnv1a64:57d8c6a71c8440e9: block 7 gains its knowledge lines (proposal 0006 step 2, M2): the
+  pilot's three `always` units and, for talk of the woods to the east, three by topic (279/280); no other block moves.
+- 2026-12-04 `pilot_middle` fnv1a64:50cb3db3d2ae9506: block 7 gains its knowledge lines (M2): three `always` units and
+  three by topic for talk of the road (276/280); no other block moves.
+- 2026-12-04 `pilot_start` fnv1a64:4fbd41e2d3d3e113: block 7 gains its knowledge lines (M2): three `always` units and,
+  for "What do you sell here?", two by topic, the third trimmed to the block's 280 (256/280); no other block moves.
+- 2026-12-04 `crowded_regen` fnv1a64:22680f0374291c39: block 11 opens with the Recall ask (O181: one line beginning
+  "Recall:", what the Tarnished's line takes for granted and whether the memory above holds it, then the reply), 56
+  tokens more, and its cap rises from 70 to 130 (123/130 with its tic note and the promise reminder); block 6's cap
+  falls from 900 to 840, so the caps still sum to 3,490: 1,569 tokens in all.
+- 2026-12-04 `first_meeting` fnv1a64:a642527fa4654578: the Recall ask (O181) in block 11 (82/130), block 6's cap 840:
+  1,247 tokens.
+- 2026-12-04 `long_talk` fnv1a64:cb08ca39414c669f: the Recall ask (O181) in block 11 (101/130); block 6's 825 tokens are
+  within its new 840, so the trim takes nothing more: 2,088 tokens.
+- 2026-12-04 `over_cap` fnv1a64:c7042c33c91ffcfa: still refused past the hard cap, by the Recall ask's 56 tokens more
+  (about 5,702).
+- 2026-12-04 `pilot_late` fnv1a64:1b99d7c60cda1705: the Recall ask (O181) in block 11 (77/130), block 6's cap 840:
+  1,566 tokens.
+- 2026-12-04 `pilot_middle` fnv1a64:cbae2d34ba392478: the same (77/130): 1,549 tokens.
+- 2026-12-04 `pilot_start` fnv1a64:a90562754d88729f: the same (77/130): 1,395 tokens.
+- 2026-11-29 `pilot_middle` fnv1a64:8a9bcfedde5b2160: Kalé's tie line for the castle's fall tells it by place and
+  deed, with no title (WHY§765: "lord" was the castle's, the manor's and the blood lord's alike): block 5b 155 tokens.
+- 2026-11-29 `pilot_late` fnv1a64:8e4eac2eda7a0620: the same tie line (WHY§765): block 5b 167 tokens.
 - 2026-11-23 `pilot_start` fnv1a64:95e89ce7671406db: first golden (S11.3.c, d): the pilot, Kalé, from the shipped
   persona at `fresh`: block 5b his road alone.
 - 2026-11-23 `pilot_middle` fnv1a64:f26343acd29aaa7a: first golden: the pilot at `after_radahn`, block 5b as NPC §3.6

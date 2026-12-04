@@ -1,0 +1,392 @@
+// The knowledge files' criteria (proposal 0006 §4.4; MEM §6.4 to §6.6, §7.4): lists of which any one opens a level,
+// the atoms each kind of file may use, knows(), during() and since(), the library's world() read as knows(), and
+// O173's rule that at a spoiler of 2 or more each criterion is verified on its own. Every expected value here is
+// written by hand from the proposal's rules and the fixtures, apart from the code. Invented data.
+#include <doctest.h>
+
+#include <string>
+#include <vector>
+
+#include "units_rig.hpp"
+
+using namespace en;
+using namespace en::core;
+using namespace en::core::test;
+
+namespace {
+
+const std::string kStakeFile = "knowledge/npcs/test_stake.toml";
+const std::string kWardenFile = "knowledge/npcs/test_tollwarden.toml";
+
+// A file for `npc` with one segment per criteria list (each a TOML array's text), in `block`.
+std::string probe_file(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known") {
+  std::string text = "schema = 1\nnpc = \"" + npc + "\"\ndrafted = \"hand\"\nreview = \"fixture\"\n";
+  for (std::size_t i = 0; i < whens.size(); ++i) {
+    text += "\n[[segment]]\nid = \"p" + std::to_string(i) + "\"\nwhen = " + whens[i] + "\n";
+    if (block == "known") text += "mode = \"always\"\ncertainty = \"fact\"\ntext = \"A probe.\"\n";
+    if (block == "self") text += "block = \"self\"\ntext = \"You are a probe.\"\n";
+    if (block == "news") text += "block = \"news\"\nnews = \"w:star_fallen\"\nspoiler = 1\n";
+  }
+  // The fixture persona's own stake, as its files give it: from `castle_news` on it knows of the castle's fall.
+  if (npc == "test_stake") {
+    text += "\n[[segment]]\nid = \"castle\"\nblock = \"news\"\nby = \"own\"\nwhen = [\"since('castle_news')\"]\n"
+            "news = \"w:castle_fallen\"\nspoiler = 1\n";
+  }
+  return text;
+}
+
+void replace_file(std::vector<ContentFile>& files, const std::string& path, const std::string& text) {
+  for (ContentFile& f : files) {
+    if (f.path == path) f.text = text;
+  }
+}
+
+// The fixtures' world with `npc`'s file replaced by a probe of these criteria lists.
+UnitsWorld probe_world(const std::string& npc, const std::vector<std::string>& whens) {
+  return units_world_with([&](std::vector<ContentFile>& files) {
+    replace_file(files, "knowledge/npcs/" + npc + ".toml", probe_file(npc, whens));
+  });
+}
+
+// What Knowledge::build says of a probe.
+std::vector<std::string> probe_errors(const std::string& npc, const std::vector<std::string>& whens, const std::string& block = "known") {
+  return units_errors([&](std::vector<ContentFile>& files) {
+    replace_file(files, "knowledge/npcs/" + npc + ".toml", probe_file(npc, whens, block));
+  });
+}
+
+const Criteria& probe(const UnitsWorld& w, const std::string& npc, std::size_t i) {
+  const NpcKnowledge* n = w.knowledge.knowledge_files().npc(npc);
+  REQUIRE(n != nullptr);
+  REQUIRE(i < n->segments.size());
+  return n->segments[i].when;
+}
+
+CriteriaView view_of(const UnitsWorld& w, const std::string& npc, const Criteria& c, const FlagState& fs, std::uint8_t spoiler) {
+  return w.knowledge.criteria(c, units_subject(w, npc), fs, w.knowledge.derive(fs), spoiler);
+}
+
+// The first criterion's value: a probe of one criterion.
+Tri value(const UnitsWorld& w, const std::string& npc, std::size_t i, const FlagState& fs) {
+  const CriteriaView v = view_of(w, npc, probe(w, npc, i), fs, 0);
+  REQUIRE(v.each.size() == 1);
+  return v.each[0];
+}
+
+constexpr Tri T = Tri::T;
+constexpr Tri F = Tri::F;
+constexpr Tri U = Tri::U;
+
+}  // namespace
+
+TEST_CASE("K2: the atoms of a personal file, in three values") {
+  // The fixture persona, at the grassland: its own stage knows of the castle's fall.
+  const UnitsWorld w = probe_world("test_stake", {
+      "[\"true\"]",                                 // 0
+      "[\"false\"]",                                // 1
+      "[\"flag('story.erdtree_burned')\"]",         // 2
+      "[\"boss('godrick')\"]",                      // 3
+      "[\"runes >= 2\"]",                           // 4
+      "[\"journey >= 2\"]",                         // 5
+      "[\"stage('test_stake', 'castle_news')\"]",   // 6
+      "[\"knows('castle_fallen')\"]",               // 7
+      "[\"knows('capital_ashen')\"]",               // 8
+      "[\"region('limgrave')\"]",                   // 9
+      "[\"during('waiting')\"]",                    // 10
+      "[\"during('castle_news')\"]",                // 11
+      "[\"since('waiting')\"]",                     // 12
+      "[\"since('castle_news')\"]",                 // 13
+      "[\"!boss('godrick') && runes >= 0\"]",       // 14
+  });
+  const FlagState fresh = units_state(w, "fresh");
+  const FlagState godrick = units_state(w, "after_godrick");
+  const FlagState two = units_state(w, "two_runes");
+  const FlagState ashen = units_state(w, "ashen");
+  const FlagState none = w.knowledge.unread();                      // no frame: every alias Unknown
+  const FlagState lead = unverified(w, godrick, "boss.godrick");    // the castle's fall, as an unverified lead
+
+  struct Row {
+    std::size_t probe;
+    Tri fresh, godrick, two, ashen, none, lead;
+  };
+  // Written by hand. journey is the state's own number and is never Unknown; a state with no frame is on journey 1.
+  // knows(): the persona's stage `castle_news` knows of the castle's fall once it holds; the capital's ash (spoiler 3,
+  // a far region) reaches the grassland by no path, though it holds at `ashen`. during() and since() read the stage
+  // the strict rule settled, so they are never Unknown: under the unverified lead the persona still waits.
+  const std::vector<Row> rows = {
+      {0, T, T, T, T, T, T},  {1, F, F, F, F, F, F},  {2, F, F, F, T, U, F},  {3, F, T, T, T, U, U},
+      {4, F, F, T, T, U, F},  {5, F, F, F, F, F, F},  {6, F, T, T, T, U, U},  {7, F, T, T, T, U, U},
+      {8, F, F, F, F, U, F},  {9, U, U, U, U, U, U},  {10, T, F, F, F, T, T}, {11, F, T, T, T, F, F},
+      {12, T, T, T, T, T, T}, {13, F, T, T, T, F, F}, {14, T, F, F, F, U, U},
+  };
+  for (const Row& r : rows) {
+    CAPTURE(r.probe);
+    CHECK(value(w, "test_stake", r.probe, fresh) == r.fresh);
+    CHECK(value(w, "test_stake", r.probe, godrick) == r.godrick);
+    CHECK(value(w, "test_stake", r.probe, two) == r.two);
+    CHECK(value(w, "test_stake", r.probe, ashen) == r.ashen);
+    CHECK(value(w, "test_stake", r.probe, none) == r.none);
+    CHECK(value(w, "test_stake", r.probe, lead) == r.lead);
+  }
+
+  // journey and region read the state itself.
+  FlagState second = fresh;
+  second.journey = 2;
+  CHECK(value(w, "test_stake", 5, second) == T);
+  FlagState here = fresh;
+  here.region = "limgrave";
+  CHECK(value(w, "test_stake", 9, here) == T);
+  here.region = "liurnia";
+  CHECK(value(w, "test_stake", 9, here) == F);
+}
+
+TEST_CASE("K2: knows() holds only for the NPC that has the news, and no more surely than it holds it") {
+  const std::vector<std::string> whens = {
+      "[\"knows('castle_fallen')\"]",                                  // 0
+      "[\"knows('queen_fallen')\"]",                                   // 1
+      "[\"knows('star_fallen')\"]",                                    // 2
+      "[\"knows('capital_king_fallen')\"]",                            // 3
+      "[\"knows('erdtree_burned')\"]",                                 // 4
+      "[\"knows('castle_fallen') && knows('star_fallen')\"]",          // 5: no surer than the weakest it reads
+      "[\"knows('castle_fallen')\", \"knows('star_fallen')\"]",        // 6: the surest of those that hold
+      "[\"knows('castle_fallen')\", \"true\"]",                        // 7: one that reads no news caps nothing
+  };
+  const UnitsWorld stake = probe_world("test_stake", whens);
+  const UnitsWorld warden = probe_world("test_tollwarden", whens);
+  const auto cap = [&](const UnitsWorld& w, const std::string& npc, std::size_t i, const std::string& state) {
+    const CriteriaView v = view_of(w, npc, probe(w, npc, i), units_state(w, state), 1);
+    return v.open ? v.cap : std::optional<Certainty>{};
+  };
+  const auto open = [&](const UnitsWorld& w, const std::string& npc, std::size_t i, const std::string& state) {
+    return view_of(w, npc, probe(w, npc, i), units_state(w, state), 2).open;
+  };
+  // The castle's fall: the persona's own stage holds it as fact; the toll-warden, in the castle's own region, has it
+  // as the region's talk, a rumour.
+  CHECK(cap(stake, "test_stake", 0, "after_godrick") == Certainty::Fact);
+  CHECK(cap(warden, "test_tollwarden", 0, "after_godrick") == Certainty::Rumour);
+  CHECK_FALSE(open(stake, "test_stake", 0, "fresh"));
+  // The queen's fall: the persona's home is the lake country (near, a rumour); the toll-warden has word of the road.
+  CHECK(cap(stake, "test_stake", 1, "two_runes") == Certainty::Rumour);
+  CHECK(cap(warden, "test_tollwarden", 1, "two_runes") == Certainty::Rumour);
+  CHECK_FALSE(open(warden, "test_tollwarden", 1, "after_godrick"));
+  // The star: the sky is over the grassland, a fact for both.
+  CHECK(cap(stake, "test_stake", 2, "after_radahn") == Certainty::Fact);
+  CHECK(cap(warden, "test_tollwarden", 2, "after_radahn") == Certainty::Fact);
+  // The capital's king (spoiler 2, a far region) never spreads loose: it holds, and neither has it.
+  CHECK_FALSE(open(stake, "test_stake", 3, "after_morgott"));
+  CHECK_FALSE(open(warden, "test_tollwarden", 3, "after_morgott"));
+  CHECK(view_of(warden, "test_tollwarden", probe(warden, "test_tollwarden", 3), units_state(warden, "after_morgott"), 2).each ==
+        std::vector<Tri>{F});
+  // The burning: seen in the sky, a fact, though its spoiler is 2.
+  CHECK(open(warden, "test_tollwarden", 4, "erdtree_burned"));
+  CHECK(cap(warden, "test_tollwarden", 4, "erdtree_burned") == Certainty::Fact);
+  // Two pieces of news in one criterion: the weakest. In a list: the surest of those that hold.
+  CHECK(cap(warden, "test_tollwarden", 5, "after_radahn") == Certainty::Rumour);
+  CHECK(cap(warden, "test_tollwarden", 6, "after_radahn") == Certainty::Fact);
+  CHECK(cap(warden, "test_tollwarden", 6, "after_godrick") == Certainty::Rumour);
+  CHECK(view_of(warden, "test_tollwarden", probe(warden, "test_tollwarden", 6), units_state(warden, "after_godrick"), 1).holds ==
+        std::vector<bool>{true, false});
+  CHECK_FALSE(cap(warden, "test_tollwarden", 7, "after_godrick").has_value());
+  CHECK(open(warden, "test_tollwarden", 7, "fresh"));
+}
+
+TEST_CASE("K2: the library's world() reads as knows() for the NPC that links it") {
+  const UnitsWorld w = units_world();
+  const KnowledgeFiles& files = w.knowledge.knowledge_files();
+  const LoreEntry* ford = files.entry("lore.things.test_bridge.gully_ford");  // ["world('castle_fallen')", "runes >= 2"]
+  const LoreEntry* bridge = files.entry("lore.things.test_bridge.toll_bridge");
+  REQUIRE(ford != nullptr);
+  REQUIRE(bridge != nullptr);
+  const Criteria& ashes = bridge->part("watch")->versions[2].when;  // ["world('capital_ashen')"]
+
+  // Fresh: neither criterion holds. After the castle's fall: the first, as surely as each holds the news.
+  CriteriaView v = view_of(w, "test_tollwarden", ford->when, units_state(w, "fresh"), 1);
+  CHECK(v.each == std::vector<Tri>{F, F});
+  CHECK_FALSE(v.open);
+  v = view_of(w, "test_tollwarden", ford->when, units_state(w, "after_godrick"), 1);
+  CHECK(v.each == std::vector<Tri>{T, F});
+  CHECK(v.open);
+  CHECK(v.cap == Certainty::Rumour);
+  v = view_of(w, "test_stake", ford->when, units_state(w, "after_godrick"), 1);
+  CHECK(v.cap == Certainty::Fact);
+  // Two runes: both hold, and the one that reads no news caps nothing.
+  v = view_of(w, "test_tollwarden", ford->when, units_state(w, "two_runes"), 1);
+  CHECK(v.each == std::vector<Tri>{T, T});
+  CHECK_FALSE(v.cap.has_value());
+  // The capital lies in ash, and the news reaches the grassland by no path: the version stays shut for both.
+  for (const char* npc : {"test_tollwarden", "test_stake"}) {
+    v = view_of(w, npc, ashes, units_state(w, "ashen"), 3);
+    CHECK(v.each == std::vector<Tri>{F});
+    CHECK_FALSE(v.open);
+  }
+  CHECK(w.knowledge.derive(units_state(w, "ashen")).stages.back() == T);  // though it holds in the land
+  // What each criterion reads: the highest spoiler of its flags and world stages.
+  CHECK(ford->when.reads == std::vector<std::uint8_t>{1, 0});
+  CHECK(ashes.reads == std::vector<std::uint8_t>{3});
+  CHECK(files.entry("lore.history.test_age.burning")->when.reads == std::vector<std::uint8_t>{2, 2});
+}
+
+TEST_CASE("K2: O173: at a spoiler of 2 or more each criterion is verified on its own") {
+  const UnitsWorld w = probe_world("test_stake", {
+      "[\"flag('story.erdtree_burned')\", \"boss('morgott')\"]",   // 0: a list of two
+      "[\"flag('story.erdtree_burned') || boss('morgott')\"]",     // 1: the same two, joined
+      "[\"boss('godrick') || boss('rennala')\"]",                  // 2: flags of spoiler 1, joined
+      "[\"boss('godrick')\", \"boss('morgott')\"]",                // 3
+  });
+  const FlagState burned = units_state(w, "erdtree_burned");
+  const FlagState lead = unverified(w, burned, "boss.morgott");   // the king's fall, an unverified lead
+
+  // Verified: every form opens.
+  for (std::size_t i = 0; i < 4; ++i) CHECK(view_of(w, "test_stake", probe(w, "test_stake", i), burned, 2).open);
+
+  // The list: the verified criterion opens it, the unverified one never does.
+  CriteriaView v = view_of(w, "test_stake", probe(w, "test_stake", 0), lead, 2);
+  CHECK(v.each == std::vector<Tri>{T, U});
+  CHECK(v.holds == std::vector<bool>{true, false});
+  CHECK(v.open);
+  // Joined by ||, the one criterion is True in three values and holds an unverified flag: it never opens.
+  v = view_of(w, "test_stake", probe(w, "test_stake", 1), lead, 2);
+  CHECK(v.each == std::vector<Tri>{T});
+  CHECK(v.holds == std::vector<bool>{false});
+  CHECK_FALSE(v.open);
+  // A unit that declares a lower spoiler than its criterion reads is held to what it reads.
+  CHECK_FALSE(view_of(w, "test_stake", probe(w, "test_stake", 1), lead, 0).open);
+  CHECK(probe(w, "test_stake", 1).reads == std::vector<std::uint8_t>{2});
+
+  // Below spoiler 2 the joined form opens in Unlock mode, as MEM §6.4 has it.
+  const FlagState two = units_state(w, "two_runes");
+  const FlagState lead1 = unverified(w, two, "boss.rennala");
+  v = view_of(w, "test_stake", probe(w, "test_stake", 2), lead1, 1);
+  CHECK(v.each == std::vector<Tri>{T});
+  CHECK(v.open);
+  // A list reads each criterion's own spoiler: the first reads spoiler 1 and opens, whatever the second is.
+  v = view_of(w, "test_stake", probe(w, "test_stake", 3), lead, 1);
+  CHECK(v.holds == std::vector<bool>{true, false});
+  // An unverified flag alone, at any spoiler: Unknown, and shut.
+  const FlagState lead2 = unverified(w, burned, "story.erdtree_burned");
+  v = view_of(w, "test_stake", probe(w, "test_stake", 0), unverified(w, lead2, "boss.morgott"), 2);
+  CHECK(v.each == std::vector<Tri>{U, U});
+  CHECK_FALSE(v.open);
+}
+
+TEST_CASE("K2: during() and since() over a stage that only restricts, and over an unverified stage") {
+  // The fixture persona with a third stage that shows nothing of its own: it only mutes.
+  const auto hushed = [](std::vector<ContentFile>& files) {
+    for (ContentFile& f : files) {
+      if (f.path == "personas/test_stake.toml") f.text += "\n[[stages]]\nid = \"hushed\"\nwhen = \"boss('rennala')\"\nchat = \"mute\"\n";
+    }
+  };
+  const std::vector<std::string> whens = {
+      "[\"during('waiting')\"]", "[\"during('castle_news')\"]", "[\"since('castle_news')\"]",
+      "[\"since('castle_news') && boss('morgott')\"]",
+  };
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    hushed(files);
+    replace_file(files, kStakeFile, probe_file("test_stake", whens));
+  });
+  const std::size_t stake = units_subject(w, "test_stake");
+  const FlagState two = units_state(w, "two_runes");  // the castle's lord and the academy's queen fallen
+
+  // The muting stage is the active one, and the content is still the stage before it.
+  CHECK(w.knowledge.derive(two).personas[stake] == 2);
+  CHECK(value(w, "test_stake", 0, two) == F);
+  CHECK(value(w, "test_stake", 1, two) == T);
+  CHECK(value(w, "test_stake", 2, two) == T);
+
+  // The queen's fall unverified: the muting stage still hides (Unknown hides), and the content does not move.
+  const FlagState queen_lead = unverified(w, two, "boss.rennala");
+  CHECK(w.knowledge.derive(queen_lead).personas[stake] == 2);
+  CHECK(value(w, "test_stake", 1, queen_lead) == T);
+
+  // The castle's fall unverified, the queen's verified: the muting stage is active, and the stage it would take its
+  // content from is not settled, so the persona still waits.
+  const FlagState castle_lead = unverified(w, two, "boss.godrick");
+  CHECK(w.knowledge.derive(castle_lead).personas[stake] == 2);
+  CHECK(value(w, "test_stake", 0, castle_lead) == T);
+  CHECK(value(w, "test_stake", 1, castle_lead) == F);
+  CHECK(value(w, "test_stake", 2, castle_lead) == F);
+
+  // At a spoiler of 2 or more, since() is verified by what settled the stage.
+  const FlagState morgott = units_state(w, "after_morgott");
+  CriteriaView v = view_of(w, "test_stake", probe(w, "test_stake", 3), morgott, 2);
+  CHECK(v.open);
+  // A no-frame state: the base stage, and nothing since.
+  const FlagState none = w.knowledge.unread();
+  CHECK(value(w, "test_stake", 0, none) == T);
+  CHECK(value(w, "test_stake", 2, none) == F);
+
+  // M3 (plan point 7): a stage the NPC's knowledge file names shows something of its own, as one that sets a field of
+  // the persona file does. So since('hushed') is taken, and the strict rule then holds that stage too: with the
+  // queen's fall unverified it is inactive, where the stage that only muted stayed active (above).
+  CHECK_FALSE(w.pack.persona("test_stake")->stages[2].shows);
+  const UnitsWorld named = units_world_with([&](std::vector<ContentFile>& files) {
+    hushed(files);
+    replace_file(files, kStakeFile, probe_file("test_stake", {"[\"since( 'hushed' )\"]", "[\"during('castle_news')\"]"}));
+  });
+  REQUIRE(named.pack.persona("test_stake")->stages.size() == 3);
+  CHECK(named.pack.persona("test_stake")->stages[1].shows);  // named by the probe and by its own stake
+  CHECK(named.pack.persona("test_stake")->stages[2].shows);
+  CHECK(named.knowledge.derive(two).personas[stake] == 2);
+  CHECK(value(named, "test_stake", 0, two) == T);
+  CHECK(value(named, "test_stake", 1, two) == F);  // the content stage is `hushed` now
+  CHECK(named.knowledge.derive(queen_lead).personas[stake] == 1);
+  CHECK(value(named, "test_stake", 0, queen_lead) == F);
+  CHECK(value(named, "test_stake", 1, queen_lead) == T);
+}
+
+TEST_CASE("K2: each kind of file takes its own atoms, and the rest are refused in fixed words") {
+  struct Row {
+    const char* npc;
+    const char* block;
+    const char* when;
+    const char* words;
+  };
+  const std::vector<Row> rows = {
+      {"test_stake", "known", "[\"world('castle_fallen')\"]", "a personal file reads knows(), never world()"},
+      {"test_stake", "known", "[\"!knows('castle_fallen')\"]", "knows() never stands under ! (W11)"},
+      {"test_stake", "known", "[\"!(runes >= 1 || knows('castle_fallen'))\"]", "knows() never stands under ! (W11)"},
+      {"test_stake", "known", "[\"knows('castle_risen')\"]", "knows() names no world stage"},
+      {"test_stake", "known", "[\"during('leaving')\"]", "during() and since() name a stage of the file's own persona"},
+      {"test_stake", "known", "[\"since(2)\"]", "a call takes a quoted name, never a number"},
+      {"test_stake", "known", "[\"flag('story.unheard_of')\"]", "flag() names no alias of the catalogue"},
+      {"test_stake", "known", "[\"\"]", "when[0]"},
+      {"test_stake", "known", "[\"true\", \"runes >=\"]", "segment[0].when[1]: runes and journey take >= and a number"},
+      {"test_stake", "self", "[\"region('limgrave')\"]", "a self segment is in the cached prefix, and reads no region()"},
+      {"test_stake", "news", "[\"knows('castle_fallen')\"]", "a news segment feeds known(P), and never reads knows()"},
+      {"test_tollwarden", "known", "[\"during('waiting')\"]",
+       "during() and since() read a persona's own stages, and this profile has none"},
+  };
+  for (const Row& r : rows) {
+    CAPTURE(r.when);
+    const auto errors = probe_errors(r.npc, {r.when}, r.block);
+    CHECK_MESSAGE(any_has(errors, r.words), joined(errors));
+  }
+  // What a personal file may use: a self segment reads knows(), a news segment during() and since().
+  CHECK(probe_errors("test_stake", {"[\"knows('castle_fallen') && since('castle_news')\"]"}, "self").empty());
+  CHECK(probe_errors("test_stake", {"[\"since('castle_news') && region('limgrave')\"]"}, "news").empty());
+
+  // The library: flags, stages and the land's news; no NPC, no region, and never world() under `!`.
+  const std::string ford = "knowledge/lore/things/test_bridge.toml";
+  const std::string from = "when    = [\"world('castle_fallen')\", \"runes >= 2\"]";
+  const std::vector<std::pair<const char*, const char*>> library = {
+      {"[\"knows('castle_fallen')\"]", "the library knows no NPC: its world() reads as knows() for each NPC that links it"},
+      {"[\"region('limgrave')\"]", "the library reads no region()"},
+      {"[\"!world('castle_fallen')\"]", "world() reads as knows() in the library, and never stands under ! (W11)"},
+      {"[\"during('waiting')\"]", "an unknown call"},
+      {"[\"world('castle_risen')\"]", "world() names no world stage"},
+  };
+  for (const auto& [when, words] : library) {
+    CAPTURE(when);
+    const auto errors = units_errors_with(ford, from, std::string("when    = ") + when);
+    CHECK_MESSAGE(any_has(errors, words), joined(errors));
+    CHECK_MESSAGE(any_has(errors, "entry[1].when[0]"), joined(errors));
+  }
+  CHECK(units_errors_with(ford, from, "when    = [\"stage('test_stake', 'castle_news') && !boss('morgott')\", \"journey >= 2\"]").empty());
+
+  // The old files keep their own atoms: a persona stage reads no knows(), during() or since().
+  const auto stage_errors = [&](const std::string& when) {
+    return units_errors_with("personas/test_stake.toml", "when = \"world('castle_fallen')\"", "when = \"" + when + "\"");
+  };
+  CHECK(any_has(stage_errors("knows('castle_fallen')"), "knows() belongs to the KB"));
+  CHECK(any_has(stage_errors("since('waiting')"), "an unknown call"));
+}

@@ -1,0 +1,270 @@
+# NPC types and allowances (NPC §1.4; DESIGN §7.6; O38): our own catalogue. Each type has an id, a label in our own
+# words (at most 32 characters), a kind, tags and a `match`: speech.toml's keys (param, range, model), a card (`card =
+# id`) or a kind rule in code (`rule = boss | invader | summon_npc | summon_spirit | mount`). Every tag rests on a game
+# signal and is a lead until its spike verifies it (S1). Display names of single NPCs come from the player's install at
+# runtime and are never stored here. Persona and character slots come from their own files.
+#
+# `[default."<kind or type>"]` are the shipped allowances (NPC §1.4's table), the last step of the precedence: the
+# player's slot, named slot, type, live kind and base kind (settings.toml's `[allow."…"]`) come first. A key no level
+# sets reads off. `actions` and `gestures` are later-version seams and never turn on (O41).
+#
+# `[[boss]]` (by NpcParam family) and `[[named]]` (by row or family) hold only S3's `scripted` result for a boss or
+# another named NPC, never a name; none is recorded yet, so every one reads `unknown` and its combat lines are held.
+schema = 1
+
+# ---- Humanoids: one type per card ----
+
+[[type]]
+id = "card:godrick_soldier"
+label = "Castle soldier"
+kind = "humanoid"
+tags = { race = "human", faction = "castle_garrison" }
+match = { card = "godrick_soldier" }
+
+[[type]]
+id = "card:vulgar_militia"
+label = "Road brigand"
+kind = "humanoid"
+tags = { race = "human", faction = "brigands" }
+match = { card = "vulgar_militia" }
+
+[[type]]
+id = "card:kaiden_sellsword"
+label = "Mounted sellsword"
+kind = "humanoid"
+tags = { race = "human", faction = "sellswords" }
+match = { card = "kaiden_sellsword" }
+
+[[type]]
+id = "card:raya_lucaria_soldier"
+label = "Academy soldier"
+kind = "humanoid"
+tags = { race = "human", faction = "academy_guard" }
+match = { card = "raya_lucaria_soldier" }
+
+[[type]]
+id = "card:leyndell_soldier"
+label = "Capital soldier"
+kind = "humanoid"
+tags = { race = "human", faction = "capital_guard" }
+match = { card = "leyndell_soldier" }
+
+[[type]]
+id = "card:demi_human"
+label = "Feral raider"
+kind = "humanoid"
+tags = { race = "demi_human", faction = "feral_bands" }
+match = { card = "demi_human" }
+
+[[type]]
+id = "card:nameless_soldier"
+label = "Nameless fighter"
+kind = "humanoid"
+tags = {}
+match = { card = "nameless_soldier" }
+
+# ---- Others ----
+
+[[type]]
+id = "merchant:nomadic"
+label = "Travelling merchant"
+kind = "merchant"
+tags = { faction = "merchants" }
+match = { range = [528010000, 528019999] }   # talk code 801's rows; UNVERIFIED (S1)
+
+[[type]]
+id = "creature:troll"
+label = "Troll"
+kind = "creature"
+tags = { race = "troll" }
+match = { range = [46000000, 46099999] }     # UNVERIFIED (S1)
+
+[[type]]
+id = "boss"
+label = "Great foe"
+kind = "boss"
+tags = {}
+match = { rule = "boss" }                    # holds a boss bar now (built-in rule (a))
+
+[[type]]
+id = "invader"
+label = "Invader"
+kind = "invader"
+tags = {}
+match = { rule = "invader" }                 # S1 settles the signal (built-in rule (b))
+
+[[type]]
+id = "summon:npc"
+label = "Summoned ally"
+kind = "summon"
+tags = {}
+match = { rule = "summon_npc" }              # chr_type 19, not a persona (built-in rule (c))
+
+[[type]]
+id = "summon:spirit"
+label = "Summoned spirit"
+kind = "summon"
+tags = {}
+match = { rule = "summon_spirit" }           # S1 settles the signal (built-in rule (d))
+
+[[type]]
+id = "mount"
+label = "Steed"
+kind = "mount"
+tags = {}
+match = { rule = "mount" }                   # character id 8000 (ER05 §3; built-in rule (d))
+
+# ---- The shipped allowances (NPC §1.4) ----
+
+[default.named]
+dialogue = true
+tts = true
+greet_player = true
+npc_to_npc = true
+autonomy = true
+reactions = true
+combat = true
+boss_fight = true
+status_reactions = true
+news = true
+stage_talk = true
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false
+
+[default.merchant]
+dialogue = true
+tts = true
+greet_player = true
+npc_to_npc = true
+autonomy = true
+reactions = true
+combat = true
+boss_fight = true
+status_reactions = true
+news = true
+stage_talk = false
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false
+
+[default.humanoid]                           # greet_player never while hostile: a gate in code (NPC §9.4)
+dialogue = true
+tts = true
+greet_player = true
+npc_to_npc = true
+autonomy = true
+reactions = true
+combat = true
+boss_fight = true
+status_reactions = true
+news = false
+stage_talk = false
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false
+
+[default.boss]
+dialogue = true
+tts = true
+greet_player = false
+npc_to_npc = false
+autonomy = false
+reactions = true
+combat = true
+boss_fight = true
+status_reactions = true
+news = false
+stage_talk = false
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false
+
+[default.invader]
+dialogue = true
+tts = true
+greet_player = false
+npc_to_npc = false
+autonomy = false
+reactions = true
+combat = true
+boss_fight = true
+status_reactions = true
+news = false
+stage_talk = false
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false
+
+[default."summon:npc"]
+dialogue = true
+tts = true
+greet_player = false
+npc_to_npc = false
+autonomy = false
+reactions = true
+combat = true
+boss_fight = true
+status_reactions = true
+news = false
+stage_talk = false
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false
+
+[default.creature]                           # they never speak in the game
+dialogue = false
+tts = false
+greet_player = false
+npc_to_npc = false
+autonomy = false
+reactions = false
+combat = true
+boss_fight = true
+status_reactions = false
+news = false
+stage_talk = false
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false
+
+[default."summon:spirit"]
+dialogue = false
+tts = false
+greet_player = false
+npc_to_npc = false
+autonomy = false
+reactions = false
+combat = true
+boss_fight = true
+status_reactions = false
+news = false
+stage_talk = false
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false
+
+[default.mount]
+dialogue = false
+tts = false
+greet_player = false
+npc_to_npc = false
+autonomy = false
+reactions = false
+combat = true
+boss_fight = true
+status_reactions = false
+news = false
+stage_talk = false
+self_awareness = true
+status_awareness = true
+actions = false
+gestures = false

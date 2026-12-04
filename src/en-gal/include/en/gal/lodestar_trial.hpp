@@ -776,7 +776,14 @@ class PhaseScan {
   static constexpr std::size_t kMaxTargets = 512, kMaxPatterns = 12, kListed = 4096, kMaxParts = 32;
   static constexpr std::uint32_t kMaxSpan = 0x2000;
   static constexpr std::uint64_t kEveryUs = 2'000'000;
-  static constexpr std::uint64_t kWindowFromUs = 1'500'000, kWindowToUs = 9'000'000;  // after a phase's mark
+  // After a phase's mark. A pass begins no later than seven seconds after it: a pass of the named objects and
+  // the player takes a second or two in the game and one with every static's object some eight (the twenty-third
+  // round), and the tester's tasks hold a state for ten seconds or more.
+  static constexpr std::uint64_t kWindowFromUs = 1'500'000, kWindowToUs = 7'000'000;
+  // A pass copies nothing later than this after its phase's mark, nor once the next mark has come: it ends there,
+  // and the round is told (PhaseFound's late_by and overtaken_by), so that no copy of the next state is folded
+  // into a phase unseen (Engine, 2026-11-29).
+  static constexpr std::uint64_t kPassEndUs = 11'000'000;
   enum : std::uint32_t { kStatic = 0, kPlayer = 1, kPart = 2 };
   enum : std::uint32_t { kLevel = 0, kCount = 1 };
 
@@ -817,6 +824,111 @@ class PhaseScan {
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
   bool step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);  // whether a pass ended
   [[nodiscard]] PhaseFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The watch of listed fields (lodestar.hpp's FieldsFound; the twenty-fourth round). Its fast fields are read every
+// kFastUs, a static's object once for all its fields; its slow ones every kSlowUs, the main player's object once.
+// A look is a few reads of a few hundred bytes: it is made at the start of the stepping thread's step, before
+// the round's longer passes, so that none of them keeps it waiting. Everything is allocated when it is made.
+class FieldWatch {
+ public:
+  static constexpr std::size_t kMaxFields = 32, kEvents = 64, kValues = 8;
+  static constexpr std::uint32_t kSpans = 16;
+  static constexpr std::uint32_t kStaticSpan = 0x100, kPlayerSpan = 0x800;
+  static constexpr std::uint64_t kFastUs = 100'000, kSlowUs = 1'000'000;
+  enum : std::uint32_t { kStatic = 0, kPlayer = 1 };
+
+  struct Field {
+    std::uint32_t kind = kStatic;
+    std::uint32_t id = 0;       // the catalogue's number, where the static has one
+    std::uint32_t rva = 0;      // kStatic: the static
+    std::uint32_t offset = 0;   // of the 32-bit field, below kStaticSpan or kPlayerSpan
+    std::uint32_t bit = 32;     // one bit of it, or 32: the whole field
+    bool fast = false;
+    bool values = false;        // its values are told
+    bool times = false;         // its changes' times are told
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint32_t manager_slot = 0;      // the characters manager's static
+    std::uint32_t main_player_word = 0;  // in the manager's object
+    std::vector<Field> fields;           // kMaxFields at most
+  };
+  explicit FieldWatch(Options options);
+  ~FieldWatch();
+  FieldWatch(const FieldWatch&) = delete;
+  FieldWatch& operator=(const FieldWatch&) = delete;
+
+  void mark(std::uint64_t now_us) noexcept;                     // the next span begins; any thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] FieldsFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The search for the camera's matrix (lodestar.hpp's CameraFound; the twenty-fifth round). The round hands it the
+// main player's position each time its reader has read one; a look at the candidates follows, and now and then a
+// search of the camera's object and what it points to for new ones. A few copies a step; everything is allocated
+// when it is made. The position, the axes and every angle stay on the stepping thread.
+class CameraSeek {
+ public:
+  static constexpr std::size_t kMaxObjects = 63, kMaxCandidates = 16, kStill = 16;
+  static constexpr std::uint32_t kSpans = 16, kSpan = 0x400, kNoVia = 0xFFFF'FFFF;
+  static constexpr std::uint64_t kSearchEveryUs = 15'000'000;
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint32_t camera_slot = 0;  // the camera's static
+  };
+  explicit CameraSeek(Options options);
+  ~CameraSeek();
+  CameraSeek(const CameraSeek&) = delete;
+  CameraSeek& operator=(const CameraSeek&) = delete;
+
+  void mark() noexcept;                                                 // the next span begins; any thread
+  void position(const std::array<float, 3>& at, std::uint64_t now_us);  // the stepping thread's
+  [[nodiscard]] bool due() const noexcept;                              // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] CameraFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The search for where some near characters are listed (lodestar.hpp's HandleFound; the twenty-fifth round). The
+// round hands it the handles and the addresses of the near characters whose type is not the commonest; while it
+// holds any, it copies the characters manager's object and, one a step, the objects that one points to, and notes
+// where one of those numbers stands.
+class HandleSeek {
+ public:
+  static constexpr std::size_t kMaxWanted = 8, kMaxPointers = 48, kMaxCandidates = 48;
+  static constexpr std::uint32_t kSpans = 16, kOwnSpan = 0x1000, kInnerSpan = 0x400;
+  static constexpr std::uint64_t kEveryUs = 2'000'000;
+  struct Wanted {
+    std::uint64_t handle = 0;
+    std::uint64_t at = 0;
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint32_t manager_slot = 0;  // the characters manager's static
+  };
+  explicit HandleSeek(Options options);
+  ~HandleSeek();
+  HandleSeek(const HandleSeek&) = delete;
+  HandleSeek& operator=(const HandleSeek&) = delete;
+
+  void mark() noexcept;                                           // any thread
+  void wanted(std::span<const Wanted> now_near);                  // the stepping thread's; empty: none is near
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;    // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] HandleFound found() const;
 
  private:
   struct Impl;

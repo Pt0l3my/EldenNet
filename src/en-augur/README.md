@@ -82,7 +82,7 @@ is Mute until cards exist (v0.4).
 | `PersonaSeen`, `PersonaApproached`, `PersonaAttacked`, `PersonaDied`, `FoughtBeside` | v0.3 | above |
 | `StageChanged` | waits (v0.3, slice 2) | the knowledge subscriber, in code |
 | `KilledNear` | emitted (v0.3) | persona witnesses; the victim's card from v0.4 |
-| `IdleNear` | waits (v0.4) | cards with ambient lines |
+| `IdleNear` | emitted (v0.4) | a card's idle check every 30 s, phase-staggered (`idle_near`, ambient.toml) |
 | `CameNear`, `AutonomyTick` | waits (v0.4; O147) | the pacing core: greetings and autonomy |
 | `FoeKilled` | waits (v0.4) | S7's check of `last_hit_by` for NPC attackers |
 | `StatusStarted`, `StatusEnded`, `StatusBurst` | waits (v0.4) | S8's statuses |
@@ -114,8 +114,13 @@ What this build adds to the schema, each the smallest reading of a rule the cata
 - `payload` may be left out when one builder makes the kind (`boss_outcome` must be named: it defers).
 - Signals: `crit_by_player` (CritLanded), `native_talk` (talk popup or talk camera) and `lifecycle` (the facts) join
   §8.3's registry. `clock_bucket` is not registered (the seven words' hours are not set down), nor `flag:<alias>`
-  (v0.2: a rule naming one is refused); `team_turned`, `crouching`, `invisible` and `idle_due` are registered and never
-  sampled until their spikes verify them.
+  (v0.2: a rule naming one is refused); `team_turned`, `crouching` and `invisible` are registered and never sampled
+  until their spikes verify them. `idle_due` (v0.4) is a card's idle check: true in the second of its phase, once
+  every 30 s, while it is alive, unengaged, on screen and 8 to 30 m from the Tarnished. `autonomy_due` (v0.4) is a
+  persona's autonomy tick: true in the second of its phase, once every `autonomy.period_s`, while it is alive and
+  within `range.talk_m` (the core passes both settings with `Augur::set_tuning`).
+- `detect = { kind = "enter_radius", range = "talk_m", rearm_add_m, dwell_ms }`: the radius is the player's
+  `range.talk_m` at each sample, re-armed `rearm_add_m` beyond it (CameNear, DESIGN §6.5).
 
 `requires` compiles through en-core's predicates (`en/core/predicates.hpp`): v0.1 evaluates `true`, `false`, `!`,
 `&&`, `||`, parentheses and comparisons of `runes_held` (the runes held) and `journey`; `world()` and `knows()` are
@@ -141,9 +146,10 @@ through the catalogue's aliases; WHY§474) until Augur reads the catalogue and r
   last 2 s. After a Timeout, Near and lock-on start it again only once neither holds (else a hostile standing near would
   engage every 12 s); a hit always does. A character lost (absent 2 s), no longer hostile, or with no Tarnished, ends
   its engagement silently, as a death does. `fled` reads the Tarnished's distance over the last 5 s.
-- **Squads.** The same side is the same live team (no cards yet); "a member engaged within the last 10 s" is a member
-  engaged now whose last exchange, lock or start is within 10 s. The Tarnished's side holds the Tarnished alone until
-  S7 shows which live teams fight beside it.
+- **Squads.** The same side is the same card, or the same live team for a character that is no card (v0.4: NPC §9.3;
+  `WorldModel::side_of`, which AllyDied's witnesses and the stance's `ally` read too); "a member engaged within the last
+  10 s" is a member engaged now whose last exchange, lock or start is within 10 s. The Tarnished's side holds the
+  Tarnished alone until S7 shows which live teams fight beside it.
 - **Combat state.** A signal at a snapshot: the Tarnished's HP dropped, a character hit by the Tarnished, a critical
   hit's throw states, or an engagement at 0.6 or more.
 - **Struck.** The shipped window is 1 s, not §8.5's 300 ms, so a hit across a dropped snapshot still fires once (the

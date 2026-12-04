@@ -1,0 +1,318 @@
+// Who may speak: the full resolution, the built-in rules and the cache (who.hpp; NPC §1.3, §1.4, §2.3).
+#include "en/core/who.hpp"
+
+#include <algorithm>
+#include <limits>
+
+namespace en::core {
+
+namespace {
+
+const ContentFile* other(const ContentPack& pack, std::string_view path) {
+  for (const ContentFile& f : pack.others) {
+    if (f.path == path) return &f;
+  }
+  return nullptr;
+}
+
+void take(std::vector<ContentError>& into, std::vector<ContentError>&& from) {
+  for (ContentError& e : from) into.push_back(std::move(e));
+}
+
+}  // namespace
+
+const char* to_string(IdPath p) noexcept {
+  switch (p) {
+    case IdPath::None: return "none";
+    case IdPath::Param: return "param";
+    case IdPath::Entity: return "entity";
+    case IdPath::CardParam: return "card_param";
+    case IdPath::CardRange: return "card_range";
+    case IdPath::CardModel: return "card_model";
+    case IdPath::Fallback: return "fallback";
+  }
+  return "none";
+}
+
+const char* to_string(Rule r) noexcept {
+  switch (r) {
+    case Rule::None: return "none";
+    case Rule::BossBar: return "a";
+    case Rule::Invader: return "b";
+    case Rule::Summon: return "c";
+    case Rule::SpiritOrMount: return "d";
+    case Rule::NothingToSay: return "e";
+  }
+  return "none";
+}
+
+// ---- The cache ----
+
+const Resolved* IdCache::get(proto::ChrHandle h, const IdKey& key) noexcept {
+  for (Entry& e : entries_) {
+    if (e.handle == h) {
+      if (!(e.key == key)) return nullptr;
+      e.used = ++tick_;
+      return &e.resolved;
+    }
+  }
+  return nullptr;
+}
+
+void IdCache::put(proto::ChrHandle h, const IdKey& key, Resolved r) {
+  for (Entry& e : entries_) {
+    if (e.handle == h) {
+      e.key = key;
+      e.resolved = std::move(r);
+      e.used = ++tick_;
+      return;
+    }
+  }
+  if (entries_.size() < kCapacity) {
+    entries_.push_back(Entry{h, key, std::move(r), ++tick_});
+    return;
+  }
+  auto lru = std::min_element(entries_.begin(), entries_.end(),
+                              [](const Entry& a, const Entry& b) { return a.used < b.used; });
+  *lru = Entry{h, key, std::move(r), ++tick_};
+}
+
+// ---- Building ----
+
+proto::Expected<Identity, std::vector<ContentError>> Identity::build(const ContentPack& pack, const Lexicon& lexicon,
+                                                                     Realm realm,
+                                                                     std::span<const std::uint8_t> hostile_teams,
+                                                                     std::uint32_t gen,
+                                                                     std::vector<ContentError>& warnings) {
+  std::vector<ContentError> errors;
+  Identity id;
+  id.realm_ = realm;
+  id.gen_ = gen;
+  id.hostile_teams_.assign(hostile_teams.begin(), hostile_teams.end());
+  id.personas_ = IdentityIndex::build(pack, realm);
+  for (const Persona& p : pack.personas) id.persona_ids_.push_back(p.id);
+  if (const ContentFile* f = other(pack, kSpeechTablePath)) {
+    auto table = SpeechTable::parse(*f, pack.rows, warnings);
+    if (table) {
+      id.speech_ = std::move(*table);
+    } else {
+      take(errors, std::move(table.error()));
+    }
+  }
+  // The cards and the types come together: a pack with cards has its types (and its context words and signature
+  // list). A pack with neither (a test's own) resolves personas alone.
+  if (other(pack, kArchetypesPath) != nullptr) {
+    auto cards = load_cards(pack.others, lexicon, pack.rows, pack.disabled_cards, warnings);
+    if (cards) {
+      id.cards_ = std::move(*cards);
+    } else {
+      take(errors, std::move(cards.error()));
+    }
+  }
+  if (const ContentFile* f = other(pack, kTypesPath)) {
+    auto types = TypeTable::parse(*f, id.cards_);
+    if (types) {
+      id.types_ = std::move(*types);
+    } else {
+      take(errors, std::move(types.error()));
+    }
+  } else if (!id.cards_.cards.empty()) {
+    errors.push_back(ContentError{std::string(kTypesPath), 0, "is missing"});
+  }
+  auto checks = Checks::parse(pack.others);
+  if (checks) {
+    id.checks_ = std::move(*checks);
+  } else {
+    take(errors, std::move(checks.error()));
+  }
+  if (!errors.empty()) return proto::Unexpected{std::move(errors)};
+  id.loaded_ = true;
+  return id;
+}
+
+// ---- Resolving ----
+
+bool Identity::hostile(std::uint8_t team) const noexcept {
+  return std::find(hostile_teams_.begin(), hostile_teams_.end(), team) != hostile_teams_.end();
+}
+
+bool Identity::invader(const proto::Chr& c, std::string_view build) const noexcept {
+  const ChecksRecord& r = checks_.record(build);
+  return r.s1_invader.holds(realm_) &&
+         std::find(r.invader_chr_types.begin(), r.invader_chr_types.end(), c.kind) != r.invader_chr_types.end();
+}
+
+bool Identity::spirit_summon(const proto::Chr& c, std::string_view build) const noexcept {
+  const ChecksRecord& r = checks_.record(build);
+  return r.s1_spirit_summon.holds(realm_) &&
+         std::find(r.spirit_summon_chr_types.begin(), r.spirit_summon_chr_types.end(), c.kind) !=
+             r.spirit_summon_chr_types.end();
+}
+
+bool Identity::may_bind_character(const proto::Chr& c, std::string_view build) const noexcept {
+  return c.model != kMountModel && !spirit_summon(c, build);
+}
+
+IdKey Identity::key_of(const proto::Chr& c, const Sighting& seen) const noexcept {
+  IdKey k;
+  k.param = c.param;
+  k.entity = c.entity;
+  k.model = c.model;
+  k.kind = c.kind;
+  k.bar_holder = seen.bar_holder;
+  k.bar = seen.bar_holder ? seen.bar_name_id : 0;
+  const bool hostile_now = hostile(c.team);
+  k.hostile_for_fallback = hostile_now && cards_.humanoid_model(c.model);
+  k.named_friendly = seen.has_name && !hostile_now;
+  k.gen = gen_;
+  return k;
+}
+
+Resolved Identity::resolve(const proto::Chr& c, const Sighting& seen, std::string_view build, IdCache& cache) const {
+  const IdKey key = key_of(c, seen);
+  if (const Resolved* hit = cache.get(c.handle, key)) return *hit;
+  Resolved r = resolve_now(c, seen, build);
+  cache.put(c.handle, key, r);
+  return r;
+}
+
+Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::string_view build) const {
+  Resolved r;
+  const bool hostile_now = hostile(c.team);
+  std::string_view persona_id;
+  std::string_view form;
+  const Card* card = nullptr;
+  // 1 and 2: a persona by its row, then by its entity id.
+  if (const auto b = personas_.resolve(c); b && b->persona < persona_ids_.size()) {
+    r.target.v = Target::Persona{b->persona, b->form};
+    r.path = b->path == Binding::Path::Param ? IdPath::Param : IdPath::Entity;
+    r.verified = b->verified;
+    persona_id = persona_ids_[b->persona];
+    form = std::get<Target::Persona>(r.target.v).form;
+  } else {
+    // 2b, a verified character binding, comes with slice 6 (may_bind_character is its rule (f)).
+    // 3. A card's verified match: a param, then a range, then a model.
+    std::optional<std::size_t> at;
+    IdPath path = IdPath::None;
+    const auto try_cards = [&](IdPath p, auto&& holds) {
+      for (std::size_t i = 0; i < cards_.cards.size() && !at; ++i) {
+        const Card& k = cards_.cards[i];
+        if (!k.match.verification.holds(realm_)) continue;  // O162: a lead until S1
+        if (holds(k.match)) {
+          at = i;
+          path = p;
+        }
+      }
+    };
+    if (c.param != 0) {
+      try_cards(IdPath::CardParam, [&](const CardMatch& m) {
+        return std::find(m.params.begin(), m.params.end(), c.param) != m.params.end();
+      });
+      try_cards(IdPath::CardRange, [&](const CardMatch& m) {
+        return std::any_of(m.ranges.begin(), m.ranges.end(),
+                           [&](const auto& rg) { return c.param >= rg.first && c.param <= rg.second; });
+      });
+    }
+    try_cards(IdPath::CardModel, [&](const CardMatch& m) {
+      return std::find(m.models.begin(), m.models.end(), c.model) != m.models.end();
+    });
+    // 4. The fallback card for a hostile character of a humanoid model.
+    if (!at && cards_.fallback && hostile_now && cards_.humanoid_model(c.model)) {
+      at = *cards_.fallback;
+      path = IdPath::Fallback;
+    }
+    if (at) {
+      card = &cards_.cards[*at];
+      const std::uint64_t who = c.entity != 0 ? std::uint64_t{c.entity} : c.handle.raw;
+      r.target.v = Target::Card{*at, pick_variant(*card, who)};
+      r.path = path;
+      r.verified = path != IdPath::Fallback;
+    }
+  }
+  const bool unresolved = std::holds_alternative<Target::Unresolved>(r.target.v);
+  // speech.toml: the base values by what it resolved to, then the most specific entry.
+  if (!persona_id.empty()) {
+    r.perceivable = r.may_speak = r.may_remember = true;
+  } else if (card != nullptr) {
+    r.perceivable = true;
+    r.may_speak = card->may_speak();
+  } else {
+    const SpeechEntry& d = speech_.fallback();
+    r.perceivable = d.perceivable;
+    r.may_speak = d.may_speak;
+    r.may_remember = d.may_remember;
+    r.hint = d.hint;
+    r.brief = d.brief;
+  }
+  if (const SpeechEntry* e = speech_.find(SpeechKey{persona_id, form, c.param, c.model})) {
+    r.perceivable = e->perceivable;
+    r.may_speak = e->may_speak && (card == nullptr || card->may_speak());
+    r.may_remember = card == nullptr && e->may_remember;  // never a card (DESIGN §10.2)
+    r.hint = e->hint;
+    r.brief = e->brief;
+  }
+  // The built-in rules, which no entry overrides.
+  std::optional<NpcKind> live;
+  const bool summon_npc = c.kind == kChrTypeWhiteSummonNpc;
+  if (!persona_id.empty() && form == "summon") {  // (c) a persona's summon row
+    r.combat_only = true;
+    r.rule = Rule::Summon;
+    live = NpcKind::Summon;
+  } else if (summon_npc && persona_id.empty()) {  // (c) any other summoned NPC: inert until a profile binds it
+    r.may_speak = false;
+    r.may_remember = false;
+    r.rule = Rule::Summon;
+    live = NpcKind::Summon;
+  }
+  const bool is_invader = invader(c, build);
+  if (is_invader) {  // (b)
+    r.may_speak = false;
+    r.may_remember = false;
+    r.rule = Rule::Invader;
+    live = NpcKind::Invader;
+  }
+  if (seen.bar_holder) {  // (a)
+    r.combat_only = true;
+    r.rule = Rule::BossBar;
+    live = NpcKind::Boss;
+  }
+  const bool spirit = spirit_summon(c, build);
+  const bool mount = c.model == kMountModel;
+  if (spirit || mount) {  // (d)
+    r.perceivable = true;
+    r.may_speak = false;
+    r.may_remember = false;
+    r.rule = Rule::SpiritOrMount;
+  }
+  if (unresolved && !hostile_now && seen.has_name && r.rule == Rule::None) {  // (e)
+    r.hint = Hint::NothingToSay;
+    r.rule = Rule::NothingToSay;
+  }
+  // The allowances' slots and types (NPC §1.4).
+  r.slots.live = live;
+  if (!persona_id.empty()) {
+    r.slots.profile = "persona:" + std::string(persona_id);
+    r.slots.type = r.slots.profile;
+    r.slots.kind = NpcKind::Named;
+  } else if (card != nullptr) {
+    r.slots.type = "card:" + card->id;
+    r.slots.kind = NpcKind::Humanoid;
+  } else {
+    std::vector<std::string_view> rules;
+    if (seen.bar_holder) rules.push_back("boss");
+    if (is_invader) rules.push_back("invader");
+    if (spirit) rules.push_back("summon_spirit");
+    if (summon_npc) rules.push_back("summon_npc");
+    if (mount) rules.push_back("mount");
+    if (const NpcType* t = types_.match(c.param, c.model, rules)) {
+      r.slots.type = t->id;
+      r.slots.kind = t->kind;
+    } else {
+      r.slots.type = "unknown";
+      r.slots.kind = NpcKind::Unknown;
+    }
+  }
+  return r;
+}
+
+}  // namespace en::core

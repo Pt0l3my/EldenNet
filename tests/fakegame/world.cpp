@@ -324,6 +324,7 @@ void fill_actor(FG::Actor& a, std::uint32_t index, std::uint32_t generation, FG:
   a.a.chr_type = index == 0 ? 0 : 2 + static_cast<std::int32_t>(index % 2);
   a.a.block_id = 0x0A1B0000u | index;
   a.a.team = static_cast<std::uint8_t>(index == 0 ? 1 : 10 + index % 3);
+  if (index != 0 && index == options().foe_actor) a.a.team = 6;  // --foe-actor: a hostile team (program.hpp)
   a.a.flags = static_cast<std::uint8_t>(1u << FG::kActorOnScreenBit);
   a.a.parts = parts;
 }
@@ -362,6 +363,7 @@ void spawn() {
   w.player = make<FG::PlayerActor>();
   fill_actor(*w.player, 0, w.generation, make_parts(1200, 1100));
   if (w.levelled) w.player->a.parts->vitals->max_fp += 10;
+  if (w.levelled && fakegame::options().level_both) w.player->a.parts->vitals->max_stamina += 8;
   w.player->p.mount_state = 0;
   w.parts.push_back(w.player->a.parts);
   const std::uint32_t count = std::min<std::uint32_t>(options().actors, FG::kMaxNear - 1);
@@ -473,6 +475,7 @@ void world_create_singletons() {
   roster->f.near_end = entries;
   roster->f.near_cap = entries + FG::kMaxNear;
   roster->f.players = static_cast<FG::PlayerSlot*>(alloc_block(sizeof(FG::PlayerSlot) * 4));
+  roster->f.summons = static_cast<std::uint64_t*>(alloc_block(sizeof(std::uint64_t) * 8));
   fg_static_roster = roster;
   fg_static_lobby = make<FG::LobbyWardenImp>();
   fg_static_marks = make_flag_store();
@@ -487,6 +490,7 @@ void world_create_singletons() {
   for (int i = 0; i < 4; ++i) eye->view->matrix[i * 5] = 1.0f;  // identity rotation
   eye->view->fov = 0.9f;
   eye->view->aspect = 16.0f / 9.0f;
+  if (options().no_camera) eye->view = nullptr;  // --no-camera: the camera holds no view, so its group reads nothing
   fg_static_eye = eye;
   fg_static_tables = make_table_vault();
   fg_static_phrases = make_phrase_book();
@@ -723,6 +727,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       w.npcs[0]->a.parts->vitals->hp = 0;
       w.npcs[0]->a.flags = static_cast<std::uint8_t>(w.npcs[0]->a.flags | (1u << FG::kActorDeadBit));
     }
+    // --hit-foe-at F: the player strikes the hostile actor (--foe-actor): its health down a tenth, its last hit the
+    // player's (the barks' cases).
+    if (const fakegame::Options& o = fakegame::options();
+        o.hit_foe_at != 0 && frame->frame == o.hit_foe_at && w.player != nullptr && o.foe_actor != 0 &&
+        o.foe_actor <= w.npcs.size()) {
+      FG::Actor* foe = w.npcs[o.foe_actor - 1];
+      foe->a.parts->vitals->hp -= foe->a.parts->vitals->max_hp / 10;
+      foe->a.last_hit_by = w.player->a.handle;
+      fakegame::status("foe_hit frame=%llu actor=%u", static_cast<unsigned long long>(frame->frame), o.foe_actor);
+    }
     // --block-at-s: the player crosses into another block.
     if (w.player != nullptr && crossed(fakegame::options().block_at_s)) w.player->a.block_id = 0x0A1C0000u;
     // The tour's world (--menu-from-s and the rest; program.hpp).
@@ -749,10 +763,65 @@ void FG::ClockTask::run(const FrameInfo* frame) {
       // --level-at-s: a level gained: the sheet's level one more, the most of the focus ten more.
       if (w.player != nullptr && crossed(t.level_at_s)) {
         if (auto* ledger = static_cast<SaveLedgerImp*>(fg_static_save_ledger); ledger != nullptr && ledger->f.hero != nullptr) {
-          ++ledger->f.hero->h.level;
+          ledger->f.hero->h.level += t.level_both ? 2 : 1;
         }
         w.player->a.parts->vitals->max_fp += 10;
+        if (t.level_both) w.player->a.parts->vitals->max_stamina += 8;
         w.levelled = true;
+      }
+      // --summon-span, --invader-span: the near characters' types, and the roster's list of summons.
+      if (!t.summon_span.empty() || !t.invader_span.empty()) {
+        const auto in = [&](const std::vector<std::uint32_t>& span) {
+          return span.size() == 2 && w.world_s >= static_cast<float>(span[0]) && w.world_s < static_cast<float>(span[1]);
+        };
+        for (std::size_t i = 0; i < w.npcs.size(); ++i) w.npcs[i]->a.chr_type = 5;
+        const bool summoned = in(t.summon_span) && w.npcs.size() > 5;
+        if (summoned) w.npcs[5]->a.chr_type = 19;
+        if (in(t.invader_span) && w.npcs.size() > 6) w.npcs[6]->a.chr_type = 8;
+        if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster); roster != nullptr && roster->f.summons != nullptr) {
+          roster->f.summons[0] = summoned ? w.npcs[5]->a.handle : 0;
+          roster->f.summon_count = summoned ? 1 : 0;
+        }
+      }
+      // --camera-follow: the camera's own transform, behind the player and looking at it.
+      if (t.camera_follow && w.player != nullptr) {
+        const auto part = [&](const std::vector<std::uint32_t>& span) {  // how far through the span: 0 to 1
+          if (span.size() != 2 || span[1] <= span[0]) return -1.0f;
+          const float x = (w.world_s - static_cast<float>(span[0])) / static_cast<float>(span[1] - span[0]);
+          return x < 0.0f ? -1.0f : std::min(x, 1.0f);
+        };
+        float heading = 0.4f, pitch = 0.0f;
+        if (const float x = part(t.cam_turn); x >= 0.0f) heading += x * 2.2f * fakegame::kPi;
+        if (const float x = part(t.cam_look); x >= 0.0f && x < 1.0f) {
+          pitch = x < 1.0f / 3 ? 1.8f * x : x < 2.0f / 3 ? 0.6f - 3.6f * (x - 1.0f / 3) : -0.6f + 1.8f * (x - 2.0f / 3);
+        }
+        if (auto* eye = static_cast<FG::EyeRigImp*>(fg_static_eye); eye != nullptr && eye->view != nullptr) {
+          const float* pp = w.player->a.parts->motion->pos;
+          const float fx = std::sin(heading) * std::cos(pitch), fy = std::sin(pitch);
+          const float fz = std::cos(heading) * std::cos(pitch);
+          const float rx = std::cos(heading), ry = 0.0f, rz = -std::sin(heading);
+          const float m[16] = {rx, ry, rz, 0, fy * rz - fz * ry, fz * rx - fx * rz, fx * ry - fy * rx, 0, fx, fy, fz, 0,
+                               pp[0] - 5 * fx, pp[1] + 1.5f - 5 * fy, pp[2] - 5 * fz, 1};
+          std::memcpy(eye->view->matrix, m, sizeof m);
+        }
+      }
+      // --wide-leads: the same states again where the game was seen to keep them (program.hpp).
+      if (t.wide_leads) {
+        const auto put = [](void* object, std::size_t at, std::uint32_t value) {
+          std::memcpy(static_cast<char*>(object) + at, &value, sizeof value);
+        };
+        std::uint32_t kind = 0;
+        for (std::size_t i = 0; i + 1 < t.menu_spans.size(); i += 2) {
+          if (w.world_s >= static_cast<float>(t.menu_spans[i]) && w.world_s < static_cast<float>(t.menu_spans[i + 1])) {
+            kind = i / 2 < t.menu_kinds.size() ? t.menu_kinds[i / 2] : 1;
+          }
+        }
+        if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) put(menu, 0x1C, kind);
+        if (auto* veil = static_cast<FG::VeilKeeperImp*>(fg_get_veil())) put(veil, 0x44, veil->load_counter);
+        if (w.player != nullptr) {
+          put(w.player, 0x790, w.player->p.mount_state != 0 ? 1 : 0);
+          put(w.player, 0x538, w.player->a.parts->vitals->hp == 0 ? 1u << 28 : 0);
+        }
       }
       // --travels: the other place, the first, the other, ... in turn.
       for (std::size_t i = 0; i < t.travels.size(); ++i) {

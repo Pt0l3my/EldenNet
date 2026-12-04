@@ -146,12 +146,14 @@ class StubPager final : public Pager {
 };
 
 // A system message (cache-marked) and a user message holding the recap's lines, one per line; or the refusal it was
-// given. The estimate is NPC §7.1's formula on the bytes.
+// given. The estimate is NPC §7.1's formula on the bytes. The last render's block 6 history is kept for the tests.
 class StubPrompt final : public PromptRenderer {
  public:
   std::optional<PromptRefusal> refuse;  // set it to make every render fail so
+  mutable std::vector<Turn> history;     // the last context's `history` (block 6's turns)
 
   [[nodiscard]] proto::Expected<RenderedPrompt, PromptError> render(const DialogueContext& context) const override {
+    history.assign(context.history.begin(), context.history.end());
     if (refuse) return proto::Unexpected{PromptError{*refuse, "the stub was told to refuse"}};
     std::string recap;
     for (const std::string& line : context.recap) {

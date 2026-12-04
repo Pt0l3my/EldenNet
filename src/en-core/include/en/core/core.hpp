@@ -35,6 +35,7 @@
 
 #include "en/augur/augur.hpp"
 #include "en/augur/bus.hpp"
+#include "en/core/barks.hpp"
 #include "en/core/behaviour.hpp"
 #include "en/core/content.hpp"
 #include "en/core/conversation.hpp"
@@ -44,8 +45,12 @@
 #include "en/core/knowledge.hpp"
 #include "en/core/lived.hpp"
 #include "en/core/memory_job.hpp"
+#include "en/core/own_lines.hpp"
 #include "en/core/predicates.hpp"
+#include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
+#include "en/core/triggers.hpp"
+#include "en/core/who.hpp"
 #include "en/proto/command.hpp"
 #include "en/proto/lifecycle.hpp"
 #include "en/proto/llm.hpp"
@@ -187,7 +192,9 @@ struct Change {
 [[nodiscard]] const char* to_string(Change::What w) noexcept;
 
 struct Outputs {
-  std::vector<proto::GameCommand> game;  // C4: SetTracked{} when the gate closes and when a world is left (§5.2, §9)
+  // C4: SetTracked{} when the gate closes and when a world is left (§5.2, §9); and the speakers of the lines a label
+  // may show (v0.4), at most eight, whenever they change, so that the render feed carries their heads (ARCH §7.4).
+  std::vector<proto::GameCommand> game;
   bool ai_allowed = false;               // C15: network calls allowed (the gate open, and L2 or above)
   State state;
   std::vector<Change> changes;
@@ -205,13 +212,18 @@ struct Outputs {
   std::optional<EndReason> ended;  // a conversation ended on this step
   // C8: the requests for the store, in order (store_path.hpp). Chat text and the file's key: never logged.
   std::vector<proto::DbRequest> db;
+  // The bark scheduler's notes of the step (barks.hpp; v0.4): each line admitted, shown or dropped, with its text, so
+  // never for a log file, a recording or a numbers-only report (PV rules). The scenarios and the eval read them.
+  std::vector<BarkNote> barks;
 };
 
-// What en-core supplies Augur (ARCH §8.1). The Tarnished classifies as Player; a character bound to a persona of the
-// loaded content (identity.hpp) as that persona, at the stage the knowledge's view gives it; every other character as
-// Mute until cards and character profiles exist (v0.4). A persona may perceive while it is conscious at its active
-// stage and that stage does not mute it (MEM §1.2; Augur checks it is alive). The predicates are v0.1's
-// (predicates.hpp); the seed root is 0 until the store's playthrough key exists.
+// What en-core supplies Augur (ARCH §8.1). The Tarnished classifies as Player; every other character by who.hpp's
+// resolution (since v0.4): a persona of the loaded content as that persona, at the stage the knowledge's view gives
+// it, its chat off where speech.toml or a built-in rule takes its voice; a card as that card with its variant; anything
+// else as Mute (character profiles come with slice 6). A persona may perceive while it is conscious at its active
+// stage, that stage does not mute it, and speech.toml lets it be perceived and remember (MEM §1.2; Augur checks it is
+// alive); cards never do, so they never enter an audience. The predicates are v0.1's (predicates.hpp); the seed root
+// is 0 until the store's playthrough key exists.
 class AugurView final : public augur::AugurCtx {
  public:
   explicit AugurView(const Predicates& predicates) : predicates_(predicates) {}
@@ -223,10 +235,14 @@ class AugurView final : public augur::AugurCtx {
   [[nodiscard]] std::uint64_t rng(augur::EventId ev, std::uint32_t salt) const override;
 
   std::optional<proto::ChrHandle> player;  // the Tarnished's handle at the last snapshot
+  proto::Boss boss;                         // the boss bars at the last snapshot (built-in rule (a))
   PredicateFacts facts;
   std::uint64_t seed_root = 0;
   const Directory* directory = nullptr;  // the loaded content's personas; none before a load
   const KnowledgeView* known = nullptr;  // each persona's active stage
+  const Identity* identity = nullptr;    // who may speak (who.hpp); not loaded before a load
+  IdCache* cache = nullptr;              // its cache, the core's
+  std::string build;                     // the game build's key, for the checks record ("" before it is known)
 
  private:
   [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
@@ -323,6 +339,21 @@ class Core {
   // and its key answered.
   std::optional<std::string> set_behaviour(const Behaviour& b);
   [[nodiscard]] const Behaviour& behaviour() const noexcept { return behaviour_; }
+  // Who may speak (who.hpp; v0.4): built with the content (its errors refuse the pack), and its cache, cleared on
+  // loading, at the title and at every load. The game build's key (gal/builds.toml's, "2.7.2.0-ww") chooses the checks
+  // record; before the shell gives it, every check is unknown.
+  [[nodiscard]] const Identity& identity() const noexcept { return identity_; }
+  [[nodiscard]] const IdCache& id_cache() const noexcept { return id_cache_; }
+  void set_game_build(std::string key);
+  [[nodiscard]] const std::string& game_build() const noexcept { return view_.build; }
+  // Own-initiative lines (barks.hpp; v0.4 slice 2): the triggers loaded with the content (their errors refuse the pack)
+  // and the scheduler, stepped on every step after the conversation; its lines are in Outputs::ui's barks, its K
+  // NpcSaid events in Outputs::events with their audiences, its notes in Outputs::barks. Every line, request, ring and
+  // key goes on loading, at the title and at a content load; the generic keys at the Tarnished's death. The seed root
+  // of line choice is 0 in game; the scenarios set theirs (NPC §9.6).
+  [[nodiscard]] const Triggers& triggers() const noexcept { return triggers_; }
+  [[nodiscard]] const Barks& barks() const noexcept { return barks_; }
+  void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
 
  private:
   void on_flags(const proto::WorldSnapshot& s);
@@ -334,12 +365,25 @@ class Core {
   void set_level(Level to, Mono at, Outputs& out);
   void raise_banner(BannerReason r, Mono at, Outputs& out);
   void track_none(Outputs& out);
+  void track_barks(Outputs& out);
   bool ready_for_playthrough(const proto::WorldSnapshot& s) const noexcept;
   void start_playthrough(const proto::WorldSnapshot& s, Outputs& out);
   void settle(Mono at, Outputs& out);
   void run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, Mono now, Outputs& out);
   void climb(Mono at, Outputs& out);
   void run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
+  void run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::LlmEvent* own_llm,
+                 Outputs& out);
+  [[nodiscard]] BarkWorld bark_world(Mono at) const;
+  // A persona's own lines (core_own.cpp; v0.4 slice 4): the host's answers, the session's record, the NpcSaid.
+  [[nodiscard]] std::size_t persona_stage(std::size_t persona) const;
+  [[nodiscard]] StageHold stage_hold(std::size_t persona) const;
+  [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
+  [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
+  [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
+  [[nodiscard]] OwnHost own_host() const;
+  void speak_record(const std::vector<augur::Event>& events);
+  void own_said(const OwnSaid& s, Outputs& out);
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
@@ -365,6 +409,7 @@ class Core {
   std::string banner_detail_;
   bool paused_multiplayer_ = false;  // the gate closed in a world for a session reason
   bool tracked_none_sent_ = false;   // one SetTracked{} per step
+  proto::GameCommand::SetTracked tracked_;  // the handles the last SetTracked named
   std::uint16_t groups_tripped_ = 0;  // the groups whose GroupTripped Augur has had, one bit each (once per session)
 
   Predicates predicates_;
@@ -429,6 +474,27 @@ class Core {
   FlagState flags_;
   KnowledgeView known_;
   Behaviour behaviour_;
+
+  // Who may speak (v0.4).
+  Identity identity_;
+  IdCache id_cache_;
+  std::uint32_t content_gen_ = 0;  // +1 at every load: the cache's key
+  Triggers triggers_;
+  Barks barks_;
+  // Speaking up (v0.4 slice 4; speak.hpp): this session's record of what the motive reads, for while the store is not
+  // open (its facts answer while it is), by persona id; the journey's first flag frame; the "Forget this NPC"s.
+  struct SpeakSeen {
+    std::map<std::string, proto::Pt> stage_pt;  // the latest StageChanged{P, to: S} by stage id
+    std::optional<proto::Pt> talk_end_pt;       // P's latest NativeTalkEnded
+    std::map<std::string, proto::Pt> spoke;     // spoke_pt
+  };
+  struct JourneyFrame {
+    proto::Pt pt = 0;
+    bool at_start = false;  // under 60 s of play, or the NG+ transition
+  };
+  std::map<std::string, SpeakSeen, std::less<>> speak_seen_;
+  std::optional<JourneyFrame> journey_frame_;
+  std::map<std::string, proto::Pt, std::less<>> forgot_;
 };
 
 }  // namespace en::core

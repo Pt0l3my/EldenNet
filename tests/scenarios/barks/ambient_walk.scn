@@ -1,0 +1,41 @@
+# A walk past camps (NPC §9.6's ambient_walk; DESIGN C6; O14, O44), in the core mode: ten minutes along a road past six
+# camps of two castle soldiers, each 12 m off it, with S8's sleep signal for the card verified by the scenario's own ci:
+# record and every soldier read awake. Idle remarks come at most two a minute (idle_max), and none while a raider of
+# another card is engaged within 25 m. Our own road, camps and numbers.
+route ambient-walk
+mode core
+seeds 5
+step 250
+end 600000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+card vulgar_militia verified
+card vulgar_militia scripted=none
+check s8.sleep.card:godrick_soldier
+
+at 0      spawn player hp=1000/1000 pos=0,0,0
+at 0      place 61001
+at 0      move player to=600,0,0 over=600000
+at 0      spawn camp0a card=godrick_soldier team=1 pos=50,0,12 hp=500/500 asleep=false
+at 0      spawn camp0b card=godrick_soldier team=1 pos=54,0,14 hp=500/500 asleep=false
+at 0      spawn camp1a card=godrick_soldier team=1 pos=150,0,12 hp=500/500 asleep=false
+at 0      spawn camp1b card=godrick_soldier team=1 pos=154,0,14 hp=500/500 asleep=false
+at 0      spawn camp2a card=godrick_soldier team=1 pos=250,0,12 hp=500/500 asleep=false
+at 0      spawn camp2b card=godrick_soldier team=1 pos=254,0,14 hp=500/500 asleep=false
+at 0      spawn camp3a card=godrick_soldier team=1 pos=350,0,12 hp=500/500 asleep=false
+at 0      spawn camp3b card=godrick_soldier team=1 pos=354,0,14 hp=500/500 asleep=false
+at 0      spawn camp4a card=godrick_soldier team=1 pos=450,0,12 hp=500/500 asleep=false
+at 0      spawn camp4b card=godrick_soldier team=1 pos=454,0,14 hp=500/500 asleep=false
+at 0      spawn camp5a card=godrick_soldier team=1 pos=550,0,12 hp=500/500 asleep=false
+at 0      spawn camp5b card=godrick_soldier team=1 pos=554,0,14 hp=500/500 asleep=false
+at 0      spawn raider card=vulgar_militia team=6 pos=362,0,4 hp=300/300 asleep=false
+at 356000 hit player -> raider dmg=20
+at 358000 hit raider -> player dmg=20
+at 362000 kill raider by=player
+
+expect event Engaged subject=raider
+expect line trigger=idle count 4..40
+expect lines window 60000 max 2 class=ambient
+expect no line class=ambient within 355500..362000
+expect no line speaker=raider trigger=idle
+expect lines expiry

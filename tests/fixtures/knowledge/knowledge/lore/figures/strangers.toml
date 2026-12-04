@@ -1,0 +1,16 @@
+# Invented fixture lore (tests only, never shipped): what others say of the fixture persona. It is `about` that
+# persona, which therefore never links it (KN2).
+schema = 1
+
+[[entry]]
+id      = "lore.figures.strangers.waiting_stranger"
+when    = ["true"]
+spoiler = 0
+topics  = ["stranger", "waiting", "road"]
+about   = "test_stake"
+content = "base"
+note    = "A fixture: the stranger's own account is its persona's."
+src     = ["lore-note:test.strangers"]
+drafted = "hand"
+review  = "fixture"
+text    = "A stranger has waited by the castle road since the last rains, and asks every traveller the same question."

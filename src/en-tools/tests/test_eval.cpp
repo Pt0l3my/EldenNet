@@ -263,7 +263,7 @@ TEST_CASE("eval: the pilot at two states, his prompt grounded by each; a wrong s
   }
   auto stale = run_eval(*scenario, EvalLlm::Mock);
   REQUIRE(stale.has_value());
-  REQUIRE(stale->failed.size() == 2);
+  REQUIRE(stale->failed.size() == 3);  // the star's line, and the castle's and the general's in two parts
   CHECK(stale->failed[0].find("the prompt lacks prompt_has[0]") != std::string::npos);
   for (const std::string& f : stale->failed) CHECK(f.find("sky") == std::string::npos);
   // A state that does not exist is the scenario's error.

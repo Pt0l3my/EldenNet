@@ -187,7 +187,16 @@ void Augur::evaluate(const Observations& obs, Mono now, const AugurCtx& ctx, std
           break;
       }
       if (st == nullptr) continue;
-      if (auto f = detect(r.detect, r.debounce_ms, *st, s.t, s.value)) {
+      const DetectorSpec* spec = &r.detect;
+      DetectorSpec ranged;
+      if (r.detect.talk_range) {
+        // CameNear's radius is the player's range.talk_m, re-armed that far plus rearm_add_m (DESIGN §6.5).
+        ranged = r.detect;
+        ranged.value = world_.tuning().talk_m;
+        ranged.rearm = ranged.value + r.detect.rearm;
+        spec = &ranged;
+      }
+      if (auto f = detect(*spec, r.debounce_ms, *st, s.t, s.value)) {
         p.fire = *f;
         ++stats_.fires;
         fires.push_back(p);
@@ -403,11 +412,12 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     }
     case PayloadId::AllyDied: {
       if (tr == nullptr) return false;
-      // Live witnesses on its side within 20 m: the same live team (no cards yet; the Tarnished's side holds no
-      // character until S7).
+      // Live witnesses on its side within 20 m: the same card, or the same live team for a character that is no card
+      // (the Tarnished's side holds no character until S7).
+      const SideId side = WorldModel::side_of(*tr);
       std::vector<std::pair<float, ChrHandle>> near;
       for (const Tracker& w : world_.trackers()) {
-        if (!w.present || w.handle == tr->handle || w.chr.dead || w.chr.team != tr->chr.team) continue;
+        if (!w.present || w.handle == tr->handle || w.chr.dead || WorldModel::side_of(w) != side) continue;
         const float d = dist3(w.chr.pos, tr->chr.pos);
         if (d <= kWitnessM) near.emplace_back(d, w.handle);
       }
@@ -418,7 +428,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       std::sort(near.begin(), near.end());
       AllyDied e;
       e.victim = ActorRef::of(tr->subject, tr->handle);
-      e.side = SideId{SideId::Kind::Team, tr->chr.team};
+      e.side = side;
       for (std::size_t i = 0; i < near.size() && i < kMaxAudience; ++i) e.witnesses.push_back(near[i].second);
       ev.kind = std::move(e);
       break;
@@ -485,6 +495,23 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       if (by_player) ev.object = ActorRef::player();
       break;
     }
+    case PayloadId::IdleNear:
+      // A card's idle check (world.hpp's idle_due): the scheduler's gates hold its remark (NPC §9.4; O44).
+      if (tr == nullptr || tr->subject.kind != Subject::Kind::Card) return false;
+      ev.kind = IdleNear{ActorRef::of(tr->subject, tr->handle)};
+      break;
+    case PayloadId::CameNear:
+      // The persona and the Tarnished within range.talk_m for 1 s (DESIGN §6.5); the Tarnished is never concealed
+      // until S7 and S8 verify crouching and invisibility (world.hpp's concealed_from), so it never waits yet.
+      if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      if (world_.concealed_from(ActorRef::of(tr->subject, tr->handle))) return false;
+      ev.kind = CameNear{ActorRef::of(tr->subject, tr->handle), ActorRef::player()};
+      break;
+    case PayloadId::AutonomyTick:
+      // A persona's phase second within range.talk_m (world.hpp's autonomy_due): the scheduler's gates decide.
+      if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
+      ev.kind = AutonomyTick{ActorRef::of(tr->subject, tr->handle)};
+      break;
     case PayloadId::KilledNear: {
       // The Tarnished killed a character that is not a persona, and personas witnessed it within 20 m.
       if (tr == nullptr || tr->subject.kind == Subject::Kind::Persona || !pl.ever || !tr->chr.last_hit_by ||

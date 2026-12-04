@@ -225,6 +225,17 @@ cmake --build build-cl
   Browser view page, whose code the fake game's report names (`pairing=`); the tests' browser pairs as that device on
   127.0.0.2 (`browser.pair`) and is refused EldenNet's sensitive commands and settings, the editor's save and reset
   among them (the owner's O112 (b): the player's notes are written on the PC alone).
+  `launcher-eldennet-graceui-barks` is v0.4's own-initiative lines in the DLL (S13.2.a): the probe DLL in the tests'
+  realm, a calm world, the fake game's third character (its invented row 81300, 10 m away) on a hostile team
+  (`--foe-actor 3`) and struck by the player at frame 1500 (`--hit-foe-at`), and an overrides folder of the case's own
+  holding the shipped castle soldiers' card matched to row 81300 by a `ci:` record and recorded `scripted = "none"`. Its
+  `engaged` seed is admitted, drawn in the feed at the bottom left (`--grace-probe` on its ink and its name's gold)
+  with a label over the foe (the core tracked it, the render feed carried its head), acknowledged on its first frame
+  (`bark what=shown label=1`), and gone after its 4 s; no line's text reaches the log. `-held` leaves the card's
+  scripted lines `unknown`: nothing is admitted or drawn and nothing is tracked. `-no-camera` gives the camera no view
+  (`--no-camera`): the feed's line alone, no label (`label=0 render=0`). `-online` turns the session online before the
+  hit: dormant, nothing shows, and C4's counters for `bark_live` and `bark_pool` (`status bark_sent=0
+  bark_refused=0`) stay at zero, with no request submitted.
 - **EldenNet's pages** (`src/en-overlay/pages/space.toml`, its JSON beside it and `src/space_data.cpp`, all written by
   `python3 -I tools/pages/build.py`) have four CTest checks of their own: `en_pages_build` (`--check`: the outputs are
   what the source builds), in every build with Python; `en_pages_lint`, GraceUI's own page lint, with
@@ -257,7 +268,9 @@ cmake --build build-cl
 - The clang-cl build's harness has 125 tests with every optional part given (the prefix and 124 cases, 55 of them the
   launcher's, 27 of those eldennet.dll's and ten of these with GraceUI, above, and six the spikes' package's; counted
   on 2026-11-22, after the first conversation's three cases came); 2026-11-23 added the ten S0 cases below and the S0
-  package's nine (`launcher-package-s0-*`, with `--set pkg`). Without GraceUI's parts 110
+  package's nine (`launcher-package-s0-*`, with `--set pkg`), and 2026-11-29 the four of own-initiative lines
+  (`launcher-eldennet-graceui-barks*`, about 40 s each; 161 in all with every optional part given). Without GraceUI's
+  parts 110
   tests run, in about 18 minutes (2026-11-22): 52 of about 2 to 8 s each, and the `gal-*` cases of part 4, 12 to 25 s each, which first write
   gal/ from `probe-exe --derive` on `fakegame.exe` (with the AOB statics' slots, as an in-game round finds them) and
   `tests/fakegame/gal-layout.toml.in` (its offsets checked against `--describe`), then run the fake game with

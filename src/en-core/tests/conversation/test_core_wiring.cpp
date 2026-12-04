@@ -148,7 +148,9 @@ TEST_CASE("the built-in content loads in the game's realm: the pilot's lead row 
   CHECK(core.directory().size() == 2);
   CHECK(core.directory().index().rows() == 1);
   std::vector<ContentFile> broken = builtin_content();
-  broken[0].text += "\nunknown_key = 1\n";
+  for (ContentFile& f : broken) {
+    if (f.path == "identity/personas.toml") f.text += "\nunknown_key = 1\n";  // the index: always read
+  }
   CHECK_FALSE(core.load_content(broken, Realm::Game).empty());
   CHECK(core.directory().size() == 2);  // the old content stays
 }

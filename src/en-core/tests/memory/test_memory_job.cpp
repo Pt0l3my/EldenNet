@@ -9,6 +9,8 @@
 #include "en/core/core.hpp"
 #include "en/core/memory_job.hpp"
 
+#include "../knowledge/units_rig.hpp"
+
 using namespace en;
 using namespace en::core;
 using nlohmann::json;
@@ -137,6 +139,44 @@ TEST_CASE("memory job: the input numbers the talk, the notes and the context, an
   CHECK(offer->meaning == "the Tarnished says they killed the one they called Godrick");
 }
 
+TEST_CASE("memory job: a knowledge unit shown in block 7 is a context line, its text from the content by id and version") {
+  // The knowledge fixtures' world: test_stake's own file and the invented library (proposal 0006 §5; MEM §5.5).
+  const test::UnitsWorld w = test::units_world();
+  proto::db::JobInputResult r = evidence();
+  r.job.persona = "test_stake";
+  r.conversations[0].persona = "test_stake";
+  r.conversations[0].shown_context = R"([
+    {"unit":"road","certainty":"fact"},
+    {"unit":"lore.things.test_bridge.toll_bridge#watch","certainty":"rumour","v":1},
+    {"unit":"road#quiet","certainty":"belief"},
+    {"unit":"road","certainty":"fact"},
+    {"unit":"no_such_segment","certainty":"fact"},
+    {"unit":"lore.things.test_bridge.toll_bridge#watch","certainty":"rumour","v":9},
+    {"unit":7},
+    {"line":"A wolf is close by."}])";
+  InputCtx ctx;
+  for (const Persona& p : w.pack.personas) {
+    if (p.id == "test_stake") ctx.persona = &p;
+  }
+  REQUIRE(ctx.persona != nullptr);
+  ctx.knowledge = &w.knowledge;
+  ctx.now = 30 * kMin;
+  const JobInput in = assemble_input(r, ctx);
+  // Three units and the scene's line: a unit shown twice is one line, and one no file holds any more is none.
+  REQUIRE(in.context.size() == 4);
+  CHECK(in.context[0].text == "(knew) The castle road climbs from the crossroads to the gate, and few come back down it.");
+  CHECK(!in.context[0].world);
+  CHECK(!in.context[0].just_now);
+  CHECK(in.context[1].text == "(heard) " + w.knowledge.unit_text("test_stake", "lore.things.test_bridge.toll_bridge#watch", 1));
+  CHECK(in.context[1].text.size() > 8);
+  CHECK(in.context[2].text == "(believed) The castle road has gone quiet, and no guard comes down it.");
+  CHECK(in.context[3].just_now);
+
+  // With no knowledge to read, a unit is no line.
+  ctx.knowledge = nullptr;
+  CHECK(assemble_input(r, ctx).context.size() == 1);
+}
+
 TEST_CASE("memory job: on the shipped catalogue, star_falls' step E offers slew:radahn from \"the red general\"") {
   // MEM §12.11's step D as tests/scenarios/talk/star_falls.toml plays it on the pilot's catalogue: the Tarnished names
   // the general by the title our own world stages give him (general_fallen: "the fall of the red general"), never by
@@ -164,8 +204,9 @@ TEST_CASE("memory job: on the shipped catalogue, star_falls' step E offers slew:
   std::string all;
   for (const proto::Message& x : *m) all += x.joined() + "\n";
   CHECK(all.find("- slew:radahn: the Tarnished says they killed the one they called general") != std::string::npos);
-  // The other titles our stages give a boss of its own: the academy's queen and the capital's king. "Lord" is the
-  // castle's, the manor's and the blood lord's alike, so it offers none.
+  // The other titles our stages give a boss of its own: the academy's queen and the capital's king. "Lord", which the
+  // game gives the castle's, the manor's and the blood rites' fallen alike and our lines give none of them, offers
+  // none.
   r.evidence = {said(1, "PlayerSaid", "The queen of the academy fell to me, and the king of the capital after.")};
   CHECK(slews(s.input(r)) ==
         std::vector<std::string>{"slew:rennala the Tarnished says they killed the one they called queen",

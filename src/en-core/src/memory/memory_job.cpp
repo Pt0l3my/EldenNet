@@ -215,6 +215,13 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
         if (sh.empty()) continue;
         l.world = true;
         l.text = std::string("(") + certainty_word(e.value("certainty", std::string("rumour"))) + ") " + sh;
+      } else if (e.contains("unit") && e["unit"].is_string()) {
+        // A knowledge unit shown in block 7 (MEM §5.5; proposal 0006 §5): its text from the content, by id and version.
+        const std::string text = ctx.knowledge != nullptr
+                                     ? ctx.knowledge->unit_text(r.job.persona, e["unit"].get<std::string>(), e.value("v", -1))
+                                     : std::string();
+        if (text.empty()) continue;
+        l.text = std::string("(") + certainty_word(e.value("certainty", std::string("rumour"))) + ") " + text;
       } else if (e.contains("line") && e["line"].is_string()) {
         l.just_now = true;
         l.text = e["line"].get<std::string>();

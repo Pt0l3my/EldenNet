@@ -45,6 +45,8 @@ struct Session {
   Mono t = 0;
   std::array<float, 3> kale_at{12, 0, 0};
   std::vector<augur::Event> events;
+  std::vector<ContentFile> content = pilot_content();
+  std::vector<proto::Chr> extra;  // more characters in every snapshot
 
   Outputs feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
@@ -61,6 +63,7 @@ struct Session {
       s.ui.subtitles_on = true;
       (void)s.chars.try_push_back(npc(0x500, 81100, {2, 0, 0}));  // the Lantern-Keeper
       (void)s.chars.try_push_back(npc(0x600, 81200, kale_at));    // the pilot
+      for (const proto::Chr& c : extra) (void)s.chars.try_push_back(c);
       const Outputs o = feed(in(s));
       if (o.ui.page && o.ui.page->kind == proto::PageKind::Speech) {
         t += 10;
@@ -70,7 +73,7 @@ struct Session {
   }
   // A whole line and its reply, committed on display.
   void talk() {
-    REQUIRE(core.load_content(pilot_content(), Realm::Eval).empty());
+    REQUIRE(core.load_content(content, Realm::Eval).empty());
     (void)feed(in(data_ready()));
     (void)feed(CoreInput{proto::NetHealth{true}});
     (void)feed(in(playthrough_ready()));
@@ -187,4 +190,30 @@ TEST_CASE("audiences: before any content load every character is Mute, and no au
       CHECK(augur::audience_size(e) == 0);
     }
   }
+}
+
+TEST_CASE("audiences: a card beside the talk is classified as its card and never enters an audience (v0.4)") {
+  Session s;
+  // A castle soldier 3 m off, its range verified by a ci: record (the eval's realm alone), on the Tarnished's team.
+  const std::string path = "archetypes/godrick_soldier.toml";
+  std::string card;
+  for (const ContentFile& f : builtin_content()) {
+    if (f.path == path) card = f.text;
+  }
+  const std::size_t at = card.find("verified = false, evidence = []");
+  REQUIRE(at != std::string::npos);
+  card.replace(at, 31, "verified = true, evidence = [\"ci: a fixture\"]");
+  s.content.push_back(ContentFile{path, card, ContentOrigin::Override});
+  s.extra.push_back(npc(0x700, 43110100, {3, 0, 0}));
+  s.talk();
+  const auto said = s.of<augur::PlayerSaid>();
+  REQUIRE(said.size() == 1);
+  CHECK(s.heard(said[0]) ==
+        std::map<std::string, proto::How>{{"lantern_keeper", proto::How::Direct}, {"kale", proto::How::Overheard}});
+  for (const augur::Event& e : s.events) {
+    CHECK(e.audience.size() <= 2);  // the two personas at most: the card is no one's audience
+  }
+  const Resolved r = s.core.identity().resolve_now(npc(0x700, 43110100, {3, 0, 0}), {}, "");
+  REQUIRE(std::holds_alternative<Target::Card>(r.target.v));
+  CHECK(s.core.identity().cards().cards[std::get<Target::Card>(r.target.v).index].id == "godrick_soldier");
 }

@@ -1,0 +1,7 @@
+{# Block 11 for an own-initiative line (NPC §7.8; DESIGN §8.9): the persona speaks unasked, so this task replaces
+   blocks 10 and 11. The motive line is ours and fixed, set by code (unasked.hpp), as is the addressee; the model
+   never picks either. At most 120 tokens over every motive, stage beckon and subject (lint W5). #}
+[ user ]
+Your turn, unasked:
+{{ unasked.motive_line }}
+Say one line{{ unasked.to_whom }}, as {{ name }}, in {{ possessive }} own voice, in at most {{ unasked.words }} words. If the moment calls for silence, answer with a single full stop.

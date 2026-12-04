@@ -1,0 +1,8 @@
+# The game's own coined words (NPC §4.4 rule 5; §9.5 validation step 8; O161): fingerprints only, never the words. A
+# fingerprint is SHA-256, in 64 lower-case hex digits, of "eldennet.signature.v1:" followed by one word normalised as
+# the safety list's words are (src/en-core/include/en/core/speech_lint.hpp). No seed, card field or generated line may
+# hold a word whose fingerprint is here. This file ships with no entries: filling it is a step for the owner, on their
+# own PC, with `eldennet-engine lexicon fingerprint --signature` (README.md), which writes the words nowhere.
+format = 1
+
+words = []

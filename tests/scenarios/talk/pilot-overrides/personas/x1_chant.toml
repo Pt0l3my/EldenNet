@@ -32,10 +32,6 @@ deflection = "Answers an unwelcome question with a refrain about the bell."
 openers = []
 tics = [ { text = "Ring once for the lost", max_per_conversation = 2 } ]
 
-[knowledge]
-always = []
-topics = []
-
 [seed]                                    # shown directly, never prompted (NPC §9.5)
 greet  = ["Walker on the road, walker by the bell.", "Ring once for the lost.", "Come, the shrine is open."]
 beckon = ["Walker, come by the bell.", "Kneel a moment, walker.", "The bell would have a word."]

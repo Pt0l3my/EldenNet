@@ -1,6 +1,7 @@
 # en-overlay: EldenNet's display layer through GraceUI (part 12; ARCH §2.2, §2.3; GraceUI G15, D131 to D156). Two parts:
 # - portable, in every build (tested on Linux too): the F11 view's lines (view.hpp), the world-state claims
-#   (world.hpp), the conversation's surfaces laid out as draw lists (surfaces.hpp) and EldenNet's space (space.hpp:
+#   (world.hpp), the conversation's surfaces laid out as draw lists (surfaces.hpp), the feed and the labels
+#   (barks.hpp) and EldenNet's space (space.hpp:
 #   its pages, generated from pages/space.toml into src/space_data.cpp by tools/pages/build.py, its topics and its one
 #   command path; characters.hpp, the Characters pages and the profile editor; docs.hpp, Docs' documents, converted from
 #   docs/ into src/docs_data.cpp by tools/docs/build.py; workshop.hpp, Tools › Workshop), on en-proto, nlohmann/json
@@ -11,6 +12,7 @@
 set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/world.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/space.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/space_data.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/choice.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/docs_data.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp)
 if(WIN32)
@@ -62,7 +64,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_world.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_space.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_characters.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp)
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_barks.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/alloc_count.cpp)
   if(WIN32)
     list(APPEND EN_OVERLAY_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/fake_grace.cpp
       ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_overlay.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_chat.cpp)
