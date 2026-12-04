@@ -3119,8 +3119,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     B7, the Tarnished's own ground and the small beasts (six entries, 14 units, four at spoiler 1, linked by nobody
     yet), built the same day (feat/lore 154b576, merged at 12d54e9; WHY§906, §907). The owner then gave the review of
     descriptions to Lore (O194; WHY§908), and Lore reviewed B7 so, with KN11, the alias lint (feat/lore 95c44d5,
-    merged at ed689a1; WHY§909): thirty-nine entries and both NPC files, all reviewed. One doubt is with Lore: whether
-    vermin's singing bats are the game's (beasts/vermin#bats).
+    merged at ed689a1; WHY§909): thirty-nine entries and both NPC files, all reviewed. The one doubt, vermin's singing
+    bats, Lore settled the same day: the line now says only what is heard (feat/lore a94b546, merged at e9bef1f), and
+    its research note keeps a fallback to spoiler 1 if a run in game shows the singers only in later regions.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
