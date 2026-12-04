@@ -6239,8 +6239,8 @@ def check_read_camera(result):
     seek = d.get("camera_seek") or {"camera_candidates": []}
     rows = [c for c in seek["camera_candidates"] if not c["own"] and c["via_word"] == 0x8 and c["offset"] == 0 and
             not c["columns"] and not c["inverse"]]
-    need(len(seek["camera_candidates"]) == 1 and len(rows) == 1 and seek.get("searches", 0) >= 3 and
-         seek.get("seek_looks", 0) >= 150,
+    need(len(seek["camera_candidates"]) == 1 and len(rows) == 1 and seek.get("searches", 0) >= 2 and
+         25 <= seek.get("seek_looks", 0) <= 40,
          "the camera's candidates: %s (searches %s, looks %s)" % (
              [(c["own"], c["via_word"], c["offset"], c["columns"]) for c in seek["camera_candidates"]],
              seek.get("searches"), seek.get("seek_looks")), failures)
@@ -6249,7 +6249,9 @@ def check_read_camera(result):
                                               "round_minus_by", "rose_by", "fell_by", "swung_by", "moved_by",
                                               "follows_by")}
     looks = c.get("seek_looks", 0)
-    need(looks >= 150 and c.get("shaped") == looks and c.get("near_player") == looks and c.get("towards") == looks and
+    # (Looked at in the camera's four steps alone: some thirty-two seconds.)
+    need(25 <= looks <= 40 and sum(by["seek_looks_by"][:7]) == 0 and sum(by["seek_looks_by"][11:]) == 0 and
+         c.get("shaped") == looks and c.get("near_player") == looks and c.get("towards") == looks and
          c.get("away") == 0 and c.get("cross_plus") == looks and c.get("cross_minus") == 0 and
          c.get("up_level", 0) >= looks - 8 and c.get("still_fractions") == [0x40, 0x44] and
          c.get("still_classes") == [2, 3],

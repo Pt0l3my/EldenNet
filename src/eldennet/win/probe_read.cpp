@@ -787,7 +787,11 @@ class Body final : public en::gal::TaskBody {
     w.near_distance += a.near_distance;
     w.near_rising += a.near_rising;
     if (a.pos) {
-      if (auto* camera = camera_.load(std::memory_order_acquire)) camera->position(*a.pos, quiet_.now_us());
+      // The camera's search has the positions of the camera's four steps alone (the spans after the seventh mark
+      // up to the eleventh): it reads nothing before or after them.
+      if (auto* camera = camera_.load(std::memory_order_acquire); camera != nullptr && span >= 7 && span <= 10) {
+        camera->position(*a.pos, quiet_.now_us());
+      }
       ++w.pos_frames;
       if (world_prev_ok_ && world_prev_span_ == span) {
         ++w.pos_frames_by[span];
