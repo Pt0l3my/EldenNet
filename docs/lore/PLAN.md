@@ -282,4 +282,33 @@ The persona file no longer says what an NPC knows: the knowledge file alone does
 - **Not in M3:** storing `fold_trusted`'s two inputs with the playthrough (part 9). It needs the store, not the
   content schema, so it is its own small slice, **P1**, after K7 and before D1; its files are named to the Engine
   session first.
-- **Next:** K7 (proposal 0008's four memory criteria), then P1, then D1.
+- **Next:** K7 (part 11), then P1, then D1.
+
+## 11. K7 as built (2026-12-04): memory criteria
+
+Proposal 0008, as the owner decided it (O188 to O190): an NPC's own segments may wait on what the NPC remembers of
+the Tarnished.
+
+- **Four terms** in a `when` of a `known` or `self` segment of an NPC's own file: `met >= n`, `attacked >= n`,
+  `beside >= n`, `saw_fall >= n`, with n from 1 to 999. They join the other terms with `&&`, `||`, `!` and brackets.
+  Anywhere else (the library, a `news` segment, a stage of a persona's track, the world files) the file is refused
+  at load, with words that say where such a term may stand.
+- **Read once.** A conversation takes the four counts from the store as it opens and holds them to its last line;
+  an own line reads them as they stand. With no memory to read (memory off, the save's choice unanswered, after
+  Forget, a new journey) every count is 0: the NPC meets a stranger.
+- **Only narrowing.** The lints read every memory term in the unit's favour: where it stands plainly it holds, and
+  where it stands under `!` it fails, so each criterion reads as the most any memory could open. KN5 therefore takes
+  a chain of memory terms alone for no criterion (a unit of spoiler 1 or more still needs a flag, a stage or a piece
+  of news), KN7 counts the `always` units a memory could open together, and the verified-only rule for spoiler 2 or
+  more is untouched, since a memory term reads no flag.
+- **The unlock golden shows both readings.** Each state lists what a stranger finds; a line that starts with `~` is
+  a unit only a memory opens (or another version it gives), as it stands with every term in its favour. The
+  hand-written tables stay a stranger's reading, with such units `shut`.
+- **Fixtures:** the toll-warden's `back_way` (`met >= 2 && !(attacked >= 1)`) and the fixture persona's `fear`
+  (`since('castle_news') && beside >= 1`, a `self` unit of spoiler 1). No shipped file uses a memory term yet.
+- **A limit to know:** the consistency warnings (KN3, KN4) are judged in the favouring reading too, so a part that
+  is open for a stranger while all its versions wait on a memory is not reported as a gap. The golden shows it.
+- **For D1:** MEM §6.5's grammar gains the four terms and where they may stand; MEM §5.4 and NPC §7.3 say the counts
+  are read at a conversation's open. **For the review sheet:** its generator marks such a unit with its condition in
+  words when the first shipped unit uses one.
+- **Next:** P1, then D1.
