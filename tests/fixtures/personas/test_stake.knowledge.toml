@@ -1,0 +1,17 @@
+# The CI fixture persona's knowledge file, at its least (tests only, never shipped): what its stage `castle_news` knew
+# through `knows` before proposal 0006 moved it here. A rig that binds test_stake without the knowledge fixtures loads
+# this as knowledge/npcs/test_stake.toml; the knowledge fixtures hold a fuller file of the same name.
+schema  = 1
+npc     = "test_stake"
+drafted = "hand"
+review  = "fixture"
+
+# Its own stake (MEM §12.2's Own path): from the stage that has the news on, it knows of the castle's fall as its own
+# affair. Naming the stage here is what makes the stage show (proposal 0006 §4.4).
+[[segment]]
+id      = "castle"
+block   = "news"
+by      = "own"
+when    = ["since('castle_news')"]
+news    = "w:castle_fallen"
+spoiler = 1

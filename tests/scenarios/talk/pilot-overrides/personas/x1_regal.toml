@@ -33,10 +33,6 @@ deflection = "Meets an unwelcome question as beneath the dignity of the throne."
 openers = ["Hark"]
 tics = [ { text = "So it was, and so it shall be", max_per_conversation = 1 } ]
 
-[knowledge]
-always = []
-topics = []
-
 [seed]                                    # shown directly, never prompted (NPC §9.5)
 greet  = ["Hark, a guest at my court.", "Approach, wanderer, and mind thy manners.", "The hall is open; enter."]
 beckon = ["Wanderer, attend me a moment.", "Hark, a word with thee.", "Come, the court would speak with thee."]

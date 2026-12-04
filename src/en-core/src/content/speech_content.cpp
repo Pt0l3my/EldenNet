@@ -60,7 +60,7 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
       "private.claims",   "private.seeks",     "private.ties",     "voice.cadence",       "voice.diction",
       "voice.deflection", "voice.tics",        "subjects",         "stirs",               "instructions",
       "address_forms"};
-  constexpr std::array<std::string_view, 6> kStageFacing = {"identity", "where", "mood", "gist", "road", "unlock.text"};
+  constexpr std::array<std::string_view, 5> kStageFacing = {"identity", "where", "mood", "gist", "road"};
   constexpr std::array<std::string_view, 5> kNoQuotes = {"voice.cadence", "voice.diction", "voice.deflection",
                                                          "private.claims", "instructions"};
   constexpr std::array<std::string_view, 7> kEffectFields = {"voice.cadence",      "voice.diction",  "voice.deflection",

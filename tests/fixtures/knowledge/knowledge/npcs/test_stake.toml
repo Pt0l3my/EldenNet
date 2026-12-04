@@ -37,3 +37,13 @@ id    = "hope"
 block = "self"
 when  = ["during('waiting')"]
 text  = "You still hope for word of the one who went up to the castle."
+
+# Its own stake (MEM §12.2's Own path): from the stage that has the news on, it knows of the castle's fall as its own
+# affair. Naming the stage here is what makes the stage show (proposal 0006 §4.4).
+[[segment]]
+id      = "castle"
+block   = "news"
+by      = "own"
+when    = ["since('castle_news')"]
+news    = "w:castle_fallen"
+spoiler = 1

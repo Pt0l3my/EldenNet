@@ -66,13 +66,14 @@ struct Standing {
 
 // The record's fields the dialogue prompt reads, as dotted paths (src/en-core/src/prompt/README.md's table): what
 // Persona::resolved() gives (content.hpp), and nothing else. The stage's fields are the active stage's, inheritance
-// applied. A field joins the list when a block renders it (block 7's `stage.hears` and `stage.knows` with S11.3.c).
-inline constexpr std::array<std::string_view, 24> kRecordFields = {
+// applied. A field joins the list when a block renders it. What the NPC knows is no field of the record: block 7's
+// knowledge lines and block 3's later truths come from its knowledge file (proposal 0006; `knowledge`, `self_lines`).
+inline constexpr std::array<std::string_view, 23> kRecordFields = {
     "register",          "pronouns",          "reply_words_max",     "instructions",   "address_forms",
     "public.role",       "public.summary",    "public.appearance",   "private.personality",
     "private.honesty",   "private.claims",    "private.seeks",       "private.ties",   "voice.cadence",
     "voice.diction",     "voice.deflection",  "voice.openers",       "voice.tics",     "stage.identity",
-    "stage.unlock.text", "stage.road",        "stage.where",         "stage.mood",     "stage.gist",
+    "stage.road",        "stage.where",       "stage.mood",          "stage.gist",
 };
 
 // One knowledge line of block 7: how surely it is held ("fact", "rumour" or "belief": "You know:", "You have heard:",

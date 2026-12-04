@@ -73,8 +73,9 @@ class Directory {
   [[nodiscard]] std::optional<std::size_t> find(std::string_view id) const noexcept;
 
   // NPC §3.2: the last stage in file order whose `when` holds. A `when` v0.1's predicates cannot evaluate (flag(),
-  // boss(), stage() and region() are refused until the catalogue) is Unknown: such a stage is inactive if it unlocks or
-  // shows anything of its own, and active if it only restricts. The base stage's `when` is "true".
+  // boss(), stage() and region() are refused until the catalogue) is Unknown: such a stage is inactive if it shows
+  // anything of its own (PersonaStage::shows: a showing field, or the NPC's knowledge file naming the stage), and
+  // active if it only restricts. The base stage's `when` is "true".
   [[nodiscard]] std::size_t active_stage(std::size_t persona, const Predicates& predicates,
                                          const PredicateFacts& facts) const;
 

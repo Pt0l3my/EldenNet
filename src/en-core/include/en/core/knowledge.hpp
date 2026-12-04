@@ -135,12 +135,11 @@ struct Track {
   std::vector<TrackStep> steps;
 };
 
-// ---- A persona's awareness (MEM §12.2; NPC §3.1), as the record holds it ----
+// ---- A persona's awareness (MEM §12.2; NPC §3.1): a tie, as a `news` segment of its knowledge file gives it ----
 
 struct Tie {
   std::string item;                     // "w:<id>" or "q:<track>"
   std::optional<Certainty> certainty;   // a certainty adds the Tie path; none: prominence and its own line only
-  std::string when;                     // empty: always (Unlock mode, MEM §6.4)
   std::string from;                     // a track tie's earliest step
   std::string line;                     // a world-stage tie's own line
   std::uint8_t spoiler = 0;
@@ -234,15 +233,13 @@ struct KnowledgePersona {
     std::string hears;     // inherited: all | sky | none
     std::string road;      // inherited
     std::string heard;     // its line for other personas' ties (never inherits)
-    std::vector<std::string> knows;  // inherited, replaced when given
   };
   std::vector<StageInfo> stages;
   std::vector<std::string> home;
   struct TieInfo {
     Tie tie;
-    std::optional<std::size_t> when;  // its program; none: always
-    // A `news` segment's tie (proposal 0006 §4.1, by = "tie"): its criteria, any one of which makes it active, each
-    // with the highest spoiler it reads; `when` is then unused.
+    // The `news` segment that gives it (proposal 0006 §4.1, by = "tie"), and its criteria: any one makes it active,
+    // each with the highest spoiler it reads.
     std::string segment;
     std::vector<std::size_t> any;
     std::vector<std::uint8_t> reads;
