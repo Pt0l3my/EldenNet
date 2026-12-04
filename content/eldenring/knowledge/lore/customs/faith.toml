@@ -1,0 +1,22 @@
+# The library: customs / faith (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the
+# research note docs/authoring/lore/customs/faith.md and never from the game's text. Everything here is spoiler 0. What
+# the faith holds is powers/erdtree's and powers/golden_order's; this is how it stands along the roads. Reviewed by
+# Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.faith.churches"
+when    = ["true"]
+spoiler = 0
+topics  = ["church", "chapel", "ruined church"]
+see     = ["lore.powers.erdtree.tree", "lore.places.limgrave.church"]
+src     = ["lore-note:customs.faith.churches"]
+content = "base"
+drafted = "assisted"
+review  = "B8-ways-and-works"
+text    = "Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins."
+
+  [[entry.part]]
+  id      = "priests"
+  topics  = ["priest", "clergy", "preacher"]
+  text    = "Few priests are left. The churches stand empty, and those who still pray do it alone."

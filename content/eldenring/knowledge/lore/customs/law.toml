@@ -1,0 +1,21 @@
+# The library: customs / law (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the research
+# note docs/authoring/lore/customs/law.md and never from the game's text. Everything here is spoiler 0. Who is held in
+# any one of them is not here. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.customs.law.gaols"
+when    = ["true"]
+spoiler = 0
+topics  = ["evergaol", "gaol", "stone ring", "prison"]
+src     = ["lore-note:customs.law.gaols"]
+lexicon = ["Evergaol", "Evergaols"]
+content = "base"
+drafted = "assisted"
+review  = "B8-ways-and-works"
+text    = "An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without end."
+
+  [[entry.part]]
+  id      = "prisoner"
+  topics  = ["prisoner", "step into the ring", "held without end"]
+  text    = "Whoever steps into an Evergaol's ring is drawn inside, to face its prisoner alone."

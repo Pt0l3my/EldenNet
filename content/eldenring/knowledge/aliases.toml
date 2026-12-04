@@ -163,3 +163,16 @@ topic = "burial"
 [[alias]]
 says  = ["falcon"]
 topic = "hawk"
+
+# B8: the land's ways and works.
+[[alias]]
+says  = ["jail"]
+topic = "gaol"
+
+[[alias]]
+says  = ["blacksmith", "smithy"]
+topic = "smith"
+
+[[alias]]
+says  = ["plague", "pestilence"]
+topic = "rot"
