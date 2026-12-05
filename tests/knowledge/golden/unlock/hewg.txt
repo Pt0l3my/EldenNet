@@ -40,10 +40,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -82,6 +78,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -125,10 +125,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -167,6 +163,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -210,10 +210,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -252,6 +248,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -295,10 +295,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -337,6 +333,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -380,10 +380,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -422,6 +418,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -465,10 +465,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -507,6 +503,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -550,10 +550,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -592,6 +588,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -635,10 +635,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -674,6 +670,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -717,10 +717,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -756,6 +752,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -799,10 +799,6 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.peoples.misbegotten.servants
-    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
-known topic fact s0 text lore.peoples.misbegotten.servants#punishment
-    The misbegotten are held to be a punishment made flesh, and are treated so.
 known topic fact s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -841,6 +837,10 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    Your kind is held to be a punishment made flesh, and is treated so.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest

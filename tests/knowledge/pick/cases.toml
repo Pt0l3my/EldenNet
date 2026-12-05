@@ -17,6 +17,14 @@ state  = "fresh"
 region = "limgrave"
 player = ["What is that castle up on the cliffs?"]
 
+# One asked of his own people: the library's lines of them are his from inside, and rank with his own text.
+[[case]]
+name   = "kale_asked_of_his_people"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+player = ["Are you merchants all one people?"]
+
 # An affair newly learned, with no word of the Tarnished's: what is about it comes with the cue's own line.
 [[case]]
 name   = "kale_has_heard_the_castle_fell"

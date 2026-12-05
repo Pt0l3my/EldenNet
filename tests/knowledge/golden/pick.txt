@@ -16,6 +16,18 @@ always  fact    trade
 =2      fact    lore.figures.golden_lineage.godrick#lord
 =2      rumour  lore.places.liurnia.lake_country
 
+== kale_asked_of_his_people: kale at fresh
+always  fact    trade
+=5      fact    lore.places.limgrave.church#fire
+=4      fact    lore.peoples.merchants.road_traders
+=4      fact    lore.peoples.merchants.road_traders#people
+=4      fact    lore.peoples.merchants.road_traders#routes
+=4      fact    lore.peoples.merchants.road_traders#welcome
+=3      fact    lore.places.limgrave.church
+=3      fact    lore.places.limgrave.church#anvil
+=3      fact    lore.places.limgrave.roads
+=3      rumour  lore.places.limgrave.roads#dragon
+
 == kale_has_heard_the_castle_fell: kale at after_godrick
 always  fact    trade
 =4      fact    lore.places.limgrave.castle

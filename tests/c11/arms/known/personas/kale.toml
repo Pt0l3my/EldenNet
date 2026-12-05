@@ -78,9 +78,9 @@ sleep_leads = ["+17"]               # open until S6 settles it (W13; NPC §3.6):
 been   = ["stormhill"]
 kinds  = ["folk", "trader", "traveller", "wild", "far"]
 
-[[belongs.tie]]                     # his own people, as strangers tell them: with the entry's inside texts
+[[belongs.tie]]                     # his own people, from inside (the entry's `inside` texts)
 to     = "lore.peoples.merchants.road_traders"
-when   = ["false"]
+when   = ["true"]
 inside = true
 
 [[belongs.tie]]                     # the way round the castle: his to tell a customer who has come back (0008)

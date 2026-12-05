@@ -373,6 +373,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -747,6 +756,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -1121,6 +1139,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -1495,6 +1522,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -1867,6 +1903,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -2241,6 +2286,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -2615,6 +2669,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -2933,6 +2996,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -3251,6 +3323,15 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
 
@@ -3623,5 +3704,14 @@ known topic rumour s0 text lore.things.flasks.tears
     grace refills them.
 known topic rumour s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.peoples.merchants.road_traders
+    You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone
+    who comes.
+known topic fact s0 text lore.peoples.merchants.road_traders#people
+    Your people are one people, alike in dress and in music, and say little of themselves to others.
+known topic fact s0 text lore.peoples.merchants.road_traders#routes
+    Your people trade wherever a road reaches.
+known topic fact s0 text lore.peoples.merchants.road_traders#welcome
+    Settled folk do not welcome your people, and your people do not ask to be welcomed.
 ~ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.

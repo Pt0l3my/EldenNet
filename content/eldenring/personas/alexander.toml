@@ -65,8 +65,23 @@ news = "plain"                      # O30: code only, never rendered
 been   = ["stormhill"]
 kinds  = ["folk", "warrior", "wild"]
 
-[[belongs.tie]]                     # his own people, as strangers tell them: with the entry's inside texts
-to     = "lore.peoples.jars.living_jars"
+[[belongs.tie]]                     # his own people, from inside (the entry's `inside` texts)
+to     = "lore.peoples.jars.living_jars#base"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # his own people, from inside
+to     = "lore.peoples.jars.living_jars#warriors"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # his own people, from inside
+to     = "lore.peoples.jars.living_jars#filled"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # those who break his kind: with the stage that meets them
+to     = "lore.peoples.jars.living_jars#poachers"
 when   = ["false"]
 inside = true
 

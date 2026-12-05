@@ -62,9 +62,9 @@ news = "close"                      # O30: he keeps to himself; code only, never
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["folk", "wild", "traveller", "crafter", "lowly"]
 
-[[belongs.tie]]                     # his own people, as strangers tell them: with the entry's inside texts
+[[belongs.tie]]                     # his own people, from inside (the entry's `inside` texts)
 to     = "lore.peoples.demi_humans.packs"
-when   = ["false"]
+when   = ["true"]
 inside = true
 
 [[belongs.tie]]                     # true to his life, and leaning on his later steps: with its stage

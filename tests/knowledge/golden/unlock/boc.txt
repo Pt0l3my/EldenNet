@@ -7,9 +7,6 @@
 == boc @ after_godrick
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -323,13 +320,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ after_mohg
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -643,13 +646,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ after_morgott
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -963,13 +972,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ after_radahn
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1283,13 +1298,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ after_rykard
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1603,13 +1624,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ ashen
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1923,13 +1950,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ erdtree_burned
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -2243,13 +2276,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ fresh
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -2522,13 +2561,19 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ lake_no_rune
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -2801,13 +2846,19 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.
 
 == boc @ two_runes
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
-known topic fact s0 text kin
-    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
-    favourite there.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -3121,3 +3172,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a
+    traveller.
+known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
+    A pack of your kind follows its biggest: a chief, or in some places a tall queen.
+known topic fact s0 text lore.peoples.demi_humans.packs#dark
+    Your kind keeps to its dens by day and is bolder after dark.
+known topic fact s0 text lore.peoples.demi_humans.packs#speakers
+    Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike.

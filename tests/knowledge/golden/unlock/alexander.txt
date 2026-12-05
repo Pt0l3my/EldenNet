@@ -5,8 +5,6 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == alexander @ after_godrick
-known topic fact s1 text within
-    A warrior jar carries fallen warriors within it, and is the stronger for each.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -312,10 +310,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
 
 == alexander @ after_mohg
-known topic fact s1 text within
-    A warrior jar carries fallen warriors within it, and is the stronger for each.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -621,10 +623,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
 
 == alexander @ after_morgott
-known topic fact s1 text within
-    A warrior jar carries fallen warriors within it, and is the stronger for each.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -930,10 +936,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
 
 == alexander @ after_radahn
-known topic fact s1 text within
-    A warrior jar carries fallen warriors within it, and is the stronger for each.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1239,10 +1249,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
 
 == alexander @ after_rykard
-known topic fact s1 text within
-    A warrior jar carries fallen warriors within it, and is the stronger for each.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1548,10 +1562,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
 
 == alexander @ ashen
-known topic fact s1 text within
-    A warrior jar carries fallen warriors within it, and is the stronger for each.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -1857,10 +1875,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
 
 == alexander @ erdtree_burned
-known topic fact s1 text within
-    A warrior jar carries fallen warriors within it, and is the stronger for each.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -2166,6 +2188,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
 
 == alexander @ fresh
 known topic fact s0 text lore.beasts.bears.bears
@@ -2430,6 +2458,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
 
 == alexander @ lake_no_rune
 known topic fact s0 text lore.beasts.bears.bears
@@ -2694,10 +2726,12 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
 
 == alexander @ two_runes
-known topic fact s1 text within
-    A warrior jar carries fallen warriors within it, and is the stronger for each.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -3003,3 +3037,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic fact s0 text lore.peoples.jars.living_jars
+    You are a living jar: a great vessel of clay that walks and fights.
+known topic fact s0 text lore.peoples.jars.living_jars#warriors
+    Your kind seeks out battle, and honours great warriors.
+known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.

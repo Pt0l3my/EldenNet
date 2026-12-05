@@ -67,6 +67,11 @@ kinds  = ["crafter"]
 [[belongs.also]]                    # his people; his persona's tags wait for S1 (WHY§975)
 race = "misbegotten"
 
+[[belongs.tie]]                     # his own people, from inside (the entry's `inside` texts)
+to     = "lore.peoples.misbegotten.servants"
+when   = ["true"]
+inside = true
+
 [[stages]]
 id = "at_the_forge"
 when = "true"

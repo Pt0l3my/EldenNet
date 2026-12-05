@@ -4,8 +4,8 @@
 # Only what is true of him at every one of his steps is here: what changes with them (that he was robbed and driven
 # out, that he lies hurt, that he serves the Tarnished and where) waits for his stage track (S14.1.c), and his later
 # steps for the check of flags in game (S14.1.d). The lore he holds is derived from his persona's `[belongs]` (proposal
-# 0009), which keeps from him what tells of demi-humans as a stranger would: his people's account is his own (`kin`),
-# as the road traders' is Kalé's.
+# 0009), which gives him his own people's account from inside (the entry's `inside` texts, sheet I1; his line `kin`
+# stood here until they were written).
 schema = 1
 npc    = "boc"
 drafted = "assisted"
@@ -22,15 +22,3 @@ certainty = "fact"
 priority  = 60
 topics    = ["seamster", "tailor", "sewing"]
 text      = "A seamster mends and alters clothes with needle and thread."
-
-# ---- Block 7, by topic ----
-
-# His own kind, as one of them tells it.
-[[segment]]
-id        = "kin"
-when      = ["true"]
-certainty = "fact"
-priority  = 60
-topics    = ["demi-human", "kin", "pack"]
-text      = "The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no favourite there."
-
