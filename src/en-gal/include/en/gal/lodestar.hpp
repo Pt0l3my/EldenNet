@@ -1082,7 +1082,7 @@ struct PhasePatternFound {
   std::uint32_t bits = 0;         // bits that fit where the whole field does not
   bool cut = false;               // not all of them are in `hits`: more fitted than are listed, or the round
                                   // shortened the list to keep the report within its limit
-  std::vector<PhaseHit> hits;     // the first of them, by target and offset
+  std::vector<PhaseHit> hits;     // the first of them, by target and offset; of a cut list, whole fields first
 };
 struct PhaseTarget {
   std::uint32_t kind = 0;         // 0 a static's object, 1 the main player's object, 2 one of its parts

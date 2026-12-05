@@ -3624,6 +3624,58 @@ TEST_CASE("in game: the scan by phases copies a long object as windows, and a fi
   CHECK(text->find("\"window_at\": 16384") != std::string::npos);
 }
 
+TEST_CASE("in game: a list of fits that is cut keeps whole fields before single bits") {
+  // An invented object of 0x2000 bytes behind a static. In the middle phase of three every field's bits 0, 1 and
+  // 2 are set beside a bit that never changes (three bit fits a field, more than the list holds), and the last
+  // field alone reads another whole number: one whole field, at the object's end, behind all the bits.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint32_t size = 0x2000, last = size - 4;
+  const std::uint64_t big = w.mem.alloc(size);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), big);
+  using Scan = lodestar::PhaseScan;
+  Scan::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.image = &w.sys->image();
+  o.targets.push_back(Scan::Target{Scan::kStatic, 1006, rva(w.at("st_characters")), 0, 4, size, 0b111, true});
+  o.patterns = {Scan::Pattern{Scan::kLevel, 4, 0b010, 0b101, {}}};
+  Scan scan(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 60'000'000;
+  for (std::uint32_t phase = 0; phase < 3; ++phase) {
+    for (std::uint32_t at = 0; at < last; at += 4) {
+      // Bit 31 differs from copy to copy, so the field as a whole fits nothing; bits 0, 1 and 2 fit.
+      w.mem.put<std::uint32_t>(big + at, (phase == 1 ? 7u : 0u) | (phase == 2 ? 0x80000000u : 0u) | 0x100u);
+    }
+    w.mem.put<std::uint32_t>(big + last, phase == 1 ? 9 : 0);
+    scan.mark(now);
+    now += 2'000'000;
+    REQUIRE(scan.due(now));
+    for (int i = 0; i < 40 && scan.due(now); ++i) {
+      reader.begin_tick();
+      (void)scan.step(gt, reader, now);
+    }
+    now += 12'000'000;
+  }
+  const lodestar::PhaseFound f = scan.found();
+  REQUIRE(f.patterns.size() == 1);
+  const lodestar::PhasePatternFound& p = f.patterns[0];
+  CHECK(p.wholes == 1);
+  CHECK(p.bits > Scan::kListed);
+  CHECK(p.cut);
+  CHECK(p.hits.size() == Scan::kListed);
+  std::size_t wholes_listed = 0;
+  for (const lodestar::PhaseHit& h : p.hits) {
+    if (!h.whole) continue;
+    ++wholes_listed;
+    CHECK(h.offset == last);
+  }
+  CHECK(wholes_listed == 1);
+}
+
 TEST_CASE("in game: the search for the camera's matrix finds it by the player's position and counts what it does") {
   // An invented camera: its object points, at 0x18, at an object that holds the camera's own transform at 0x10 as
   // rows (right, up, forward, position; y up) and a field of view just after it. The camera stands five metres

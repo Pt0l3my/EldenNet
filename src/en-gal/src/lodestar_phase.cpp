@@ -55,6 +55,7 @@ struct PhaseScan::Impl {
     std::uint32_t targets = 0, wholes = 0, bits = 0;
     std::array<PhaseHit, kListed> hits{};
     std::size_t hit_count = 0;
+    std::size_t evict = kListed;  // once the list is full: below it may stand a single bit to give way to a whole field
   };
   struct TargetTold {
     std::uint32_t bytes = 0, copies = 0, phases_seen = 0;
@@ -166,8 +167,16 @@ struct PhaseScan::Impl {
         if (!tried(p, k)) continue;
         ++told.targets;
         const std::size_t fields = k.bytes / 4;
+        // A full list keeps whole fields before single bits (the twenty-sixth round lost fourteen whole fields of
+        // fifteen behind ten thousand bits): a whole field takes the place of the last single bit listed.
         const auto add = [&](const PhaseHit& h) {
-          if (told.hit_count < kListed) told.hits[told.hit_count++] = h;
+          if (told.hit_count < kListed) {
+            told.hits[told.hit_count++] = h;
+            return;
+          }
+          if (!h.whole) return;
+          while (told.evict > 0 && told.hits[told.evict - 1].whole) --told.evict;
+          if (told.evict > 0) told.hits[--told.evict] = h;
         };
         for (std::size_t f = 0; f < fields; ++f) {
           const auto always = [&](std::uint32_t ph) { return k.always[std::size_t{k.slot_of[ph]} * k.fields + f]; };
