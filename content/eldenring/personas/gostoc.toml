@@ -10,7 +10,7 @@
 id = "gostoc"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Gostoc"
 title = "Gatekeeper"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "castle_garrison" }  # O193: what he claims to be, and no more

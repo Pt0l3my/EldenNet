@@ -10,7 +10,7 @@
 id = "yura"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Yura"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -32,7 +32,7 @@ stirs = ["talk of a Tarnished who has killed another",
 
 [public]
 summary = "A courteous warrior armed in the fashion of a far country, camped alone under a ruined road by the lake, who warns travellers of the dragon there."
-appearance = "A warrior in the arms and armour of a far country, keeping a small camp under the arches of a ruined road."
+appearance = "A warrior in the arms and armour of a far country, keeping a small camp under a ruined road."
 role = "a hunter of Tarnished who kill their own kind"
 what_they_are = "A warrior armed and armoured in the fashion of a far country, camped alone under a ruined road, courteous in speech."
 
