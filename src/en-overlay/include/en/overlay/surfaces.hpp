@@ -82,8 +82,8 @@ struct Display {
   friend bool operator==(const Display&, const Display&) = default;
 };
 
-// The surfaces' panels, in the display's pixels from their anchors (GraceUI's panels cannot move or grow, so they are
-// made for the display they are drawn on).
+// The surfaces' panels, in the display's pixels from their anchors, for the display they are drawn on: given to a panel
+// made once and moved in place at each display where GraceUI can (ABI 1.15, D350), or to a new panel where it cannot.
 [[nodiscard]] GraceUiPanelDesc page_panel(const Display& d) noexcept;  // the lower third, hud layer, bottom centre
 [[nodiscard]] GraceUiPanelDesc box_panel(const Display& d) noexcept;   // the chat box, panel layer, takes input
 [[nodiscard]] GraceUiPanelDesc hint_panel(const Display& d) noexcept;  // the hint and its marker, hud layer
@@ -158,6 +158,9 @@ inline constexpr float kNameFacePx = 20.0f;  // Plain text's name line, at its o
 [[nodiscard]] std::string upper(std::string_view utf8);
 // How many code points `utf8` holds.
 [[nodiscard]] std::size_t chars(std::string_view utf8) noexcept;
+// How many of `utf8`'s bytes to keep, at most `max`, so that the cut falls on a character's start: GraceUI refuses a
+// notice whose text is not UTF-8, which a cut inside a character would leave (Grace's ABI review, point 4).
+[[nodiscard]] std::size_t utf8_fit(std::string_view utf8, std::size_t max) noexcept;
 
 // The width of `text` in `face` at `px` pixels, with `tracking` em added to each glyph's advance.
 [[nodiscard]] float measure(const Face& face, float px, std::u32string_view text, float tracking = 0) noexcept;
