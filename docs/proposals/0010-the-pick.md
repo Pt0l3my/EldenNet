@@ -1,6 +1,6 @@
 # Proposal 0010: The pick: knowledge chosen by the talk and by the situation
 
-**Status: proposed 2026-12-05 by the knowledge session; open (§5).**
+**Status: proposed 2026-12-05 by the knowledge session; O202 open (§5).**
 It holds the second half of the owner's answer of 2026-12-05 to proposal 0009's O201: "should we also introduce an
 automatic context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a
 full knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick
@@ -108,15 +108,54 @@ its budget measured again (the Engine session's, with the C11 and C14 packs).
 
 ## 5. Questions for the owner
 
-### (to be numbered) By keys and rules, or by embeddings as SkyrimNet does
+### O202: by keys and rules, or by embeddings as SkyrimNet does
 
-- *Keys and rules (recommended):* every entry's references and the situation's keys are matched by rule. The same
-  lines on every PC, nothing to download, checkable by a golden, and a match can be explained. It needs the
-  references to be kept well, which the load checks enforce.
-- *Embeddings:* a small model scores each line against the talk. It finds a line whose words differ from the
-  question's, but it must ship or be downloaded, differs between machines and versions, cannot be pinned by a
-  golden, and knows nothing of the situation unless that is turned into text. It can be added later as an option
-  beside the rules.
+The owner's words on it (2026-12-05): "SN uses embedding model for memories as far as I am aware, not sure about
+knowledge entries, I believe that is scripted by engine. double check with Engine agent. You, Engine agent and me,
+can evaluate what would be best arrangement for EldenNet, Knowledge entries come supplied with EldenNet with their
+references, and in contrast memories don't exist until something happens that creates them, so those need to be
+made on the fly (aka embedded with tags and references so they can be recalled at the right moment into prompt)."
+
+**The double check (both sessions, from SN04 §9.1 and from SkyrimNet's published plugin header; WHY§1009).**
+SkyrimNet does both, in two steps:
+
+| Step | How SkyrimNet does it |
+| --- | --- |
+| Who may know an entry | scripted: a condition per entry on the NPC's faction, group, race or quest stage |
+| Which of those a turn shows | entries marked always-inject, plus an embedding match on the talk (five by default) |
+| Memories | recalled by embedding search |
+
+So the owner's memory is right on both counts: eligibility is scripted, memories are embedded; and the turn's
+choice among eligible knowledge is an embedding match too.
+
+**How EldenNet's memories reach a prompt today (MEM §2.3, §4; the Engine session's).** v1 sends an NPC's journal
+whole: a short summary and at most eight keepsakes, kept that small by the memory job, so nothing has to choose.
+Each keepsake already carries references set by code from the events it cites (whom it is about, who took part,
+where), never by a model. Recall from a larger store is a later seam (v1.x), by text search, with no embeddings.
+
+**The arrangement both sessions propose:**
+
+1. *Knowledge: keys and rules, now* (§2). It ships with its references, as the owner says, so nothing has to be
+   guessed at run time: the same lines on every PC, nothing to download, pinned by a golden, and every pick can be
+   explained.
+2. *Memories: the same keys, stamped by code as each memory is made.* The engine maps the ids of the events a
+   memory cites through the tables the knowledge model loads (a character, a place, a boss, a quest's stage), so a
+   memory and a library line about the same thing share a key. This is the owner's "made on the fly with tags and
+   references"; it fits MEM §2.3's rule that code, not a model, sets those fields.
+3. *One situation, two selections.* The turn's keys feed the knowledge pick (block 7: the world, open by the
+   playthrough's state) and, when a store larger than the journal comes, the recall of memories (block 8: what
+   happened to this NPC), each with its own budget and spoiler rules. A remembered thing may raise a knowledge
+   line that shares a key with it; the blocks are not merged.
+4. *Embeddings: a later option, for free talk only.* A local scorer, off by default, may one day help where the
+   Tarnished's words name nothing the lexicon knows. It never decides what is open, and nothing depends on it.
+
+**The options:**
+
+- *(a) As above (recommended by both sessions).*
+- *(b) Embeddings from the start, as SkyrimNet has them,* for the turn's choice of knowledge and for memories.
+  It finds a line whose words differ from the question's; it needs an embedding model shipped or downloaded and
+  run beside the game, differs between machines and versions, cannot be pinned by a golden, and knows the
+  situation only as far as it is turned into text.
 
 ## 6. Decided
 
