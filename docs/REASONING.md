@@ -1008,6 +1008,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 983 | 2026-12-05 | B16: the lake country from within, ten entries at spoiler 1; 98 entries in 64 files | FACT | #lore #library #liurnia |
 | 984 | 2026-12-05 | A region's own ground stays shut for a Tarnished who stands there without its progress: safe, and thin (O198) | METHOD | #lore #spoilers #criteria |
 | 985 | 2026-12-05 | Six drafts for the lake: no theft or hidden errand in first-meeting values; a blind character's file is hearsay | METHOD | #lore #personas #drafts |
+| 986 | 2026-12-05 | B17: the rot country from within, six entries at spoiler 1; 104 entries in 64 files | FACT | #lore #library #caelid |
 
 ## Entries
 
@@ -14025,3 +14026,14 @@ WHY§883, WHY§885, S11.2.de
   asks help; Boggart's say nothing of the necklace. A blind character's file is mostly hearsay. A character's own
   people, as the library tells of them from outside, are not theirs to link (Iji and the trolls, as Boc and Alexander
   before).
+
+### 986. B17: the rot country from within, six entries at spoiler 1; 104 entries in 64 files
+
+`2026-12-05` · FACT · `#lore` `#library` `#caelid` · refs: docs/lore/reviews/B17-the-rot-country-from-within.md, PLAN part 42
+
+- (Lore's, as written.) B17: the rot country from within, six entries (seven units), all spoiler 1 behind
+  `runes >= 1`; 104 entries in 64 files. Seventeen drafted knowledge files now wait for profiles (the second nine, the
+  lake's six, Gowry and Millicent). Millicent's draft leaves out the library's line of who brought the rot, since her
+  tie to that one is her road's reveal: a link would point at it.
+- No NPC file links the six, so the unlock golden and the job packs do not move (feat/lore fbeb633, merged at
+  3c26bae).

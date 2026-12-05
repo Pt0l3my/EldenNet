@@ -3341,6 +3341,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     db39c4c, merged at bc71b01; WHY§983). Whether a region's own ground may also open by `region()` for a Tarnished
     standing there is O198, open (WHY§984). Six more knowledge files drafted for the lake (Thops, Miriel, Iji, Hyetta,
     Rya, Boggart; WHY§985): fifteen in all wait for their profiles.
+    B17 the same day, the rot country from within: six entries, seven units, all at spoiler 1 behind `runes >= 1`;
+    104 entries in 64 files; no NPC file links them, so neither the unlock golden nor the job packs move (feat/lore
+    fbeb633, merged at 3c26bae; WHY§986). Two more knowledge files drafted (Gowry, Millicent): seventeen in all wait
+    for their profiles.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
