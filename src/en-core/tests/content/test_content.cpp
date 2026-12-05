@@ -82,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 16);  // Kalé, fourteen unbound drafts (S14.1.b) and the test persona
+  REQUIRE(pack->rows.size() == 25);  // Kalé, twenty-three unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -142,12 +142,13 @@ TEST_CASE("Boc, an unbound draft (S14.1.b): his persona loads with the shipped c
   CHECK_FALSE(r.contains("display_name_fallback"));
 }
 
-TEST_CASE("Thirteen unbound drafts after Boc (S14.1.b): F1's fields and tags on every persona") {
+TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags on every persona") {
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
   for (const char* id : {"alexander", "blaidd", "patches", "varre", "yura", "roderika", "gostoc", "rogier",
-                         "nepheli_loux", "kenneth_haight", "bernahl", "irina", "edgar"}) {
+                         "nepheli_loux", "kenneth_haight", "bernahl", "irina", "edgar", "melina", "ranni", "d",
+                         "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
     CAPTURE(id);
     const PersonaRow* row = pack->row(id);
     REQUIRE(row != nullptr);
@@ -171,6 +172,16 @@ TEST_CASE("Thirteen unbound drafts after Boc (S14.1.b): F1's fields and tags on 
     CAPTURE(id);
     CHECK(pack->persona(id)->title.empty());
   }
+  // Part 38's nine: the same rule. The witch's title is the one her first meeting's name carries (ER04 §7), and her
+  // display name is the name she gives there (ER04 §1); the scribe's name waits for S6's check (Lore's note; O196).
+  CHECK(pack->persona("ranni")->title == "Witch");
+  CHECK(pack->persona("ranni")->display_name_fallback == "Renna");
+  CHECK(pack->persona("gideon_ofnir")->title == "the All-Knowing");
+  CHECK(pack->persona("corhyn")->display_name_fallback == "the scribe");
+  for (const char* id : {"melina", "d", "sellen", "fia", "hewg", "enia", "corhyn"}) {
+    CAPTURE(id);
+    CHECK(pack->persona(id)->title.empty());
+  }
   // O193: every shipped persona has what it is and whom it serves (Lore's F1, verbatim), and its tags; a hidden
   // loyalty's tag stays empty for good.
   using Tags = std::map<std::string, std::string, std::less<>>;
@@ -191,6 +202,15 @@ TEST_CASE("Thirteen unbound drafts after Boc (S14.1.b): F1's fields and tags on 
       {"bernahl", {{"race", "human"}}},
       {"irina", {{"race", "human"}}},
       {"edgar", {{"race", "human"}}},
+      {"melina", {{"race", "human"}}},
+      {"ranni", Tags{}},  // no race tag until her stage and her row are read (WHY§975)
+      {"d", {{"race", "human"}, {"faction", "golden_order"}}},
+      {"sellen", {{"race", "human"}}},
+      {"fia", {{"race", "human"}}},
+      {"hewg", Tags{}},  // no race tag until S1's rows bear one out
+      {"enia", {{"race", "human"}, {"faction", "two_fingers"}}},
+      {"gideon_ofnir", {{"race", "human"}, {"faction", "roundtable"}}},
+      {"corhyn", {{"race", "human"}, {"faction", "golden_order"}}},
   };
   for (const auto& [id, want] : tags) {
     CAPTURE(id);
