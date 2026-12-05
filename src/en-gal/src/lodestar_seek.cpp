@@ -421,9 +421,15 @@ struct CameraWatch::Impl {
   bool has_fov = false;
   float fov = 0, aspect = 0;
   std::uint32_t fov_in_range = 0, fov_changes = 0, aspect_in_range = 0, aspect_changes = 0;
+  std::vector<std::uint32_t> shaped_by, nearby_by, towards_by, fov_changes_by;
 };
 
-CameraWatch::CameraWatch() : impl_(std::make_unique<Impl>()) { size_told(impl_->kept.told); }
+CameraWatch::CameraWatch() : impl_(std::make_unique<Impl>()) {
+  size_told(impl_->kept.told);
+  for (auto* by : {&impl_->shaped_by, &impl_->nearby_by, &impl_->towards_by, &impl_->fov_changes_by}) {
+    by->assign(CameraSeek::kSpans, 0);
+  }
+}
 CameraWatch::~CameraWatch() = default;
 
 void CameraWatch::mark() noexcept { impl_->marks.fetch_add(1, std::memory_order_release); }
@@ -439,12 +445,20 @@ void CameraWatch::look(const std::array<float, 16>& matrix, float fov, float asp
   ++m.kept.told.looks_by[span];
   if (std::isfinite(fov) && fov > 0.2f && fov < 2.5f) ++m.fov_in_range;
   if (std::isfinite(aspect) && aspect >= 1.0f && aspect <= 4.0f) ++m.aspect_in_range;
-  if (m.has_fov && fov != m.fov) ++m.fov_changes;
+  if (m.has_fov && fov != m.fov) {
+    ++m.fov_changes;
+    ++m.fov_changes_by[span];
+  }
   if (m.has_fov && aspect != m.aspect) ++m.aspect_changes;
   m.has_fov = true;
   m.fov = fov;
   m.aspect = aspect;
+  const CameraTold& t = m.kept.told;
+  const std::uint32_t shaped = t.shaped, nearby = t.nearby, towards = t.towards;
   judge(m.kept, f, V3{player[0], player[1], player[2]}, span);
+  m.shaped_by[span] += t.shaped - shaped;
+  m.nearby_by[span] += t.nearby - nearby;
+  m.towards_by[span] += t.towards - towards;
 }
 
 CameraReadFound CameraWatch::found() const {
@@ -456,6 +470,10 @@ CameraReadFound CameraWatch::found() const {
   out.fov_changes = m.fov_changes;
   out.aspect_in_range = m.aspect_in_range;
   out.aspect_changes = m.aspect_changes;
+  out.shaped_by = m.shaped_by;
+  out.nearby_by = m.nearby_by;
+  out.towards_by = m.towards_by;
+  out.fov_changes_by = m.fov_changes_by;
   return out;
 }
 
@@ -647,6 +665,648 @@ SetFound SetSeek::found() const {
   const Impl& m = *impl_;
   const std::lock_guard lock(m.mutex);
   return m.told;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The manager's other lists.
+
+struct ListsSeek::Impl {
+  enum class Phase : std::uint8_t { Idle, Words, Set, Entries };
+
+  Options o;
+  std::vector<std::byte> words, set, one;
+  std::atomic<std::uint32_t> marks{0};
+  Phase phase = Phase::Idle;
+  std::uint64_t due_us = 0;
+  std::uint64_t main_at = 0, main_class = 0;
+  std::size_t word_now = 0;  // the word of the manager's being looked at
+  std::uint64_t set_at = 0;
+  std::array<std::uint64_t, kMaxEntries> entry{};
+  std::array<std::uint32_t, kMaxEntries> entry_place{};
+  std::size_t entry_n = 0, entry_now = 0;
+  struct Seen {
+    std::uint64_t first = 0;
+    std::uint32_t type = 0, place = 0;
+    bool self = false;
+  };
+  std::array<Seen, kMaxEntries> seen{};
+  std::size_t seen_n = 0;
+  bool direct_now = false;
+  std::uint32_t direct_type = 0;
+  mutable std::mutex mutex;
+  std::uint32_t passes = 0, absent = 0;
+  std::vector<std::uint32_t> passes_by;
+  std::array<ListTold, kWords> lists;          // by the word's number
+  std::array<ValueTold, kMaxValues> values;
+
+  explicit Impl(Options options) : o(options) {
+    words.resize(kWords * 8);
+    set.resize(kSetSpan);
+    one.resize(kLookSpan);
+    passes_by.assign(kSpans, 0);
+    for (std::size_t i = 0; i < kWords; ++i) {
+      ListTold& t = lists[i];
+      t.word = (o.first_word & ~7u) + static_cast<std::uint32_t>(i) * 8;
+      for (auto* by : {&t.looks_by, &t.direct_by, &t.entries_by, &t.most_by, &t.self_by, &t.others_by,
+                       &t.same_class_by}) {
+        by->assign(kSpans, 0);
+      }
+      t.kinds.reserve(kMaxKinds);
+      t.places.reserve(kMaxPlaces);
+    }
+    for (std::size_t i = 0; i < kMaxValues; ++i) {
+      values[i].word = o.value_words[i];
+      values[i].addresses_by.assign(kSpans, 0);
+      values[i].values.reserve(kValuesTold);
+    }
+  }
+
+  [[nodiscard]] std::uint32_t span_now() const {
+    return std::min(marks.load(std::memory_order_acquire), kSpans - 1);
+  }
+  [[nodiscard]] bool in_image(std::uint64_t at) const { return at >= o.image_base && at < o.image_base + o.image_size; }
+
+  static void count_kind(std::vector<KindTold>& kinds, std::size_t most, std::uint32_t value, std::uint32_t span) {
+    KindTold* kind = nullptr;
+    for (KindTold& k : kinds) {
+      if (k.value == value) kind = &k;
+    }
+    if (kind == nullptr) {
+      if (kinds.size() >= most) return;
+      KindTold k;
+      k.value = value;
+      k.sightings_by.assign(kSpans, 0);
+      kinds.push_back(std::move(k));
+      kind = &kinds.back();
+    }
+    ++kind->sightings;
+    ++kind->sightings_by[span];
+  }
+
+  // The words' copy: the values told, by span.
+  void tell_values(std::span<const std::byte> bytes) {
+    const std::uint32_t span = span_now();
+    const std::uint32_t first = o.first_word & ~7u;
+    const std::lock_guard lock(mutex);
+    for (ValueTold& v : values) {
+      if (v.word < first || v.word + 8 > first + bytes.size() || v.word % 8 != 0) continue;
+      ++v.looks;
+      const std::uint64_t whole = word_at(bytes, v.word - first);
+      if (plausible(whole)) {
+        ++v.addresses_by[span];
+        continue;
+      }
+      const auto value = static_cast<std::uint32_t>(whole);
+      const std::size_t before = v.values.size();
+      bool known = false;
+      for (const KindTold& k : v.values) known = known || k.value == value;
+      if (!known && before >= kValuesTold) {
+        ++v.more;
+        continue;
+      }
+      count_kind(v.values, kValuesTold, value, span);
+    }
+  }
+
+  // One word's look, at its end.
+  void finish_word() {
+    const std::uint32_t span = span_now();
+    const std::lock_guard lock(mutex);
+    ListTold& t = lists[word_now];
+    ++t.looks;
+    ++t.looks_by[span];
+    if (direct_now) {
+      ++t.direct_by[span];
+      count_kind(t.kinds, kMaxKinds, direct_type, span);
+    }
+    t.entries_by[span] += static_cast<std::uint32_t>(seen_n);
+    t.most_by[span] = std::max(t.most_by[span], static_cast<std::uint32_t>(seen_n));
+    bool self = false, others = false;
+    std::uint32_t same = 0;
+    for (std::size_t i = 0; i < seen_n; ++i) {
+      const Seen& e = seen[i];
+      if (std::find(t.places.begin(), t.places.end(), e.place) == t.places.end() && t.places.size() < kMaxPlaces) {
+        t.places.push_back(e.place);
+      }
+      if (e.self) {
+        self = true;
+        continue;
+      }
+      others = true;
+      same += main_class != 0 && e.first == main_class ? 1 : 0;
+      count_kind(t.kinds, kMaxKinds, e.type, span);
+    }
+    t.self_by[span] += self ? 1 : 0;
+    t.others_by[span] += others ? 1 : 0;
+    t.same_class_by[span] += same;
+  }
+
+  // Whether `bytes` (kLookSpan of them) are shaped as a character: its type then.
+  [[nodiscard]] bool character(std::span<const std::byte> bytes, std::uint64_t& first, std::uint32_t& type) const {
+    if (bytes.size() < kLookSpan || o.handle_at + 8 > kLookSpan || o.type_at + 4 > kLookSpan) return false;
+    first = word_at(bytes, 0);
+    const std::uint64_t handle = word_at(bytes, o.handle_at);
+    if (!in_image(first) || handle == 0 || handle == ~std::uint64_t{0}) return false;
+    std::memcpy(&type, bytes.data() + o.type_at, 4);
+    return true;
+  }
+
+  // The next word of the manager's that holds an address outside the image, from `word_now` on; kWords: none.
+  void next_word() {
+    const std::span<const std::byte> bytes(words);
+    for (; word_now < kWords; ++word_now) {
+      const std::uint64_t v = word_at(bytes, word_now * 8);
+      if (plausible(v) && !in_image(v)) {
+        set_at = v;
+        return;
+      }
+    }
+  }
+};
+
+ListsSeek::ListsSeek(Options options) : impl_(std::make_unique<Impl>(options)) {}
+ListsSeek::~ListsSeek() = default;
+
+void ListsSeek::mark() noexcept { impl_->marks.fetch_add(1, std::memory_order_release); }
+
+bool ListsSeek::due(std::uint64_t now_us) const noexcept {
+  const Impl& m = *impl_;
+  return m.phase != Impl::Phase::Idle || now_us >= m.due_us;
+}
+
+void ListsSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us) {
+  Impl& m = *impl_;
+  using Phase = Impl::Phase;
+  for (int copies = 0; copies < 24; ++copies) {
+    switch (m.phase) {
+      case Phase::Idle: {
+        if (now_us < m.due_us) return;
+        m.due_us = now_us + kEveryUs;
+        m.phase = Phase::Words;
+        break;
+      }
+      case Phase::Words: {
+        const std::uint64_t manager = slot_value(m.o.image, m.o.manager_slot);
+        std::array<std::byte, 8> word{};
+        bool spent = false;
+        m.main_at = m.main_class = 0;
+        if (copy(gt, reader, manager + (m.o.main_player_word & ~7u), word, 8, 8, spent) == 8) {
+          m.main_at = word_at(word, 0);
+        }
+        if (spent) return;
+        if (copy(gt, reader, m.main_at, word, 8, 8, spent) == 8) m.main_class = word_at(word, 0);
+        if (spent) return;
+        const std::uint32_t all = static_cast<std::uint32_t>(m.words.size());
+        const std::uint32_t got = manager == 0 ? 0 : copy(gt, reader, manager + (m.o.first_word & ~7u), m.words, all, all, spent);
+        if (spent) return;
+        {
+          const std::uint32_t span = m.span_now();
+          const std::lock_guard lock(m.mutex);
+          ++m.passes;
+          ++m.passes_by[span];
+          m.absent += got == all ? 0 : 1;
+        }
+        if (got != all) {
+          m.phase = Phase::Idle;
+          return;
+        }
+        m.tell_values(m.words);
+        m.word_now = 0;
+        m.next_word();
+        m.phase = m.word_now < kWords ? Phase::Set : Phase::Idle;
+        if (m.phase == Phase::Idle) return;
+        break;
+      }
+      case Phase::Set: {
+        bool spent = false;
+        const std::uint32_t got = copy(gt, reader, m.set_at, m.set, kSetSpan, 0x20, spent);
+        if (spent) return;
+        m.entry_n = 0;
+        m.seen_n = 0;
+        m.entry_now = 0;
+        m.direct_now = false;
+        const std::span<const std::byte> bytes(m.set.data(), got);
+        if (got >= kLookSpan) {
+          std::uint64_t first = 0;
+          m.direct_now = m.character(bytes.first(kLookSpan), first, m.direct_type);
+        }
+        // A character's own object is not looked through as a list: the addresses in it are its parts'.
+        for (std::uint32_t at = 0; !m.direct_now && at + 8 <= got && m.entry_n < kMaxEntries; at += 8) {
+          const std::uint64_t v = word_at(bytes, at);
+          if (!plausible(v) || v == m.set_at || m.in_image(v)) continue;
+          if (std::find(m.entry.begin(), m.entry.begin() + m.entry_n, v) != m.entry.begin() + m.entry_n) continue;
+          m.entry_place[m.entry_n] = at;
+          m.entry[m.entry_n++] = v;
+        }
+        if (got == 0) {
+          // Nothing reads behind the word: not counted as a look at a list.
+          ++m.word_now;
+          m.next_word();
+          m.phase = m.word_now < kWords ? Phase::Set : Phase::Idle;
+          if (m.phase == Phase::Idle) return;
+          break;
+        }
+        m.phase = Phase::Entries;
+        break;
+      }
+      case Phase::Entries: {
+        if (m.entry_now >= m.entry_n) {
+          m.finish_word();
+          ++m.word_now;
+          m.next_word();
+          m.phase = m.word_now < kWords ? Phase::Set : Phase::Idle;
+          if (m.phase == Phase::Idle) return;
+          break;
+        }
+        bool spent = false;
+        const std::uint32_t got = copy(gt, reader, m.entry[m.entry_now], m.one, kLookSpan, kLookSpan, spent);
+        if (spent) return;
+        const std::size_t now = m.entry_now++;
+        std::uint64_t first = 0;
+        std::uint32_t type = 0;
+        if (got != kLookSpan || !m.character(std::span<const std::byte>(m.one.data(), got), first, type)) break;
+        Impl::Seen& e = m.seen[m.seen_n++];
+        e.first = first;
+        e.type = type;
+        e.place = m.entry_place[now];
+        e.self = m.entry[now] == m.main_at;
+        break;
+      }
+    }
+  }
+}
+
+ListsFound ListsSeek::found() const {
+  const Impl& m = *impl_;
+  const std::lock_guard lock(m.mutex);
+  ListsFound out;
+  out.passes = m.passes;
+  out.absent = m.absent;
+  out.passes_by = m.passes_by;
+  for (const ListTold& t : m.lists) {
+    if (t.looks != 0) out.lists.push_back(t);
+  }
+  for (const ValueTold& v : m.values) {
+    if (v.word != 0) out.values.push_back(v);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The talk.
+
+std::uint32_t TalkSeek::text_run(std::span<const std::byte> bytes, std::size_t at, bool& to_end) noexcept {
+  to_end = false;
+  std::uint32_t units = 0, letters = 0;
+  for (std::size_t i = at; ; i += 2, ++units) {
+    if (i + 2 > bytes.size()) {
+      to_end = true;
+      break;
+    }
+    std::uint16_t u = 0;
+    std::memcpy(&u, bytes.data() + i, 2);
+    if (u == 0) break;
+    const bool letter = (u >= 'A' && u <= 'Z') || (u >= 'a' && u <= 'z') || (u >= 0xC0 && u <= 0x24F);
+    const bool other = (u >= 0x20 && u <= 0x7E) || (u >= 0xA0 && u <= 0xBF) || (u >= 0x2010 && u <= 0x2027) ||
+                       (u >= 0x2030 && u <= 0x203A) || (u == 0x0A && units != 0);
+    if (!letter && !other) return 0;
+    letters += letter ? 1 : 0;
+  }
+  return units >= 4 && letters >= 2 ? units : 0;
+}
+
+struct TalkSeek::Impl {
+  enum class Phase : std::uint8_t { Idle, Own, Objects, Deep };
+
+  Options o;
+  std::vector<std::byte> head, own, object, deep;
+  std::atomic<std::uint32_t> marks{0};
+  std::uint64_t due_us = 0, rest_until_us = 0;
+  // The near characters' ids, as the reader handed them last.
+  std::array<Near, kMaxNear> nears{};
+  std::size_t near_n = 0;
+  std::uint64_t near_at_us = 0;
+  bool near_known = false;
+  // The search.
+  Phase phase = Phase::Idle;
+  std::uint64_t menus_at = 0;
+  struct Ref {
+    std::uint64_t at = 0;
+    std::uint32_t via = 0, inner = 0;
+  };
+  std::vector<Ref> objects, deeps;  // kMaxObjects, kMaxDeep reserved
+  std::size_t object_now = 0, deep_now = 0;
+  std::uint32_t objects_read = 0, deeps_read = 0;  // of them, those something was read of
+  std::uint32_t pass = 0;  // the search's number, from 1
+  std::uint32_t passed_over = 0;  // text of this length is not noted
+  struct Place {
+    TextTold told;
+    std::uint32_t last_length = 0, last_pass = 0;
+  };
+  mutable std::mutex mutex;
+  std::vector<Place> places;  // kMaxTexts reserved
+  std::uint32_t places_lost = 0;
+  TalkFound told;
+
+  explicit Impl(Options options) : o(options) {
+    head.resize(kHead);
+    own.resize(kOwnSpan);
+    object.resize(kObjectSpan);
+    deep.resize(kDeepSpan);
+    objects.reserve(kMaxObjects);
+    deeps.reserve(kMaxDeep);
+    places.reserve(kMaxTexts);
+    for (auto* by : {&told.looks_by, &told.line_by, &told.number_by, &told.near_known_by, &told.as_handle_by,
+                     &told.as_handle_half_by, &told.as_entity_by, &told.as_param_by, &told.searches_by,
+                     &told.searches_held_by}) {
+      by->assign(kSpans, 0);
+    }
+    told.numbers.reserve(kMaxNumbers);
+  }
+
+  [[nodiscard]] std::uint32_t span_now() const {
+    return std::min(marks.load(std::memory_order_acquire), kSpans - 1);
+  }
+  [[nodiscard]] bool in_image(std::uint64_t at) const { return at >= o.image_base && at < o.image_base + o.image_size; }
+
+  // The menus' first bytes: 0 nothing read, 1 read without the line's bit, 2 with it. `count`: a look of the
+  // quarter second, counted; else the search's own check.
+  int look(const proto::GameThread& gt, GuardedReader& reader, bool count, std::uint64_t now_us, bool& spent) {
+    menus_at = slot_value(o.image, o.menus_slot);
+    const std::uint32_t got = copy(gt, reader, menus_at, head, kHead, kHead, spent);
+    if (spent || got != kHead || o.kinds_at + 4 > kHead || o.number_at + 8 > kHead) return 0;
+    const std::span<const std::byte> bytes(head);
+    std::uint32_t kinds = 0;
+    std::memcpy(&kinds, bytes.data() + o.kinds_at, 4);
+    const bool line = o.line_bit != 0 && (kinds & o.line_bit) != 0;
+    if (!count) return line ? 2 : 1;
+    const std::uint64_t whole = word_at(bytes, o.number_at & ~7u);
+    const auto number = static_cast<std::uint32_t>(whole);
+    const std::uint32_t span = span_now();
+    const std::lock_guard lock(mutex);
+    ++told.looks;
+    ++told.looks_by[span];
+    told.line_by[span] += line ? 1 : 0;
+    if (number == 0) return line ? 2 : 1;
+    ++told.number_by[span];
+    KindTold* kind = nullptr;
+    for (KindTold& k : told.numbers) {
+      if (k.value == number) kind = &k;
+    }
+    if (kind == nullptr && told.numbers.size() < kMaxNumbers) {
+      KindTold k;
+      k.value = number;
+      k.sightings_by.assign(kSpans, 0);
+      told.numbers.push_back(std::move(k));
+      kind = &told.numbers.back();
+    }
+    if (kind != nullptr) {
+      ++kind->sightings;
+      ++kind->sightings_by[span];
+    } else {
+      ++told.numbers_more;
+    }
+    if (!near_known || now_us - near_at_us > kNearFreshUs) return line ? 2 : 1;
+    ++told.near_known_by[span];
+    bool handle = false, half = false, entity = false, param = false;
+    for (std::size_t i = 0; i < near_n; ++i) {
+      const Near& n = nears[i];
+      handle = handle || (n.handle != 0 && n.handle == whole);
+      half = half || (n.handle != 0 && (static_cast<std::uint32_t>(n.handle) == number ||
+                                        static_cast<std::uint32_t>(n.handle >> 32) == number));
+      entity = entity || (n.entity != 0 && n.entity == number);
+      param = param || (n.param != 0 && n.param == number);
+    }
+    told.as_handle_by[span] += handle ? 1 : 0;
+    told.as_handle_half_by[span] += half ? 1 : 0;
+    told.as_entity_by[span] += entity ? 1 : 0;
+    told.as_param_by[span] += param ? 1 : 0;
+    return line ? 2 : 1;
+  }
+
+  // Text in what was just read, by its shape: each run's place and length noted, and nothing of it kept.
+  void texts_in(std::span<const std::byte> bytes, std::uint32_t depth, std::uint32_t via, std::uint32_t inner) {
+    std::size_t runs = 0;
+    for (std::size_t at = 0; at + 8 <= bytes.size() && runs < kRunsAnObject;) {
+      bool to_end = false;
+      const std::uint32_t units = text_run(bytes, at, to_end);
+      if (units == 0) {
+        at += 2;
+        continue;
+      }
+      note(depth, via, inner, static_cast<std::uint32_t>(at), units, to_end);
+      ++runs;
+      at += std::size_t{units} * 2 + 2;
+    }
+  }
+
+  void note(std::uint32_t depth, std::uint32_t via, std::uint32_t inner, std::uint32_t offset, std::uint32_t units,
+            bool to_end) {
+    if (units == passed_over) return;
+    const std::uint32_t span = span_now();
+    const std::lock_guard lock(mutex);
+    Place* place = nullptr;
+    for (Place& p : places) {
+      if (p.told.depth == depth && p.told.via == via && p.told.inner == inner && p.told.offset == offset) place = &p;
+    }
+    if (place == nullptr) {
+      if (places.size() >= kMaxTexts) {
+        ++places_lost;
+        return;
+      }
+      Place p;
+      p.told.depth = depth;
+      p.told.via = via;
+      p.told.inner = inner;
+      p.told.offset = offset;
+      p.told.sightings_by.assign(kSpans, 0);
+      p.told.length_by.assign(kSpans, 0);
+      p.told.lengths.reserve(kMaxLengths);
+      places.push_back(std::move(p));
+      place = &places.back();
+    }
+    TextTold& t = place->told;
+    ++t.sightings;
+    ++t.sightings_by[span];
+    if (to_end) {
+      // A run the copy's end cut: its length is only the least it can be, and it moves with the copy's readable
+      // end. It is a sighting and no more: no length of it is told, and it takes no part in the changes.
+      ++t.to_end;
+      return;
+    }
+    t.length_by[span] = units;
+    if (place->last_pass != 0 && place->last_length != units) ++t.length_changes;
+    place->last_length = units;
+    place->last_pass = pass;
+    if (std::find(t.lengths.begin(), t.lengths.end(), units) == t.lengths.end() && t.lengths.size() < kMaxLengths) {
+      t.lengths.push_back(units);
+    }
+  }
+
+  // The addresses in what was just read that lead on: outside the image, not the menus' object, each once.
+  void refs_in(std::span<const std::byte> bytes, std::vector<Ref>& into, std::size_t most, std::uint32_t via,
+               bool own_object) {
+    for (std::uint32_t at = 0; at + 8 <= bytes.size() && into.size() < most; at += 8) {
+      const std::uint64_t v = word_at(bytes, at);
+      if (!plausible(v) || v == menus_at || in_image(v)) continue;
+      const auto same = [&](const Ref& r) { return r.at == v; };
+      if (std::any_of(objects.begin(), objects.end(), same) || std::any_of(deeps.begin(), deeps.end(), same)) continue;
+      into.push_back(own_object ? Ref{v, at, 0} : Ref{v, via, at});
+    }
+  }
+
+  void held() {
+    const std::uint32_t span = span_now();
+    const std::lock_guard lock(mutex);
+    ++told.searches_held;
+    ++told.searches_held_by[span];
+  }
+
+  void end_search(bool cut) {
+    const std::uint32_t span = span_now();
+    const std::lock_guard lock(mutex);
+    if (cut) {
+      ++told.searches_cut;
+    } else {
+      ++told.searches;
+      ++told.searches_by[span];
+      told.objects = objects_read;
+      told.deep_objects = deeps_read;
+    }
+    phase = Phase::Idle;
+  }
+};
+
+TalkSeek::TalkSeek(Options options) : impl_(std::make_unique<Impl>(options)) {}
+TalkSeek::~TalkSeek() = default;
+
+void TalkSeek::mark() noexcept { impl_->marks.fetch_add(1, std::memory_order_release); }
+
+void TalkSeek::pass_over(std::uint32_t units) noexcept { impl_->passed_over = units; }
+
+void TalkSeek::nearby(std::span<const Near> now_near, std::uint64_t now_us) {
+  Impl& m = *impl_;
+  const std::lock_guard lock(m.mutex);
+  m.near_n = std::min(now_near.size(), m.nears.size());
+  std::copy_n(now_near.begin(), m.near_n, m.nears.begin());
+  m.near_at_us = now_us;
+  m.near_known = true;
+}
+
+bool TalkSeek::due(std::uint64_t now_us) const noexcept {
+  const Impl& m = *impl_;
+  return m.phase != Impl::Phase::Idle || now_us >= m.due_us;
+}
+
+void TalkSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us) {
+  Impl& m = *impl_;
+  using Phase = Impl::Phase;
+  bool spent = false;
+  // The look of the quarter second; in a search, the first bytes again at every step: the search goes on only
+  // while the line's bit stands.
+  const bool count = now_us >= m.due_us;
+  if (count) m.due_us = now_us + kEveryUs;
+  const int line = m.look(gt, reader, count, now_us, spent);
+  if (spent) return;
+  if (m.passed_over == 0) {
+    // Fail closed: no search before the reader has counted the name's units, and none goes on without the count.
+    // The look at a standing line that is held back so is counted.
+    if (m.phase != Phase::Idle) m.end_search(true);
+    if (line == 2 && count) m.held();
+    return;
+  }
+  if (m.phase == Phase::Idle) {
+    if (line != 2 || now_us < m.rest_until_us) return;
+    m.objects.clear();
+    m.deeps.clear();
+    m.object_now = m.deep_now = 0;
+    m.objects_read = m.deeps_read = 0;
+    ++m.pass;
+    m.phase = Phase::Own;
+  } else if (line != 2) {
+    m.rest_until_us = now_us + kSearchRestUs;
+    m.end_search(true);
+    return;
+  }
+  for (std::uint32_t copies = 0; copies < kStepCopies; ++copies) {
+    switch (m.phase) {
+      case Phase::Idle:
+        return;
+      case Phase::Own: {
+        const std::uint32_t got = copy(gt, reader, m.menus_at, m.own, kOwnSpan, kHead, spent);
+        if (spent) return;
+        if (got == 0) {
+          m.rest_until_us = now_us + kSearchRestUs;
+          m.end_search(true);
+          return;
+        }
+        const std::span<const std::byte> bytes(m.own.data(), got);
+        m.texts_in(bytes, 0, 0, 0);
+        m.refs_in(bytes, m.objects, kMaxObjects, 0, true);
+        m.phase = Phase::Objects;
+        break;
+      }
+      case Phase::Objects: {
+        if (m.object_now >= m.objects.size()) {
+          m.phase = Phase::Deep;
+          break;
+        }
+        const Impl::Ref r = m.objects[m.object_now];
+        const std::uint32_t got = copy(gt, reader, r.at, m.object, kObjectSpan, 0x20, spent);
+        if (spent) return;
+        ++m.object_now;
+        if (got == 0) break;
+        ++m.objects_read;
+        const std::span<const std::byte> bytes(m.object.data(), got);
+        m.texts_in(bytes, 1, r.via, 0);
+        m.refs_in(bytes, m.deeps, kMaxDeep, r.via, false);
+        break;
+      }
+      case Phase::Deep: {
+        if (m.deep_now >= m.deeps.size()) {
+          m.rest_until_us = now_us + kSearchRestUs;
+          m.end_search(false);
+          return;
+        }
+        const Impl::Ref r = m.deeps[m.deep_now];
+        const std::uint32_t got = copy(gt, reader, r.at, m.deep, kDeepSpan, 0x20, spent);
+        if (spent) return;
+        ++m.deep_now;
+        if (got == 0) break;
+        ++m.deeps_read;
+        m.texts_in(std::span<const std::byte>(m.deep.data(), got), 2, r.via, r.inner);
+        break;
+      }
+    }
+  }
+}
+
+TalkFound TalkSeek::found() const {
+  const Impl& m = *impl_;
+  const std::lock_guard lock(m.mutex);
+  TalkFound out = m.told;
+  // The places whose length ever changed first (a line's place is one), then the others by their sightings.
+  std::vector<const Impl::Place*> order;
+  order.reserve(m.places.size());
+  for (const Impl::Place& p : m.places) order.push_back(&p);
+  std::stable_sort(order.begin(), order.end(), [](const Impl::Place* a, const Impl::Place* b) {
+    const bool ca = a->told.length_changes != 0 || a->told.lengths.size() > 1;
+    const bool cb = b->told.length_changes != 0 || b->told.lengths.size() > 1;
+    if (ca != cb) return ca;
+    return a->told.sightings > b->told.sightings;
+  });
+  for (std::size_t i = 0; i < order.size() && i < kToldTexts; ++i) {
+    out.texts.push_back(order[i]->told);
+    // A length is told only of a place that had more than one: a label's, or a name's, tells nothing of a line.
+    TextTold& t = out.texts.back();
+    if (t.lengths.size() < 2) {
+      t.lengths.clear();
+      std::fill(t.length_by.begin(), t.length_by.end(), 0u);
+    }
+  }
+  out.texts_more = static_cast<std::uint32_t>(order.size() - out.texts.size());
+  out.sightings_lost = m.places_lost;
+  return out;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

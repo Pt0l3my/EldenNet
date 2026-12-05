@@ -68,6 +68,7 @@ struct FieldLayout {
   std::uint8_t width = 0;                                      // a bits field's number of bits, 1 to 32
   std::string to;                                              // a pointer's class
   std::string enum_table;                                      // a whole-number field's enum table
+  std::string bits_table;                                      // or, for a set of bits, its table of bits' names
   std::string elem;                                            // an array's element class
   std::uint32_t len = 0;                                       // an array's length, utf16[n]'s n
   std::uint32_t stride = 0;                                    // an array's stride
@@ -267,6 +268,13 @@ enum class LayoutMode : std::uint8_t { Release, Dev };
 [[nodiscard]] SchemaErrors check_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
                                         LayoutMode mode, std::string_view file = "layout.toml");
 
+// What a layout that passes is still worth a word on, for the same off-game lint: each note a line of its own,
+// named by the file. So far: a bits table that no field names. Empty when the file does not pass (its errors are
+// check_layout's to tell) or has nothing to note. No Layout is made here either.
+[[nodiscard]] std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view text,
+                                                   const LayoutNeeds& needs, LayoutMode mode,
+                                                   std::string_view file = "layout.toml");
+
 class Layout {
  public:
   [[nodiscard]] const std::string& build() const noexcept { return build_; }
@@ -291,6 +299,8 @@ class Layout {
   [[nodiscard]] const EnumTable* find_enum(std::string_view name) const noexcept;
   [[nodiscard]] const std::vector<BitsTable>& bits() const noexcept { return bits_; }
   [[nodiscard]] const BitsTable* find_bits(std::string_view name) const noexcept;
+  // The bits tables no field of the file names: not an error, and worth a note from a lint.
+  [[nodiscard]] std::vector<std::string_view> unused_bits() const;
   [[nodiscard]] const ParamLayout* find_param(std::string_view name) const noexcept;
   // Whether any entry is still a lead (a dev build shows a banner then).
   [[nodiscard]] bool has_leads() const noexcept;
@@ -309,6 +319,8 @@ class Layout {
                                                            std::string_view file);
   friend SchemaErrors check_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
                                    LayoutMode mode, std::string_view file);
+  friend std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
+                                              LayoutMode mode, std::string_view file);
 
   std::string build_;
   proto::BuildKey build_key_;

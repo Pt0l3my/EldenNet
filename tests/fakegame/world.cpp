@@ -476,6 +476,7 @@ void world_create_singletons() {
   roster->f.near_cap = entries + FG::kMaxNear;
   roster->f.players = static_cast<FG::PlayerSlot*>(alloc_block(sizeof(FG::PlayerSlot) * 4));
   roster->f.summons = static_cast<std::uint64_t*>(alloc_block(sizeof(std::uint64_t) * 8));
+  roster->f.allies = static_cast<FG::PlayerSlot*>(alloc_block(sizeof(FG::PlayerSlot) * 4));
   fg_static_roster = roster;
   fg_static_lobby = make<FG::LobbyWardenImp>();
   fg_static_marks = make_flag_store();
@@ -788,6 +789,14 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           roster->f.summons[0] = summoned ? w.npcs[5]->a.handle : 0;
           roster->f.summon_count = summoned ? 1 : 0;
         }
+        // --far-lists: the summon and the invader listed behind another word of the roster, and the two numbers.
+        if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster);
+            t.far_lists && roster != nullptr && roster->f.allies != nullptr) {
+          roster->f.allies[0] = FG::PlayerSlot{summoned ? w.npcs[5] : nullptr, 0};
+          roster->f.allies[1] = FG::PlayerSlot{invaded ? w.npcs[6] : nullptr, 0};
+          roster->f.far_a = summoned ? 2 : 0x40;
+          roster->f.far_b = summoned ? 5 : 4;
+        }
       }
       // --camera-follow: the camera's own transform, behind the player and looking at it.
       if (t.camera_follow && w.player != nullptr) {
@@ -823,14 +832,56 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           }
         }
         bool talking = false;
+        std::size_t talk_n = 0;  // which talk is on, from 1
+        float talk_from = 0.0f, talk_to = 0.0f;
         for (std::size_t i = 0; i + 1 < t.talk_spans.size(); i += 2) {
-          talking = talking || (w.world_s >= static_cast<float>(t.talk_spans[i]) &&
-                                w.world_s < static_cast<float>(t.talk_spans[i + 1]));
+          if (w.world_s >= static_cast<float>(t.talk_spans[i]) && w.world_s < static_cast<float>(t.talk_spans[i + 1])) {
+            talking = true;
+            talk_n = i / 2 + 1;
+            talk_from = static_cast<float>(t.talk_spans[i]);
+            talk_to = static_cast<float>(t.talk_spans[i + 1]);
+          }
         }
         if (talking) kind |= 0x40;
+        // --talk-lines: a line is spoken up to two seconds before the talk's end.
+        const bool line = t.talk_lines && talking && w.world_s < talk_to - 2.0f;
+        if (line) kind |= 0x200;
         if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
           put(menu, 0x1C, kind);
           put(menu, 0x30, talking ? 4242 : 0);
+          if (t.talk_lines) {
+            // Who is spoken to, and the line's text: words of our own, behind a pointer of the desk's pane.
+            static char* pane = nullptr;
+            static char16_t* text = nullptr;
+            if (pane == nullptr) {
+              pane = static_cast<char*>(fakegame::alloc_block(0x400));
+              text = static_cast<char16_t*>(fakegame::alloc_block(0x200));
+              const char16_t label[] = u"Talk";
+              std::memcpy(pane + 0x40, label, sizeof label);
+              std::memcpy(pane + 0x20, &text, sizeof text);
+              std::memcpy(static_cast<char*>(static_cast<void*>(menu)) + 0xA0, &pane, sizeof pane);
+            }
+            std::uint32_t who = 0;
+            if (talking && w.npcs.size() > 3) who = w.npcs[talk_n % 2 == 1 ? 2 : 3]->a.entity_id;
+            put(menu, 0x90, who);
+            static const char16_t* const kLines[2][2] = {{u"The fire keeps well tonight.", u"Bring me iron, not excuses."},
+                                                         {u"Quiet in here, is it not?", u"Mind the stairs."}};
+            // Written only where the line changes, so that no reader finds it half there twice.
+            static const char16_t* shown = nullptr;
+            const char16_t* now_shown = nullptr;
+            if (line && talk_n != t.talk_mute) {
+              const bool second = w.world_s >= (talk_from + talk_to - 2.0f) / 2.0f;
+              now_shown = kLines[talk_n % 2 == 1 ? 0 : 1][second ? 1 : 0];
+            }
+            if (now_shown != shown) {
+              shown = now_shown;
+              std::memset(text, 0, 0x200);
+              if (shown != nullptr) {
+                const std::u16string_view words(shown);
+                std::memcpy(text, words.data(), words.size() * sizeof(char16_t));
+              }
+            }
+          }
         }
         if (auto* veil = static_cast<FG::VeilKeeperImp*>(fg_get_veil())) put(veil, 0x44, veil->load_counter);
         if (w.player != nullptr) {

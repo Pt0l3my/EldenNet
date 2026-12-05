@@ -96,6 +96,15 @@ struct Options {
   // with an NPC is on: the menu desk's number of open menus (0x1C, with wide_leads) has 0x40 set, and the number
   // at 0x30 of the desk reads the talk's id.
   std::vector<std::uint32_t> talk_spans;
+  // The talk (the twenty-seventh round), with wide_leads and talk_spans. talk_lines: the desk's number at 0x90
+  // reads who is spoken to (the third near character's entity id in the first talk, the third talk, ...; the
+  // fourth's in the others); a line is spoken from a talk's start to two seconds before its end, one in its first
+  // half and another in its second: the open kinds have 0x200 set then, and the line's text (words of our own)
+  // lies behind a pointer of a pane the desk points to at 0xA0, with a label in the pane itself. talk_mute: in
+  // the talk of that number (from 1) the line's bit is set and no text lies there. far_lists: the roster's
+  // `allies`, `far_a` and `far_b` (fakegame.hpp).
+  bool talk_lines = false, far_lists = false;
+  std::uint32_t talk_mute = 0;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game
