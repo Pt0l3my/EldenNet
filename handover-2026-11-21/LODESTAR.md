@@ -98,6 +98,20 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-seventh round, reviewed** (2026-12-05; the record's "The twenty-seventh round in game"): twelve
+   marks of twelve. The open kinds' 0x20 follows a talk's subtitle: it never stood in the talk held with the
+   subtitles off. The menus' 0x90 is four bytes of state (0x92 mirrors 0x20; 0x93 did the same for a line of
+   an event outside a talk), not who is spoken to. The spirits are found as a lead: the manager's 0x10FC8 and
+   0x10FE0 read 2 and 3 in exactly the looks with them out, at one spot, and the object behind 0x10FA8 then
+   lists two more characters of type 5 at 0x140 and 0x150. The invader is not placed: leads at 0x1E6C8 to
+   0x1E6E8 of the manager and a second entry in the set of players from the arrival in its area. Who is spoken
+   to: 20 whole fields in the main player and its part 0xD, not told apart from the place. The line's text is
+   not placed: 256 bytes are too short for it (four places behind the menus' 0x8F8 were cut in every
+   sighting). Owed for the next round: a longer read at a place of text that a copy's end cut; the values at
+   the leads for who is spoken to, matched in memory with the near characters' ids, with the two NPCs side by
+   side if the owner can; the invader's five words followed; the `talking` pattern by the watch's times and
+   not by fixed windows; the owner's answers (the third talk's voice, the prayer's subtitle, how many spirits
+   the ashes call, the second NPC, the subtitles turned on again).
    **The twenty-seventh round** (package 0.1.0-lodestar.37, plan 9, engine 6411bca; the record's "What was
    changed for the twenty-seventh round"; WHY§966): three talks with two NPCs in the Roundtable Hold, the last
    with the subtitles off, each with a stand after it; a spirit set against two stands at its own spot, an NPC
