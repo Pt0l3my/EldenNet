@@ -1,0 +1,19 @@
+# The library: powers / crucible (proposal 0006 §3; B13, things by the wayside). Our own words, written from the
+# research note docs/authoring/lore/powers/crucible.md and never from the game's text. Only the knights who bear its
+# name, as they are met: what the Crucible is, and whose knights they were, are not here. Everything is spoiler 1 and
+# waits until the journey is under way (one Great Rune held). Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.powers.crucible.knights"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["crucible", "crucible knight", "knight with a tail"]
+see     = ["lore.peoples.soldiery.hosts"]
+src     = ["lore-note:powers.crucible.knights"]
+lexicon = ["Crucible"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight."
