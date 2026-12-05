@@ -61,7 +61,8 @@ opening state; what changes later is the playthrough note's and the world stages
 
 ## dragonbarrow
 
-- [GK s1] The high north of Caelid: dragon country, a walled town on a bridge, hard beasts.
+- [GK s1] The high north of Caelid: dragon country, hard beasts. (B11, 2026-12-05: "a walled town on a bridge"
+  stood here and is struck out: nothing we hold bears it out.)
 - [F ER04§2.2 s2] The Bestial Sanctum stands at its far end, with Gurranq inside.
 
 ## altus
