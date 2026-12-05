@@ -825,3 +825,35 @@ spoiler 1. Ten entries, eleven units; eighty-two entries in all. Reviewed by Lor
 - **Kalé is nearly full.** With three places left, what he takes from here is chosen one line at a time; the shared
   set of common lines (O192 (c)) comes up with the roster's first batch.
 
+## 33. The common set, measured (2026-12-05)
+
+O192 raised the cap and left one option open: (c) a set of common units every profile gets by topic without linking
+them, to be judged "with the roster's first batch". Six files exist, two shipped (Kalé, Boc) and four drafted
+(Alexander, Blaidd, Patches, Varré), all of the grassland. What they share:
+
+| File | Library units linked | Also in four or more of the six | Also in three or more |
+|---|---|---|---|
+| Kalé | 87 | 9 | 17 |
+| Boc | 15 | 5 | 9 |
+| Alexander | 20 | 8 | 10 |
+| Blaidd | 20 | 8 | 11 |
+| Patches | 21 | 7 | 13 |
+| Varré | 18 | 6 | 7 |
+
+- **Little is common, and it is the region's.** Of 58 entries linked, three are linked by all six (the grassland's
+  roads, its castle, what a Tarnished is) and nine by four or more. A character of the lake country would share
+  other lines: there is no set that "everyone" holds beyond a handful.
+- **The same line is not held the same way.** Of the 17 units three or more files link, 8 are a fact to some and a
+  rumour to others, and only 3 are held alike (certainty, rank and mode) by all their holders. How a character holds
+  a line is what its link's segment says, and what a common set would flatten.
+- **The cap presses on one file.** Kalé's is wide by his trade (125 of 128); the others link 15 to 21.
+- **The basics are written first.** The ground at spoiler 0 and 1 stands before the roster does, so the case in
+  which one shared list saves work, a new basic line to hand to many files, will be rare.
+
+**Lore's recommendation: do not build (c).** Plain links stay the one way a unit reaches a character (O179), which
+is also what grounding asks (O86): every line a character can say was put in its file for it and reviewed there.
+The repetition costs about eight link names a file, and the kit now holds the grassland's starting list (§4.1
+there), copied and then judged line by line. Should a region's files later prove to link a dozen or more units
+alike in every respect, the remedy to propose is a named list that a segment links by name, the certainty staying
+the segment's; never a set that arrives unlinked. The question goes to the owner through the Engine session.
+

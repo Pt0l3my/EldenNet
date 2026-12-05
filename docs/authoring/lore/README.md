@@ -100,6 +100,22 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    decision: a first use of a character's name, a unit of spoiler 2 or more, a line whose lore is uncertain or
    that the sources dispute, anything that bends a rule of §1, and any change of format, cap or method.
 
+### 4.1 Starting an NPC's knowledge file
+
+A file links what its character holds, one plain link at a time (O179): no line reaches a character because others
+hold it. What the six files of the grassland share (measured 2026-12-05; `docs/lore/PLAN.md` §33) is a short list
+to start from, and every line of it is still judged for the character: held at all? As `fact` (seen or lived) or as
+`rumour` (heard)? Ranked below its own lines?
+
+| Held by | Links |
+|---|---|
+| nearly all | `places.limgrave.roads` (`#base`, `#dragon`), `places.limgrave.castle` (`#base`, `#lord`), `figures.golden_lineage.godrick#lord`, `powers.grace.tarnished#base` |
+| most | `beasts.wolves_and_hounds.wolves`, `peoples.soldiery.hosts`, `places.liurnia.lake_country#base` |
+| half | `beasts.bears.bears`, `beasts.vermin.vermin`, `customs.roads.night_roads`, `history.shattering.war#base`, `places.limgrave.roads` (`#lie`, `#soldiers`), `powers.spirits.ashes#base`, `things.crafts.smithing#making` |
+
+A character of another region starts from that region's entries in the same way: its roads and its seat, the lord's
+name, and the country next to it as rumour. The list for a region is added here when its first files are written.
+
 ## 5. Subcategories
 
 The eight categories are closed (O174). Subcategories are ours to add; these are the first plan, to be cut or split
