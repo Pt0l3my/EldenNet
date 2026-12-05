@@ -2555,6 +2555,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     the framebuffer scale; with Dear ImGui's defaults nothing changes. For EldenNet: nothing required, since none of
     its contexts sets DisplayPos or DisplayFramebufferScale (checked 2026-12-05); its F11 view may follow the content
     scale later through set_panel_bounds (dq). Pinned with the next GraceUI change EldenNet needs.
+- ds The in-game review's fixes: the log's scrubs judge a mod's whole text (GraceUI 0.2.128) [done]
+  - refs: GraceUI:D352, GraceUI:D348
+  - gives: GraceUI's D352 (eldennet-changes §156; ABI 1.15 and protocol 1.26 unchanged): the `log` slot judges a mod's
+    text whole before cutting it, and leaves out a line that seems to name a key by its name (a name ending in token,
+    secret or password, then `:` or `=` and 8 or more characters) or by a provider's key shape. For EldenNet: nothing
+    to change. Its lines to the slot are the overlay's few in fixed words (what connect made, a hotkey taken, the
+    faces, the refused count; S13.2.l); the recorder's key=value lines go to its own Log page, not the slot (checked
+    2026-12-05). Pinned with the next GraceUI change EldenNet needs.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
