@@ -783,3 +783,15 @@ twelve units; sixty-seven entries in all. Reviewed by Lore (O194) on `docs/lore/
 faith and the hunters; the dead who live; the yellow madness and the reddened fingers. The fire of the giants is
 held back for now: its one line points at the journey's turn.
 
+## 30. O193 answered: Lore writes what each persona is and whom it serves (2026-12-05)
+
+The owner: "personas' race and allegiance fields (O193) you can go for it since it falls close to your work, but let
+engine know". The Engine session was told at once and builds the fields; Lore writes the values. The first set, for
+Kalé, Boc, the four drafted personas and the test persona, is on `docs/lore/reviews/F1-what-they-are.md`.
+
+- **First meeting only.** What a stranger sees, and what the character would tell one. A hidden loyalty is written
+  nowhere on the sheet and gets no tag; it waits for the character's verified stage.
+- **From now on** each persona's and each roster bio's values come with its knowledge file, on that file's sheet.
+- **Waits on the Engine session:** the fields' names and limits, the two new race words, and who writes the values
+  into the persona files.
+
