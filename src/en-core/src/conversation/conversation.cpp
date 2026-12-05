@@ -190,6 +190,7 @@ struct Active {
   // the persona was shown (world items by id, "just now" lines by text) for the memory job; whether a frame was there.
   bool since_done = false;
   std::string since;
+  std::vector<std::string> since_items;  // the affairs the since-line tells: newly learned, for the pick (0010 §2.2)
   std::map<proto::ReplyId, std::string> reply_cue;
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
@@ -481,7 +482,8 @@ struct Conversation::Impl {
       conv->since_done = true;
       conv->since = model->since_line(conv->persona, *fs, k->world, rec);
       if (!conv->since.empty()) {
-        for (const std::string& item : model->since_items(conv->persona, *fs, k->world, rec)) note_item(item, "rumour");
+        conv->since_items = model->since_items(conv->persona, *fs, k->world, rec);
+        for (const std::string& item : conv->since_items) note_item(item, "rumour");
       }
     }
     ctx.since_line = conv->since;
@@ -557,6 +559,8 @@ struct Conversation::Impl {
     talk.npc_last = npc_last;
     talk.shown_last = conv->knowledge_last;
     talk.offered = k->personas[conv->persona].offered;
+    // The affairs the since-line tells, on every turn it is shown (all of the conversation's, once it is fixed).
+    if (!ctx.since_line.empty()) talk.since = conv->since_items;
     if (const auto cue = conv->reply_cue.find(r.id); cue != conv->reply_cue.end() && !ctx.cue_line.empty()) {
       talk.cued = cue->second;
       talk.topic_slots = kTopicLinesMax - 1;
