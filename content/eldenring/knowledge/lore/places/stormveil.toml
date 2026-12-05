@@ -1,0 +1,32 @@
+# The library: places / stormveil (proposal 0006 §3; B12, the feared, and the castle within). Our own words, written
+# from the research note docs/authoring/lore/places/stormveil.md and never from the game's text. The castle on the
+# cliffs from within its gate, as those who have been in tell it; from outside it is places/limgrave's, and its lord by
+# name is figures/golden_lineage's. The castle and its gate are spoiler 0; what walks its halls is spoiler 1. Reviewed
+# by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.places.stormveil.within"
+when    = ["true"]
+spoiler = 0
+topics  = ["inside the castle", "within stormveil", "into the castle"]
+see     = ["lore.places.limgrave.castle", "lore.figures.golden_lineage.godrick"]
+src     = ["lore-note:places.stormveil.within"]
+lexicon = ["Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B12-the-feared"
+text    = "Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds them."
+
+  [[entry.part]]
+  id      = "gate"
+  topics  = ["main gate", "side way", "way in"]
+  text    = "The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the cliff."
+
+  # Shows what is done in the castle, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "stitched"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["many arms", "stitched", "grafted"]
+  text    = "Things stitched together out of many arms and legs walk Stormveil's halls."

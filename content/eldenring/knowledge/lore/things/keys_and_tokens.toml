@@ -1,0 +1,16 @@
+# The library: things / keys_and_tokens (proposal 0006 §3; B13, things by the wayside). Our own words, written from the
+# research note docs/authoring/lore/things/keys_and_tokens.md and never from the game's text. The sealed doors of the
+# old places and what opens them; the key is not called by the game's name for it. Everything is spoiler 0. Reviewed by
+# Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.things.keys_and_tokens.imp_seals"
+when    = ["true"]
+spoiler = 0
+topics  = ["imp statue", "stone imp", "stonesword key", "sealed door", "mist door"]
+src     = ["lore-note:things.keys_and_tokens.imp_seals"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the opening."

@@ -1,0 +1,33 @@
+# The library: peoples / clergy (proposal 0006 §3; B12, the feared, and the castle within). Our own words, written from
+# the research note docs/authoring/lore/peoples/clergy.md and never from the game's text. Two kinds a traveller meets
+# and learns to fear, as they are seen: what the monks guard and what the perfumers were before the war are not here.
+# Everything is spoiler 1 and waits until the journey is under way (one Great Rune held). Reviewed by Lore, as the owner
+# delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.peoples.clergy.fire_monks"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["fire monk", "monks", "red cowl"]
+see     = ["lore.powers.golden_order.order"]
+src     = ["lore-note:peoples.clergy.fire_monks"]
+content = "base"
+drafted = "assisted"
+review  = "B12-the-feared"
+text    = "Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds."
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.peoples.clergy.perfumers"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["perfumer", "perfume", "case of bottles"]
+see     = ["lore.places.altus.plateau", "lore.places.leyndell.capital"]
+src     = ["lore-note:peoples.clergy.perfumers"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B12-the-feared"
+text    = "Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus Plateau and about the capital."
