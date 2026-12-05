@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""eldennet-engine's lint --knowledge, golden --unlock and explain, end to end (proposal 0006, 9.3 and 9.4; 0009, 2.3):
+"""eldennet-engine's lint --knowledge, golden --unlock, golden --pick and explain, end to end (proposal 0006, 9.3 and
+9.4; 0009, 2.3; 0010, 3):
 the knowledge fixtures lint clean and agree with their committed golden; the shipped content lints with no error; a slip in a copy of
 the fixtures is an error named by rule, file and key, never by a value; a changed criterion shows as a diff of the
 golden, and golden update writes the new one; usage errors. Every word of the fixtures is invented.
@@ -208,6 +209,52 @@ def main():
     need(code == 2 and "names no entry" in err, "explain with an unknown unit: exit %d" % code)
     code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "nobody")
     need(code == 2, "explain with an unknown npc: exit %d" % code)
+
+    # The pick golden (proposal 0010, 3 rule 5): the shipped content's fixture turns agree; a changed turn shows as a
+    # diff under its case; an update rewrites it; the cases file is read strictly.
+    cases = os.path.join(a.root, "tests", "knowledge", "pick", "cases.toml")
+    pick_golden = os.path.join(a.root, "tests", "knowledge", "golden", "pick.txt")
+    pick = ("--pick", content, "--states", states)
+    code, out, err = run(a.engine, "golden", "check", *pick, "--cases", cases, "--golden", pick_golden)
+    need(code == 0 and "agrees" in out, "golden check --pick, the shipped content: exit %d (%s)" % (code, err.strip()))
+    with open(pick_golden, encoding="utf-8") as f:
+        need(all(len(line.rstrip("\n")) <= 120 for line in f), "the pick golden: a line passes 120 columns")
+    with open(cases, encoding="utf-8") as f:
+        cases_text = f.read()
+    moved = os.path.join(a.work, "cases_moved.toml")
+    with open(moved, "w", encoding="utf-8") as f:
+        f.write(cases_text.replace('name   = "kale_greets"\nnpc    = "kale"\nstate  = "fresh"\n',
+                                   'name   = "kale_greets"\nnpc    = "kale"\nstate  = "fresh"\nnearby = ["blaidd"]\n'))
+    code, out, err = run(a.engine, "golden", "check", *pick, "--cases", moved, "--golden", pick_golden)
+    need(code == 1 and "differs" in out and "+ == kale_greets: kale at fresh  =3 " in out and "- " not in out,
+         "golden check --pick, a changed turn: exit %d (%s)" % (code, out.strip()))
+    mine_pick = os.path.join(a.work, "pick.txt")
+    code, out, err = run(a.engine, "golden", "update", *pick, "--cases", moved, "--golden", mine_pick)
+    need(code == 0 and os.path.isfile(mine_pick), "golden update --pick: exit %d" % code)
+    code, out, err = run(a.engine, "golden", "check", *pick, "--cases", moved, "--golden", mine_pick)
+    need(code == 0, "golden check --pick, after update: exit %d" % code)
+    head = '[[case]]\nname = "one"\nnpc = "kale"\nstate = "fresh"\n'
+    for text, says in ((head + 'mood = "wry"\n', "case[0].mood: is no key of a case"),
+                       (head + 'nearby = "blaidd"\n', "case[0].nearby: is of the wrong kind"),
+                       (head + "lines = 40\n", "case[0].lines: is 1 to 16"),
+                       (head + head, "case[1].name: is given twice"),
+                       (head.replace("kale", "nobody"), "one: its npc has no knowledge file"),
+                       (head.replace("fresh", "never"), "one: its state is no file of --states"),
+                       (head + '[[case.event]]\nsubject = "player"\n', "case[0].event[0].kind: is missing"),
+                       (head + '[[case.event]]\nkind = "A"\n[[case.event]]\nkind = "B"\nprompt = true\n',
+                        "case[0].event[1].prompt: only the first event prompts the line"),
+                       ('title = "x"\n' + head, "holds [[case]] tables and nothing else"),
+                       ("", "holds [[case]] tables and nothing else")):
+        bad = os.path.join(a.work, "cases_bad.toml")
+        with open(bad, "w", encoding="utf-8") as f:
+            f.write(text)
+        code, out, err = run(a.engine, "golden", "check", *pick, "--cases", bad, "--golden", pick_golden)
+        need(code == 2 and says in err, "golden check --pick, a bad cases file (%s): exit %d (%s)" % (says, code, err.strip()))
+    code, out, err = run(a.engine, "golden", "check", *pick, "--golden", pick_golden)
+    need(code == 2 and "usage:" in err, "golden --pick with no cases: exit %d" % code)
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--cases", cases,
+                         "--golden", pick_golden)
+    need(code == 2 and "usage:" in err, "golden --unlock with cases: exit %d" % code)
 
     # Usage.
     code, out, err = run(a.engine, "lint", "--knowledge", content)

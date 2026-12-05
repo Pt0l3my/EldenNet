@@ -1,11 +1,16 @@
-// eldennet-engine lint --knowledge, golden --unlock and explain: the knowledge files' lints, the unlock golden
-// (proposal 0006 §9.3, §9.4; en-core's units_lint.hpp) and the deriver's paths (proposal 0009 §2.3), over a content
-// folder and the fixture flag states.
+// eldennet-engine lint --knowledge, golden --unlock, golden --pick and explain: the knowledge files' lints, the unlock
+// golden (proposal 0006 §9.3, §9.4; en-core's units_lint.hpp), the pick golden (proposal 0010 §3 rule 5) and the
+// deriver's paths (proposal 0009 §2.3), over a content folder and the fixture flag states.
 //
 //   eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]] [layers]
 //   eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
 //   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
 //                                           [--per-npc] [layers]
+//   eldennet-engine golden [check|update] --pick <content folder> --states DIR --cases FILE --golden FILE [layers]
+//
+// --cases FILE: the pick's fixture turns, a TOML file of [[case]] tables: name, npc, state (a file of --states), and
+// any of player, npc_last, shown, since, cued, region, nearby, lines, and [[case.event]] tables (kind, subject,
+// object; `prompt = true` on the first for the event that prompted the line). Invented talk, in our own words.
 //
 // --npc ID: the golden covers these NPCs only (every NPC with a knowledge file when none is given).
 //
@@ -16,7 +21,8 @@
 //                       [[character]] tables (id, at, home)
 //
 // lint prints every finding ("KN4 warn <file>:<line>: <key>: ...") and the errors of the content's own load; golden
-// compares the unlock golden with FILE, or rewrites it.
+// compares the unlock golden (or, with --pick, each case's lines: a standing line as `always`, a chosen one with its
+// score) with FILE, or rewrites it.
 //
 // Exit codes: 0 no error (warnings and reports are printed), or the golden agrees or was written; 1 an error, or the
 // golden differs; 2 a usage error, or an input that cannot be read.
@@ -45,6 +51,10 @@ using tools::read_content_folder;
 using tools::read_file;
 
 void knowledge_usage(bool golden) {
+  if (golden) {
+    std::fputs("usage: eldennet-engine golden [check|update] --pick <content folder> --states DIR --cases FILE --golden FILE\n",
+               stderr);
+  }
   std::fputs(golden ? "usage: eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE\n"
                       "                              [--npc ID]... [--per-npc] [--overrides DIR]... [--bind ID=FILE]...\n"
                       "                              [--characters FILE]\n"
@@ -55,6 +65,8 @@ void knowledge_usage(bool golden) {
 
 struct Args {
   std::string content, states, golden, characters;
+  std::string cases;     // golden --pick: the fixture turns
+  bool pick = false;
   std::vector<std::string> overrides;
   std::vector<std::pair<std::string, std::string>> binds;
   std::vector<std::string> npcs;
@@ -181,6 +193,11 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
     if (s == "--help" || s == "-h") return std::nullopt;
     if ((s == "--knowledge" || s == "--unlock") && more && a.content.empty()) {
       a.content = argv[++i];
+    } else if (s == "--pick" && more && golden && a.content.empty()) {
+      a.content = argv[++i];
+      a.pick = true;
+    } else if (s == "--cases" && more && golden && a.cases.empty()) {
+      a.cases = argv[++i];
     } else if (s == "--states" && more && a.states.empty()) {
       a.states = argv[++i];
     } else if (s == "--golden" && more && golden && a.golden.empty()) {
@@ -210,6 +227,7 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
   }
   if (explain) return !a.content.empty() && a.npcs.size() == 1 && a.states.empty() ? std::optional(a) : std::nullopt;
   if (a.content.empty() || a.states.empty() || (golden && a.golden.empty())) return std::nullopt;
+  if (a.pick != !a.cases.empty() || (a.pick && (!a.npcs.empty() || a.per_npc))) return std::nullopt;
   return a;
 }
 
@@ -517,5 +535,199 @@ int run_golden_unlock(int argc, char** argv) {
   }
   print_diff(*before, now);
   std::puts("golden: the unlock golden differs (read the diff; golden update --unlock rewrites it)");
+  return 1;
+}
+
+namespace {
+
+// One fixture turn of the pick golden: who speaks, at which state, what was said and how things stand.
+struct PickCase {
+  std::string name, npc, state;
+  std::vector<std::string> player, shown, since;
+  std::string npc_last, cued;
+  core::TurnSituation situation;
+  std::size_t lines = core::kKnowledgeLinesDefault;
+};
+
+bool plain_name(std::string_view s) {
+  return !s.empty() && s.size() <= 64 && std::all_of(s.begin(), s.end(), [](char c) {
+    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+  });
+}
+
+// The cases file, read strictly: a key it does not know, a value of the wrong kind or a name given twice is an error.
+proto::Expected<std::vector<PickCase>, std::string> read_cases(const std::string& text) {
+  toml::parse_result parsed = toml::parse(text);
+  if (!parsed) return proto::Unexpected{std::string("is no TOML: ") + std::string(parsed.error().description())};
+  const toml::table& root = parsed.table();
+  const toml::array* list = root["case"].as_array();
+  if (list == nullptr || root.size() != 1) return proto::Unexpected{std::string("holds [[case]] tables and nothing else")};
+  std::vector<PickCase> out;
+  for (std::size_t i = 0; i < list->size(); ++i) {
+    const std::string at = "case[" + std::to_string(i) + "]";
+    const toml::table* t = (*list)[i].as_table();
+    if (t == nullptr) return proto::Unexpected{at + ": is a table"};
+    PickCase c;
+    bool bad = false;
+    const auto text_of = [&](const toml::node& n, std::string& into) {
+      if (const auto v = n.value<std::string>(); v && n.is_string()) {
+        into = *v;
+      } else {
+        bad = true;
+      }
+    };
+    const auto texts_of = [&](const toml::node& n, std::vector<std::string>& into) {
+      const toml::array* a = n.as_array();
+      if (a == nullptr) {
+        bad = true;
+        return;
+      }
+      for (const toml::node& e : *a) text_of(e, into.emplace_back());
+    };
+    for (const auto& [key, node] : *t) {
+      const std::string_view k = key.str();
+      if (k == "name") {
+        text_of(node, c.name);
+      } else if (k == "npc") {
+        text_of(node, c.npc);
+      } else if (k == "state") {
+        text_of(node, c.state);
+      } else if (k == "player") {
+        texts_of(node, c.player);
+      } else if (k == "npc_last") {
+        text_of(node, c.npc_last);
+      } else if (k == "shown") {
+        texts_of(node, c.shown);
+      } else if (k == "since") {
+        texts_of(node, c.since);
+      } else if (k == "cued") {
+        text_of(node, c.cued);
+      } else if (k == "region") {
+        text_of(node, c.situation.region);
+      } else if (k == "nearby") {
+        texts_of(node, c.situation.nearby);
+      } else if (k == "lines") {
+        const auto v = node.value<std::int64_t>();
+        if (!node.is_integer() || !v || *v < 1 || *v > 16) return proto::Unexpected{at + ".lines: is 1 to 16"};
+        c.lines = static_cast<std::size_t>(*v);
+      } else if (k == "event") {
+        const toml::array* events = node.as_array();
+        if (events == nullptr) return proto::Unexpected{at + ".event: is [[case.event]] tables"};
+        for (std::size_t e = 0; e < events->size(); ++e) {
+          const std::string eat = at + ".event[" + std::to_string(e) + "]";
+          const toml::table* et = (*events)[e].as_table();
+          if (et == nullptr) return proto::Unexpected{eat + ": is a table"};
+          core::SituationEvent ev;
+          bool prompt = false;
+          for (const auto& [ekey, enode] : *et) {
+            const std::string_view ek = ekey.str();
+            if (ek == "kind") {
+              text_of(enode, ev.kind);
+            } else if (ek == "subject") {
+              text_of(enode, ev.subject);
+            } else if (ek == "object") {
+              text_of(enode, ev.object);
+            } else if (ek == "prompt" && enode.is_boolean()) {
+              prompt = enode.value_or(false);
+            } else {
+              return proto::Unexpected{eat + "." + std::string(ek) + ": is no key of an event (kind, subject, object, prompt)"};
+            }
+          }
+          if (ev.kind.empty()) return proto::Unexpected{eat + ".kind: is missing"};
+          if (prompt && e != 0) return proto::Unexpected{eat + ".prompt: only the first event prompts the line"};
+          if (prompt) {
+            c.situation.prompt = std::move(ev);
+          } else {
+            c.situation.recent.push_back(std::move(ev));
+          }
+        }
+      } else {
+        return proto::Unexpected{at + "." + std::string(k) + ": is no key of a case"};
+      }
+      if (bad) return proto::Unexpected{at + "." + std::string(k) + ": is of the wrong kind"};
+    }
+    if (!plain_name(c.name)) return proto::Unexpected{at + ".name: is lower-case letters, digits and underscores"};
+    if (c.npc.empty() || c.state.empty()) return proto::Unexpected{at + ": names its npc and its state"};
+    if (std::any_of(out.begin(), out.end(), [&](const PickCase& o) { return o.name == c.name; })) {
+      return proto::Unexpected{at + ".name: is given twice"};
+    }
+    out.push_back(std::move(c));
+  }
+  if (out.empty()) return proto::Unexpected{std::string("holds no case")};
+  return out;
+}
+
+}  // namespace
+
+int run_golden_pick(int argc, char** argv) {
+  const auto args = parse(argc, argv, true);
+  if (!args || !args->pick) {
+    knowledge_usage(true);
+    return 2;
+  }
+  int code = 0;
+  const auto world = build(*args, code);
+  if (!world) return code;
+  const auto text = read_file(args->cases, core::kContentFileMaxBytes);
+  if (!text) {
+    std::fputs("golden: --cases: the file cannot be read\n", stderr);
+    return 2;
+  }
+  const auto cases = read_cases(*text);
+  if (!cases) {
+    std::fprintf(stderr, "golden: --cases: %s\n", cases.error().c_str());
+    return 2;
+  }
+  std::string now =
+      "# The pick golden (proposal 0010 §3 rule 5): for each fixture turn of the cases file, the lines the turn shows, in\n"
+      "# order: a standing line as `always`, a chosen one with its score. `eldennet-engine golden update --pick` writes it.\n";
+  for (const PickCase& c : *cases) {
+    const auto subject = world->knowledge.subject(c.npc);
+    const auto state = std::find_if(world->states.begin(), world->states.end(),
+                                    [&](const core::LintState& s) { return s.name == c.state; });
+    if (!subject || state == world->states.end()) {
+      std::fprintf(stderr, "golden: --cases: %s: %s\n", c.name.c_str(),
+                   !subject ? "its npc has no knowledge file" : "its state is no file of --states");
+      return 2;
+    }
+    core::TurnTalk talk;
+    talk.player = c.player;
+    talk.npc_last = c.npc_last;
+    talk.shown_last = c.shown;
+    talk.since = c.since;
+    talk.cued = c.cued;
+    talk.situation = &c.situation;
+    talk.lines = c.lines;
+    now += "\n== " + c.name + ": " + c.npc + " at " + c.state + "\n";
+    for (const core::KnowledgeLine& l :
+         world->knowledge.knowledge_lines(*subject, state->state, world->knowledge.derive(state->state), talk)) {
+      std::string head = l.topic ? "=" + std::to_string(l.score) : std::string("always");
+      head.resize(8, ' ');
+      std::string certainty(core::to_string(l.certainty));
+      certainty.resize(8, ' ');
+      now += head + certainty + (l.offer ? "+" : "") + l.id + "\n";
+    }
+  }
+  if (args->update) {
+    std::ofstream out(args->golden, std::ios::binary | std::ios::trunc);
+    out << now;
+    if (!out) {
+      std::fputs("golden: the golden file cannot be written\n", stderr);
+      return 2;
+    }
+    std::printf("golden: wrote %s\n", args->golden.c_str());
+    return 0;
+  }
+  const auto before = read_file(args->golden, 4u * 1024 * 1024);
+  if (!before) {
+    std::fputs("golden: the golden file cannot be read (golden update --pick writes it)\n", stderr);
+    return 2;
+  }
+  if (*before == now) {
+    std::printf("golden: %s agrees\n", args->golden.c_str());
+    return 0;
+  }
+  print_diff(*before, now);
+  std::puts("golden: the pick golden differs (read the diff; golden update --pick rewrites it)");
   return 1;
 }

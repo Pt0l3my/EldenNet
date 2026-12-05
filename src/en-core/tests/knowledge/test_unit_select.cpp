@@ -110,6 +110,8 @@ TEST_CASE("M2: topic_in matches whole words and contiguous phrases, a plural's e
   }
 }
 
+const std::string kFord = "lore.things.test_bridge.gully_ford";
+
 TEST_CASE("M2: the always lines stand whatever is said, and the talk chooses among the open topic units") {
   const UnitsWorld w = units_world();
   struct Row {
@@ -125,12 +127,13 @@ TEST_CASE("M2: the always lines stand whatever is said, and the talk chooses amo
       // library's at the segment's priority, so by id.
       {"one term, three units", "fresh", {{"What is the toll?"}}, kPost + " " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4"},
       {"two terms of one unit", "fresh", {{"Who is the stranger waiting on the road?"}}, kPost + " " + kStranger + "=12"},
-      // Newest: `stranger` (4). Before it: `bridge` and `guard`: the watch 2 + 2, the bridge 2. At 4 and 4 the
-      // bridge segment's priority (50) goes before the talk segment's (30).
+      // Newest: `stranger` (4). Before it: `bridge` and `guard`: the watch 2 + 2, the bridge 2, and 2 more beside the
+      // watch, a line of its own entry that scored 4 (proposal 0010: kPickRelated). At 4 the bridge segment's priority
+      // (50) goes before the talk segment's (30). The wardens' trade, which the bridge's `see` names, comes with it.
       {"older lines count half",
        "fresh",
        {{"What of the bridge guard?", "And the stranger?"}},
-       kPost + " " + kWatch + "=4 " + kStranger + "=4 " + kBridge + "=2"},
+       kPost + " " + kBridge + "=4 " + kWatch + "=4 " + kStranger + "=4 " + kTrade + "=2"},
       {"only the two lines before the newest",
        "fresh",
        {{"What of the bridge?", "Fine weather.", "Truly.", "And the stranger?"}},
@@ -143,23 +146,18 @@ TEST_CASE("M2: the always lines stand whatever is said, and the talk chooses amo
        "fresh",
        {{"What is the toll?"}, "", {kWatch}},
        kPost + " " + kWatch + "=5 " + kTrade + "=4 " + kBridge + "=4"},
-      {"shown last turn and untouched now: one turn more",
-       "fresh",
-       {{"A fine morning."}, "", {kStranger}},
-       kPost + " " + kStranger + "=1"},
+      // Proposal 0010: being shown last turn orders the chosen and chooses nothing, so no line stays for that alone.
+      {"shown last turn and untouched now: not chosen", "fresh", {{"A fine morning."}, "", {kStranger}}, kPost},
+      // The bridge's two lines come beside the wardens' trade, whose `see` names the bridge.
       {"a plural and a possessive", "fresh", {{"The strangers' road, is it the warden's?"}},
-       kPost + " " + kStranger + "=8 " + kTrade + "=4"},
-      {"the cue's own line takes one place",
-       "fresh",
-       {{"What is the toll?"}, "", {}, {}, "", 2},
-       kPost + " " + kTrade + "=4 " + kBridge + "=4"},
-      {"never more than three", "fresh", {{"What is the toll?"}, "", {}, {}, "", 9},
+       kPost + " " + kStranger + "=8 " + kTrade + "=4 " + kBridge + "=2 " + kWatch + "=2"},
+      {"more places than the talk's three give no more room", "fresh", {{"What is the toll?"}, "", {}, {}, "", 9},
        kPost + " " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4"},
       // After the castle's fall the warden's own view stands in the watch's place (O180), and its part is open.
       {"own text before the library's at an equal score",
        "after_godrick",
        {{"Who stands guard at the bridge?"}},
-       "post post#slack watch_view=4 " + kBridge + "=4"},
+       "post post#slack watch_view=4 " + kBridge + "=4 " + kTrade + "=2 " + kFord + "=2"},
   };
   for (const Row& r : rows) {
     CAPTURE(r.name);
@@ -168,7 +166,7 @@ TEST_CASE("M2: the always lines stand whatever is said, and the talk chooses amo
 
   // What a line carries: the unit's text, its certainty as the segment holds it, and the version given.
   const auto lines = lines_at(w, "test_tollwarden", "after_godrick", {{"Who stands guard at the bridge?"}});
-  REQUIRE(lines.size() == 4);
+  REQUIRE(lines.size() == 6);
   CHECK(lines[0].text == "The toll at the bridge is two coins for a traveller and four for a cart.");
   CHECK(lines[0].certainty == Certainty::Fact);
   CHECK(!lines[0].topic);
@@ -177,7 +175,7 @@ TEST_CASE("M2: the always lines stand whatever is said, and the talk chooses amo
   CHECK(lines[2].topic);
   CHECK(!lines[2].offer);
   const auto fresh = lines_at(w, "test_tollwarden", "fresh", {{"Who keeps the watch?"}});
-  REQUIRE(fresh.size() == 2);
+  REQUIRE(fresh.size() == 4);  // the watch, and beside it the bridge's base and the wardens' trade
   CHECK(fresh[1].id == kWatch);
   CHECK(fresh[1].version == 0);
   CHECK(fresh[1].text == "Men of the castle keep the watch on the bridge.");
@@ -196,7 +194,7 @@ TEST_CASE("M2: at most four always lines, by priority and then the file's order"
   });
   // post (80) stands before c_mid and d_mid (80) by the file's order; a_low and d_mid find no room.
   CHECK(shape(lines_at(w, "test_tollwarden", "fresh", {})) == "e_top b_high post c_mid");
-  // The always lines take none of the talk's three places.
+  // The always lines are within the turn's ten, and leave the talk's lines their room.
   CHECK(shape(lines_at(w, "test_tollwarden", "fresh", {{"What is the toll?"}})) ==
         "e_top b_high post c_mid " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4");
 }
@@ -216,6 +214,10 @@ TEST_CASE("Proposal 0010: `knowledge.lines` holds the whole turn, the standing l
   CHECK(at(4) == kPost + " " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4");
   CHECK(at(3) == kPost + " " + kTrade + "=4 " + kBridge + "=4");
   CHECK(at(1) == kPost);
+  // The cue's own line takes one place of the turn (MEM §12.13): the caller gives one fewer of the talk's three.
+  talk.topic_slots = kTopicLinesMax - 1;
+  CHECK(at(4) == kPost + " " + kTrade + "=4 " + kBridge + "=4");
+  CHECK(at(kKnowledgeLinesDefault) == kPost + " " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4");
 }
 
 TEST_CASE("M2: a known piece of news block 5b has no room for is offered when the talk touches its topics") {
@@ -237,11 +239,11 @@ TEST_CASE("M2: a known piece of news block 5b has no room for is offered when th
   CHECK(shape(lines_at(w, "test_tollwarden", "after_radahn", {{"A fine morning."}, "", {}, {star}})) == "post post#slack");
   CHECK(shape(lines_at(w, "test_tollwarden", "fresh", asked)) == "post");
 
-  // An offer shares the three places with the units, its rank standing for a priority (MEM §5.4): the star's rank is
-  // above the bridge segment's 50, so at an equal score it leads, and the watch finds no room.
+  // An offer shares the turn's room with the units, its rank standing for a priority (MEM §5.4): the star's rank is
+  // above the bridge segment's 50, so at an equal score it leads. (The ford comes beside the bridge.)
   const Talk both = {{"The star, the toll: which matters more?"}, "", {}, {star}, "", kTopicLinesMax};
   CHECK(shape(lines_at(w, "test_tollwarden", "after_radahn", both)) ==
-        "post post#slack +" + star + "=4 " + kTrade + "=4 " + kBridge + "=4");
+        "post post#slack +" + star + "=4 " + kTrade + "=4 " + kBridge + "=4 " + kFord + "=2");
 
   CHECK(w.knowledge.topics_of(star).size() == 6);
   CHECK(w.knowledge.topics_of("w:no_such_stage").empty());
@@ -259,12 +261,12 @@ TEST_CASE("M2: the aliases file is read for matching, and refused in fixed words
     }
   });
   CHECK(shape(lines_at(aliased, "test_tollwarden", "fresh", {{"Is the span sound?"}})) ==
-        kPost + " " + kBridge + "=4 " + kWatch + "=4");
+        kPost + " " + kBridge + "=4 " + kWatch + "=4 " + kTrade + "=2");
   CHECK(shape(lines_at(aliased, "test_tollwarden", "fresh", {{"Who built the stone arches?"}})) ==
-        kPost + " " + kBridge + "=4 " + kWatch + "=4");
+        kPost + " " + kBridge + "=4 " + kWatch + "=4 " + kTrade + "=2");
   // An alias and its topic in one line count once: one term.
   CHECK(shape(lines_at(aliased, "test_tollwarden", "fresh", {{"The span, the bridge: is it sound?"}})) ==
-        kPost + " " + kBridge + "=4 " + kWatch + "=4");
+        kPost + " " + kBridge + "=4 " + kWatch + "=4 " + kTrade + "=2");
 
   const std::string path(kAliasesPath);
   const auto adding = [&](const std::string& more) {

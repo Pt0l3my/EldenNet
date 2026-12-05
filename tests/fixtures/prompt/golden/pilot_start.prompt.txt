@@ -1,7 +1,7 @@
 # prompt golden: pilot_start (format 1)
 # tokens 1590 (target 2800, hard cap 3500); 2 messages, 3 cache breakpoints
 # blocks (tokens/cap): 1=402/450 2=102/120 3=346/350 4=224/230 5=73/110 5b=53/200 6=0/840 7=251/280 8=0/450 9=38/210 10=23/120 11=77/130
-# trimmed: earlier lines 0, exchanges 0, nearby others 0, topic lines 1
+# trimmed: earlier lines 0, exchanges 0, nearby others 0, topic lines 2
 [ system ]
 You are a person of an old and broken land, and you speak as someone who lives in it, from the inside.
 Talk as its people talk: much is left unsaid and understood. Courtesy may carry an edge, or grief, or weariness, and each person holds only a piece of the truth.
