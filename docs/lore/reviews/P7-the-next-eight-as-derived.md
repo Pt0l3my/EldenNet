@@ -1,0 +1,189 @@
+# Review sheet: the next eight as derived, before their profiles (P7)
+
+A record, not a request: Lore's own trial, as the owner delegated (O194). The lake's six (Iji, Thops, Miriel,
+Hyetta, Rya, Boggart) and the rot country's two (Gowry, Millicent) have research notes and draft files written
+for hand links, and no profile yet. Since the switch (sheet P6) a character's lore is derived, so each needs a
+`[belongs]` table instead. This sheet holds the tables, tried against the shipped library, so that they can go
+into the persona files the day the Engine session drafts them.
+
+## How it was tried
+
+Each of the eight was laid over the shipped content as a subject with a `[belongs]` and nothing else, in a
+scratch layer outside the repository, and `eldennet-engine explain` listed what it would hold. That was set
+against the links of the note's draft file (the hand's intent) and against the note's "Leaves out", read by
+loose match and by eye (P6's lesson).
+
+| Character | Hand links | Derived | Lost | Certainty differs |
+| --- | --- | --- | --- | --- |
+| `iji` | 30 | 159 | 0 | 2 |
+| `thops` | 29 | 161 | 0 | 4 |
+| `miriel` | 31 | 112 | 0 | 6 |
+| `hyetta` | 15 | 140 | 0 | 7 |
+| `rya` | 12 | 138 | 0 | 2 |
+| `boggart` | 23 | 135 | 0 | 3 |
+| `gowry` | 20 | 168 | 0 | 2 |
+| `millicent` | 13 | 131 | 0 | 4 |
+
+Nothing a note left out for a reason is held, but one line read again below.
+
+## The tables
+
+Each lives in Liurnia but the last two, who live in Caelid; `ground` is the persona's home where not given.
+
+| Character | `[belongs]`: ground, been, kinds, also | Ties |
+| --- | --- | --- |
+| `iji` | folk crafter soldier settled learned; also race troll | the lake's queen; the stars and the moon's part of them; inside, kept back: the trolls |
+| `thops` | been raya_lucaria; folk sorcery learned lowly | |
+| `miriel` | faithful learned teacher sorcery settled | |
+| `hyetta` | ground none; been liurnia; folk faithful traveller | |
+| `rya` | ground none; been liurnia; folk traveller | |
+| `boggart` | folk robber lowly | |
+| `gowry` | folk learned sorcery teacher settled | |
+| `millicent` | folk | inside, kept back: the battle in Caelid, how the rot came |
+
+- **Iji** is openly the royal house's smith, so his ties to its queen and its sorcery are plain ties, open at
+  once. His own people as others tell of them are kept back by a tie from inside until that entry has `inside`
+  texts (P6's rule). Whom he serves by name, the towers and Blaidd are not held: no path gives them.
+- **Miriel** has no `folk`: he keeps a church on the heights, and what the land says comes up with visitors.
+  His learning and his ground give him the hearsay his note lists.
+- **Hyetta and Rya** know no country as their own at the first meeting: one walks through, one hides where she
+  is from. `been` gives them the lake as they have crossed it.
+- **Millicent**'s tie to the one who brought the rot is the reveal (tracks rule 6), so the two lines that tell of
+  it are kept back from inside.
+- **Rya**'s house and its country, and **Hyetta**'s road, are held by no path: they come with a membership or a
+  tie behind their stages.
+
+## Audiences corrected
+
+The trial showed four audiences wrong in their own right. They were corrected on `feat/lore` the same day; the
+corrections move five shipped characters, as listed, and lose none of them a line they held by hand.
+
+| Entry or part | Was | Is now | Why |
+| --- | --- | --- | --- |
+| `figures.carian.rennala` | sorcerers, the learned and the far, as rumour | also the lake country and the academy, as fact | the lake's own queen was unknown to those who live under her |
+| `beasts.shore_and_marsh.shallows` | the lowly and the wild; folk as rumour | also the lake country, as fact | those who live on the lake know what lives in it |
+| `places.liurnia.jarburg` | the place rule (its country as fact) | the lake country, as rumour | a hidden village is hearsay even to its country |
+| `places.liurnia.academy_ways#key_where` | the place rule | the lake country and the academy, as rumour | the line itself says "is said to lie" |
+
+Shipped characters moved: Rogier holds the queen and the lake's shellfish as fact; Sellen the shellfish as fact;
+Sellen, Rogier and Blaidd hold the hidden village and where the key lies as rumour; Nepheli Loux and Gostoc no
+longer hold those two at all (the place rule had given them to the castle next door).
+
+## The certainty differences, by P6's rules
+
+- **Ground is fact (23 of 30).** The manor, the lift, the highways, the red castle and the south road are hearsay
+  in the notes and fact to one who lives in that country or has crossed it.
+- **A calling's line is rumour outside it (3).** The moon's sorcery to the scholar and the pastor; grace's
+  guidance to the blind girl who follows another light.
+- **What no one lacks is fact (1),** and **learning and soldiering make a far lord's name fact (3).**
+
+## One line read again, and one question
+
+- **`boggart`, the poachers of jars, as rumour.** His note left it out because a hand link would have said more
+  of him than our notes hold. As the road's common rumour, held by all folk alike, it says nothing of him. Held.
+- **Knowing a country only as told.** Hyetta is blind, and Millicent lies sick and cannot walk: their notes have
+  their countries as hearsay. `[belongs]` can say a country is one's own (`ground`) or seen at first hand
+  (`been`), both fact, and nothing else; so the trial gives them 10 lines as fact that the notes have as heard.
+  A third list, the countries known only as told (the place rule then gives rumour), would say it exactly. It is
+  a change of format, so it is the owner's to decide; until then the tables above stand, and the difference is
+  recorded here.
+
+## When their profiles are drafted
+
+- The Engine session's persona files carry these tables, written by Lore as before (only the table and its
+  comments).
+- The goldens of the eight are read against this sheet.
+- The notes' draft files stay as the record of the hand's intent; no knowledge file is made for a character
+  with no words of its own.
+
+## The tables as tried
+
+As they stood in the trial, to be copied into each persona file with a comment on each tie.
+
+`iji` (at liurnia):
+
+```toml
+[belongs]
+kinds = ["folk", "crafter", "soldier", "settled", "learned"]
+
+[[belongs.also]]
+race = "troll"
+
+[[belongs.tie]]
+to = "lore.figures.carian.rennala"
+
+[[belongs.tie]]
+to = "lore.powers.moon_and_stars.stars"
+
+[[belongs.tie]]
+to = "lore.powers.moon_and_stars.stars#moon"
+
+[[belongs.tie]]
+to     = "lore.peoples.giants.trolls"
+when   = ["false"]
+inside = true
+```
+
+`thops` (at liurnia):
+
+```toml
+[belongs]
+been  = ["raya_lucaria"]
+kinds = ["folk", "sorcery", "learned", "lowly"]
+```
+
+`miriel` (at liurnia):
+
+```toml
+[belongs]
+kinds = ["faithful", "learned", "teacher", "sorcery", "settled"]
+```
+
+`hyetta` (at liurnia):
+
+```toml
+[belongs]
+ground = []
+been   = ["liurnia"]
+kinds  = ["folk", "faithful", "traveller"]
+```
+
+`rya` (at liurnia):
+
+```toml
+[belongs]
+ground = []
+been   = ["liurnia"]
+kinds  = ["folk", "traveller"]
+```
+
+`boggart` (at liurnia):
+
+```toml
+[belongs]
+kinds = ["folk", "robber", "lowly"]
+```
+
+`gowry` (at caelid):
+
+```toml
+[belongs]
+kinds = ["folk", "learned", "sorcery", "teacher", "settled"]
+```
+
+`millicent` (at caelid):
+
+```toml
+[belongs]
+kinds = ["folk"]
+
+[[belongs.tie]]
+to     = "lore.history.shattering.caelid_battle"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.powers.rot.scarlet_rot#coming"
+when   = ["false"]
+inside = true
+```
