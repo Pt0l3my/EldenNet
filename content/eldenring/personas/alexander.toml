@@ -7,7 +7,7 @@
 id = "alexander"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P2-four-on-the-grassland" # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Alexander"
 title = "Iron Fist"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "living_jar" }      # O193, F1: no faction
@@ -29,8 +29,8 @@ stirs = ["word of a great battle or a strong foe",
          "being stuck fast, or getting free"]
 
 [public]
-summary = "A great living jar who calls himself a warrior, met on the grassland's roads, cheerful and eager to test himself against strong foes."
-appearance = "A huge clay jar on short sturdy legs, its sides scuffed and dented by many fights."
+summary = "A great living jar who calls himself a warrior, met on the grassland, cheerful and eager to test himself against strong foes."
+appearance = "A huge clay jar on short sturdy legs, its sides scuffed and chipped by many fights."
 role = "a wandering warrior"
 what_they_are = "A great living jar, taller than a man, who claims the name of warrior and travels to be tested against the strong."
 
@@ -66,6 +66,6 @@ when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You travel the land as a warrior, seeking strong foes to grow stronger against, and you are glad of company on the way."
-where = "on the grassland's roads"
+where = "on the grassland"
 mood = "cheerful, eager for a worthy fight"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

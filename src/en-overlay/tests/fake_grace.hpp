@@ -5,8 +5,8 @@
 // space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
 // and refused; 1.10's pad_keyboard, D276, and 1.11's set_hotkey_enabled, D280, are left empty, as EldenNet calls
 // neither yet; nor 0.2.83's 1.12, a map's tiles, D298, or 0.2.87's 1.13, page keys, D306, past the headers' 1.11,
-// since EldenNet declares no map and registers no map key, nor 0.2.100's 1.14, a mod's lines in GraceUI's log, D323,
-// whose slot answers GRACEUI_NOT_YET here, as EldenNet writes none) and
+// since EldenNet declares no map and registers no map key; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is
+// answered behind its cap "log", every line kept, as GraceUI's mock keeps them, the slot being in 1.11's table) and
 // checked as GraceUI checks them:
 // connect's answers, notices under keys (replaced in place, withdrawn by an empty text, at most four), textures in the
 // registration window, faces before warm-up and the glyph tables after it, panels hidden until shown, hotkeys (a
@@ -58,9 +58,10 @@ struct Grace {
   std::uint32_t version = GRACEUI_VERSION_PACK(0, 2, 111);
   std::vector<std::string> caps = {"notices", "panels",        "textures", "faces",      "input",           "world-state",
                                    "hotkeys", "pages",         "holder-events", "display", "pad-chords",
-                                   "hotkey-bindings", "wake", "hotkey-by", "on-present", "plain-text"};
+                                   "hotkey-bindings", "wake", "hotkey-by", "on-present", "plain-text", "log"};
   std::uint32_t table_size = sizeof(GraceUiApi1);  // a shorter table: an older GraceUI (D74)
   bool refuse_textures = false;
+  bool log_full = false;  // log answers full: past the mod's budget of lines (D323)
   GraceUiStatus poll_status = GRACEUI_OK;  // GRACEUI_NOT_CONNECTED: the mod was disconnected
   std::vector<std::uint32_t> taken_keys;   // virtual keys another mod's hotkey holds: these register unbound
   // The player's keys kept from an earlier session, by action (GraceUI's kept bindings, G37, D208): register_hotkey
@@ -83,6 +84,7 @@ struct Grace {
   std::uint32_t connects = 0;
   std::map<std::uint32_t, std::string> notices;  // showing, by key
   std::vector<std::pair<std::uint32_t, std::string>> notice_calls;
+  std::vector<std::pair<std::uint32_t, std::string>> log_lines;  // the mod's lines in GraceUI's log: level, text
   std::vector<std::uint64_t> textures;
   bool window_closed = false;  // the first submit closed the registration window
   std::uint32_t texture_too_late = 0;
