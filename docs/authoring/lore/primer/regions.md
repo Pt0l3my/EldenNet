@@ -13,6 +13,8 @@ opening state; what changes later is the playthrough note's and the world stages
 - [GK s1] Godrick's soldiers hold the gate on the north road and camp in the ruins.
 - [GK s1] A howling is heard in the Mistwood by night (ER07 §5: the howl leads to Blaidd).
 - [GK s1] A well in the Mistwood goes down to an underground river (underground).
+- [GK s0; F ER04§2.2] Summonwater Village, in the north-east, lies in ruins under shallow water; the dead rise
+  there, and a boatman of bones is said to call them up with a horn (B15). A hunter of the dead is met beside it.
 - Folk know: [s0] the roads, the church, the gate; [s1] that the castle's lord grafts; that Tarnished are back.
 
 ## stormhill
