@@ -3584,14 +3584,19 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the race word, landed before it (74e85a9), so the switch waits only on Lore's groups A, B and C, Kalé last.
     Block 7 measured the same day (engine ff95e43, WHY§1030): never over 280 tokens (C14 230 on average, at most
     278), but the trim cuts topic lines in 22 of C14's 46 prompts and 6 of C11's 40; measured again after group C.
-- k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [next]
+- k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [active]
   - needs: j
-  - refs: O202, MEM§2.3, MEM§4.5, WHY§1014
+  - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031
   - gives: found on 2026-12-05 while planning O202's memory half: MEM §2.3's schema-bound fields, designed with
     S8.1.f on 2026-11-16, were never built (the lived layer's note of 2026-11-28: keepsakes have no type, emotion or
     actors yet), and `keys` comes with them. The knowledge model's side (a turn's resolved keys, a unit's subjects, an
     event's ids as keys) is Lore's; the job's schema, its validation, the journal and the stored lines are the Engine
     session's. Nothing reads `keys` in v1, which sends the journal whole; v1.x's recall gathers by them (S17.3.h).
+    The Engine session's half is built (engine 07877fe, 2026-12-05; WHY§1031): the schema and its prompt, the
+    validation with §3.6 step 6's counts and the same-moment drop, refs stored by ids that hold across jobs, and a
+    reply's NpcSaid carrying its turn's keys. Left, Lore's: the three functions behind ConversationWorld::turn_keys,
+    InputCtx::event_keys and InputCtx::context_keys, wired in the core with an end-to-end test; until then no keys
+    are stored.
 
 ### S14.2 The roster's first batch
 

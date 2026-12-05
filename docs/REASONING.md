@@ -1053,6 +1053,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1028 | 2026-12-05 | A keepsake's schema-bound fields were designed but never built; O202's keys come with them | FACT | #memory #engine #knowledge #roadmap |
 | 1029 | 2026-12-05 | A library text's `inside` sits beside its text, not as a version or a second entry | METHOD | #knowledge #derive #lore |
 | 1030 | 2026-12-05 | Block 7 measured under the pick: never over 280 tokens, but the trim cuts topic lines in nearly half of C14's prompts | FACT | #knowledge #prompt #eval #lore |
+| 1031 | 2026-12-05 | The journal's next schema: refs that hold across jobs, a turn's keys stored with its reply, three seams for the knowledge model | METHOD | #memory #engine #knowledge |
 
 ## Entries
 
@@ -14586,3 +14587,23 @@ WHY§883, WHY§885, S11.2.de
   shows (the build checks it), so nothing probed is lost. Kalé's two standing library lines take room in every prompt
   until Lore's group C makes them picked lines. Measured again after group C, before any change to the cap or the
   count; the choice between them is the pick's (Lore's), and the cap's sum stays within the hard cap.
+
+### 1031. The journal's next schema: refs that hold across jobs, a turn's keys stored with its reply, three seams for the knowledge model
+`2026-12-05` · METHOD · `#memory` `#engine` `#knowledge` · refs: MEM §2.3, MEM §3.5, MEM §3.6, O202, proposal 0010 §2.3, WHY§1028
+- Built MEM §2.3's schema-bound fields with O202's keys (S14.1.k): the model gives each keepsake an `emotion` and at
+  most two `tags` from the closed lists, as §3.5's task text asks; code sets `type`, `actors`, `place` and `keys` from
+  what its refs cite. A rewrite keeps what its earlier evidence gave and adds this job's, since that evidence is gone.
+- A keepsake's refs were the job's own numbers (L3, N1, C2), which name nothing in the next job, so the fields of a
+  rewrite could never be traced back. They are now stored as ids that hold: `e:<event>` for talk and notes, `u:<unit>`,
+  `i:<item>` and `c:<conversation>` for context lines. A journal's older refs are dropped at its next rewrite.
+- The same-moment drop compares the sorted event refs of new keepsakes only, as §3.6 step 6 says; a new keepsake past
+  the cap of three leaves no moment behind. An off-list feeling becomes calm and an off-list or third tag is removed,
+  each counted in `Validated::off_list`.
+- `place` has no fallback yet: §2.3's "else that of the conversation it came from" has no source, since a conversation
+  row stores no place. Every stored event carries its own, so only a keepsake citing context lines alone has none.
+- A turn's keys cannot go with the Tarnished's line: it is committed before the prompt renders and the pick runs. So
+  they are stored in the reply's NpcSaid payload (`keys`), and the job gives the Tarnished's line those of the reply
+  that answered it in the same conversation.
+- The knowledge model's side is three functions, unset until Lore builds them: `ConversationWorld::turn_keys`,
+  `InputCtx::event_keys` and `InputCtx::context_keys`. Until then no keys are stored, and nothing reads them in v1. The
+  end-to-end test (a talk's NpcSaid carrying `keys`) comes with the core's wiring of them.
