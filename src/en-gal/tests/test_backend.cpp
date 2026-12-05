@@ -605,7 +605,8 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
   };
   const std::string layout = cut({"characters", "near_entry", "character", "player_character", "character_parts",
                                   "vitals", "motion", "game_state", "event_flags", "flag_node", "world_clock",
-                                  "save_data", "player_data", "item_id", "loading", "menus", "popup"});
+                                  "save_data", "player_data", "item_id", "loading", "menus", "popup", "camera",
+                                  "view"});
   REQUIRE(layout.find("[class.vitals]") != std::string::npos);
   REQUIRE(layout.find("[class.player_character]") != std::string::npos);  // since the twenty-third round: the lock
   REQUIRE(layout.find("[class.menus]") != std::string::npos);  // since the twenty-fifth round: the open kinds
@@ -778,6 +779,15 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
     CHECK(one.has_type);
   }
   CHECK(backend.world_alone(gt, false).near_one_n == 0);  // only with the near characters' fields
+  // The camera through the layout (the twenty-sixth round): the view's sixteen fractions and its field of view.
+  REQUIRE(menus_up.camera.has_value());
+  {
+    const std::uint64_t view_at = w.mem.get<std::uint64_t>(w.instance("camera") + 0x8);
+    for (std::size_t i = 0; i < 16; ++i) {
+      CHECK(menus_up.camera->matrix[i] == w.mem.get<float>(view_at + i * 4));
+    }
+    CHECK(menus_up.camera->fov == w.mem.get<float>(view_at + 0x40));
+  }
   // A layout that binds neither the count, nor the ride state, nor the lock (the player's own class left out, as
   // before the twenty-third round), nor the open kinds: none of them is read, and the rest reads as it does with
   // them.
@@ -795,6 +805,8 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
     const WA without = plain.world_alone(gt, true);
     CHECK_FALSE(without.load_counter.has_value());
     CHECK_FALSE(without.open_kinds.has_value());
+    CHECK_FALSE(without.camera.has_value());
+    REQUIRE(bare.find("[class.view]") == std::string::npos);
     REQUIRE(bare.find("[class.menus]") == std::string::npos);
     CHECK_FALSE(without.ride.has_value());
     CHECK_FALSE(without.lock_read);

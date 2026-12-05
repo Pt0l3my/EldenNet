@@ -30,14 +30,22 @@ constexpr std::array<std::string_view, 3> kNews = {"close", "plain", "eager"};
 constexpr std::array<std::string_view, 2> kDrafted = {"hand", "assisted"};
 
 // NPC §3.1's table, field by field.
-constexpr std::array<Field, 3> kPublic = {text("summary", 60), text("appearance", 40), text("role", 20)};
-constexpr std::array<Field, 5> kPrivate = {
+// `what_they_are` and `allegiance` are the cards' two fields (O193): what it is, as a stranger sees it, in the first
+// meeting's public part; whom it serves, as it would say it to a stranger, in its own prompts. A later truth is a
+// `self` segment of its knowledge file behind a verified stage (proposal 0004 §3.2), never these fields.
+constexpr std::array<Field, 4> kPublic = {text("summary", 60), text("appearance", 40), text("role", 20),
+                                          text("what_they_are", 30)};
+constexpr std::array<Field, 6> kPrivate = {
     text("personality", 80),
     text("honesty", 26),  // truthful | guarded | liar, then at most 25 words (checked below)
     text("claims", 80),
     list("seeks", 0, 3, 15),
     list("ties", 0, 4, 20),
+    text("allegiance", 20),
 };
+// O193: the code-only tags, in the catalogue's words (identity/types.toml's [tags], checked by who.cpp); no prompt
+// reads them. As a stranger would see it, as `what_they_are` is: a tag is shown on the pages that group characters.
+constexpr std::array<Field, 2> kTags = {text("race", 0, 32), text("faction", 0, 32)};
 constexpr std::array<Field, 2> kTic = {required(text("text", 12)), integer("max_per_conversation", 1, 2)};
 constexpr Spec kTicSpec{kTic};
 constexpr std::array<Field, 5> kVoice = {
@@ -95,15 +103,16 @@ constexpr std::array<Field, 23> kStage = {
     text("approach_played", 0, 64),
 };
 constexpr Spec kStageSpec{kStage};
-constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kVoiceSpec{kVoice},
+constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kTagsSpec{kTags}, kVoiceSpec{kVoice},
     kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion}, kSeedSpec{kSeed};
-constexpr std::array<Field, 22> kPersona = {
+constexpr std::array<Field, 23> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
     text("review", 0, 64),        // and its review record: a review's id, or "pending" until the owner's review
     required(text("display_name_fallback", 0, 32)),
     text("title", 0, 48),  // O196: a title, never part of the name; block 2 tells the model which is which
+    table("tags", &kTagsSpec),  // O193: race and faction, code only
     required(choice("register", kRegisters)),
     integer("reply_words_max", 10, 60),
     list("address_forms", 0, 3, 3),
@@ -347,6 +356,17 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
   }
   p.display_name_fallback = t["display_name_fallback"].value_or(std::string());
   p.title = t["title"].value_or(std::string());  // optional: empty means none (O196)
+  if (const auto* tags = t["tags"].as_table()) {  // O193: each a word of the catalogue's (who.cpp checks which)
+    for (auto&& [k, v] : *tags) {
+      const std::string word = v.value_or(std::string());
+      if (!is_slug(word, 32)) {
+        errors.add(file.path, line_of(v), "tags." + std::string(k.str()) +
+                                              ": must be a word: lower-case letters, digits and '_' (O193)");
+        continue;
+      }
+      p.tags.emplace(std::string(k.str()), word);
+    }
+  }
   p.reg = enum_of<Register>(t["register"].value_or(std::string()), kRegisters, Register::Formal);
   p.reply_words_max = static_cast<std::uint8_t>(t["reply_words_max"].value_or(std::int64_t{40}));
   p.address_forms = strings_at(t, "address_forms");

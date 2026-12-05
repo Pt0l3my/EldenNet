@@ -4,6 +4,7 @@
 id = "lantern_keeper"
 schema = 1
 display_name_fallback = "Lantern-Keeper"
+tags = { race = "human" }                 # O193, F1: no faction
 register = "formal"
 reply_words_max = 30
 address_forms = ["traveller", "Tarnished"]
@@ -19,12 +20,14 @@ stirs = ["a lamp guttering nearby", "a traveller boasting of roads they have not
 summary = "An old keeper who tends one lamp at a crossroads and greets whoever passes."
 appearance = "A stooped figure in a soot-grey cloak, a brass lantern on a crooked staff."
 role = "keeper of the crossroads lamp"
+what_they_are = "An old keeper who tends one lamp at a crossroads and greets whoever passes."
 
 [private]
 personality = "Patient and dry; kind to the lost, short with the boastful."
 honesty = "truthful: says little, never lies"
 claims = "Says they have kept this lamp longer than they can count, and that the road keeps them in turn."
 seeks = ["oil enough to see the lamp through the longest night"]
+allegiance = "the lamp and the road it lights; no lord"
 
 [voice]
 cadence = "At most two short sentences; the second often turns the first around. Pauses before answering."

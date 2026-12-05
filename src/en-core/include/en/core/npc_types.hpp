@@ -49,7 +49,7 @@ struct NpcType {
   std::string id;     // "creature:troll", "card:godrick_soldier", "boss", "mount", ...
   std::string label;  // our own words
   NpcKind kind = NpcKind::Unknown;
-  std::map<std::string, std::string, std::less<>> tags;  // race, faction, ... (leads)
+  std::map<std::string, std::string, std::less<>> tags;  // race, faction: words of the file's [tags] (leads)
   TypeMatch match;
   std::size_t line = 0;
 
@@ -107,9 +107,13 @@ class TypeTable {
   // row, or its own when no record covers it.
   [[nodiscard]] std::uint32_t boss_family(std::uint32_t param) const noexcept;
   [[nodiscard]] std::uint32_t named_family(std::uint32_t param) const noexcept;
+  // The catalogue's words for tags (its `[tags]`: `race` and `faction`, each a list of words; O193). A type's tags and
+  // a persona's are among them, so the settings page can group named characters with the types.
+  [[nodiscard]] bool tag_word(std::string_view key, std::string_view word) const noexcept;
 
  private:
   std::vector<NpcType> types_;
+  std::map<std::string, std::vector<std::string>, std::less<>> tag_words_;
   std::map<std::string, AllowSet, std::less<>> shipped_;
   std::vector<ScriptedRecord> bosses_;
   std::vector<ScriptedRecord> named_;

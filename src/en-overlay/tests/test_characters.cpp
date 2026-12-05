@@ -111,6 +111,20 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   CHECK(general["items"][4]["value"] == "Speaks of news that touches them or you");
   // The weaver has no news temperament: absent, never a placeholder.
   CHECK(Characters::general_body(f, "persona.weaver")["items"].size() == 4);
+  // A title (O196) comes first, as its own item, and the name stays without it; with none, no item.
+  CharacterFacts titled;
+  titled.rows.push_back(test::ferryman());
+  titled.rows[0].title = "the Boatman";
+  const json with_title = Characters::general_body(&titled, "persona.ferryman");
+  REQUIRE(with_title["items"].size() == 6);
+  CHECK(with_title["items"][0] == json{{"label", "Title"}, {"value", "the Boatman"}});
+  CHECK(Characters::list_body(&titled)["rows"][0]["name"] == "Old Bram");
+  CHECK(general["items"][0]["label"] != "Title");
+  // What it is (O193) follows the title, as a stranger sees it; with none, no item.
+  titled.rows[0].what_they_are = "A boatman of the lower ford.";
+  const json with_what = Characters::general_body(&titled, "persona.ferryman");
+  REQUIRE(with_what["items"].size() == 7);
+  CHECK(with_what["items"][1] == json{{"label", "What they are"}, {"value", "A boatman of the lower ford."}});
   // Before the content loads, an empty list; a key no row has, no body.
   CHECK(Characters::list_body(nullptr)["rows"].empty());
   CHECK(Characters::general_body(f, "persona.nobody").empty());

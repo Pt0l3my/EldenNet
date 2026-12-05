@@ -20,15 +20,15 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 |---|---|
 | `register` (default `formal`), `pronouns` (default `they`), `reply_words_max` (default 40, clamped to 10–60) | `register`, `pronoun`, `possessive`, `words_max` |
 | `title` (optional: a title kept apart from the name, O196; block 2 says so only when it is set) | `persona.title` |
-| `public.role`, `public.summary`, `public.appearance` | `persona.role`, `.summary`, `.appearance` |
-| `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list) | `persona.…` |
+| `public.role`, `public.summary`, `public.appearance`, `public.what_they_are` (O193: block 2's "What you are") | `persona.role`, `.summary`, `.appearance`, `.what_they_are` |
+| `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list), `.allegiance` (O193: block 3's "Whom you serve") | `persona.…` |
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
 | `stage.identity` | `persona.identity` |
 | `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist` |
 
-Phrases (`title`, `public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the
-templates end their clauses.
+Phrases (`title`, `public.role`, `public.what_they_are`, `private.honesty`, `private.allegiance`, `stage.where`,
+`stage.mood`) lose a final full stop, since the templates end their clauses.
 
 ## The template data
 
@@ -66,6 +66,8 @@ hard cap). Engine's ruling on the two blocks whose fields could pass their caps 
   caps come to about 300. The content's load checks it whole for each persona's every stage (`block_tokens`,
   speech_content.hpp): past its cap it is an error for shipped and test content, and a warning for the player's own
   files, which still render under the hard cap. The prompt goldens' fixtures are held to it too (`golden check`).
+  Where `public.what_they_are` is set (O193), block 2 renders it in the summary's place: the two say much the same,
+  and the stage's road and place say where and doing what; the summary stays for the pages (WHY§963).
 - **Block 11** rose from 40 to 70 tokens and carries one tic note at most, the newest, beside the reminder: the ask
   (about 26), a note (about 20) and a reminder (about 12) fit. Since O181 it opens with the Recall ask (one line
   beginning "Recall:", what the Tarnished's line takes for granted and whether the memory above holds it, then the

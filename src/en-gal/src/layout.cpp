@@ -106,6 +106,24 @@ const ClassLayout* Layout::find_class(std::string_view name) const noexcept {
   return nullptr;
 }
 
+BitsTable::Told BitsTable::tell(std::uint32_t raw) const {
+  Told out;
+  out.unnamed = raw;
+  for (const auto& [bit, name] : values) {
+    if ((raw & bit) == 0) continue;
+    out.names.emplace_back(name);
+    out.unnamed &= ~bit;
+  }
+  return out;
+}
+
+const BitsTable* Layout::find_bits(std::string_view name) const noexcept {
+  for (const BitsTable& b : bits_) {
+    if (b.name == name) return &b;
+  }
+  return nullptr;
+}
+
 const EnumTable* Layout::find_enum(std::string_view name) const noexcept {
   for (const EnumTable& e : enums_) {
     if (e.name == name) return &e;
@@ -800,6 +818,40 @@ TableProvenance read_provenance(const toml::table& t, Errors& errors) {
   return out;
 }
 
+// One table of a field's bits: values = { 4 = "modal", 16 = "main", ... }, each key one bit.
+void read_bits(const toml::table& t, std::string name, const std::string& path, Errors& errors, BitsTable& out) {
+  Table e(t, path, errors);
+  out.name = std::move(name);
+  if (const toml::table* values = e.table("values", true)) {
+    if (values->empty() || values->size() > 32) errors.add(e.where("values"), "must name 1 to 32 bits");
+    for (auto&& [key, node] : *values) {
+      const std::string_view k = key.str();
+      std::uint32_t bit = 0;
+      const auto [end, ec] = std::from_chars(k.data(), k.data() + k.size(), bit);
+      if (ec != std::errc{} || end != k.data() + k.size() || !std::has_single_bit(bit)) {
+        errors.add(e.where("values"), "has a key that is not one bit (a power of two)");
+        continue;
+      }
+      const auto* s = node.as_string();
+      if (s == nullptr || !toml_read::is_identifier(s->get(), 64)) {
+        errors.add(e.where("values") + "." + std::string(k), "must be a bit's name");
+        continue;
+      }
+      out.values.emplace_back(bit, s->get());
+    }
+    std::sort(out.values.begin(), out.values.end());
+    for (std::size_t i = 1; i < out.values.size(); ++i) {
+      if (out.values[i].first == out.values[i - 1].first) errors.add(e.where("values"), "names one bit twice");
+    }
+    for (std::size_t i = 0; i < out.values.size(); ++i) {
+      for (std::size_t j = i + 1; j < out.values.size(); ++j) {
+        if (out.values[i].second == out.values[j].second) errors.add(e.where("values"), "gives one name to two bits");
+      }
+    }
+  }
+  e.done();
+}
+
 // Each enum table total over the range of every field that uses it.
 void check_enum_use(const std::vector<FieldLayout>& fields, const std::string& path,
                     const std::vector<EnumTable>& enums, Errors& errors) {
@@ -888,6 +940,18 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       EnumTable e;
       read_enum(*t, std::string(key.str()), "enum." + std::string(key.str()), errors, e);
       layout.enums_.push_back(std::move(e));
+    }
+  }
+  if (const toml::table* bits = root.table("bits", false)) {
+    for (auto&& [key, node] : *bits) {
+      const toml::table* t = node.as_table();
+      if (!toml_read::is_identifier(key.str(), 64) || t == nullptr) {
+        errors.add("bits", "has an entry that is not a table named with letters, digits and _");
+        continue;
+      }
+      BitsTable b;
+      read_bits(*t, std::string(key.str()), "bits." + std::string(key.str()), errors, b);
+      layout.bits_.push_back(std::move(b));
     }
   }
   if (const toml::table* params = root.table("param", false)) {
