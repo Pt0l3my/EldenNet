@@ -178,7 +178,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2 to B16: ninety-eight entries in sixty-four files, by path; each drafted with help, none above spoiler 1, and
+  // B2 to B17: a hundred and four entries in sixty-four files, by path; each drafted with help, none above spoiler 1, and
   // none of them a fixture's. B2's to B5's carry the owner's review by their sheets' names (PL12): B4's six and B5's
   // five by their own, the seven whose texts N1 reworded with the map's names (O191) by N1's, and of B2's nine and
   // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six, B8's seven, B9's six and
@@ -186,9 +186,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // of them beside B5's lake country), B12's five (the feared, and the castle within), B13's ten (things by the
   // wayside, the scarabs among them beside B7's vermin) and B14's three (the arts of battle beside B8's smithing,
   // the winds that lift a rider beside B13's wayside, the gold signs), B15's three (the teachers beside B6's
-  // sorcery, the drowned village beside B2's grassland, what the fallen leave beside B13's keys) and B16's ten (the
+  // sorcery, the drowned village beside B2's grassland, what the fallen leave beside B13's keys), B16's ten (the
   // lake country from within: five beside B5's lake country, the academy's approaches and its key, the lake's
-  // soldiers and lobsters, and the old war in a file of its own) carry Lore's, as the owner delegated the review of
+  // soldiers and lobsters, and the old war in a file of its own) and B17's six (the rot country from within: five
+  // beside B5's rot country, and the general's host beside B4's soldiers) carry Lore's, as the owner delegated the review of
   // descriptions on 2026-12-04 (O194), by their sheets' names.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
@@ -221,12 +222,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.things.keys_and_tokens.academy_key" ||
                      e.id == "lore.beasts.shore_and_marsh.lobsters" ||
                      e.id == "lore.peoples.soldiery.lake_garrisons";
+    const bool b17 = (in(".places.caelid.") && e.id != "lore.places.caelid.rot_country") ||
+                     e.id == "lore.peoples.soldiery.redmanes";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
                     in(".misbegotten.") || in(".shattering.");
     const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
-    const char* sheet = b16  ? "B16-the-lake-country-from-within"
+    const char* sheet = b17  ? "B17-the-rot-country-from-within"
+                        : b16 ? "B16-the-lake-country-from-within"
                         : b15 ? "B15-teachers-and-tokens"
                         : b14 ? "B14-arts-and-signs"
                         : b13 ? "B13-things-by-the-wayside"
@@ -272,9 +276,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering", "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
-                   "lore.peoples.soldiery.lake_garrisons",
+                   "lore.peoples.soldiery.lake_garrisons", "lore.peoples.soldiery.redmanes",
                    "lore.peoples.sorcerers.academy_folk", "lore.places.altus.plateau",
-                   "lore.places.caelid.rot_country", "lore.places.dragonbarrow.heights",
+                   "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
+                   "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
+                   "lore.places.caelid.cathedral", "lore.places.dragonbarrow.heights",
                    "lore.places.gelmir.mountain", "lore.places.leyndell.capital",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
