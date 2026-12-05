@@ -14371,6 +14371,8 @@ WHY§883, WHY§885, S11.2.de
   headers that reach GraceUI's or Dear ImGui's left out), built with -Werror: GCC only warns "declaration does not
   declare anything". Shown to fail with the old member and to pass without it. A parameter so named is not caught,
   and needs not be: it only loses its name.
+- Later (2026-12-05): it caught the fourth on its first day, in the GCC build: TurnSituation's member `near`
+  (WHY§1015), renamed `nearby` before the commit was pushed.
 
 ### 1014. O202's memory half: memories are already written with references and tags; their subject keys can come from what each cites, and embedding is an optional later search
 `2026-12-05` · LIKELY · `#memory` `#knowledge` `#decisions` · refs: O202, WHY§98, §99, §1009, MEM §2.3, §3.6, §4.5, proposal 0010 §5
