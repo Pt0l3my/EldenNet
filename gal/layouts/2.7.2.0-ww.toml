@@ -214,9 +214,11 @@
 #   in the look's span its height rose, fell and swung by half; in the walk's span the main player moved in 5
 #   looks and the position moved with it in 5. The fraction at 0x50 lay between 0.2 and 2.5 in all 366 and
 #   changed 39 times; the one at 0x54 was never between 1 and 4, so it is not the picture's width over its
-#   height. Whether this confirms camera.view and view.matrix is Engine's to rule (WHY§614 asks for a second
-#   reading in the same run; here it is the main player's position, read on another path, and the twenty-fifth
-#   round's search by shape): they stay leads until then.
+#   height. Confirmed by Engine's ruling of 2026-12-05 (WHY§960): camera.view and view.matrix. For a field whose
+#   value is geometry, a confirmed field read on another path that agrees in nearly every look, in a way chance
+#   could not give, counts as WHY§614's second reading: here the main player's position. The looks that
+#   disagreed (13 for the distance, 9 for the axis) are not told by span in that report; the next round counts
+#   them by span. view.fov stays a lead: its range holds, and nothing yet gives its meaning.
 #   The ride state took two values in the reader's 392 looks, nothing on foot (319) and one on the horse (68), and
 #   in 5 looks after the main player's death a number of nine digits: the object was going away. A reader of the
 #   ride state takes anything but nothing and one as not known.
@@ -502,32 +504,33 @@ open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed", bits 
 copy_size = 0x18
 status = "lead"
 [class.camera.fields]
-view = { off = 0x8, ty = "ptr", group = "camera" }
+view = { off = 0x8, ty = "ptr", group = "camera", status = "confirmed" }
 
 [class.view]
 copy_size = 0x58
 status = "lead"
 [class.view.fields]
-matrix = { off = 0x10, ty = "mat4f", group = "camera" }
+matrix = { off = 0x10, ty = "mat4f", group = "camera", status = "confirmed" }
 fov = { off = 0x50, ty = "f32", group = "camera" }
 
-# The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth and twenty-fifth rounds saw them:
-# modal 0x4 (something over the menus takes the input: a prompt, or a fade), main 0x10 (the game's own menu in the
-# field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), fade 0x80000,
-# page 0x1 (a page of the main menu is up: seen on the Equipment page). notice 0x20 is a LEAD (WHY§918): seen
-# alone for some eight seconds as an NPC invader arrived, by the tester's guess the warning across the screen; it
-# takes no input. A bit this table does not name is told by its number. The twenty-sixth round saw 0x20 alone
-# through both talks with an NPC while the line was spoken, and not at an invader's arrival; and 0x80000 with
-# 0x4 after each spoken line and at a grace's seat. The names notice and fade are due a second look (Engine's).
+# The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
+# modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in
+# the field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), page 0x1
+# (a page of the main menu is up: seen on the Equipment page). Two are LEADS, named by Engine's ruling of
+# 2026-12-05 (WHY§961). line 0x20: an NPC's line is being spoken; it stood alone through two talks for as long as
+# the line was, takes no input, and did not show with an invader's warning (the twenty-fifth round's eight
+# seconds of it are not explained; WHY§918's notice is withdrawn). held 0x80000: the game holds the player for a
+# moment of its own with no page up; it has only stood with 0x4: through fades, on a grace's seat, in an NPC's
+# list after each line of a talk, and around a death. A bit this table does not name is told by its number.
 [bits.open_kinds.values]
 1 = "page"
 4 = "modal"
 16 = "main"
-32 = "notice"
+32 = "line"
 256 = "map"
 4096 = "grace"
 32768 = "system"
-524288 = "fade"
+524288 = "held"
 
 [class.loading]
 copy_size = 0x100
