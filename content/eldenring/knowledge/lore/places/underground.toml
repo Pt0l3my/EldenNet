@@ -1,0 +1,25 @@
+# The library: places / underground (proposal 0006 §3; B11, the lands further on). Our own words, written from the
+# research note docs/authoring/lore/places/underground.md and never from the game's text. Places are named as the map
+# names them (O191). Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held). What
+# lies by the rivers, and who built there, are spoiler 2 and are not here. Reviewed by Lore, as the owner delegated
+# (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.places.underground.rivers"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["siofra", "ainsel", "underground river", "river under the land"]
+see     = ["lore.places.limgrave.river"]
+src     = ["lore-note:places.underground.rivers"]
+lexicon = ["Siofra", "Ainsel"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them."
+
+  [[entry.part]]
+  id      = "sky"
+  topics  = ["stars underground", "false sky", "sky below"]
+  text    = "By the rivers under the land there seems to be a night sky overhead, with stars in it."
