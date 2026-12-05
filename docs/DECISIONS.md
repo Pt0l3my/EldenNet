@@ -4140,3 +4140,53 @@ offer, and adds the criterion to the region entries at level 1 in the same chang
 entries), with the unlock golden; the Engine session reviews and merges it.
 
 **Follows from.** O86 (positive grounding); proposal 0006 §4.4; MEM §5.1 (the levels); WHY§984.
+
+## O199
+
+**Where does the derivation of a character's knowledge run?** · *Open since 2026-12-05 (asked by the Lore session
+in proposal 0009 §6, which puts it to the owner)*
+
+**Question.** O197's answer has a deriver build each character's links from what its profile says it is
+(`[belongs]`) and whom each library entry is known to (`audience`), proposal 0009 §2. The deriver can run in the
+engine at load, or as a tool that writes the links into each character's file.
+**Options:** (a) at load, in the engine: one source of truth; a plugin's or a player's override character is served
+the same way; the golden per character is the checked-in record of the result; (b) a tool that writes the links
+into each file, checked in: the links can be read in the file itself, but they go stale with every library change,
+and a plugin author must run the tool.
+**Recommended:** (a). **The Engine agrees:** a load-time pass beside the knowledge loader's link check, with the
+golden per character as the review surface (0009 §3 rule 5); nothing in the turn changes.
+
+**Follows from.** O197; proposal 0009 §2.3; O192; O65 (content plugins).
+
+## O200
+
+**What becomes of the hand-made links once a deriver builds them?** · *Open since 2026-12-05 (asked by the Lore
+session in proposal 0009 §6, which puts it to the owner)*
+
+**Question.** Sixteen character files hold links written by hand today (twenty-five with P5's nine). With a deriver
+most of them would be given by the rules.
+**Options:** (a) keep only what the rules do not give: a character's file holds its own lines, its exceptions and
+its refusals; the files shrink, and the golden proves that nothing was lost; (b) keep them all beside the derived
+ones: nothing to migrate, but two ways to say the same thing, and the drift proposal 0009 §1 describes stays.
+**Recommended:** (a). **The Engine agrees:** the migration is checked by the golden per character, which must not
+change except where the sheet says why.
+
+**Follows from.** O197; O199; proposal 0009 §1, §3.
+
+## O201
+
+**What becomes of the cap of 128 linked units a character (O192)?** · *Open since 2026-12-05 (asked by the Lore
+session in proposal 0009 §6, which puts it to the owner)*
+
+**Question.** The Engine session confirms that 128 guards nothing in the engine's structure: it is one check at
+load. The prompt is guarded elsewhere and unchanged (block 7 shows at most four standing lines and three by topic,
+and at an equal score a character's own line wins). O192's reason was review: every link was a line someone had
+read for that character. With a deriver, what is reviewed is the rule and the golden.
+**Options:** (a) keep 128 for links written by hand; bound derived links at 512 a character; and add a lint that
+reports how many units are open at once at each fixture state: the hand-made part stays small enough to read, and
+the count that the turn's selection really sees is watched; (b) keep 128 for everything and let the deriver drop
+the furthest paths first: smaller sets, but a widely travelled character silently loses rumours as the library
+grows.
+**Recommended:** (a).
+
+**Follows from.** O192; O197; proposal 0009 §4, §6.

@@ -3209,6 +3209,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     read against the notes before the build, six fields reworded (merged at 90c3392; WHY§992). Unbound, one base
     stage each; the release lint's nine KN9 reports wait for their knowledge files. Next: Lore's review of the nine
     (P5), and their knowledge files.
+    Read field by field the same day on Lore's P5 sheet: seven pass as written, two rewordings applied (Fia's last
+    stir is the dying, not the dead; Gideon keeps one seek), and the nine name the sheet as their review (05f2728;
+    WHY§996). With their knowledge files, links alone (WHY§997), there are twenty-five NPC files and the release lint
+    reports nothing. Next of this kind: the lake's six and the rot country's two, when their profiles are drafted.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
