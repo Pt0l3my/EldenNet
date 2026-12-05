@@ -555,6 +555,26 @@ class Knowledge {
                                                            const WorldView& view, const TurnTalk& talk,
                                                            std::span<const Seen> seen = {},
                                                            const Recall& recall = {}) const;
+  // A turn's subject keys (proposal 0010 §2.3; O202's memory half, MEM §2.3 `keys`), from the talk and the situation
+  // the pick reads: the situation's keys in the pick's order (the event that prompted the line, what was lately
+  // perceived, those near, the region, the affairs newly learned), then what each open line the talk touches is about
+  // (its subjects, its entry's id first), then the affair of each offered item the talk touches. Each key once; the
+  // speaker and the Tarnished are no key. Nothing of the talk's text is in them, and no id of the game's.
+  [[nodiscard]] std::vector<std::string> turn_keys(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                                   const TurnTalk& talk, std::span<const Seen> seen = {},
+                                                   const Recall& recall = {}) const;
+  // A stored event's keys, by the same tables: the profiles in it (`subject` and `object` as the store's rows,
+  // "persona:<id>"; `self`, whose memory it is, left out), its region, and the boss each bar's name id names.
+  [[nodiscard]] std::vector<std::string> event_keys(std::string_view self, std::string_view subject,
+                                                    std::string_view object, std::string_view region,
+                                                    std::span<const std::int32_t> bars) const;
+  // The keys of a line a prompt showed, by its ref as `shown_context` holds it: "u:<unit>", what the unit is about (a
+  // library unit's subjects; an own text that stands in for library units, theirs); "i:<item>", the item's affair
+  // ("w:<id>" as it stands, a track's step as its track). Empty for anything else.
+  [[nodiscard]] std::vector<std::string> context_keys(std::string_view npc, std::string_view ref) const;
+  // knowledge/bosses.toml: the boss of the catalogue a boss bar's name id names, without `boss.`; empty when no row
+  // holds the id.
+  [[nodiscard]] std::string_view boss_of(std::int32_t name_id) const noexcept;
   // Block 3's later truths (0006 §5): the texts of the open `self` units, in the file's order, while they stay within
   // kSelfWordsMax words together.
   [[nodiscard]] std::vector<std::string> self_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
@@ -596,6 +616,10 @@ class Knowledge {
   friend struct KnowledgeUnits;
   [[nodiscard]] const KnowledgePersona* subject_at(std::size_t subject) const noexcept;
   [[nodiscard]] std::optional<std::size_t> step_of(std::string_view track, std::string_view step) const;
+  // The pick (knowledge_lines), and with `keys` the turn's keys beside it (turn_keys).
+  [[nodiscard]] std::vector<KnowledgeLine> pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                                     const TurnTalk& talk, std::span<const Seen> seen,
+                                                     const Recall& recall, std::vector<std::string>* keys) const;
 
   Catalogue catalogue_;
   std::vector<Region> regions_;

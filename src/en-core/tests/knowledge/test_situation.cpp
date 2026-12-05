@@ -166,3 +166,12 @@ TEST_CASE("situation_of: the place, the named ones near the Tarnished, and the s
 }
 
 }  // namespace en::core::test
+
+TEST_CASE("stored_bars: a stored fight's bars, as the store path writes them") {
+  CHECK(en::core::stored_bars(R"({"bars":[904100,0,904101],"outcome":"Victory"})") == std::vector<std::int32_t>{904100, 904101});
+  CHECK(en::core::stored_bars(R"({"by_player":true})").empty());
+  CHECK(en::core::stored_bars(R"({"bars":"904100"})").empty());
+  CHECK(en::core::stored_bars(R"({"bars":[1.5,"x",-4,99999999999]})").empty());
+  CHECK(en::core::stored_bars("not json").empty());
+  CHECK(en::core::stored_bars("").empty());
+}

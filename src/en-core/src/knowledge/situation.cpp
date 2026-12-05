@@ -5,6 +5,8 @@
 #include <array>
 #include <variant>
 
+#include <nlohmann/json.hpp>
+
 #include "en/augur/words.hpp"  // to_string(BossOutcome)
 
 namespace en::core {
@@ -42,6 +44,18 @@ std::string actor_key(const augur::ActorRef& a, const Directory& cast) {
       return "mute";
   }
   return "mute";
+}
+
+std::vector<std::int32_t> stored_bars(std::string_view payload) {
+  std::vector<std::int32_t> bars;
+  const nlohmann::json p = nlohmann::json::parse(payload, nullptr, false);
+  if (!p.is_object() || !p.contains("bars") || !p["bars"].is_array()) return bars;
+  for (const nlohmann::json& b : p["bars"]) {
+    if (b.is_number_integer() && b.get<std::int64_t>() > 0 && b.get<std::int64_t>() <= 2147483647) {
+      bars.push_back(b.get<std::int32_t>());
+    }
+  }
+  return bars;
 }
 
 bool perceived_kind(std::string_view kind) noexcept {

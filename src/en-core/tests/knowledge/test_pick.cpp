@@ -20,6 +20,8 @@ const std::string kFolkFile = "knowledge/lore/peoples/tollfolk.toml";
 const std::string kBridgeId = "id      = \"lore.things.test_bridge.toll_bridge\"\n";
 const std::string kWardensId = "id      = \"lore.peoples.tollfolk.wardens\"\n";
 
+const std::string kBarsFile = "knowledge/bosses.toml";
+
 const std::string kPost = "post";
 const std::string kBridge = "lore.things.test_bridge.toll_bridge";
 const std::string kWatch = "lore.things.test_bridge.toll_bridge#watch";
@@ -38,11 +40,14 @@ void after(std::vector<ContentFile>& files, const std::string& path, const std::
 }
 
 // The stranger is the other keeper's own figure (`about`), so it is about him with no word. The bridge is about him
-// too, its region and the castle's fall; its watch about the hills
-// beside; the wardens about a road of the world's (a shipped track's id).
+// too, its region, the castle's fall and the castle's lord; its watch about the hills beside; the wardens about a road
+// of the world's (a shipped track's id). One boss bar's name is known (an invented id).
+constexpr std::int32_t kLordBar = 904100;
 UnitsWorld pick_world() {
   return units_world_with([](std::vector<ContentFile>& files) {
-    after(files, kBridgeFile, kBridgeId, "subjects = [\"npc:test_stake\", \"region:limgrave\", \"w:castle_fallen\"]\n");
+    after(files, kBridgeFile, kBridgeId,
+          "subjects = [\"npc:test_stake\", \"region:limgrave\", \"w:castle_fallen\", \"boss:godrick\"]\n");
+    after(files, kBarsFile, "schema = 1\n", "[[bar]]\nname_id = 904100\nboss    = \"godrick\"\n");
     after(files, kBridgeFile, "  id     = \"watch\"\n", "  subjects = [\"region:stormhill\"]\n");
     after(files, kFolkFile, kWardensId, "subjects = [\"q:tanith\"]\n");
   });
@@ -64,6 +69,10 @@ SituationEvent event(std::string kind, std::string subject, std::string object =
   return SituationEvent{std::move(kind), std::move(subject), std::move(object), 0, {}, {}};
 }
 
+SituationEvent fight(std::string kind, std::vector<std::int32_t> bars) {
+  return SituationEvent{std::move(kind), "player", {}, 0, std::move(bars), kind == "BossFightEnded" ? "Victory" : ""};
+}
+
 std::string shape(const std::vector<KnowledgeLine>& lines) {
   std::string out;
   for (const KnowledgeLine& l : lines) {
@@ -74,7 +83,9 @@ std::string shape(const std::vector<KnowledgeLine>& lines) {
   return out;
 }
 
-std::string pick(const UnitsWorld& w, const Moment& m, const std::string& state = "fresh") {
+// The moment as the engine hands it over, for `use(fs, talk)`.
+template <typename Use>
+auto with_talk(const UnitsWorld& w, const Moment& m, const std::string& state, Use&& use) {
   const FlagState fs = units_state(w, state);
   TurnSituation now;
   now.region = m.region;
@@ -93,7 +104,19 @@ std::string pick(const UnitsWorld& w, const Moment& m, const std::string& state 
   talk.since = m.since;
   talk.cued = m.cued;
   talk.lines = m.lines;
-  return shape(w.knowledge.knowledge_lines(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), talk));
+  return use(fs, talk);
+}
+
+std::string pick(const UnitsWorld& w, const Moment& m, const std::string& state = "fresh") {
+  return with_talk(w, m, state, [&](const FlagState& fs, const TurnTalk& talk) {
+    return shape(w.knowledge.knowledge_lines(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), talk));
+  });
+}
+
+std::vector<std::string> keys(const UnitsWorld& w, const Moment& m, const std::string& state = "fresh") {
+  return with_talk(w, m, state, [&](const FlagState& fs, const TurnTalk& talk) {
+    return w.knowledge.turn_keys(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), talk);
+  });
 }
 
 }  // namespace
@@ -139,6 +162,12 @@ TEST_CASE("0010: the situation chooses among the open lines by what each is abou
       {"the speaker itself", at("", {"test_tollwarden"}, {event(died, "persona:test_tollwarden", "player")}, true), kPost},
       {"no profile", at("", {}, {event(died, "card:12/0", "mute")}, true), kPost},
       {"someone the library does not name", at("", {"test_nobody"}), kPost},
+      // A fight's boss, by the name its bar showed: lately 2, as the event that prompted the line 4 (and so the
+      // wardens beside); a bar no row of the table names is no one.
+      {"a boss fought lately", at("", {}, {fight("BossFightEnded", {kLordBar})}), kPost + " " + kBridge + "=2 " + kWatch + "=2"},
+      {"a boss, in the prompting event", at("", {}, {fight("BossFightStarted", {kLordBar})}, true),
+       kPost + " " + kBridge + "=4 " + kWatch + "=4 " + kTrade + "=2"},
+      {"a bar the table does not name", at("", {}, {fight("BossFightEnded", {7})}, true), kPost},
   };
   for (const Row& r : rows) {
     CAPTURE(r.name);
@@ -215,4 +244,71 @@ TEST_CASE("0010: the pick opens nothing") {
     const bool is_open = std::any_of(open.begin(), open.end(), [&](const OpenUnit& u) { return u.id == l.id && u.text == l.text; });
     CHECK(is_open);
   }
+}
+
+TEST_CASE("0010: a text that stands in for a library line is about what that line is about") {
+  const UnitsWorld w = pick_world();
+  // With the news, the keeper's own view stands in the watch's place, and the one near picks it as he picked the watch.
+  Moment m;
+  m.nearby = {"test_stake"};
+  const std::string got = pick(w, m, "after_godrick");
+  CHECK(got.find("watch_view=2") != std::string::npos);
+  CHECK(got.find(kWatch) == std::string::npos);
+  CHECK(w.knowledge.context_keys("test_tollwarden", "u:watch_view") == w.knowledge.context_keys("test_tollwarden", "u:" + kWatch));
+}
+
+TEST_CASE("O202: a turn's keys are the situation's, then what the talk touched is about") {
+  const UnitsWorld w = pick_world();
+  using Keys = std::vector<std::string>;
+  CHECK(keys(w, Moment{}).empty());
+  // Those near and the place; then the bridge's lines, which the talk names: the entry, its keys, its part's.
+  Moment m;
+  m.region = "limgrave";
+  m.nearby = {"test_stake"};
+  CHECK(keys(w, m) == Keys{"npc:test_stake", "region:limgrave"});
+  m.player = {"What of the bridge?"};
+  CHECK(keys(w, m) == Keys{"npc:test_stake", "region:limgrave", kBridge, "w:castle_fallen", "boss:godrick", "region:stormhill"});
+  // The turn's room bounds the lines, never the keys: the talk was about the bridge whether or not it was shown.
+  m.lines = 1;
+  CHECK(keys(w, m).size() == 6);
+  // The event that prompted the line, an event lately perceived, a fight's boss; a road's step as its road.
+  Moment e;
+  e.events = {event("PersonaDied", "persona:test_stake", "player"), fight("BossFightEnded", {kLordBar, 7})};
+  e.prompted = true;
+  e.since = {"q:tanith.hosting", "w:star_fallen"};
+  CHECK(keys(w, e) == Keys{"npc:test_stake", "boss:godrick", "q:tanith", "w:star_fallen"});
+  // The speaker and the Tarnished are no key.
+  Moment own;
+  own.nearby = {"test_tollwarden"};
+  own.events = {event("PersonaHurt", "player", "persona:test_tollwarden")};
+  CHECK(keys(w, own).empty());
+  // A line beside the one the talk names is shown, and is no key: the talk was not about it.
+  Moment beside;
+  beside.player = {"What of the bridge?"};
+  const Keys got = keys(w, beside);
+  CHECK(std::find(got.begin(), got.end(), "q:tanith") == got.end());
+}
+
+TEST_CASE("O202: an event's keys and a shown line's, by the same tables") {
+  const UnitsWorld w = pick_world();
+  using Keys = std::vector<std::string>;
+  const std::vector<std::int32_t> bars = {kLordBar, 7, kLordBar};
+  CHECK(w.knowledge.event_keys("test_tollwarden", "persona:test_stake", "player", "limgrave", bars) ==
+        Keys{"npc:test_stake", "region:limgrave", "boss:godrick"});
+  // Whose memory it is is no key; a card and the Tarnished name no one; no region read, none.
+  CHECK(w.knowledge.event_keys("test_tollwarden", "persona:test_tollwarden", "card:12/0", "", {}).empty());
+  CHECK(w.knowledge.event_keys("test_stake", "persona:test_tollwarden", "persona:test_stake", "", {}) == Keys{"npc:test_tollwarden"});
+
+  CHECK(w.knowledge.context_keys("test_tollwarden", "u:" + kWatch) ==
+        Keys{kBridge, "npc:test_stake", "region:limgrave", "w:castle_fallen", "boss:godrick", "region:stormhill"});
+  CHECK(w.knowledge.context_keys("test_tollwarden", "u:" + kTrade) == Keys{"lore.peoples.tollfolk.wardens", "q:tanith"});
+  CHECK(w.knowledge.context_keys("test_tollwarden", "u:post").empty());  // its own text, standing for nothing
+  CHECK(w.knowledge.context_keys("test_tollwarden", "u:lore.things.test_bridge.no_such").empty());
+  CHECK(w.knowledge.context_keys("test_tollwarden", "i:w:castle_fallen") == Keys{"w:castle_fallen"});
+  CHECK(w.knowledge.context_keys("test_tollwarden", "i:q:tanith.hosting") == Keys{"q:tanith"});
+  CHECK(w.knowledge.context_keys("test_tollwarden", "c:12").empty());
+  CHECK(w.knowledge.context_keys("test_tollwarden", "u:").empty());
+
+  CHECK(w.knowledge.boss_of(kLordBar) == "godrick");
+  CHECK(w.knowledge.boss_of(7).empty());
 }

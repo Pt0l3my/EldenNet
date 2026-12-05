@@ -1124,6 +1124,13 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         subjects(e.subjects, e.file, e.line, e.at);
         for (const KnPart& part : e.parts) subjects(part.subjects, e.file, part.line, part.at);
       }
+      // knowledge/bosses.toml: each bar names a boss of the catalogue.
+      for (std::size_t i = 0; i < k.files_.bars.size(); ++i) {
+        if (!k.catalogue_.find("boss." + k.files_.bars[i].second)) {
+          errors.add(std::string(kBossBarsFile), 0,
+                     "bar[" + std::to_string(i) + "].boss: names no boss alias of the catalogue");
+        }
+      }
     }
     // The races and factions an audience or a [belongs] names are words of identity/types.toml's [tags], as a
     // persona's tags are (O193): one reading of them for both (TagWords).
@@ -2195,6 +2202,15 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       append(o.lexicon, part.lexicon);
       append(o.lexicon, part.versions[p->version].lexicon);
       if (part.id == "base") hidden.insert(hidden.end(), seg.hides.begin(), seg.hides.end());  // the stand-in is open
+      // A stand-in is about what it stands for (proposal 0010 §2.1), so the situation picks it as it would them.
+      if (part.id == "base") {
+        for (const auto& [entry, lore_part] : seg.hides) {
+          for (std::string& key : unit_subjects(files_.entries[entry], files_.entries[entry].parts[lore_part])) {
+            const bool held = std::find(o.subjects.begin(), o.subjects.end(), key) != o.subjects.end();
+            if (!held) o.subjects.push_back(std::move(key));
+          }
+        }
+      }
       out.push_back(std::move(o));
       keys.push_back(own_key);
     }
@@ -2216,11 +2232,7 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
         o.text = part.versions[p->version].inside;
         o.inside = true;
       }
-      o.subjects.push_back(entry.id);
-      if (entry.category == "places") o.subjects.push_back("region:" + entry.subcategory);
-      if (!entry.about.empty()) o.subjects.push_back("npc:" + entry.about);
-      append(o.subjects, entry.subjects);
-      append(o.subjects, part.subjects);
+      o.subjects = unit_subjects(entry, part);
       for (const std::string& ref : entry.see) {
         if (const auto r = parse_lore_ref(ref)) o.related.push_back(r->entry);
       }

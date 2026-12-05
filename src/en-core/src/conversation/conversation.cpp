@@ -569,7 +569,7 @@ struct Conversation::Impl {
       talk.topic_slots = kTopicLinesMax - 1;
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
-    if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, talk);
+    if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
     for (const KnowledgeLine& l : t.lines) t.texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
     t.self = model->self_lines(conv->persona, fs, k->world, seen, conv->recall);
     return t;
