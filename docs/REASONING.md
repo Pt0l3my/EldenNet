@@ -14054,6 +14054,9 @@ WHY§883, WHY§885, S11.2.de
 - (Lodestar's, as written.) Text sought in the game's memory is known by its shape and never kept. What is told of
   a place is where it lies and, only if its length changed during the run, its lengths; and text as long as the
   player character's name is passed over. A length that never changes is a label's or a name's and is not written.
+- Later (2026-12-05): two guards after the Engine session's read (c6fca49). No search begins before the reader has
+  counted the name's units, and the looks held back are counted; a run that the copy's end cuts is a sighting with
+  no length, since its length is only the least it can be and would move with the copy's end.
 
 ### 988. "Which one" of two of a kind is sought as a whole field, never bit by bit: an id is a number, not a flag
 

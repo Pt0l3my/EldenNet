@@ -1378,7 +1378,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     from the owner's yes (a leave of 10 s and a stand of 10 s after each of the first two talks): told in the README,
     not asked again. README read by the Engine session the same day: three changes asked, one sentence of the
     README and two guards, so that no search begins before the name's length is known and a run cut by a copy's
-    end gives no length. Next: the rebuild, then the owner's run.
+    end gives no length. Rebuilt the same day (engine feat/lodestar c6fca49, package 0.1.0-lodestar.37 again): the
+    search for the line's text begins only once the reader has counted the name's units, and the looks held back
+    are counted; a run of text that the copy's end cuts is a sighting and gives no length; the README says of the
+    words that nothing but those lengths is written. The two differences from the owner's yes were told at the
+    README's top and not asked again (O194). Sent to the owner for the run. Next: the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
