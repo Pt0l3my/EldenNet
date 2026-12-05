@@ -12,16 +12,18 @@
 # road, the herds, the trolls, the churches, smithing and making; the stone gaols and the rot as rumour) on
 # docs/lore/reviews/B8-ways-and-works.md, and again with B10's seven (the queen's name, her children's and her
 # churches'; the castle's lord, the queen of the lake and the general of the east by name, and where the Tarnished come
-# from, all four as rumour) on docs/lore/reviews/B10-the-queens-house.md. First his own lines for two pieces of news
-# (moved from his persona file's ties, word for word); then what block 7 gives him: three things always (his trade, what
-# a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona file named map so:
-# kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`, kb.limgrave.east_woods_howl
-# a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`, kb.kale.road_trade
-# `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's account is his own.
+# from, all four as rumour) on docs/lore/reviews/B10-the-queens-house.md, and with B12's one (how the castle's gate is
+# held, and the side way round it, as rumour) on docs/lore/reviews/B12-the-feared.md. First his own lines for two pieces
+# of news (moved from his persona file's ties, word for word); then what block 7 gives him: three things always (his
+# trade, what a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona file named
+# map so: kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
+# kb.limgrave.east_woods_howl a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`,
+# kb.kale.road_trade `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's
+# account is his own.
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "B10-the-queens-house"
+review  = "B12-the-feared"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -117,7 +119,7 @@ when      = ["true"]
 certainty = "rumour"
 priority  = 40
 link      = ["lore.places.limgrave.east_woods", "lore.places.limgrave.castle#lord",
-             "lore.figures.golden_lineage.godrick#lord",
+             "lore.figures.golden_lineage.godrick#lord", "lore.places.stormveil.within#gate",
              "lore.places.limgrave.castle#warden", "lore.places.limgrave.roads#dragon",
              "lore.powers.grace.tarnished#hunters", "lore.places.limgrave.river", "lore.places.limgrave.shore",
              "lore.places.stormhill.tower", "lore.peoples.demi_humans.packs",

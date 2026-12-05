@@ -174,13 +174,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2 to B11: sixty-seven entries in fifty-three files, by path; each drafted with help, none above spoiler 1, and
+  // B2 to B12: seventy-two entries in fifty-seven files, by path; each drafted with help, none above spoiler 1, and
   // none of them a fixture's. B2's to B5's carry the owner's review by their sheets' names (PL12): B4's six and B5's
   // five by their own, the seven whose texts N1 reworded with the map's names (O191) by N1's, and of B2's nine and
   // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six, B8's seven, B9's six and
-  // B10's seven (the figures, and the battle in the east beside B4's war) and B11's eight (the lands further on, two
-  // of them beside B5's lake country) carry Lore's, as the owner delegated the review of descriptions on 2026-12-04
-  // (O194), by their sheets' names.
+  // B10's seven (the figures, and the battle in the east beside B4's war), B11's eight (the lands further on, two
+  // of them beside B5's lake country) and B12's five (the feared, and the castle within) carry Lore's, as the owner
+  // delegated the review of descriptions on 2026-12-04 (O194), by their sheets' names.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
@@ -198,12 +198,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b11 = in(".raya_lucaria.") || in(".altus.") || in(".leyndell.") || in(".gelmir.") ||
                      in(".dragonbarrow.") || in(".underground.") || e.id == "lore.places.liurnia.manor" ||
                      e.id == "lore.places.liurnia.lift";
+    const bool b12 = in(".clergy.") || in(".frenzy.") || in(".invaders.") || in(".places.stormveil.");
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
                     in(".misbegotten.") || in(".shattering.");
     const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
-    const char* sheet = b11  ? "B11-the-lands-further-on"
+    const char* sheet = b12  ? "B12-the-feared"
+                        : b11 ? "B11-the-lands-further-on"
                         : b10 ? "B10-the-queens-house"
                         : b9 ? "B9-peoples-apart"
                         : b8 ? "B8-ways-and-works"
@@ -233,9 +235,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.redmane.radahn",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
-                   "lore.peoples.albinaurics.made_folk",
+                   "lore.peoples.albinaurics.made_folk", "lore.peoples.clergy.fire_monks",
+                   "lore.peoples.clergy.perfumers",
                    "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
-                   "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders",
+                   "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
+                   "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering", "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
                    "lore.peoples.sorcerers.academy_folk", "lore.places.altus.plateau",
@@ -245,9 +249,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
                    "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
                    "lore.places.raya_lucaria.academy", "lore.places.roundtable.hold", "lore.places.stormhill.hill",
-                   "lore.places.stormhill.tower", "lore.places.underground.rivers",
+                   "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.weeping_peninsula.headland",
-                   "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.golden_order.order",
+                   "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.frenzy.yellow_madness",
+                   "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.spirits.ashes", "lore.things.crafts.smithing"});
