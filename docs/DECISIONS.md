@@ -4270,3 +4270,12 @@ sets who, where and what kind from the cited lines, MEM §2.3, §3.6 step 6); su
 lines each keepsake cites; embedding is not needed in v1 (the journal is sent whole) and could come in v1.x as an
 optional `embeddings` slot in the player's preset (O88), a third search in SceneRecall (MEM §4.5) beside the keys,
 never instead of them. Recommended: keys now, the embeddings slot after SceneRecall's first measurement (WHY§1014).
+
+*Note (2026-12-05, later still).* The memory half **decided: later, optional**. Put to the owner by the Lore session as
+both sessions' view, with the question "Should an embedding search be added at all?" and three options (later and
+optional, recommended; an optional slot from v1; never). **Owner's answer** (relayed by the Lore session): "Later,
+optional (Recommended)", the option described as: "v1: tags, references and subject keys only, no embedding model. In
+v1.x, when memories outgrow the journal, recall uses keys plus text search; an optional 'embeddings' slot in the
+player's model preset (off by default) is added only if testing shows misses that embeddings would fix." So O202 is
+decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
+talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.

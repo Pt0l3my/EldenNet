@@ -282,6 +282,11 @@ lists in code; code sets the rest from the events a keepsake's `refs` cite, so n
 - `actors` (code's): the `subject` and `object` of every event it cites, as `events` writes them (`player`,
   `persona:<id>`, `card:<id>`), its keeper and `mute` left out. A later recall gathers by them (§4.5).
 - `place` (code's): the `place_id` of the newest event it cites, else that of the conversation it came from.
+- `keys` (code's; O202, from the journal's next schema, not yet built): the subject keys of the lines it cites. Each
+  talk line is stored with the keys its turn's knowledge pick resolved (proposal 0010), and each event's ids map to
+  keys through the knowledge model's tables, so a keepsake about the war has the war's key only if it cites the line
+  where the war came up. Never chosen by the model; a choice among the cited lines' keys stays a fallback, able to
+  narrow and never to add.
 
 **One memory per witness and moment** (deduplicated by event id). Every profiled witness writes its own memory of a
 scene (§3.1), and none is copied to another. An event reaches a keeper's evidence once: the job reads only events above
@@ -722,7 +727,8 @@ v1's `JournalRecall` sends the journal whole. A v1.x `SceneRecall` reads the res
 from keepsakes, from the older journal versions that keep the evicted ones and from a backfill of the log, and selects
 within the same 450 tokens, without moving block 8 or the store API:
 1. **Gather, in code.** The candidates are this NPC's memories in this journey whose `actors` include someone present
-   or named (`memory_actors`, §8.7). A diary entry is never one (§4.1).
+   or named (`memory_actors`, §8.7), and those sharing a subject key (§2.3) with the turn's situation (O202). A diary
+   entry is never one (§4.1).
 2. **Two searches** over the candidates, by `memories_fts` (BM25): one with the Tarnished's newest line, one with the
    conversation so far. Their union is ranked, and at most 12 are kept (EST; SkyrimNet keeps up to 12 above a
    similarity of 0.52, WHY§99). With no candidate, there is no call.
@@ -732,6 +738,10 @@ within the same 450 tokens, without moving block 8 or the store API:
    fallback takes the candidate both searches ranked first, else none. Each gate writes one `decisions` row (§8.7).
 4. **Show.** The memory picked renders in block 8 under the fixed line "This comes back to you:", before the keepsake
    groups, and the lowest-weight keepsakes give way to it (§4.4).
+
+No embedding model in v1 or by default (O202, decided 2026-12-05): if testing on the C11 and C14 packs shows misses an
+embedding search would fix (near-synonyms the keys and BM25 cannot reach), v1.x adds an optional `embeddings` slot to
+the player's preset (O88), off by default, as a third search in step 2 beside the two, never instead of them.
 
 ```text
 {{ name }} is talking with {{ partner }}. Place: {{ place }}.        # the setup

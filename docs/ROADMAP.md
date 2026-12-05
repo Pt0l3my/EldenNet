@@ -3484,6 +3484,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     the named ones near, what the speaker perceived in the last two minutes; WHY§1015) handed with every turn, and the
     setting `knowledge.lines` (4 to 16, 10 by default; the standing lines counted within it; WHY§1016); MEM §5.4 and
     §5.5 amended for both. Next: Lore's scoring on them; then block 7's budget measured again.
+    O202's memory half decided the same day (later, optional): no embedding model in v1; a keepsake's `keys` set by
+    code from the lines it cites, each talk line stored with its turn's resolved keys (MEM §2.3, §4.5); an optional
+    `embeddings` slot in v1.x only if testing shows misses it would fix.
 
 ### S14.2 The roster's first batch
 
