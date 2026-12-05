@@ -4069,7 +4069,7 @@ pages.
 ## O197
 
 **A common set of library units by topic, or plain links only?** · *Open since 2026-12-05 (O192 (c) asked again by
-the Lore session, which puts it to the owner)*
+the Lore session, which puts it to the owner) · Answered by the owner 2026-12-05 with a new direction (proposal 0009)*
 
 **Question.** O192 left option (c) open: a set of common units every profile gets by topic without linking them, to be
 judged with the roster's first batch. Six files now exist (Kalé and Boc shipped; Alexander, Blaidd, Patches and Varré
@@ -4084,6 +4084,21 @@ unlinked. **Recommended:** (a), with (b) kept as the remedy to propose if the ro
 what is common is little and regional, the same line is held differently by different characters, and a line no file
 names would be a line nobody reviewed for that character (O86). Nothing is built for (a): the kit's list is there
 (docs/authoring/lore/README.md §4.1; the measurement in docs/lore/PLAN.md part 33). The Engine agrees.
+
+**Owner's words.** "We already have a profile for every named NPCs that make them unique, what knowledge they have is
+something that should be constructed by script via their faction, history, quests (their involvements) by a smart
+system. So Blaidd would be added knowledge to know what the shattering is and who was involved, who Ranni is and what
+she done and her story to that point, his oath, etc." (to the Lore session, 2026-12-05; relayed by it.)
+
+**Outcome.** Neither option as written. Links are no longer written one unit at a time: a deriver builds each
+character's linked set from what its profile says it is (home, where it has been, people, faction, calling, ties,
+quests) and from an audience that each library entry names, and every unit still opens only on its own criteria
+(O86). The Lore session writes the design as proposal 0009, with three questions for the owner: where the derivation
+runs (O199), what becomes of the hand-made links (O200) and the cap of 128 linked units (O201, after O192). Until
+0009 is decided the files stay as they are: plain links (O179), written and reviewed by hand. A first measurement
+outside the repository, on the sixteen hand-made files: one audience line per entry and some eight membership words
+per profile give back 84% of the hand links (93% to 100% for fourteen of fifteen; the merchant 49%), agree on fact or
+rumour for 86% of those, and give each character two to three times as many units.
 
 **Follows from.** O192 (c); O179 (plain links); O86 (positive grounding); WHY§970.
 
