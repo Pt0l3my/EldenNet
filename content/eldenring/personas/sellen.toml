@@ -5,12 +5,12 @@
 # her stage track). Only what a stranger meets at the first meeting is here: why the academy cast her out, what she is
 # and what she seeks of her school wait for her stages (levels 2 and 3; Lore's note). The cellar is her first stage's
 # alone, so it is in that stage's road and place, not in the fields read at every stage (WHY§982). No title: none is
-# held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values, verbatim (O193). Every
-# field waits for review (O43, O45, O46, O194).
+# held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values, verbatim (O193).
+# Read field by field on Lore's P5 sheet (O194).
 id = "sellen"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's, as the owner delegated (O194): its sheet in docs/lore/reviews/ is to come
+review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Sellen"
 tags = { race = "human" }           # O193: no faction (the academy cast her out)
 register = "formal"

@@ -5,11 +5,11 @@
 # first meeting is here: what she is, where her errand ends and what she says at the churches wait for her stages
 # (levels 2 and 3; Lore's note). Her accord is told in our own words, and no field quotes or paraphrases a line of
 # hers. No title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values,
-# verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# verbatim (O193). Read field by field on Lore's P5 sheet (O194).
 id = "melina"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's, as the owner delegated (O194): its sheet in docs/lore/reviews/ is to come
+review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Melina"
 tags = { race = "human" }           # O193: by what is seen; no faction, now or later
 register = "formal"

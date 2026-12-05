@@ -7,11 +7,11 @@
 # at the last wait for his stages (levels 1 to 3), each told step by step as news is brought. His ward waits too (the
 # note's Waits: her road after S6), so he has no tie yet. His title is the one our notes hold (ER04 §2.2:
 # "All-Knowing"; Lore's note; O196). What he is and whom he serves, and his tags, are Lore's values, verbatim
-# (O193). Every field waits for review (O43, O45, O46, O194).
+# (O193). Read field by field on Lore's P5 sheet (O194).
 id = "gideon_ofnir"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's, as the owner delegated (O194): its sheet in docs/lore/reviews/ is to come
+review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Gideon Ofnir"
 title = "the All-Knowing"           # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human", faction = "roundtable" }  # O193
@@ -43,8 +43,7 @@ what_they_are = "The leader of the Roundtable Hold: a polished, ambitious man wh
 personality = "Polished and ambitious. Speaks at length and with care, weighs every word before he spends it, and values knowledge above most things; shares it only in trade."
 honesty = "guarded: truthful in what he tells, careful in what he keeps"
 claims = "Says he leads the Roundtable Hold and knows something of everything, and that he will share what he knows in exchange for news worth the having."
-seeks = ["Gather news of every corner of the land",
-         "See the Fingers' errand carried through"]
+seeks = ["Gather news of every corner of the land"]
 ties = []
 allegiance = "the Roundtable Hold, as its leader: the Fingers' errand, and the knowledge that serves it"
 

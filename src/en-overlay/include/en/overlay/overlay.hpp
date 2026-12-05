@@ -159,7 +159,8 @@ class Overlay {
   struct Step {
     std::uint32_t marks = 0;          // Mark presses taken from poll
     std::uint32_t view_presses = 0;   // F11 presses taken
-    bool lost = false;                // GraceUI answered not connected or inactive: nothing more is shown
+    bool lost = false;                // GraceUI answered not connected or inactive: nothing more is shown (a box or
+                                      // choice that held input closed in `ui`, with InputLost)
     GraceUiStatus refused = GRACEUI_OK;  // a submit's or a panel call's answer other than ok, if any
     // The space's (D169).
     std::uint32_t commands = 0;              // taken, each answered once: at once, or later (answer_later)
@@ -169,7 +170,8 @@ class Overlay {
     std::vector<proto::UiEvent> ui;
   };
   // Polls every event waiting, passing over any kind it does not use: hotkeys (an odd count of F11 presses toggles the
-  // view; the Mark's are counted) and, with the space registered, its events, each handed to `space` (a command is
+  // view; the Mark's are counted; a change of either on GraceUI's Hotkeys page, D210, read again, bound or not) and,
+  // with the space registered, its events, each handed to `space` (a command is
   // answered at once with what the space's one command path answers, given `facts`); then publishes the frames the
   // space has for its watched topics at `now_ms`, and, while the view is open, builds a frame of `status` and submits
   // it. A frame past ABI 1's bounds is not submitted: the view keeps its last list.
@@ -190,6 +192,7 @@ class Overlay {
  private:
   Overlay(const graceui::Api& api, GraceUiConsumer me, bool notices_only, std::uint32_t version);
   bool make_view(const char*& why);
+  void rebound(std::uint32_t hotkey) noexcept;  // the view's or the Mark's hotkey changed: bound or not, as GraceUI says
   bool build(const ViewStatus& status);
   GraceUiStatus notice(std::uint32_t key, std::string_view text, std::uint32_t tone,
                        std::array<char, GRACEUI_NOTICE_TEXT_MAX>& shown, std::uint32_t& shown_length) noexcept;

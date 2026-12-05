@@ -227,6 +227,13 @@ std::size_t chars(std::string_view utf8) noexcept {
   return n;
 }
 
+std::size_t utf8_fit(std::string_view utf8, std::size_t max) noexcept {
+  if (utf8.size() <= max) return utf8.size();
+  std::size_t n = max;
+  while (n > 0 && (static_cast<unsigned char>(utf8[n]) & 0xC0) == 0x80) --n;  // inside a character: before it
+  return n;
+}
+
 float measure(const Face& face, float px, std::u32string_view text, float tracking) noexcept {
   if (!face.usable()) return 0;
   const float scale = px / face.pixel_height;
@@ -788,7 +795,7 @@ std::vector<ToastBook::Call> ToastBook::update(std::span<const proto::Toast> toa
     const auto free = std::find(on_.begin(), on_.end(), 0u);
     if (free == on_.end()) break;  // it waits for a key
     *free = t.id;
-    std::string text = t.text.substr(0, std::min<std::size_t>(t.text.size(), proto::kToastMaxBytes));
+    std::string text = t.text.substr(0, utf8_fit(t.text, proto::kToastMaxBytes));
     calls.push_back(Call{kToastKeys[static_cast<std::size_t>(free - on_.begin())], std::move(text), tone_of(t.level)});
   }
   return calls;

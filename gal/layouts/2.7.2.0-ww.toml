@@ -214,9 +214,11 @@
 #   in the look's span its height rose, fell and swung by half; in the walk's span the main player moved in 5
 #   looks and the position moved with it in 5. The fraction at 0x50 lay between 0.2 and 2.5 in all 366 and
 #   changed 39 times; the one at 0x54 was never between 1 and 4, so it is not the picture's width over its
-#   height. Whether this confirms camera.view and view.matrix is Engine's to rule (WHY§614 asks for a second
-#   reading in the same run; here it is the main player's position, read on another path, and the twenty-fifth
-#   round's search by shape): they stay leads until then.
+#   height. Confirmed by Engine's ruling of 2026-12-05 (WHY§960): camera.view and view.matrix. For a field whose
+#   value is geometry, a confirmed field read on another path that agrees in nearly every look, in a way chance
+#   could not give, counts as WHY§614's second reading: here the main player's position. The looks that
+#   disagreed (13 for the distance, 9 for the axis) are not told by span in that report; the next round counts
+#   them by span. view.fov stays a lead: its range holds, and nothing yet gives its meaning.
 #   The ride state took two values in the reader's 392 looks, nothing on foot (319) and one on the horse (68), and
 #   in 5 looks after the main player's death a number of nine digits: the object was going away. A reader of the
 #   ride state takes anything but nothing and one as not known.
@@ -242,6 +244,27 @@
 #   loading screen, in another area: 10,853 bits fitted, records of 16 bytes from 0x11000 on among them, which is
 #   the place's doing; of fifteen whole fields the report kept one, at 0xC, the list of fits having been cut at
 #   4,096 from its end (a fault of the round: whole fields should have been kept first).
+# - the twenty-seventh read-only round (2026-12-05; one run of the talk's plan, twelve marks of twelve). The open
+#   kinds' 0x20 stood through two talks for as long as their subtitles (7.4 s and 15.9 s in the first, 2.5 s and
+#   40.8 s in the second, the NPC's own list's 0x80004 between) and never in a third talk held with the game's
+#   subtitles turned off, in which 0x80004 stood as before: the bit follows the subtitle on screen, not the voice.
+#   The menus' 0x90 is four bytes of state, not a number of who is spoken to: the byte at 0x92 read 3 exactly
+#   while 0x20 stood and 1 between, the byte at 0x93 read 3 for 18.5 s during an NPC's line of an event, outside
+#   any talk and with no bit of the open kinds standing, and 1 after. It matched no near character's handle,
+#   entity id or NPC param id in 1,577 looks.
+#   Leads for the spirits: the characters manager's 0x10FC8 read 1 and 0x10FE0 read 1 everywhere, and 2 and 3 in
+#   exactly the thirteen looks with the tester's spirits out, at the spot where both read 1 before and after;
+#   and in those thirteen looks the object behind the manager's 0x10FA8, which holds a character of type 5 at
+#   its start in every look, held two more of type 5 at 0x140 and 0x150. Neither number moved with an invader.
+#   Leads for the invader, against a stand in the same area before the invasion: five words of the manager from
+#   0x1E6C8 to 0x1E6E8 that read nothing before and something with it, numbers at 0x1E618 and 0x1EEA8, small
+#   flags from 0x1F060 to 0x1F1A0. The near list held type 5 only. The set of players had a second entry, not of
+#   the main player's class, from the arrival in the invader's area on.
+#   Leads for who is spoken to: 20 whole fields that held one value in both talks with one NPC and another with
+#   the second: 0x2C0 and 0x2C8 of the main player, thirteen between 0x1F0 and 0x280 of its part 0xD; the tester
+#   also stood in another place, so they may tell the place. The ride state read 0xFFFFFFFF in the Roundtable
+#   Hold: a third value beside nothing and one. The camera kept its shape in 429 looks of 429; the ten looks in
+#   which the position or the axis disagreed lie in the three spans with a loading screen or the quit.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -496,38 +519,42 @@ distance = { off = 0x8, ty = "f32", group = "world", status = "confirmed" }
 copy_size = 0x100
 status = "lead"
 [class.menus.fields]
-open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed" }
+open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed", bits = "open_kinds" }
 
 [class.camera]
 copy_size = 0x18
 status = "lead"
 [class.camera.fields]
-view = { off = 0x8, ty = "ptr", group = "camera" }
+view = { off = 0x8, ty = "ptr", group = "camera", status = "confirmed" }
 
 [class.view]
 copy_size = 0x58
 status = "lead"
 [class.view.fields]
-matrix = { off = 0x10, ty = "mat4f", group = "camera" }
+matrix = { off = 0x10, ty = "mat4f", group = "camera", status = "confirmed" }
 fov = { off = 0x50, ty = "f32", group = "camera" }
 
-# The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth and twenty-fifth rounds saw them:
-# modal 0x4 (something over the menus takes the input: a prompt, or a fade), main 0x10 (the game's own menu in the
-# field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), fade 0x80000,
-# page 0x1 (a page of the main menu is up: seen on the Equipment page). notice 0x20 is a LEAD (WHY§918): seen
-# alone for some eight seconds as an NPC invader arrived, by the tester's guess the warning across the screen; it
-# takes no input. A bit this table does not name is told by its number. The twenty-sixth round saw 0x20 alone
-# through both talks with an NPC while the line was spoken, and not at an invader's arrival; and 0x80000 with
-# 0x4 after each spoken line and at a grace's seat. The names notice and fade are due a second look (Engine's).
+# The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
+# modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in
+# the field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), page 0x1
+# (a page of the main menu is up: seen on the Equipment page). Two are LEADS, named by Engine's ruling of
+# 2026-12-05 (WHY§961). line 0x20: an NPC's line is being spoken; it stood alone through two talks for as long as
+# the line was, takes no input, and did not show with an invader's warning (the twenty-fifth round's eight
+# seconds of it are not explained; WHY§918's notice is withdrawn). By the twenty-seventh round it is the
+# talk's SUBTITLE that it follows: it never stood in a talk held with the subtitles off, and it did not stand
+# for an NPC's line of an event outside a talk. The name waits for Engine's word. held 0x80000: the game holds
+# the player for a moment of its own with no page up; it has only stood with 0x4: through fades, on a grace's
+# seat, in an NPC's list after each line of a talk, and around a death. A bit this table does not name is told
+# by its number.
 [bits.open_kinds.values]
 1 = "page"
 4 = "modal"
 16 = "main"
-32 = "notice"
+32 = "line"
 256 = "map"
 4096 = "grace"
 32768 = "system"
-524288 = "fade"
+524288 = "held"
 
 [class.loading]
 copy_size = 0x100

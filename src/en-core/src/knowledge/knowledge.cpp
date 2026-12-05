@@ -1517,9 +1517,13 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
 }
 
 FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
-                                std::uint8_t journey) const {
+                                std::uint8_t journey, std::string_view region) const {
   FlagState fs = unread();
   fs.journey = std::clamp<std::uint8_t>(journey, 1, 8);
+  // Where the Tarnished stands (O198), whatever the frame: a key regions.toml lacks is no place, and reads Unknown.
+  for (const Region& r : regions_) {
+    if (!region.empty() && r.key == region) fs.region = std::string(region);
+  }
   if (frame.watch_version != watch.version || watch.ids.empty()) return fs;
   fs.have_frame = true;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) fs.verified[i] = catalogue_.verified(i, realm) ? 1 : 0;
