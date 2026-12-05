@@ -14206,6 +14206,9 @@ WHY§883, WHY§885, S11.2.de
 - (Lodestar's, as written.) The open kinds' 0x20 stood for as long as a talk's subtitle in two talks and never in a
   third held with the subtitles off (the NPC's list's 0x80004 stood in all three). It follows the subtitle on screen,
   not the voice. One run.
+- Later (2026-12-05): the owner says the third talk ran in full, the voice playing and the controls held as in any
+  talk, only the subtitle missing (Lodestar's record, "The owner's answers"). So 0x20 is the subtitle's, not the
+  talk's and not the voice's. Still one run.
 
 ### 1001. The menus' 0x92 and 0x93 are the states of two subtitle slots: a talk's line and an event's
 
@@ -14217,6 +14220,9 @@ WHY§883, WHY§885, S11.2.de
 - So the menus' 0x90 is four bytes of state, not who is spoken to: it matched no near character's handle, entity id
   or NPC param id in 1,577 looks, and round 26's lead is withdrawn. 0x93 may be the sign of the lines outside a talk
   that EldenNet's own barks will sit beside (the owner's note: the smith praying, in an event of his own).
+- Later (2026-12-05): the owner says the prayer's subtitle was on screen. So a subtitle stood without the open kinds'
+  0x20 while 0x93 read 3: "a subtitle is on screen" is either byte at 3, not the bit alone. Still LIKELY: one line of
+  each kind.
 
 ### 1002. The player's spirits are listed behind the characters manager's 0x10FA8, with two counts
 
@@ -14227,6 +14233,9 @@ WHY§883, WHY§885, S11.2.de
   0x10FC8 (1, then 2) and 0x10FE0 (1, then 3). Told apart from the place by a stand at the same spot before and
   after. An NPC invader moves none of them.
 - A lead for `characters.summons`; a catalogue entry once a round has read it through the layout, not before.
+- Later (2026-12-05): the owner says the ashes call two spirits: they are the two characters at 0x140 and 0x150.
+  0x10FE0 (1, then 3) counts the spirits beside the one always there; 0x10FC8 (1, then 2) does not, and by the look
+  of it counts groups.
 
 ### 1003. A pattern over fixed windows after a mark fails when the tester lets the game run on
 
@@ -14258,3 +14267,9 @@ WHY§883, WHY§885, S11.2.de
   to tell who is spoken to from where the tester stands. Then the spirits through the layout (WHY§1002); then the
   line's place with a longer read where a copy's end cut it, still nothing of the text kept; the invader's words
   last, and only if they add no standing. About as long as round 27, keyboard and mouse only.
+- Later (2026-12-05), after the owner's answers (WHY§1000 to §1002, Later lines): in (a), the controls a talk holds
+  (voice on, subtitles or not) are the first lead for a sign of a talk that does not hang on the subtitles; a sign
+  of the voice itself, for an event's line outside a talk, is sought beside it. In (b), round 27's three talks were
+  already at nearly one spot (the second NPC sat a few units from the smith), so its 20 fields are leads for the
+  partner; round 28 tests them with talks to A, then B, then A again from one spot, a field of the partner's
+  returning to A's value.

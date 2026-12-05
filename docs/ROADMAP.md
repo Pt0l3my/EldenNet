@@ -1387,8 +1387,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     to §1004): the line's bit follows a talk's subtitle, so it is named `subtitle` (WHY§1005); the menus' 0x90 is
     state, not who is spoken to; the spirits found as a lead behind the characters manager's 0x10FA8; the invader,
     who is spoken to and the line's text not yet placed. feat/lodestar c6fca49 merged into feat/engine at 4f5eb01 and
-    its layout's notes (ff0dc97, comments only) at 731e3f6. Next: round 28, a sign of speech with the subtitles off and
-    who is spoken to from one spot first, then the spirits through the layout, the line's place, the invader last.
+    its layout's notes (ff0dc97, comments only) at 731e3f6. The owner's four answers the same day (Lodestar's record;
+    Later lines on WHY§1000 to §1002 and §1005; feat/lodestar 87cc3a0 merged at 563c452): the talk with the subtitles
+    off ran in full, so 0x20 is the subtitle's alone; the prayer's subtitle stood with 0x93, so a subtitle on screen
+    is either menus' byte at 3; the two spirits are the two characters behind 0x10FA8; the two NPCs sat a few units
+    apart, so round 27's 20 fields are leads for who is spoken to. Next: round 28, a sign of speech with the
+    subtitles off and who is spoken to from one spot first, then the spirits through the layout, the line's place,
+    the invader last.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
