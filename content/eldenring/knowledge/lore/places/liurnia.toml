@@ -7,6 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.liurnia.lake_country"
+audience = ["heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["liurnia", "lake country", "beyond the castle"]

@@ -7,6 +7,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.powers.frenzy.yellow_madness"
+audience = ["kind:learned~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["madness", "yellow flame", "yellow eyes", "frenzy"]

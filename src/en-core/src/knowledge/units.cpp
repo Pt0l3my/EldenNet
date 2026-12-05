@@ -36,10 +36,11 @@ constexpr std::array<Field, 4> kVersion = {
     list("lexicon", 0, 8, 0, 32)};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 8> kLorePart = {
+constexpr std::array<Field, 9> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
-    boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec)};
+    boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
+    list("audience", 1, 12, 0, 96)};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -49,7 +50,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 15> kEntry = {
+constexpr std::array<Field, 16> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -59,6 +60,7 @@ constexpr std::array<Field, 15> kEntry = {
     list("src", 0, 8, 0, 64),
     integers("ids", 16, 0, 0xFFFFFFFFLL),
     text("about", 0, 32),
+    list("audience", 1, 12, 0, 96),
     choice("content", kContentNames),
     text("note", 0, 200),
     choice("drafted", kDraftedNames),
@@ -92,10 +94,26 @@ constexpr std::array<Field, 19> kSegment = {
     tables("part", 1, kPartsMax, &kSegmentPartSpec),
 };
 constexpr Spec kSegmentSpec{kSegment};
-constexpr std::array<Field, 5> kNpcFile = {required(integer("schema", 1, 1)), required(text("npc", 0, 32)),
+// Proposal 0009 §2.1: what a character is, for the deriver.
+constexpr std::array<Field, 4> kAlso = {text("race", 0, 32), text("faction", 0, 32), text("kind", 0, 32),
+                                        list("when", 1, kCriteriaMax, 0, 400)};
+constexpr Spec kAlsoSpec{kAlso};
+constexpr std::array<Field, 3> kTie = {required(text("to", 0, 96)), text("as", 0, 32), list("when", 1, kCriteriaMax, 0, 400)};
+constexpr Spec kTieSpec{kTie};
+constexpr std::array<Field, 4> kBelongs = {list("been", 0, 8, 0, 32), list("kinds", 0, 12, 0, 32), tables("also", 1, 8, &kAlsoSpec),
+                                           tables("tie", 1, 16, &kTieSpec)};
+constexpr Spec kBelongsSpec{kBelongs};
+constexpr std::array<Field, 6> kNpcFile = {required(integer("schema", 1, 1)), required(text("npc", 0, 32)),
                                            choice("drafted", kDraftedNames), text("review", 0, 64),
-                                           tables("segment", 0, kSegmentsMax, &kSegmentSpec)};
+                                           tables("segment", 0, kSegmentsMax, &kSegmentSpec), table("belongs", &kBelongsSpec)};
 constexpr Spec kNpcFileSpec{kNpcFile};
+
+// knowledge/audience.toml (proposal 0009 §2.2): the closed list of kinds, and each region's neighbours.
+constexpr std::array<Field, 2> kNear = {required(text("region", 0, 32)), required(list("to", 0, 8, 0, 32))};
+constexpr Spec kNearSpec{kNear};
+constexpr std::array<Field, 3> kAudienceFileFields = {required(integer("schema", 1, 1)), required(list("kinds", 1, 48, 0, 32)),
+                                                      tables("near", 0, 32, &kNearSpec)};
+constexpr Spec kAudienceFileSpec{kAudienceFileFields};
 
 std::string at_index(const std::string& table, std::size_t i) { return table + "[" + std::to_string(i) + "]"; }
 
@@ -152,6 +170,23 @@ struct Reader {
     }
   }
 
+  // An entry's or a part's `audience` (proposal 0009 §2.2), each selector parsed.
+  std::vector<Audience> audience_at(const toml::table& t, const std::string& where) {
+    std::vector<Audience> out;
+    const toml::node* n = t.get("audience");
+    if (n == nullptr) return out;
+    const std::vector<std::string> list = strings_at(t, "audience");
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      if (auto a = parse_audience(list[i])) {
+        out.push_back(std::move(*a));
+      } else {
+        errors.add(file, line_of(*n), where + '.' + std::string("audience[") + std::to_string(i) +
+                                          "]: is all, heard, kind:, race:, faction:, home: or tie:, with ~rumour or ~belief");
+      }
+    }
+    return out;
+  }
+
   // A part's table: one text or its versions, each level's spoiler at least its parent's.
   KnPart part(const toml::table& t, const std::string& where, std::uint8_t parent_spoiler, TextCap cap, bool may_link) {
     KnPart p;
@@ -162,6 +197,7 @@ struct Reader {
     p.lexicon = strings_at(t, "lexicon");
     p.silent = t["silent"].value_or(false);
     p.link = strings_at(t, "link");
+    if (!may_link) p.known_to = audience_at(t, where);
     p.line = line_of(t);
     p.at = where;
     if (!is_slug(p.id, 32)) error(p.line, where + ".id", "must be a slug of at most 32 characters");
@@ -268,6 +304,7 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
       for (const toml::node& n : *ids) e.ids.push_back(n.value_or(std::int64_t{0}));
     }
     e.about = et["about"].value_or(std::string());
+    e.known_to = r.audience_at(et, where);
     e.dlc = et["content"].value_or(std::string("base")) == "dlc";
     e.drafted = et["drafted"].value_or(std::string());
     e.review = et["review"].value_or(std::string());
@@ -391,7 +428,74 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
       k.segments.push_back(std::move(s));
     }
   }
+  // Proposal 0009 §2.1: what the character is. With the table, its lore is derived and the file links none by hand.
+  if (const toml::table* bt = (*t)["belongs"].as_table()) {
+    Belongs& b = k.belongs;
+    b.given = true;
+    b.line = line_of(*bt);
+    b.been = strings_at(*bt, "been");
+    b.kinds = strings_at(*bt, "kinds");
+    const auto each = [&](const char* key, std::vector<Belonging>& into, bool tie) {
+      const toml::array* rows = (*bt)[key].as_array();
+      if (rows == nullptr) return;
+      for (std::size_t i = 0; i < rows->size(); ++i) {
+        const toml::table& row = *rows->get(i)->as_table();
+        Belonging m;
+        m.at = "belongs." + at_index(key, i);
+        m.when = read_when(row);
+        if (tie) {
+          m.to = row["to"].value_or(std::string());
+          m.as = row["as"].value_or(std::string());
+          if (!m.as.empty() && !is_slug(m.as, 32)) r.error(m.when.line, m.at + ".as", "must be a slug of at most 32 characters");
+        } else {
+          m.race = row["race"].value_or(std::string());
+          m.faction = row["faction"].value_or(std::string());
+          m.kind = row["kind"].value_or(std::string());
+          const int named = int(!m.race.empty()) + int(!m.faction.empty()) + int(!m.kind.empty());
+          if (named != 1) r.error(m.when.line, m.at, "names one of race, faction or kind");
+        }
+        into.push_back(std::move(m));
+      }
+    };
+    each("also", b.also, false);
+    each("tie", b.ties, true);
+    for (const Segment& s : k.segments) {
+      const bool links = !s.link.empty() || std::any_of(s.parts.begin(), s.parts.end(), [](const KnPart& p) { return !p.link.empty(); });
+      if (links) r.error(s.line, s.at + ".link", "a file with [belongs] links nothing by hand: its lore is derived (proposal 0009)");
+    }
+  }
   out.npcs.push_back(std::move(k));
+}
+
+// knowledge/audience.toml: the kinds a profile and an audience may name, and which regions lie beside which.
+void read_audience_file(const ContentFile& f, std::span<const std::string> regions, Errors& errors, KnowledgeFiles& out) {
+  const std::size_t before = errors.count();
+  const auto t = parse(f, kContentFileMaxBytes, errors);
+  if (!t) return;
+  Checker(f.path, errors).check(*t, kAudienceFileSpec, "");
+  if (errors.count() != before) return;
+  out.kinds = strings_at(*t, "kinds");
+  for (std::size_t i = 0; i < out.kinds.size(); ++i) {
+    const bool twice = std::find(out.kinds.begin(), out.kinds.begin() + static_cast<std::ptrdiff_t>(i), out.kinds[i]) !=
+                       out.kinds.begin() + static_cast<std::ptrdiff_t>(i);
+    if (!is_slug(out.kinds[i], 32) || twice) errors.add(f.path, 0, "kinds[" + std::to_string(i) + "]: a slug, named once");
+  }
+  const auto known = [&](const std::string& key) { return regions.empty() || std::find(regions.begin(), regions.end(), key) != regions.end(); };
+  if (const toml::array* rows = (*t)["near"].as_array()) {
+    for (std::size_t i = 0; i < rows->size(); ++i) {
+      const toml::table& row = *rows->get(i)->as_table();
+      const std::string at = at_index("near", i);
+      std::string key = row["region"].value_or(std::string());
+      std::vector<std::string> to = strings_at(row, "to");
+      if (!known(key)) errors.add(f.path, line_of(row), at + ".region: names no region of regions.toml");
+      for (const std::string& n : to) {
+        if (!known(n) || n == key) errors.add(f.path, line_of(row), at + ".to: names no other region of regions.toml");
+      }
+      const bool twice = std::any_of(out.near.begin(), out.near.end(), [&](const auto& n) { return n.first == key; });
+      if (twice) errors.add(f.path, line_of(row), at + ".region: is named twice");
+      out.near.emplace_back(std::move(key), std::move(to));
+    }
+  }
 }
 
 // A reference resolves to an entry, or to one of its parts.
@@ -434,6 +538,46 @@ const NpcKnowledge* KnowledgeFiles::npc(std::string_view id) const noexcept {
   return nullptr;
 }
 
+std::optional<Audience> parse_audience(std::string_view selector) {
+  Audience a;
+  if (const std::size_t tilde = selector.rfind('~'); tilde != std::string_view::npos) {
+    const std::string_view c = selector.substr(tilde + 1);
+    if (c == "rumour") a.certainty = Certainty::Rumour;
+    else if (c == "belief") a.certainty = Certainty::Belief;
+    else if (c != "fact") return std::nullopt;
+    selector = selector.substr(0, tilde);
+  }
+  if (selector == "all") return a;
+  if (selector == "heard") {
+    if (a.certainty != Certainty::Fact) return std::nullopt;
+    a.certainty = Certainty::Rumour;
+    return a;
+  }
+  const std::size_t colon = selector.find(':');
+  if (colon == std::string_view::npos) return std::nullopt;
+  const std::string_view head = selector.substr(0, colon);
+  std::string_view rest = selector.substr(colon + 1);
+  if (head == "kind") a.who = Audience::Who::Kind;
+  else if (head == "race") a.who = Audience::Who::Race;
+  else if (head == "faction") a.who = Audience::Who::Faction;
+  else if (head == "home") a.who = Audience::Who::Home;
+  else if (head == "tie") a.who = Audience::Who::Tie;
+  else return std::nullopt;
+  if (a.who == Audience::Who::Tie) {
+    if (const std::size_t slash = rest.find('/'); slash != std::string_view::npos) {
+      a.as = std::string(rest.substr(slash + 1));
+      rest = rest.substr(0, slash);
+      if (!is_slug(a.as, 32)) return std::nullopt;
+    }
+    const auto ref = parse_lore_ref(rest);
+    if (!ref || !ref->part.empty()) return std::nullopt;
+  } else if (!is_slug(rest, 32)) {
+    return std::nullopt;
+  }
+  a.word = std::string(rest);
+  return a;
+}
+
 std::optional<LoreRef> parse_lore_ref(std::string_view ref) {
   LoreRef out;
   const std::size_t hash = ref.find('#');
@@ -464,6 +608,7 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   KnowledgeFiles out;
   std::vector<const ContentFile*> lore, npcs;
   for (const ContentFile& f : pack.others) {
+    if (f.path == kAudienceFile) read_audience_file(f, regions, errors, out);
     if (f.path.rfind(kLoreDir, 0) == 0) lore.push_back(&f);
     if (f.path.rfind(kNpcKnowledgeDir, 0) == 0) npcs.push_back(&f);
   }
@@ -503,6 +648,39 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   for (const LoreEntry& e : out.entries) {
     for (std::size_t i = 0; i < e.see.size(); ++i) {
       if (!resolves(out, e.see[i])) errors.add(e.file, e.line, e.at + ".see[" + std::to_string(i) + kNames);
+    }
+  }
+  // Proposal 0009: an audience and a [belongs] name kinds of the closed list, regions of regions.toml and, for a tie,
+  // an entry of the library. Races and factions are checked where the profiles' tags are known (Knowledge::build).
+  const auto kind = [&](const std::string& w) { return std::find(out.kinds.begin(), out.kinds.end(), w) != out.kinds.end(); };
+  const auto region = [&](const std::string& w) { return regions.empty() || std::find(regions.begin(), regions.end(), w) != regions.end(); };
+  const auto selectors = [&](const std::vector<Audience>& list, const std::string& file, std::size_t line, const std::string& at) {
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      const Audience& a = list[i];
+      const std::string key = at + '.' + std::string("audience[") + std::to_string(i) + "]";
+      if (a.who == Audience::Who::Kind && !kind(a.word)) errors.add(file, line, key + ": names no kind of " + std::string(kAudienceFile));
+      if (a.who == Audience::Who::Home && !region(a.word)) errors.add(file, line, key + ": names no region of regions.toml");
+      if (a.who == Audience::Who::Tie && out.entry(a.word) == nullptr) errors.add(file, line, key + ": names no entry of the library");
+    }
+  };
+  for (const LoreEntry& e : out.entries) {
+    selectors(e.known_to, e.file, e.line, e.at);
+    for (const KnPart& p : e.parts) selectors(p.known_to, e.file, p.line, p.at);
+  }
+  for (const NpcKnowledge& n : out.npcs) {
+    const Belongs& b = n.belongs;
+    for (const std::string& w : b.been) {
+      if (!region(w)) errors.add(n.file, b.line, "belongs.been: names no region of regions.toml");
+    }
+    for (const std::string& w : b.kinds) {
+      if (!kind(w)) errors.add(n.file, b.line, "belongs.kinds: names no kind of " + std::string(kAudienceFile));
+    }
+    for (const Belonging& m : b.also) {
+      if (!m.kind.empty() && !kind(m.kind)) errors.add(n.file, m.when.line, m.at + ".kind: names no kind of " + std::string(kAudienceFile));
+    }
+    for (const Belonging& m : b.ties) {
+      const auto ref = parse_lore_ref(m.to);
+      if (!ref || !ref->part.empty() || out.entry(m.to) == nullptr) errors.add(n.file, m.when.line, m.at + ".to: names no entry of the library");
     }
   }
   for (const NpcKnowledge& n : out.npcs) {

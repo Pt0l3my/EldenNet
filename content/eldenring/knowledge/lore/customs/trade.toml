@@ -5,6 +5,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.customs.trade.runes_as_coin"
+audience = ["kind:trader"]
 when    = ["true"]
 spoiler = 0
 topics  = ["runes", "coin", "price", "pay", "payment"]
@@ -26,6 +27,7 @@ text    = "Runes are the land's coin: a trader names a price in runes, and nothi
 
 [[entry]]
 id      = "lore.customs.trade.wayside"
+audience = ["kind:trader"]
 when    = ["true"]
 spoiler = 0
 topics  = ["trade", "trading", "haggle", "bargain"]

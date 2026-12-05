@@ -33,12 +33,14 @@ namespace en::core {
 
 inline constexpr std::string_view kLoreDir = "knowledge/lore/";
 inline constexpr std::string_view kNpcKnowledgeDir = "knowledge/npcs/";
+inline constexpr std::string_view kAudienceFile = "knowledge/audience.toml";  // proposal 0009: kinds and neighbours
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
 inline constexpr std::size_t kVersionsMax = 4;
 inline constexpr std::size_t kCriteriaMax = 4;
-inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file expands to
+inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
+inline constexpr std::size_t kDerivedUnitsMax = 512;  // proposal 0009: what the deriver gives one character
 inline constexpr std::size_t kAlwaysOpenMax = 4;    // MEM §5.4's lint, over units
 inline constexpr std::size_t kSelfWordsMax = 80;    // 0006 §5: the open `self` units together
 
@@ -52,6 +54,20 @@ enum class UnitBlock : std::uint8_t { Known, Self, News };  // a segment's `bloc
 enum class UnitMode : std::uint8_t { Topic, Always };       // a `known` segment's `mode`
 [[nodiscard]] const char* to_string(UnitBlock v) noexcept;  // "known", "self", "news"
 [[nodiscard]] const char* to_string(UnitMode v) noexcept;   // "topic", "always"
+
+// One selector of an entry's audience (proposal 0009 §2.2): who takes the entry, and how surely. Written as `all`,
+// `heard` (all, as rumour), `kind:<word>`, `race:<word>`, `faction:<word>`, `home:<region>` or `tie:<subject>` with an
+// optional `/<as>`, each with an optional `~rumour` or `~belief` after it.
+struct Audience {
+  enum class Who : std::uint8_t { All, Kind, Race, Faction, Home, Tie };
+  Who who = Who::All;
+  std::string word;                 // the kind, race, faction or region, or a tie's subject
+  std::string as;                   // a tie's part; empty: any
+  Certainty certainty{};            // fact, unless the selector says otherwise
+
+  friend bool operator==(const Audience&, const Audience&) = default;
+};
+[[nodiscard]] std::optional<Audience> parse_audience(std::string_view selector);
 
 // One level's `when`: a list of predicates (MEM §6.5), any one of which opens the level in Unlock mode.
 struct Criteria {
@@ -85,6 +101,7 @@ struct KnPart {
   bool versioned = false;    // the file wrote `[[...version]]` tables
   bool silent = false;       // `silent = true`: a state with no version holding is meant (KN4)
   std::vector<std::string> link;  // a segment's part only: library references
+  std::vector<Audience> known_to;  // an entry's part only: its `audience`, narrower than its entry's
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
 };
@@ -101,6 +118,7 @@ struct LoreEntry {
   std::vector<std::string> src;   // the research notes it is written from
   std::vector<std::int64_t> ids;  // numbers from the census or the devkit, for coverage (KN9)
   std::string about;              // figures only: the profile it tells of, which never links it
+  std::vector<Audience> known_to;  // its `audience` (proposal 0009): who takes it by rule ("audience" in code is Augur's word)
   bool dlc = false;               // content = "dlc"
   std::string drafted, review;    // provenance (PL12)
   std::vector<KnPart> parts;      // never empty
@@ -134,6 +152,7 @@ struct Segment {
   std::vector<std::string> link;   // known only: library references, each taking this segment's criteria
   std::optional<NewsRef> news;     // news only
   std::string over;                // known only: the library unit it stands in for while it is open (O180)
+  bool derived = false;            // made by the deriver (proposal 0009), not read from the file
   std::vector<std::pair<std::size_t, std::size_t>> hides;  // `over`, resolved by Knowledge: (entry, part) pairs
   std::size_t line = 0;
   std::string at;                  // "segment[i]", its key in its file
@@ -152,12 +171,28 @@ struct LinkedUnit {
   friend bool operator==(const LinkedUnit&, const LinkedUnit&) = default;
 };
 
+// What a character is, beyond its persona's tags and home (proposal 0009 §2.1): the deriver's input.
+struct Belonging {
+  std::string race, faction, kind;  // `also`: one membership
+  std::string to, as;               // `tie`: an involvement with a subject, and the part taken in it
+  Criteria when;                    // ["true"] where the file gives none
+  std::string at;                   // "belongs.also[i]" or "belongs.tie[i]"
+};
+struct Belongs {
+  bool given = false;               // the file has the table: its knowledge is derived, and it links nothing by hand
+  std::vector<std::string> been;    // regions known at first hand, beyond the home region
+  std::vector<std::string> kinds;   // callings and standing, of knowledge/audience.toml's list
+  std::vector<Belonging> also, ties;
+  std::size_t line = 0;
+};
+
 struct NpcKnowledge {
   std::string npc;   // a persona's id, or a character's
   std::string file;
   std::string drafted, review;  // provenance (PL12), for the whole file: every segment is the NPC's own
   std::vector<Segment> segments;
   std::vector<LinkedUnit> linked;  // by segment, in the links' order; built by Knowledge
+  Belongs belongs;
 };
 
 // A library reference, split: `lore.<category>.<subcategory>.<slug>` and, after `#`, a part.
@@ -170,6 +205,8 @@ struct LoreRef {
 struct KnowledgeFiles {
   std::vector<LoreEntry> entries;  // in the files' order, the files by path
   std::vector<NpcKnowledge> npcs;  // by path
+  std::vector<std::string> kinds;  // knowledge/audience.toml: the closed list of kinds
+  std::vector<std::pair<std::string, std::vector<std::string>>> near;  // and each region's neighbours
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;
   [[nodiscard]] const NpcKnowledge* npc(std::string_view id) const noexcept;

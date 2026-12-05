@@ -1097,6 +1097,121 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
       }
     }
+    // Proposal 0009 §2.3, the deriver: a character whose file has [belongs] is given every unit of the library whose
+    // audience it meets, by the best path, as segments made here. They are compiled, resolved, linted and shown in
+    // the golden as a file's own are; nothing is opened by it, since each unit keeps its own criteria.
+    for (NpcKnowledge& n : k.files_.npcs) {
+      if (!n.belongs.given) continue;
+      const Belongs& be = n.belongs;
+      std::vector<std::string> home;
+      for (const KnowledgePersona& p : k.personas_) {
+        if (p.id == n.npc) home = p.home;
+      }
+      for (const KnowledgePersona& p : k.characters_) {
+        if (p.id == n.npc) home = p.home;
+      }
+      struct Member {
+        Audience::Who who;
+        std::string word, as;
+        const Belonging* opens;  // its criteria, or none: always
+      };
+      std::vector<Member> members;
+      for (const Persona& p : pack.personas) {
+        if (p.id != n.npc) continue;
+        if (const auto it = p.tags.find("race"); it != p.tags.end()) members.push_back({Audience::Who::Race, it->second, {}, nullptr});
+        if (const auto it = p.tags.find("faction"); it != p.tags.end()) members.push_back({Audience::Who::Faction, it->second, {}, nullptr});
+      }
+      for (const std::string& w : be.kinds) members.push_back({Audience::Who::Kind, w, {}, nullptr});
+      const auto gate = [](const Belonging& m) { return m.when.given ? &m : nullptr; };
+      for (const Belonging& m : be.also) {
+        if (!m.race.empty()) members.push_back({Audience::Who::Race, m.race, {}, gate(m)});
+        if (!m.faction.empty()) members.push_back({Audience::Who::Faction, m.faction, {}, gate(m)});
+        if (!m.kind.empty()) members.push_back({Audience::Who::Kind, m.kind, {}, gate(m)});
+      }
+      for (const Belonging& m : be.ties) members.push_back({Audience::Who::Tie, m.to, m.as, gate(m)});
+      const auto has = [](const std::vector<std::string>& list, std::string_view w) { return std::find(list.begin(), list.end(), w) != list.end(); };
+      const bool far = has(be.kinds, "far");
+      const auto beside = [&](std::string_view region) {
+        for (const auto& [key, to] : k.files_.near) {
+          if (key == region && std::any_of(to.begin(), to.end(), [&](const std::string& r) { return has(home, r); })) return true;
+          if (has(home, key) && has(to, region)) return true;
+        }
+        return false;
+      };
+      // The paths, the nearest first (§2.3): a tie, a faction, a people, home, been, a kind, a neighbour, all, far.
+      enum Rank : int { kTie, kFaction, kRace, kHome, kBeen, kKind, kNear, kAll, kFar };
+      struct Got {
+        Certainty certainty;
+        int rank;
+        const Belonging* opens;
+      };
+      struct Group {
+        Certainty certainty;
+        const Belonging* opens;
+        std::vector<std::string> refs;
+      };
+      std::vector<Group> groups;
+      for (const LoreEntry& e : k.files_.entries) {
+        if (e.about == n.npc) continue;  // its bio is its own account
+        for (const KnPart& part : e.parts) {
+          std::optional<Got> best;
+          // An always-open path goes before one behind a membership's criteria; then the surer; then the nearer.
+          const auto offer = [&](Certainty c, int rank, const Belonging* opens) {
+            const auto key = [](const Got& g) { return std::tuple(g.opens != nullptr, static_cast<int>(g.certainty), g.rank); };
+            const Got g{c, rank, opens};
+            if (!best || key(g) < key(*best)) best = g;
+          };
+          const bool place = e.category == "places";
+          if (place) {
+            if (has(home, e.subcategory)) offer(Certainty::Fact, kHome, nullptr);
+            else if (has(be.been, e.subcategory)) offer(Certainty::Fact, kBeen, nullptr);
+            else if (beside(e.subcategory)) offer(Certainty::Rumour, kNear, nullptr);
+          }
+          const std::vector<Audience>& audience = part.known_to.empty() ? e.known_to : part.known_to;
+          for (const Audience& a : audience) {
+            switch (a.who) {
+              case Audience::Who::All:
+                offer(a.certainty, kAll, nullptr);
+                break;
+              case Audience::Who::Home:
+                if (has(home, a.word)) offer(a.certainty, kHome, nullptr);
+                else if (has(be.been, a.word)) offer(a.certainty, kBeen, nullptr);
+                break;
+              default:
+                for (const Member& m : members) {
+                  if (m.who != a.who || m.word != a.word || (!a.as.empty() && m.as != a.as)) continue;
+                  const int rank = a.who == Audience::Who::Tie ? kTie : a.who == Audience::Who::Faction ? kFaction :
+                                   a.who == Audience::Who::Race ? kRace : kKind;
+                  offer(a.certainty, rank, m.opens);
+                }
+            }
+          }
+          const bool level0 = std::max(e.spoiler, part.spoiler) == 0;
+          if (!best && far && level0 && (place || !audience.empty())) offer(Certainty::Rumour, kFar, nullptr);
+          if (!best) continue;
+          auto g = std::find_if(groups.begin(), groups.end(), [&](const Group& x) { return x.certainty == best->certainty && x.opens == best->opens; });
+          if (g == groups.end()) g = groups.insert(groups.end(), Group{best->certainty, best->opens, {}});
+          g->refs.push_back(e.id + "#" + part.id);
+        }
+      }
+      for (std::size_t gi = 0; gi < groups.size(); ++gi) {
+        Group& g = groups[gi];
+        Segment seg;
+        seg.id = "derived." + std::to_string(gi);
+        seg.derived = true;
+        seg.certainty = g.certainty;
+        seg.line = be.line;
+        seg.at = g.opens != nullptr ? g.opens->at : std::string("belongs");
+        if (g.opens != nullptr) {
+          seg.when = g.opens->when;
+        } else {
+          seg.when.source = {"true"};
+          seg.when.line = be.line;
+        }
+        seg.link = std::move(g.refs);
+        n.segments.push_back(std::move(seg));
+      }
+    }
   }
   for (const Pending& pd : pending) b.compile(pd.slot, pd.when, pd.use, pd.file, pd.line, pd.key);
   std::vector<std::tuple<std::size_t, std::string, std::size_t, std::string>> where;
@@ -1176,7 +1291,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
       seg.hides = resolve(seg.over);
     }
-    if (n.linked.size() > kLinkedUnitsMax) {
+    if (n.belongs.given && n.linked.size() > kDerivedUnitsMax) {
+      errors.add(n.file, 0, "is given more than " + std::to_string(kDerivedUnitsMax) + " units of the library by its [belongs]");
+    }
+    if (!n.belongs.given && n.linked.size() > kLinkedUnitsMax) {
       errors.add(n.file, 0, "links more than " + std::to_string(kLinkedUnitsMax) + " units of the library");
     }
   }

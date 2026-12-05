@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.albinaurics.made_folk"
+audience = ["home:liurnia~rumour", "kind:learned~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["albinauric", "made by hand", "made folk"]

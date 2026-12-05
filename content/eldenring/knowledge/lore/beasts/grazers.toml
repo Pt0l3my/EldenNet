@@ -5,6 +5,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.grazers.herds"
+audience = ["kind:wild"]
 when    = ["true"]
 spoiler = 0
 topics  = ["sheep", "deer", "boar", "herd"]

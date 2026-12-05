@@ -7,6 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.spirits.ashes"
+audience = ["kind:spirit_wise", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["ashes", "spirit ashes", "summon", "spirit bell"]
