@@ -7,6 +7,7 @@ schema = 1
 [[entry]]
 id      = "lore.peoples.misbegotten.servants"
 audience = ["kind:settled", "kind:noble", "home:weeping_peninsula"]
+subjects = ["npc:hewg", "region:weeping_peninsula"]
 when    = ["true"]
 spoiler = 0
 topics  = ["misbegotten", "beast-featured", "slaves"]

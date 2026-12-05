@@ -21,6 +21,7 @@ text    = "North of the Stormgate the road climbs through Stormhill, bare and wi
 
   [[entry.part]]
   id      = "shack"
+  subjects = ["npc:roderika"]
   topics  = ["shack", "hut"]
   text    = "A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale."
 

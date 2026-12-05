@@ -7,6 +7,7 @@ schema = 1
 [[entry]]
 id      = "lore.places.raya_lucaria.academy"
 audience = ["home:raya_lucaria", "home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:learned~rumour"]
+subjects = ["region:liurnia", "boss:rennala", "w:queen_fallen"]
 when    = ["true"]
 spoiler = 0
 topics  = ["raya lucaria", "academy gate", "sealed gates", "glintstone key"]

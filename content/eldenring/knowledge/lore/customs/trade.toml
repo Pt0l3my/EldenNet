@@ -28,6 +28,7 @@ text    = "Runes are the land's coin: a trader names a price in runes, and nothi
 [[entry]]
 id      = "lore.customs.trade.wayside"
 audience = ["kind:folk", "kind:trader"]
+subjects = ["npc:kale"]
 when    = ["true"]
 spoiler = 0
 topics  = ["trade", "trading", "haggle", "bargain"]

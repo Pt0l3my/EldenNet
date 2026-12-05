@@ -5,6 +5,13 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-05 `pilot_late` fnv1a64:e4cfcd65a3715f30: the pick (proposal 0010 §2.2, Lore's): the turn's lines are no
+  longer held to three by topic, so one more is chosen, and block 7's trim takes it (topic lines 1); the prompt's
+  text does not move.
+- 2026-12-05 `pilot_middle` fnv1a64:b2296a11ee495549: the pick, as in `pilot_late`: four more chosen and trimmed
+  (topic lines 4); the prompt's text does not move.
+- 2026-12-05 `pilot_start` fnv1a64:d395c9b0a3c0ac0d: the pick, as in `pilot_late`: one more chosen and trimmed (topic
+  lines 2, from 1); the prompt's text does not move.
 - 2026-12-05 `pilot_late` fnv1a64:641ad9bc6c781537: O193's two fields for Kalé (Lore's F1): block 2 says what he is
   in his summary's place (WHY§963; 102/120, from 97), and block 3 whom he serves (346/350, from 318): 1,780 tokens.
 - 2026-12-05 `pilot_middle` fnv1a64:15c21c4e95607665: O193's two fields for Kalé, as in `pilot_late` (block 2 102/120,

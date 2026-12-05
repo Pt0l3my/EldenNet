@@ -21,6 +21,7 @@ text    = "The ashes of the dead can be called up to fight beside a Tarnished wh
   # Names a craft met later, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "tuner"
+  subjects = ["npc:roderika"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["spirit tuner", "tuning", "strengthen ashes"]

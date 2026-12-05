@@ -9,6 +9,7 @@ schema = 1
 [[entry]]
 id      = "lore.places.leyndell.capital"
 audience = ["home:leyndell", "home:altus~rumour", "kind:folk~rumour", "kind:guide~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+subjects = ["boss:morgott", "w:capital_king_fallen", "w:capital_ashen"]
 when    = ["runes >= 1", "region('leyndell')"]
 spoiler = 1
 topics  = ["leyndell", "royal capital", "the capital"]

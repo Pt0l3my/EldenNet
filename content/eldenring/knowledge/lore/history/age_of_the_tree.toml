@@ -8,6 +8,7 @@ schema = 1
 [[entry]]
 id      = "lore.history.age_of_the_tree.lake_wars"
 audience = ["kind:learned", "kind:sorcery", "home:liurnia"]
+subjects = ["region:liurnia", "region:raya_lucaria"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["war on the lake country", "old war", "golden order's champion", "royal house of the lake"]

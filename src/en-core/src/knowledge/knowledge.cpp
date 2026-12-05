@@ -1098,6 +1098,33 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
       }
     }
+    // Proposal 0010 §2.1: a subject key names a profile, a region, a boss of the catalogue, a world stage or a track.
+    {
+      const auto subjects = [&](const std::vector<std::string>& list, const std::string& file, std::size_t line, const std::string& at) {
+        for (std::size_t i = 0; i < list.size(); ++i) {
+          const std::string_view head = subject_head(list[i]);
+          if (head.empty()) continue;  // the reader has said so
+          const std::string_view id = std::string_view(list[i]).substr(head.size() + 1);
+          const std::string key = at + ".subjects[" + std::to_string(i) + "]";
+          const bool row = std::any_of(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == id; });
+          if (head == "npc" && !row && !profile(id)) {
+            k.notes_.push_back(Note{ContentError{file, line, key + ": names no persona or character of the content"}, true});
+          } else if (head == "region" && !k.regions_.empty() && !b.region_index(id)) {
+            errors.add(file, line, key + ": names no region of regions.toml");
+          } else if (head == "boss" && !k.catalogue_.find("boss." + std::string(id))) {
+            errors.add(file, line, key + ": names no boss alias of the catalogue");
+          } else if (head == "w" && !b.world_index(id)) {
+            errors.add(file, line, key + ": names no world stage");
+          } else if (head == "q" && std::none_of(k.tracks_.begin(), k.tracks_.end(), [&](const Track& t) { return t.id == id; })) {
+            errors.add(file, line, key + ": names no track");
+          }
+        }
+      };
+      for (const LoreEntry& e : k.files_.entries) {
+        subjects(e.subjects, e.file, e.line, e.at);
+        for (const KnPart& part : e.parts) subjects(part.subjects, e.file, part.line, part.at);
+      }
+    }
     // The races and factions an audience or a [belongs] names are words of identity/types.toml's [tags], as a
     // persona's tags are (O193): one reading of them for both (TagWords).
     {
@@ -2184,6 +2211,14 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       OpenUnit o = unit(*p, part);
       o.id = part.id == "base" ? entry.id : entry.id + "#" + part.id;
       o.library = true;
+      o.subjects.push_back(entry.id);
+      if (entry.category == "places") o.subjects.push_back("region:" + entry.subcategory);
+      if (!entry.about.empty()) o.subjects.push_back("npc:" + entry.about);
+      append(o.subjects, entry.subjects);
+      append(o.subjects, part.subjects);
+      for (const std::string& ref : entry.see) {
+        if (const auto r = parse_lore_ref(ref)) o.related.push_back(r->entry);
+      }
       append(o.topics, entry.topics);
       append(o.topics, part.topics);
       append(o.lexicon, entry.lexicon);

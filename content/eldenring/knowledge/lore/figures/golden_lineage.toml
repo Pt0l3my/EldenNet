@@ -35,6 +35,7 @@ text    = "Marika is the name of the queen who bore the Elden Ring."
 [[entry]]
 id      = "lore.figures.golden_lineage.godrick"
 audience = ["kind:soldier", "kind:noble", "kind:learned", "home:stormveil", "home:stormhill", "kind:guided~rumour", "kind:folk~rumour"]
+subjects = ["boss:godrick", "w:castle_fallen", "region:stormveil", "region:stormhill"]
 when    = ["true"]
 spoiler = 0
 topics  = ["godrick", "lord of stormveil", "lord of the castle"]

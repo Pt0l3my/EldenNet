@@ -78,6 +78,7 @@ text    = "A highway runs east through the south of Caelid, along the southern e
 
 [[entry]]
 id      = "lore.places.caelid.redmane_castle"
+subjects = ["boss:radahn", "w:general_fallen"]
 when    = ["runes >= 1", "region('caelid')"]
 spoiler = 1
 topics  = ["redmane castle", "castle on the coast", "soldiers' castle"]

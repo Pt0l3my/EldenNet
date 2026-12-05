@@ -1,5 +1,6 @@
-// Block 7's knowledge lines for a turn, block 3's later truths, and a unit's text by id (MEM §5.4, §5.5; proposal
-// 0006 §5). Pure. Nothing here opens a unit: open_units() says what is open, and the talk only chooses among it.
+// Block 7's knowledge lines for a turn, block 3's later truths, and a unit's text by id (MEM §5.4, §5.5; proposals
+// 0006 §5 and 0010 §2.2). Pure. Nothing here opens a unit: open_units() says what is open, and the talk and the
+// situation only choose among it.
 #include "en/core/knowledge.hpp"
 
 #include <algorithm>
@@ -119,7 +120,8 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
   std::vector<std::vector<std::string>> older;
   for (std::size_t i = n > 3 ? n - 3 : 0; i + 1 < n; ++i) older.push_back(topic_words(talk.player[i]));
   older.push_back(topic_words(talk.npc_last));
-  const auto score = [&](std::span<const std::string> topics, std::string_view id) {
+  // What the talk gives a set of topics: each distinct term once.
+  const auto said = [&](std::span<const std::string> topics) {
     int s = 0;
     std::vector<std::vector<std::string>> counted;  // distinct terms
     for (const std::string& t : topics) {
@@ -130,14 +132,111 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
       if (again) continue;
       counted.push_back(term);
       if (topic_in(t, newest, aliases_)) {
-        s += 4;
+        s += kPickNewest;
       } else if (std::any_of(older.begin(), older.end(),
                              [&](const std::vector<std::string>& w) { return topic_in(t, w, aliases_); })) {
-        s += 2;
+        s += kPickOlder;
       }
     }
-    if (std::find(talk.shown_last.begin(), talk.shown_last.end(), id) != talk.shown_last.end()) s += 1;
     return s;
+  };
+  const auto shown = [&](std::string_view id) {
+    return std::find(talk.shown_last.begin(), talk.shown_last.end(), id) != talk.shown_last.end();
+  };
+
+  // The situation as subject keys (proposal 0010 §2.2 point 1, §2.3), each with the most any of its sources gives.
+  // The speaker and the Tarnished are left out of those an event or the place names: a line is not about the moment
+  // because the speaker is in it. A key is of the moment when the event that prompted the line or an affair newly
+  // learned gives it; those near, what happened lately and the place are what stands around the moment.
+  const std::string_view own = subject_id(subject);
+  struct Key {
+    std::string key;
+    int weight;
+    bool moment;
+  };
+  std::vector<Key> keys;
+  const auto key = [&](std::string k, int weight) {
+    const bool moment = weight == kPickPrompt || weight == kPickLearned;
+    for (Key& have : keys) {
+      if (have.key != k) continue;
+      if (weight > have.weight) {
+        have.weight = weight;
+        have.moment = moment;
+      }
+      return;
+    }
+    keys.push_back(Key{std::move(k), weight, moment});
+  };
+  const auto someone = [&](std::string_view actor, int weight) {
+    constexpr std::string_view persona = "persona:";
+    if (actor.substr(0, persona.size()) != persona || actor.substr(persona.size()) == own) return;
+    key("npc:" + std::string(actor.substr(persona.size())), weight);
+  };
+  const auto affair = [&](std::string_view item) {  // "w:<id>" as it stands; "q:<track>.<step>" as its track
+    if (item.substr(0, 2) == "q:") item = item.substr(0, item.find('.'));
+    if (!item.empty()) key(std::string(item), kPickLearned);
+  };
+  if (talk.situation != nullptr) {
+    const TurnSituation& now = *talk.situation;
+    if (now.prompt) {
+      someone(now.prompt->subject, kPickPrompt);
+      someone(now.prompt->object, kPickPrompt);
+    }
+    for (const SituationEvent& e : now.recent) {
+      someone(e.subject, kPickRecent);
+      someone(e.object, kPickRecent);
+    }
+    for (const std::string& id : now.nearby) {
+      if (id != own) key("npc:" + id, kPickNear);
+    }
+    if (!now.region.empty()) key("region:" + now.region, kPickPlace);
+  }
+  for (const std::string& item : talk.since) affair(item);
+  affair(talk.cued);
+  struct Met {
+    int moment = 0;  // by the event that prompted the line and by what was newly learned
+    int around = 0;  // by those near, by what happened lately and by the place
+  };
+  const auto meets = [&](const OpenUnit& u) {
+    Met m;
+    for (const Key& k : keys) {
+      if (std::find(u.subjects.begin(), u.subjects.end(), k.key) == u.subjects.end()) continue;
+      (k.moment ? m.moment : m.around) += k.weight;
+    }
+    return m;
+  };
+
+  // The units the pick may choose, each with what the talk and the situation give it; then the entries of those the
+  // moment itself is about (kPickStrong by the talk, the prompting event and what was newly learned: what merely
+  // stands around brings no neighbours), whose neighbours take kPickRelated.
+  struct Scored {
+    const OpenUnit* unit;
+    int talk;
+    Met met;
+    [[nodiscard]] bool strong() const { return talk + met.moment >= kPickStrong; }
+  };
+  const auto entry_of = [](std::string_view id) { return id.substr(0, id.find('#')); };
+  std::vector<Scored> scored;
+  std::vector<std::string_view> strong;   // entries with a line that scored kPickStrong
+  std::vector<std::string_view> beside;   // the entries their `see` names
+  for (const OpenUnit& u : open) {
+    if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
+    const Scored s{&u, said(u.topics), meets(u)};
+    scored.push_back(s);
+    if (!u.library || !s.strong()) continue;
+    strong.push_back(entry_of(u.id));
+    for (const std::string& r : u.related) beside.push_back(entry_of(r));
+  }
+  const auto among = [](const std::vector<std::string_view>& set, std::string_view id) {
+    return std::find(set.begin(), set.end(), id) != set.end();
+  };
+  const auto related = [&](const Scored& s) {
+    const OpenUnit& u = *s.unit;
+    if (!u.library || s.strong()) return false;
+    const std::string_view entry = entry_of(u.id);
+    if (among(strong, entry) || among(beside, entry)) return true;
+    return std::any_of(u.related.begin(), u.related.end(),
+                       [&](const std::string& r) { return among(strong, entry_of(r)); });
   };
 
   struct Candidate {
@@ -146,20 +245,22 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
     int priority = 0;
   };
   std::vector<Candidate> topic;
-  for (const OpenUnit& u : open) {
-    if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
-    const int s = score(u.topics, u.id);
-    if (s <= 0) continue;
-    topic.push_back(Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, s}, !u.library, u.priority});
+  for (const Scored& s : scored) {
+    const OpenUnit& u = *s.unit;
+    const int beyond = s.met.moment + s.met.around + (related(s) ? kPickRelated : 0);
+    if (s.talk <= 0 && beyond < kPickFloor) continue;
+    const int sum = s.talk + beyond + (shown(u.id) ? kPickShown : 0);
+    topic.push_back(Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library, u.priority});
   }
-  // The world topic offers (MEM §12.6): known items block 5b does not show, each with its own line.
+  // The world topic offers (MEM §12.6): known items block 5b does not show, each with its own line; by the talk alone.
   if (!talk.offered.empty()) {
     for (const KnownLine& l : known_lines(subject, fs, view, seen)) {
       if (l.line.empty() || l.known.item == talk.cued) continue;
       if (std::find(talk.offered.begin(), talk.offered.end(), l.known.item) == talk.offered.end()) continue;
-      const int s = score(topics_of(l.known.item), l.known.item);
+      const int s = said(topics_of(l.known.item));
       if (s <= 0) continue;
-      topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, s}, false, l.rank});
+      const int sum = s + (shown(l.known.item) ? kPickShown : 0);
+      topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank});
     }
   }
   std::stable_sort(topic.begin(), topic.end(), [](const Candidate& a, const Candidate& b) {
@@ -168,10 +269,12 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
     if (a.priority != b.priority) return a.priority > b.priority;
     return a.line.id < b.line.id;
   });
-  // The setting `knowledge.lines` holds the whole turn, the standing lines within it (proposal 0010 §2.2 point 3).
-  const std::size_t room = talk.lines > out.size() ? talk.lines - out.size() : 0;
-  const std::size_t slots = std::min({talk.topic_slots, kTopicLinesMax, room});
-  for (std::size_t i = 0; i < topic.size() && i < slots; ++i) out.push_back(std::move(topic[i].line));
+  // The setting `knowledge.lines` holds the whole turn, the standing lines within it (proposal 0010 §2.2 point 3); a
+  // place the caller took from the talk's (the cue's own line) comes off the room.
+  const std::size_t taken = kTopicLinesMax - std::min(talk.topic_slots, kTopicLinesMax);
+  const std::size_t held = out.size() + taken;
+  const std::size_t room = talk.lines > held ? talk.lines - held : 0;
+  for (std::size_t i = 0; i < topic.size() && i < room; ++i) out.push_back(std::move(topic[i].line));
   return out;
 }
 

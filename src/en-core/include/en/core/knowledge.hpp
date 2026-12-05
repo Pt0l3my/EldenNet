@@ -347,6 +347,9 @@ struct OpenUnit {
   std::vector<std::string> lexicon;
   bool ephemeral = false;
   bool library = false;                // a linked unit
+  std::vector<std::string> subjects;   // a library unit: what it is about (proposal 0010 §2.1): its entry's id, a
+                                       // place's region, a figure's profile, and its entry's and its part's keys
+  std::vector<std::string> related;    // a library unit: the entries its entry's `see` names
 
   friend bool operator==(const OpenUnit&, const OpenUnit&) = default;
 };
@@ -369,6 +372,22 @@ struct KnowledgeLine {
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
 inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
+
+// The pick's weights (proposal 0010 §2.2), in KnowledgeLine::score's points. A line is chosen when the talk touches
+// it, or when the situation and its entry's relations give it kPickFloor; the choice is ordered by the sum.
+inline constexpr int kPickNewest = 4;   // a topic term in the Tarnished's newest line
+inline constexpr int kPickOlder = 2;    // in the two lines before it, or in the NPC's last
+inline constexpr int kPickPrompt = 4;   // about someone in the event that prompted the line
+inline constexpr int kPickLearned = 3;  // about an affair newly learned: the since-line's items, the cue's item
+inline constexpr int kPickRecent = 2;   // about someone in an event the speaker perceived lately
+inline constexpr int kPickNear = 2;     // about a named one near
+inline constexpr int kPickRelated = 2;  // beside a line the moment is about (kPickStrong by the talk, the prompting
+                                        // event and what was newly learned): of its entry, of an entry its `see`
+                                        // names, or of an entry whose `see` names it
+inline constexpr int kPickPlace = 1;    // about the region the two stand in
+inline constexpr int kPickShown = 1;    // shown last turn: it orders the chosen, and chooses nothing
+inline constexpr int kPickStrong = 4;
+inline constexpr int kPickFloor = 2;
 
 // The turn's situation (proposal 0010 §2.2 points 1 and 4, §2.3), in the game's own ids: the knowledge model maps them
 // to subject keys with tables of its own. The engine builds it (situation.hpp); no text of the game's or of the talk's
@@ -404,8 +423,11 @@ struct TurnTalk {
   std::span<const std::string> shown_last;  // the ids of the last turn's lines
   std::span<const std::string> offered;     // known items block 5b does not show (Grounding::offered)
   std::string_view cued;                    // the item whose own line the cue shows: never offered beside it
-  std::size_t topic_slots = kTopicLinesMax; // one fewer when the cue's own line takes the first (MEM §12.13)
-  const TurnSituation* situation = nullptr;  // proposal 0010: for the pick's scoring, which reads it once it lands
+  std::size_t topic_slots = kTopicLinesMax; // one fewer when the cue's own line takes the first (MEM §12.13): what
+                                            // it lacks of kTopicLinesMax comes off the turn's room
+  std::span<const std::string> since;       // the affairs newly learned (since_items): the pick scores what is about
+                                            // them
+  const TurnSituation* situation = nullptr;  // proposal 0010: where the two stand, who is near, what happened
   std::size_t lines = kKnowledgeLinesDefault;  // the setting `knowledge.lines`: all of the turn's lines, standing within
 };
 
@@ -518,11 +540,16 @@ class Knowledge {
   [[nodiscard]] std::vector<OpenUnit> open_units(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                  std::span<const Seen> seen = {}, const Recall& recall = {}) const;
 
-  // Block 7's knowledge lines for a turn (MEM §5.4, §5.5): at most four `always` units, by priority and then the
-  // file's order; then at most `talk.topic_slots` chosen by topic among the open `topic` units and the offered items
-  // that have topics and a line, by score, then the NPC's own text before the library's and the land's, then priority
-  // (an item's rank), then id. A term scores 2 in the Tarnished's newest line and 1 in the two before it or in the
-  // NPC's last; a line shown last turn adds a half. Deterministic: the same inputs give the same lines.
+  // Block 7's knowledge lines for a turn (MEM §5.4, §5.5; proposal 0010 §2.2): at most four `always` units, by
+  // priority and then the file's order; then the pick, among the open `topic` units and the offered items that have
+  // topics and a line, until the turn holds `talk.lines`. A unit is chosen when the talk touches its topics
+  // (kPickNewest for a term in the Tarnished's newest line, kPickOlder in the two before it or in the NPC's last), or
+  // when what it is about (its subjects) meets the situation for kPickFloor: the event that prompted the line, an
+  // affair newly learned, an event lately perceived, a named one near, the region; a unit beside one the moment is
+  // about (kPickStrong by the talk, the prompting event and what was newly learned) takes kPickRelated. The speaker
+  // itself and the Tarnished are no one's subject here. Ordered by the sum (a line shown last turn a point more), then the NPC's own text before the library's and
+  // the land's, then priority (an item's rank), then id. An offer is chosen by the talk alone. Deterministic: the
+  // same inputs give the same lines.
   [[nodiscard]] std::vector<KnowledgeLine> knowledge_lines(std::size_t subject, const FlagState& fs,
                                                            const WorldView& view, const TurnTalk& talk,
                                                            std::span<const Seen> seen = {},

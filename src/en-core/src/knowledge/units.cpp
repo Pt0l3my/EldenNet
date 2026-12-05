@@ -37,11 +37,11 @@ constexpr std::array<Field, 4> kVersion = {
     list("lexicon", 0, 8, 0, 32)};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 9> kLorePart = {
+constexpr std::array<Field, 10> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
     boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
-    list("audience", 1, 12, 0, 96)};
+    list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64)};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -51,7 +51,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 16> kEntry = {
+constexpr std::array<Field, 17> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -62,6 +62,7 @@ constexpr std::array<Field, 16> kEntry = {
     integers("ids", 16, 0, 0xFFFFFFFFLL),
     text("about", 0, 32),
     list("audience", 1, 12, 0, 96),
+    list("subjects", 1, 12, 0, 64),
     choice("content", kContentNames),
     text("note", 0, 200),
     choice("drafted", kDraftedNames),
@@ -151,6 +152,18 @@ struct Reader {
   }
 
   // An entry's or a part's `audience` (proposal 0009 §2.2), each selector parsed.
+  std::vector<std::string> subjects_at(const toml::table& t, const std::string& where) {
+    const toml::node* n = t.get("subjects");
+    if (n == nullptr) return {};
+    std::vector<std::string> list = strings_at(t, "subjects");
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      if (subject_head(list[i]).empty()) {
+        errors.add(file, line_of(*n), where + ".subjects[" + std::to_string(i) + "]: is npc:, region:, boss:, w: or q: before an id");
+      }
+    }
+    return list;
+  }
+
   std::vector<Audience> audience_at(const toml::table& t, const std::string& where) {
     std::vector<Audience> out;
     const toml::node* n = t.get("audience");
@@ -178,6 +191,7 @@ struct Reader {
     p.silent = t["silent"].value_or(false);
     p.link = strings_at(t, "link");
     if (!may_link) p.known_to = audience_at(t, where);
+    if (!may_link) p.subjects = subjects_at(t, where);
     p.line = line_of(t);
     p.at = where;
     if (!is_slug(p.id, 32)) error(p.line, where + ".id", "must be a slug of at most 32 characters");
@@ -285,6 +299,7 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     }
     e.about = et["about"].value_or(std::string());
     e.known_to = r.audience_at(et, where);
+    e.subjects = r.subjects_at(et, where);
     e.dlc = et["content"].value_or(std::string("base")) == "dlc";
     e.drafted = et["drafted"].value_or(std::string());
     e.review = et["review"].value_or(std::string());
@@ -536,6 +551,14 @@ std::optional<Audience> parse_audience(std::string_view selector) {
   }
   a.word = std::string(rest);
   return a;
+}
+
+std::string_view subject_head(std::string_view key) {
+  const std::size_t colon = key.find(':');
+  if (colon == std::string_view::npos) return {};
+  const std::string_view head = key.substr(0, colon);
+  if (head != "npc" && head != "region" && head != "boss" && head != "w" && head != "q") return {};
+  return is_slug(key.substr(colon + 1), 48) ? head : std::string_view();
 }
 
 std::string to_string(const Audience& a) {

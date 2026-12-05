@@ -10,6 +10,7 @@ schema = 1
 [[entry]]
 id      = "lore.figures.carian.rennala"
 audience = ["kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour"]
+subjects = ["boss:rennala", "w:queen_fallen", "region:raya_lucaria", "region:liurnia"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["rennala", "queen of the academy", "queen of the lake", "carian"]

@@ -30,6 +30,7 @@ text    = "Sorcerers watch the stars, and hold that what is to come can be read 
   # Points at a demigod, unnamed, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "stilled"
+  subjects = ["boss:radahn", "w:star_fallen", "w:general_fallen"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["stars stood still", "held the stars", "stilled stars"]
