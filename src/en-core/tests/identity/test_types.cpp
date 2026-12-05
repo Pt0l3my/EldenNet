@@ -185,7 +185,7 @@ TEST_CASE("O193: the catalogue's [tags] words; a type's tags and a persona's amo
   // A type's tag must be a word of [tags].
   CHECK(has_problem(bad("tags = { race = \"troll\" }", "tags = { race = \"giant\" }"),
                     "type \"creature:troll\".tags.race: is no word of [tags].race"));
-  CHECK(has_problem(bad("race = [\"human\", \"demi_human\", \"troll\", \"living_jar\", \"half_wolf\"]",
+  CHECK(has_problem(bad("race = [\"human\", \"demi_human\", \"troll\", \"living_jar\", \"half_wolf\", \"misbegotten\"]",
                         "race = [\"human\", \"Human\"]"),
                     "tags.race: must be a list of distinct words"));
   CHECK(has_problem(bad("[tags]\n", "[tags]\ncreed = [\"none\"]\n"), "tags: has an unknown key \"creed\""));
@@ -223,7 +223,7 @@ TEST_CASE("TagWords: the catalogue's [tags] read alone, the one reading TypeTabl
   const auto unknown = TagWords::parse(file(with_replaced(shipped, "[tags]\n", "[tags]\ncreed = [\"none\"]\n")));
   REQUIRE_FALSE(unknown.has_value());
   CHECK(has_problem(unknown.error(), "tags: has an unknown key \"creed\""));
-  const std::string_view races = "race = [\"human\", \"demi_human\", \"troll\", \"living_jar\", \"half_wolf\"]";
+  const std::string_view races = "race = [\"human\", \"demi_human\", \"troll\", \"living_jar\", \"half_wolf\", \"misbegotten\"]";
   const auto twice = TagWords::parse(file(with_replaced(shipped, races, "race = [\"human\", \"human\"]")));
   REQUIRE_FALSE(twice.has_value());
   CHECK(has_problem(twice.error(), "tags.race: must be a list of distinct words"));

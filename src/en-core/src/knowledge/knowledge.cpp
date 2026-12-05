@@ -1153,8 +1153,8 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       }
       for (const NpcKnowledge& n : k.files_.npcs) {
         for (const Belonging& m : n.belongs.also) {
-          if (!m.race.empty()) word("race", m.race, n.file, m.when.line, m.at + ".race");
-          if (!m.faction.empty()) word("faction", m.faction, n.file, m.when.line, m.at + ".faction");
+          if (!m.race.empty()) word("race", m.race, n.belongs.file, m.when.line, m.at + ".race");
+          if (!m.faction.empty()) word("faction", m.faction, n.belongs.file, m.when.line, m.at + ".faction");
         }
       }
     }
@@ -1348,8 +1348,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     b.subject = own != k.personas_.end() ? &*own : nullptr;
     for (Segment& seg : n.segments) {
       const Use use = seg.block == UnitBlock::Self ? Use::SelfSegment : seg.block == UnitBlock::News ? Use::NewsSegment : Use::Segment;
-      criteria(seg.when, use, n.file, seg.at);
-      parts(seg.parts, use, n.file);
+      // A derived segment's criteria are its membership's, in the file that gives the [belongs].
+      const std::string& file = seg.derived ? n.belongs.file : n.file;
+      criteria(seg.when, use, file, seg.at);
+      parts(seg.parts, use, file);
     }
   }
   b.subject = nullptr;

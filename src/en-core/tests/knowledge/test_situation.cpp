@@ -45,7 +45,7 @@ TEST_CASE("RecentEvents: what a persona perceived of the world, newest first, wi
                 cast);
     const std::vector<SituationEvent> got = recent.of(keeper, 2000);
     REQUIRE(got.size() == 1);
-    CHECK(got[0] == SituationEvent{"PersonaDied", "persona:wren", "", 4200});
+    CHECK(got[0] == SituationEvent{"PersonaDied", "persona:wren", "", 4200, {}, ""});
     CHECK(recent.of(wren, 2000).empty());  // not in its audience
   }
 
@@ -57,6 +57,29 @@ TEST_CASE("RecentEvents: what a persona perceived of the world, newest first, wi
     REQUIRE(got.size() == 1);
     CHECK(got[0].subject == "player");
     CHECK(got[0].object.empty());  // a mute character is left out
+  }
+
+  SUBCASE("a boss fight begun and ended: the bars' name ids, a bar with no name left out, and the outcome") {
+    augur::BossFightStarted begun;
+    REQUIRE(begun.bars.try_push_back(augur::BossRef{augur::ActorRef::player(), 904100}));
+    REQUIRE(begun.bars.try_push_back(augur::BossRef{augur::ActorRef::player(), 0}));
+    REQUIRE(begun.bars.try_push_back(augur::BossRef{augur::ActorRef::player(), 904101}));
+    augur::BossFightEnded ended;
+    ended.outcome = augur::BossOutcome::Victory;
+    ended.bars = begun.bars;
+    recent.note(event(begun, 1000, {k}), cast);
+    recent.note(event(ended, 2000, {k}), cast);
+    recent.note(event(augur::GraceLit{1, 2}, 2500, {k}), cast);
+    const std::vector<SituationEvent> got = recent.of(keeper, 3000);
+    REQUIRE(got.size() == 3);
+    CHECK(got[2].kind == "BossFightStarted");
+    CHECK(got[2].bosses == std::vector<std::int32_t>{904100, 904101});
+    CHECK(got[2].outcome.empty());
+    CHECK(got[1].kind == "BossFightEnded");
+    CHECK(got[1].bosses == std::vector<std::int32_t>{904100, 904101});
+    CHECK(got[1].outcome == "Victory");
+    CHECK(got[0].bosses.empty());  // every other kind has none
+    CHECK(got[0].outcome.empty());
   }
 
   SUBCASE("left out: a transient event, the talk, a stage, and an event no one perceived") {

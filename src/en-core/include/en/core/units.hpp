@@ -27,6 +27,7 @@
 #include <utility>
 #include <vector>
 
+#include "en/core/belongs.hpp"  // Criteria, and what a character is (proposal 0009 §2.1)
 #include "en/core/content.hpp"
 
 namespace en::core {
@@ -38,11 +39,8 @@ inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
 inline constexpr std::size_t kVersionsMax = 4;
-inline constexpr std::size_t kCriteriaMax = 4;
 inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
 inline constexpr std::size_t kDerivedUnitsMax = 512;  // proposal 0009: what the deriver gives one character
-inline constexpr std::size_t kAlsoMax = 8;   // a [belongs]'s later memberships
-inline constexpr std::size_t kTieMax = 16;   // and its involvements
 // The deriver groups what it gives by certainty and by the membership that opens it, one segment a group: so a file
 // gains at most this many, beside the kSegmentsMax of its own that the reader allows.
 inline constexpr std::size_t kDerivedSegmentsMax = 3 * (1 + kAlsoMax + kTieMax);
@@ -76,17 +74,6 @@ struct Audience {
 // A subject key's head, or empty: "npc", "region", "boss", "w" or "q", before a slug.
 [[nodiscard]] std::string_view subject_head(std::string_view key);
 [[nodiscard]] std::string to_string(const Audience& a);  // the selector as written, without its certainty
-
-// One level's `when`: a list of predicates (MEM §6.5), any one of which opens the level in Unlock mode.
-struct Criteria {
-  std::vector<std::string> source;     // as written; never rendered
-  std::vector<std::size_t> programs;   // Knowledge's compiled programs, one per criterion, once it has built
-  // Per criterion: the highest spoiler of the flags it reads positively (never under `!`) and of the world stages it
-  // names (MEM §5.1's rule for a spoiler).
-  std::vector<std::uint8_t> reads;
-  bool given = false;                  // the file set it: a part without one takes ["true"]
-  std::size_t line = 0;
-};
 
 struct KnVersion {
   Criteria when;
@@ -187,25 +174,6 @@ struct LinkedUnit {
   friend bool operator==(const LinkedUnit&, const LinkedUnit&) = default;
 };
 
-// What a character is, beyond its persona's tags and home (proposal 0009 §2.1): the deriver's input.
-struct Belonging {
-  std::string race, faction, kind;  // `also`: one membership
-  std::string to, as;               // `tie`: an involvement with a subject (an entry), and the role taken in it
-  std::string part;                 // `tie`: the one part of the entry it is an involvement in; empty: the entry
-  bool inside = false;              // `tie`: it is in the thing itself, so the outside account never reaches it
-  Criteria when;                    // ["true"] where the file gives none
-  std::string at;                   // "belongs.also[i]" or "belongs.tie[i]"
-};
-struct Belongs {
-  bool given = false;               // the file has the table: its knowledge is derived, and it links nothing by hand
-  std::vector<std::string> ground;  // the regions it knows as its own; where not given, its persona's home
-  bool ground_given = false;        // (home is whose news it hears, which is not always the ground it knows)
-  std::vector<std::string> been;    // regions known at first hand, beyond its ground
-  std::vector<std::string> kinds;   // callings and standing, of knowledge/audience.toml's list
-  std::vector<Belonging> also, ties;
-  std::size_t line = 0;
-};
-
 // Why the deriver gave a unit (proposal 0009 §2.3; `eldennet-engine explain` prints it). A unit has one path that is
 // always open, or none, and one more for each membership that opens a surer copy of it.
 struct DerivedPath {
@@ -224,7 +192,7 @@ struct NpcKnowledge {
   std::string drafted, review;  // provenance (PL12), for the whole file: every segment is the NPC's own
   std::vector<Segment> segments;
   std::vector<LinkedUnit> linked;  // by segment, in the links' order; built by Knowledge
-  Belongs belongs;
+  Belongs belongs;  // the profile's: the persona file's, or a character's own here (belongs.hpp)
   std::vector<DerivedPath> paths;  // why each derived unit is held, in the library's order; built by Knowledge
 };
 

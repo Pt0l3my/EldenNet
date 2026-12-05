@@ -3,6 +3,9 @@
 
 #include <algorithm>
 #include <array>
+#include <variant>
+
+#include "en/augur/words.hpp"  // to_string(BossOutcome)
 
 namespace en::core {
 
@@ -61,6 +64,18 @@ void RecentEvents::note(const augur::Event& e, const Directory& cast) {
   k.event.subject = situation_actor(e.subject, cast);
   k.event.object = situation_actor(e.object, cast);
   k.event.place = e.place.place_id.value_or(0);
+  // A boss fight: the bars' name ids (proposal 0010 §2.3; the knowledge model maps each to its boss once S6 verifies
+  // them), and how it ended.
+  const auto bars = [&](const auto& list) {
+    for (const augur::BossRef& b : list) {
+      if (b.name_id != 0) k.event.bosses.push_back(b.name_id);
+    }
+  };
+  if (const auto* begun = std::get_if<augur::BossFightStarted>(&e.kind)) bars(begun->bars);
+  if (const auto* ended = std::get_if<augur::BossFightEnded>(&e.kind)) {
+    bars(ended->bars);
+    k.event.outcome = augur::to_string(ended->outcome);
+  }
   k.at = e.t_mono_ms;
   kept_.push_back(std::move(k));
   while (kept_.size() > kRecentKept) kept_.pop_front();

@@ -12,6 +12,7 @@
 
 #include "en/core/profile.hpp"  // the player's layers
 #include "en/core/prompt.hpp"   // kRecordFields
+#include "belongs_read.hpp"  // proposal 0009 §2.1
 #include "schema.hpp"
 
 namespace en::core {
@@ -105,7 +106,7 @@ constexpr std::array<Field, 23> kStage = {
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kTagsSpec{kTags}, kVoiceSpec{kVoice},
     kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion}, kSeedSpec{kSeed};
-constexpr std::array<Field, 23> kPersona = {
+constexpr std::array<Field, 24> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),  // provenance, code only (PL12; NPC §4.5): how it was drafted
@@ -113,6 +114,7 @@ constexpr std::array<Field, 23> kPersona = {
     required(text("display_name_fallback", 0, 32)),
     text("title", 0, 48),  // O196: a title, never part of the name; block 2 tells the model which is which
     table("tags", &kTagsSpec),  // O193: race and faction, code only
+    table("belongs", &kBelongsSpec),  // proposal 0009 §2.1: what the character is, for the deriver; code only
     required(choice("register", kRegisters)),
     integer("reply_words_max", 10, 60),
     list("address_forms", 0, 3, 3),
@@ -367,6 +369,7 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       p.tags.emplace(std::string(k.str()), word);
     }
   }
+  if (const auto* bt = t["belongs"].as_table()) p.belongs = read_belongs(*bt, file.path, errors);  // proposal 0009 §2.1
   p.reg = enum_of<Register>(t["register"].value_or(std::string()), kRegisters, Register::Formal);
   p.reply_words_max = static_cast<std::uint8_t>(t["reply_words_max"].value_or(std::int64_t{40}));
   p.address_forms = strings_at(t, "address_forms");

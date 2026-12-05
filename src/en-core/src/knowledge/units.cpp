@@ -8,6 +8,7 @@
 #include <toml.hpp>
 
 #include "en/core/knowledge.hpp"  // Certainty
+#include "../content/belongs_read.hpp"
 #include "units_read.hpp"
 
 namespace en::core {
@@ -96,16 +97,7 @@ constexpr std::array<Field, 19> kSegment = {
     tables("part", 1, kPartsMax, &kSegmentPartSpec),
 };
 constexpr Spec kSegmentSpec{kSegment};
-// Proposal 0009 §2.1: what a character is, for the deriver.
-constexpr std::array<Field, 4> kAlso = {text("race", 0, 32), text("faction", 0, 32), text("kind", 0, 32),
-                                        list("when", 1, kCriteriaMax, 0, 400)};
-constexpr Spec kAlsoSpec{kAlso};
-constexpr std::array<Field, 4> kTie = {required(text("to", 0, 96)), text("as", 0, 32), list("when", 1, kCriteriaMax, 0, 400),
-                                       boolean("inside")};
-constexpr Spec kTieSpec{kTie};
-constexpr std::array<Field, 5> kBelongs = {list("ground", 0, 8, 0, 32), list("been", 0, 8, 0, 32), list("kinds", 0, 12, 0, 32),
-                                           tables("also", 1, kAlsoMax, &kAlsoSpec), tables("tie", 1, kTieMax, &kTieSpec)};
-constexpr Spec kBelongsSpec{kBelongs};
+// Proposal 0009 §2.1: what a character with no persona file is, for the deriver (belongs_read.hpp's kBelongsSpec).
 constexpr std::array<Field, 6> kNpcFile = {required(integer("schema", 1, 1)), required(text("npc", 0, 32)),
                                            choice("drafted", kDraftedNames), text("review", 0, 64),
                                            tables("segment", 0, kSegmentsMax, &kSegmentSpec), table("belongs", &kBelongsSpec)};
@@ -130,19 +122,6 @@ std::optional<LorePath> lore_path(std::string_view path) {
   if (slash == std::string_view::npos || rest.find('/', slash + 1) != std::string_view::npos) return std::nullopt;
   if (rest.size() < 6 || rest.substr(rest.size() - 5) != ".toml") return std::nullopt;
   return LorePath{std::string(rest.substr(0, slash)), std::string(rest.substr(slash + 1, rest.size() - slash - 6))};
-}
-
-Criteria read_when(const toml::table& t) {
-  Criteria c;
-  if (const toml::node* n = t.get("when")) {
-    c.given = true;
-    c.line = line_of(*n);
-    c.source = strings_at(t, "when");
-  } else {
-    c.source = {"true"};
-    c.line = line_of(t);
-  }
-  return c;
 }
 
 std::uint8_t spoiler_at(const toml::table& t, std::uint8_t parent) {
@@ -372,6 +351,14 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
   }
 }
 
+// A file whose character has [belongs] links no unit by hand: its lore is derived (proposal 0009).
+void no_hand_links(const NpcKnowledge& k, Errors& errors) {
+  for (const Segment& s : k.segments) {
+    const bool links = !s.link.empty() || std::any_of(s.parts.begin(), s.parts.end(), [](const KnPart& p) { return !p.link.empty(); });
+    if (links) errors.add(k.file, s.line, s.at + ".link: a file with [belongs] links nothing by hand: its lore is derived (proposal 0009)");
+  }
+}
+
 void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors, KnowledgeFiles& out) {
   const std::size_t before = errors.count();
   const auto t = parse(f, kNpcKnowledgeMaxBytes, errors);
@@ -472,49 +459,12 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
       k.segments.push_back(std::move(s));
     }
   }
-  // Proposal 0009 §2.1: what the character is. With the table, its lore is derived and the file links none by hand.
+  // Proposal 0009 §2.1: what the character is, here for a character with no persona file (a persona's is in its
+  // persona file, and read_knowledge_files gives it to this file). With it, the file's lore is derived and it links
+  // none by hand.
   if (const toml::table* bt = (*t)["belongs"].as_table()) {
-    Belongs& b = k.belongs;
-    b.given = true;
-    b.line = line_of(*bt);
-    b.ground_given = bt->contains("ground");
-    b.ground = strings_at(*bt, "ground");
-    b.been = strings_at(*bt, "been");
-    b.kinds = strings_at(*bt, "kinds");
-    const auto each = [&](const char* key, std::vector<Belonging>& into, bool tie) {
-      const toml::array* rows = (*bt)[key].as_array();
-      if (rows == nullptr) return;
-      for (std::size_t i = 0; i < rows->size(); ++i) {
-        const toml::table& row = *rows->get(i)->as_table();
-        Belonging m;
-        m.at = "belongs." + at_index(key, i);
-        m.when = read_when(row);
-        if (tie) {
-          m.to = row["to"].value_or(std::string());
-          if (const std::size_t hash = m.to.find('#'); hash != std::string::npos) {
-            m.part = m.to.substr(hash + 1);
-            m.to.resize(hash);
-          }
-          m.as = row["as"].value_or(std::string());
-          m.inside = row["inside"].value_or(false);
-          if (m.inside && !m.when.given) r.error(m.when.line, m.at + ".inside", "an involvement from inside names the criteria that open it");
-          if (!m.as.empty() && !is_slug(m.as, 32)) r.error(m.when.line, m.at + ".as", "must be a slug of at most 32 characters");
-        } else {
-          m.race = row["race"].value_or(std::string());
-          m.faction = row["faction"].value_or(std::string());
-          m.kind = row["kind"].value_or(std::string());
-          const int named = int(!m.race.empty()) + int(!m.faction.empty()) + int(!m.kind.empty());
-          if (named != 1) r.error(m.when.line, m.at, "names one of race, faction or kind");
-        }
-        into.push_back(std::move(m));
-      }
-    };
-    each("also", b.also, false);
-    each("tie", b.ties, true);
-    for (const Segment& s : k.segments) {
-      const bool links = !s.link.empty() || std::any_of(s.parts.begin(), s.parts.end(), [](const KnPart& p) { return !p.link.empty(); });
-      if (links) r.error(s.line, s.at + ".link", "a file with [belongs] links nothing by hand: its lore is derived (proposal 0009)");
-    }
+    k.belongs = read_belongs(*bt, f.path, errors);
+    no_hand_links(k, errors);
   }
   out.npcs.push_back(std::move(k));
 }
@@ -715,6 +665,32 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
     if (std::find(off.begin(), off.end(), stem) != off.end()) continue;
     read_npc_file(*f, stem, errors, out);
   }
+  // Proposal 0009 §2.1: a persona's [belongs] is part of its profile, in its persona file, never in its knowledge file;
+  // it is given to that file here, or to one made for it from the persona's own provenance when it has none.
+  for (NpcKnowledge& n : out.npcs) {
+    if (!n.belongs.given || pack.persona(n.npc) == nullptr) continue;
+    errors.add(n.file, n.belongs.line, "belongs: a persona's is part of its profile, in its persona file (proposal 0009)");
+    n.belongs = Belongs{};
+  }
+  const auto file_key = [](const NpcKnowledge& n) { return std::string(kNpcKnowledgeDir) + n.npc + ".toml"; };
+  for (const Persona& p : pack.personas) {
+    if (!p.belongs.given || std::find(off.begin(), off.end(), p.id) != off.end()) continue;
+    auto n = std::find_if(out.npcs.begin(), out.npcs.end(), [&](const NpcKnowledge& x) { return x.npc == p.id; });
+    if (n == out.npcs.end()) {
+      NpcKnowledge made;
+      made.npc = p.id;
+      made.file = p.file;
+      if (p.record.is_object()) {
+        made.drafted = p.record.value("drafted", std::string());
+        made.review = p.record.value("review", std::string());
+      }
+      const std::string key = file_key(made);
+      n = out.npcs.insert(std::find_if(out.npcs.begin(), out.npcs.end(), [&](const NpcKnowledge& x) { return key < file_key(x); }),
+                          std::move(made));
+    }
+    n->belongs = p.belongs;
+    no_hand_links(*n, errors);
+  }
 
   // References, once every file is read: an entry or a part, never a version (a `#` names a part).
   const char* const kNames = "]: names no entry or part of the library";
@@ -743,21 +719,21 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   for (const NpcKnowledge& n : out.npcs) {
     const Belongs& b = n.belongs;
     for (const std::string& w : b.ground) {
-      if (!region(w)) errors.add(n.file, b.line, "belongs.ground: names no region of regions.toml");
+      if (!region(w)) errors.add(b.file, b.line, "belongs.ground: names no region of regions.toml");
     }
     for (const std::string& w : b.been) {
-      if (!region(w)) errors.add(n.file, b.line, "belongs.been: names no region of regions.toml");
+      if (!region(w)) errors.add(b.file, b.line, "belongs.been: names no region of regions.toml");
     }
     for (const std::string& w : b.kinds) {
-      if (!kind(w)) errors.add(n.file, b.line, "belongs.kinds: names no kind of " + std::string(kAudienceFile));
+      if (!kind(w)) errors.add(b.file, b.line, "belongs.kinds: names no kind of " + std::string(kAudienceFile));
     }
     for (const Belonging& m : b.also) {
-      if (!m.kind.empty() && !kind(m.kind)) errors.add(n.file, m.when.line, m.at + ".kind: names no kind of " + std::string(kAudienceFile));
+      if (!m.kind.empty() && !kind(m.kind)) errors.add(b.file, m.when.line, m.at + ".kind: names no kind of " + std::string(kAudienceFile));
     }
     for (const Belonging& m : b.ties) {
       const LoreEntry* e = parse_lore_ref(m.to) ? out.entry(m.to) : nullptr;
       const bool part = e != nullptr && (m.part.empty() || std::any_of(e->parts.begin(), e->parts.end(), [&](const KnPart& p) { return p.id == m.part; }));
-      if (!part) errors.add(n.file, m.when.line, m.at + ".to: names no entry of the library, or no part of it");
+      if (!part) errors.add(b.file, m.when.line, m.at + ".to: names no entry of the library, or no part of it");
     }
   }
   for (const NpcKnowledge& n : out.npcs) {
