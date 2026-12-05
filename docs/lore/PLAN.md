@@ -731,3 +731,18 @@ his later steps after the check of flags in game (S14.1.d).
 
 **Next:** Alexander, Blaidd, Patches and Varré, each as a note and draft under `docs/authoring/lore/npcs/` until its
 persona file exists (those wait on O193 with the Engine session).
+
+## 27. Notes and drafts for the other four personas (2026-12-05)
+
+`docs/authoring/lore/npcs/` now holds a note and a draft file for Alexander, Blaidd, Patches and Varré, each by
+the same rule as Boc's: only what is true of the character at every stage, with what waits listed. Their links
+resolve against the library as it stands (24, 26, 29 and 29 units). Three things the drafts settle the same way:
+
+- A character links nothing that tells of itself or its own people as a stranger would (the jars for Alexander,
+  the Mistwood's howl for Blaidd, the travellers waylaid on the river for Patches).
+- Whom a character serves, where that is level 2, appears nowhere, not even as a hint (Blaidd, Varré, and
+  Patches' later ties).
+- Own lines are few: most of what a character says of itself at the start is its persona's or a stage's. Blaidd
+  and Varré have none until their tracks exist.
+
+Each draft lands when its persona file does (the Engine session's, after O193), with a sheet of its own.
