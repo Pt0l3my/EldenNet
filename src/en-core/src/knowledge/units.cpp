@@ -100,8 +100,8 @@ constexpr std::array<Field, 4> kAlso = {text("race", 0, 32), text("faction", 0, 
 constexpr Spec kAlsoSpec{kAlso};
 constexpr std::array<Field, 3> kTie = {required(text("to", 0, 96)), text("as", 0, 32), list("when", 1, kCriteriaMax, 0, 400)};
 constexpr Spec kTieSpec{kTie};
-constexpr std::array<Field, 4> kBelongs = {list("been", 0, 8, 0, 32), list("kinds", 0, 12, 0, 32), tables("also", 1, 8, &kAlsoSpec),
-                                           tables("tie", 1, 16, &kTieSpec)};
+constexpr std::array<Field, 5> kBelongs = {list("ground", 0, 8, 0, 32), list("been", 0, 8, 0, 32), list("kinds", 0, 12, 0, 32),
+                                           tables("also", 1, kAlsoMax, &kAlsoSpec), tables("tie", 1, kTieMax, &kTieSpec)};
 constexpr Spec kBelongsSpec{kBelongs};
 constexpr std::array<Field, 6> kNpcFile = {required(integer("schema", 1, 1)), required(text("npc", 0, 32)),
                                            choice("drafted", kDraftedNames), text("review", 0, 64),
@@ -433,6 +433,8 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
     Belongs& b = k.belongs;
     b.given = true;
     b.line = line_of(*bt);
+    b.ground_given = bt->contains("ground");
+    b.ground = strings_at(*bt, "ground");
     b.been = strings_at(*bt, "been");
     b.kinds = strings_at(*bt, "kinds");
     const auto each = [&](const char* key, std::vector<Belonging>& into, bool tie) {
@@ -578,6 +580,18 @@ std::optional<Audience> parse_audience(std::string_view selector) {
   return a;
 }
 
+std::string to_string(const Audience& a) {
+  switch (a.who) {
+    case Audience::Who::All: return "all";
+    case Audience::Who::Kind: return "kind:" + a.word;
+    case Audience::Who::Race: return "race:" + a.word;
+    case Audience::Who::Faction: return "faction:" + a.word;
+    case Audience::Who::Home: return "home:" + a.word;
+    case Audience::Who::Tie: return "tie:" + a.word + (a.as.empty() ? std::string() : "/" + a.as);
+  }
+  return {};
+}
+
 std::optional<LoreRef> parse_lore_ref(std::string_view ref) {
   LoreRef out;
   const std::size_t hash = ref.find('#');
@@ -669,6 +683,9 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   }
   for (const NpcKnowledge& n : out.npcs) {
     const Belongs& b = n.belongs;
+    for (const std::string& w : b.ground) {
+      if (!region(w)) errors.add(n.file, b.line, "belongs.ground: names no region of regions.toml");
+    }
     for (const std::string& w : b.been) {
       if (!region(w)) errors.add(n.file, b.line, "belongs.been: names no region of regions.toml");
     }

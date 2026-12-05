@@ -41,6 +41,11 @@ inline constexpr std::size_t kVersionsMax = 4;
 inline constexpr std::size_t kCriteriaMax = 4;
 inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
 inline constexpr std::size_t kDerivedUnitsMax = 512;  // proposal 0009: what the deriver gives one character
+inline constexpr std::size_t kAlsoMax = 8;   // a [belongs]'s later memberships
+inline constexpr std::size_t kTieMax = 16;   // and its involvements
+// The deriver groups what it gives by certainty and by the membership that opens it, one segment a group: so a file
+// gains at most this many, beside the kSegmentsMax of its own that the reader allows.
+inline constexpr std::size_t kDerivedSegmentsMax = 3 * (1 + kAlsoMax + kTieMax);
 inline constexpr std::size_t kAlwaysOpenMax = 4;    // MEM §5.4's lint, over units
 inline constexpr std::size_t kSelfWordsMax = 80;    // 0006 §5: the open `self` units together
 
@@ -68,6 +73,7 @@ struct Audience {
   friend bool operator==(const Audience&, const Audience&) = default;
 };
 [[nodiscard]] std::optional<Audience> parse_audience(std::string_view selector);
+[[nodiscard]] std::string to_string(const Audience& a);  // the selector as written, without its certainty
 
 // One level's `when`: a list of predicates (MEM §6.5), any one of which opens the level in Unlock mode.
 struct Criteria {
@@ -180,10 +186,24 @@ struct Belonging {
 };
 struct Belongs {
   bool given = false;               // the file has the table: its knowledge is derived, and it links nothing by hand
-  std::vector<std::string> been;    // regions known at first hand, beyond the home region
+  std::vector<std::string> ground;  // the regions it knows as its own; where not given, its persona's home
+  bool ground_given = false;        // (home is whose news it hears, which is not always the ground it knows)
+  std::vector<std::string> been;    // regions known at first hand, beyond its ground
   std::vector<std::string> kinds;   // callings and standing, of knowledge/audience.toml's list
   std::vector<Belonging> also, ties;
   std::size_t line = 0;
+};
+
+// Why the deriver gave a unit (proposal 0009 §2.3; `eldennet-engine explain` prints it). A unit has one path that is
+// always open, or none, and one more for each membership that opens a surer copy of it.
+struct DerivedPath {
+  std::size_t entry = 0;      // in KnowledgeFiles::entries
+  std::size_t lore_part = 0;  // in that entry's parts
+  Certainty certainty{};
+  std::string by;             // the selector met ("kind:warrior"), or "ground", "been", "near", "far"
+  std::string gate;           // the membership whose criteria open it ("belongs.tie[0]"); empty: always
+
+  friend bool operator==(const DerivedPath&, const DerivedPath&) = default;
 };
 
 struct NpcKnowledge {
@@ -193,6 +213,7 @@ struct NpcKnowledge {
   std::vector<Segment> segments;
   std::vector<LinkedUnit> linked;  // by segment, in the links' order; built by Knowledge
   Belongs belongs;
+  std::vector<DerivedPath> paths;  // why each derived unit is held, in the library's order; built by Knowledge
 };
 
 // A library reference, split: `lore.<category>.<subcategory>.<slug>` and, after `#`, a part.

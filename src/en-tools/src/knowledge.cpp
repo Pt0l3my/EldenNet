@@ -1,6 +1,8 @@
-// eldennet-engine lint --knowledge and golden --unlock: the knowledge files' lints and the unlock golden (proposal
-// 0006 §9.3, §9.4; en-core's units_lint.hpp), over a content folder and the fixture flag states.
+// eldennet-engine lint --knowledge, golden --unlock and explain: the knowledge files' lints, the unlock golden
+// (proposal 0006 §9.3, §9.4; en-core's units_lint.hpp) and the deriver's paths (proposal 0009 §2.3), over a content
+// folder and the fixture flag states.
 //
+//   eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]] [layers]
 //   eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
 //   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
 //                                           [--per-npc] [layers]
@@ -56,6 +58,8 @@ struct Args {
   std::vector<std::string> overrides;
   std::vector<std::pair<std::string, std::string>> binds;
   std::vector<std::string> npcs;
+  std::string unit;      // explain: a library reference
+  bool explain = false;
   bool release = false;
   bool update = false;
   bool per_npc = false;  // golden update: write one file per character and an index (the form is kept afterwards)
@@ -140,6 +144,10 @@ std::optional<World> build(const Args& a, int& code) {
     return std::nullopt;
   }
   World w{std::move(*knowledge), {}};
+  if (a.states.empty()) {  // explain reads no state
+    code = 0;
+    return w;
+  }
   code = 2;
   std::error_code ec;
   std::vector<fs::path> state_files;
@@ -164,8 +172,9 @@ std::optional<World> build(const Args& a, int& code) {
   return w;
 }
 
-std::optional<Args> parse(int argc, char** argv, bool golden) {
+std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = false) {
   Args a;
+  a.explain = explain;
   for (int i = 1; i < argc; ++i) {
     const std::string s = argv[i];
     const bool more = i + 1 < argc;
@@ -185,8 +194,10 @@ std::optional<Args> parse(int argc, char** argv, bool golden) {
       const auto eq = bind.find('=');
       if (eq == std::string::npos || eq == 0 || eq + 1 == bind.size()) return std::nullopt;
       a.binds.emplace_back(bind.substr(0, eq), bind.substr(eq + 1));
-    } else if (s == "--npc" && more && golden) {
+    } else if (s == "--npc" && more && (golden || explain)) {
       a.npcs.emplace_back(argv[++i]);
+    } else if (s == "--unit" && more && explain && a.unit.empty()) {
+      a.unit = argv[++i];
     } else if (s == "--release" && !golden) {
       a.release = true;
     } else if (s == "--per-npc" && golden) {
@@ -197,6 +208,7 @@ std::optional<Args> parse(int argc, char** argv, bool golden) {
       return std::nullopt;
     }
   }
+  if (explain) return !a.content.empty() && a.npcs.size() == 1 && a.states.empty() ? std::optional(a) : std::nullopt;
   if (a.content.empty() || a.states.empty() || (golden && a.golden.empty())) return std::nullopt;
   return a;
 }
@@ -373,6 +385,93 @@ int run_lint_knowledge(int argc, char** argv) {
   std::printf("knowledge: %zu entries, %zu NPC files, %zu states: %zu errors, %zu warnings, %zu reports\n", files.entries.size(),
               files.npcs.size(), world->states.size(), errors, warnings, reports);
   return errors == 0 ? 0 : 1;
+}
+
+// eldennet-engine explain: why a character holds a line of the library, or why not (proposal 0009 §2.3).
+int run_explain(int argc, char** argv) {
+  const auto args = parse(argc, argv, false, true);
+  if (!args) {
+    std::fputs("usage: eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]]\n"
+               "                               [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
+               stderr);
+    return 2;
+  }
+  int code = 0;
+  const auto world = build(*args, code);
+  if (!world) return code;
+  const core::KnowledgeFiles& files = world->knowledge.knowledge_files();
+  const core::NpcKnowledge* n = files.npc(args->npcs[0]);
+  if (n == nullptr) {
+    std::fprintf(stderr, "explain: %s has no knowledge file\n", args->npcs[0].c_str());
+    return 2;
+  }
+  std::optional<core::LoreRef> ref;
+  if (!args->unit.empty()) {
+    ref = core::parse_lore_ref(args->unit);
+    if (!ref || files.entry(ref->entry) == nullptr) {
+      std::fprintf(stderr, "explain: --unit: %s names no entry of the library\n", args->unit.c_str());
+      return 2;
+    }
+  }
+  const auto joined = [](const std::vector<std::string>& words) {
+    std::string out;
+    for (const std::string& w : words) out += (out.empty() ? "" : ", ") + w;
+    return out.empty() ? std::string("none") : out;
+  };
+  const auto name = [&](std::size_t entry, std::size_t part) { return files.entries[entry].id + "#" + files.entries[entry].parts[part].id; };
+  const auto wanted = [&](std::size_t entry, std::size_t part) {
+    return !ref || (files.entries[entry].id == ref->entry && (ref->part.empty() || files.entries[entry].parts[part].id == ref->part));
+  };
+  if (!n->belongs.given) {
+    // A hand-made file: each unit by the segment that links it.
+    std::size_t shown = 0;
+    for (const core::LinkedUnit& l : n->linked) {
+      if (!wanted(l.entry, l.lore_part)) continue;
+      const core::Segment& seg = n->segments[l.segment];
+      std::printf("%-7s %s  linked by hand in segment %s\n", seg.certainty ? core::to_string(*seg.certainty) : "-",
+                  name(l.entry, l.lore_part).c_str(), seg.id.c_str());
+      ++shown;
+    }
+    std::printf("explain: %s links by hand (no [belongs]): %zu of its %zu units shown\n", n->npc.c_str(), shown, n->linked.size());
+    return 0;
+  }
+  const core::Belongs& be = n->belongs;
+  std::vector<std::string> also, ties;
+  for (const core::Belonging& m : be.also) {
+    also.push_back((!m.race.empty() ? "race:" + m.race : !m.faction.empty() ? "faction:" + m.faction : "kind:" + m.kind) + " (" + m.at + ")");
+  }
+  for (const core::Belonging& m : be.ties) ties.push_back(m.to + (m.as.empty() ? "" : "/" + m.as) + " (" + m.at + ")");
+  std::printf("explain: %s\n  ground: %s\n  been: %s\n  kinds: %s\n  also: %s\n  ties: %s\n", n->npc.c_str(),
+              be.ground_given ? joined(be.ground).c_str() : "its persona's home", joined(be.been).c_str(), joined(be.kinds).c_str(),
+              joined(also).c_str(), joined(ties).c_str());
+  std::size_t shown = 0;
+  for (const core::DerivedPath& p : n->paths) {
+    if (!wanted(p.entry, p.lore_part)) continue;
+    std::printf("%-7s %s  by %s%s%s\n", core::to_string(p.certainty), name(p.entry, p.lore_part).c_str(), p.by.c_str(),
+                p.gate.empty() ? "" : ", behind ", p.gate.c_str());
+    ++shown;
+  }
+  if (ref) {
+    // What of the reference no path gives, with the audience it would have had to meet.
+    for (std::size_t ei = 0; ei < files.entries.size(); ++ei) {
+      const core::LoreEntry& e = files.entries[ei];
+      for (std::size_t pi = 0; pi < e.parts.size(); ++pi) {
+        if (!wanted(ei, pi)) continue;
+        const bool held = std::any_of(n->paths.begin(), n->paths.end(), [&](const core::DerivedPath& p) { return p.entry == ei && p.lore_part == pi; });
+        if (held) continue;
+        std::vector<std::string> audience;
+        for (const core::Audience& a : e.parts[pi].known_to.empty() ? e.known_to : e.parts[pi].known_to) {
+          audience.push_back(core::to_string(a) + (a.certainty == core::Certainty::Fact ? "" : std::string("~") + core::to_string(a.certainty)));
+        }
+        std::printf("-       %s  not held: %s%s\n", name(ei, pi).c_str(),
+                    e.about == n->npc ? "the entry tells of this character" : ("it meets none of the audience: " + joined(audience)).c_str(),
+                    e.category == "places" ? " (nor is the region its ground, been or a neighbour)" : "");
+      }
+    }
+  }
+  std::printf("explain: %zu paths shown of %zu, to %zu units of the library's %zu entries\n", shown, n->paths.size(), n->linked.size(),
+              files.entries.size());
+  return 0;
 }
 
 int run_golden_unlock(int argc, char** argv) {
