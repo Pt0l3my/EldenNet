@@ -60,6 +60,15 @@ beckon = ["You. Over here.", "A word, Tarnished.", "Got a moment?"]
 home = ["stormhill"]
 news = "plain"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["limgrave"]
+kinds  = ["folk", "warrior", "tarnished", "guided", "teacher", "traveller", "crafter"]
+
+[[belongs.tie]]                     # he is one, hidden until its stage (tracks rule 6)
+to     = "lore.peoples.recusants.hunters_of_kin"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "in_the_shack"
 when = "true"

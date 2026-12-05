@@ -61,6 +61,10 @@ beckon = ["You. A word.", "Over here.", "Tarnished. Listen."]
 home = ["stormveil"]
 news = "close"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["stormhill", "roundtable"]
+kinds  = ["folk", "warrior", "tarnished", "guided", "soldier"]
+
 [[stages]]
 id = "in_the_castle"
 when = "true"

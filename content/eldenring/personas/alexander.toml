@@ -61,6 +61,30 @@ beckon = ["Friend! A word, if you would.", "Ho there, Tarnished! Over here.", "S
 home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["stormhill"]
+kinds  = ["folk", "warrior", "wild"]
+
+[[belongs.tie]]                     # his own people, from inside (the entry's `inside` texts)
+to     = "lore.peoples.jars.living_jars#base"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # his own people, from inside
+to     = "lore.peoples.jars.living_jars#warriors"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # his own people, from inside
+to     = "lore.peoples.jars.living_jars#filled"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # those who break his kind: with the stage that meets them
+to     = "lore.peoples.jars.living_jars#poachers"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "stuck"
 when = "true"

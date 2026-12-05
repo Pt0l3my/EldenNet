@@ -70,6 +70,20 @@ sleep_leads = ["+17"]               # open until S6 settles it (W13; NPC §3.6):
 # His own lines for news (the falling star, the castle's fall) are news segments of knowledge/npcs/kale.toml
 # (proposal 0006 §4.1), which known(P) reads as it read the ties that stood here.
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["stormhill"]
+kinds  = ["folk", "trader", "traveller", "wild", "far"]
+
+[[belongs.tie]]                     # his own people, from inside (the entry's `inside` texts)
+to     = "lore.peoples.merchants.road_traders"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # the way round the castle: his to tell a customer who has come back (0008)
+to     = "lore.places.liurnia.lake_country#cliff_path"
+when   = ["met >= 2"]
+inside = true
+
 [[stages]]
 id = "at_the_church"
 when = "true"

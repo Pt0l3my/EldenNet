@@ -62,6 +62,9 @@ beckon = ["Tarnished. A word.", "Come here a moment.", "You there, Tarnished."]
 home = ["roundtable"]
 news = "close"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["guided"]
+
 [[stages]]
 id = "at_the_hold"
 when = "true"                       # the base stage's (NPC §3.2); the game shows her only to a rune-bearer

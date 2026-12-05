@@ -62,6 +62,9 @@ beckon = ["You there! Come here.", "Attend me a moment.", "You! I have need of y
 home = ["limgrave"]
 news = "eager"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["folk", "noble", "faithful", "settled", "learned"]
+
 [[stages]]
 id = "atop_the_ruin"
 when = "true"

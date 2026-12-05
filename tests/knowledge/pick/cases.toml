@@ -17,6 +17,14 @@ state  = "fresh"
 region = "limgrave"
 player = ["What is that castle up on the cliffs?"]
 
+# One asked of his own people: the library's lines of them are his from inside, and rank with his own text.
+[[case]]
+name   = "kale_asked_of_his_people"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+player = ["Are you merchants all one people?"]
+
 # An affair newly learned, with no word of the Tarnished's: what is about it comes with the cue's own line.
 [[case]]
 name   = "kale_has_heard_the_castle_fell"
@@ -49,13 +57,21 @@ state  = "two_runes"
 region = "roundtable"
 nearby = ["hewg", "enia", "fia", "d"]
 
-# One near of whom the speaker's file holds nothing: nothing is chosen.
+# Those near and no talk: what the speaker holds of each comes by the floor, as hearsay where it is hearsay to her.
 [[case]]
-name   = "roderika_knows_no_one_here"
+name   = "roderika_among_strangers"
 npc    = "roderika"
 state  = "after_godrick"
 region = "stormhill"
 nearby = ["hewg", "kale"]
+
+# One near of whom the library tells nothing: nothing is chosen.
+[[case]]
+name   = "roderika_beside_one_untold"
+npc    = "roderika"
+state  = "after_godrick"
+region = "stormhill"
+nearby = ["varre"]
 
 # The talk and those near together: the smith's craft by the talk, the hold beside it.
 [[case]]

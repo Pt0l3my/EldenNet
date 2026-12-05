@@ -5,6 +5,15 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-05 `pilot_late` fnv1a64:5aadd991eb6d338b: Kalé's lore is derived (proposal 0009, the switch; sheet P6). The
+  two lines of the library that stood in every prompt of his (what a Tarnished is, the old road) are picked like any
+  other, and only his own line stands; the wood's lines come as what he knows, since the wood is his ground, with
+  its well (block 7 226/280, nothing trimmed).
+- 2026-12-05 `pilot_middle` fnv1a64:d46bb8c97640cf5b: Kalé's lore derived, as in `pilot_late`: the road's three
+  lines by the talk, and the dragons' first line beside the lake's (block 7 267/280).
+- 2026-12-05 `pilot_start` fnv1a64:316a8db225fd4593: Kalé's lore derived, as in `pilot_late`: the talk is of his
+  trade, so the wayside trade's three lines come whole and the two that stood are not chosen (block 7 247/280,
+  nothing trimmed).
 - 2026-12-05 `pilot_late` fnv1a64:e4cfcd65a3715f30: the pick (proposal 0010 §2.2, Lore's): the turn's lines are no
   longer held to three by topic, so one more is chosen, and block 7's trim takes it (topic lines 1); the prompt's
   text does not move.

@@ -223,6 +223,18 @@ TEST_CASE("0009: an involvement from inside keeps the outside account away, even
     CHECK(find(fresh, "lore.things.test_bridge.toll_bridge#watch") == nullptr);
     CHECK(find(open_at(w, "two_runes"), "lore.things.test_bridge.toll_bridge#watch") != nullptr);
   }
+  SUBCASE("a part with an audience of its own, by an involvement in that part") {
+    // The oath is for the bridge's keepers; one sworn to the oath itself, from inside, has it when that opens.
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      derived(files, with_tie("lore.peoples.tollfolk.wardens#oath", "inside = true\n"));
+    });
+    CHECK(find(open_at(w, "fresh"), "lore.peoples.tollfolk.wardens#oath") == nullptr);
+    const std::vector<OpenUnit> after = open_at(w, "two_runes");
+    REQUIRE(find(after, "lore.peoples.tollfolk.wardens#oath") != nullptr);
+    CHECK(find(after, "lore.peoples.tollfolk.wardens#oath")->certainty == Certainty::Fact);
+    const std::vector<std::string> got = given(w);
+    CHECK(std::count(got.begin(), got.end(), "fact peoples.tollfolk.wardens#oath") == 1);
+  }
   SUBCASE("far takes nothing of it either") {
     std::string far = with_tie("lore.things.test_bridge.toll_bridge", "inside = true\n");
     const std::string kinds = "kinds = [\"tollkeeper\"]";

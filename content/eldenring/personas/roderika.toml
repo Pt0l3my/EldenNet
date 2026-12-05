@@ -61,6 +61,14 @@ beckon = ["Excuse me... a moment?", "Might I ask something of you?", "Please, a 
 home = ["stormhill"]
 news = "close"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["folk", "noble", "spirit_wise"]
+
+[[belongs.tie]]                     # her, as others tell it: with her stage
+to     = "lore.powers.spirits.ashes#tuner"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "in_the_shack"
 when = "true"

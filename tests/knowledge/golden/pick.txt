@@ -3,47 +3,57 @@
 
 == kale_greets: kale at fresh
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads
 
 == kale_asked_of_the_castle: kale at fresh
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads
 =9      fact    lore.places.limgrave.castle
-=9      rumour  lore.places.limgrave.castle#lord
-=9      rumour  lore.places.limgrave.castle#warden
+=9      fact    lore.places.limgrave.castle#lord
+=9      fact    lore.places.limgrave.castle#warden
+=3      fact    lore.places.limgrave.roads
+=3      rumour  lore.places.limgrave.roads#dragon
 =3      fact    lore.places.limgrave.roads#lie
 =3      fact    lore.places.limgrave.roads#soldiers
+=2      fact    lore.figures.golden_lineage.godrick#lord
+=2      rumour  lore.places.liurnia.lake_country
+
+== kale_asked_of_his_people: kale at fresh
+always  fact    trade
+=5      fact    lore.places.limgrave.church#fire
+=4      fact    lore.peoples.merchants.road_traders
+=4      fact    lore.peoples.merchants.road_traders#people
+=4      fact    lore.peoples.merchants.road_traders#routes
+=4      fact    lore.peoples.merchants.road_traders#welcome
+=3      fact    lore.places.limgrave.church
+=3      fact    lore.places.limgrave.church#anvil
+=3      fact    lore.places.limgrave.roads
 =3      rumour  lore.places.limgrave.roads#dragon
-=2      fact    lore.places.stormhill.hill
 
 == kale_has_heard_the_castle_fell: kale at after_godrick
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads
 =4      fact    lore.places.limgrave.castle
 =4      rumour  lore.places.limgrave.castle#lord
 =4      rumour  lore.places.limgrave.castle#warden
 =3      rumour  lore.figures.golden_lineage.godrick#lord
+=3      rumour  lore.places.stormveil.within
 =3      rumour  lore.places.stormveil.within#gate
 
 == kale_since_the_star: kale at after_radahn
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads
 =6      rumour  lore.figures.redmane.radahn#general
+=5      rumour  lore.places.caelid.redmane_castle
+=5      rumour  lore.places.caelid.redmane_castle#host
 
 == rogier_in_the_hold: rogier at after_godrick
 =9      fact    lore.places.roundtable.hold
+=9      fact    lore.places.roundtable.hold#errand
 =9      fact    lore.places.roundtable.hold#folk
 =9      fact    lore.places.roundtable.hold#peace
 =3      fact    lore.powers.fingers.two_fingers
+=3      fact    lore.powers.fingers.two_fingers#maidenless
 =3      fact    lore.powers.fingers.two_fingers#maidens
+=3      fact    lore.powers.fingers.two_fingers#readers
 =2      fact    lore.powers.golden_order.order
 =2      fact    lore.powers.golden_order.order#hunters
-=2      fact    lore.powers.golden_order.order#scorn
-=2      fact    lore.powers.ring_and_runes.ring#great_runes
 
 == gideon_in_the_hold: gideon_ofnir at two_runes
 =9      fact    lore.places.roundtable.hold
@@ -54,39 +64,61 @@ always  fact    lore.places.limgrave.roads
 =3      fact    lore.powers.fingers.two_fingers#maidenless
 =3      fact    lore.powers.fingers.two_fingers#maidens
 =3      fact    lore.powers.fingers.two_fingers#readers
-=2      fact    lore.powers.ring_and_runes.ring#great_runes
+=2      rumour  lore.peoples.misbegotten.servants
+=2      rumour  lore.peoples.misbegotten.servants#punishment
 
-== roderika_knows_no_one_here: roderika at after_godrick
+== roderika_among_strangers: roderika at after_godrick
+=2      fact    lore.customs.trade.wayside
+=2      fact    lore.customs.trade.wayside#no_markets
+=2      fact    lore.customs.trade.wayside#stock
+=2      rumour  lore.peoples.merchants.road_traders
+=2      rumour  lore.peoples.merchants.road_traders#people
+=2      rumour  lore.peoples.merchants.road_traders#routes
+=2      rumour  lore.peoples.merchants.road_traders#welcome
+=2      fact    lore.peoples.misbegotten.servants
+=2      fact    lore.peoples.misbegotten.servants#punishment
+=2      rumour  lore.places.limgrave.church
+
+== roderika_beside_one_untold: roderika at after_godrick
 
 == rogier_asked_of_the_smith: rogier at after_godrick
 =7      fact    lore.places.roundtable.hold#folk
+=6      fact    lore.things.crafts.smithing
+=6      fact    lore.things.crafts.smithing#making
+=6      fact    lore.things.crafts.smithing#miners
 =5      fact    lore.places.roundtable.hold
+=5      fact    lore.places.roundtable.hold#errand
 =5      fact    lore.places.roundtable.hold#peace
+=4      rumour  lore.places.stormhill.hill#carriages
 =3      fact    lore.powers.fingers.two_fingers
-=3      fact    lore.powers.fingers.two_fingers#maidens
-=2      fact    lore.powers.grace.tarnished
-=2      fact    lore.powers.grace.tarnished#claim
+=3      fact    lore.powers.fingers.two_fingers#maidenless
 
 == irina_after_a_fight_near: irina at fresh
 =3      fact    lore.places.weeping_peninsula.headland#castle
 
 == nepheli_sees_the_smith_fall: nepheli_loux at after_godrick
 =7      fact    lore.places.roundtable.hold
+=7      fact    lore.places.roundtable.hold#errand
 =7      fact    lore.places.roundtable.hold#folk
 =7      fact    lore.places.roundtable.hold#peace
+=4      fact    lore.things.crafts.smithing
+=4      fact    lore.things.crafts.smithing#making
+=4      fact    lore.things.crafts.smithing#miners
 =3      fact    lore.powers.fingers.two_fingers
+=3      fact    lore.powers.fingers.two_fingers#maidenless
 =3      fact    lore.powers.fingers.two_fingers#maidens
-=2      fact    lore.powers.grace.tarnished
-=2      fact    lore.powers.grace.tarnished#claim
 
 == melina_follow_up: melina at after_godrick
-=3      fact    lore.powers.grace.guidance
-=2      fact    lore.powers.erdtree.tree
-=2      fact    lore.powers.erdtree.tree#faith
-=2      fact    lore.powers.erdtree.tree#minor
-=2      fact    lore.powers.grace.guidance#rest
+=5      fact    lore.powers.grace.guidance
+=4      fact    lore.powers.erdtree.tree
+=4      fact    lore.powers.erdtree.tree#faith
+=4      fact    lore.powers.erdtree.tree#minor
+=4      fact    lore.powers.grace.guidance#blessing
+=4      fact    lore.powers.grace.guidance#rest
+=2      fact    lore.powers.fingers.two_fingers
+=2      fact    lore.powers.fingers.two_fingers#maidenless
+=2      fact    lore.powers.fingers.two_fingers#maidens
+=2      fact    lore.powers.fingers.two_fingers#readers
 
 == kale_himself: kale at fresh
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads

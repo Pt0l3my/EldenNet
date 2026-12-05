@@ -62,6 +62,15 @@ beckon = ["You there. A word.", "Tarnished, a moment of your time.", "Come here.
 home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["liurnia", "raya_lucaria"]
+kinds  = ["folk", "sorcery", "teacher"]
+
+[[belongs.tie]]                     # the one whose place she later takes: with her stage
+to     = "lore.figures.carian.rennala#queen"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "in_the_cellar"
 when = "true"

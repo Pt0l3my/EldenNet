@@ -61,6 +61,10 @@ beckon = ["Tarnished. A moment, if you please.", "Ah, you there. A word.", "Do c
 home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["roundtable"]
+kinds  = ["folk", "guided", "learned", "faithful", "guide"]
+
 [[stages]]
 id = "first_step"
 when = "true"

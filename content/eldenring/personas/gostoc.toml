@@ -63,6 +63,10 @@ beckon = ["Psst. Over here.", "A word, if you'd allow me.", "You there, a moment
 home = ["stormveil"]
 news = "plain"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["stormhill", "limgrave"]
+kinds  = ["folk", "soldier"]
+
 [[stages]]
 id = "at_the_gate"
 when = "true"

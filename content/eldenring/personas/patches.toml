@@ -59,6 +59,15 @@ beckon = ["Psst. Friend. Over here.", "A moment, friend. I've a bargain for you.
 home = ["limgrave"]
 news = "eager"                      # O30: he listens for anything he can use; code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["stormveil"]
+kinds  = ["folk", "trader", "traveller", "lowly", "robber"]
+
+[[belongs.tie]]                     # him, as his marks tell it
+to     = "lore.places.limgrave.river#waylaid"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "cave"
 when = "true"
