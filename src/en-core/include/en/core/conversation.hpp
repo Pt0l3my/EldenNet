@@ -44,6 +44,7 @@
 #include "en/core/knowledge.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/prompt.hpp"
+#include "en/core/situation.hpp"
 #include "en/core/speech.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/snapshot.hpp"
@@ -176,6 +177,9 @@ struct ConversationWorld {
     std::uint32_t line = 0;
   };
   std::optional<Answer> answer;
+  // What each persona perceived lately (situation.hpp): with the snapshot, the turn's situation for the knowledge pick
+  // (proposal 0010 §2.3). Null: no recent events.
+  const RecentEvents* recent = nullptr;
 };
 
 struct ConversationInput {
