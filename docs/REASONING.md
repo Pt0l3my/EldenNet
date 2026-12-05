@@ -993,6 +993,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 968 | 2026-12-05 | B12 writes the last general ground at levels 0 and 1; the library now grows with the roster and its stages | DECIDED | #lore #knowledge |
 | 969 | 2026-12-05 | B13: ground our research does not hold enters the primer first, as what any traveller plainly sees | METHOD | #lore #knowledge #primer |
 | 970 | 2026-12-05 | The six knowledge files share little, and what they share is the region's: plain links, not a common set | FACT | #lore #knowledge #roster |
+| 971 | 2026-12-05 | A notice GraceUI answers full is posted again: the banner, the badge and toasts, as the content notice | DECIDED | #engine #graceui |
+| 972 | 2026-12-05 | EldenNet's own lines in GraceUI's log: a few, in fixed words, written by en-overlay behind the cap | DECIDED | #engine #graceui #privacy |
+| 973 | 2026-12-05 | A knowledge file drafted before its profile is linted in a scratch copy; with no stage track it holds links | METHOD | #lore #knowledge #roster |
 
 ## Entries
 
@@ -13053,6 +13056,8 @@ WHY§883, WHY§885, S11.2.de
   per id) do the same. Only the content notice retries on full (556-561).
 - §135 says a mod's notice may answer full sooner when many mods post at once. Found by the pin's agent, not seen in
   a run; a retry on full, as the content notice does, makes "full is not now" true of all of them.
+- Later (2026-12-05): the retry is built for the banner, the badge and toasts (S13.2.m, WHY§971); still not seen in a
+  run.
 
 ### 901. The library grows ahead of the roster: general ground at spoiler 0 and 1 is written while personas and S6 wait
 
@@ -13794,3 +13799,43 @@ WHY§883, WHY§885, S11.2.de
   that three or more files link), so a shared set would flatten what a link's segment is there to say.
 - Lore recommends plain links only, with a starting list per region in the kit; a named list linked by name is the
   fallback, an unlinked common set is not. Put to the owner as O197 (docs/lore c095cda).
+
+### 971. A notice GraceUI answers full is posted again: the banner, the badge and toasts, as the content notice
+
+`2026-12-05` · DECIDED · `#engine` `#graceui` · refs: WHY§900, GraceUI:D329, GraceUI:D134, S13.2.m
+
+- Full means not shown, so nothing records it as shown. The DLL records the banner's reason and the badge only when
+  GraceUI's answer is not full, and Overlay keeps a notice's text only on ok, so the same text at the next wake (at
+  most every 100 ms) calls GraceUI again. A toast answered full frees its key (`ToastBook::not_taken`), never joins
+  the ids let go, and is posted again on the next show while the model lists it; one no longer listed by then is
+  neither withdrawn nor kept, since it never showed.
+- Nothing is logged for a full answer, as for the content notice: the line is written once GraceUI takes it. A full
+  mod's retry is one cheap call a wake, and GraceUI's four notices free up as a toast or the content notice ends.
+
+### 972. EldenNet's own lines in GraceUI's log: a few, in fixed words, written by en-overlay behind the cap
+
+`2026-12-05` · DECIDED · `#engine` `#graceui` `#privacy` · refs: GraceUI:D323, GraceUI:D328, GraceUI:D88, S13.2.l, PV3
+
+- `Overlay::grace_log` calls the table's log behind `has_cap("log")` and the table's cover. The vendored 157cbf2
+  graceui.h declares the slot but names no cap for it, so the name is written in overlay.cpp: no header move, no change
+  of floor. EldenNet names `log` among its caps at connect; GraceUI's check of the caps is their spelling alone, so a
+  GraceUI within the floor (0.2.70) and before 0.2.100 accepts it, says no to the cap and answers the slot not yet.
+- The lines: at connect, one of what each part asked for came to (pages, the conversation, the debug view); a warning
+  when another mod took the debug view's or the talk hotkey's key first; the faces registered, or none with GraceUI's
+  answer. On T6, at the start of a step, GraceUI's refusals of the view's and the surfaces' submits and panel calls,
+  with the session's count: at the first, then at most one a minute; a line answered full is tried at the next step.
+- Not in the notice-only mode, where GraceUI's log is inactive (D323, D88), and never from a present callback (EldenNet
+  opts in to none). Fixed words and numbers alone, so nothing personal reaches GraceUI's file or its Log page (PV3);
+  EldenNet's own log keeps its fuller lines. The talk hotkey's line goes past the roadmap's list: it is the view's
+  case, and the one a player meets.
+
+### 973. A knowledge file drafted before its profile is linted in a scratch copy; with no stage track it holds links
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#roster` · refs: O193, O194, docs/lore/PLAN.md parts 34 and 35
+
+- A knowledge file drafted before its profile exists is checked as a real file in a scratch copy of the content with a
+  stand-in profile, so its links, levels and wording are linted before the profile lands.
+- Without a stage track a draft holds links only: an own line, or a link whose certainty changes along the
+  character's road (the hold is hearsay to Roderika at first and her home later), waits for the track.
+- Drafting the next characters is also how the library's gaps are found: B14's three entries came from what two of the
+  nine drafts needed (docs/lore c78c237, feat/lore fa25cfa).

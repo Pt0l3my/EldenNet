@@ -2405,6 +2405,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     views and on this PC alone: the newest 500 lines GraceUI and its mods wrote this session, with a search, a line
     that seems to name a place on the PC left out as in the file. Nothing for EldenNet: its own log stays its Logs
     page; its lines through GraceUI's log slot (D323) would show there under its id once it writes any.
+    Since S13.2.l (2026-12-05) EldenNet writes a few there: at connect and GraceUI's refusals (WHY§972).
 - de A code block wraps its lines in both views (GraceUI 0.2.111) [done]
   - refs: GraceUI:D332, GraceUI:D331, WHY§883, WHY§885
   - gives: GraceUI's D332, on main 2026-12-04 (protocol 1.26 and ABI 1.14 unchanged; GraceUI's
@@ -3093,16 +3094,22 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     pin, with no change of ours (WHY§883's Later line).
     Gone at that pin (engine f3a0b1f, 2026-12-04; WHY§897): in game a long line wraps, drawn two characters in, and a
     long call's lines are drawn as they scroll into view; the page's in-game goldens moved by that alone.
-- l EldenNet's own lines in GraceUI › Log (GraceUI 0.2.100, ABI 1.14's log)
-  - refs: GraceUI:D323, GraceUI:D328, WHY§897
+- l EldenNet's own lines in GraceUI › Log (GraceUI 0.2.100, ABI 1.14's log) [done]
+  - refs: GraceUI:D323, GraceUI:D328, WHY§897, WHY§972
   - gives: the few lines that belong beside GraceUI's own about EldenNet, in fixed words: the connect's outcome, a
     submit or panel refused, the view's hotkey left unbound, the faces' state; within 32 lines at once and 8 a second.
     Through the table behind `has_cap("log")`, so an older GraceUI answers not yet; no header move and no change of
     floor (the vendored 157cbf2 graceui.h declares the slot). The fake GraceUI's log answers ok behind the cap.
-- m The banner, the badge and toasts posted again after a full answer, as the content notice is
-  - refs: GraceUI:D329, GraceUI:D134, WHY§900
+    Built on 2026-12-05 (engine 8efe0f7, with m; GCC 59 of 59, en_overlay_tests 145 and en_core_tests 428 on MinGW
+    and clang-cl under Wine, the DLL with no warning; WHY§972): at connect a line of what each part came to, a warning
+    for the debug view's or the talk hotkey's key taken first, and the faces; GraceUI's refusals on T6, at the first
+    and at most once a minute; `log` named among EldenNet's caps; nothing in the notice-only mode.
+- m The banner, the badge and toasts posted again after a full answer, as the content notice is [done]
+  - refs: GraceUI:D329, GraceUI:D134, WHY§900, WHY§971
   - gives: a notice that GraceUI answers full is retried, not taken as shown (WHY§900, LIKELY): eldennet.dll's
     overlay records the banner's reason and the badge whatever GraceUI answered, and chat posts each toast once.
+    Built with l on 2026-12-05 (engine 8efe0f7; WHY§971): the banner's reason and the badge recorded only
+    once GraceUI took them, a toast answered full posted again while listed.
 
 ### S13.3 GraceUI 0.4
 
@@ -3272,6 +3279,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Crucible knights), eleven units at spoiler 0 and 1; Kalé links three (125 of 128); 82 entries; a seventh primer
     note (things); reviewed by Lore under O194 (feat/lore 8154802, merged with B12 at 6e47405; WHY§969). No C11 or
     C14 item moves with either.
+    B14 the same day, arts and signs: three entries at spoiler 0 that the drafted knowledge files showed missing (the
+    arts of battle, the gold signs that call a helper, the winds that lift a rider); 85 entries; Kalé links two (127 of
+    128); nothing moves in the job packs; reviewed by Lore under O194 (feat/lore fa25cfa, merged at 57d33fa;
+    WHY§973). Nine more knowledge files drafted in docs/authoring/lore/npcs/ with their O193 values (Yura, Roderika,
+    Gostoc, Rogier, Nepheli Loux, Kenneth Haight, Bernahl, Irina, Edgar), waiting for their profiles.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
