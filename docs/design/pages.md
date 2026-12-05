@@ -241,7 +241,7 @@ the commands to refuse.
 changed only through EldenNet's plugin commands) on Plugins. `providers.toml` (read and write) on AI › Providers (its
 entries) and AI › Models (each slot's provider, model and fallback, and the preset); `secrets.toml` **write-only** on
 AI › Providers (the UI sees set, missing or rejected, never a value); `models.toml` (read) on AI › Models;
-`identity/types.toml` (read) on NPC types; persona and bio display fields only (`display_name_fallback`,
+`identity/types.toml` (read) on NPC types; persona and bio display fields only (`display_name_fallback`, `title`,
 `public.summary`, `public.role`, `subjects`, the news temperament) on Named NPCs; each persona stage's public line, for
 the stage seen only, on Playthrough; a world stage's `line` only for stages that hold, on History › World; `overrides/`
 and `disable.toml` (read, as relative paths, ids and counts) on Content packs.
@@ -550,8 +550,10 @@ base-game roster by EldenNet v1.0).
   view and are absent at the title screen. Right, tabs: **Profile** (the name, with the veiled look for a perceived
   character whose name the game has not shown, SP5; the **general profile**, from its bio's first-meeting layer (a
   persona's, or the roster bio of every other named NPC and named boss, EldenNet O46), each field reviewed at the
-  opening state when written (the Stranger Test, EldenNet NPC §3.1): who they appear to be (`public.summary`), what they
-  do (`public.role`) and, for one that speaks, what they like to talk about (`subjects`); the news temperament in words;
+  opening state when written (the Stranger Test, EldenNet NPC §3.1): a persona's title (`title`, O196), shown as its own
+  item with the name left without it; what they are (`public.what_they_are`, O193), as a stranger sees it; who they
+  appear to be (`public.summary`), what they do (`public.role`) and, for one that speaks, what they like to talk
+  about (`subjects`); the news temperament in words;
   for a met character, an "On this journey" line with the status word and a link to their row on Playthrough);
   **Allowances** (the slot's row of `allow."<slot>"`, its slot `persona:…`, `character:…`, `mine:…` or `named:…`, as
   shortcuts, with inherited values faint and their source); **Reactions** (this slot's per-reaction tri-states,

@@ -3931,9 +3931,11 @@ again with the roster's first batch.
 
 **Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
 
+*2026-12-05:* option (c) is asked again, with the roster's first six files measured, as O197.
+
 ## O193
 
-**What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question)*
+**What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question) · Decided by the owner 2026-12-05, as recommended*
 
 **Question.** The game has no faction system (SN03 §11), so race and faction are our own labels. Three places hold
 them now. The type catalogue (`identity/types.toml`, O38) tags eight of its fourteen types with a race and a faction
@@ -3951,6 +3953,12 @@ reads, so the settings page can group named characters with the types; (c) the c
 where proposal 0004 puts them. If (b), the work splits as the owner suggested: the Engine session builds the fields,
 their lints, the prompt line and the tag check against the catalogue; the Lore session writes the values for Kalé and
 the lantern keeper now, and for every later persona and roster bio with its knowledge file, on its review sheets.
+
+**Owner's words.** "the docs are fine, personas' race and allegiance fields (O193) you can go for it since it falls
+close to your work, but let engine know" (to the Lore session, 2026-12-05; relayed by it and read in its record).
+**Outcome.** (b), with the split as recommended: the Engine session builds the persona's two fields, their lints, the
+prompt line and the code-only tags checked against the catalogue; the Lore session writes the values, telling the
+Engine session first.
 
 **Follows from.** O38 (types and allowances); O43 and O46 (the roster and the bio's layers, proposal 0004); O86
 (positive grounding); npcs-and-dialogue §1.4.
@@ -3976,6 +3984,14 @@ format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5).
 
 **Follows from.** PL12 and KN10 (a review record before release); proposal 0006 §9.2; O191 and O192 (questions that
 still go to the owner). Amends who reviews; the rule that nothing unreviewed ships is unchanged.
+
+*Restated by the owner on 2026-12-05* (to the Lore session, after its report of B12): "looks okay, but like I said
+descriptions are better of at your judgement, because you know better with your database and research capabilities, I
+am for design choices and complex decisions." Read so: the judgements inside a description (a line's wording, its
+level, which name stands where, a first use of a character's name) are Lore's, and so is the review of the personas'
+drafted fields; the owner is asked about design choices and complex decisions. Lore's reports to the owner carry no
+sample lines unless a design choice hangs on them. The as-applied list above narrows accordingly: a first use of a
+name goes to the owner only where it raises a design question.
 
 ## O195
 
@@ -4007,6 +4023,12 @@ lies in memory and how long it is, never a letter, is sought too where it costs 
 EldenNet can later read a subtitle at run time on the player's PC, as it reads names (WHY§924).
 
 **Follows from.** O182 (round 25); WHY§917 (the order); O111 (research and what leaves the PC).
+
+*Note, 2026-12-05.* The tasks above list one talk; the native talk the owner agreed to was the option "Yes, add two
+short talks" (two steps: start talking to the NPC and stay in the conversation 10 seconds, twice; about 2 more
+minutes), so the round holds two talks. The parts agreed add up to about 17 minutes (the tasks about 12, the talks
+about 2, the invader about 3). The round's README says so, and says the one difference plainly: each talk lasts 12 s,
+with 8 s to leave it, about half a minute more than agreed (Lodestar's message 126; WHY§943).
 
 ## O196
 
@@ -4043,3 +4065,24 @@ tells the owner it has done so, asking only where a name is itself a spoiler.
 matched by id, and the bio's layers); a persona's `display_name_fallback`, which already holds Kalé's name for the
 pages.
 
+
+## O197
+
+**A common set of library units by topic, or plain links only?** · *Open since 2026-12-05 (O192 (c) asked again by
+the Lore session, which puts it to the owner)*
+
+**Question.** O192 left option (c) open: a set of common units every profile gets by topic without linking them, to be
+judged with the roster's first batch. Six files now exist (Kalé and Boc shipped; Alexander, Blaidd, Patches and Varré
+drafted), all of the grassland. Measured (2026-12-05): of 58 library entries linked, three are linked by all six and
+nine by four or more; a file of 15 to 21 links shares 5 to 8 of them with most of the others. Of the 17 units that
+three or more files link, 8 are a fact to some and a rumour to others, and only 3 are held alike by all their holders.
+The cap presses on Kalé alone (125 of 128). **Options:** (a) plain links stay the one way a unit reaches a character
+(O179), with a starting list per region in the authoring kit, copied and then judged line by line; (b) named lists
+that a segment links by name, the certainty staying the segment's: a small format change, built only if a region's
+files prove to link a dozen or more units alike in every respect; (c) the common set as first described, arriving
+unlinked. **Recommended:** (a), with (b) kept as the remedy to propose if the roster shows the need, and (c) dropped:
+what is common is little and regional, the same line is held differently by different characters, and a line no file
+names would be a line nobody reviewed for that character (O86). Nothing is built for (a): the kit's list is there
+(docs/authoring/lore/README.md §4.1; the measurement in docs/lore/PLAN.md part 33). The Engine agrees.
+
+**Follows from.** O192 (c); O179 (plain links); O86 (positive grounding); WHY§970.

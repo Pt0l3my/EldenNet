@@ -1348,6 +1348,28 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 26 decided on 2026-12-04 (O195): the camera's four steps, a spirit summoned and sent away by a rest, a mount,
     a native talk and the NPC invader, no death and no level; the manager's whole object by phases and the player set
     read; a subtitle's place and length sought as counts, never its words (WHY§924). Next: the round's README.
+    Round 26 built and verified on 2026-12-04 (package 0.1.0-lodestar.36, plan 8, the sets; engine feat/lodestar
+    23e5dd3; WHY§939 to §942): the camera through the layout, the characters manager's whole object with and
+    without a spirit, the set of players (eight entries of 112 bytes, less than O195 allowed), the ride state's
+    values, two talks with an NPC and an NPC invader; the open kinds' bits named in the layout's new bits table.
+    The subtitle's place waits for round 27. README read by the Engine session on 2026-12-05: two edits asked
+    (the second talk and the time said as a change from O195; a reflow). Two talks were what the owner agreed (O195's
+    note of 2026-12-05, WHY§943), so the README says the one real difference: 12 s a talk, about 17 minutes in the
+    game. Sent to the owner on 2026-12-05 (engine feat/lodestar bf99dd3, docs e060e7a; the package rebuilt for its
+    README alone; merged into feat/engine at d866d4d). The bits table's tie (`bits = "NAME"`) comes with round 27.
+    Next: the owner's run.
+    Round 26 run and reviewed on 2026-12-05 (WHY§953 to §962; Lodestar's record in docs/ops/probes/2026-11-22-l5.md):
+    the camera through the layout held every statement, and `camera.view` and `view.matrix` are confirmed (WHY§960;
+    the field of view stays a lead); a spoken line told by the open kinds' 0x20, now `line`, and 0x80000 renamed
+    `held` (WHY§961), with a lead for the talker at the menus' 0x90; the set of players and the near list hold neither
+    a spirit nor an invader; leads for the spirit in the characters manager, not told apart from the place. Next:
+    round 27 in WHY§962's order, put to the owner by Lodestar.
+    The owner's answers the same day (WHY§965): the NPC was the smith, whose own list after his line is 0x80004, so
+    `held` covers an NPC's list too; the invader's warning is not 0x20 (WHY§918 does not hold); an invader comes after
+    a wait in its area, so each comparison of round 27 is made at one spot. Round 27 agreed by the owner as
+    recommended (WHY§966): three places in about 18 minutes, the spoken line's place and length and the set of
+    players' neighbours read, three new kinds of number, one talk with subtitles off; plan 9, report schema 28,
+    package 0.1.0-lodestar.37. Next: its README, in WHY§962's order.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -2383,6 +2405,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     views and on this PC alone: the newest 500 lines GraceUI and its mods wrote this session, with a search, a line
     that seems to name a place on the PC left out as in the file. Nothing for EldenNet: its own log stays its Logs
     page; its lines through GraceUI's log slot (D323) would show there under its id once it writes any.
+    Since S13.2.l (2026-12-05) EldenNet writes a few there: at connect and GraceUI's refusals (WHY§972).
 - de A code block wraps its lines in both views (GraceUI 0.2.111) [done]
   - refs: GraceUI:D332, GraceUI:D331, WHY§883, WHY§885
   - gives: GraceUI's D332, on main 2026-12-04 (protocol 1.26 and ABI 1.14 unchanged; GraceUI's
@@ -2422,6 +2445,67 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     graceui.toml is not checked. GraceUI's own space publishes graceui.compatibility, EldenNet's line among the
     connected mods. For EldenNet: nothing to change; the launcher's check before start (D83) stays first, and the
     spike packager already copies GraceUI's folder whole with its graceui.toml and checks each file against it.
+
+- di The structure golden with published data, U6 (GraceUI 0.2.115) [done]
+  - refs: GraceUI:D336, GraceUI:D334
+  - gives: GraceUI's D336, on main 2026-12-04 (protocol 1.26, ABI 1.14 unchanged; eldennet-changes §142): a second
+    structure golden covers every published stop (table rows' controls, master lists, editors, document links,
+    reports and the map), and the game's menu and the browser agree on every one. For EldenNet: nothing to change;
+    Grace's offer of a published option for grace-dev and check:space --structure stays open until EldenNet's pages
+    need it.
+
+- dj The spike report reads each run's files for anything personal, and run C (GraceUI 0.2.116) [done]
+  - refs: GraceUI:D337
+  - gives: GraceUI's D337 (eldennet-changes §143): report.py's nothing_personal scans each run's report, log and faults
+    file for a path, a user's folder, an e-mail address, a SteamID, a key or a non-loopback address, and names a hit by
+    kind, file and line, never by its text (U8). Run C, optional and about three minutes, renames NOTICE.txt, reads the
+    notice and Compatibility, and renames it back (U9).
+
+- dk The menu's and the panels' frames measured in game; each holder's closes counted (GraceUI 0.2.117 to 0.2.119, 0.2.121) [done]
+  - refs: GraceUI:D338, GraceUI:D339, GraceUI:D340, GraceUI:D342
+  - gives: GraceUI's D338, D339, D340 and D342 (eldennet-changes §144 to §146 and §148), test build only. menu_cost
+    keeps the menu's frames apart (U4, menu open: A0 to A4's step 3 holds the menu open 20 s); exit_paths counts each
+    holder's closes by kind and way out (U3: run B gains step 8, quit moves to step 9; the F11 view's and the chat
+    box's closes are counted, and no rule reads them yet); panel_cost keeps the frames that drew a mod's panel with
+    the menu closed (1000 us for all panels together; step 4 holds the F11 view open 20 s); menu_opening keeps the
+    worst of the first five frames after F5 (1200 us, 2250 us on a Steam Deck). Under Wine's software renderer the
+    harness reads 1543 and 1651 us for those frames at 1920x1080, over the budget; the owner's run judges it, and a
+    failure there is GraceUI's work. For EldenNet: carry the newest test build and its
+    grace-spike.dll together at the next spikes repack, with GraceUI's spike README as it is.
+
+- dl The browser view in GraceUI's own faces (GraceUI 0.2.120) [done]
+  - refs: GraceUI:D341
+  - gives: GraceUI's D341 (eldennet-changes §147): the browser view loads Cinzel, EB Garamond and Noto as subset WOFF2
+    files (241 KiB, web/assets/) before it first draws; until then it drew in system fonts (WHY§931, §932). For
+    EldenNet: pages unchanged; if the launcher compiles the web app in (G29's memory-file route), it carries every file
+    of web/dist/, the faces among them.
+
+- dm The cursor read where input is granted, not in the holder's first frame (GraceUI 0.2.122) [done]
+  - refs: GraceUI:D343
+  - gives: GraceUI's D343 (eldennet-changes §149): dk's menu_opening over budget was GraceUI's own cost. At a new holder
+    of the mouse the present thread called GetCursorPos and ScreenToClient, each a round trip to Wine's server (0.3 to
+    1.2 ms; Proton is Wine). The thread that asks for input now reads the cursor just after its grant; the worst opening
+    frame reads 0.28 to 0.86 ms under Wine (WHY§935). For EldenNet: nothing to change; a request_input made on
+    EldenNet's own thread makes the two calls there. The next spikes repack carries 0.2.122's test build and
+    grace-spike.dll in place of dk's, with the README unchanged.
+- dn The idle server sleeps, and two notes in the modders' guide (GraceUI 0.2.123) [done]
+  - refs: GraceUI:D345
+  - gives: GraceUI's D345 (eldennet-changes §150): grace-serve's I/O thread woke every second, its wait capped at
+    1000 ms; it now waits for the earliest of a connection's timers, a live upload ticket's expiry or the home
+    network's 10 s address check, else for a socket or its wake alone (ServerStats gains `wakes`; an idle server stays
+    asleep 1.5 s in the suite). The guide says request_input with the mouse reads the cursor on the calling thread,
+    and that every word is drawn in GraceUI's faces in both views. No protocol or ABI change (1.26, 1.14). For
+    EldenNet: nothing to change; the launcher's grace-serve (G29) gets the quiet server, and the spikes repack keeps
+    0.2.122's test build, since 0.2.123 changes nothing the runs measure.
+- do An independent review's findings on 0.2.120 to 0.2.123 fixed (GraceUI 0.2.124) [done]
+  - refs: GraceUI:D346
+  - gives: GraceUI's D346 (eldennet-changes §151; PR 269, merged at 751c8fa): the test build's exit_paths fails if
+    characters, mouse or raw input reach the game while a holder holds, not only presses; menu_opening counts a reopen
+    during the menu's fade-out as an opening, and an older test build reads as one before 0.2.121 by its header's
+    version; the report's privacy scan finds IPv6 addresses and no longer takes a version such as v1.2.3.4 for one.
+    In game, a mouse holder's starting cursor is read after its confinement, and an older grant's note can no longer
+    overwrite a newer one's. No protocol or ABI change (1.26, 1.14). For EldenNet: nothing to change; the next spikes
+    repack takes 0.2.124's test build, whose checks are stricter.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3010,16 +3094,22 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     pin, with no change of ours (WHY§883's Later line).
     Gone at that pin (engine f3a0b1f, 2026-12-04; WHY§897): in game a long line wraps, drawn two characters in, and a
     long call's lines are drawn as they scroll into view; the page's in-game goldens moved by that alone.
-- l EldenNet's own lines in GraceUI › Log (GraceUI 0.2.100, ABI 1.14's log)
-  - refs: GraceUI:D323, GraceUI:D328, WHY§897
+- l EldenNet's own lines in GraceUI › Log (GraceUI 0.2.100, ABI 1.14's log) [done]
+  - refs: GraceUI:D323, GraceUI:D328, WHY§897, WHY§972
   - gives: the few lines that belong beside GraceUI's own about EldenNet, in fixed words: the connect's outcome, a
     submit or panel refused, the view's hotkey left unbound, the faces' state; within 32 lines at once and 8 a second.
     Through the table behind `has_cap("log")`, so an older GraceUI answers not yet; no header move and no change of
     floor (the vendored 157cbf2 graceui.h declares the slot). The fake GraceUI's log answers ok behind the cap.
-- m The banner, the badge and toasts posted again after a full answer, as the content notice is
-  - refs: GraceUI:D329, GraceUI:D134, WHY§900
+    Built on 2026-12-05 (engine 8efe0f7, with m; GCC 59 of 59, en_overlay_tests 145 and en_core_tests 428 on MinGW
+    and clang-cl under Wine, the DLL with no warning; WHY§972): at connect a line of what each part came to, a warning
+    for the debug view's or the talk hotkey's key taken first, and the faces; GraceUI's refusals on T6, at the first
+    and at most once a minute; `log` named among EldenNet's caps; nothing in the notice-only mode.
+- m The banner, the badge and toasts posted again after a full answer, as the content notice is [done]
+  - refs: GraceUI:D329, GraceUI:D134, WHY§900, WHY§971
   - gives: a notice that GraceUI answers full is retried, not taken as shown (WHY§900, LIKELY): eldennet.dll's
     overlay records the banner's reason and the badge whatever GraceUI answered, and chat posts each toast once.
+    Built with l on 2026-12-05 (engine 8efe0f7; WHY§971): the banner's reason and the badge recorded only
+    once GraceUI took them, a toast answered full posted again while listed.
 
 ### S13.3 GraceUI 0.4
 
@@ -3063,7 +3153,16 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     5.4's selection, block 7) and M3 (the old fields refused); the library's first notes as B0 (the authoring kit), B1
     (a primer of six research notes) and B2 (the grassland's first entries).
 - b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
-  - refs: O10, O30, MEM§12
+  - refs: O10, O30, MEM§12, O196
+  - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
+    pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
+    of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
+    WHY§934). Named NPCs' Profile tab shows the title as its own first item, the name kept without it (2026-12-05,
+    963782e). Lore's knowledge/npcs/boc.toml landed the same day (P1, merged at cfbc901 and 9c4394a; WHY§936),
+    so the release lint's KN9 report is closed. O193, decided by the owner on 2026-12-05 as recommended: a persona
+    gains the cards' `what_they_are` (public, block 2) and `allegiance` (private, block 3), and code-only `tags` (race,
+    faction) in the type catalogue's new `[tags]` words; the Profile tab shows what they are (WHY§952). Lore writes
+    the values. Next: Alexander, Blaidd, Patches and Varré in the same way.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
   - refs: O173, WHY§905
@@ -3150,7 +3249,41 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Three B9 lines were reworded the same day on the Engine's reading, two of them primer claims (feat/lore 4a063f4,
     merged at e1a2da2; WHY§930). The owner then freed the personas' names and titles (O196): the persona keeps the
     title apart from the name, the prompt says which is which, and the speaker chooses. Next, Boc's persona as an
-    unbound draft so his knowledge file loads (the Engine, with O196's title and, once decided, O193's fields).
+    unbound draft so his knowledge file loads (the Engine, with O196's title and, once decided, O193's fields;
+    built on 2026-12-05, WHY§952).
+    Boc's persona landed at a1ad707 (WHY§934). P1 on 2026-12-05: Boc's first knowledge file (craft, kin and 18
+    library units, 9 fact and 9 rumour, all at spoiler 0), reviewed by Lore under O194 (feat/lore 3d06c24 and
+    e869034, merged at cfbc901 and 9c4394a; WHY§936 to §938); KN9 closed; his stage segments wait for S14.1.c; no
+    C11 or C14 item moves.
+    B10 the same day, the queen's house by name: the first `figures`, by plain name under O196 (the queen, the
+    castle's lord, the first lord, the first of the dead, the general of the east, the queen of the lake's academy,
+    and the battle in the east): seven entries, eleven units at spoiler 0 and 1, three with the news of their fall;
+    Kalé links seven (121 of 128); 59 entries; reviewed by Lore under O194 (feat/lore 2c0d6c1, merged at afe69f8;
+    WHY§945 to §948). C11 and C14 items gain lines, none loses one. C14's pre-screen then counts no name the
+    speaker's own prompt gave (72df69f, WHY§949), so a figure's name with its fall unknown is no leak by itself.
+    B11 the same day, the lands further on: eight place entries (the academy by name, the manor and the great lift of
+    the lake country, the plateau, the capital from outside, the burnt mountain, the dragons' high country, the rivers
+    under the land), twelve units at spoiler 0 and 1, each place named as the map names it (O191); linked by nobody
+    yet, so nothing moves; 67 entries; reviewed by Lore under O194 (feat/lore 3da3295, merged at 5cffc83; WHY§950,
+    §951).
+    O193's fields then left block 2 no room beside the summary, so where `what_they_are` is set it takes the summary's
+    place (WHY§963). Alexander, Blaidd, Patches and Varré drafted the same day as unbound personas, with F1's values in
+    all seven (the Engine, d74d7c9; WHY§964); their four knowledge files are Lore's, named by KN9 until they
+    come.
+    B12 the same day, the feared, and the castle within: five entries (the monks of flame, the perfumers, the Tarnished
+    who hunt their own as red phantoms, the yellow madness, the castle within its gate), eight units at spoiler 0 and
+    1; Kalé links one (122 of 128); 72 entries; reviewed by Lore under O194 (feat/lore 83551f1; WHY§967, §968). The
+    last general ground at levels 0 and 1: from here the library grows with the roster and its stages.
+    B13 the same day, things by the wayside: ten entries (the map pillars, the pointing figures, the gates of light, the
+    snare chests, the walking tombs, the flasks of tears, the imp-sealed doors, the scarabs; dragon communion and the
+    Crucible knights), eleven units at spoiler 0 and 1; Kalé links three (125 of 128); 82 entries; a seventh primer
+    note (things); reviewed by Lore under O194 (feat/lore 8154802, merged with B12 at 6e47405; WHY§969). No C11 or
+    C14 item moves with either.
+    B14 the same day, arts and signs: three entries at spoiler 0 that the drafted knowledge files showed missing (the
+    arts of battle, the gold signs that call a helper, the winds that lift a rider); 85 entries; Kalé links two (127 of
+    128); nothing moves in the job packs; reviewed by Lore under O194 (feat/lore fa25cfa, merged at 57d33fa;
+    WHY§973). Nine more knowledge files drafted in docs/authoring/lore/npcs/ with their O193 values (Yura, Roderika,
+    Gostoc, Rogier, Nepheli Loux, Kenneth Haight, Bernahl, Irina, Edgar), waiting for their profiles.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
