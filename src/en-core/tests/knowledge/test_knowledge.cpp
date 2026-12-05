@@ -384,10 +384,18 @@ TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm
   const FlagState fs = w.knowledge.from_frame(eval, frame, Realm::Eval, 1);
   CHECK(fs.have_frame);
   CHECK(w.knowledge.view(fs) == w.knowledge.view(state(w, "after_radahn")));
+  // Where the Tarnished stands (O198): a key of regions.toml is kept, and is a state of its own; any other is no place.
+  CHECK_FALSE(fs.region.has_value());
+  const FlagState lake = w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia");
+  CHECK(lake.region == std::optional<std::string>("liurnia"));
+  CHECK(lake != fs);
+  CHECK_FALSE(w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "no_such_land").region.has_value());
   // In the game's realm the same frame verifies nothing; a frame of an older list reads nothing.
   CHECK(w.knowledge.view(w.knowledge.from_frame(eval, frame, Realm::Game, 1)).personas[w.kale].known.empty());
   frame.watch_version = 2;
   CHECK_FALSE(w.knowledge.from_frame(eval, frame, Realm::Eval, 1).have_frame);
+  // A frame of an older list reads no flag, but the place still holds.
+  CHECK(w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia").region == std::optional<std::string>("liurnia"));
 }
 
 TEST_CASE("T5: blocks 1 to 5 never change with the world; block 5b only with what the pilot knows") {
@@ -543,6 +551,7 @@ struct PilotSession {
   std::optional<proto::GameCommand::SetWatchFlags> watch;
   std::map<std::string, bool> flags;  // the fixture's aliases, read by the watch list's ids
   proto::Meter hp{100, 100};
+  std::optional<std::string> region;  // the snapshot's place, by its region key (O198); none: no place block
 
   Outputs feed(CoreInput in) {
     last = core.step(std::move(in), t);
@@ -563,6 +572,11 @@ struct PilotSession {
     c.bearing_deg = 3.0f;
     c.hp = hp;
     (void)s.chars.try_push_back(c);
+    if (region) {
+      proto::Place p;
+      p.region = proto::RegionKey::from(*region).value();
+      s.place = p;
+    }
     if (watch && watch->ids) {
       proto::FlagFrame f;
       f.watch_version = watch->version;
@@ -626,6 +640,29 @@ TEST_CASE("through the core: the watch list goes out once, a frame of it grounds
   CHECK(std::none_of(o.game.begin(), o.game.end(), [](const proto::GameCommand& c) {
     return std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload);
   }));
+}
+
+TEST_CASE("through the core: the flag state stands in the snapshot's region (O198), kept while no place is read") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  (void)s.feed(in(playthrough_ready()));
+  s.world(4);
+  REQUIRE(s.core.state().phase == Phase::InWorld);
+  REQUIRE(s.core.flags().have_frame);
+  CHECK_FALSE(s.core.flags().region.has_value());  // no place block: region() reads Unknown, as before
+  s.region = "liurnia";
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("liurnia"));
+  const Knowledge& k = s.core.knowledge();
+  CHECK(k.eval("region('liurnia')", s.core.flags(), k.derive(s.core.flags())) == Tri::T);
+  s.region.reset();  // a snapshot with no place block (a load screen): the last region stays
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("liurnia"));
+  s.region = "limgrave";
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("limgrave"));
 }
 
 TEST_CASE("through the core: a bloodied pilot says so in block 9, unless self-awareness is off; chat off opens nothing") {
