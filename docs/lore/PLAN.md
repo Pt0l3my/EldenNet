@@ -1301,3 +1301,12 @@ A text that stands in for a library line now takes that line's subjects, in the 
 No shipped prompt moves (C11 0 of 40, C14 0 of 46); the unlock and pick goldens agree.
 
 **Waiting on other parts:** S6 for the bosses' rows; v1.x for the recall that reads the keys.
+
+## 53. The pilot's profile reviewed, field by field (2026-12-05)
+
+Kalé's profile was the first written and the last unreviewed: it waited for the owner's review by hand, which is
+Lore's since O194's restatement. Sheet P8 reads every field. The owner's three earlier answers on it (O109) stand;
+three small wordings change, each for a detail our notes do not hold (his stock, his dress, his pack). The Engine
+session applies them, and with that all twenty-five shipped profiles are reviewed.
+
+**Waiting on other parts:** the Engine session, to apply the three wordings and name the sheet in the file.
