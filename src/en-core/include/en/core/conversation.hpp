@@ -28,6 +28,7 @@
 // Pure (ARCH §2.3): no I/O, no clock, no threads; time is the step's `now`. Request ids are the conversation's own,
 // from `kConversationRequests` up (core.hpp's ranges), unique among live requests.
 #include <cstdint>
+#include <functional>
 #include <limits>
 #include <memory>
 #include <optional>
@@ -182,6 +183,9 @@ struct ConversationWorld {
   const RecentEvents* recent = nullptr;
   // The setting `knowledge.lines` (behaviour.hpp): block 7's knowledge lines a turn, at most.
   std::uint32_t knowledge_lines = 10;
+  // A turn's resolved subject keys (O202; proposal 0010 §2.3: the knowledge model's), from the same talk and situation
+  // the pick read: stored with the reply's NpcSaid for the memory job (MEM §2.3 `keys`). Unset, a reply stores none.
+  std::function<std::vector<std::string>(std::size_t persona, const FlagState&, const TurnTalk&)> turn_keys;
 };
 
 struct ConversationInput {
