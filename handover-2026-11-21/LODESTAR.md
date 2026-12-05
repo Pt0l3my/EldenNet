@@ -98,6 +98,18 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-seventh round** (package 0.1.0-lodestar.37, plan 9, engine 6411bca; the record's "What was
+   changed for the twenty-seventh round"; WHY§966): three talks with two NPCs in the Roundtable Hold, the last
+   with the subtitles off, each with a stand after it; a spirit set against two stands at its own spot, an NPC
+   invader against a stand outside its church. New: the talk's watch (the menus' 0x90 by value, matched in
+   memory with the near characters' ids), the search for the spoken line's place and length (no character
+   kept; lengths only for a place with more than one; text as long as the character's name passed over), the
+   characters manager's 32 words after the set of players (what each leads to, and 0x10FC8 and 0x10FE0 by
+   value), `talking_to_first` as a thirteenth pattern, a pattern on a second group of targets. Built and
+   verified 2026-12-05. Engine read the README and the code and asked three changes, made at c6fca49: no search
+   before the name is counted (`line_searches_held`), no length from a run the copy's end cuts, one sentence of
+   the README. The two differences from the owner's yes were told, not asked (Engine's word). With the owner for
+   the run.
    **The twenty-sixth round, reviewed** (2026-12-05; the record's "The twenty-sixth round in game"): the camera
    read through the layout held every statement (put to Engine for WHY§614); the ride state reads nothing or
    one; the open kinds' 0x20 stands while an NPC's line is spoken, and the menus' 0x90 is a lead for who is
