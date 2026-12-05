@@ -1,0 +1,18 @@
+# The library: powers / frenzy (proposal 0006 §3; B12, the feared, and the castle within). Our own words, written from
+# the research note docs/authoring/lore/powers/frenzy.md and never from the game's text. Only what a traveller sees of
+# the madness: where it comes from and what it wants are spoiler 2 and above and are not here. Everything is spoiler 1
+# and waits until the journey is under way (one Great Rune held). Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.powers.frenzy.yellow_madness"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["madness", "yellow flame", "yellow eyes", "frenzy"]
+see     = ["lore.peoples.commoners.folk"]
+src     = ["lore-note:powers.frenzy.yellow_madness"]
+content = "base"
+drafted = "assisted"
+review  = "B12-the-feared"
+text    = "In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness on."

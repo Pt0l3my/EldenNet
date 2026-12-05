@@ -1,0 +1,19 @@
+# The library: powers / dragons (proposal 0006 §3; B13, things by the wayside). Our own words, written from the research
+# note docs/authoring/lore/powers/dragons.md and never from the game's text. The power taken from dragons, as it is seen
+# done; the dragons themselves are beasts/dragons'. Everything is spoiler 1 and waits until the journey is under way
+# (one Great Rune held). What it does to those who take too much is not here. Reviewed by Lore, as the owner delegated
+# (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.powers.dragons.communion"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["dragon communion", "dragon heart", "eat the heart"]
+see     = ["lore.beasts.dragons.dragons"]
+src     = ["lore-note:powers.dragons.communion"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of its power."
