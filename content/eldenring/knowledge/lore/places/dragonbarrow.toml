@@ -7,7 +7,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.places.dragonbarrow.heights"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('dragonbarrow')"]
 spoiler = 1
 topics  = ["dragonbarrow", "dragon country"]
 see     = ["lore.places.caelid.rot_country", "lore.beasts.dragons.dragons"]

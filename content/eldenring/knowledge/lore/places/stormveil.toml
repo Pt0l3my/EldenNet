@@ -26,7 +26,7 @@ text    = "Within its gate, Stormveil Castle climbs the cliff in walls, towers a
   # Shows what is done in the castle, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "stitched"
-  when    = ["runes >= 1"]
+  when    = ["runes >= 1", "region('stormveil')"]
   spoiler = 1
   topics  = ["many arms", "stitched", "grafted"]
   text    = "Things stitched together out of many arms and legs walk Stormveil's halls."

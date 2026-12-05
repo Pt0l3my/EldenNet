@@ -17,8 +17,9 @@ using namespace en::core::test;
 namespace {
 
 // The fixture states in the order the tool reads them: by file name.
-constexpr std::array<const char*, 9> kByName = {"after_godrick", "after_mohg",   "after_morgott",  "after_radahn", "after_rykard",
-                                                "ashen",         "erdtree_burned", "fresh",        "two_runes"};
+constexpr std::array<const char*, 10> kByName = {"after_godrick", "after_mohg",     "after_morgott", "after_radahn",
+                                                 "after_rykard",  "ashen",          "erdtree_burned", "fresh",
+                                                 "lake_no_rune",  "two_runes"};
 
 const std::string kBridge = "knowledge/lore/things/test_bridge.toml";
 const std::string kAge = "knowledge/lore/history/test_age.toml";
@@ -175,6 +176,13 @@ TEST_CASE("KN5: a level's spoiler is at least what its criteria read, and a spoi
     CHECK_MESSAGE(finds(found, {"KN5 error knowledge/npcs/test_tollwarden.toml", "segment[3].link: a unit of spoiler 1 or more"}),
                   joined(found));
     CHECK_MESSAGE(finds(found, {"KN5 error knowledge/npcs/test_stake.toml", "segment[1].link: a unit of spoiler 1 or more"}), joined(found));
+  }
+  SUBCASE("the library's region() opens ground of spoiler 1 at most (O198)") {
+    const std::string drift = "knowledge/lore/places/snowfield.toml";
+    const std::vector<std::string> found = lint_with({{drift, "spoiler = 1", "spoiler = 2"}});
+    CHECK_MESSAGE(finds(found, {"KN5 error", drift, "entry[0].when[1]: region() opens library ground of spoiler 1 at most (O198)"}),
+                  joined(found));
+    CHECK_FALSE(finds(lint_with({}), {"(O198)"}));
   }
 }
 

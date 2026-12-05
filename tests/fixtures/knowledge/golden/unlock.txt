@@ -118,6 +118,14 @@ known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
 self - - s0 text hope
     You still hope for word of the one who went up to the castle.
 
+== test_stake @ lake_no_rune
+known topic fact s0 text road
+    The castle road climbs from the crossroads to the gate, and few come back down it.
+known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+    Men of the castle keep the watch on the bridge.
+self - - s0 text hope
+    You still hope for word of the one who went up to the castle.
+
 == test_stake @ two_runes
 known topic fact s0 text road
     The castle road climbs from the crossroads to the gate, and few come back down it.
@@ -322,6 +330,22 @@ news - rumour s1 text stranger_road
     A footbridge below the mill crosses the gully, and no one asks a toll there.
 
 == test_tollwarden @ fresh
+known always fact s0 text post
+    The toll at the bridge is two coins for a traveller and four for a cart.
+known topic fact s0 text lore.things.test_bridge.toll_bridge
+    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
+known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
+    Men of the castle keep the watch on the bridge.
+known topic fact s0 text lore.peoples.tollfolk.wardens#trade
+    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
+known topic rumour s0 text lore.figures.strangers.waiting_stranger
+    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
+self - - s0 text keeper
+    You have kept the toll at the bridge since before its gate was mended.
+~ known topic fact s0 text back_way
+    A footbridge below the mill crosses the gully, and no one asks a toll there.
+
+== test_tollwarden @ lake_no_rune
 known always fact s0 text post
     The toll at the bridge is two coins for a traveller and four for a cart.
 known topic fact s0 text lore.things.test_bridge.toll_bridge

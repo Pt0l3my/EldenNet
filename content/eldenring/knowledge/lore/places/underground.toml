@@ -8,7 +8,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.places.underground.rivers"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('underground')"]
 spoiler = 1
 topics  = ["siofra", "ainsel", "underground river", "river under the land"]
 see     = ["lore.places.limgrave.river"]
