@@ -141,7 +141,7 @@ segment ink.faint      42,1021    8x4    r1 w2 ^
 segment ink.faint      42,1026    0x9    w2 v
 text    ink.mute       68,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
-text    ink.faint     353,  15   51x25   glyphs 6 "Search"
+text    ink.faint     353,  15  211x25   glyphs 22 "Search pages and settings"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
 fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
@@ -161,6 +161,7 @@ text    gold          365, 371   58x20   clip1 glyphs 6 "Preset"
 text    ink.faint    1842, 371    8x25   clip1 glyphs 1 "-"
 line    rule          365, 406 1490x1    clip1
 text    ink.hi        365, 422   56x28   clip1 glyphs 6 "Preset"
+text    ink.faint     436, 425  177x25   clip1 glyphs 18 "From the next request"
 text    ink.mute      365, 456 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
 text    ink.mute      365, 481  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
 stroke  edge         1505, 417  350x38   r3 w1 clip1
@@ -178,6 +179,7 @@ circle  ember        1699, 576   10x10   clip1
 text    ink.mute      365, 596  658x25   clip1 glyphs 64 "Replies when you talk to a character. Its limits are the same in every preset."
 line    rule          365, 631 1490x1    clip1
 text    ink.hi        365, 647  216x28   clip1 glyphs 22 "Conversation's provider"
+text    ink.faint     596, 650  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505, 644  350x35   r3 clip1
 stroke  edge         1505, 644  350x35   r3 w1 clip1
 text    ink.body     1539, 649   59x25   clip1 glyphs 7 "Default"
@@ -185,6 +187,7 @@ text    ink.mute     1518, 649    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834, 649    8x25   clip1 glyphs 1 "→"
 line    rule          365, 691 1490x1    clip1
 text    ink.hi        365, 707  188x28   clip1 glyphs 19 "Conversation's model"
+text    ink.faint     568, 710  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505, 704  350x35   r3 clip1
 stroke  edge         1505, 704  350x35   r3 w1 clip1
 text    ink.body     1539, 709   59x25   clip1 glyphs 7 "Default"
@@ -192,6 +195,7 @@ text    ink.mute     1518, 709    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834, 709    8x25   clip1 glyphs 1 "→"
 line    rule          365, 751 1490x1    clip1
 text    ink.hi        365, 767  300x28   clip1 glyphs 30 "Conversation's fallback provider"
+text    ink.faint     680, 770  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505, 764  350x35   r3 clip1
 stroke  edge         1505, 764  350x35   r3 w1 clip1
 text    ink.body     1539, 769   59x25   clip1 glyphs 7 "Default"
@@ -199,6 +203,7 @@ text    ink.mute     1518, 769    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834, 769    8x25   clip1 glyphs 1 "→"
 line    rule          365, 811 1490x1    clip1
 text    ink.hi        365, 827  216x28   clip1 glyphs 22 "Conversation's fallback"
+text    ink.faint     596, 830  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505, 824  350x35   r3 clip1
 stroke  edge         1505, 824  350x35   r3 w1 clip1
 text    ink.body     1539, 829   59x25   clip1 glyphs 7 "Default"
@@ -229,6 +234,7 @@ circle  ember        1699,1231   10x10   clip1
 text    ink.mute      365,1251  869x25   clip1 glyphs 83 "Short lines said in the moment, such as a call-out in a fight. Its limits are the same in every preset."
 line    rule          365,1286 1490x1    clip1
 text    ink.hi        365,1302  197x28   clip1 glyphs 19 "Quick lines' provider"
+text    ink.faint     577,1305  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,1299  350x35   r3 clip1
 stroke  edge         1505,1299  350x35   r3 w1 clip1
 text    ink.body     1539,1304   59x25   clip1 glyphs 7 "Default"
@@ -236,6 +242,7 @@ text    ink.mute     1518,1304    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,1304    8x25   clip1 glyphs 1 "→"
 line    rule          365,1346 1490x1    clip1
 text    ink.hi        365,1362  169x28   clip1 glyphs 16 "Quick lines' model"
+text    ink.faint     549,1365  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,1359  350x35   r3 clip1
 stroke  edge         1505,1359  350x35   r3 w1 clip1
 text    ink.body     1539,1364   59x25   clip1 glyphs 7 "Default"
@@ -243,6 +250,7 @@ text    ink.mute     1518,1364    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,1364    8x25   clip1 glyphs 1 "→"
 line    rule          365,1406 1490x1    clip1
 text    ink.hi        365,1422  281x28   clip1 glyphs 27 "Quick lines' fallback provider"
+text    ink.faint     661,1425  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,1419  350x35   r3 clip1
 stroke  edge         1505,1419  350x35   r3 w1 clip1
 text    ink.body     1539,1424   59x25   clip1 glyphs 7 "Default"
@@ -250,6 +258,7 @@ text    ink.mute     1518,1424    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,1424    8x25   clip1 glyphs 1 "→"
 line    rule          365,1466 1490x1    clip1
 text    ink.hi        365,1482  197x28   clip1 glyphs 19 "Quick lines' fallback"
+text    ink.faint     577,1485  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,1479  350x35   r3 clip1
 stroke  edge         1505,1479  350x35   r3 w1 clip1
 text    ink.body     1539,1484   59x25   clip1 glyphs 7 "Default"
@@ -280,6 +289,7 @@ circle  ember        1699,1886   10x10   clip1
 text    ink.mute      365,1906  945x25   clip1 glyphs 93 "Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset."
 line    rule          365,1941 1490x1    clip1
 text    ink.hi        365,1957  225x28   clip1 glyphs 22 "Prepared lines' provider"
+text    ink.faint     605,1960  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,1954  350x35   r3 clip1
 stroke  edge         1505,1954  350x35   r3 w1 clip1
 text    ink.body     1539,1959   59x25   clip1 glyphs 7 "Default"
@@ -287,6 +297,7 @@ text    ink.mute     1518,1959    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,1959    8x25   clip1 glyphs 1 "→"
 line    rule          365,2001 1490x1    clip1
 text    ink.hi        365,2017  197x28   clip1 glyphs 19 "Prepared lines' model"
+text    ink.faint     577,2020  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,2014  350x35   r3 clip1
 stroke  edge         1505,2014  350x35   r3 w1 clip1
 text    ink.body     1539,2019   59x25   clip1 glyphs 7 "Default"
@@ -294,6 +305,7 @@ text    ink.mute     1518,2019    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,2019    8x25   clip1 glyphs 1 "→"
 line    rule          365,2061 1490x1    clip1
 text    ink.hi        365,2077  309x28   clip1 glyphs 30 "Prepared lines' fallback provider"
+text    ink.faint     689,2080  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,2074  350x35   r3 clip1
 stroke  edge         1505,2074  350x35   r3 w1 clip1
 text    ink.body     1539,2079   59x25   clip1 glyphs 7 "Default"
@@ -301,6 +313,7 @@ text    ink.mute     1518,2079    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,2079    8x25   clip1 glyphs 1 "→"
 line    rule          365,2121 1490x1    clip1
 text    ink.hi        365,2137  225x28   clip1 glyphs 22 "Prepared lines' fallback"
+text    ink.faint     605,2140  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,2134  350x35   r3 clip1
 stroke  edge         1505,2134  350x35   r3 w1 clip1
 text    ink.body     1539,2139   59x25   clip1 glyphs 7 "Default"
@@ -331,6 +344,7 @@ circle  ember        1699,2541   10x10   clip1
 text    ink.mute      365,2561  759x25   clip1 glyphs 76 "Writes what characters remember of what happened. Its limits are the same in every preset."
 line    rule          365,2596 1490x1    clip1
 text    ink.hi        365,2612  159x28   clip1 glyphs 16 "Memory's provider"
+text    ink.faint     539,2615  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,2609  350x35   r3 clip1
 stroke  edge         1505,2609  350x35   r3 w1 clip1
 text    ink.body     1539,2614   59x25   clip1 glyphs 7 "Default"
@@ -338,6 +352,7 @@ text    ink.mute     1518,2614    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,2614    8x25   clip1 glyphs 1 "→"
 line    rule          365,2656 1490x1    clip1
 text    ink.hi        365,2672  131x28   clip1 glyphs 13 "Memory's model"
+text    ink.faint     511,2675  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,2669  350x35   r3 clip1
 stroke  edge         1505,2669  350x35   r3 w1 clip1
 text    ink.body     1539,2674   59x25   clip1 glyphs 7 "Default"
@@ -345,6 +360,7 @@ text    ink.mute     1518,2674    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,2674    8x25   clip1 glyphs 1 "→"
 line    rule          365,2716 1490x1    clip1
 text    ink.hi        365,2732  244x28   clip1 glyphs 24 "Memory's fallback provider"
+text    ink.faint     624,2735  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,2729  350x35   r3 clip1
 stroke  edge         1505,2729  350x35   r3 w1 clip1
 text    ink.body     1539,2734   59x25   clip1 glyphs 7 "Default"
@@ -352,6 +368,7 @@ text    ink.mute     1518,2734    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,2734    8x25   clip1 glyphs 1 "→"
 line    rule          365,2776 1490x1    clip1
 text    ink.hi        365,2792  159x28   clip1 glyphs 16 "Memory's fallback"
+text    ink.faint     539,2795  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,2789  350x35   r3 clip1
 stroke  edge         1505,2789  350x35   r3 w1 clip1
 text    ink.body     1539,2794   59x25   clip1 glyphs 7 "Default"
@@ -382,6 +399,7 @@ circle  ember        1699,3196   10x10   clip1
 text    ink.mute      365,3216  582x25   clip1 glyphs 58 "What the self-test measures. Its limits are the same in every preset."
 line    rule          365,3251 1490x1    clip1
 text    ink.hi        365,3267  188x28   clip1 glyphs 19 "Self-test's provider"
+text    ink.faint     568,3270  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,3264  350x35   r3 clip1
 stroke  edge         1505,3264  350x35   r3 w1 clip1
 text    ink.body     1539,3269   59x25   clip1 glyphs 7 "Default"
@@ -389,6 +407,7 @@ text    ink.mute     1518,3269    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,3269    8x25   clip1 glyphs 1 "→"
 line    rule          365,3311 1490x1    clip1
 text    ink.hi        365,3327  159x28   clip1 glyphs 16 "Self-test's model"
+text    ink.faint     539,3330  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,3324  350x35   r3 clip1
 stroke  edge         1505,3324  350x35   r3 w1 clip1
 text    ink.body     1539,3329   59x25   clip1 glyphs 7 "Default"
@@ -396,6 +415,7 @@ text    ink.mute     1518,3329    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,3329    8x25   clip1 glyphs 1 "→"
 line    rule          365,3371 1490x1    clip1
 text    ink.hi        365,3387  272x28   clip1 glyphs 27 "Self-test's fallback provider"
+text    ink.faint     652,3390  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,3384  350x35   r3 clip1
 stroke  edge         1505,3384  350x35   r3 w1 clip1
 text    ink.body     1539,3389   59x25   clip1 glyphs 7 "Default"
@@ -403,6 +423,7 @@ text    ink.mute     1518,3389    8x25   clip1 glyphs 1 "←"
 text    ink.mute     1834,3389    8x25   clip1 glyphs 1 "→"
 line    rule          365,3431 1490x1    clip1
 text    ink.hi        365,3447  188x28   clip1 glyphs 19 "Self-test's fallback"
+text    ink.faint     568,3450  177x25   clip1 glyphs 18 "From the next request"
 fill    ground.well  1505,3444  350x35   r3 clip1
 stroke  edge         1505,3444  350x35   r3 w1 clip1
 text    ink.body     1539,3449   59x25   clip1 glyphs 7 "Default"
@@ -454,4 +475,4 @@ stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 414  356x44   r5 w3 clip1
-# 231 items, 7752 vertices, 23034 indices, 4 commands; check_draw_list: passes
+# 236 items, 8176 vertices, 23670 indices, 4 commands; check_draw_list: passes

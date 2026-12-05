@@ -6,12 +6,12 @@
 # whom, waits for his stages (levels 2 and 3). He is first known only as a scribe (ER04 §7; Lore's note), and his
 # name's first use is S6's check (O196), so his display name is that plain description, not his name (WHY§945). The
 # hold is his first stage's place, in its road and `at` (WHY§982). No title: none is held in our notes for the first
-# meeting (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193). Every field waits
-# for review (O43, O45, O46, O194).
+# meeting (O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193).
+# Read field by field on Lore's P5 sheet (O194).
 id = "corhyn"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's, as the owner delegated (O194): its sheet in docs/lore/reviews/ is to come
+review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "the scribe"  # first known only as a scribe (ER04 §7); his name waits for S6's check (O196)
 tags = { race = "human", faction = "golden_order" }  # O193
 register = "formal"

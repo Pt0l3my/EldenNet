@@ -155,7 +155,8 @@ struct FlagState {
   std::vector<std::uint8_t> valid;       // its id exists (the descriptor map, MEM §6.2)
   std::vector<std::uint8_t> verified;    // in this realm
   std::uint8_t journey = 1;              // the journey (NG+ cycle), 1 to 8
-  std::optional<std::string> region;     // the Tarnished's region key, once the place group maps one (not in v0.2)
+  std::optional<std::string> region;     // the Tarnished's region key: the snapshot's place (O198); none until the
+                                         // place group maps blocks to regions.toml's keys (S2)
 
   [[nodiscard]] Tri flag(std::size_t i) const noexcept;
   friend bool operator==(const FlagState&, const FlagState&) = default;
@@ -455,10 +456,11 @@ class Knowledge {
   // catalogue lacks is an error.
   [[nodiscard]] proto::Expected<FlagState, std::string> fixture(std::string_view toml) const;
   // The watch list for a realm (WatchList), and the flag state a FlagFrame gives against it: an alias not watched is
-  // Unknown; a frame of another version leaves nothing read.
+  // Unknown; a frame of another version leaves nothing read. `region` is where the Tarnished stands, the snapshot's
+  // region key (O198): kept only when it names a region of regions.toml, else region() reads Unknown.
   [[nodiscard]] WatchList watch(Realm realm, std::uint32_t version) const;
   [[nodiscard]] FlagState from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
-                                     std::uint8_t journey) const;
+                                     std::uint8_t journey, std::string_view region = {}) const;
 
   [[nodiscard]] WorldView derive(const FlagState& fs) const;
   [[nodiscard]] std::size_t active_stage(std::size_t persona, const FlagState& fs) const;

@@ -1,7 +1,9 @@
 // en-overlay's connection against the fake GraceUI (fake_grace.hpp; the Windows builds): connect's answers, the banner
 // and the badge as notices, the world-state claims, the F11 view on Dear ImGui's core (its atlas in the registration
 // window, a hidden panel, F11 through poll, lists that pass GraceUI's checks), the Mark's hotkey, and either hotkey
-// registered unbound (D164).
+// registered unbound (D164); and Grace's ABI review of 0.2.126: either hotkey read again when the player rebinds it, a
+// notice cut on a character's start and a note's duration, answers within GraceUI's deadlines, and the fake's own
+// fidelity (each struct read and written as far as its size, a hidden panel's input not now).
 #include <doctest.h>
 
 #include <algorithm>
@@ -10,6 +12,7 @@
 #include <string>
 
 #include "en/overlay/overlay.hpp"
+#include "en/overlay/surfaces.hpp"
 #include "fake_grace.hpp"
 
 using namespace en::overlay;
@@ -50,7 +53,7 @@ TEST_CASE("overlay: connect as eldennet, with EldenNet's floor and the caps it u
   CHECK(g.name == "EldenNet");
   CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 70));  // GraceUI 0.2.70: the rail's icons (D277)
   CHECK(g.mod_version == GRACEUI_VERSION_PACK(0, 1, 0));
-  CHECK(g.mod_caps == "notices world-state hotkeys log");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log");
   CHECK(std::string(r.view) == "off");
   CHECK(r.world);
   CHECK(r.hotkeys);
@@ -281,7 +284,7 @@ TEST_CASE("overlay: the F11 view: its atlas before any submit, a hidden panel, F
   auto o = connect(g, options(true), r);
   REQUIRE(o != nullptr);
   CHECK(std::string(r.view) == "ready");
-  CHECK(g.mod_caps == "notices world-state hotkeys log panels textures");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures");
   REQUIRE(g.textures.size() == 1);  // Dear ImGui's atlas, in the registration window
   CHECK_FALSE(g.window_closed);
   REQUIRE(g.panels.size() == 1);
@@ -521,7 +524,7 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  CHECK(g.mod_caps == "notices world-state hotkeys log panels textures pages");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures pages");
   CHECK(r.pages == GRACEUI_OK);
   CHECK(o->pages());
   CHECK(g.register_calls == 1);
@@ -695,5 +698,198 @@ TEST_CASE("overlay: a space's event too large for the buffer is kept, never answ
   const Overlay::Step s = o->step(status(), &space, &facts, 10);
   CHECK(s.commands == 0);
   CHECK(g.answers.empty());
-  CHECK(g.events.size() == 2);  // the command, kept, and the hotkey behind it
+  CHECK(s.view_presses == 1);   // GraceUI gives a hotkey before a space's events, so it was taken first
+  CHECK(g.events.size() == 1);  // the command, kept
+}
+
+// ---- Grace's ABI review of 0.2.126 (eldennet-changes §154).
+
+TEST_CASE("overlay: F11 and the Mark read again when the player rebinds them on GraceUI's Hotkeys page (point 7)") {
+  fake::Grace g;
+  g.taken_keys = {kKeyF11, kKeyPause};
+  Report r;
+  auto o = connect(g, options(true, true), r);
+  REQUIRE(o != nullptr);
+  CHECK(std::string(r.view) == "unbound");
+  CHECK_FALSE(o->view_bound());
+  CHECK_FALSE(o->mark_bound());
+  g.rebind(std::string(kActionView), 0x7B);  // F12
+  (void)o->step(status());
+  CHECK(o->view_bound());
+  CHECK_FALSE(o->mark_bound());
+  g.rebind(std::string(kActionMark), 0x91);  // Scroll Lock
+  (void)o->step(status());
+  CHECK(o->mark_bound());
+  CHECK(o->register_mark() == GRACEUI_OK);  // asked again: bound now, GraceUI not called
+  CHECK(g.hotkeys.size() == 2);
+  // Cleared on the Hotkeys page: unbound again, as GraceUI says.
+  g.hotkeys[0].bound = false;
+  GraceUiEvent changed{};
+  changed.size = sizeof changed;
+  changed.kind = GRACEUI_EVENT_HOTKEY_CHANGED;
+  changed.hotkey_id = 1;
+  g.events.push_back(changed);
+  (void)o->step(status());
+  CHECK_FALSE(o->view_bound());
+  CHECK(o->mark_bound());
+}
+
+TEST_CASE("overlay: a notice's text cut on a character's start, never inside one; a note's duration kept (point 4)") {
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, options(false), r);
+  REQUIRE(o != nullptr);
+  // A 2-, 3- and 4-byte character across the 512-byte limit, by one byte: the text up to it is shown, and GraceUI,
+  // which refuses text that is not UTF-8, is never handed half of one.
+  struct Case {
+    std::string character;
+    std::size_t kept;
+  };
+  for (const Case& c : {Case{"\xC3\xA9", 511}, Case{"\xE2\x82\xAC", 510}, Case{"\xF0\x9F\x8C\x99", 509}}) {
+    const std::string text = std::string(c.kept, 'a') + c.character + "tail";
+    CHECK(o->banner(text) == GRACEUI_OK);
+    CHECK(g.notices.at(kBannerKey) == std::string(c.kept, 'a'));
+    CHECK(o->note(3, text, 0) == GRACEUI_OK);
+    CHECK(g.notices.at(3) == std::string(c.kept, 'a'));
+  }
+  // One that ends on the limit is kept whole.
+  const std::string whole = std::string(GRACEUI_NOTICE_TEXT_MAX - 2, 'b') + "\xC3\xA9";
+  CHECK(o->banner(whole) == GRACEUI_OK);
+  CHECK(g.notices.at(kBannerKey) == whole);
+  CHECK(surfaces::utf8_fit(whole + "c", GRACEUI_NOTICE_TEXT_MAX) == GRACEUI_NOTICE_TEXT_MAX);
+  // A note with a duration is taken, and goes when it has run (GraceUI's clock).
+  CHECK(o->note(3, "The model did not answer in time", 15000) == GRACEUI_OK);
+  CHECK(g.notice_expires.at(3) == g.now_ms + 15000);
+  g.advance(15001);
+  CHECK(o->badge("EldenNet paused (multiplayer)") == GRACEUI_OK);
+  CHECK(g.notices.count(3) == 0);
+  CHECK(g.notices.count(kBannerKey) == 1);  // no duration: shown until replaced
+}
+
+TEST_CASE("overlay: an answer within GraceUI's deadline from the command's poll, the draft's the slow one (D216)") {
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, with_space(), r);
+  REQUIRE(o != nullptr);
+  REQUIRE(std::find(g.slow_commands.begin(), g.slow_commands.end(), "profile.draft") != g.slow_commands.end());
+  Space space;
+  CharacterFacts characters;
+  ProfileRow row;
+  row.key = "persona.test";
+  row.name = "Invented";
+  characters.rows = {row};
+  characters.draft_provider = "box";
+  SpaceFacts facts;
+  facts.characters = &characters;
+  const std::uint64_t save = g.command("profile.save", R"({"target":"persona.test","rev":0,"doc":{}})");
+  const std::uint64_t draft = g.command("profile.draft", R"({"target":"persona.test","notes":"a test"})");
+  (void)o->step(status(), &space, &facts, 1000);
+  std::vector<ProfileRequest> taken = space.take_profile_requests();
+  REQUIRE(taken.size() == 2);
+  REQUIRE(g.deadlines.at(save) == g.now_ms + GRACEUI_ANSWER_DEADLINE_MS);
+  REQUIRE(g.deadlines.at(draft) == g.now_ms + GRACEUI_SLOW_ANSWER_DEADLINE_MS);
+  g.advance(30000);  // past the save's ten seconds, within the draft's ninety
+  ProfileAnswer saved;
+  saved.chosen = "persona.test";
+  space.answer_profile(taken[0], saved);
+  ProfileAnswer drafted;
+  drafted.draft = {{"instructions", "Invented words."}};
+  space.answer_profile(taken[1], drafted);
+  CHECK(o->answer_later(space) == 1);
+  CHECK(g.answers_late == 1);
+  CHECK(g.answers.count(save) == 0);  // GraceUI answered it itself at its deadline
+  REQUIRE(g.answers.count(draft) == 1);
+  CHECK(parsed(g.answers[draft])["body"]["draft"]["instructions"] == "Invented words.");
+}
+
+TEST_CASE("fake GraceUI: each struct read and written as far as its size, and a hidden panel's input not now") {
+  // The fake's own fidelity (Grace's ABI review, point 10), through its table as a mod built against an older
+  // graceui.h would call it.
+  fake::Grace g;
+  const GraceUiApi1* t = g.api();
+  GraceUiConnectRequest req{};
+  req.size = sizeof req;
+  req.abi_minor = GRACEUI_ABI1_MINOR;
+  req.id = "test-mod";
+  req.id_length = 8;
+  req.name = "Test";
+  req.name_length = 4;
+  GraceUiConnectAnswer ans{};
+  ans.size = sizeof ans;
+  REQUIRE(t->connect(&req, &ans) == GRACEUI_OK);
+  const GraceUiConsumer me = ans.consumer;
+  // A hotkey from before ABI 1.13: 48 bytes, read to name_length; shorter, refused.
+  GraceUiHotkeyDesc hk{};
+  hk.size = 48;
+  hk.key = 0x7A;
+  hk.action = "view";
+  hk.action_length = 4;
+  hk.name = "View";
+  hk.name_length = 4;
+  std::uint32_t id = 0;
+  CHECK(t->register_hotkey(me, &hk, &id) == GRACEUI_OK);
+  CHECK(id == 1);
+  hk.size = 40;
+  hk.action = "other";
+  hk.action_length = 5;
+  CHECK(t->register_hotkey(me, &hk, &id) == GRACEUI_REFUSED);
+  // A panel that takes input, hidden: its input asked for answers not now, not ready.
+  GraceUiPanelDesc pd{};
+  pd.size = sizeof pd;
+  pd.layer = GRACEUI_LAYER_PANEL;
+  pd.anchor = GRACEUI_ANCHOR_CENTRE;
+  pd.width = 400;
+  pd.height = 200;
+  pd.flags = GRACEUI_PANEL_TAKES_INPUT;
+  std::uint64_t panel = 0;
+  REQUIRE(t->create_panel(me, &pd, &panel) == GRACEUI_OK);
+  GraceUiInputRequest in{};
+  in.size = 24;  // ABI 1.0's, before the holder's events
+  in.kind = GRACEUI_HOLDER_PANEL;
+  in.wants = GRACEUI_WANT_KEYBOARD;
+  in.panel = panel;
+  in.flags = GRACEUI_INPUT_EVENTS;  // past its size: not read
+  GraceUiInputAnswer out{};
+  out.size = sizeof out;
+  CHECK(t->request_input(me, &in, &out) == GRACEUI_OK);
+  CHECK(out.answer == GRACEUI_INPUT_NOT_NOW);
+  CHECK(out.why == GRACEUI_NOT_NOW_NOT_READY);
+  CHECK_FALSE(g.holding);
+  // Shown, granted, with no events for its holder; the modal kind on a panel-layer panel refused.
+  REQUIRE(t->show_panel(me, panel) == GRACEUI_OK);
+  CHECK(t->request_input(me, &in, &out) == GRACEUI_OK);
+  CHECK(out.answer == GRACEUI_INPUT_GRANTED);
+  CHECK(g.holding);
+  CHECK_FALSE(g.holder_events);
+  g.key(0x41, true);
+  CHECK(g.mail.empty());
+  in.kind = GRACEUI_HOLDER_MODAL;
+  CHECK(t->request_input(me, &in, &out) == GRACEUI_REFUSED);
+  CHECK(t->release_input(me) == GRACEUI_OK);
+  CHECK(g.mail.empty());  // no end either, as it asked for no events
+  // A poll with ABI 0.2's 48-byte event: no display's (ABI 1.2's), but the space's command, its frame written.
+  g.display();
+  const std::uint64_t reply = g.command("settings.set", "{}");
+  char frame[256] = {};
+  GraceUiEvent ev{};
+  ev.size = 48;
+  ev.frame = frame;
+  ev.frame_capacity = sizeof frame;
+  REQUIRE(t->poll(me, &ev) == GRACEUI_OK);
+  CHECK(ev.kind == GRACEUI_EVENT_COMMAND);
+  CHECK(ev.reply == reply);
+  CHECK(ev.frame_length > 0);
+  CHECK(ev.display_width == 0);  // past its size: not written
+  REQUIRE(t->poll(me, &ev) == GRACEUI_OK);
+  CHECK(ev.kind == GRACEUI_EVENT_NONE);
+  // The whole event: the display's, kept for it.
+  GraceUiEvent full{};
+  full.size = sizeof full;
+  REQUIRE(t->poll(me, &full) == GRACEUI_OK);
+  CHECK(full.kind == GRACEUI_EVENT_DISPLAY);
+  CHECK(full.display_width == 1920);
+  // Below ABI 1.0's 16 bytes: refused.
+  GraceUiEvent tiny{};
+  tiny.size = 8;
+  CHECK(t->poll(me, &tiny) == GRACEUI_REFUSED);
 }
