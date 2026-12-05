@@ -1093,6 +1093,7 @@ struct PhaseTarget {
   std::uint32_t bytes = 0;        // the least a copy held
   std::uint32_t copies = 0;
   std::uint32_t phases_seen = 0;  // a bit a phase in which it was copied
+  std::uint32_t skip = 0;         // where in the object its copy begins (a fit's offset counts from here)
 };
 struct PhaseFound {
   std::uint32_t passes = 0;
@@ -1179,6 +1180,38 @@ struct CameraFound {
   std::vector<CameraTold> candidates;
 };
 
+// The types of the characters near, as read through the layout (the twenty-fifth round): for each value seen (the
+// game's own small numbers), in how many sightings, by the marks passed.
+struct KindTold {
+  std::uint32_t value = 0;
+  std::uint32_t sightings = 0;
+  std::vector<std::uint32_t> sightings_by;
+};
+
+// The camera as the reader read it through the layout (the twenty-sixth round): the same counts as a candidate of
+// the search has, on the layout's own reading; and of the field of view and the aspect beside it, in how many
+// looks each was of a plausible size and how often it changed. No value.
+struct CameraReadFound {
+  CameraTold told;
+  std::uint32_t fov_in_range = 0;     // looks with the field of view between 0.2 and 2.5
+  std::uint32_t fov_changes = 0;
+  std::uint32_t aspect_in_range = 0;  // looks with the aspect between 1 and 4
+  std::uint32_t aspect_changes = 0;
+};
+
+// The look at the set of players (the twenty-sixth round): behind the characters manager's pointer to it, the
+// addresses that lead to something shaped as a character (its first word in the game's image, its handle
+// something). By the marks passed: looks; such characters summed over the looks, and the most in one look; looks
+// in which the main player was one of them; looks in which another was; and of the others, those of the main
+// player's own class. The others' types by value. And where in the set's first 1 KiB such an address stood.
+struct SetFound {
+  std::uint32_t looks = 0;
+  std::uint32_t absent = 0;  // looks with no set behind the pointer
+  std::vector<std::uint32_t> looks_by, entries_by, most_by, self_by, others_by, same_class_by;
+  std::vector<KindTold> kinds;
+  std::vector<std::uint32_t> places;
+};
+
 // The search for where the game lists some of the characters near (the twenty-fifth round; a summoned spirit, an
 // invader): in the characters manager's object and the objects it points to, the places that held the handle or
 // the address of a near character whose type is not the commonest. Places and counts by span; no handle and no
@@ -1196,13 +1229,6 @@ struct HandleFound {
   std::vector<std::uint32_t> seeks_by;     // by the marks passed
   std::uint32_t objects = 0;               // objects copied in the last one
   std::vector<HandleTold> candidates;
-};
-// The types of the characters near, as read through the layout (the twenty-fifth round): for each value seen (the
-// game's own small numbers), in how many sightings, by the marks passed.
-struct KindTold {
-  std::uint32_t value = 0;
-  std::uint32_t sightings = 0;
-  std::vector<std::uint32_t> sightings_by;
 };
 
 // What the round itself cost (the twenty-second round; the engine's question, with the owner's word, O151):
@@ -1245,6 +1271,9 @@ struct Found {
   std::optional<CameraFound> camera;        // the search for the camera's matrix (the twenty-fifth round)
   std::optional<HandleFound> handles;       // the search for where some near characters are listed
   std::vector<KindTold> kinds;              // the near characters' types
+  std::optional<CameraReadFound> camera_read;  // the camera through the layout (the twenty-sixth round)
+  std::optional<SetFound> player_set;          // the look at the set of players
+  std::vector<KindTold> ride_states;           // the ride state's values, as kinds are told
   std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
 };

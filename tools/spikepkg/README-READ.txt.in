@@ -8,83 +8,95 @@ so on), without knowing which is which. This round starts the game with EldenNet
 the game as it runs, which of those places holds which of the eleven managers EldenNet needs. Then it tries, for a few
 minutes, the way EldenNet v1 will read the game: from a thread of its own, about ten times a second.
 
-This is the twenty-fifth round. The twenty-fourth worked: every task was gathered and the game closed cleanly. It
-confirmed the count of loading screens and the limits of your focus and your stamina. It found that one number of the
-game has a bit for each kind of menu that is up (the main menu, the map, the grace's menu, the system page, a
-yes-or-no prompt, a fade) and reads nothing when none is. And it explained the stamina: it is back to full within
-about a second, so one look a second missed it in the round before.
-
-The candidate for riding that EldenNet read was wrong: sitting at a grace and fighting set it too. Another one read
-nothing on foot and one on the horse, both times.
+This is the twenty-sixth round. The twenty-fifth worked, all but the invader. It confirmed the menu number and the
+riding number through EldenNet's own reader, found the bit of the Equipment page, and found the camera: where its
+position and its three directions are kept, proven by your turn, your look up and down and your walk. It did not find
+how a spirit or an invader is marked. That was the round's fault, not yours: both were there when you pressed Pause,
+but neither stands among the characters near you, where the round looked, and the search for the game's list of them
+read too small a corner of a large object. One more thing showed: as the invader arrived, the menu number held a bit
+it never held before, for some eight seconds; by your guess, the warning across the screen.
 
 This round is after these things.
-  1. The menu number and the new riding candidate, read through EldenNet's own reader: only then can they be called
-     confirmed. The Equipment page is new, to see what bit it has.
-  2. How the game's camera is laid out: where its position and its three directions are kept. The name labels EldenNet
-     draws above heads are placed with it, and so far that rests on a likely reading.
-  3. How a summoned spirit is marked, and where the game lists the spirits you have summoned.
-  4. How an NPC invader is marked.
+  1. The camera, read through EldenNet's own reader at the place the last round found: only then can it be called
+     confirmed. The name labels above heads are placed with it.
+  2. How the game lists a summoned spirit. The round copies the whole of the characters manager's object (128 KiB)
+     without a spirit, with one, and without one again, all at the same grace, and looks at the game's set of
+     players once a second.
+  3. Whether an NPC invader stands in that set of players, and what kind number it has; and whether the new bit
+     comes with it again.
+  4. The riding number's own small values, which the last round only counted.
+  5. What the game holds while you talk to an NPC, so that EldenNet's characters can later know that you spoke.
 
 THE TASKS, which you agreed to on 4 December: about fifteen minutes in the game, with no death and no level. Stand
-beside a grace. Open the main menu, then the map, then the Equipment page: each held for 12 seconds and then closed.
-Mount and dismount, twice. Then four camera steps that count down by themselves: stand still without touching
-anything; turn the camera slowly one full circle to the right; look up as far as it goes, then down, then level; walk
-straight ahead without touching the camera. Summon a spirit and stay near it for 15 seconds. Go to where the NPC
-invader appears and stay within sight of it for 15 seconds. Quit.
+beside a grace, with no spirit out. The same four camera steps as last time, which count down by themselves: stand
+still; turn the camera slowly one full circle to the right; look up as far as it goes, then down, then level; walk
+straight ahead without touching the camera. Summon a spirit beside the grace and stay near it for 15 seconds. Rest at
+the grace, which sends the spirit away, stand up again and stand for 15 seconds. Mount for 12 seconds and get off.
+Talk to an NPC twice: each time 12 seconds in the conversation, then leave it. Last, go to where the NPC invader
+appears and stay within sight of it for 15 seconds. Quit.
 
-THE PLACE. You said you would park your character near an invasion. The round needs, within a short walk: a grace,
-open level ground where your horse comes and where you can walk straight for ten seconds, a spot where the game lets
-you summon a spirit, and the invader. If walking towards the invader's spot would set the invasion off, stay clear of
-it until the panel asks for it: the invader is the last task. If the spirit can only be summoned close to the
-invader's spot, summon it there; that is fine. The spirit and the invader are separate tasks and the report keeps them
-apart.
+THE PLACE. The round needs a grace with a spot right beside it where the game lets you summon a spirit, and open
+level ground there where your horse comes and where you can walk straight for ten seconds. The spirit must be
+summoned beside the same grace you then rest at: the round compares that one spot with and without it. Within a
+short walk or ride: an NPC who answers when you talk to them (a merchant will do), and the invader's spot. If going
+to the NPC would set the invasion off, tell me instead of running the round: the invader must come last.
+
+THE TALKS. Press Pause once the conversation is on: the NPC speaks, or their menu is up. Stay in it for the twelve
+seconds; if it ends by itself before the time is up, start it again at once. Then leave it when the panel says so.
+
+YOU ASKED whether the round could also read what the NPC says. Not yet: the round must first find where the game
+keeps the line that is on screen, and this round's two talks are for the signal that a talk is on. Where the line
+lies and how long it is comes with the next round. The words themselves will be read by EldenNet in the game, on
+your PC, and never go into a report: a report says places, lengths and counts.
+
+YOU ALSO ASKED for a button to try a failed task again. Not in this round: of the last round's misses none would
+have been mended by a second try, and a verdict on the panel is told too late for one. The panel's "Got it." for the
+spirit and the invader means only that the copies were taken while you stood there; whether they show the spirit or
+the invader comes out when I read the report.
 
 THE CAMERA STEPS use the mouse for the camera and the keyboard for walking, as you play. In the turn, one slow full
-circle in the fifteen seconds is what counts; a little more does no harm, less than a full circle would leave the turn
-unproven. In the walk, do not touch the mouse: the camera should follow by itself.
+circle in the fifteen seconds is what counts; a little more does no harm. In the walk, do not touch the mouse: the
+camera should follow by itself.
 
-AFTERWARDS, in the chat: whether the spirit and the invader each appeared when you pressed Pause for them, and
-anything that went differently from the steps.
+AFTERWARDS, in the chat: whether the spirit and the invader each stood there when you pressed Pause for them, whether
+the NPC was a merchant with a menu or one who only speaks, whether the warning across the screen came with the
+invader, and anything that went differently from the steps.
 
 If something cannot be done, do the task as far as you can and press Pause: the run still counts, and the panel says
 what it could not gather. A task that puts the game into a state gets its verdict only when your NEXT task is
-confirmed (the invader's a dozen seconds after it), so a done task may stand without "Got it." for a while. A verdict,
-once shown, stays.
+confirmed or its own waiting task ends, so a done task may stand without "Got it." for a while. A verdict, once
+shown, stays.
 
 No keys are tried in this round. GraceUI is not loaded in a read round, EldenNet registers no key, and the launcher
 holds one key only, Pause. A read round starts no store either: EldenNet's memory of conversations stays off, and
 nothing is written under EldenNet's saves folder.
 
 What is read and written differently from the last round, as you agreed on 4 December:
-  - EldenNet's own reader, once a second, also takes the first 256 bytes of the game's menus object, for the menu
-    number, and reads the new riding candidate in your character's object. It writes, task by task, in how many looks
-    each held something. Every other second, as before, it reads each character near you (the first 496 bytes of its
-    object); new is that it counts them by their KIND NUMBER and writes those numbers: the game's own small numbers
-    for what a character is (one for the world's creatures, another for a summoned spirit, another for an invader),
-    with how many sightings of each, task by task.
-  - The small watch of the last round starts at the title screen this time, as soon as the round is ready, so that it
-    sees what the menu number reads there. Some eight times a second: the first 176 bytes of the menus object and the
-    first 72 bytes of the loading object. It writes the values the menu number and the main menu's own state took, and
-    the time of each change in thousandths of a second since the watch began; of the loading count when it changed, no
-    value. Once a second: the first 2,000 bytes of your character's object, of which it counts four places and the bit
-    seen at your death, task by task; no value.
-  - The camera search, new, ONLY in the four camera steps (some 50 seconds): the first 1 KiB of the game's camera
-    object and the first 1 KiB of each object it points to (63 at most: up to 64 KiB), every 15 seconds, or every 3
-    until something is found; and once a second the first 1 KiB of each object in which it found a candidate. It looks
-    for sixteen fractions that read as three directions at right angles and a position within 30 metres of your
-    character. For that it uses your character's position, which the reader has in memory anyway; the position is not
-    written. It writes WHERE such a block lies, which way it reads (by rows or by columns; as the camera's own
-    placement or as its inverse), and counts of looks in which a statement held: the position lay 2 to 20 metres from
-    your character; the third direction pointed at your character; the second pointed up; the direction went round to
-    the right in the turn, rose and fell in the look, and the position moved with you in the walk. And where, just
-    after the block, fractions between 0.2 and 2.5 kept still (the field of view may be one), each with a class of
-    three by its size. No direction, no angle, no position.
-  - The list search, new, only while a character of an unusual kind is near you (the spirit, the invader), every two
-    seconds: the first 4 KiB of the characters manager and the first 1 KiB of each object it points to (48 at most),
-    as you allowed on 4 December when I asked again. It looks for the place where that character's own number, or the
-    address of its object, stands. It writes WHERE and in how many looks, task by task. No such number and no address.
-  - The scan by phases copies only the game's named objects (some fifteen), your character's object and its parts this
-    time, not the 220 main objects: the last round showed that one pass over those does not fit into a task's hold.
+  - The whole of the characters manager's object, 128 KiB, copied once after each of eight of your confirmations and
+    timed ends: the load, standing in the open, the spirit, the rest, the mount, the two talks and the invader. About
+    1 MiB over the run. It writes WHERE a field or a bit held one value with the spirit there and another in the three
+    copies without it, and the same for the invader against every copy before it: places only, no value.
+  - The set of players, once a second from your first confirmation on: 16 bytes of the characters manager (its pointer
+    to the set and your character's address), the first 8 bytes of your character's object, the first 1 KiB of the
+    set, and of up to 8 objects the set points to their first 112 bytes each. That is less than you allowed (up to 8,
+    496 bytes each). It writes how many of them are shaped as a character, task by task; in how many looks yours was
+    among them and in how many another was; of the others THE KIND NUMBER (the game's own small number for what a
+    character is) with how many sightings, task by task; and where in the set their addresses stood. No address, no
+    character's own number.
+  - EldenNet's own reader, once a second, also reads the camera at the place the last round found: the first 24
+    bytes of the camera's object and the first 88 bytes of the object it points to. It writes the same counts as the
+    last round's search did, on that one place: in how many looks it kept its shape, lay 2 to 20 metres from your
+    character, pointed at your character and up; and, task by task, in how many looks it turned, rose, fell, and
+    moved with you; and in how many looks the field of view and the number beside it were of a plausible size and
+    changed. No direction, no angle, no position, no field of view.
+  - The riding number: THE VALUES it took (the game's own small numbers; the last round counted five different
+    ones), each with how many looks, task by task.
+  - The scan by phases copies the game's named objects (some fifteen), your character's object and its parts in the
+    two talks as well, and tells where a field or a bit held one value in both talks and another in the stands and
+    on the horse: places only.
+  - Not in this round: the last round's camera search and its list search. Of the objects behind the camera's and
+    the characters manager's pointers nothing is read any more but the two named above: the camera's 88 bytes and
+    the set of players.
 
 Kept from the last rounds, as you allowed then: what EldenNet itself costs (the megabytes its own memory holds and how
 long its reader thread was at work, by its own clock; nothing of your PC).
@@ -169,7 +181,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 7)
+1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 8)
 
    The first time, the launcher asks where eldenring.exe is if it cannot find it through Steam, and shows its notices.
 
@@ -179,50 +191,50 @@ The steps
 3. When the round is ready, the panel's first task turns grey. From then on follow the panel. Its tasks, in order:
 
       1. Wait at the title screen               (the round does this one itself)
-      2. Load your usual character              go to the grace you chose and stand beside it, on foot,
-                                                without sitting down; then press Pause
+      2. Load your usual character              go to the grace you chose and stand beside it, on foot, with
+                                                no spirit out, without sitting down; then press Pause
       3. Stand still, 15 s                      hands off the keyboard and the mouse
-      4. Open the main menu                     leave it open; press Pause
-      5. Keep the main menu open, 12 s
-      6. Close the main menu, 8 s               close it now, without Pause, and stand still
-      7. Open the map                           leave it open; press Pause
-      8. Keep the map open, 12 s                without moving it
-      9. Close the map, 8 s                     close it now, without Pause
-     10. Open the Equipment page                main menu, then Equipment; stay there; press Pause
-     11. Keep Equipment open, 12 s              without changing anything
-     12. Close the menu, 8 s                    close everything now, without Pause
-     13. Mount your horse (1 of 2)              then press Pause
+      4. Stand in the open                      on foot, on level ground near the grace, facing where you can
+                                                walk straight for ten seconds; let go of the mouse; press Pause
+      5. Camera 1 of 4: stand still, 10 s       touch nothing
+      6. Camera 2 of 4: turn right, 15 s        one slow full circle to the right; do not walk
+      7. Camera 3 of 4: up, then down, 12 s     as far up as it goes, as far down, then level; do not walk
+      8. Camera 4 of 4: walk ahead, 10 s        straight ahead, without touching the camera
+      9. Summon a spirit                        go back beside the grace and summon it there; when it stands
+                                                there, press Pause
+     10. Stay near your spirit, 15 s            beside the grace, within a few steps of the spirit
+     11. Rest at the grace, then stand up       sit down (the spirit goes), choose nothing, stand up again;
+                                                when you stand beside the grace, press Pause
+     12. Stand still, 15 s                      beside the grace, on foot
+     13. Mount your horse                       then press Pause
      14. Stay mounted, 12 s                     ride about or stand, but stay on the horse
-     15. Dismount (1 of 2), 10 s                get off now, without Pause, and stand still
-     16. Mount your horse (2 of 2)              then press Pause
-     17. Stay mounted, 12 s
-     18. Dismount (2 of 2), 10 s                get off now, without Pause, and stand still
-     19. Stand in the open                      on foot, on level ground, facing where you can walk straight
-                                                for ten seconds; let go of the mouse; then press Pause
-     20. Camera 1 of 4: stand still, 10 s       touch nothing
-     21. Camera 2 of 4: turn right, 15 s        one slow full circle to the right; do not walk
-     22. Camera 3 of 4: up, then down, 12 s     as far up as it goes, as far down, then level; do not walk
-     23. Camera 4 of 4: walk ahead, 10 s        straight ahead, without touching the camera
-     24. Summon a spirit                        where the game allows it; when it stands there, press Pause
-     25. Stay near your spirit, 15 s            within a few steps of it
-     26. Meet the invader                       go to where it appears; when you can see it, press Pause
-     27. Stay near the invader, 15 s            fight it or keep away, but stay within sight of it
-     28. Quit the game
+     15. Dismount, 10 s                         get off now, without Pause, and stand still
+     16. Talk to the NPC (1 of 2)               go to the NPC and start talking; once it is on, press Pause
+     17. Stay in the conversation, 12 s         let them speak; do not leave
+     18. Leave the conversation, 8 s            end the talk now, without Pause, and stand still
+     19. Talk to the NPC (2 of 2)               the same NPC once more; once it is on, press Pause
+     20. Stay in the conversation, 12 s
+     21. Leave the conversation, 8 s            end the talk now, without Pause, and stand still
+     22. Meet the invader                       go to where it appears; when it has appeared and can move,
+                                                press Pause
+     23. Stay near the invader, 15 s            fight it or keep away, but stay within sight of it
+     24. Quit the game
 
    Take your time over task 2: nothing is counted until you press Pause. Whatever goes wrong on the way (attacked, no
    horse, no spirit), carry on with the tasks as they come and send the files whatever the panel says at the end.
    Under a done task the panel says "Got it." or "Not gathered."; for a task that put the game into a state, only once
-   the next task of yours is confirmed. When all are done, its foot and the console say whether the run is usable.
+   the next task of yours is confirmed or its own waiting task ends. When all are done, its foot and the console say
+   whether the run is usable.
 
-   The waiting tasks count down and end by themselves. Nine of them ask you to do something as they begin, without
-   Pause: closing a menu (6, 9, 12), getting off the horse (15, 18), and the four camera steps (20 to 23), which
-   follow one another at once: read them before you start. A task of yours waits until you press Pause (anywhere,
+   The waiting tasks count down and end by themselves. Seven of them ask you to do something as they begin, without
+   Pause: the four camera steps (5 to 8), which follow one another at once, getting off the horse (15) and leaving
+   the conversation (18, 21): read them before you start. A task of yours waits until you press Pause (anywhere,
    while the game has the keyboard) or click the panel's button, which says what it stands for. The last task has no
    button: quitting the game ends it. The task under way is highlighted; done tasks are grey, with the time they took.
 
-   Two things matter. Press Pause only once the game is really there (the menu open; the map open; the Equipment page
-   showing; on the horse; standing in the open; the spirit standing there; the invader in sight), and after pressing
-   it stay as you are until the waiting task that follows ends: that is when the round looks.
+   Two things matter. Press Pause only once the game is really there (standing in the open; the spirit standing
+   there; standing again beside the grace; on the horse; the conversation on; the invader there and able to move),
+   and after pressing it stay as you are until the waiting task that follows ends: that is when the round looks.
 
 4. Quit the game as you usually do. The console then says whether the two files passed their check, and the launcher
    ends.
@@ -275,7 +287,7 @@ What it does
     Pause goes to the launcher and not to the game meanwhile) and gives it back at the end. When you confirm a
     task of yours, or a standing or looking task's time is up, the launcher writes the moment into the small
     block of memory it shares with EldenNet, and the round reads it there. The launcher also writes there, before
-    the game starts, which list of tasks this round follows (read.cmd names it: --read-plan 7). And the round
+    the game starts, which list of tasks this round follows (read.cmd names it: --read-plan 8). And the round
     writes there, for the panel, two bits for each task that ends with a mark: whether what the task was for
     was gathered. Nothing else passes between the two.
   - From the same thread, every two seconds, the watch: it follows the way to each named manager's object and
@@ -360,8 +372,8 @@ What it does
     its first 2,048 bytes, the first 112 bytes of the holder of its parts, the first 352 bytes of the part with
     your health and the first 128 bytes of the part with your position; of the list of characters near you the
     first 48 elements (768 bytes) with the first eight bytes of each one's object; the first 256 bytes of the
-    game's loading object; and, new in this round, the first 256 bytes of its menus object. About 4.2 KiB a
-    second.
+    game's loading object and of its menus object; and, new in this round, the first 24 bytes of the camera's
+    object and the first 88 bytes of the object it points to. About 4.3 KiB a second.
     Every other second, as in the last round: of each of those 48 that is a character and not your own, the first
     496 bytes of its object (about 24 KiB), from which it takes the fields the table places: the handle, the
     kind, the model, the map's id, the side, the dead bit, the on-screen bit, and now the type and the block.
@@ -376,10 +388,12 @@ What it does
     the near characters' fields were read in the same look, and in how many of these one of them carried the
     same number; in how many looks your focus and your stamina stood below their most; how often the count of
     loading screens rose by one, or changed otherwise; and in how many looks the candidate for your ride state
-    held something, with how many different values it took. New in this round, counted the same way: in how
-    many looks the menu number read something; and in how many a character of another kind than the commonest
-    was near. And of the characters near, for each kind number seen (the game's own small numbers), THE NUMBER
-    and how many sightings, task by task. Never the level, a most, a count, or any number of yours. It
+    held something, with how many different values it took; in how many looks the menu number read something;
+    and in how many a character of another kind than the commonest was near. Of the characters near, for each
+    kind number seen (the game's own small numbers), THE NUMBER and how many sightings, task by task. New in
+    this round: of the ride state, each VALUE it took (the game's own small numbers, eight at most) and in
+    how many looks, task by task; and the camera's counts, as said below. Never the level, a most, a count, or
+    any number of your character's sheet. It
     writes: how many times each of these was there to be read; how long the list was, and for how many of its
     elements a character lay behind the address and a plain distance beside it; for each stretch between two of
     your confirmations, in how many seconds your position had moved more than a centimetre since the second
@@ -417,18 +431,22 @@ What it does
     character and for the others apart; and how many of the characters near you hold a sheet of the same kind as
     yours, of another kind, or none.
   - The scan by phases, from the same thread, ahead of the survey and the sheet scan in the round's queue. After each
-    of your thirteen confirmations and timed ends, in passes that begin between 1.5 and 7 seconds after it: the first
+    of your fifteen confirmations and timed ends, in passes that begin between 1.5 and 7 seconds after it: the first
     4 KiB of each named object of the game (some fifteen), the first 2 KiB of your character's object and the first 1
-    KiB of each of its parts (up to 32). The game's other main objects are not copied in this round. For every 32-bit
-    field it keeps, a phase at a time, which bits never changed and which were ever set. It writes, for each pattern,
-    where a field or a single bit fits: one number a fit, which packs the object (by EldenNet's own number), the
-    offset, the bit, and three yes-or-no notes. The patterns: one value in the three stretches with a menu open and
-    another before and between; one value in both mounted stretches and another in every other; and, in the named
-    objects, one value with the spirit there, or with the invader there, and another in the stretches up to the
-    camera's look. Never a value. A pass that is still under way eleven seconds after its confirmation, or when the
-    next one comes, ends there with nothing more copied; the report counts such passes, phase by phase.
-  - The watch of listed fields, from the same thread, at the start of its steps, and in this round from the moment the
-    round is ready at the title screen. Some eight times a second: the first 176 bytes of the menus object and the
+    KiB of each of its parts (up to 32). New in this round, once after each of eight of them (the load,
+    standing in the open, the spirit, the rest, the mount, the two talks, the invader): the whole of the characters
+    manager's object, 128 KiB, in sixteen pieces of 8 KiB. The game's other main objects are not copied. For every
+    32-bit field it keeps, a phase at a time, which bits never changed and which were ever set. It writes, for each
+    pattern, where a field or a single bit fits: one number a fit, which packs the object (by EldenNet's own number),
+    the offset, the bit, and three yes-or-no notes; for the manager's pieces also which piece. The patterns: in your
+    character's object and in the named objects, one value while mounted and another in every other stretch; in the
+    manager's whole object, one value with the spirit there and another in the three copies without it, and one value
+    with the invader there and another in every copy before it; in the named objects, one value in both talks and
+    another in the stands and on the horse. Never a value. A pass that is still under way eleven seconds after its
+    confirmation, or when the next one comes, ends there with nothing more copied; the report counts such passes,
+    phase by phase.
+  - The watch of listed fields, as in the last round, from the same thread, at the start of its steps, from the moment
+    the round is ready at the title screen. Some eight times a second: the first 176 bytes of the menus object and the
     first 72 bytes of the loading object. Once a second, once your save is loaded: your character's address from the
     character manager (8 bytes) and the first 2,000 bytes of your character's object. Of two 32-bit numbers of the
     menus object (the menu number, and the main menu's own state) it writes: in how many looks each read something and
@@ -437,27 +455,29 @@ What it does
     loading count: the same counts, the times of the changes, how many were a rise by one, and no value. Of four
     numbers and one bit of your character's object: the counts, task by task, and how many different values each took;
     no value and no time. And when each of your confirmations came, on the same clock.
-  - The camera search, new in this round, from the same thread, at the start of its steps, and only in the spans of
-    the four camera steps. A search every 15 seconds (every 3 until a candidate is found): the first 1 KiB of the
-    camera's object, then the first 1 KiB of each object it points to (63 at most), three copies a step at most. After
-    each look of EldenNet's reader in those spans, once a second: the camera's object again and the first 1 KiB of
-    each object that holds a candidate. A candidate is a place where sixteen fractions read as three unit directions
-    at right angles and a position within 30 metres of your character, read one of four ways: by rows or by columns,
-    as the camera's own placement or as its inverse. Of each it writes: whether it lies in the camera's own object or
-    behind which of its pointers, its offset, which way it reads; in how many looks it kept its shape, its position
-    lay 2 to 20 metres from your character, its third direction pointed towards your character or away, its second
-    pointed up, and whether the first direction crossed with the second gives the third or its opposite; and, task by
-    task, in how many looks the third direction's heading had grown or shrunk, whether it went once round, in how many
-    its height had risen or fallen, whether it swung by half or more, in how many your character had moved, and in how
-    many of those the position had moved with it. And the places of up to sixteen fractions just after the block that
-    are between 0.2 and 2.5 and never changed, each with a class: below 0.6, up to 1.2, or above. Your character's
-    position, the directions and the angles stay in memory.
-  - The list search and the kinds, new in this round, from the same thread. EldenNet's reader counts the characters
-    near you by their kind number, every other second. While one of another kind than the commonest is near, every two
-    seconds: the first 4 KiB of the characters manager, then the first 1 KiB of each object it points to (48 at most),
-    two copies a step at most. Where eight bytes there equal that character's own number, or the address of its
-    object, it writes the place (in the manager's object, or behind which of its pointers, and the offset), which of
-    the two it held, and in how many looks, task by task. Neither the number nor the address.
+  - The camera, new in this round, with no reading of its own: after each look of EldenNet's reader, once a second,
+    the round takes what the reader read at the place the last round found (sixteen fractions: three directions and
+    a position; and the two fractions after them) and counts, with your character's position, which the reader has in
+    memory anyway. It writes: in how many looks the block kept its shape (three unit directions at right angles), its
+    position lay 2 to 20 metres from your character, its third direction pointed towards your character or away, its
+    second pointed up, and whether the first direction crossed with the second gives the third or its opposite; task
+    by task, in how many looks the third direction's heading had grown or shrunk, whether it went once round, in how
+    many its height had risen or fallen, whether it swung by half or more, in how many your character had moved, and
+    in how many of those the position had moved with it; and in how many looks the field of view lay between 0.2 and
+    2.5 and the number after it between 1 and 4, and how often each changed. Your character's position, the
+    directions, the angles and the field of view stay in memory.
+  - The set of players, new in this round, from the same thread, at the start of its steps, once a second from your
+    first confirmation on: 16 bytes of the characters manager's object (its pointer to the set, and your character's
+    address); the first 8 bytes of your character's object, for its kind; the first 1 KiB of the set; and of each of
+    the first 8 different addresses of memory in use that stand there, the first 112 bytes of what it leads to. One of
+    those counts as a character when its first eight bytes point into the game's own code or data and its own number
+    is something. It writes: the looks, and those with no set there; task by task, how many characters the looks
+    counted together and the most in one look, in how many looks your character was one of them, in how many another
+    was, and how many of the others were of the same kind of object as yours; of the others, each KIND NUMBER seen and
+    how many sightings, task by task (eight different numbers at most); and the places in the set's first 1 KiB where
+    such an address stood (sixteen at most). Neither an address nor a character's own number.
+  - The kinds near you, as in the last round: EldenNet's reader counts the characters near you by their kind number,
+    every other second, and writes each number seen with its sightings, task by task.
   - The background watch on the clock's object and the save data's object, once a second, 512 bytes each, from the
     round's start: which run of bits stepped as minutes and as hours do and how often, and which 32-bit number kept
     rising and at what pace: the second reading of the time of day and of the play time. Of the save data's first 512
@@ -468,15 +488,16 @@ What it does
     seconds since the round began. That time runs from each step's begin to its end, so it includes any moment Windows
     gave the processor to something else meanwhile: it is never less than the processor time the reader used, an upper
     bound of its cost. The launcher does not ask Windows about the game's window in this round.
-  - What it gathered, for the panel: the round tells the launcher one of two things for each of your thirteen
-    confirmations and timed ends. The load: a save was loaded and your character was there. The three menus:
-    EldenNet's reader read the menu number as something after the confirmation. The two mounts: it read the candidate
-    for your ride state as something. Standing in the open: your character was there. The camera's four steps, each
-    told at its own end: the camera search looked at a candidate in that step. The spirit and the invader: a character
-    of another kind than the commonest was near after the confirmation (the invader's told a dozen seconds after it).
-    "Not gathered" for a mount would mean the riding candidate is wrong again, and for the spirit or the invader that
-    it has the same kind number as the creatures around it: findings too. The launcher shows it under the task, and
-    writes it into its log.
+  - What it gathered, for the panel: the round tells the launcher one of two things for each of your fifteen
+    confirmations and timed ends. The load: a save was loaded and your character was there. Standing in the open:
+    your character was there. The camera's four steps, each told at its own end: EldenNet's reader read the camera in
+    that step. The spirit, told at the end of the stay beside it: the scan by phases copied after your confirmation;
+    and the stay itself: the whole of the characters manager's object was copied meanwhile. The rest and the stand
+    after it, the same way. The mount, told when you confirm the first talk: the reader read the riding number as
+    something after the confirmation. Each talk, told at your next confirmation: the scan copied in it. The invader,
+    told at the end of the stay near it: the manager's whole object was copied; and the stay itself: the set of
+    players was looked at meanwhile. For the spirit, the talks and the invader "Got it." says that the copies were
+    taken, not what they show. The launcher shows it under the task, and writes it into its log.
   - Every two seconds it writes lodestar-found.json into %APPDATA%\EldenNet\probe, and lodestar-table.toml when
     another manager is named. This round's report may be up to 1 MiB, and what the round is after is kept to the
     last: if the report ever grows past that, the sheet's numbers go first (down to 64 an object: they are not

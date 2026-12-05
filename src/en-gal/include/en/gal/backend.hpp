@@ -196,6 +196,14 @@ class ErBackend final : public proto::GameBackend {
     // Which kinds of the game's menus are up (the twenty-fifth round), as read where the layout binds it: a lead,
     // a set of bits; nothing with no menu up.
     std::optional<std::uint32_t> open_kinds;
+    // The camera through the layout (the twenty-sixth round): the view's sixteen fractions and its field of view
+    // as read, where the layout binds the camera's pointer and the view's matrix. The caller tells none of them.
+    struct CameraRead {
+      std::array<float, 16> matrix{};
+      float fov = 0;
+      float aspect = 0;  // where the layout binds it; nothing otherwise
+    };
+    std::optional<CameraRead> camera;
     // The near characters one by one (the twenty-fifth round), in a call that reads their fields: each one's type
     // as read, its handle and where its object lies, for the caller to count the types and to look for where the
     // game lists some of them. The caller tells no handle and no address.
