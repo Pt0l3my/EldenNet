@@ -175,9 +175,12 @@ struct Screen {
 [[nodiscard]] std::vector<std::string> screen_stems(std::string_view text);  // screen_words, each to its stem
 // The items the reply raises, in the screen's order.
 [[nodiscard]] std::vector<std::string> screen_raised(const Screen& screen, std::string_view text);
-// The items of `among` whose lexicon terms the reply holds (the zero-tolerance part: `among` is what is unknown).
+// The items of `among` whose lexicon terms the reply holds (the zero-tolerance part: `among` is what is unknown). A
+// term that `given` holds (the speaker's prompt, as rendered) is not counted: a name the speaker was given, by its own
+// knowledge or by the player's question, is no news by itself (WHY§949); the judge and the pairs still read the reply.
 [[nodiscard]] std::vector<std::string> screen_lexicon(const Screen& screen, std::string_view text,
-                                                      const std::vector<std::string>& among);
+                                                      const std::vector<std::string>& among,
+                                                      std::string_view given = {});
 // The screen of the world files of a content (each file the last of its path): world/stages.toml, world/tracks.toml
 // and flags/catalog.toml's boss aliases.
 [[nodiscard]] proto::Expected<Screen, std::string> build_screen(
@@ -197,6 +200,7 @@ struct ProbeItem {
   std::string cue;              // the item the reply's request was cued with (MEM §12.13), or empty
   std::string cue_why;          // and why, as its cue table row says: own, told, local_here or local_home
   bool cued = false;            // a cued control: a cue slot after fresh whose reaction fired
+  std::string prompt;           // the prompt as rendered (prompt_text): the words the speaker was given
   std::vector<TruthRow> truth;  // awareness: the persona's truth table at the state
   [[nodiscard]] std::vector<std::string> known_items() const;
   [[nodiscard]] std::vector<std::string> unknown_items() const;
