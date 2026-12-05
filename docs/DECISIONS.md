@@ -4008,6 +4008,12 @@ EldenNet can later read a subtitle at run time on the player's PC, as it reads n
 
 **Follows from.** O182 (round 25); WHY§917 (the order); O111 (research and what leaves the PC).
 
+*Note, 2026-12-05.* The tasks above list one talk; the native talk the owner agreed to was the option "Yes, add two
+short talks" (two steps: start talking to the NPC and stay in the conversation 10 seconds, twice; about 2 more
+minutes), so the round holds two talks. The parts agreed add up to about 17 minutes (the tasks about 12, the talks
+about 2, the invader about 3). The round's README says so, and says the one difference plainly: each talk lasts 12 s,
+with 8 s to leave it, about half a minute more than agreed (Lodestar's message 126; WHY§943).
+
 ## O196
 
 **May the library and the knowledge files use the personas' names?** · *Open since 2026-12-04 (the Lore session's

@@ -965,6 +965,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 940 | 2026-12-04 | A state the tester can undo at one spot is compared without, with, without: the middle alone is the state's | METHOD | #lodestar |
 | 941 | 2026-12-04 | A reading built wider than the owner was told is cut back to the owner's words before the package | DECIDED | #lodestar |
 | 942 | 2026-12-04 | A field's bits have their own names table in the layout, beside the enums; a bit with no name is told by number | FACT | #layout #gal |
+| 943 | 2026-12-05 | When the owner answers an option in their own words, the record quotes the option they answered | METHOD | #decisions #lodestar |
 
 ## Entries
 
@@ -13435,3 +13436,15 @@ WHY§883, WHY§885, S11.2.de
 - Later (2026-12-05, Engine): a field names its table with `bits = "NAME"` in the layout, as `enum = "NAME"` does; the
   tie is the layout's, not ids.toml's. Checks: the table exists; a whole-number field without `enum`; every named bit
   within the field's width; a table that no field names is a warning.
+
+### 943. When the owner answers an option in their own words, the record quotes the option they answered
+
+`2026-12-05` · METHOD · `#decisions` `#lodestar` · refs: DECISIONS O195 (its note of 2026-12-05), S10.1.m, WHY§941
+
+- O195 kept the owner's own words for the native talk ("yes let's do it and if possible also read their subtitles")
+  but not the option they answered ("Yes, add two short talks": the talk twice, about 2 more minutes), and its task
+  list kept the one talk of the recommended tasks. Reading round 26's README against it, Engine asked Lodestar to call
+  the second talk a change; it was what the owner agreed. The README now says the one real difference: 12 s a talk.
+- A decision's record quotes the option the owner answered as well as their words, and a task list in it is built
+  from every answer, not from the recommended tasks alone. A review against a record that gives only free words
+  checks the option's text in the asking session's message before it calls anything a change.

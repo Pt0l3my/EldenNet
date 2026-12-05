@@ -1353,7 +1353,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     without a spirit, the set of players (eight entries of 112 bytes, less than O195 allowed), the ride state's
     values, two talks with an NPC and an NPC invader; the open kinds' bits named in the layout's new bits table.
     The subtitle's place waits for round 27. README read by the Engine session on 2026-12-05: two edits asked
-    (the second talk and the time said as a change from O195; a reflow). Next: the edits, then the owner's run.
+    (the second talk and the time said as a change from O195; a reflow). Two talks were what the owner agreed (O195's
+    note of 2026-12-05, WHY§943), so the README says the one real difference: 12 s a talk, about 17 minutes in the
+    game. Sent to the owner on 2026-12-05 (engine feat/lodestar bf99dd3, docs e060e7a; the package rebuilt for its
+    README alone). The bits table's tie (`bits = "NAME"`) comes with round 27. Next: the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
