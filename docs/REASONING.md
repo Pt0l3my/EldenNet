@@ -1068,6 +1068,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1043 | 2026-12-05 | The unlock golden per character: the sparsest state in full, each other state as its difference from it | METHOD | #lore #tests |
 | 1044 | 2026-12-05 | A character with no profile yet can be tried as derived, in a scratch layer | METHOD | #lore #knowledge #0009 |
 | 1045 | 2026-12-05 | An entry's audience is read from the side of those who live with the thing, not only of those who tell of it | FACT | #lore #knowledge |
+| 1046 | 2026-12-05 | A base stage's `where` is read as "You are …": it is written in the second person | FACT | #personas #prompts |
 
 ## Entries
 
@@ -14739,3 +14740,12 @@ WHY§883, WHY§885, S11.2.de
   is said to lie were hearsay even to the lake.
 - Corrected in content alone (40085f9): five shipped characters' lines move, no line a hand link gave is lost, and no
   pick case or eval prompt moves.
+### 1046. A base stage's `where` is read as "You are …": it is written in the second person
+`2026-12-05` · FACT · `#personas` `#prompts` · refs: WHY§982, WHY§1042, engine c56a01f8
+- Block 7 renders `You are {{ stage.where }}.` (prompts/dialogue/07_knowledge.j2). Four shipped base stages had a
+  third-person `where` (Bernahl's, Edgar's, Hewg's and Kalé's two, with the C11 copy), so the character read "You are
+  in his shack..." of itself. Found by the agent drafting sheet P7's eight personas.
+- Fixed in c56a01f8: "in your shack on the storm-hill", "at your post at the castle", "at your forge in the hold",
+  "...beside your pack". The three pilot prompt goldens moved with them; the eight drafts already read right.
+- Later, if it recurs: the persona lint could refuse his, her or their in a `where`. Not built: a phrase such as "at
+  the anvil by the road" is right as it is, and four characters of 25 shipped do not yet ask for a rule.

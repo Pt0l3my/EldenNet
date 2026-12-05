@@ -3294,7 +3294,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The knowledge base is S14.1.e to j's (audit of 2026-12-05): proposal 0006's steps 1 and 2 done, 0008 done, 0009 and
     0010 under way. Left here: the verified flag catalogue (with d) and the full lexicon.
 - b Five more personas (twenty-three drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
-  - refs: O10, O30, MEM§12, O196, O203, WHY§1044
+  - refs: O10, O30, MEM§12, O196, O203, WHY§1044, WHY§1046
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
     of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
@@ -3334,6 +3334,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the tag words `carian` and `academy` in the type catalogue's [tags]; O203 (a country known only as told) open.
     The pilot's review is Lore's too since O194's restatement of 2026-12-05, not the owner's (S11.3.c) (audit of
     2026-12-05).
+    The eight were drafted the same day from Lore's notes with P7's tables and sent to Lore for the field-by-field
+    reading; they land when its sheet names them, as KN10 refuses a pending review. Drafting found four shipped base
+    stages with `where` in the third person, which block 7 reads as "You are ...": fixed (c56a01f8, WHY§1046).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
