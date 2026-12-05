@@ -1,0 +1,30 @@
+# The library: figures / carian (proposal 0006 §3; B10, the queen's house by name). Our own words, written from the
+# research note docs/authoring/lore/figures/carian.md and never from the game's text. What others hold of the queen of
+# the lake's academy, by plain name (O196). Everything here is spoiler 1 and waits until the journey is under way (one
+# Great Rune held); what broke her, and her children, are spoiler 2 and are not here. Reviewed by Lore, as the owner
+# delegated (O194).
+schema = 1
+
+# The queen of the lake, before and after the news of her fall: a reader gets the later version only when it has that
+# news.
+[[entry]]
+id      = "lore.figures.carian.rennala"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["rennala", "queen of the academy", "queen of the lake", "carian"]
+see     = ["lore.places.liurnia.lake_country", "lore.peoples.sorcerers.academy_folk"]
+src     = ["lore-note:figures.carian.rennala"]
+lexicon = ["Rennala"]
+content = "base"
+drafted = "assisted"
+review  = "B10-the-queens-house"
+
+  [[entry.part]]
+  id      = "queen"
+  topics  = ["rennala"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Rennala is the queen who keeps to the great library of the lake's academy."
+    [[entry.part.version]]
+    when    = ["world('queen_fallen')"]
+    text    = "Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall."
