@@ -378,6 +378,10 @@ struct SituationEvent {
   std::string subject;      // "player", "persona:<id>" or "card:<index>/<variant>", as the store's rows; empty: none
   std::string object;       // as `subject`
   std::uint32_t place = 0;  // the event's PlaceName row; 0 when none was read
+  // A boss fight begun or ended (BossFightStarted, BossFightEnded): the name id each boss bar shows (augur's BossRef),
+  // up to three in the bars' order, a bar whose name was not read left out; empty for every other kind.
+  std::vector<std::int32_t> bosses;
+  std::string outcome;      // a fight ended: augur's word, "Victory", "Death" or "Left"; empty otherwise
 
   friend bool operator==(const SituationEvent&, const SituationEvent&) = default;
 };
