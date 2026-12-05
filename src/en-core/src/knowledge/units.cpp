@@ -32,16 +32,16 @@ constexpr std::size_t kNewsChars = 160;
 // ---- The schemas (0006 §3.2, §4.1) ----
 // A text's own cap depends on its segment's block, so the specs hold the widest and the reader the rest.
 
-constexpr std::array<Field, 4> kVersion = {
+constexpr std::array<Field, 5> kVersion = {
     required(list("when", 1, kCriteriaMax, 0, 400)), integer("spoiler", 0, 3), required(text("text")),
-    list("lexicon", 0, 8, 0, 32)};
+    list("lexicon", 0, 8, 0, 32), text("inside")};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 10> kLorePart = {
+constexpr std::array<Field, 11> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
     boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
-    list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64)};
+    list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64),      text("inside")};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -51,7 +51,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 17> kEntry = {
+constexpr std::array<Field, 18> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -68,6 +68,7 @@ constexpr std::array<Field, 17> kEntry = {
     choice("drafted", kDraftedNames),
     text("review", 0, 64),
     text("text"),
+    text("inside"),
     tables("part", 1, kPartsMax, &kLorePartSpec),
 };
 constexpr Spec kEntrySpec{kEntry};
@@ -139,16 +140,34 @@ struct Reader {
 
   void error(std::size_t line, const std::string& where, const char* what) { errors.add(file, line, where + ": " + what); }
 
-  void check_text(const toml::table& t, const std::string& where, TextCap cap) {
-    const toml::node* n = t.get("text");
+  void check_text(const toml::table& t, const std::string& where, TextCap cap, const char* key = "text") {
+    const toml::node* n = t.get(key);
     if (n == nullptr) return;
-    const std::string s = t["text"].value_or(std::string());
+    const std::string s = t[key].value_or(std::string());
     if (cap.chars != 0 && chars_of(s) > cap.chars) {
-      errors.add(file, line_of(*n), where + ".text: is longer than " + std::to_string(cap.chars) + " characters");
+      errors.add(file, line_of(*n), where + "." + key + ": is longer than " + std::to_string(cap.chars) + " characters");
     }
     if (cap.words != 0 && words_of(s) > cap.words) {
-      errors.add(file, line_of(*n), where + ".text: is longer than " + std::to_string(cap.words) + " words");
+      errors.add(file, line_of(*n), where + "." + key + ": is longer than " + std::to_string(cap.words) + " words");
     }
+  }
+
+  // A text's `inside` (proposal 0009 §2.3): the library's alone, beside the text it is the inside of, under its cap.
+  std::string inside_at(const toml::table& t, const std::string& where, TextCap cap, bool lore, bool has_text) {
+    const toml::node* n = t.get("inside");
+    if (n == nullptr) return {};
+    if (!lore) {
+      errors.add(file, line_of(*n), where + ".inside: only a text of the library has one");
+      return {};
+    }
+    if (!has_text) {
+      errors.add(file, line_of(*n), where + ".inside: stands beside the text it is the inside of");
+      return {};
+    }
+    check_text(t, where, cap, "inside");
+    std::string s = t["inside"].value_or(std::string());
+    if (s.empty()) errors.add(file, line_of(*n), where + ".inside: is empty");
+    return s;
   }
 
   // An entry's or a part's `audience` (proposal 0009 §2.2), each selector parsed.
@@ -181,7 +200,8 @@ struct Reader {
   }
 
   // A part's table: one text or its versions, each level's spoiler at least its parent's.
-  KnPart part(const toml::table& t, const std::string& where, std::uint8_t parent_spoiler, TextCap cap, bool may_link) {
+  KnPart part(const toml::table& t, const std::string& where, std::uint8_t parent_spoiler, TextCap cap, bool may_link,
+              bool lore = false) {
     KnPart p;
     p.id = t["id"].value_or(std::string());
     p.when = read_when(t);
@@ -215,6 +235,8 @@ struct Reader {
       v.at = where;
       p.versions.push_back(std::move(v));
     }
+    const std::string inside = inside_at(t, where, cap, lore, has_text);
+    if (has_text) p.versions.back().inside = inside;
     if (versions != nullptr) {
       p.versioned = true;
       for (std::size_t i = 0; i < versions->size(); ++i) {
@@ -224,6 +246,7 @@ struct Reader {
         v.when = read_when(vt);
         v.spoiler = spoiler_at(vt, p.spoiler);
         v.text = vt["text"].value_or(std::string());
+        v.inside = inside_at(vt, vat, cap, lore, true);
         v.lexicon = strings_at(vt, "lexicon");
         v.line = line_of(vt);
         v.at = vat;
@@ -236,7 +259,7 @@ struct Reader {
   }
 
   // The parent's own `text`, as its first part.
-  KnPart base(const toml::table& t, const std::string& where, std::uint8_t spoiler, TextCap cap) {
+  KnPart base(const toml::table& t, const std::string& where, std::uint8_t spoiler, TextCap cap, bool lore = false) {
     check_text(t, where, cap);
     KnPart p;
     p.id = "base";
@@ -250,6 +273,7 @@ struct Reader {
     v.when.line = p.line;
     v.spoiler = spoiler;
     v.text = t["text"].value_or(std::string());
+    v.inside = inside_at(t, where, cap, lore, true);
     v.line = p.line;
     v.at = where;
     p.versions.push_back(std::move(v));
@@ -257,13 +281,17 @@ struct Reader {
   }
 
   void parts_of(const toml::table& t, const std::string& where, std::uint8_t spoiler, TextCap cap, bool may_link,
-                std::vector<KnPart>& out) {
-    if (t.contains("text")) out.push_back(base(t, where, spoiler, cap));
+                std::vector<KnPart>& out, bool lore = false) {
+    if (t.contains("text")) {
+      out.push_back(base(t, where, spoiler, cap, lore));
+    } else if (lore) {
+      (void)inside_at(t, where, cap, true, false);  // an entry's `inside` with no text of its own
+    }
     if (const toml::array* parts = t["part"].as_array()) {
       std::set<std::string> ids;
       for (std::size_t i = 0; i < parts->size(); ++i) {
         const std::string pat = where + "." + at_index("part", i);
-        KnPart p = part(*parts->get(i)->as_table(), pat, spoiler, cap, may_link);
+        KnPart p = part(*parts->get(i)->as_table(), pat, spoiler, cap, may_link, lore);
         if (!ids.insert(p.id).second) error(p.line, pat + ".id", "is not unique in its parent");
         out.push_back(std::move(p));
       }
@@ -317,7 +345,7 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     if (f.origin == ContentOrigin::Shipped && (!et.contains("drafted") || !et.contains("review"))) {
       r.error(e.line, where, "a shipped entry records how it was drafted and its review (PL12)");
     }
-    r.parts_of(et, where, e.spoiler, TextCap{0, kKnownTextChars}, false, e.parts);
+    r.parts_of(et, where, e.spoiler, TextCap{0, kKnownTextChars}, false, e.parts, true);
     if (e.parts.empty()) r.error(e.line, where, "needs a text or its parts");
     out.entries.push_back(std::move(e));
   }

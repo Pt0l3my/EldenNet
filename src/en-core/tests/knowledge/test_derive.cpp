@@ -395,3 +395,88 @@ TEST_CASE("0009: an audience selector, parsed") {
   CHECK(!parse_audience("tie:lore.figures.strangers.waiting_stranger#base").has_value());
   CHECK(!parse_audience("kind:").has_value());
 }
+
+TEST_CASE("0009: a text's `inside` is given to one who is in the thing, and to no one else") {
+  const std::string base = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+  const std::string base_inside = "You keep the gate of the stone bridge, and its toll is yours to ask.";
+  const std::string later = "    text    = \"No one of the castle keeps the bridge's watch any longer.\"\n";
+  const std::string later_inside = "You keep the bridge's watch alone now.";
+  const std::string bridge_file = "knowledge/lore/things/test_bridge.toml";
+  const std::string bridge = "lore.things.test_bridge.toll_bridge";
+  const auto with_inside = [&](std::vector<ContentFile>& files) {
+    swap_text(files, bridge_file, base, base + "inside  = \"" + base_inside + "\"\n");
+    swap_text(files, bridge_file, later, later + "    inside  = \"" + later_inside + "\"\n");
+  };
+  // The keeper's tie, from inside: it opens at the lake queen's fall.
+  std::string keeper = kWarden;
+  const std::string from = "when = [\"knows('castle_fallen')\"]";
+  REQUIRE(keeper.find(from) != std::string::npos);
+  keeper.replace(keeper.find(from), from.size(), "when = [\"boss('rennala')\"]\ninside = true");
+
+  SUBCASE("by an involvement from inside") {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      with_inside(files);
+      derived(files, keeper);
+    });
+    const std::vector<OpenUnit> open = open_at(w, "two_runes");
+    const OpenUnit* own = find(open, bridge);
+    REQUIRE(own != nullptr);
+    CHECK(own->text == base_inside);
+    CHECK(own->inside);
+    // A version has its own: the one that holds now gives its inside; the first, which has none, would give its text.
+    const OpenUnit* watch = find(open, bridge + "#watch");
+    REQUIRE(watch != nullptr);
+    CHECK(watch->version == 1);
+    CHECK(watch->text == later_inside);
+    CHECK(watch->inside);
+    // The text by id, for the memory job's context line, is the one the character was given.
+    CHECK(w.knowledge.unit_text("test_tollwarden", bridge, -1) == base_inside);
+    CHECK(w.knowledge.unit_text("test_tollwarden", bridge + "#watch", 1) == later_inside);
+    CHECK(w.knowledge.unit_text("test_tollwarden", bridge + "#watch", 0) == "Men of the castle keep the watch on the bridge.");
+    CHECK(w.knowledge.unit_text("test_stake", bridge, -1) != base_inside);
+    // Told from inside, it goes before the library's lines at an equal score, as the character's own text does.
+    const FlagState fs = units_state(w, "two_runes");
+    const std::vector<std::string> said = {"What is the toll?"};
+    TurnTalk talk;
+    talk.player = said;
+    const std::vector<KnowledgeLine> lines =
+        w.knowledge.knowledge_lines(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), talk);
+    std::vector<std::string> chosen;
+    for (const KnowledgeLine& l : lines) {
+      if (l.topic && l.score == 4) chosen.push_back(l.id);
+    }
+    REQUIRE(chosen.size() >= 2);
+    CHECK(chosen[0] == bridge);
+    CHECK(lines[1].text == base_inside);
+  }
+  SUBCASE("by any other way, the text as others know it") {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      with_inside(files);
+      derived(files);  // his tie is no involvement from inside, and his kind gives him the bridge
+    });
+    for (const char* state : {"fresh", "two_runes"}) {
+      CAPTURE(state);
+      const std::vector<OpenUnit> open = open_at(w, state);
+      const OpenUnit* own = find(open, bridge);
+      REQUIRE(own != nullptr);
+      CHECK(own->text == "A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.");
+      CHECK(!own->inside);
+    }
+    CHECK(w.knowledge.unit_text("test_tollwarden", bridge, -1) != base_inside);
+  }
+  SUBCASE("it stands beside a text of the library, under the text's cap") {
+    const auto errors = [&](const std::string& path, const std::string& at, const std::string& more) {
+      return units_errors([&](std::vector<ContentFile>& files) { swap_text(files, path, at, at + more); });
+    };
+    CHECK(any_has(errors(bridge_file, "  id      = \"repairs\"\n", "  inside  = \"You mend it.\"\n"),
+                  "entry[0].part[1].inside: stands beside the text it is the inside of"));
+    CHECK(any_has(errors(bridge_file, base, "inside  = \"\"\n"), "entry[0].inside: is empty"));
+    CHECK(any_has(errors(bridge_file, base, "inside  = \"You " + std::string(300, 'a') + "\"\n"),
+                  "entry[0].inside: is longer than 300 characters"));
+    CHECK(any_has(errors("knowledge/npcs/test_tollwarden.toml",
+                         "text      = \"The toll at the bridge is two coins for a traveller and four for a cart.\"\n",
+                         "inside    = \"You take the toll.\"\n"),
+                  "inside"));
+  }
+}
+

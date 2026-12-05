@@ -257,6 +257,16 @@ TEST_CASE("KN7: at most four always units open at a state, and the open self uni
 
 TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal; no banned word") {
   const std::string ford = "where the gully's bank fell in";
+  SUBCASE("a library text's `inside` speaks to the one inside, and is linted as a text is (proposal 0009)") {
+    const std::string base = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+    const std::vector<std::string> told = lint_with({{kBridge, base, base + "inside  = \"You keep its gate, and the toll is yours.\"\n"}});
+    CHECK_FALSE_MESSAGE(finds(told, {"KN8"}), joined(told));
+    const std::vector<std::string> flat = lint_with({{kBridge, base, base + "inside  = \"The keeper holds its gate.\"\n"}});
+    CHECK_MESSAGE(finds(flat, {"KN8 error", "entry[0].inside: speaks to the one inside, in the second person"}), joined(flat));
+    const std::vector<std::string> named = lint_with({{kBridge, base, base + "inside  = \"You keep the Harrow gate.\"\n"}});
+    CHECK_MESSAGE(finds(named, {"KN8 error", "entry[0].inside: a capitalised word is in neither its lexicon nor the public one"}),
+                  joined(named));
+  }
   SUBCASE("a capitalised word needs its lexicon, or the public one") {
     const std::vector<std::string> found = lint_with({{kBridge, ford, "where the Harrow bank fell in"}});
     CHECK_MESSAGE(finds(found, {"KN8 error", "entry[1].text: a capitalised word is in neither its lexicon nor the public one"}),

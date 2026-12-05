@@ -347,6 +347,7 @@ struct OpenUnit {
   std::vector<std::string> lexicon;
   bool ephemeral = false;
   bool library = false;                // a linked unit
+  bool inside = false;                 // a library unit given by its `inside` text: the speaker is in the thing
   std::vector<std::string> subjects;   // a library unit: what it is about (proposal 0010 §2.1): its entry's id, a
                                        // place's region, a figure's profile, and its entry's and its part's keys
   std::vector<std::string> related;    // a library unit: the entries its entry's `see` names
