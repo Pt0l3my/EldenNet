@@ -20,3 +20,17 @@ text    = "Great crabs lie under the mud of lakes and shallows, and seize whoeve
   id      = "octopus"
   topics  = ["octopus", "beach", "sea cave"]
   text    = "Fat land octopuses lie on the beaches and in sea caves, slow until something comes near."
+
+# B16 (the lake country from within): the lake's own hunter. It waits until the journey is under way (one Great Rune
+# held). Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.beasts.shore_and_marsh.lobsters"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["lobster", "great lobster", "jet of water", "lake beasts"]
+see     = ["lore.beasts.shore_and_marsh.shallows", "lore.places.liurnia.shallows"]
+src     = ["lore-note:beasts.shore_and_marsh.lobsters"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water."
