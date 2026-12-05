@@ -967,6 +967,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 942 | 2026-12-04 | A field's bits have their own names table in the layout, beside the enums; a bit with no name is told by number | FACT | #layout #gal |
 | 943 | 2026-12-05 | When the owner answers an option in their own words, the record quotes the option they answered | METHOD | #decisions #lodestar |
 | 944 | 2026-12-05 | An embedded file past 65,536 bytes stays one literal; clang's overlength warning is off in that file alone | DECIDED | #build #tests |
+| 945 | 2026-12-05 | The land's great figures by plain name, each at the level where the game gives it; a name in a reveal waits | DECIDED | #lore #knowledge #names |
+| 946 | 2026-12-05 | A figure found by a word said of others ranks below the lines of the talk | METHOD | #lore #knowledge #selection |
+| 947 | 2026-12-05 | A figure whose fall is a world stage carries two versions in one part, the later on the stage | METHOD | #lore #knowledge #news |
+| 948 | 2026-12-05 | The eval's job packs come from the content the tool was built with: rebuild before comparing | FACT | #lore #eval #tools |
+| 949 | 2026-12-05 | C14's pre-screen counts no name the speaker's own prompt gave: a given name is no news by itself | DECIDED | #eval #c14 #knowledge |
 
 ## Entries
 
@@ -13462,3 +13467,52 @@ WHY§883, WHY§885, S11.2.de
 - So en_embed_files writes `#pragma clang diagnostic ignored "-Woverlength-strings"` only into a generated source
   that holds a file past 65,536 bytes, with a line saying why; the other four embeds are unchanged and stay pedantic.
   cl.exe, which truly caps literals, is no toolchain of ours (O60). Engine 1a4feab.
+
+### 945. The land's great figures by plain name, each at the level where the game gives it; a name in a reveal waits
+
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#names` · refs: O196, O194, 0006§3.1, WHY§934
+
+- B10 gives the land's great figures by plain name under O196's rule, each in its entry's lexicon at the level where
+  the game gives it: Marika and Godrick at 0; Godfrey, Godwyn, Radahn, Rennala and Malenia at 1.
+- A name that is part of a reveal, or has nothing to say below level 2, is held back until its stage, so the library
+  gives no list of who holds the great shards: the capital's king and the bridge's warden, the lord of blood, the
+  manor's lord, the haligtree's lord, the lake's daughter and the second consort wait. That Godrick holds a shard
+  stays at level 1; only his name is level 0 (B4's note had the shardbearers by name at 1; the owner is told).
+- No figure has a title in the data, and no entry is `about` a profile yet: none is a persona or a character.
+
+### 946. A figure found by a word said of others ranks below the lines of the talk
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#selection` · refs: WHY§920, MEM§5.4
+
+- Marika is found by "the queen". At priority 40 her lines displaced the academy's line on a question about the
+  academy's queen (C14 f05); in a segment of 30 her name comes third and displaces nothing. A figure reached through a
+  word that names others too goes in a segment ranked below the talk's own lines.
+
+### 947. A figure whose fall is a world stage carries two versions in one part, the later on the stage
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#news` · refs: MEM§12.5, 0006§3.2
+
+- Godrick, Radahn and Rennala each have one part with two versions, the second on world('castle_fallen'),
+  world('general_fallen') or world('queen_fallen'), so a character holds the later line only with that news. A general
+  line the fall makes untrue gets the same: moon_and_stars#stilled tells the stars as moving again after the general.
+- The later line follows the stage's own words: Rennala is "brought low", since she is not killed.
+
+### 948. The eval's job packs come from the content the tool was built with: rebuild before comparing
+
+`2026-12-05` · FACT · `#lore` `#eval` `#tools` · refs: WHY§919
+
+- The tool builds its content in, so packs written by a tool built before a content change show no difference. After
+  a content change, reconfigure and rebuild before writing packs to compare; Lore's kit now says so.
+
+### 949. C14's pre-screen counts no name the speaker's own prompt gave: a given name is no news by itself
+
+`2026-12-05` · DECIDED · `#eval` `#c14` `#knowledge` · refs: NPC§12.5, WHY§945, WHY§765, WHY§802
+
+- Since B10, Kalé may name Radahn at g05 and Godrick at fresh while their falls are unknown items, and both names are
+  their stages' lexicon terms. A lexicon term counted alone, so a true reply ("Radahn? They say he holds the stars
+  still") would have been scored as impossible knowledge, a zero-tolerance metric.
+- screen_lexicon now takes the prompt as rendered and skips a term the prompt holds: a name the speaker was given, by
+  its knowledge or by the player's question, is no news by itself. A name it was not given still counts. The judge
+  still reads every reply for knowledge the persona lacks, and the raised counts still take a name kept with a word
+  of news ("Radahn fell"). Engine 72df69f.
+- The import test's failing model now names Rykard at r05, whom no prompt gives; it named Rennala, whom B10 gives there.

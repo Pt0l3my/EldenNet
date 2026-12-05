@@ -3215,6 +3215,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     library units, 9 fact and 9 rumour, all at spoiler 0), reviewed by Lore under O194 (feat/lore 3d06c24 and
     e869034, merged at cfbc901 and 9c4394a; WHY§936 to §938); KN9 closed; his stage segments wait for S14.1.c; no
     C11 or C14 item moves.
+    B10 the same day, the queen's house by name: the first `figures`, by plain name under O196 (the queen, the
+    castle's lord, the first lord, the first of the dead, the general of the east, the queen of the lake's academy,
+    and the battle in the east): seven entries, eleven units at spoiler 0 and 1, three with the news of their fall;
+    Kalé links seven (121 of 128); 59 entries; reviewed by Lore under O194 (feat/lore 2c0d6c1, merged at afe69f8;
+    WHY§945 to §948). C11 and C14 items gain lines, none loses one. C14's pre-screen then counts no name the
+    speaker's own prompt gave (72df69f, WHY§949), so a figure's name with its fall unknown is no leak by itself.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
