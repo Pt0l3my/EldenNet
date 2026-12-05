@@ -1224,6 +1224,11 @@ text, the extra lines trimmed by block 7's 280 tokens, which is now the bound (t
 (`TurnTalk::since`; the cue's item already does); a fight's bosses, with the engine's fight events and S6's ids;
 the speaker's own road, with the stage tracks; the site, with S2.
 
+**A text's `inside` (0009 §2.3), built the same day.** Beside any text of the library an `inside` tells the same
+thing to one who is in it, in the second person; a line held by a tie from inside gives it, and the pick puts it
+before the library's lines as it does a character's own text. This was the deriver's last unbuilt part. No shipped
+entry carries one yet: they are written with the first group of the switch that needs one (the smith's people, a
+sworn service), and none shows until its stage track opens its tie.
+
 **Next:** the switch to derived knowledge (P6), group by group, once the persona schema carries `[belongs]` and
 `misbegotten` is a race.
-

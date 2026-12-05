@@ -108,9 +108,10 @@ give" shouldn't be a thing. So there is no hand link, no exception list and no r
 
 - **What is shared from inside is an entry too.** An oath, an errand, a people seen from within: each is an entry
   of the library about that bond, affair or people, and it reaches every character it is about through the
-  involvement its profile declares. An entry may carry, beside its text as others know it, an `inside` text for
-  those who are in it, in the second person (not built yet: until it is, a tie from inside that opens gives the
-  entry's text as it stands, and every such tie in the shipped content waits behind `false`).
+  involvement its profile declares. A text of the library may carry, beside it as others know it, an `inside` for
+  those who are in it, in the second person: one who holds the line by a tie from inside is given the `inside`
+  where there is one, and the text as it stands where there is none. Every such tie in the shipped content waits
+  behind `false` until its stage track exists, so no shipped `inside` shows yet.
 - **What is one character's alone stays in its own file,** which now holds only that: its `self` lines, its news
   ties and the lines behind what it remembers of the Tarnished (0008, whose "own file only" rule stands). These
   are the entries about that character, reached by the plainest rule there is: they are its own. The file links
@@ -186,7 +187,7 @@ many units are open at once at each fixture state.
 
 - **The knowledge model (the knowledge session, on `feat/lore`):** `[belongs]`, `audience` and `inside`, the
   kinds and the regions' neighbours (`knowledge/audience.toml`), the deriver in `Knowledge::build`, lints, the
-  golden, `explain`, and tests. Three slices are built (all but the entries' `inside` texts). On a trial copy of
+  golden, `explain`, and tests. All of it is built, the texts' `inside` last. On a trial copy of
   the shipped content, with every entry's audience written from "who in the land knows this without being told",
   the twenty-four characters keep every line they hold today; review sheet P6 holds the trial.
 - **The engine (the Engine session):** `[belongs]` in the persona file's schema (the owner: "part of their
