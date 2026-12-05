@@ -1052,6 +1052,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1027 | 2026-12-05 | The since-line's items reach the pick: C14 7 of 46 prompts gain a line, C11 none | FACT | #knowledge #pick #engine #c11 #c14 |
 | 1028 | 2026-12-05 | A keepsake's schema-bound fields were designed but never built; O202's keys come with them | FACT | #memory #engine #knowledge #roadmap |
 | 1029 | 2026-12-05 | A library text's `inside` sits beside its text, not as a version or a second entry | METHOD | #knowledge #derive #lore |
+| 1030 | 2026-12-05 | Block 7 measured under the pick: never over 280 tokens, but the trim cuts topic lines in nearly half of C14's prompts | FACT | #knowledge #prompt #eval #lore |
 
 ## Entries
 
@@ -14572,3 +14573,16 @@ WHY§883, WHY§885, S11.2.de
   such a line with the character's own text, before the library's at an equal score. No shipped entry carries one
   yet and every shipped tie from inside waits behind `false`, so no prompt, golden or job pack moves. Merged at
   521104f; GCC 59 of 59, en_core_tests 457 of 457 under MinGW and clang-cl, the unlock golden agrees.
+
+### 1030. Block 7 measured under the pick: never over 280 tokens, but the trim cuts topic lines in nearly half of C14's prompts
+`2026-12-05` · FACT · `#knowledge` `#prompt` `#eval` `#lore` · refs: MEM §5.4, proposal 0010 §2.4, NPC §7.3, WHY§1023, engine ff95e43
+- How: a probe jobpack now prints block 7's measure over its prompts. The eval's tap renders each prompt through its
+  report and notes block 7's estimate, the knowledge lines the context gave and the topic lines the trim cut.
+- C11 (40 prompts with arms): 198 tokens on average, at most 259; at most 10 lines given, 3.5 kept on average, 3 at
+  fewest; the trim cut topic lines in 6 prompts (24 lines). C14 (46): 230 on average, at most 278 (g09); 4.1 lines
+  kept on average; the trim cut in 22 prompts (99 lines), about 4.5 lines each. No prompt passed 280.
+- So where the talk and the situation touch much, `knowledge.lines` (10) is not the room that binds: the 280 tokens
+  are, and the trim takes the weakest of the pick's lines, the last first. Every item a C14 probe asks about still
+  shows (the build checks it), so nothing probed is lost. Kalé's two standing library lines take room in every prompt
+  until Lore's group C makes them picked lines. Measured again after group C, before any change to the cap or the
+  count; the choice between them is the pick's (Lore's), and the cap's sum stays within the hard cap.

@@ -3582,6 +3582,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     0009's deriver complete on feat/lore (67a5276, merged at 521104f; WHY§1029): the texts' `inside` built, a
     library text told in the second person to one who holds the line from inside. Its two conditions, [belongs] and
     the race word, landed before it (74e85a9), so the switch waits only on Lore's groups A, B and C, Kalé last.
+    Block 7 measured the same day (engine ff95e43, WHY§1030): never over 280 tokens (C14 230 on average, at most
+    278), but the trim cuts topic lines in 22 of C14's 46 prompts and 6 of C11's 40; measured again after group C.
 - k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [next]
   - needs: j
   - refs: O202, MEM§2.3, MEM§4.5, WHY§1014
