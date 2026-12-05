@@ -1051,6 +1051,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1026 | 2026-12-05 | The pick on the pilot's packs: C11 0 of 40 moved, C14 1 of 46; block 7's 280 tokens now bound the lines | FACT | #knowledge #pick #lore #c11 #c14 |
 | 1027 | 2026-12-05 | The since-line's items reach the pick: C14 7 of 46 prompts gain a line, C11 none | FACT | #knowledge #pick #engine #c11 #c14 |
 | 1028 | 2026-12-05 | A keepsake's schema-bound fields were designed but never built; O202's keys come with them | FACT | #memory #engine #knowledge #roadmap |
+| 1029 | 2026-12-05 | A library text's `inside` sits beside its text, not as a version or a second entry | METHOD | #knowledge #derive #lore |
 
 ## Entries
 
@@ -14557,3 +14558,17 @@ WHY§883, WHY§885, S11.2.de
   actors and place; a context line (C) from the shown unit's `subjects` or the world item's key.
 - The split, by proposal 0010 §2.3: the knowledge model maps ids and talk to keys (Lore's); the job's schema, its
   validation, the stored lines and the journal are the Engine session's. Nothing reads `keys` in v1.
+
+### 1029. A library text's `inside` sits beside its text, not as a version or a second entry
+`2026-12-05` · METHOD · `#knowledge` `#derive` `#lore` · refs: proposal 0009 §2.3, units.cpp inside_at, feat/lore 67a5276
+- Lore's draft, as written: a library text's `inside` sits beside the text it is the inside of, on the same table,
+  and not as a version or a second entry. The criteria, spoiler level and review of the line stay one, so the inside
+  text can open nothing the outside text does not, and a character moved in or out of a tie changes which face it is
+  given and nothing else.
+- KN8 asks it for the second person, which is what marks it as told to the one inside; the outside text stays
+  impersonal as before. The test: "0009: a text's `inside` is given to one who is in the thing, and to no one else".
+- Built: OpenUnit and Segment gain `bool inside`, KnVersion gains `inside`; unit_text gives the inside text to an NPC
+  holding the line from inside, so the memory job's context line reads what the character was given; the pick orders
+  such a line with the character's own text, before the library's at an equal score. No shipped entry carries one
+  yet and every shipped tie from inside waits behind `false`, so no prompt, golden or job pack moves. Merged at
+  521104f; GCC 59 of 59, en_core_tests 457 of 457 under MinGW and clang-cl, the unlock golden agrees.

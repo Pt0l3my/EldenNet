@@ -3579,6 +3579,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     tests/knowledge/golden/pick.txt. The since-line's items are passed by the engine since the same day (64804bd;
     in C14 7 of 46 prompts change, in C11 none; WHY§1027). Waiting: a fight's bosses (S6), the speaker's own road
     (S14.1.c), the site (S2); block 7's budget to re-measure.
+    0009's deriver complete on feat/lore (67a5276, merged at 521104f; WHY§1029): the texts' `inside` built, a
+    library text told in the second person to one who holds the line from inside. Its two conditions, [belongs] and
+    the race word, landed before it (74e85a9), so the switch waits only on Lore's groups A, B and C, Kalé last.
 - k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [next]
   - needs: j
   - refs: O202, MEM§2.3, MEM§4.5, WHY§1014
@@ -3594,6 +3597,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - needs: S9.2.c, c
   - refs: DESIGN§7.8
   - gives: needs c, not S13.2.g, since O163 moved the roster index and the first captures here (audit of 2026-12-05).
+    Bosses' name ids (2026-12-05): identity binds none yet (one NpcParam row has an expect_name_id, none is a boss's),
+    so the knowledge's table from a bar's name id to a boss key, Lore's, is the one list; a boss's persona row, when
+    it comes, is checked against it by a lint rather than written twice.
 - b The roster index, once the census has run
   - needs: S9.2.a, S13.2.e
   - refs: DESIGN§7.8, O163
