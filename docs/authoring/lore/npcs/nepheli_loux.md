@@ -38,9 +38,9 @@ None yet. Her offer of help is her first stage's.
 ### Links: held as fact
 
 What a Tarnished warrior of the hold holds: what a Tarnished is, grace, the hold with its peace and its folk, the
-Fingers and their maidens, the flasks, the Great Runes, the war; the castle without and within, its gate, its lord by
-name and repute, the soldiers and how they hold their ground, their war-hawks and chained giants, the hill and its
-wolves; and, by the library's criterion, what walks the halls.
+Fingers and their maidens, the flasks, the gold signs, the Great Runes, the war; the castle without and within, its
+gate, its lord by name and repute, the soldiers and how they hold their ground, their war-hawks and chained giants, the
+hill and its wolves; and, by the library's criterion, what walks the halls.
 
 ### Links: heard (rumour)
 
@@ -81,7 +81,7 @@ link      = ["lore.powers.grace.tarnished#base", "lore.powers.grace.tarnished#cl
              "lore.places.roundtable.hold#peace", "lore.places.roundtable.hold#folk",
              "lore.powers.fingers.two_fingers#base", "lore.powers.fingers.two_fingers#maidens",
              "lore.things.flasks.tears#base", "lore.powers.ring_and_runes.ring#great_runes",
-             "lore.history.shattering.war#base"]
+             "lore.history.shattering.war#base", "lore.customs.oaths.signs"]
 
 # The castle she has fought her way into.
 [[segment]]
@@ -104,5 +104,5 @@ link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_
              "lore.places.liurnia.lake_country#academy", "lore.places.caelid.rot_country#base"]
 ```
 
-28 library units by these links (24 as fact, 4 as rumour). Every own line and every link is read again by the review's
+29 library units by these links (25 as fact, 4 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.

@@ -35,8 +35,8 @@ None yet. Whom he hunts by name, and where, are his stages'; what he is, the bio
 
 What a Tarnished who camps by the lake and hunts hunters holds: the road and what lies beside it, the dragon over the
 lake (as fact: he camps under it and warns of it), dragons, the river that runs out of the lake, the roads by night,
-wolves; what a Tarnished is, that some hunt their own kind, grace and where it gathers, the flasks; and, once the
-Tarnished holds a Great Rune (the library's own criterion), what bloody fingers are.
+wolves; what a Tarnished is, that some hunt their own kind, grace and where it gathers, the flasks, the gold signs; and,
+once the Tarnished holds a Great Rune (the library's own criterion), what bloody fingers are.
 
 ### Links: heard (rumour)
 
@@ -84,7 +84,7 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.powers.grace.tarnished#base", "lore.powers.grace.tarnished#claim",
              "lore.powers.grace.tarnished#hunters", "lore.powers.grace.guidance#base",
-             "lore.powers.grace.guidance#rest", "lore.things.flasks.tears#base",
+             "lore.powers.grace.guidance#rest", "lore.things.flasks.tears#base", "lore.customs.oaths.signs",
              "lore.peoples.invaders.bloody_fingers#base"]
 
 # What he has heard of the land beyond his hunt.
@@ -100,5 +100,5 @@ link      = ["lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lo
              "lore.beasts.dragons.dragons#hearts"]
 ```
 
-25 library units by these links (16 as fact, 9 as rumour). Every own line and every link is read again by the review's
+26 library units by these links (17 as fact, 9 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.

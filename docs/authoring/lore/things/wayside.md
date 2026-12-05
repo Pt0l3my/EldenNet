@@ -50,3 +50,12 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Leaves out:** whose tombs they are and what they hold (level 2); how one is brought down.
 - **Test questions:** what the walking buildings are; why the bell tolls.
 - **Lexicon:** none.
+
+### updraughts: the winds that lift a rider (B14, 2026-12-05)
+- **Held to be so:**
+  - [seen] Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
+- **Who would know it, and from when:** riders, from the start; folk of the road by hearsay.
+- **Versions:** none.
+- **Leaves out:** what raises the wind; that only one kind of steed rides it; the stones that stop some of them.
+- **Test questions:** how a rider gets up the cliff.
+- **Lexicon:** none.

@@ -33,17 +33,17 @@ without a track). What changes with the steps is under "Waits".
 
 ### Own lines
 
-None yet. The arts of battle he trades in have no entry in the library (a gap for the next batch: Bernahl teaches them
-too); that something lies below is his first stage's line.
+None yet. That something lies below is his first stage's line. The arts of battle he trades in are the library's
+(`things.crafts.battle_arts`, written with B14 for him and Bernahl), held as fact.
 
 ### Links: held as fact
 
-What a learned sorcerer of the hold holds: sorcery and the stars, the academy, its folk and its name, the lake country;
-the castle without and within and its lord's name; what a Tarnished is, grace, the hold with its peace and its folk, the
-Fingers and their maidens; the war and its wake, the Ring and its Great Runes, the Golden Order; the dead that rise, the
-shades, the rites and their unrest; the queen's name and her children's; and, by the library's criteria at level 1,
-those who live in death, the Order's hunters of them, and the first of the demigods to die with the name of that night
-(general lines: that they are his search is his second stage's).
+What a learned sorcerer of the hold holds: sorcery and the stars, the arts of battle, the academy, its folk and its
+name, the lake country; the castle without and within and its lord's name; what a Tarnished is, grace, the hold with its
+peace and its folk, the Fingers and their maidens, the gold signs; the war, the Ring and its Great Runes, the Golden
+Order; the dead that rise, the shades, the rites and their unrest; the queen's name and her children's; and, by the
+library's criteria at level 1, those who live in death, the Order's hunters of them, and the first of the demigods to
+die with the name of that night (general lines: that they are his search is his second stage's).
 
 ### Links: heard (rumour)
 
@@ -79,7 +79,8 @@ certainty = "fact"
 link      = ["lore.powers.sorcery.glintstone", "lore.powers.moon_and_stars.stars#base",
              "lore.powers.moon_and_stars.stars#moon", "lore.peoples.sorcerers.academy_folk",
              "lore.places.raya_lucaria.academy", "lore.places.liurnia.lake_country#base",
-             "lore.places.liurnia.lake_country#academy", "lore.places.liurnia.lake_country#road"]
+             "lore.places.liurnia.lake_country#academy", "lore.places.liurnia.lake_country#road",
+             "lore.things.crafts.battle_arts"]
 
 # The castle he rests in, and what a Tarnished of the hold knows.
 [[segment]]
@@ -90,7 +91,8 @@ link      = ["lore.places.limgrave.castle#base", "lore.figures.golden_lineage.go
              "lore.places.stormveil.within", "lore.powers.grace.tarnished#base", "lore.powers.grace.tarnished#claim",
              "lore.powers.grace.guidance#base", "lore.powers.grace.guidance#rest", "lore.places.roundtable.hold#base",
              "lore.places.roundtable.hold#peace", "lore.places.roundtable.hold#folk",
-             "lore.powers.fingers.two_fingers#base", "lore.powers.fingers.two_fingers#maidens"]
+             "lore.powers.fingers.two_fingers#base", "lore.powers.fingers.two_fingers#maidens",
+             "lore.customs.oaths.signs"]
 
 # What a scholar holds of the war, the order and the dead.
 [[segment]]
@@ -120,5 +122,5 @@ link      = ["lore.figures.carian.rennala#queen", "lore.places.liurnia.manor", "
              "lore.places.leyndell.capital#base", "lore.powers.spirits.ashes#base"]
 ```
 
-45 library units by these links (40 as fact, 5 as rumour). Every own line and every link is read again by the review's
+47 library units by these links (42 as fact, 5 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.

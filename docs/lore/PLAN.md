@@ -884,3 +884,11 @@ why, what waits for the stage track and for S6, and the draft file itself.
 - **A gap found.** Two of the nine trade in the arts of battle, and the library has no entry for them: the next
   batch's.
 
+## 35. B14: arts and signs (2026-12-05)
+
+The gap part 34 found, filled: the arts of battle (`things/crafts`), the gold signs that call a helper to one fight
+(`customs/oaths`, a new file) and the winds that lift a rider (`things/wayside`), all at spoiler 0. Three entries,
+three units; eighty-five entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B14-arts-and-signs.md`. Kalé
+takes two (127 of 128); nothing moves in the job packs. Four of the nine drafts link the new lines.
+
+From here the library grows by what the drafted files show to be missing, a few lines at a time, as these did.

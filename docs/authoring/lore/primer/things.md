@@ -14,6 +14,8 @@ game's name for an item.
 - [GK s0] Great stone tombs walk the land on legs of their own, tolling a bell. (s2: whose they are and what they
   hold.)
 - [GK s0] Beetles that roll a shining ball flee from travellers and leave something of worth when caught.
+- [GK s0] Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
+  (Added with B14.)
 
 ## flasks
 
@@ -26,3 +28,19 @@ game's name for an item.
 
 - [GK s0] Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is
   spent in the opening.
+
+## crafts
+
+Added with B14 (2026-12-05).
+
+- [F ER04§2.2 s1; GK s0] The arts of battle are taught and traded: a knight teaches them from a shack on the
+  storm-hill, and a sorcerer trades in them in the castle. That such arts exist, can be bought and are set into a
+  weapon is what anyone who carries arms meets (s0); who teaches them where is those characters' own.
+
+## signs
+
+Added with B14 (2026-12-05).
+
+- [GK s0; LIKELY ER04§4.7] A sign of gold left on the ground calls the one who left it to fight at the finder's
+  side, for that one fight. ER04 §4.7 holds that several named characters are met so before a hard fight.
+  (s1: the red signs, and those who come uncalled; they are `peoples.invaders`'.)
