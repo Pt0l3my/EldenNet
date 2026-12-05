@@ -18,3 +18,15 @@ smith is named or placed here.
   use); the smiths of the Hold and of the lake country (questlines); where each tunnel lies.
 - **Test questions:** none that spoil.
 - **Lexicon:** none.
+
+### battle_arts: the arts of battle (B14, 2026-12-05)
+- **Held to be so:**
+  - [GK s0; F ER04§2.2 for who trades in them] The arts of battle are skills of arms that can be bought from those
+    who teach them, and set into a weapon.
+- **Who would know it, and from when:** anyone who carries arms, from the start; those who teach them, as their
+  trade.
+- **Versions:** none.
+- **Leaves out:** the game's name for the thing that carries an art (it stands among the search words only); what
+  is needed to set one; any art by name; who teaches where (questlines: bernahl, rogier).
+- **Test questions:** none that spoil.
+- **Lexicon:** none.

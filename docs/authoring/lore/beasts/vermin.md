@@ -24,3 +24,12 @@ section. Ids are `lore-note:beasts.vermin.<section>`. Everything here is level 0
 - Label and level stand: [GK s0]. If the owner's data or a run in game shows the singers only in later regions,
   the sentence becomes a part of its own at level 1.
 
+### scarabs: the scarabs (B13)
+- **Held to be so:**
+  - [seen] Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when
+    caught.
+- **Who would know it, and from when:** anyone of the roads, from the start.
+- **Versions:** none.
+- **Leaves out:** what they carry.
+- **Test questions:** what the glowing beetles are.
+- **Lexicon:** none.

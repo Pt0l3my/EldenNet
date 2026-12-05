@@ -1,6 +1,6 @@
 # The primer
 
-Six research notes over the whole base game, so that the library's later notes and the roster's agree with each
+Seven research notes over the whole base game, so that the library's later notes and the roster's agree with each
 other. Never shipped, never in a prompt; our own words throughout, and no game text. Each claim carries its evidence
 label and spoiler level as the kit sets them (`../README.md` §2): `[F …]` a FACT of our research documents, `[L]`
 likely, `[GK]` general knowledge of the game, unverified by us, `[S]` open or disputed lore; `s0` to `s3`.
@@ -11,6 +11,7 @@ likely, `[GK]` general knowledge of the game, unverified by us, `[S]` open or di
 | [powers.md](powers.md) | Grace, the Erdtree, the Ring and its runes, the outer powers, the crafts of magic |
 | [peoples.md](peoples.md) | The peoples, houses, orders and hosts of the land |
 | [regions.md](regions.md) | Each region key: what it is, who holds it, what its folk would know |
+| [things.md](things.md) | What a traveller meets by the road and what a Tarnished carries, as it is seen |
 | [questlines.md](questlines.md) | Each named NPC's road, step by step |
 | [playthrough.md](playthrough.md) | The order a journey can take, and the world stage each step falls under |
 

@@ -100,6 +100,22 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    decision: a first use of a character's name, a unit of spoiler 2 or more, a line whose lore is uncertain or
    that the sources dispute, anything that bends a rule of §1, and any change of format, cap or method.
 
+### 4.1 Starting an NPC's knowledge file
+
+A file links what its character holds, one plain link at a time (O179): no line reaches a character because others
+hold it. What the six files of the grassland share (measured 2026-12-05; `docs/lore/PLAN.md` §33) is a short list
+to start from, and every line of it is still judged for the character: held at all? As `fact` (seen or lived) or as
+`rumour` (heard)? Ranked below its own lines?
+
+| Held by | Links |
+|---|---|
+| nearly all | `places.limgrave.roads` (`#base`, `#dragon`), `places.limgrave.castle` (`#base`, `#lord`), `figures.golden_lineage.godrick#lord`, `powers.grace.tarnished#base` |
+| most | `beasts.wolves_and_hounds.wolves`, `peoples.soldiery.hosts`, `places.liurnia.lake_country#base` |
+| half | `beasts.bears.bears`, `beasts.vermin.vermin`, `customs.roads.night_roads`, `history.shattering.war#base`, `places.limgrave.roads` (`#lie`, `#soldiers`), `powers.spirits.ashes#base`, `things.crafts.smithing#making` |
+
+A character of another region starts from that region's entries in the same way: its roads and its seat, the lord's
+name, and the country next to it as rumour. The list for a region is added here when its first files are written.
+
 ## 5. Subcategories
 
 The eight categories are closed (O174). Subcategories are ours to add; these are the first plan, to be cut or split
@@ -108,12 +124,12 @@ as the batches show. A subcategory is a file, so its key is lowercase, at most 3
 | Category | Subcategories |
 |---|---|
 | `places` | The region keys of `regions.toml`, one file each: `limgrave`, `stormhill`, `weeping_peninsula`, `stormveil`, `liurnia`, `raya_lucaria`, `caelid`, `dragonbarrow`, `altus`, `gelmir`, `volcano_manor`, `leyndell`, `mountaintops`, `snowfield`, `haligtree`, `farum_azula`, `roundtable`, `underground`, `depths` |
-| `peoples` | `tarnished`, `merchants`, `commoners`, `soldiery`, `nobles`, `clergy`, `sorcerers`, `hunters`, `demi_humans`, `misbegotten`, `omens`, `albinaurics`, `jars`, `giants`, `beastmen`, `ancients`, `deathbound`, `recusants`, `blood_sworn`, `flame_touched` |
+| `peoples` | `tarnished`, `merchants`, `commoners`, `soldiery`, `nobles`, `clergy`, `sorcerers`, `hunters`, `demi_humans`, `misbegotten`, `omens`, `albinaurics`, `jars`, `giants`, `beastmen`, `ancients`, `deathbound`, `recusants`, `invaders`, `blood_sworn`, `flame_touched` |
 | `figures` | By house or allegiance: `golden_lineage`, `carian`, `redmane`, `capital`, `manor`, `haligtree`, `blood`, `roundtable`, `wanderers`, `ancients` |
 | `history` | By age: `before_the_tree`, `age_of_the_tree`, `night_of_knives`, `shattering`, `stalemate`, `journey` |
 | `powers` | `grace`, `erdtree`, `ring_and_runes`, `golden_order`, `fingers`, `death`, `moon_and_stars`, `rot`, `blood`, `frenzy`, `giants_flame`, `dragons`, `sorcery`, `spirits`, `crucible`, `sleep` |
 | `beasts` | By kind: `wolves_and_hounds`, `birds`, `bears`, `dragons`, `the_dead`, `rot_born`, `shore_and_marsh`, `giants_kin`, `spirit_beasts`, `vermin`, `grazers` |
-| `things` | `arms`, `armour`, `relics`, `runes_and_coin`, `flasks`, `crafts`, `ashes`, `keys_and_tokens`, `glintstone` |
+| `things` | `arms`, `armour`, `relics`, `runes_and_coin`, `flasks`, `crafts`, `ashes`, `keys_and_tokens`, `glintstone`, `wayside` |
 | `customs` | `trade`, `faith`, `burial`, `roads`, `law`, `war`, `oaths`, `festivals`, `sayings` |
 
 `history/journey` holds what the land says of the present journey's great events only as lore (how folk speak of a

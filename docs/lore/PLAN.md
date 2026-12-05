@@ -795,3 +795,100 @@ Kalé, Boc, the four drafted personas and the test persona, is on `docs/lore/rev
 - **Waits on the Engine session:** the fields' names and limits, the two new race words, and who writes the values
   into the persona files.
 
+## 31. B12: the feared, and the castle within (2026-12-05)
+
+The last general ground at spoiler 0 and 1 that the notes held unwritten: the monks of flame and the perfumers
+(`peoples/clergy`), the Tarnished who hunt their own as red phantoms (`peoples/invaders`, named for what their quarry
+sees), the yellow madness (`powers/frenzy`), and Stormveil Castle within its gate (`places/stormveil`). Five entries,
+eight units; seventy-two entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B12-the-feared.md`. Kalé takes
+one line, how the castle's gate is held, as rumour (122 of 128); nothing moves in the job packs.
+
+The four drafted knowledge files (`docs/authoring/lore/npcs/`) gained the links B10 to B12 make theirs, each with a
+dated Later line: the castle's lord by name for all four, the queen's name for Varré, the general and the battle in
+the east for Alexander, the academy by name for Blaidd, the castle's gate for Patches.
+
+**What is left at levels 0 and 1** is small: the mountaintops and the far north as seen from afar, the lake
+country's and the peninsula's own customs. From here the library grows with the roster and its stages: spoiler 2 and
+above waits for the check of flags in game (S14.1.d).
+
+## 32. B13: things by the wayside (2026-12-05)
+
+What a traveller meets on the road and what a Tarnished carries, told as it is seen: the map pillars, the pointing
+figures, the gates of light, the snare chests, the walking tombs (a new subcategory, `things/wayside`), the flasks
+of tears, the imp-sealed doors and the scarabs, all at spoiler 0; dragon communion and the Crucible knights at
+spoiler 1. Ten entries, eleven units; eighty-two entries in all. Reviewed by Lore (O194) on
+`docs/lore/reviews/B13-things-by-the-wayside.md`. Kalé takes three (125 of 128); nothing moves in the job packs.
+
+- **A seventh primer note, `primer/things.md`.** Our research documents hold none of this ground. The claims went
+  into the primer first, labelled general knowledge and kept to what any traveller plainly sees or meets, so that
+  the library's lines rest on our own notes as before.
+- **Kalé is nearly full.** With three places left, what he takes from here is chosen one line at a time; the shared
+  set of common lines (O192 (c)) comes up with the roster's first batch.
+
+## 33. The common set, measured (2026-12-05)
+
+O192 raised the cap and left one option open: (c) a set of common units every profile gets by topic without linking
+them, to be judged "with the roster's first batch". Six files exist, two shipped (Kalé, Boc) and four drafted
+(Alexander, Blaidd, Patches, Varré), all of the grassland. What they share:
+
+| File | Library units linked | Also in four or more of the six | Also in three or more |
+|---|---|---|---|
+| Kalé | 87 | 9 | 17 |
+| Boc | 15 | 5 | 9 |
+| Alexander | 20 | 8 | 10 |
+| Blaidd | 20 | 8 | 11 |
+| Patches | 21 | 7 | 13 |
+| Varré | 18 | 6 | 7 |
+
+- **Little is common, and it is the region's.** Of 58 entries linked, three are linked by all six (the grassland's
+  roads, its castle, what a Tarnished is) and nine by four or more. A character of the lake country would share
+  other lines: there is no set that "everyone" holds beyond a handful.
+- **The same line is not held the same way.** Of the 17 units three or more files link, 8 are a fact to some and a
+  rumour to others, and only 3 are held alike (certainty, rank and mode) by all their holders. How a character holds
+  a line is what its link's segment says, and what a common set would flatten.
+- **The cap presses on one file.** Kalé's is wide by his trade (125 of 128); the others link 15 to 21.
+- **The basics are written first.** The ground at spoiler 0 and 1 stands before the roster does, so the case in
+  which one shared list saves work, a new basic line to hand to many files, will be rare.
+
+**Lore's recommendation: do not build (c).** Plain links stay the one way a unit reaches a character (O179), which
+is also what grounding asks (O86): every line a character can say was put in its file for it and reviewed there.
+The repetition costs about eight link names a file, and the kit now holds the grassland's starting list (§4.1
+there), copied and then judged line by line. Should a region's files later prove to link a dozen or more units
+alike in every respect, the remedy to propose is a named list that a segment links by name, the certainty staying
+the segment's; never a set that arrives unlinked. The question goes to the owner through the Engine session.
+
+**Later (2026-12-05).** With the nine drafts of part 34 the count is fifteen files and 66 entries linked: two
+entries are in every file (the castle on the cliffs, what a Tarnished is) and six in twelve or more. The finding
+stands.
+
+## 34. Nine more drafts: the storm-hill, the castle and the headland (2026-12-05)
+
+While the persona fields of O193 are being built, the next characters a player meets were drafted in
+`docs/authoring/lore/npcs/`, in the shape of the first four: Yura, Roderika, Gostoc, Rogier, Nepheli Loux, Kenneth
+Haight, Bernahl, Irina and Edgar. Each draft holds what our documents say of the character, the two fields and the
+tags of O193 by F1's rules (the first meeting only), the links held as fact and as rumour, what is left out and
+why, what waits for the stage track and for S6, and the draft file itself.
+
+- **Checked as real files.** In a scratch copy of the content, with stand-in profiles, the nine lint clean beside
+  the three shipped files (12 NPC files, no error or warning). They link 18 to 45 units each.
+- **Links only.** None has a line of its own yet: with no stage track, a line must be true of the character at
+  every step and held as surely at each, and nearly everything these nine would say of themselves is a step's.
+  For the same reason a link whose certainty changes along the road waits (the hold is hearsay to Roderika in her
+  shack and her home later).
+- **Kept out on purpose.** A line told of the character as others tell it (the hunters of bloody fingers for Yura);
+  a hidden loyalty's ground (the recusants for Bernahl, the yellow madness for Edgar); and, for Nepheli Loux, the
+  first lord's line, so that nothing in her prompts sets his name beside hers.
+- **Questions these raise for the Engine session:** Gostoc's faction tag (`castle_garrison` only if a tag does not
+  make him the soldiers' ally in a fight); whether the voice that later speaks through Yura, and Edgar the avenger,
+  are second profiles; `Haight` in Kenneth Haight's own lexicon.
+- **A gap found.** Two of the nine trade in the arts of battle, and the library has no entry for them: the next
+  batch's.
+
+## 35. B14: arts and signs (2026-12-05)
+
+The gap part 34 found, filled: the arts of battle (`things/crafts`), the gold signs that call a helper to one fight
+(`customs/oaths`, a new file) and the winds that lift a rider (`things/wayside`), all at spoiler 0. Three entries,
+three units; eighty-five entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B14-arts-and-signs.md`. Kalé
+takes two (127 of 128); nothing moves in the job packs. Four of the nine drafts link the new lines.
+
+From here the library grows by what the drafted files show to be missing, a few lines at a time, as these did.
