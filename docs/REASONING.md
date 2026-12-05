@@ -966,6 +966,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 941 | 2026-12-04 | A reading built wider than the owner was told is cut back to the owner's words before the package | DECIDED | #lodestar |
 | 942 | 2026-12-04 | A field's bits have their own names table in the layout, beside the enums; a bit with no name is told by number | FACT | #layout #gal |
 | 943 | 2026-12-05 | When the owner answers an option in their own words, the record quotes the option they answered | METHOD | #decisions #lodestar |
+| 944 | 2026-12-05 | An embedded file past 65,536 bytes stays one literal; clang's overlength warning is off in that file alone | DECIDED | #build #tests |
 
 ## Entries
 
@@ -13448,3 +13449,16 @@ WHY§883, WHY§885, S11.2.de
 - A decision's record quotes the option the owner answered as well as their words, and a task list in it is built
   from every answer, not from the recommended tasks alone. A review against a record that gives only free words
   checks the option's text in the asking session's message before it calls anything a change.
+
+### 944. An embedded file past 65,536 bytes stays one literal; clang's overlength warning is off in that file alone
+
+`2026-12-05` · DECIDED · `#build` `#tests` · refs: cmake/embed_files.cmake, golden/unlock.txt, WHY§936
+
+- Lodestar's native clang build warned (-Woverlength-strings, under -Wpedantic) on en-core's generated
+  test_files.cpp: the knowledge golden unlock.txt is 193,702 bytes in one raw literal. GCC does not warn in C++, and
+  clang-cl's /W4 does not either; 65,536 is the standard's guideline for the least a compiler supports (Annex B).
+- Splitting was rejected: adjacent literals are one literal to the warning; a constexpr join of the pieces would pass
+  clang's step limit at this size and grow with every knowledge file; a join at run time adds static work for a test.
+- So en_embed_files writes `#pragma clang diagnostic ignored "-Woverlength-strings"` only into a generated source
+  that holds a file past 65,536 bytes, with a line saying why; the other four embeds are unchanged and stay pedantic.
+  cl.exe, which truly caps literals, is no toolchain of ours (O60). Engine 1a4feab.
