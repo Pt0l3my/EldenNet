@@ -1271,3 +1271,16 @@ prompt moves.
 
 **Next:** the lake's six and the rot country's two when their profiles are drafted; a fight's bosses in the pick
 once the engine's ids are bound; the stage segments with S14.1.c.
+
+## 51. The next eight tried as derived, before their profiles (2026-12-05)
+
+The lake's six and the rot country's two have notes and draft files written for hand links. Their `[belongs]`
+tables are now written and tried against the shipped library in a scratch layer (sheet P7): none of the eight
+loses a line its draft file linked, nothing a note left out is held but one line read again, and thirty lines
+differ in certainty by P6's rules. The trial showed four audiences wrong in their own right (the lake's queen
+unknown to her own country among them); they are corrected when the profiles land.
+
+**For the owner, with a recommendation:** a third list in `[belongs]` for countries known only as told, for the
+blind girl and the sick one, whose notes have their countries as hearsay.
+
+**Waiting on other parts:** the Engine session's persona files for the eight.
