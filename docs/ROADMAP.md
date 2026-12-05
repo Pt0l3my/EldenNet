@@ -1348,6 +1348,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 26 decided on 2026-12-04 (O195): the camera's four steps, a spirit summoned and sent away by a rest, a mount,
     a native talk and the NPC invader, no death and no level; the manager's whole object by phases and the player set
     read; a subtitle's place and length sought as counts, never its words (WHY§924). Next: the round's README.
+    Round 26 built and verified on 2026-12-04 (package 0.1.0-lodestar.36, plan 8, the sets; engine feat/lodestar
+    23e5dd3; WHY§939 to §942): the camera through the layout, the characters manager's whole object with and
+    without a spirit, the set of players (eight entries of 112 bytes, less than O195 allowed), the ride state's
+    values, two talks with an NPC and an NPC invader; the open kinds' bits named in the layout's new bits table.
+    The subtitle's place waits for round 27. README read by the Engine session on 2026-12-05: two edits asked
+    (the second talk and the time said as a change from O195; a reflow). Next: the edits, then the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -3110,9 +3116,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
     of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
-    WHY§934). Next: Lore's knowledge/npcs/boc.toml, then Alexander, Blaidd, Patches and Varré in the same way, and
-    O193's two fields once the owner decides. Named NPCs' Profile tab shows the title as its own first item, the
-    name kept without it (2026-12-05).
+    WHY§934). Named NPCs' Profile tab shows the title as its own first item, the name kept without it (2026-12-05,
+    963782e). Lore's knowledge/npcs/boc.toml landed the same day (P1, merged at cfbc901 and 9c4394a; WHY§936),
+    so the release lint's KN9 report is closed. Next: Alexander, Blaidd, Patches and Varré in the same way, and
+    O193's two fields once the owner decides.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
   - refs: O173, WHY§905
@@ -3200,6 +3207,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     merged at e1a2da2; WHY§930). The owner then freed the personas' names and titles (O196): the persona keeps the
     title apart from the name, the prompt says which is which, and the speaker chooses. Next, Boc's persona as an
     unbound draft so his knowledge file loads (the Engine, with O196's title and, once decided, O193's fields).
+    Boc's persona landed at a1ad707 (WHY§934). P1 on 2026-12-05: Boc's first knowledge file (craft, kin and 18
+    library units, 9 fact and 9 rumour, all at spoiler 0), reviewed by Lore under O194 (feat/lore 3d06c24 and
+    e869034, merged at cfbc901 and 9c4394a; WHY§936 to §938); KN9 closed; his stage segments wait for S14.1.c; no
+    C11 or C14 item moves.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

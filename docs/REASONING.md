@@ -958,6 +958,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 933 | 2026-12-04 | Alt+Tab with the menu open runs the close routine though the menu stays open: focus_lost is the clean sign | FACT | #graceui #input #spike |
 | 934 | 2026-12-04 | O196 built: a persona's title apart from its name, block 2's name less a trailing title, KN8 knows the names | FACT | #persona #prompt #knowledge |
 | 935 | 2026-12-04 | Under Wine and Proton a cursor read on the present thread costs 0.3 to 1.2 ms: read it where input is granted | FACT | #graceui #input #wine #budget |
+| 936 | 2026-12-05 | P1: Boc's first knowledge file holds only what is true of him at every one of his steps | FACT | #lore #personas #boc |
+| 937 | 2026-12-05 | A persona links nothing that tells of its own people as a stranger would: their account is its own | METHOD | #lore #personas |
+| 938 | 2026-12-05 | The pilot overrides replace the persona index whole: each persona with a knowledge file is listed there too | FACT | #tests #overrides |
+| 939 | 2026-12-04 | A long object is scanned by phases as windows of 8 KiB, each a target with its offset into the object | METHOD | #lodestar |
+| 940 | 2026-12-04 | A state the tester can undo at one spot is compared without, with, without: the middle alone is the state's | METHOD | #lodestar |
+| 941 | 2026-12-04 | A reading built wider than the owner was told is cut back to the owner's words before the package | DECIDED | #lodestar |
+| 942 | 2026-12-04 | A field's bits have their own names table in the layout, beside the enums; a bit with no name is told by number | FACT | #layout #gal |
 
 ## Entries
 
@@ -13356,3 +13363,75 @@ WHY§883, WHY§885, S11.2.de
   first frame uses that reading; the worst opening frame then reads 0.28 to 0.86 ms under Wine.
 - Rule for EldenNet's own present-thread work too: no call into the system that Wine serves by a round trip (cursor,
   window or focus queries) inside a frame; read it where the event happens and hand the value over.
+
+### 936. P1: Boc's first knowledge file holds only what is true of him at every one of his steps
+
+`2026-12-05` · FACT · `#lore` `#personas` `#boc` · refs: lore/reviews/P1-boc.md, authoring/lore/npcs/boc.md, S14.1.b
+
+- content/eldenring/knowledge/npcs/boc.toml (review "P1-boc", by Lore under O194): `craft` (always, his own line),
+  `kin` (by topic, his own line), `seen` (fact, 9 library units) and `heard` (rumour, priority 40, 9 units), all at
+  spoiler 0, no name used, no news segment.
+- It holds only what is true of him at every step, because during() and since() read a persona's own stages and he
+  has one so far. His three labelled steps (ER07 §4.6) become segments with his stage track (S14.1.c), the later ones
+  after spike S6 (S14.1.d).
+- The release lint's KN9 report closes: 52 entries, 3 NPC files, 0 errors, 0 warnings, 0 reports. The C11 and C14
+  job packs are byte-identical to B9's, and no prompt golden moves; nothing renders Boc's block 7 yet.
+- Built on feat/lore 3d06c24 and e869034 (the override index's comment), merged into feat/engine at cfbc901 and
+  9c4394a.
+
+### 937. A persona links nothing that tells of its own people as a stranger would: their account is its own
+
+`2026-12-05` · METHOD · `#lore` `#personas` · refs: docs/lore/reviews/P1-boc.md, WHY§936
+
+- A persona's own people are told in a segment of its own text, as one of them sees them, never by a library entry
+  written as an outsider sees them: Kalé and the road traders, Boc and the demi-humans (he links neither
+  peoples/demi_humans nor shore#dens).
+- A named place or a host's position that a sheltered character could not have seen is linked as rumour, whatever
+  certainty the library's line carries.
+
+### 938. The pilot overrides replace the persona index whole: each persona with a knowledge file is listed there too
+
+`2026-12-05` · FACT · `#tests` `#overrides` · refs: pilot-overrides/identity/personas.toml, units_rig.hpp, WHY§936
+
+- tests/scenarios/talk/pilot-overrides replaces the shipped persona index whole, so a shipped persona missing from it
+  has its knowledge file left unread in every test world built on that folder (KN1 warns, a note is written). With
+  Boc's file that failed test_news_segments (two cases), test_recall and the CLI test's fixture summary.
+- Each persona that gains a knowledge file is listed there as well, as the shipped index has it (unbound drafts with no
+  row). Kept as a line per persona, not a rig that adds shipped personas itself, so a test world says what it holds.
+
+### 939. A long object is scanned by phases as windows of 8 KiB, each a target with its offset into the object
+
+`2026-12-04` · METHOD · `#lodestar` · refs: S10.1.m, O195, docs/ops/probes/2026-11-22-l5.md (round 26)
+
+- Round 26 copies the characters manager's whole object (128 KiB) as sixteen windows of 8 KiB, each a target of the
+  scan by phases with its own offset into the object (PhaseScan's Target.skip; a fit tells its window). A state's
+  place is then looked for in all of the object at the cost of one copy a phase, in eight phases.
+
+### 940. A state the tester can undo at one spot is compared without, with, without: the middle alone is the state's
+
+`2026-12-04` · METHOD · `#lodestar` · refs: S10.1.m, O195, WHY§939
+
+- A spirit summoned beside a grace and sent away by a rest there gives three copies at one spot: without, with,
+  without. What fits only the middle copy is the state's; what differs between the two outer copies is noise, told
+  apart from it.
+
+### 941. A reading built wider than the owner was told is cut back to the owner's words before the package
+
+`2026-12-04` · DECIDED · `#lodestar` · refs: O195, S10.1.m
+
+- Round 26 was built to read sixteen entries of the set of players and cut to eight before the package; it reads 112
+  bytes of each where the owner allowed 496, and its README says so. A reading wider than agreed is cut back, not asked
+  for afterwards. Later (2026-12-05, Engine's read of the README): a task wider than agreed (a second talk, about
+  fifteen minutes in all where O195 said about twelve) is at least said to the owner as a change.
+
+### 942. A field's bits have their own names table in the layout, beside the enums; a bit with no name is told by number
+
+`2026-12-04` · FACT · `#layout` `#gal` · refs: S10.1.m, WHY§918, en-gal layout.cpp, test_layout.cpp
+
+- A root table `[bits.NAME.values]`: each key one bit (a power of two), each value our own name; BitsTable::tell(raw)
+  names the bits set, lowest first, and gives a bit with no name as its number, never a refusal. Refused at load: a
+  key that is not one bit, a name that is no identifier, one name on two bits. The real layout names menus.open_kinds'
+  bits (page, modal, main, notice as a lead, map, grace, system, fade).
+- Later (2026-12-05, Engine): a field names its table with `bits = "NAME"` in the layout, as `enum = "NAME"` does; the
+  tie is the layout's, not ids.toml's. Checks: the table exists; a whole-number field without `enum`; every named bit
+  within the field's width; a table that no field names is a warning.
