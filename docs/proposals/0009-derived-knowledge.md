@@ -1,7 +1,8 @@
 # Proposal 0009: Knowledge built from what a character is
 
 **Status: proposed 2026-12-05 by the knowledge session; revised the same day after the owner's answers (§7): O199
-decided; O200 and O201 answered with a wider direction, which §2.3 and proposal 0010 now hold.**
+decided; O200 and O201 answered with a wider direction, which §2.3 and proposal 0010 now hold. Built, and the
+shipped content switched to it the same day: every shipped character's lore is derived (review sheet P6).**
 It answers the owner's direction of 2026-12-05: "We already have a profile for every named NPCs that make them
 unique, what knowledge they have is something that should be constructed by script via their faction, history,
 quests (their involvements) by a smart system. So Blaidd would be added knowledge to know what the shattering is and
@@ -110,8 +111,17 @@ give" shouldn't be a thing. So there is no hand link, no exception list and no r
   of the library about that bond, affair or people, and it reaches every character it is about through the
   involvement its profile declares. A text of the library may carry, beside it as others know it, an `inside` for
   those who are in it, in the second person: one who holds the line by a tie from inside is given the `inside`
-  where there is one, and the text as it stands where there is none. Every such tie in the shipped content waits
-  behind `false` until its stage track exists, so no shipped `inside` shows yet.
+  where there is one, and the text as it stands where there is none. In the shipped content a tie to a hidden
+  loyalty waits behind `false` until its stage track exists, so no shipped `inside` shows yet.
+- **A people's account as strangers tell it is not its own people's.** One of a people holds that people's entry
+  by a tie from inside alone, kept back until the entry has `inside` texts; until then its own file's lines are
+  its account (the jar's `within`, the tailor's `kin`, the trader's trade). The same holds for a line that tells
+  of the character's own doing as others tell it.
+- **A tie may name one part,** and then gives that part whatever audience the part has; a part's own audience
+  says only which involvement in the whole entry it takes. So one line can be a character's to tell behind a
+  criterion of its own (the trader's way round the castle, for a customer who has come back).
+- **A derived line never stands.** Only a character's own text can be before it at every turn; what the library
+  gives is picked turn by turn (proposal 0010).
 - **What is one character's alone stays in its own file,** which now holds only that: its `self` lines, its news
   ties and the lines behind what it remembers of the Tarnished (0008, whose "own file only" rule stands). These
   are the entries about that character, reached by the plainest rule there is: they are its own. The file links
@@ -189,7 +199,8 @@ many units are open at once at each fixture state.
   kinds and the regions' neighbours (`knowledge/audience.toml`), the deriver in `Knowledge::build`, lints, the
   golden, `explain`, and tests. All of it is built, the texts' `inside` last. On a trial copy of
   the shipped content, with every entry's audience written from "who in the land knows this without being told",
-  the twenty-four characters keep every line they hold today; review sheet P6 holds the trial.
+  the twenty-four characters keep every line they hold today; review sheet P6 holds the trial, and the switch
+  that followed it in three groups, with what the trial's check missed.
 - **The engine (the Engine session):** `[belongs]` in the persona file's schema (the owner: "part of their
   profile"), and the Profile page showing no involvement before its stage.
 - **Content:** an audience on each of the hundred entries; a `[belongs]` on each of the twenty-five

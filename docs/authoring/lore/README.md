@@ -72,7 +72,7 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    block 7 has 280 tokens for the since-line, the cue, the stage's lines and up to seven knowledge lines together,
    so the entry's own text says the one thing everybody knows and each further thing is a part, found by its topics.
 3. Set `when` and `spoiler` from the note's "who would know it" and "versions" lines. A library entry reads no
-   region and no NPC: its `world('x')` means "the NPC that links it has that news". **What is open at every state is
+   region and no NPC: its `world('x')` means "the NPC that holds it has that news". **What is open at every state is
    spoiler 0** (KN5 refuses a linked unit of spoiler 1 or more whose chain has no criterion): a spoiler-1 unit names
    what it waits for, such as a piece of news or a Great Rune held.
 4. Give each unit **topics that are specific**: the words a player would use for this thing and for little else. A
@@ -84,14 +84,11 @@ later notes agree with each other. A subcategory's note cites the primer's claim
 5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state: the
    character's own file, `tests/knowledge/golden/unlock/<npc>.txt` (`golden update --unlock` writes it, and lists
    it in the index beside the folder).
-   **When linking in an NPC's file, mind the ranks.** A part answers to its entry's topics as well as its own, and
-   at an equal score the higher `priority` wins. So a segment of general ground ranks at or below the segment that
-   holds the local line or the entry's first line, or a side line takes the place of the line the talk asked for
-   (K2: the lesser trees answered "the great tree" until their segment ranked below the Erdtree's). A figure found
-   by a word said of others ranks lower still (B10: the queen's lines at 30, since "the queen" is also the
-   academy's). A file links at most 128 units (O192). Compare the C11 and C14 job packs before and after, and
-   explain every item that moves. Write the packs from a tool rebuilt after the content changed: the tool carries
-   the content it was built with.
+   **A new entry reaches every character of its audience** (§4.3), so read each golden that moves, not one file's.
+   A part answers to its entry's topics as well as its own, so give a side line topics of its own, or a line the
+   talk did not ask for comes beside the one it did (K2: the lesser trees answered "the great tree"). Run
+   `golden check --pick`, compare the C11 and C14 job packs before and after, and explain every item that moves.
+   Write the packs from a tool rebuilt after the content changed: the tool carries the content it was built with.
 6. The review (0006 §9.2): could this person, at this state and in this place, know and say it? A second reader
    reads every unit of spoiler 2 or more. `drafted` and `review` record it; until then `review = "pending"`, which
    `lint --knowledge --release` refuses (KN10), so nothing unreviewed ships.
@@ -102,12 +99,15 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    decision: a first use of a character's name, a unit of spoiler 2 or more, a line whose lore is uncertain or
    that the sources dispute, anything that bends a rule of §1, and any change of format, cap or method.
 
-### 4.1 Starting an NPC's knowledge file
+### 4.1 Starting a character's knowledge
 
-A file links what its character holds, one plain link at a time (O179): no line reaches a character because others
-hold it. What the six files of the grassland share (measured 2026-12-05; `docs/lore/PLAN.md` §33) is a short list
-to start from, and every line of it is still judged for the character: held at all? As `fact` (seen or lived) or as
-`rumour` (heard)? Ranked below its own lines?
+A new character gets a `[belongs]` table in its persona file (§4.3), and a knowledge file only for its own words:
+its `self` lines, its news, a line of its people or its trade as it would tell it. Nothing is linked by hand
+(until 2026-12-05 every line was: O179). The tables below were the starting lists for hand links; they stay as a
+check of the derived result. Read the new character's golden against its region's table and its note: does it
+hold what its neighbours hold, as `fact` where it has seen or lived it and as `rumour` where it has heard? Does
+it hold anything its note leaves out? A line wrongly held or missing is put right in the entry's audience or the
+character's `[belongs]`, never by a link.
 
 | Held by | Links |
 |---|---|
@@ -115,8 +115,8 @@ to start from, and every line of it is still judged for the character: held at a
 | most | `beasts.wolves_and_hounds.wolves`, `peoples.soldiery.hosts`, `places.liurnia.lake_country#base` |
 | half | `beasts.bears.bears`, `beasts.vermin.vermin`, `customs.roads.night_roads`, `history.shattering.war#base`, `places.limgrave.roads` (`#lie`, `#soldiers`), `powers.spirits.ashes#base`, `things.crafts.smithing#making` |
 
-A character of another region starts from that region's entries in the same way: its roads and its seat, the lord's
-name, and the country next to it as rumour. The list for a region is added here when its first files are written.
+A character of another region is checked against that region's entries in the same way: its roads and its seat,
+the lord's name, and the country next to it as rumour.
 
 **The lake country** (planned from B16's entries, 2026-12-05; to be measured like the grassland's when its first
 files land). Its own ground is level 1, so every line of it waits on the library's criterion as well as the file's.
@@ -146,8 +146,9 @@ a trap never in the prompt before it is sprung, and a hidden loyalty opened once
 
 ### 4.3 An entry's audience, and a character's `[belongs]` (proposal 0009)
 
-Since proposal 0009 a character's lore is derived, not linked by hand. Until every character is moved over, §4.1's
-hand links stand for the files that have no `[belongs]` table; a file with the table links nothing.
+Since proposal 0009 a character's lore is derived, not linked by hand, and every shipped character has been moved
+over (review sheet P6). The table is part of the profile, in the persona file; beside it the knowledge file links
+nothing. A derived line never stands in every prompt: only a character's own text can (`mode = "always"`).
 
 **Every new entry names its `audience`:** who in the land knows it without being told, and how surely.
 
@@ -172,6 +173,13 @@ has `been`, its `kinds`, a later membership (`also`), and its involvements (`tie
 - A tie gives the thing it is a tie to. Write `inside = true` where the character is in the thing itself: a hidden
   loyalty (tracks rule 6), or a part that tells of its own kind as others see it. The account others give is then
   never its own, and the thing opens only with the tie's criteria (`false` until its stage track exists).
+- **A people's account as strangers tell it is not its own people's.** One of a people takes that people's entry
+  by a tie from inside, kept back behind `false` until the entry has `inside` texts; until then its own file's
+  line is its account. The same goes for a line that tells of the character's own doing as others tell it (a
+  howl heard in a wood, a cave where travellers are robbed).
+- **A tie may name one part** (`to = "lore.<...>#part"`), and then gives that part whatever audience the part has.
+  With `inside = true` and a criterion of its own it makes one line the character's to tell at the right time
+  (`when = ["met >= 2"]`: the trader's way round the castle, for a customer who has come back).
 - **A text's `inside`.** Beside any `text` of the library (an entry's, a part's or a version's) an `inside` holds
   the same thing as it is told to one who is in it, in the second person and under the text's cap:
 
@@ -189,7 +197,8 @@ has `been`, its `kinds`, a later membership (`also`), and its involvements (`tie
 **The checks.** `eldennet-engine explain --knowledge <content> --npc <id> [--unit <ref>]` prints why a character
 holds a line, or the audience it does not meet. The golden per character is the review: switching a character to
 `[belongs]` must lose no line it holds today unless its sheet says why, every "leaves out" of its note is read
-again, and a changed certainty is settled by a rule, never by a list.
+again, and a changed certainty is settled by a rule, never by a list. Read the notes' "Leaves out" by eye as well
+as by reference: most name a line in its short form or in prose, which a match on full references misses (P6).
 
 ### 4.4 An entry's `subjects` (proposal 0010)
 
