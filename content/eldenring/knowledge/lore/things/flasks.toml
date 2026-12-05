@@ -1,0 +1,22 @@
+# The library: things / flasks (proposal 0006 §3; B13, things by the wayside). Our own words, written from the research
+# note docs/authoring/lore/things/flasks.md and never from the game's text. What a Tarnished carries to stay alive, as
+# anyone who has watched one would tell it; the flasks are not called by the game's names for them. Everything is
+# spoiler 0. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.things.flasks.tears"
+when    = ["true"]
+spoiler = 0
+topics  = ["flask", "flask of tears", "red tears", "blue tears"]
+see     = ["lore.powers.grace.guidance", "lore.powers.grace.tarnished"]
+src     = ["lore-note:things.flasks.tears"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at grace refills them."
+
+  [[entry.part]]
+  id      = "seeds"
+  topics  = ["golden sapling", "sapling", "golden seed"]
+  text    = "A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry."

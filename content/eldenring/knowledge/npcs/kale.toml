@@ -12,16 +12,19 @@
 # road, the herds, the trolls, the churches, smithing and making; the stone gaols and the rot as rumour) on
 # docs/lore/reviews/B8-ways-and-works.md, and again with B10's seven (the queen's name, her children's and her
 # churches'; the castle's lord, the queen of the lake and the general of the east by name, and where the Tarnished come
-# from, all four as rumour) on docs/lore/reviews/B10-the-queens-house.md. First his own lines for two pieces of news
-# (moved from his persona file's ties, word for word); then what block 7 gives him: three things always (his trade, what
-# a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona file named map so:
-# kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`, kb.limgrave.east_woods_howl
-# a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`, kb.kale.road_trade
-# `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's account is his own.
+# from, all four as rumour) on docs/lore/reviews/B10-the-queens-house.md, and with B12's one (how the castle's gate is
+# held, and the side way round it, as rumour) on docs/lore/reviews/B12-the-feared.md, and with B13's three (the map
+# pillars of the roads as fact; the gates of light and the walking tombs as rumour) on
+# docs/lore/reviews/B13-things-by-the-wayside.md. First his own lines for two pieces of news (moved from his persona
+# file's ties, word for word); then what block 7 gives him: three things always (his trade, what a Tarnished is, the
+# roads) and the rest only when the talk touches it. The six keys his persona file named map so: kb.kale.self is
+# `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`, kb.limgrave.east_woods_howl a link of
+# `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`, kb.kale.road_trade `road_trade`. He links
+# nothing that tells of the road traders as a stranger would: his people's account is his own.
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "B10-the-queens-house"
+review  = "B13-things-by-the-wayside"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -108,7 +111,8 @@ when      = ["true"]
 certainty = "fact"
 priority  = 40
 link      = ["lore.customs.roads.night_roads", "lore.customs.faith.churches", "lore.things.crafts.smithing#base",
-             "lore.things.crafts.smithing#making"]
+             "lore.things.crafts.smithing#making",
+             "lore.things.wayside.map_pillars"]
 
 # What the road says: held as rumour, and the castle's later versions only once the news of its fall has reached him.
 [[segment]]
@@ -117,7 +121,7 @@ when      = ["true"]
 certainty = "rumour"
 priority  = 40
 link      = ["lore.places.limgrave.east_woods", "lore.places.limgrave.castle#lord",
-             "lore.figures.golden_lineage.godrick#lord",
+             "lore.figures.golden_lineage.godrick#lord", "lore.places.stormveil.within#gate",
              "lore.places.limgrave.castle#warden", "lore.places.limgrave.roads#dragon",
              "lore.powers.grace.tarnished#hunters", "lore.places.limgrave.river", "lore.places.limgrave.shore",
              "lore.places.stormhill.tower", "lore.peoples.demi_humans.packs",
@@ -160,7 +164,7 @@ certainty = "rumour"
 priority  = 30
 link      = ["lore.powers.sorcery.glintstone", "lore.powers.erdtree.tree#minor", "lore.beasts.dragons.dragons",
              "lore.peoples.jars.living_jars#base", "lore.peoples.jars.living_jars#warriors",
-             "lore.customs.law.gaols"]
+             "lore.customs.law.gaols", "lore.things.wayside.waygates", "lore.things.wayside.walking_tombs"]
 
 # What everyone knows of the order the land lived under (B6): the tree, the Ring and its shards, the faith. Nothing
 # of the faith's scorn or its hunters: he is no preacher. Since K2 also how folk pray, how the faith's dead are laid

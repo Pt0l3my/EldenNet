@@ -1,0 +1,63 @@
+# The library: things / wayside (proposal 0006 §3; B13, things by the wayside). Our own words, written from the research
+# note docs/authoring/lore/things/wayside.md and never from the game's text. What a traveller meets by the road and does
+# not at first understand, told as it is seen: what each is for, and who made it, are not here. Everything is spoiler 0.
+# Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.things.wayside.map_pillars"
+when    = ["true"]
+spoiler = 0
+topics  = ["map", "map pillar", "stone pillar"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:things.wayside.map_pillars"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had."
+
+[[entry]]
+id      = "lore.things.wayside.pointing_statues"
+when    = ["true"]
+spoiler = 0
+topics  = ["pointing statue", "stone figure", "statue by the road"]
+see     = ["lore.customs.burial.rites"]
+src     = ["lore-note:things.wayside.pointing_statues"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb."
+
+[[entry]]
+id      = "lore.things.wayside.waygates"
+when    = ["true"]
+spoiler = 0
+topics  = ["waygate", "gate of light", "sending gate", "portal"]
+src     = ["lore-note:things.wayside.waygates"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far away."
+
+[[entry]]
+id      = "lore.things.wayside.trap_chests"
+when    = ["true"]
+spoiler = 0
+topics  = ["trapped chest", "chest trap", "snare chest"]
+src     = ["lore-note:things.wayside.trap_chests"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Some chests are snares: a mist comes out, and whoever lifted the lid wakes somewhere far off."
+
+[[entry]]
+id      = "lore.things.wayside.walking_tombs"
+when    = ["true"]
+spoiler = 0
+topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell"]
+see     = ["lore.customs.burial.rites"]
+src     = ["lore-note:things.wayside.walking_tombs"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Great stone tombs walk the land on legs of their own, tolling a bell as they go."
