@@ -3230,6 +3230,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Kalé links seven (121 of 128); 59 entries; reviewed by Lore under O194 (feat/lore 2c0d6c1, merged at afe69f8;
     WHY§945 to §948). C11 and C14 items gain lines, none loses one. C14's pre-screen then counts no name the
     speaker's own prompt gave (72df69f, WHY§949), so a figure's name with its fall unknown is no leak by itself.
+    B11 the same day, the lands further on: eight place entries (the academy by name, the manor and the great lift of
+    the lake country, the plateau, the capital from outside, the burnt mountain, the dragons' high country, the rivers
+    under the land), twelve units at spoiler 0 and 1, each place named as the map names it (O191); linked by nobody
+    yet, so nothing moves; 67 entries; reviewed by Lore under O194 (feat/lore 3da3295, merged at 5cffc83; WHY§950,
+    §951).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

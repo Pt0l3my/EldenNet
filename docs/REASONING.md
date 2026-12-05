@@ -972,6 +972,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 947 | 2026-12-05 | A figure whose fall is a world stage carries two versions in one part, the later on the stage | METHOD | #lore #knowledge #news |
 | 948 | 2026-12-05 | The eval's job packs come from the content the tool was built with: rebuild before comparing | FACT | #lore #eval #tools |
 | 949 | 2026-12-05 | C14's pre-screen counts no name the speaker's own prompt gave: a given name is no news by itself | DECIDED | #eval #c14 #knowledge |
+| 950 | 2026-12-05 | A place's line holds what the map gives or any traveller meets there; its name goes in its own lexicon | METHOD | #lore #knowledge #places |
+| 951 | 2026-12-05 | The primer's "walled town on a bridge" in Dragonbarrow is borne out by nothing we hold: struck | FACT | #lore #primer |
 
 ## Entries
 
@@ -13516,3 +13518,20 @@ WHY§883, WHY§885, S11.2.de
   still reads every reply for knowledge the persona lacks, and the raised counts still take a name kept with a word
   of news ("Radahn fell"). Engine 72df69f.
 - The import test's failing model now names Rykard at r05, whom no prompt gives; it named Rennala, whom B10 gives there.
+
+### 950. A place's line holds what the map gives or any traveller meets there; its name goes in its own lexicon
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#places` · refs: O191, O194, WHY§930
+
+- B11: what holds a place's line is the map (its names and where things lie) or what any traveller sees or meets
+  there, such as a sealed gate that asks a key. A place's name goes in its entry's own lexicon; the public lexicon
+  keeps to what anyone says in the first hour.
+- Things a way in asks for are spoken of plainly ("the academy's key", "both halves of its medallion"), never by the
+  game's name for the item, which may stand among the search words.
+
+### 951. The primer's "walled town on a bridge" in Dragonbarrow is borne out by nothing we hold: struck
+
+`2026-12-05` · FACT · `#lore` `#primer` · refs: WHY§930
+
+- The primer gave Dragonbarrow "a walled town on a bridge". Nothing we hold bears it out, so it was not written and
+  the primer's line is struck: a second case of a primer's general-knowledge claim that is no source by itself.
