@@ -778,6 +778,7 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         for (std::size_t i = 0; i < w.npcs.size(); ++i) w.npcs[i]->a.chr_type = 5;
         const bool summoned = in(t.summon_span) && w.npcs.size() > 5;
         if (summoned) w.npcs[5]->a.chr_type = 19;
+        if (summoned && t.voice && w.npcs.size() > 7) w.npcs[7]->a.chr_type = 19;
         const bool invaded = in(t.invader_span) && w.npcs.size() > 6;
         if (invaded) w.npcs[6]->a.chr_type = 8;
         if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster);
@@ -796,6 +797,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           roster->f.allies[1] = FG::PlayerSlot{invaded ? w.npcs[6] : nullptr, 0};
           roster->f.far_a = summoned ? 2 : 0x40;
           roster->f.far_b = summoned ? 5 : 4;
+        }
+        // --voice: the list of the summoned, a character at its start and the summoned in its slots, with the two
+        // numbers beside the pointer to it.
+        if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster);
+            t.voice && roster != nullptr && roster->f.allies != nullptr && !w.npcs.empty()) {
+          roster->f.allies[0] = FG::PlayerSlot{w.npcs[0], 0};
+          roster->f.allies[1] = FG::PlayerSlot{summoned ? w.npcs[5] : nullptr, 0};
+          roster->f.allies[2] = FG::PlayerSlot{summoned && w.npcs.size() > 7 ? w.npcs[7] : nullptr, 0};
+          roster->f.far_a = summoned ? 2 : 1;
+          roster->f.far_b = summoned ? 3 : 1;
         }
       }
       // --camera-follow: the camera's own transform, behind the player and looking at it.
@@ -843,9 +854,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           }
         }
         if (talking) kind |= 0x40;
-        // --talk-lines: a line is spoken up to two seconds before the talk's end.
-        const bool line = t.talk_lines && talking && w.world_s < talk_to - 2.0f;
-        if (line) kind |= 0x200;
+        // --talk-lines: a line is spoken up to two seconds before the talk's end (--voice: half a second). --voice:
+        // the talk's own bit, and no line's bit in a talk held with the subtitles off.
+        // And --voice: nothing is spoken for two seconds between a talk's two lines.
+        const float mid = (talk_from + talk_to - 2.0f) / 2.0f;
+        const bool pause = t.voice && w.world_s >= mid - 1.0f && w.world_s < mid + 1.0f;
+        const bool line = t.talk_lines && talking && !pause && w.world_s < talk_to - (t.voice ? 0.5f : 2.0f);
+        const bool muted = talk_n != 0 && (talk_n == t.talk_mute ||
+                                           std::find(t.talk_mutes.begin(), t.talk_mutes.end(), talk_n) != t.talk_mutes.end());
+        if (line && !(t.voice && muted)) kind |= 0x200;
+        if (t.voice && talking) kind |= 0x800;
         if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
           put(menu, 0x1C, kind);
           put(menu, 0x30, talking ? 4242 : 0);
@@ -862,23 +880,54 @@ void FG::ClockTask::run(const FrameInfo* frame) {
               std::memcpy(static_cast<char*>(static_cast<void*>(menu)) + 0xA0, &pane, sizeof pane);
             }
             std::uint32_t who = 0;
-            if (talking && w.npcs.size() > 3) who = w.npcs[talk_n % 2 == 1 ? 2 : 3]->a.entity_id;
+            std::size_t whom = talk_n % 2 == 1 ? 2 : 3;  // the near character spoken to
+            if (talk_n != 0 && talk_n <= t.talk_who.size()) whom = t.talk_who[talk_n - 1] == 0 ? 2 : 3;
+            if (talking && w.npcs.size() > 3) who = w.npcs[whom]->a.entity_id;
             put(menu, 0x90, who);
             static const char16_t* const kLines[2][2] = {{u"The fire keeps well tonight.", u"Bring me iron, not excuses."},
                                                          {u"Quiet in here, is it not?", u"Mind the stairs."}};
             // Written only where the line changes, so that no reader finds it half there twice.
             static const char16_t* shown = nullptr;
             const char16_t* now_shown = nullptr;
-            if (line && talk_n != t.talk_mute) {
-              const bool second = w.world_s >= (talk_from + talk_to - 2.0f) / 2.0f;
-              now_shown = kLines[talk_n % 2 == 1 ? 0 : 1][second ? 1 : 0];
-            }
+            // --voice: the fourth near character's second line runs past a copy of 256 bytes.
+            static const char16_t* const kLong =
+                u"There was a lamp on the stair once, and a clerk who trimmed it at every dusk; "
+                u"when he left, nobody asked where the oil was kept, and so here we sit and squint.";
+            const bool second = w.world_s >= (talk_from + talk_to - 2.0f) / 2.0f;
+            const char16_t* const spoken =
+                !line ? nullptr : t.voice && whom == 3 && second ? kLong : kLines[whom == 2 ? 0 : 1][second ? 1 : 0];
+            if (!muted) now_shown = spoken;
             if (now_shown != shown) {
               shown = now_shown;
               std::memset(text, 0, 0x200);
               if (shown != nullptr) {
                 const std::u16string_view words(shown);
                 std::memcpy(text, words.data(), words.size() * sizeof(char16_t));
+              }
+            }
+            if (t.voice) {
+              // The words as they are spoken, subtitles or not, behind the pane's second pointer.
+              static char16_t* voiced = nullptr;
+              static const char16_t* voiced_shown = nullptr;
+              if (voiced == nullptr) {
+                voiced = static_cast<char16_t*>(fakegame::alloc_block(0x200));
+                std::memcpy(pane + 0x28, &voiced, sizeof voiced);
+              }
+              if (spoken != voiced_shown) {
+                voiced_shown = spoken;
+                std::memset(voiced, 0, 0x200);
+                if (spoken != nullptr) {
+                  const std::u16string_view words(spoken);
+                  std::memcpy(voiced, words.data(), words.size() * sizeof(char16_t));
+                }
+              }
+              // The subtitle's state: nothing before the first, 3 while one is shown, 1 after.
+              static std::uint8_t subtitle = 0;
+              subtitle = shown != nullptr ? 3 : subtitle == 3 ? 1 : subtitle;
+              std::memcpy(static_cast<char*>(static_cast<void*>(menu)) + 0x94, &subtitle, 1);
+              put(menu, 0x98, line ? 4 : 0);
+              if (w.player != nullptr) {
+                put(w.player, 0x7A0, talking && w.npcs.size() > 3 ? static_cast<std::uint32_t>(w.npcs[whom]->a.handle) : 0);
               }
             }
           }

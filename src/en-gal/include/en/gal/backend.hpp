@@ -196,6 +196,31 @@ class ErBackend final : public proto::GameBackend {
     // Which kinds of the game's menus are up (the twenty-fifth round), as read where the layout binds it: a lead,
     // a set of bits; nothing with no menu up.
     std::optional<std::uint32_t> open_kinds;
+    // The state of the subtitle of a talk's line and of an event's (the twenty-eighth round), each byte as read
+    // where the layout binds it: leads, states of the game's own.
+    std::optional<std::uint32_t> subtitle_talk, subtitle_event;
+    // The player's summoned spirits through the layout (the twenty-eighth round), where it binds the manager's
+    // pointer to their list: the two counts beside it as read; whether the list's object was copied; and of the
+    // character at its start and of each slot that holds one (kOnes in all at most), its handle, its type and
+    // where it stands. Leads. The caller tells no handle and no position.
+    struct SummonOne {
+      std::uint64_t handle = 0;
+      std::uint32_t type = 0;
+      bool has_type = false;
+      bool head = false;  // the character at the list's start, not one of its slots
+      std::optional<std::array<float, 3>> pos;
+    };
+    struct SummonsRead {
+      static constexpr std::size_t kOnes = 8;
+      std::optional<std::uint32_t> groups, count;
+      bool list = false;            // the list's object was copied
+      std::uint32_t slots_set = 0;  // its slots that hold an address
+      std::uint32_t not_chr = 0;    // of the start and those, what is no character
+      bool failed = false;          // a read was refused: the look ended there (counted by the caller, not retried)
+      std::array<SummonOne, kOnes> ones{};
+      std::uint32_t n = 0;
+    };
+    std::optional<SummonsRead> summons;
     // The camera through the layout (the twenty-sixth round): the view's sixteen fractions and its field of view
     // as read, where the layout binds the camera's pointer and the view's matrix. The caller tells none of them.
     struct CameraRead {
@@ -230,6 +255,9 @@ class ErBackend final : public proto::GameBackend {
   void make_inert() noexcept { inert_ = true; }
   void set_throttled(bool throttled) noexcept { throttled_ = throttled; }
   void set_flag_frame_due(bool due) noexcept { flag_frame_due_ = due; }
+  // The summoned spirits' list is read by world_alone only where the caller asks for it (a round's plan): the
+  // layout binding its leads is not enough, so that a run that does not use them takes no reads for them.
+  void set_summons(bool on) noexcept { summons_ = on; }
   [[nodiscard]] ReadMode last_mode() const noexcept { return mode_; }
   [[nodiscard]] const GroupBook& book() const noexcept { return book_; }
   [[nodiscard]] GuardedReader& reader() noexcept { return reader_; }
@@ -333,6 +361,7 @@ class ErBackend final : public proto::GameBackend {
   bool cam_ok_ = false;
   bool throttled_ = false;
   bool flag_frame_due_ = false;
+  bool summons_ = false;
   ReadMode mode_ = ReadMode::Dormant;
   std::uint32_t phase_a_ticks_ = 0;
   bool phase_a_done_ = false;
