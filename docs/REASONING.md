@@ -1064,6 +1064,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1039 | 2026-12-05 | A tie that names one part gives that part whatever audience the part has | METHOD | #lore #knowledge #0009 |
 | 1040 | 2026-12-05 | The unlock goldens are 5 MB: a leaner form before the roster grows | FACT | #lore #tests |
 | 1041 | 2026-12-05 | The first `inside` texts: four peoples told to their own, each saying no more than its text | DECIDED | #lore #knowledge #0009 |
+| 1042 | 2026-12-05 | Block 7 after the switch: lighter on average, more lines by topic kept, the trim still cutting in half of C14 | FACT | #knowledge #prompt #eval #lore |
 
 ## Entries
 
@@ -14701,3 +14702,16 @@ WHY§883, WHY§885, S11.2.de
   Alexander until his stage.
 - Own lines that said the same are retired: Alexander's `within` and Boc's `kin`, and knowledge/npcs/alexander.toml
   with it. No C11 or C14 prompt moves by this commit, so one rerun covers everything since 64804bd.
+### 1042. Block 7 after the switch: lighter on average, more lines by topic kept, the trim still cutting in half of C14
+`2026-12-05` · FACT · `#knowledge` `#prompt` `#eval` `#lore` · refs: MEM §5.4, WHY§1016, WHY§1030, WHY§1038, engine 1aaef5b
+- Measured on engine 1aaef5b (Lore's switch merged at c917be7) with the packs of WHY§1030. C11 (40 prompts): 160
+  tokens on average (was 198), at most 263 (prov1); 2.2 lines kept on average, 1 at fewest; the trim cut topic lines
+  in 4 prompts, prov1 and prov2 with their known arms (20 lines; was 6 and 24). C14 (46): 207 on average (was 230),
+  at most 279 (f01); 3.4 kept on average; the trim cut in 24 prompts (97 lines; was 22 and 99). None over 280.
+- "Kept" counts the standing lines with the lines by topic: three stood before (his trade and two library lines),
+  one now (WHY§1038). So the lines kept by topic about doubled: in C14 from about 1.1 a prompt to 2.4, in C11 from
+  about 0.5 to 1.2. The room the two library lines took went to what the turn is about.
+- What binds is the same as before: where the talk and the situation touch much (C14's f, g, r and e items, C11's
+  castle questions), the pick gives up to ten lines and the 280 tokens cut about four of them, the weakest first.
+  Every item a probe asks about still shows. The choice between the cap and the count stays the pick's (Lore's,
+  WHY§1030); the model runs of C14 will say whether a trimmed line is ever missed.

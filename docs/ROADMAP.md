@@ -3528,7 +3528,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
     WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
-    WHY§1041
+    WHY§1041, WHY§1042
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3594,7 +3594,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     fixture state (754 lines at the last state become 3,382), and the persona files' comment on it reworded
     (1aaef5b). A derived line never stands, so every C11 and C14 prompt of Kalé moved. The first `inside` texts
     open the ties kept back for four peoples. Left, Lore's: a leaner unlock golden before the roster grows
-    (WHY§1040). Left, the Engine session's: C11 and C14 rerun on the derived prompts and block 7 measured again.
+    (WHY§1040). C11 and C14 rerun on the derived prompts the same day (WHY§1042): block 7 lighter (C11 160 tokens on
+    average, C14 207, none over 280), the lines kept by topic about doubled, and the trim still cutting about four
+    lines in 24 of C14's 46 prompts and 4 of C11's 40; the cap and the count stay as they are until C14's model runs
+    show a trimmed line missed.
 - k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [active]
   - needs: j
   - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031
