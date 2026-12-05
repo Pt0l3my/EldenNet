@@ -1051,6 +1051,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1026 | 2026-12-05 | The pick on the pilot's packs: C11 0 of 40 moved, C14 1 of 46; block 7's 280 tokens now bound the lines | FACT | #knowledge #pick #lore #c11 #c14 |
 | 1027 | 2026-12-05 | The since-line's items reach the pick: C14 7 of 46 prompts gain a line, C11 none | FACT | #knowledge #pick #engine #c11 #c14 |
 | 1028 | 2026-12-05 | A keepsake's schema-bound fields were designed but never built; O202's keys come with them | FACT | #memory #engine #knowledge #roadmap |
+| 1029 | 2026-12-05 | A library text's `inside` sits beside its text, not as a version or a second entry | METHOD | #knowledge #derive #lore |
+| 1030 | 2026-12-05 | Block 7 measured under the pick: never over 280 tokens, but the trim cuts topic lines in nearly half of C14's prompts | FACT | #knowledge #prompt #eval #lore |
+| 1031 | 2026-12-05 | The journal's next schema: refs that hold across jobs, a turn's keys stored with its reply, three seams for the knowledge model | METHOD | #memory #engine #knowledge |
+| 1032 | 2026-12-05 | A tester's mark at a line's start comes after the speech began: the "before" side of a comparison must end well before it | METHOD | #lodestar #probe |
+| 1033 | 2026-12-05 | The characters manager's three summon fields are read only where the caller asks, else skipped and zero | DECIDED | #lodestar #backend |
+| 1034 | 2026-12-05 | Round 28's README read: four departures from the owner's words each within the yes and told; the package may go | DECIDED | #lodestar #probe #privacy |
 
 ## Entries
 
@@ -14557,3 +14563,84 @@ WHY§883, WHY§885, S11.2.de
   actors and place; a context line (C) from the shown unit's `subjects` or the world item's key.
 - The split, by proposal 0010 §2.3: the knowledge model maps ids and talk to keys (Lore's); the job's schema, its
   validation, the stored lines and the journal are the Engine session's. Nothing reads `keys` in v1.
+
+### 1029. A library text's `inside` sits beside its text, not as a version or a second entry
+`2026-12-05` · METHOD · `#knowledge` `#derive` `#lore` · refs: proposal 0009 §2.3, units.cpp inside_at, feat/lore 67a5276
+- Lore's draft, as written: a library text's `inside` sits beside the text it is the inside of, on the same table,
+  and not as a version or a second entry. The criteria, spoiler level and review of the line stay one, so the inside
+  text can open nothing the outside text does not, and a character moved in or out of a tie changes which face it is
+  given and nothing else.
+- KN8 asks it for the second person, which is what marks it as told to the one inside; the outside text stays
+  impersonal as before. The test: "0009: a text's `inside` is given to one who is in the thing, and to no one else".
+- Built: OpenUnit and Segment gain `bool inside`, KnVersion gains `inside`; unit_text gives the inside text to an NPC
+  holding the line from inside, so the memory job's context line reads what the character was given; the pick orders
+  such a line with the character's own text, before the library's at an equal score. No shipped entry carries one
+  yet and every shipped tie from inside waits behind `false`, so no prompt, golden or job pack moves. Merged at
+  521104f; GCC 59 of 59, en_core_tests 457 of 457 under MinGW and clang-cl, the unlock golden agrees.
+
+### 1030. Block 7 measured under the pick: never over 280 tokens, but the trim cuts topic lines in nearly half of C14's prompts
+`2026-12-05` · FACT · `#knowledge` `#prompt` `#eval` `#lore` · refs: MEM §5.4, proposal 0010 §2.4, NPC §7.3, WHY§1023, engine ff95e43
+- How: a probe jobpack now prints block 7's measure over its prompts. The eval's tap renders each prompt through its
+  report and notes block 7's estimate, the knowledge lines the context gave and the topic lines the trim cut.
+- C11 (40 prompts with arms): 198 tokens on average, at most 259; at most 10 lines given, 3.5 kept on average, 3 at
+  fewest; the trim cut topic lines in 6 prompts (24 lines). C14 (46): 230 on average, at most 278 (g09); 4.1 lines
+  kept on average; the trim cut in 22 prompts (99 lines), about 4.5 lines each. No prompt passed 280.
+- So where the talk and the situation touch much, `knowledge.lines` (10) is not the room that binds: the 280 tokens
+  are, and the trim takes the weakest of the pick's lines, the last first. Every item a C14 probe asks about still
+  shows (the build checks it), so nothing probed is lost. Kalé's two standing library lines take room in every prompt
+  until Lore's group C makes them picked lines. Measured again after group C, before any change to the cap or the
+  count; the choice between them is the pick's (Lore's), and the cap's sum stays within the hard cap.
+
+### 1031. The journal's next schema: refs that hold across jobs, a turn's keys stored with its reply, three seams for the knowledge model
+`2026-12-05` · METHOD · `#memory` `#engine` `#knowledge` · refs: MEM §2.3, MEM §3.5, MEM §3.6, O202, proposal 0010 §2.3, WHY§1028
+- Built MEM §2.3's schema-bound fields with O202's keys (S14.1.k): the model gives each keepsake an `emotion` and at
+  most two `tags` from the closed lists, as §3.5's task text asks; code sets `type`, `actors`, `place` and `keys` from
+  what its refs cite. A rewrite keeps what its earlier evidence gave and adds this job's, since that evidence is gone.
+- A keepsake's refs were the job's own numbers (L3, N1, C2), which name nothing in the next job, so the fields of a
+  rewrite could never be traced back. They are now stored as ids that hold: `e:<event>` for talk and notes, `u:<unit>`,
+  `i:<item>` and `c:<conversation>` for context lines. A journal's older refs are dropped at its next rewrite.
+- The same-moment drop compares the sorted event refs of new keepsakes only, as §3.6 step 6 says; a new keepsake past
+  the cap of three leaves no moment behind. An off-list feeling becomes calm and an off-list or third tag is removed,
+  each counted in `Validated::off_list`.
+- `place` has no fallback yet: §2.3's "else that of the conversation it came from" has no source, since a conversation
+  row stores no place. Every stored event carries its own, so only a keepsake citing context lines alone has none.
+- A turn's keys cannot go with the Tarnished's line: it is committed before the prompt renders and the pick runs. So
+  they are stored in the reply's NpcSaid payload (`keys`), and the job gives the Tarnished's line those of the reply
+  that answered it in the same conversation.
+- The knowledge model's side is three functions, unset until Lore builds them: `ConversationWorld::turn_keys`,
+  `InputCtx::event_keys` and `InputCtx::context_keys`. Until then no keys are stored, and nothing reads them in v1. The
+  end-to-end test (a talk's NpcSaid carrying `keys`) comes with the core's wiring of them.
+
+### 1032. A tester's mark at a line's start comes after the speech began: the "before" side of a comparison must end well before it
+`2026-12-05` · METHOD · `#lodestar` `#probe` · refs: Lodestar's message 135, its record's twenty-eighth round, feat/lodestar 4348854
+- A mark the tester gives "when the NPC starts speaking" comes after the speech began, since the tester presses when
+  the NPC is already speaking. So a comparison whose one side is "before the mark" holds what it means to exclude.
+- Round 28's "no subtitle" looks, taken in the stand before the first talk without subtitles, would have held a
+  spoken line, and no sign of speech could have fitted. The subtitle's sides now close at the end of that stand
+  (7.5 s after its mark), and what goes with the subtitle is learned once they are closed.
+- Found on the fake game, whose talks begin before their marks as the tester's will, before any run in the game.
+  Drafted by Lodestar.
+
+### 1033. The characters manager's three summon fields are read only where the caller asks, else skipped and zero
+`2026-12-05` · DECIDED · `#lodestar` `#backend` · refs: Lodestar's message 135, WHY§1005, feat/lodestar 4348854
+- The Engine session's two conditions on round 28's reading C, as built: `ErBackend::set_summons(bool)`, off by
+  default and on for plan 10 alone; with it off, the three far fields (`summon_list` 0x10FA8, `summon_groups`
+  0x10FC8, `summon_count` 0x10FE0, all leads) are skipped in `object()` and read as zero. A unit test holds a plain
+  `world_alone` to the same count of copies as a layout without them, so no other round and no v1 build pays for them.
+- Guarded and bounded: the list's pointer is checked (not null, aligned); the head and seven slots, eight characters
+  at most; a listed address is a character only where its first word is a character's vtable (else `not_chr_by`); a
+  refused read ends that look's walk, is counted (`refused_by`) and not retried. Nothing of it in the snapshot or its
+  schema. Drafted by Lodestar.
+
+### 1034. Round 28's README read: four departures from the owner's words each within the yes and told; the package may go
+`2026-12-05` · DECIDED · `#lodestar` `#probe` `#privacy` · refs: Lodestar's message 135, WHY§943, WHY§1005, O194
+- Read whole at feat/lodestar 4348854 (package 0.1.0-lodestar.38, plan 10, schema 29). The four places where the
+  build is not word for word the owner's answers are each told in the README, and each stays within what was agreed:
+  the follow runs on 10.5 s past the fifth talk's end, since that stand is the "nobody speaks" side (the same copies,
+  longer); the partner's notes say only whether two values are the same KIND of id of two near characters, round
+  27's kind of count, no id or value written; the subtitles' two bytes by value are those the owner allowed in round
+  27; the spirits are read once a second, not ten times (narrower), with counts of the reads and near or far for the
+  one at the list's start, which is listed there too.
+- Told, not asked again, as O194 has it for what stays inside an answer. The README also tells the read's cost (some
+  sixty reads, about 100 KiB and 30 ms of EldenNet's own thread twice a second) and to quit and tell if the game
+  stutters; the player's name length stays guarded; nothing personal is written. Lodestar sends the package.

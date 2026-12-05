@@ -282,7 +282,7 @@ lists in code; code sets the rest from the events a keepsake's `refs` cite, so n
 - `actors` (code's): the `subject` and `object` of every event it cites, as `events` writes them (`player`,
   `persona:<id>`, `card:<id>`), its keeper and `mute` left out. A later recall gathers by them (§4.5).
 - `place` (code's): the `place_id` of the newest event it cites, else that of the conversation it came from.
-- `keys` (code's; O202, from the journal's next schema, not yet built): the subject keys of the lines it cites. Each
+- `keys` (code's; O202, built, its sources to come): the subject keys of the lines it cites. Each
   talk line is stored with the keys its turn's knowledge pick resolved (proposal 0010), and each event's ids map to
   keys through the knowledge model's tables, so a keepsake about the war has the war's key only if it cites the line
   where the war came up. Never chosen by the model; a choice among the cited lines' keys stays a fallback, able to
@@ -294,6 +294,13 @@ its watermark (§3.7), under its one canonical id (the alias table, §1.3 rule 2
 row, DESIGN §7.8), so an NPC met in two forms never holds two memories of one moment. Within one job, a new keepsake
 whose event refs equal another's is the same memory and is dropped (§3.6 step 6). Event ids are 64-bit and read as
 such everywhere (§10).
+
+*Built 2026-12-05 (roadmap S14.1.k; WHY§1031).* A keepsake's `refs` are stored as ids that hold across jobs, never the
+job's own numbers: `e:<event id>` for a talk line or a note, `u:<unit>` for a knowledge unit shown, `i:<item>` for a
+world item and `c:<conversation id>` for a "just now" line; a journal's older L, N and C refs are dropped at its next
+rewrite. A turn's keys are stored in its reply's NpcSaid payload (`keys`), since the Tarnished's line is committed
+before the pick runs, and the job gives that line the keys of the reply that answered it. The knowledge model's three
+functions (a turn's keys, an event's, a context line's) are unset until it builds them, so no `keys` are stored yet.
 
 **The protected keepsake.** After every validation, the heaviest keepsake with `about = Tarnished` and `weight ≥ 0.7` (ties: the older `since_pt`) is **protected** (DESIGN §10.2; P1 §7.4). If the previous version's protected keepsake is missing from a job's output, code re-inserts it unchanged.
 

@@ -98,6 +98,23 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-eighth round** (package 0.1.0-lodestar.38, plan 10 "the voice", report schema 29, engine
+   4348854 on Engine's 6f2c947; the record's "What was changed for the twenty-eighth round"; WHY§1005): agreed
+   by the owner on 2026-12-05, four answers. One spot in the Roundtable Hold, five talks with two marks each
+   and nothing timed (the smith, the second NPC, the smith; then both with the subtitles off), a stand after
+   each; then the spirit's spot without, with and without. New: the follow (`FollowSeek`: twice a second the
+   named objects, the main player and its parts; what goes with the subtitle, counted on through the talks
+   without subtitles; who is spoken to as a whole field with one value per talk and the kind of id it is),
+   the search for text between the marks of a talk without subtitles and a longer read (2 KiB) where a copy's
+   end cut a run, the spirits by the reader through the layout (`summon_list`, `summon_groups`,
+   `summon_count`; read only where asked, guarded and bounded: Engine's two conditions), the subtitles' two
+   states through the layout. The invader is dropped. Built and verified 2026-12-05; the README is with
+   Engine for its read, and six points where the build is not word for word the owner's yes are put to Engine
+   in message 135. Not yet with the owner. When the run comes back: is there a place that reads "on" in the
+   two talks without subtitles and "off" in the stands (`follow_candidates`); does a `partner` fit carry a
+   kind of id; do the summons' counts and kinds agree with the twenty-seventh round; did a longer read give
+   a line's length. Ask the owner in the chat: one spot without walking? the NPC heard in both talks without
+   subtitles? a list or a menu opened? both spirits there and gone?
    **The twenty-seventh round, reviewed** (2026-12-05; the record's "The twenty-seventh round in game"): twelve
    marks of twelve. The open kinds' 0x20 follows a talk's subtitle: it never stood in the talk held with the
    subtitles off. The menus' 0x90 is four bytes of state (0x92 mirrors 0x20; 0x93 did the same for a line of
