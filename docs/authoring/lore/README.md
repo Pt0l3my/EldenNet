@@ -108,12 +108,12 @@ as the batches show. A subcategory is a file, so its key is lowercase, at most 3
 | Category | Subcategories |
 |---|---|
 | `places` | The region keys of `regions.toml`, one file each: `limgrave`, `stormhill`, `weeping_peninsula`, `stormveil`, `liurnia`, `raya_lucaria`, `caelid`, `dragonbarrow`, `altus`, `gelmir`, `volcano_manor`, `leyndell`, `mountaintops`, `snowfield`, `haligtree`, `farum_azula`, `roundtable`, `underground`, `depths` |
-| `peoples` | `tarnished`, `merchants`, `commoners`, `soldiery`, `nobles`, `clergy`, `sorcerers`, `hunters`, `demi_humans`, `misbegotten`, `omens`, `albinaurics`, `jars`, `giants`, `beastmen`, `ancients`, `deathbound`, `recusants`, `blood_sworn`, `flame_touched` |
+| `peoples` | `tarnished`, `merchants`, `commoners`, `soldiery`, `nobles`, `clergy`, `sorcerers`, `hunters`, `demi_humans`, `misbegotten`, `omens`, `albinaurics`, `jars`, `giants`, `beastmen`, `ancients`, `deathbound`, `recusants`, `invaders`, `blood_sworn`, `flame_touched` |
 | `figures` | By house or allegiance: `golden_lineage`, `carian`, `redmane`, `capital`, `manor`, `haligtree`, `blood`, `roundtable`, `wanderers`, `ancients` |
 | `history` | By age: `before_the_tree`, `age_of_the_tree`, `night_of_knives`, `shattering`, `stalemate`, `journey` |
 | `powers` | `grace`, `erdtree`, `ring_and_runes`, `golden_order`, `fingers`, `death`, `moon_and_stars`, `rot`, `blood`, `frenzy`, `giants_flame`, `dragons`, `sorcery`, `spirits`, `crucible`, `sleep` |
 | `beasts` | By kind: `wolves_and_hounds`, `birds`, `bears`, `dragons`, `the_dead`, `rot_born`, `shore_and_marsh`, `giants_kin`, `spirit_beasts`, `vermin`, `grazers` |
-| `things` | `arms`, `armour`, `relics`, `runes_and_coin`, `flasks`, `crafts`, `ashes`, `keys_and_tokens`, `glintstone` |
+| `things` | `arms`, `armour`, `relics`, `runes_and_coin`, `flasks`, `crafts`, `ashes`, `keys_and_tokens`, `glintstone`, `wayside` |
 | `customs` | `trade`, `faith`, `burial`, `roads`, `law`, `war`, `oaths`, `festivals`, `sayings` |
 
 `history/journey` holds what the land says of the present journey's great events only as lore (how folk speak of a

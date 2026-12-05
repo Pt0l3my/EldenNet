@@ -118,6 +118,8 @@ What common folk say of a power is nearly always s0 or s1; what it truly is, and
 
 - [GK s1] The Crucible is the first form of the Erdtree's vitality (history: before_the_tree). Godfrey's oldest
   knights bore its marks with honour; later ages hid them.
+- [GK s1] Knights who bear the Crucible's name go in old red-gold armour, and sprout a tail or wings as they fight.
+  (B13: what is seen of them.)
 
 ## sleep
 

@@ -69,7 +69,8 @@ link      = ["lore.places.limgrave.east_woods#beasts", "lore.beasts.wolves_and_h
              "lore.peoples.soldiery.hosts", "lore.customs.roads.night_roads", "lore.history.shattering.war#base",
              "lore.powers.grace.tarnished#base", "lore.places.liurnia.lake_country#base",
              "lore.places.liurnia.lake_country#academy", "lore.places.liurnia.lake_country#road",
-             "lore.powers.sorcery.glintstone#base", "lore.powers.moon_and_stars.stars#base"]
+             "lore.powers.sorcery.glintstone#base", "lore.powers.moon_and_stars.stars#base",
+             "lore.places.raya_lucaria.academy"]
 
 [[segment]]
 id        = "heard"
@@ -77,8 +78,13 @@ when      = ["true"]
 certainty = "rumour"
 priority  = 40
 link      = ["lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lord",
-             "lore.places.limgrave.roads#dragon", "lore.places.caelid.rot_country#base"]
+             "lore.places.limgrave.roads#dragon", "lore.places.caelid.rot_country#base",
+             "lore.figures.golden_lineage.godrick#lord"]
 ```
 
 26 library units by these links (22 as fact, 4 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Later (2026-12-05, B10 and B11).** `known` gains the academy by name and its sealed gates (the lake country is
+his own); `heard` gains the castle's lord by name. Not the queen of the lake's academy: the library's line of her is
+a stranger's account of his own house, so it is not his to link.

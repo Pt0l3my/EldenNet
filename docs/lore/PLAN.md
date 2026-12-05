@@ -795,3 +795,33 @@ Kalé, Boc, the four drafted personas and the test persona, is on `docs/lore/rev
 - **Waits on the Engine session:** the fields' names and limits, the two new race words, and who writes the values
   into the persona files.
 
+## 31. B12: the feared, and the castle within (2026-12-05)
+
+The last general ground at spoiler 0 and 1 that the notes held unwritten: the monks of flame and the perfumers
+(`peoples/clergy`), the Tarnished who hunt their own as red phantoms (`peoples/invaders`, named for what their quarry
+sees), the yellow madness (`powers/frenzy`), and Stormveil Castle within its gate (`places/stormveil`). Five entries,
+eight units; seventy-two entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B12-the-feared.md`. Kalé takes
+one line, how the castle's gate is held, as rumour (122 of 128); nothing moves in the job packs.
+
+The four drafted knowledge files (`docs/authoring/lore/npcs/`) gained the links B10 to B12 make theirs, each with a
+dated Later line: the castle's lord by name for all four, the queen's name for Varré, the general and the battle in
+the east for Alexander, the academy by name for Blaidd, the castle's gate for Patches.
+
+**What is left at levels 0 and 1** is small: the mountaintops and the far north as seen from afar, the lake
+country's and the peninsula's own customs. From here the library grows with the roster and its stages: spoiler 2 and
+above waits for the check of flags in game (S14.1.d).
+
+## 32. B13: things by the wayside (2026-12-05)
+
+What a traveller meets on the road and what a Tarnished carries, told as it is seen: the map pillars, the pointing
+figures, the gates of light, the snare chests, the walking tombs (a new subcategory, `things/wayside`), the flasks
+of tears, the imp-sealed doors and the scarabs, all at spoiler 0; dragon communion and the Crucible knights at
+spoiler 1. Ten entries, eleven units; eighty-two entries in all. Reviewed by Lore (O194) on
+`docs/lore/reviews/B13-things-by-the-wayside.md`. Kalé takes three (125 of 128); nothing moves in the job packs.
+
+- **A seventh primer note, `primer/things.md`.** Our research documents hold none of this ground. The claims went
+  into the primer first, labelled general knowledge and kept to what any traveller plainly sees or meets, so that
+  the library's lines rest on our own notes as before.
+- **Kalé is nearly full.** With three places left, what he takes from here is chosen one line at a time; the shared
+  set of common lines (O192 (c)) comes up with the roster's first batch.
+
