@@ -91,8 +91,6 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stand still, held there by a great general's strength.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -204,8 +202,6 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stood still while a great general lived, and move again now he is dead.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -317,8 +313,6 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stood still while a great general lived, and move again now he is dead.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -430,8 +424,6 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stood still while a great general lived, and move again now he is dead.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -543,8 +535,6 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stand still, held there by a great general's strength.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -656,8 +646,6 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stood still while a great general lived, and move again now he is dead.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -769,8 +757,6 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stood still while a great general lived, and move again now he is dead.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -1090,8 +1076,6 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
 known topic fact s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
-    It is said the stars stand still, held there by a great general's strength.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes

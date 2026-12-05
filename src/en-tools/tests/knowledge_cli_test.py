@@ -173,9 +173,9 @@ def main():
          "golden check --unlock: the diff names the unit that closed")
     need("+ == " not in out, "golden check --unlock: the diff adds a line though nothing opened")
     mine = os.path.join(a.work, "unlock.txt")
-    code, out, err = run(a.engine, "golden", "update", "--unlock", content, *layers(later), "--golden", mine)
+    code, out, err = run(a.engine, "golden", "update", "--unlock", content, *layers(later), *only, "--golden", mine)
     need(code == 0 and os.path.isfile(mine), "golden update --unlock: exit %d" % code)
-    code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(later), "--golden", mine)
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(later), *only, "--golden", mine)
     need(code == 0, "golden check --unlock, after update: exit %d" % code)
     with open(mine, encoding="utf-8") as f:
         need(all(len(line.rstrip("\n")) <= 120 for line in f), "the unlock golden: a line passes 120 columns")

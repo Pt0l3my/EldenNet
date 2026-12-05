@@ -317,8 +317,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     REQUIRE_MESSAGE(it != all.end(), npc);
     return *it;
   };
-  // P2's four, P3's nine and P5's nine: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind
-  // the first Great Rune; no always-line, no news of their own, and each reviewed on its sheet.
+  // P2's four, P3's nine and P5's nine: lore derived from the persona's `[belongs]` alone (proposal 0009; most have
+  // no file of their own left), but for Alexander's one line of his people from inside, at spoiler 1 behind the first
+  // Great Rune; no always-line, no news of their own, and each reviewed on its sheet.
   const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
     const NpcKnowledge& n = file(npc);
     CHECK_MESSAGE(n.review == sheet, n.npc);
@@ -337,14 +338,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   for (const char* npc : {"melina", "ranni", "d", "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
     links_alone(npc, "P5-the-second-nine");
   }
-  // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
+  // Boc's first file (P1): his craft always and his kin in his own words; the rest is derived from his persona's
+  // `[belongs]` (proposal 0009), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
   CHECK(boc.review == "P1-boc");
-  REQUIRE(boc.segments.size() == 4);
+  REQUIRE(boc.segments.size() > 2);
   CHECK(boc.segments[0].id == "craft");
   CHECK(boc.segments[1].id == "kin");
-  for (const Segment& s : boc.segments) CHECK(s.block != UnitBlock::News);
+  for (std::size_t i = 0; i < boc.segments.size(); ++i) {
+    CHECK(boc.segments[i].block != UnitBlock::News);
+    CHECK(boc.segments[i].derived == (i >= 2));
+  }
   const NpcKnowledge& kale = file("kale");
   CHECK(kale.npc == "kale");
   REQUIRE(kale.segments.size() >= 2);

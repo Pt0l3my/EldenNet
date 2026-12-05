@@ -61,6 +61,9 @@ beckon = ["Excuse me, is someone there?", "Please, a moment, if you would.", "He
 home = ["weeping_peninsula"]
 news = "close"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["folk", "faithful", "settled", "traveller"]
+
 [[stages]]
 id = "by_the_road"
 when = "true"

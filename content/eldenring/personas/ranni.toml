@@ -87,6 +87,11 @@ to     = "lore.powers.moon_and_stars.stars#moon"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # her errand's ground, hidden until its stage (tracks rule 6)
+to     = "lore.powers.moon_and_stars.stars#stilled"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "church_by_night"
 when = "true"

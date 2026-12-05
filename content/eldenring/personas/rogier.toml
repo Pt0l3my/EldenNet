@@ -60,6 +60,10 @@ beckon = ["My friend, a moment?", "Ah, you there. A word.", "Do you have a momen
 home = ["stormveil"]
 news = "eager"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["liurnia", "raya_lucaria", "roundtable"]
+kinds  = ["folk", "sorcery", "tarnished", "guided", "death_wise", "teacher", "learned"]
+
 [[stages]]
 id = "in_the_chapel"
 when = "true"
