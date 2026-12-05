@@ -38,7 +38,7 @@ Trial values, each read once more when its character switches. `ground` is given
 | `fia` | tarnished guided | | 11 | 73 | 0 |
 | `gideon_ofnir` | tarnished guided learned far | inside peoples.albinaurics.made_folk; inside places.liurnia.albinauric_village | 51 | 184 | 14 |
 | `gostoc` | been stormhill, limgrave; folk soldier | | 26 | 150 | 0 |
-| `hewg` | crafter; race misbegotten (his tags, once the word exists) | | 13 | 40 | 4 |
+| `hewg` | crafter; also race misbegotten (his persona's tags wait for S1, as before) | | 13 | 40 | 4 |
 | `irina` | folk faithful settled traveller | | 19 | 139 | 4 |
 | `kale` | been stormhill; folk trader traveller wild far | | 130 | 177 | 24 |
 | `kenneth_haight` | folk noble faithful settled learned | | 30 | 176 | 1 |
