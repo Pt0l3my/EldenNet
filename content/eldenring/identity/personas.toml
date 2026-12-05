@@ -1,8 +1,8 @@
 # The persona index (NPC §2.1): each persona's id, its record, and the NpcParam rows and entity ids it binds by
 # (O45: the speaker is matched by id, never by name). Our own file. v0.2 ships the pilot, Kalé (NPC §3.4), and the test
-# persona; v0.5 adds Boc as an unbound draft (S14.1.b: no row, so nothing resolves him). Kalé's row, block and name id
-# are research leads, each unverified until S1 (the row) or S6 (the block) checks it in game (NPC §2.1). Release mode
-# (lint --strict, NPC §0) refuses an unverified row; a dev build resolves it.
+# persona; v0.5 adds Boc, Alexander, Blaidd, Patches and Varré as unbound drafts (S14.1.b: no row, so nothing resolves
+# them). Kalé's row, block and name id are research leads, each unverified until S1 (the row) or S6 (the block) checks
+# it in game (NPC §2.1). Release mode (lint --strict, NPC §0) refuses an unverified row; a dev build resolves it.
 schema = 1
 
 [[persona]]
@@ -23,6 +23,36 @@ file = "personas/boc.toml"
 talk_code = 223                           # metadata only; never used to resolve (ER04 §1)
 npc_params = []                           # unbound draft (S14.1.b): his rows (ER04 §1, WHY§22) bind after S1's capture,
                                           # and his flag block (ER07 §4.6) with his stage track (S14.1.c)
+enabled = true
+
+# Four more unbound drafts (S14.1.b, 2026-12-05), as Boc: no row, so nothing resolves them until S1's capture binds
+# their rows (ER04 §1, WHY§22) and S14.1.c brings their flag blocks with their stage tracks.
+[[persona]]
+id = "alexander"
+file = "personas/alexander.toml"
+talk_code = 220                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "blaidd"
+file = "personas/blaidd.toml"
+talk_code = 216                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "patches"
+file = "personas/patches.toml"
+talk_code = 309                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "varre"
+file = "personas/varre.toml"
+talk_code = 301                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
 enabled = true
 
 [[persona]]

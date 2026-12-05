@@ -5,6 +5,12 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-05 `pilot_late` fnv1a64:641ad9bc6c781537: O193's two fields for Kalé (Lore's F1): block 2 says what he is
+  in his summary's place (WHY§963; 102/120, from 97), and block 3 whom he serves (346/350, from 318): 1,780 tokens.
+- 2026-12-05 `pilot_middle` fnv1a64:15c21c4e95607665: O193's two fields for Kalé, as in `pilot_late` (block 2 102/120,
+  block 3 346/350); no other block moves.
+- 2026-12-05 `pilot_start` fnv1a64:e5181357ae1460d8: O193's two fields for Kalé, as in `pilot_late` (block 2 102/120,
+  block 3 346/350): 1,590 tokens; no other block moves.
 - 2026-12-04 `pilot_late` fnv1a64:3a1c5fe416ee41d2: block 7's knowledge lines carry the map's names (N1, O191): the
   same six units as before, reworded (274/280, from 279); no other block moves.
 - 2026-12-04 `pilot_middle` fnv1a64:33cef64c68ced5f5: block 7's knowledge lines carry the map's names (N1): the same
