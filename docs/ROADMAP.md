@@ -3164,7 +3164,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     step 2 as M1 (Kalé's tie lines as news segments, prompts byte-identical), M2 (the seven KB keys as segments, MEM
     5.4's selection, block 7) and M3 (the old fields refused); the library's first notes as B0 (the authoring kit), B1
     (a primer of six research notes) and B2 (the grassland's first entries).
-- b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
+- b Five more personas (fourteen drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12, O196
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
@@ -3178,7 +3178,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Drafted the same day (d74d7c9; WHY§964), reviewed by Lore on P2's sheet with its seven rewordings applied, and
     given their knowledge files (merged at a5d87be; WHY§974): the five drafts are done, unbound until S6 reads their
     ids. Next: the nine of Lore's part 34 (Yura to Edgar), in the roster's order, with their O193 values verbatim.
+    The nine drafted the same day (fa7ed29; WHY§975), each trimmed by WHY§974's rule, with Lore's O193
+    values verbatim and a title only for Gostoc ("Gatekeeper") and Edgar ("Castellan"): unbound, one base stage each.
+    A later form of one mind is a stage of its file, and a shared talk code binds nothing. The release lint's nine KN9
+    reports wait for their knowledge files. With them, the first five's base stages took NPC §3.6's ids, and Boc's
+    and Alexander's now say the first meeting: Boc hiding by the road, Alexander stuck fast (WHY§976). Next: Lore's
+    review of the nine, and their knowledge files.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
+  - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
+  - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
+    segments per stage drafted at spoiler 0 and 1, to land in the same change as the stages. S6 is asked for two
+    flags no label holds: Patches's chest opened and his kick given. The first five's base stages already carry NPC
+    §3.6's ids, so each track only adds stages (01205be; WHY§976).
 - d All of spike S6, in game [waiting]
   - refs: O173, WHY§905
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -3306,6 +3317,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     field on the same sheet; its seven rewordings are applied (the Engine, f5c0bf4), and the four name the sheet as
     their review (feat/lore 3210f78, merged at a5d87be; WHY§974). A golden per character is the next step, Lore's to
     propose (WHY§944).
+    B15 the same day, teachers and tokens: three entries the second nine drafts showed missing (sorcery and prayers
+    taught for runes, the drowned village in the grassland's north-east and its boatman, and what the greatest of the
+    fallen leave for the hold's finger reader, at spoiler 1), five units; 88 entries; no NPC file changes and no golden
+    moves; reviewed by Lore under O194 (feat/lore a929e01, merged at 1aa8633). Nine more knowledge files drafted the
+    same way (Melina, the witch at the church, D, Sellen, Fia, Hewg, Enia, Gideon Ofnir, Corhyn), links alone (WHY§980):
+    eighteen in all wait for their profiles in docs/authoring/lore/npcs/.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

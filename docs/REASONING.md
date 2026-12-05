@@ -997,6 +997,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 972 | 2026-12-05 | EldenNet's own lines in GraceUI's log: a few, in fixed words, written by en-overlay behind the cap | DECIDED | #engine #graceui #privacy |
 | 973 | 2026-12-05 | A knowledge file drafted before its profile is linted in a scratch copy; with no stage track it holds links | METHOD | #lore #knowledge #roster |
 | 974 | 2026-12-05 | A persona's field says only what our notes hold: P2's seven rewordings, and the sheet named | DECIDED | #lore #personas |
+| 975 | 2026-12-05 | One persona per mind, bound by its own rows: a later form is a stage, and a shared code binds nothing | DECIDED | #personas #identity #roster |
+| 976 | 2026-12-05 | A base stage is the first meeting as NPC §3.6 has it, under its id there; no road names a hidden loyalty early | DECIDED | #personas #stages #spoilers |
+| 977 | 2026-12-05 | A knowledge file is read again against its persona when the persona lands: what the bio says is cut | METHOD | #lore #knowledge #personas |
+| 978 | 2026-12-05 | A plan against the Tarnished, and a hidden loyalty, open only from the stage that says they are done or shown | METHOD | #lore #knowledge #stages #spoilers |
+| 979 | 2026-12-05 | A link whose certainty changes along a road is two segments; the first meeting is spoiler 0 in its own file | METHOD | #lore #knowledge #stages |
+| 980 | 2026-12-05 | The second nine drafts are links alone; a first meeting under another name, or above level 0, rests on the persona | METHOD | #lore #knowledge #roster |
 
 ## Entries
 
@@ -13867,3 +13873,86 @@ WHY§883, WHY§885, S11.2.de
   their review, as the owner delegated (O194). Lore's knowledge files came with the same sheet (merged at a5d87be).
 - For the nine to come: a detail no note holds is left out (a colour, a road, a tie's warmth), and a tic is a stock
   phrase of the character's kind, never a line the game might hold.
+- Later (2026-12-05): PL5's lint also bars effect adjectives (curt, blunt, gruff, clipped and the like) in a summary,
+  a personality and a cadence: say what the character does (speaks little, says plainly what he thinks). Three of the
+  nine had six such words, which the shipped-content tests caught; Lore's what_they_are values are not in those fields.
+
+### 975. One persona per mind, bound by its own rows: a later form is a stage, and a shared code binds nothing
+
+`2026-12-05` · DECIDED · `#personas` `#identity` `#roster` · refs: O45, O46, O193, O196, S14.1.b, S14.1.c, WHY§974
+
+- Part 34's nine (Yura to Edgar) brought cases the first four did not: Edgar met again later as an avenger, a voice
+  met later in Yura's place (ER04 §1: his row reused), and two talk codes each shared with a later character (Yura's
+  318, Irina's 310).
+- One persona per mind, matched by id (O45). A later form of the same mind is a later stage of its file, bound by that
+  form's own NpcParam rows; so Edgar the avenger is a late stage of Edgar's file, never a second one. The voice in
+  Yura's place gets a persona of its own if S1 finds it a row of its own, and is otherwise a late stage of Yura's file.
+- A talk code is metadata and never resolves (ER04 §1): the index binds each persona by its rows alone, so a shared
+  code joins nothing, and neither persona reads the other's file.
+- Tags only group characters (O193) and make no one an ally or an enemy: Gostoc's `castle_garrison` is what he claims
+  to be; Edgar keeps no faction, the garrison being another castle's.
+- A name of several words needs no lexicon entry: KN8 takes every word of a persona's name (Kenneth Haight's house).
+- Titles only where our notes hold one (O196): Gostoc's "Gatekeeper" and Edgar's "Castellan". A tie to a character
+  with a profile of their own leaves the name out, which is that profile's to give (Nepheli's foster-father, Irina's
+  father, Edgar's daughter).
+
+### 976. A base stage is the first meeting as NPC §3.6 has it, under its id there; no road names a hidden loyalty early
+
+`2026-12-05` · DECIDED · `#personas` `#stages` `#spoilers` · refs: NPC§3.6, O46, O86, O193, S14.1.b, S14.1.c, WHY§974
+
+- Lore's track notes (docs/authoring/lore/tracks.md) found two shipped base stages that were not the first meeting:
+  Boc's sat in the sea cave, which NPC §3.6 gives his later, collapsed stage, and Alexander's had him travelling, where
+  NPC §3.6 has him stuck fast in the ground. Both now say the first meeting: Boc hiding in the brush by the road,
+  frightened of every passer-by; Alexander stuck fast on the grassland, waiting to be pulled free (engine 01205be).
+  Lore's P2 rewording of Alexander's `where` (no road) is kept in the new one.
+- The first five's base ids follow NPC §3.6 (`mistwood`, `cave`, `first_step`, `stuck`, `hiding`), so that a track adds
+  stages to a file and never renames one. Nothing else named the old ids.
+- A road is in the character's own prompt, so a hidden loyalty enters no road before the stage that reveals it, as it
+  enters no field or tag (F1, O193). Varré's shipped base road already names no lord; NPC §3.6's illustrative roads of
+  `first_step` and `after_rune`, and the rendered example of the latter, are reworded so, with a dated note.
+
+### 977. A knowledge file is read again against its persona when the persona lands: what the bio says is cut
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#personas` · refs: O193, O194, WHY§974, docs/lore/reviews/
+
+- (Lore's, as written for P2.) When a persona file lands, its drafted knowledge file is read again against it, and an
+  own line the persona already says (in its claims, its stage's road or its what_they_are) is cut: block 7 is for
+  knowledge the bio does not give. A line of manner is the persona's, never the knowledge file's. P2 cut two
+  always-lines so (Alexander's calling, Patches's trade).
+
+### 978. A plan against the Tarnished, and a hidden loyalty, open only from the stage that says they are done or shown
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#stages` `#spoilers` · refs: O86, O193, NPC§3.6, ER07§4.4, WHY§976
+
+- (Lore's, docs/authoring/lore/tracks.md §1 rules 5 and 6.) A character's plan against the Tarnished (a trapped chest,
+  a cliff's edge) never goes in its prompt before it has happened: a line the character would lie about is still a
+  line the model can let slip, and O86 keeps spoilers by what the prompt holds, not by the persona's honesty.
+- Such a line opens only `since` a stage that says the thing is done, so it needs a flag for "done" (for Patches: the
+  chest opened, the kick given); without one it is never in the file. S6 is asked for those two flags.
+- A hidden loyalty has the same shape: one `self` segment at the stage of the reveal, and only from then the
+  library's lines about the character's house as fact.
+
+### 979. A link whose certainty changes along a road is two segments; the first meeting is spoiler 0 in its own file
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#stages` · refs: proposal 0006 §4.4, WHY§973, docs/lore/reviews/
+
+- (Lore's, docs/authoring/lore/tracks.md §1 rules 3 and 4.) A link whose certainty changes along a character's road
+  is two segments: the links as rumour `during` the early stages, the same links as fact `since` the stage that takes
+  the character there. The files that landed with P2 hold such links under `true` as rumour (Alexander and the
+  rotted east, Patches and the lake country); they move into the pair when the track lands (WHY§973's rule, given
+  its shape).
+- What the first meeting itself shows is spoiler 0 in the character's own file, whatever level the primer gives the
+  same fact in another mouth.
+
+### 980. The second nine drafts are links alone; a first meeting under another name, or above level 0, rests on the persona
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#roster` · refs: docs/lore/PLAN.md §38, tracks.md §1 rules 4 and 6, WHY§945, WHY§973
+
+- (Lore's, as written.) The second nine drafts (the road's other meetings and the Roundtable's people) came out as links
+  alone, 11 to 50 units, with no line of their own: at the first meeting a character of the hold holds general ground,
+  and everything particular to it is a stage's.
+- Three things the first nine did not show. A first meeting under another name takes the stranger's fields and links
+  nothing of the hidden house. A first meeting can itself stand above level 0 (a reader who receives only a
+  rune-bearer), which the persona's own fields carry while the library's lines wait on their criterion. And the one
+  who "knows something of everything" is drafted like the rest, his deeper knowledge told stage by stage at each
+  fact's own level.

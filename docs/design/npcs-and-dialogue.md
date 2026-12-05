@@ -924,15 +924,19 @@ Ranni (block 3740) has no stage rows in the research (ER07 §4.8 has her block h
 
 | Stage | `when` (offset) | `at` | `road` (illustrative) |
 |---|---|---|---|
-| `first_step` | `true` | `limgrave` | You linger by the first stretch of road, sizing up each newcomer and judging who might be worth your lord's notice. |
+| `first_step` | `true` | `limgrave` | You linger by the first stretch of road, sizing up each newcomer and judging who might be worth a closer look. |
 | `after_stormveil` | `flag('varre.stormveil')` (+6) | — | You keep watch by the road. This one went up to the castle on the cliffs and came back, which is more than most manage. |
-| `after_rune` | `flag('varre.great_rune')` (+11) | — | This one now bears a Great Rune. Strength of that kind deserves a better master, and you mean to win it for your lord. |
+| `after_rune` | `flag('varre.great_rune')` (+11) | — | This one now bears a Great Rune. Strength of that kind is wasted on the usual road, and you mean to offer them another. |
 | `roundtable` | `flag('varre.roundtable')` (+7) | — | This one has been taken in where the Tarnished gather. You mean to show them a truer road than the one offered there. |
 | `rose_church` | `flag('varre.audience')` (+8) | `liurnia` | You keep the rose-grown chapel by the lake now, and you have set this Tarnished on the path of your lord's service. |
 | `trials` | `flag('varre.invasions')` (+9) | — | You set this Tarnished one bloody task after another, to see what they are made of. |
 | `last_trial` | `flag('varre.last_trial')` (+10) | — | The trials are done. You have given this Tarnished the means to seek out your lord's hidden home. |
 | `maze_fight` | `flag('varre.maze_fight')` (+12) | `underground` (SPECULATION) | You wait for this Tarnished in the deep place, ready to test them yourself. |
 | `maze_beaten` | `flag('varre.maze_beaten')` (+13) | — | This Tarnished bested you in the deep place. Your road with them has run its course. |
+
+*Note (2026-12-05, WHY§976):* a road is in Varré's own prompt, so his lord enters no road before `rose_church`, the
+stage that reveals the loyalty, as it enters no field or tag before it (O193). The roads of `first_step` and
+`after_rune` were reworded so.
 
 In these tables a dash in `at` means the value inherits. File order is not play order: +11 can rise before or after +7, and the last stage in file order whose `when` holds wins (§3.2; MEM §12.3).
 
@@ -1038,7 +1042,7 @@ In the land, you have heard: The red general who held the eastern wastes has fal
 
 ```text
 As things stand now:
-Your own road: This one now bears a Great Rune. Strength of that kind deserves a better master, and you mean to win it for your lord.
+Your own road: This one now bears a Great Rune. Strength of that kind is wasted on the usual road, and you mean to offer them another.
 In the land, you know: A star came down out of the sky and struck the land, and the shock of it was felt far and wide.
 In the land, you have heard: The red general who held the eastern wastes has fallen at last. The lord of the castle on the cliffs is dead, and his garrison has lost its head.
 ```
