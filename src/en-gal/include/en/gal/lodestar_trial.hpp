@@ -796,6 +796,9 @@ class PhaseScan {
     std::uint32_t span = 0x400; // bytes copied, a multiple of 4 up to kMaxSpan; shortened where memory ends sooner
     std::uint32_t phases = 0;   // a bit a phase in which it is copied
     bool once = false;          // one copy a phase
+    // Where in the object the copy begins, a multiple of 8 (the twenty-sixth round: an object far longer than
+    // kMaxSpan is copied as windows, a target each). A fit's offset counts from here.
+    std::uint32_t skip = 0;
   };
   struct Pattern {
     std::uint32_t kind = kLevel;
@@ -896,6 +899,58 @@ class CameraSeek {
   [[nodiscard]] bool due() const noexcept;                              // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
   [[nodiscard]] CameraFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The camera as the reader read it (lodestar.hpp's CameraReadFound; the twenty-sixth round): no reads of its own.
+// The round hands it the view's fractions and the main player's position of one frame of the reader's; it counts
+// what the search's candidates are counted by, on the layout's reading: rows, the camera's own transform.
+class CameraWatch {
+ public:
+  CameraWatch();
+  ~CameraWatch();
+  CameraWatch(const CameraWatch&) = delete;
+  CameraWatch& operator=(const CameraWatch&) = delete;
+
+  void mark() noexcept;  // the next span begins; any thread
+  void look(const std::array<float, 16>& matrix, float fov, float aspect, const std::array<float, 3>& player);
+  [[nodiscard]] CameraReadFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The look at the set of players (lodestar.hpp's SetFound; the twenty-sixth round). Once a second: the manager's
+// pointer to the set and its main player's address; the set's first kSetSpan bytes; and of each plausible address
+// in them (kMaxEntries at most) the first kLookSpan bytes of what it leads to. A few copies a step.
+class SetSeek {
+ public:
+  static constexpr std::size_t kMaxEntries = 8, kMaxKinds = 8, kMaxPlaces = 16;  // eight: what the owner was told
+  static constexpr std::uint32_t kSpans = 16, kSetSpan = 0x400, kLookSpan = 0x70;
+  static constexpr std::uint64_t kEveryUs = 1'000'000;
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint64_t image_base = 0;        // where the game's image lies, and how long it is
+    std::uint64_t image_size = 0;
+    std::uint32_t manager_slot = 0;      // the characters manager's static
+    std::uint32_t set_word = 0;          // in the manager's object: the pointer to the set
+    std::uint32_t main_player_word = 0;  // and the main player's address
+    std::uint32_t handle_at = 0x8;       // in a character: its handle, and its type
+    std::uint32_t type_at = 0x68;
+  };
+  explicit SetSeek(Options options);
+  ~SetSeek();
+  SetSeek(const SetSeek&) = delete;
+  SetSeek& operator=(const SetSeek&) = delete;
+
+  void mark() noexcept;                                         // any thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] SetFound found() const;
 
  private:
   struct Impl;

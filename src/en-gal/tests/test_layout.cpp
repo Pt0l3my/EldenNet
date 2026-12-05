@@ -84,6 +84,9 @@ handle = { off = 0x0, ty = "handle", group = "ui" }
 [enum.mode]
 values = { 0 = "Alpha", 1 = "Beta", 2 = "Gamma", 3 = "Delta", -1 = "Alpha" }
 
+[bits.kinds]
+values = { 4 = "modal", 16 = "main", 256 = "map" }
+
 [param.InventedParam]
 slot = 4
 row_size = 0x20
@@ -307,6 +310,27 @@ TEST_CASE("enum tables cover the ranges of the fields that use them, and name on
                   "maps one raw value twice"));
   CHECK(has_error(refusal(changed("-1 = \"Alpha\"", "x1 = \"Alpha\"")), "layout.toml: enum.mode.values",
                   "has a key that is not a whole number"));
+}
+
+TEST_CASE("a table of a field's bits names each bit once, and tells a bit with no name by its number") {
+  const auto layout = load_layout(gated(), kSample, kNeeds, LayoutMode::Release);
+  REQUIRE(layout.has_value());
+  const BitsTable* kinds = layout->find_bits("kinds");
+  REQUIRE(kinds != nullptr);
+  CHECK(layout->find_bits("other") == nullptr);
+  const BitsTable::Told both = kinds->tell(0x104);
+  CHECK(both.names == std::vector<std::string_view>{"modal", "map"});
+  CHECK(both.unnamed == 0);
+  const BitsTable::Told odd = kinds->tell(0x8010);  // a bit the table does not name: told, never refused
+  CHECK(odd.names == std::vector<std::string_view>{"main"});
+  CHECK(odd.unnamed == 0x8000);
+  CHECK(kinds->tell(0).names.empty());
+  CHECK(has_error(refusal(changed("256 = \"map\"", "6 = \"map\"")), "layout.toml: bits.kinds.values",
+                  "has a key that is not one bit"));
+  CHECK(has_error(refusal(changed("256 = \"map\"", "256 = \"main\"")), "layout.toml: bits.kinds.values",
+                  "gives one name to two bits"));
+  CHECK(has_error(refusal(changed("256 = \"map\"", "256 = 7")), "layout.toml: bits.kinds.values.256",
+                  "must be a bit's name"));
 }
 
 TEST_CASE("everything the read groups need must be there, with its type") {

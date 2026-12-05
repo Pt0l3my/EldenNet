@@ -777,7 +777,13 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         for (std::size_t i = 0; i < w.npcs.size(); ++i) w.npcs[i]->a.chr_type = 5;
         const bool summoned = in(t.summon_span) && w.npcs.size() > 5;
         if (summoned) w.npcs[5]->a.chr_type = 19;
-        if (in(t.invader_span) && w.npcs.size() > 6) w.npcs[6]->a.chr_type = 8;
+        const bool invaded = in(t.invader_span) && w.npcs.size() > 6;
+        if (invaded) w.npcs[6]->a.chr_type = 8;
+        if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster);
+            roster != nullptr && roster->f.players != nullptr && roster->f.main_player != nullptr) {
+          roster->f.players[1] = FG::PlayerSlot{invaded ? w.npcs[6] : nullptr, 0};
+          roster->f.player_count = invaded ? 2 : 1;
+        }
         if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster); roster != nullptr && roster->f.summons != nullptr) {
           roster->f.summons[0] = summoned ? w.npcs[5]->a.handle : 0;
           roster->f.summon_count = summoned ? 1 : 0;
@@ -816,7 +822,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             kind = i / 2 < t.menu_kinds.size() ? t.menu_kinds[i / 2] : 1;
           }
         }
-        if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) put(menu, 0x1C, kind);
+        bool talking = false;
+        for (std::size_t i = 0; i + 1 < t.talk_spans.size(); i += 2) {
+          talking = talking || (w.world_s >= static_cast<float>(t.talk_spans[i]) &&
+                                w.world_s < static_cast<float>(t.talk_spans[i + 1]));
+        }
+        if (talking) kind |= 0x40;
+        if (auto* menu = static_cast<FG::MenuDeskImp*>(fg_get_menu())) {
+          put(menu, 0x1C, kind);
+          put(menu, 0x30, talking ? 4242 : 0);
+        }
         if (auto* veil = static_cast<FG::VeilKeeperImp*>(fg_get_veil())) put(veil, 0x44, veil->load_counter);
         if (w.player != nullptr) {
           put(w.player, 0x790, w.player->p.mount_state != 0 ? 1 : 0);

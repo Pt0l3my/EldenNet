@@ -863,12 +863,13 @@ constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "addre
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
 // The scan by phases: what a target is, and the round's patterns (the twenty-second round's, in its order).
 constexpr std::array<std::string_view, 3> kPhaseTarget = {"static", "player", "part"};
-constexpr std::array<std::string_view, 12> kPhasePattern = {"menu_open",           "mounted",
+constexpr std::array<std::string_view, 13> kPhasePattern = {"menu_open",           "mounted",
                                                             "locked_on",           "loadings",
                                                             "place",               "mounted_elsewhere",
                                                             "locked_on_elsewhere", "menu_open_elsewhere",
                                                             "loadings_elsewhere",  "summoned",
-                                                            "invaded",             "other"};
+                                                            "invaded",             "talking",
+                                                            "other"};
 constexpr std::array<std::string_view, 7> kCheck = {"is",         "equal",   "with_player", "block",
                                                     "bits_equal", "changed", "bit_at_zero"};
 constexpr std::array<std::string_view, 9> kRefusal = {"unreadable",    "static_section", "static_alignment",
@@ -997,7 +998,8 @@ constexpr auto kKeys = std::to_array<Key>({
     O("phase_scan"), U("targets_total"), U("targets_copied"), AU("phase_copies"), AU("phase_once"),
     AU("phase_overtaken"), AU("phase_late"),
     AO("phase_targets"), W("target_is", kPhaseTarget),
-    U("part_word"), U("group"), U("copied_times"), U("phases_seen"), AO("patterns"), W("phase_pattern", kPhasePattern),
+    U("part_word"), U("group"), U("copied_times"), U("phases_seen"), U("window_at"), AO("patterns"),
+    W("phase_pattern", kPhasePattern),
     // `fit_rows`: one number a fit, so that thousands fit the report: from its lowest bits up, the notes (4 bits:
     // 1 the whole field fits, 2 the two values differ in one bit, 4 the value outside is nothing, 8 the value
     // inside is 1 to 255), the bit (5 bits), the offset (17 bits), and which of `phase_targets` (the rest).
@@ -1019,12 +1021,17 @@ constexpr auto kKeys = std::to_array<Key>({
     // counts, and the types' own values.
     O("handle_seek"), U("seeks"), AU("seeks_by"), AO("handle_candidates"), B("holds_address"), U("seek_hits"),
     AU("seek_hits_by"), AO("near_kinds"), U("kind_value"), U("sightings"), AU("sightings_by"),
+    // The camera through the layout, the set of players and the ride state's values (in game): counts by span,
+    // places, and the types' and the ride state's own values.
+    O("camera_read"), U("fov_in_range"), U("fov_changes"), U("aspect_in_range"), U("aspect_changes"),
+    O("player_set"), U("listed_looks"), AU("listed_looks_by"), AU("entries_by"), AU("most_by"), AU("self_by"),
+    AU("others_by"), AU("same_class_by"), AO("set_kinds"), AU("set_places"), AO("ride_states"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 26, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 27, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -1045,6 +1052,35 @@ void numbers(Writer& w, std::string_view key, const std::vector<std::uint32_t>& 
   w.begin_array(key);
   for (const std::uint32_t v : values) w.number(v);
   w.end_array();
+}
+
+// One reading of the camera's transform, as a candidate of the search or as the layout's own.
+void camera_told(Writer& w, const CameraTold& t) {
+  w.boolean("own", t.own);
+  w.number("via_word", t.via);
+  w.number("offset", t.offset);
+  w.boolean("columns", t.columns);
+  w.boolean("inverse", t.inverse);
+  w.number("seek_looks", t.looks);
+  w.number("shaped", t.shaped);
+  w.number("near_player", t.nearby);
+  w.number("towards", t.towards);
+  w.number("away", t.away);
+  w.number("up_level", t.up_level);
+  w.number("cross_plus", t.cross_plus);
+  w.number("cross_minus", t.cross_minus);
+  numbers(w, "seek_looks_by", t.looks_by);
+  numbers(w, "turn_plus_by", t.turn_plus_by);
+  numbers(w, "turn_minus_by", t.turn_minus_by);
+  numbers(w, "round_plus_by", t.round_plus_by);
+  numbers(w, "round_minus_by", t.round_minus_by);
+  numbers(w, "rose_by", t.rose_by);
+  numbers(w, "fell_by", t.fell_by);
+  numbers(w, "swung_by", t.swung_by);
+  numbers(w, "moved_by", t.moved_by);
+  numbers(w, "follows_by", t.follows_by);
+  numbers(w, "still_fractions", t.still_fractions);
+  numbers(w, "still_classes", t.still_classes);
 }
 
 void statics(Writer& w, std::string_view key, const std::vector<StaticFound>& list) {
@@ -2162,6 +2198,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("bytes", t.bytes);
       w.number("copied_times", t.copies);
       w.number("phases_seen", t.phases_seen);
+      w.number("window_at", t.skip);
       w.end_object();
     }
     w.end_array();
@@ -2230,31 +2267,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.begin_array("camera_candidates");
     for (const CameraTold& t : f.candidates) {
       w.begin_object();
-      w.boolean("own", t.own);
-      w.number("via_word", t.via);
-      w.number("offset", t.offset);
-      w.boolean("columns", t.columns);
-      w.boolean("inverse", t.inverse);
-      w.number("seek_looks", t.looks);
-      w.number("shaped", t.shaped);
-      w.number("near_player", t.nearby);
-      w.number("towards", t.towards);
-      w.number("away", t.away);
-      w.number("up_level", t.up_level);
-      w.number("cross_plus", t.cross_plus);
-      w.number("cross_minus", t.cross_minus);
-      numbers(w, "seek_looks_by", t.looks_by);
-      numbers(w, "turn_plus_by", t.turn_plus_by);
-      numbers(w, "turn_minus_by", t.turn_minus_by);
-      numbers(w, "round_plus_by", t.round_plus_by);
-      numbers(w, "round_minus_by", t.round_minus_by);
-      numbers(w, "rose_by", t.rose_by);
-      numbers(w, "fell_by", t.fell_by);
-      numbers(w, "swung_by", t.swung_by);
-      numbers(w, "moved_by", t.moved_by);
-      numbers(w, "follows_by", t.follows_by);
-      numbers(w, "still_fractions", t.still_fractions);
-      numbers(w, "still_classes", t.still_classes);
+      camera_told(w, t);
       w.end_object();
     }
     w.end_array();
@@ -2290,6 +2303,44 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.end_array();
     w.end_object();
   }
+
+  const auto kinds = [&](std::string_view key, const std::vector<KindTold>& list) {
+    w.begin_array(key);
+    for (const KindTold& k : list) {
+      w.begin_object();
+      w.number("kind_value", k.value);
+      w.number("sightings", k.sightings);
+      numbers(w, "sightings_by", k.sightings_by);
+      w.end_object();
+    }
+    w.end_array();
+  };
+  if (found.camera_read) {
+    const CameraReadFound& f = *found.camera_read;
+    w.begin_object("camera_read");
+    camera_told(w, f.told);
+    w.number("fov_in_range", f.fov_in_range);
+    w.number("fov_changes", f.fov_changes);
+    w.number("aspect_in_range", f.aspect_in_range);
+    w.number("aspect_changes", f.aspect_changes);
+    w.end_object();
+  }
+  if (found.player_set) {
+    const SetFound& f = *found.player_set;
+    w.begin_object("player_set");
+    w.number("listed_looks", f.looks);
+    w.number("absent", f.absent);
+    numbers(w, "listed_looks_by", f.looks_by);
+    numbers(w, "entries_by", f.entries_by);
+    numbers(w, "most_by", f.most_by);
+    numbers(w, "self_by", f.self_by);
+    numbers(w, "others_by", f.others_by);
+    numbers(w, "same_class_by", f.same_class_by);
+    kinds("set_kinds", f.kinds);
+    numbers(w, "set_places", f.places);
+    w.end_object();
+  }
+  if (!found.ride_states.empty()) kinds("ride_states", found.ride_states);
 
   if (found.cost) {
     w.begin_object("cost");
