@@ -1022,6 +1022,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 997 | 2026-12-05 | Twenty-five NPC knowledge files: P5's nine are links alone, none of spoiler 2 or more at any fixture state | FACT | #lore #knowledge |
 | 998 | 2026-12-05 | Ten knowledge lines a turn would not fit block 7's trim at 280 tokens; a turn's situation has no subject keys yet | FACT | #engine #knowledge #prompt |
 | 999 | 2026-12-05 | A holder's events belong to the grant they came under; panels are moved in place, not made anew | METHOD | #graceui #overlay |
+| 1000 | 2026-12-05 | The open kinds' 0x20 follows a talk's subtitle on screen, not the voice | FACT | #lodestar #layout #menus |
+| 1001 | 2026-12-05 | The menus' 0x92 and 0x93 are the states of two subtitle slots: a talk's line and an event's | LIKELY | #lodestar #layout #menus |
+| 1002 | 2026-12-05 | The player's spirits are listed behind the characters manager's 0x10FA8, with two counts | LIKELY | #lodestar #layout #characters |
+| 1003 | 2026-12-05 | A pattern over fixed windows after a mark fails when the tester lets the game run on | METHOD | #lodestar |
+| 1004 | 2026-12-05 | The ride state reads 0xFFFFFFFF in the Roundtable Hold, a third value | FACT | #lodestar #layout |
+| 1005 | 2026-12-05 | 0x20 renamed `subtitle`; round 28 seeks a sign of speech without subtitles first | DECIDED | #lodestar #gal #menus #native-talk |
 
 ## Entries
 
@@ -13694,6 +13700,8 @@ WHY§883, WHY§885, S11.2.de
   on_present frame carry the back buffer's display_width and display_height. en-overlay already projects with the
   display's aspect, taken from that answer and the display events, and with the feed's only without a display
   (WHY§812; barks.cpp's aspect_of).
+- Later (2026-12-05, round 27): the camera kept its shape in 429 looks of 429; the ten looks in which the position or
+  the axis disagreed lie in the three spans with a loading screen or the quit, as this entry supposed.
 
 ### 961. The open kinds' 0x20 is named `line` and 0x80000 `held`: `notice` and `fade` were too narrow
 
@@ -13712,6 +13720,8 @@ WHY§883, WHY§885, S11.2.de
 - Later (2026-12-05): the owner's answers (WHY§965). The warning is not 0x20, so `line`'s description stays. The NPC
   was the smith of the Roundtable Hold, who has a list of his own after his line: 0x80004 after each line was that
   list, and `held` covers an NPC's own list too, not only a seat, a fade and a death.
+- Later (2026-12-05, round 27): too wide. 0x20 never stood in a talk held with the subtitles off, nor for an NPC's
+  line of an event outside a talk (WHY§1000): it is a talk's subtitle on screen, and is renamed `subtitle` (WHY§1005).
 
 ### 962. Round 27's order: the tool's mends, talks with two NPCs, then the spirit and invader at their own spots
 
@@ -14188,3 +14198,63 @@ WHY§883, WHY§885, S11.2.de
 - The fake GraceUI was only as strict as EldenNet's own needs: three tests passed on its wrong answers (holder mail
   kept after its end, the poll's order, a second request's answer) and were set right with it. A fake is checked
   against the host's rules whenever the ABI moves, not against the code it tests.
+
+### 1000. The open kinds' 0x20 follows a talk's subtitle on screen, not the voice
+
+`2026-12-05` · FACT · `#lodestar` `#layout` `#menus` · refs: WHY§961, docs/ops/probes/2026-11-22-l5.md (round 27)
+
+- (Lodestar's, as written.) The open kinds' 0x20 stood for as long as a talk's subtitle in two talks and never in a
+  third held with the subtitles off (the NPC's list's 0x80004 stood in all three). It follows the subtitle on screen,
+  not the voice. One run.
+
+### 1001. The menus' 0x92 and 0x93 are the states of two subtitle slots: a talk's line and an event's
+
+`2026-12-05` · LIKELY · `#lodestar` `#layout` `#menus` · refs: WHY§1000, WHY§953
+
+- (Lodestar's, as written.) The menus' 0x92 and 0x93 are states of two subtitle slots (nothing before first use, 3
+  while shown, 1 after): 0x92 with a talk's line and the open kinds' 0x20, 0x93 with a line of an event outside a
+  talk and no bit of the open kinds.
+- So the menus' 0x90 is four bytes of state, not who is spoken to: it matched no near character's handle, entity id
+  or NPC param id in 1,577 looks, and round 26's lead is withdrawn. 0x93 may be the sign of the lines outside a talk
+  that EldenNet's own barks will sit beside (the owner's note: the smith praying, in an event of his own).
+
+### 1002. The player's spirits are listed behind the characters manager's 0x10FA8, with two counts
+
+`2026-12-05` · LIKELY · `#lodestar` `#layout` `#characters` · refs: docs/ops/probes/2026-11-22-l5.md (round 27)
+
+- (Lodestar's, as written.) The player's spirits are listed in the object behind the characters manager's 0x10FA8
+  (two characters of type 5 at 0x140 and 0x150 while they were out; one at its start always), with counts at
+  0x10FC8 (1, then 2) and 0x10FE0 (1, then 3). Told apart from the place by a stand at the same spot before and
+  after. An NPC invader moves none of them.
+- A lead for `characters.summons`; a catalogue entry once a round has read it through the layout, not before.
+
+### 1003. A pattern over fixed windows after a mark fails when the tester lets the game run on
+
+`2026-12-05` · METHOD · `#lodestar` · refs: docs/ops/probes/2026-11-22-l5.md (round 27)
+
+- (Lodestar's, as written.) A pattern over fixed windows after a mark fails when the tester lets the game run on (a
+  line that outlasts its task). States the tester does not time are judged by the watch's own times of change.
+- Round 27's `talking` fitted nothing so: the owner let each line finish as its audio needed (the owner's note), and
+  the lines ran into the next task's window.
+
+### 1004. The ride state reads 0xFFFFFFFF in the Roundtable Hold, a third value
+
+`2026-12-05` · FACT · `#lodestar` `#layout` · refs: docs/ops/probes/2026-11-22-l5.md (round 27)
+
+- (Lodestar's, as written.) The ride state reads 0xFFFFFFFF in the Roundtable Hold, beside nothing on foot and one on
+  the horse elsewhere.
+
+### 1005. 0x20 renamed `subtitle`; round 28 seeks a sign of speech without subtitles first
+
+`2026-12-05` · DECIDED · `#lodestar` `#gal` `#menus` `#native-talk` · refs: WHY§961, WHY§1000, WHY§1001, WHY§848
+
+- The open kinds' 0x20 is named `subtitle`: a talk's subtitle is on screen. It stands neither with the game's
+  subtitles off nor for a line of an event outside a talk. The menus' 0x92 and 0x93 are named `subtitle_talk` and
+  `subtitle_event`, state bytes (none before first use, 3 shown, 1 after). All three stay leads; the report's
+  `line_*` keys keep their names until the next schema, then follow.
+- EldenNet must not speak over the game's voice (WHY§848), and a player may play without subtitles, so round 28's
+  first aim is a sign of speech that does not hang on them: a talk with the subtitles off against the same talk with
+  them on, judged at the watch's own times (WHY§1003). Two NPCs who can be spoken to from one spot share the talks,
+  to tell who is spoken to from where the tester stands. Then the spirits through the layout (WHY§1002); then the
+  line's place with a longer read where a copy's end cut it, still nothing of the text kept; the invader's words
+  last, and only if they add no standing. About as long as round 27, keyboard and mouse only.

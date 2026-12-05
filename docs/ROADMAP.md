@@ -1382,7 +1382,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     search for the line's text begins only once the reader has counted the name's units, and the looks held back
     are counted; a run of text that the copy's end cuts is a sighting and gives no length; the README says of the
     words that nothing but those lengths is written. The two differences from the owner's yes were told at the
-    README's top and not asked again (O194). Sent to the owner for the run. Next: the owner's run.
+    README's top and not asked again (O194). Sent to the owner for the run.
+    Round 27 ran on 2026-12-05, twelve marks of twelve, the report clean, nothing cut and no search held back (WHY§1000
+    to §1004): the line's bit follows a talk's subtitle, so it is named `subtitle` (WHY§1005); the menus' 0x90 is
+    state, not who is spoken to; the spirits found as a lead behind the characters manager's 0x10FA8; the invader,
+    who is spoken to and the line's text not yet placed. Next: round 28, a sign of speech with the subtitles off and
+    who is spoken to from one spot first, then the spirits through the layout, the line's place, the invader last.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
