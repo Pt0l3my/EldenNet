@@ -4,10 +4,10 @@
 # persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads
 # his block (S14.1.c brings his stage track: his counsel at each Great Rune). Only what a stranger meets at the first
 # meeting is here: what he has had done in secret, what he tells of each great figure's whereabouts and why he turns
-# at the last wait for his stages (levels 1 to 3), each told step by step as news is brought. His ward is not named,
-# since her name is her own profile's to give. His title is the one our notes hold (ER04 §2.2: "All-Knowing"; Lore's
-# note; O196). What he is and whom he serves, and his tags, are Lore's values, verbatim (O193). Every field waits for
-# review (O43, O45, O46, O194).
+# at the last wait for his stages (levels 1 to 3), each told step by step as news is brought. His ward waits too (the
+# note's Waits: her road after S6), so he has no tie yet. His title is the one our notes hold (ER04 §2.2:
+# "All-Knowing"; Lore's note; O196). What he is and whom he serves, and his tags, are Lore's values, verbatim
+# (O193). Every field waits for review (O43, O45, O46, O194).
 id = "gideon_ofnir"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -45,7 +45,7 @@ honesty = "guarded: truthful in what he tells, careful in what he keeps"
 claims = "Says he leads the Roundtable Hold and knows something of everything, and that he will share what he knows in exchange for news worth the having."
 seeks = ["Gather news of every corner of the land",
          "See the Fingers' errand carried through"]
-ties = ["His ward, a warrior Tarnished of the hold"]
+ties = []
 allegiance = "the Roundtable Hold, as its leader: the Fingers' errand, and the knowledge that serves it"
 
 [voice]

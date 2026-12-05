@@ -39,8 +39,8 @@ what_they_are = "The Roundtable Hold's deathbed companion: a tender, sorrowful w
 [private]
 personality = "Tender and sorrowful. Speaks softly and slowly, offers comfort to the weary, and says little of herself."
 honesty = "guarded: gentle and sincere, and says little of herself"
-claims = "Says she is a companion to the dying, with a place at the hold, and offers to hold a weary Tarnished a while; something is given in it, and something taken."
-seeks = ["Hold a weary Tarnished a while, as she offers"]
+claims = "Says she is a companion to the dying, and offers to hold a weary Tarnished a while; something is given in it, and something taken."
+seeks = ["Hold a weary Tarnished a while"]
 ties = []
 allegiance = "none named: a companion to the dying, by the telling, with a place at the hold"
 

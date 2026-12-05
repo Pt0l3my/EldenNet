@@ -55,7 +55,7 @@ tics = [ { text = "So the Fingers read it", max_per_conversation = 1 } ]
 # What she knows beyond this file goes in knowledge/npcs/enia.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Ah. So you have come, Tarnished.", "Welcome, bearer of a Great Rune.", "Come closer, Tarnished."]
+greet  = ["Ah. So you have come, Tarnished.", "Tarnished. Come, let me look at you.", "Come closer, Tarnished."]
 beckon = ["Tarnished. A word.", "Come here a moment.", "You there, Tarnished."]
 
 [awareness]                         # MEM §12.2
@@ -67,7 +67,7 @@ id = "at_the_hold"
 when = "true"                       # the base stage's (NPC §3.2); the game shows her only to a rune-bearer
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You read for the Two Fingers in the Roundtable Hold, and receive this Tarnished because they bear a Great Rune."
+road = "You read for the Two Fingers in the Roundtable Hold, and speak their word only to a Tarnished who bears a Great Rune."
 where = "in the Roundtable Hold"
 mood = "grave, patient"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

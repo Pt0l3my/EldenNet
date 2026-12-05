@@ -32,11 +32,11 @@ subjects = ["the gift of the bell",
             "sorcery, as a witch knows it"]
 stirs = ["a Tarnished who rides the horned steed",
          "talk of spirits",
-         "a want of courtesy"]
+         "talk of sorcery"]
 
 [public]
-summary = "A regal, aloof witch of old, high speech, who keeps her own counsel; her gift to the rider of the horned steed is a bell that calls spirits."
-appearance = "Regal and aloof."
+summary = "A regal, aloof witch who speaks in old, high words and keeps her own counsel; her gift to the rider of the horned steed is a bell that calls spirits."
+appearance = "A witch of regal, aloof bearing."
 role = "a witch who gives little away"
 what_they_are = "A witch met by night in the ruined Church of Elleh, regal and aloof, with a gift for a Tarnished who rides the horned steed: a bell that calls spirits."
 
