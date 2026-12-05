@@ -144,6 +144,25 @@ in [tracks.md](tracks.md) §1, with the five v0.5 personas worked through stage 
 `known`, `news`), a link that turns from rumour to fact as two segments, the first meeting's own truths at level 0,
 a trap never in the prompt before it is sprung, and a hidden loyalty opened once at its stage.
 
+### 4.3 An entry's audience, and a character's `[belongs]` (proposal 0009)
+
+Since proposal 0009 a character's lore is to be derived, not linked by hand. Until every character is moved over,
+§4.1's hand links stand for the files that have no `[belongs]` table; a file with the table links nothing.
+
+- **Every new entry names its `audience`:** who takes it by rule. `all` (everyone, as fact), `heard` (everyone, as
+  rumour), `kind:<word>`, `race:<word>`, `faction:<word>`, `home:<region>`, `tie:<entry>` with an optional `/<as>`;
+  any of them may end `~rumour` or `~belief`. A `places.<key>` entry needs no word for its own region: its
+  residents hold it as fact and their neighbours as rumour. A part may name a narrower audience of its own.
+- **Kinds are a closed list** in `content/eldenring/knowledge/audience.toml`, with the regions' neighbours. A kind
+  says a calling or a standing in our own words (`warrior`, `trader`, `faithful`, `death_wise`); add one only with
+  the first entry or profile that needs it. `far` is the kind of one who trades or wanders widely: it takes every
+  level-0 line as rumour that no other path gives.
+- **Ask of each entry:** who in the land would know this without being told, and how surely? Write the fewest
+  selectors that say so. Where one character alone seems to need a line, the audience or that character's
+  `[belongs]` is what is wrong: no list of exceptions exists.
+- **The check** is the golden per character: switching a character to `[belongs]` must lose no line it holds today
+  unless its review says why, and every line it gains is read as a link once was.
+
 ## 5. Subcategories
 
 The eight categories are closed (O174). Subcategories are ours to add; these are the first plan, to be cut or split

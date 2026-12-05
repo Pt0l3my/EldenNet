@@ -1,0 +1,162 @@
+# Proposal 0010: The pick: knowledge chosen by the talk and by the situation
+
+**Status: proposed 2026-12-05 by the knowledge session; O202 open (§5).**
+It holds the second half of the owner's answer of 2026-12-05 to proposal 0009's O201: "should we also introduce an
+automatic context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a
+full knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick
+up to 10 (default) that are most relevant to the ongoing subject and the situation/event. For that, we need very
+sophisticated knowledge system with references for each entry in the system so that EldenNet can pick them on the
+fly reliably." Proposal 0009 builds the full set; this one chooses from it. A bare §n is a section of this proposal;
+MEM is the design document, SN04 the research note on SkyrimNet's memory and knowledge. Where this text and the
+designs differ, the designs hold.
+
+## 1. The need
+
+Proposal 0009 gives a character two to three times the lore a hand had picked for it, and the library is a fraction
+of the map's. Today MEM §5.4 shows at most four standing lines and three chosen by topic words in the last lines of
+the talk. It reads nothing of where the two stand, what has just happened or who is near, and a line an NPC starts
+by itself gets the standing lines alone. The wider the set, the more the choice matters.
+
+## 2. What is proposed
+
+### 2.1 References: what each entry is about
+
+So that a line can be chosen reliably, every entry names what it is **about**: a closed list of subject keys,
+each checked at load.
+
+```toml
+about = ["figures.carian.ranni", "npc:blaidd", "region:liurnia", "q:ranni"]
+```
+
+A subject key is a library entry (a figure, a people, a power, a place, a thing), a character (`npc:`), a region
+(`region:`), a boss (`boss:`), a quest's road or step (`q:`) or a world stage (`w:`). An unknown key is a load
+error. The words by which a subject is spoken of stay where they are (the lexicon and `aliases.toml`); they now
+lead to a subject key and not only to a loose topic word. References also tie entries to one another: an entry
+about a figure and an entry about her house share a key.
+
+### 2.2 The pick: up to ten lines, by the talk and by the situation
+
+Today MEM §5.4 shows at most four standing lines and three chosen by topic words in the last lines of the talk.
+The owner asks for a picker in the manner of SkyrimNet's: the full set kept for each character, and the most
+relevant lines taken on the fly. Most of its parts exist here under other names (SN04 §9):
+
+| SkyrimNet | Here |
+| --- | --- |
+| a condition evaluated for each NPC | `audience` (0009 §2.2) and the entry's criteria |
+| always-inject | mode `always` |
+| importance | `priority` |
+| a knowledge key, the most specific entry winning | versions, and `inside` over the text from outside |
+| relevance to the talk, by embeddings | topic words in the last lines (MEM §5.4) |
+| the result count (five) | block 7's caps |
+
+What is added:
+
+1. **The situation as keys.** Each turn's context becomes a set of subject keys: the talk (through the lexicon and
+   aliases, as today), the region and site the two stand in, the event that prompted the line (who fell, what was
+   fought, what was given), who is near, and the speaker's active stage.
+2. **Scoring by overlap.** A unit scores by the keys it shares with the context: most for the newest line of the
+   talk and for the prompting event, less for earlier lines, the place, those near and the speaker's own road; a
+   little for a unit whose entry shares a reference with a unit that scored well (so that her house comes with her
+   name), and for a line shown last turn (a follow-up). `priority` breaks ties; a character's `inside` line goes
+   before a line from outside.
+3. **Up to ten lines** (`knowledge lines a turn`, a setting from 4 to 16, default 10), standing lines within the
+   ten.
+4. **Lines an NPC starts itself** are picked the same way, from the place, those near and the events it has lately
+   perceived, where today they get the standing lines alone.
+
+It stays deterministic: the same content, state and context give the same lines on every PC, with no model to ship,
+and a golden pins it.
+
+### 2.3 Who carries what
+
+The turn stays game-shaped: the engine hands the selection the game's own ids (the place's row and region key, the
+near characters' persona ids, the prompting event's kind and the ids in it, the speaker's active stage), and the
+knowledge model maps them to subject keys with tables of its own, loaded and checked with the library. So every key
+lives where the lints can see it.
+
+## 3. The rules that keep it safe
+
+1. **The pick opens nothing.** It chooses among units that are open at the player's state (0006 §4; O86, O173). A
+   word of the Tarnished's, a place or an event never opens a unit.
+2. **No model.** The pick is rules over content and context: the same inputs give the same lines on every PC.
+3. **Closed keys.** A subject key that names nothing is a load error.
+4. **Pinned.** A golden holds the pick for a set of fixture talks and situations, so a changed weight or reference
+   shows as a diff.
+
+## 4. What it costs
+
+A library line is 94 characters on average, about 23 tokens.
+
+| | Lines | Tokens, about |
+| --- | --- | --- |
+| A turn's pick today (four standing, three by topic) | 7 | 165 |
+| A turn's pick as proposed | 10 | 235 |
+| A typical character's whole set, held by the engine, never in a prompt | 54 to 106 | 1,300 to 2,500 |
+| The merchant's whole set, likewise | 215 | 5,000 |
+
+The set's size costs no prompt: only the pick is sent. Block 7 is trimmed to 280 tokens today, so ten lines need
+its budget measured again (the Engine session's, with the C11 and C14 packs).
+
+- **The knowledge model (the knowledge session):** `about` on every entry and its checks, the tables from the
+  game's ids to subject keys, the scoring, the pick's golden.
+- **The engine (the Engine session):** the situation handed to the selection for a spoken turn and for a line an
+  NPC starts (its recent events, a small new input); MEM §5.4 and §5.5 amended; the setting and its page; block
+  7's budget.
+- **In the game today** the region key is empty until S2 maps the map's blocks to regions, and a near character is
+  known only once its profile is bound (S1, S6); until then the fixtures and the goldens carry the design.
+
+
+## 5. Questions for the owner
+
+### O202: by keys and rules, or by embeddings as SkyrimNet does
+
+The owner's words on it (2026-12-05): "SN uses embedding model for memories as far as I am aware, not sure about
+knowledge entries, I believe that is scripted by engine. double check with Engine agent. You, Engine agent and me,
+can evaluate what would be best arrangement for EldenNet, Knowledge entries come supplied with EldenNet with their
+references, and in contrast memories don't exist until something happens that creates them, so those need to be
+made on the fly (aka embedded with tags and references so they can be recalled at the right moment into prompt)."
+
+**The double check (both sessions, from SN04 §9.1 and from SkyrimNet's published plugin header; WHY§1009).**
+SkyrimNet does both, in two steps:
+
+| Step | How SkyrimNet does it |
+| --- | --- |
+| Who may know an entry | scripted: a condition per entry on the NPC's faction, group, race or quest stage |
+| Which of those a turn shows | entries marked always-inject, plus an embedding match on the talk (five by default) |
+| Memories | recalled by embedding search |
+
+So the owner's memory is right on both counts: eligibility is scripted, memories are embedded; and the turn's
+choice among eligible knowledge is an embedding match too.
+
+**How EldenNet's memories reach a prompt today (MEM §2.3, §4; the Engine session's).** v1 sends an NPC's journal
+whole: a short summary and at most eight keepsakes, kept that small by the memory job, so nothing has to choose.
+Each keepsake already carries references set by code from the events it cites (whom it is about, who took part,
+where), never by a model. Recall from a larger store is a later seam (v1.x), by text search, with no embeddings.
+
+**The arrangement both sessions propose:**
+
+1. *Knowledge: keys and rules, now* (§2). It ships with its references, as the owner says, so nothing has to be
+   guessed at run time: the same lines on every PC, nothing to download, pinned by a golden, and every pick can be
+   explained.
+2. *Memories: the same keys, stamped by code as each memory is made.* The engine maps the ids of the events a
+   memory cites through the tables the knowledge model loads (a character, a place, a boss, a quest's stage), so a
+   memory and a library line about the same thing share a key. This is the owner's "made on the fly with tags and
+   references"; it fits MEM §2.3's rule that code, not a model, sets those fields.
+3. *One situation, two selections.* The turn's keys feed the knowledge pick (block 7: the world, open by the
+   playthrough's state) and, when a store larger than the journal comes, the recall of memories (block 8: what
+   happened to this NPC), each with its own budget and spoiler rules. A remembered thing may raise a knowledge
+   line that shares a key with it; the blocks are not merged.
+4. *Embeddings: a later option, for free talk only.* A local scorer, off by default, may one day help where the
+   Tarnished's words name nothing the lexicon knows. It never decides what is open, and nothing depends on it.
+
+**The options:**
+
+- *(a) As above (recommended by both sessions).*
+- *(b) Embeddings from the start, as SkyrimNet has them,* for the turn's choice of knowledge and for memories.
+  It finds a line whose words differ from the question's; it needs an embedding model shipped or downloaded and
+  run beside the game, differs between machines and versions, cannot be pinned by a golden, and knows the
+  situation only as far as it is turned into text.
+
+## 6. Decided
+
+Open.
