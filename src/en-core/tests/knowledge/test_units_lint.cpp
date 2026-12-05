@@ -261,6 +261,23 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
     const std::vector<std::string> pub = lint_with({{kBridge, ford, "where Harrow's bank fell in"}}, with_public);
     CHECK_FALSE_MESSAGE(finds(pub, {"KN8"}), joined(pub));
   }
+  SUBCASE("a persona's name is known, word by word, from the pack's persona files (O196)") {
+    // The CI persona test_stake's display_name_fallback is "Waiting Stranger"; neither word is in any lexicon.
+    const std::vector<std::string> named = lint_with({{kBridge, ford, "where the Waiting Stranger's bank fell in"}});
+    CHECK_FALSE_MESSAGE(finds(named, {"KN8"}), joined(named));
+    // An unknown capitalised word beside a name is refused as before, and so is a name no persona of the pack has.
+    const std::vector<std::string> beside =
+        lint_with({{kBridge, ford, "where the Waiting Stranger's Harrow bank fell in"}});
+    CHECK_MESSAGE(finds(beside, {"KN8 error", "entry[1].text: a capitalised word is in neither"}), joined(beside));
+    const std::vector<std::string> stranger = lint_with({{kBridge, ford, "where Wenna's bank fell in"}});
+    CHECK_MESSAGE(finds(stranger, {"KN8 error", "entry[1].text: a capitalised word is in neither"}), joined(stranger));
+    // A title is no name: KN8 is not told of it.
+    const std::vector<std::string> titled =
+        lint_with({{"personas/test_stake.toml", "display_name_fallback = \"Waiting Stranger\"",
+                    "display_name_fallback = \"Waiting Stranger\"\ntitle = \"the Patient Guest\""},
+                   {kBridge, ford, "where the Patient bank fell in"}});
+    CHECK_MESSAGE(finds(titled, {"KN8 error", "entry[1].text: a capitalised word is in neither"}), joined(titled));
+  }
   SUBCASE("the library speaks to no one") {
     const std::vector<std::string> found = lint_with({{kBridge, "a toll is asked at its gate", "a toll is asked of you at its gate"}});
     CHECK_MESSAGE(finds(found, {"KN8 error knowledge/lore/things/test_bridge.toml", "entry[0].text: is impersonal"}), joined(found));
