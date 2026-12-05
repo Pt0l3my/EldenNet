@@ -1,5 +1,8 @@
 # Research note and draft: Hewg's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/hewg.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/hewg.toml`. A draft kept here until a profile exists for him (the Engine session's). Rests on the
 primer's `questlines.hewg`. Ids are `lore-note:npcs.hewg.<section>`. Who bound him to the forge, and to what work, is a
 reveal of his later steps.
