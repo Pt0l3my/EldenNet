@@ -1,6 +1,7 @@
 # Proposal 0010: The pick: knowledge chosen by the talk and by the situation
 
-**Status: proposed 2026-12-05 by the knowledge session; O202 open (§5).**
+**Status: proposed 2026-12-05 by the knowledge session; O202 decided (§6); the references and the pick are built
+(§2.4).**
 It holds the second half of the owner's answer of 2026-12-05 to proposal 0009's O201: "should we also introduce an
 automatic context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a
 full knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick
@@ -21,18 +22,21 @@ by itself gets the standing lines alone. The wider the set, the more the choice 
 
 ### 2.1 References: what each entry is about
 
-So that a line can be chosen reliably, every entry names what it is **about**: a closed list of subject keys,
-each checked at load.
+So that a line can be chosen reliably, every entry names what it is about, in closed keys checked at load. The
+field is `subjects`, on an entry or on one part of it (`about` is already a figures entry's own profile):
 
 ```toml
-about = ["figures.carian.ranni", "npc:blaidd", "region:liurnia", "q:ranni"]
+[[entry]]
+id       = "lore.figures.golden_lineage.godrick"
+subjects = ["boss:godrick", "w:castle_fallen", "region:stormveil", "region:stormhill"]
+see      = ["lore.places.limgrave.castle"]
 ```
 
-A subject key is a library entry (a figure, a people, a power, a place, a thing), a character (`npc:`), a region
-(`region:`), a boss (`boss:`), a quest's road or step (`q:`) or a world stage (`w:`). An unknown key is a load
-error. The words by which a subject is spoken of stay where they are (the lexicon and `aliases.toml`); they now
-lead to a subject key and not only to a loose topic word. References also tie entries to one another: an entry
-about a figure and an entry about her house share a key.
+A subject key is a character (`npc:`), a region (`region:`), a boss of the flag catalogue (`boss:`), a world stage
+(`w:`) or a quest's road (`q:`). Three need no word: an entry is about itself, a `places.<key>` entry about
+`region:<key>`, and a figures entry with `about` about that profile. The other entries it bears on are its `see`,
+which the library already carries. The words by which a subject is spoken of stay where they are (the entry's
+topics, the lexicon and `aliases.toml`).
 
 ### 2.2 The pick: up to ten lines, by the talk and by the situation
 
@@ -64,6 +68,8 @@ What is added:
 4. **Lines an NPC starts itself** are picked the same way, from the place, those near and the events it has lately
    perceived, where today they get the standing lines alone.
 
+§2.4 holds the weights as built.
+
 It stays deterministic: the same content, state and context give the same lines on every PC, with no model to ship,
 and a golden pins it.
 
@@ -74,14 +80,60 @@ near characters' persona ids, the prompting event's kind and the ids in it, the 
 knowledge model maps them to subject keys with tables of its own, loaded and checked with the library. So every key
 lives where the lints can see it.
 
+### 2.4 The pick as built: the weights
+
+A line may be chosen when it is open, is a `topic` line and has a certainty. It takes points for each of these:
+
+| What touches the line | Points |
+| --- | --- |
+| A topic word of its own in the Tarnished's newest line | 4 for each word |
+| The same in the two lines before it, or in the NPC's own last line | 2 for each word |
+| It is about someone in the event that prompted the line | 4 |
+| It is about an affair the speaker has newly learned (the since-line's, the cue's) | 3 |
+| It is about someone in an event the speaker perceived in the last two minutes | 2 |
+| It is about a named one who stands near | 2 |
+| It stands beside a line the moment is about (below) | 2 |
+| It is about the region the two stand in | 1 |
+| It was shown last turn | 1, for the order alone |
+
+- **Chosen** when the talk touches it, or when the rest gives it two points. So the region alone chooses nothing;
+  it lifts a line that something else has chosen.
+- **Beside.** When the talk, the prompting event and what was newly learned give a line four points, the moment is
+  about it, and its neighbours come with it: the other parts of its entry, the entries its `see` names, and the
+  entries whose `see` names it. Those near, what happened lately and the place bring no neighbours: they stand
+  around the moment, and would otherwise fill every turn in a crowded place.
+- **One key counts once,** at the most any source gives it: someone who is near and is in the prompting event is
+  four points.
+- **The speaker and the Tarnished are no line's subject.** A line is not about the moment because the speaker is in
+  it; a card and a character with no profile name nothing.
+- **Shown last turn chooses nothing.** MEM §5.4 kept such a line one turn more by that point alone; with room for
+  ten, a line once shown would have stayed as long as there was room. The two lines before the newest still count,
+  so a follow-up keeps its lines for two turns as before.
+- **The order:** by points; then the NPC's own text before the library's and the land's; then `priority` (a news
+  item's rank); then id.
+- **The room:** the setting's lines, less the standing lines (four at most) and the cue's own line. A news item
+  block 5b has no room for is offered by the talk alone, as before.
+
+**Not built yet, each waiting on another part:** the bosses of a fight (the engine's fight events carry no boss
+yet, and the table from the game's ids to boss keys stays empty until S6 verifies them); the speaker's own road
+(its stage, with the stage tracks); the site within a region (S2 maps the map's blocks).
+
+**Measured on the pilot's packs:** C11's forty prompts do not move; one of C14's forty-six gains one line (a
+neighbour). The three pilot prompt goldens keep their text: the pick chooses one to four lines more, and block 7's
+280 tokens trim them, so its budget is the bound to measure next (the Engine session's).
+
 ## 3. The rules that keep it safe
 
 1. **The pick opens nothing.** It chooses among units that are open at the player's state (0006 §4; O86, O173). A
    word of the Tarnished's, a place or an event never opens a unit.
 2. **No model.** The pick is rules over content and context: the same inputs give the same lines on every PC.
-3. **Closed keys.** A subject key that names nothing is a load error.
-4. **Pinned.** A golden holds the pick for a set of fixture talks and situations, so a changed weight or reference
-   shows as a diff.
+3. **Closed keys.** A subject key that names nothing is a load error (a profile not yet in the content is a note).
+4. **A reference is no deeper than its entry.** A key names only what the entry's own text, at its own level,
+   already bears on. A hidden tie is never a reference: a line picked because someone stands near would point at
+   what the playthrough has not shown.
+5. **Pinned.** A golden holds the pick for a set of fixture talks and situations, so a changed weight or reference
+   shows as a diff (`tests/knowledge/pick/cases.toml`, `tests/knowledge/golden/pick.txt`; `eldennet-engine golden
+   check --pick`).
 
 ## 4. What it costs
 
@@ -97,8 +149,8 @@ A library line is 94 characters on average, about 23 tokens.
 The set's size costs no prompt: only the pick is sent. Block 7 is trimmed to 280 tokens today, so ten lines need
 its budget measured again (the Engine session's, with the C11 and C14 packs).
 
-- **The knowledge model (the knowledge session):** `about` on every entry and its checks, the tables from the
-  game's ids to subject keys, the scoring, the pick's golden.
+- **The knowledge model (the knowledge session):** `subjects` on the entries and their checks, the mapping from the
+  game's ids to subject keys, the scoring, the pick's golden. Built, but for what §2.4 lists as waiting.
 - **The engine (the Engine session):** the situation handed to the selection for a spoken turn and for a line an
   NPC starts (its recent events, a small new input); MEM §5.4 and §5.5 amended; the setting and its page; block
   7's budget.
@@ -159,4 +211,15 @@ where), never by a model. Recall from a larger store is a later seam (v1.x), by 
 
 ## 6. Decided
 
-Open.
+- **O202, for knowledge: keys and rules** (the owner, 2026-12-05): "Script based recall engine should be fine for
+  knowledge." §2 stands as proposed.
+- **O202, for memories: embedding later, as an option** (the owner, 2026-12-05). The owner first asked: "how will
+  EldenNet embed the memories that are generated? is it necessary, can't we just ask the memory model itself to
+  generate with tags/references and then also embed?" The answer from both sessions: the memory job already does
+  the first half in a checked form (MEM §2.3: the model writes the text, picks tags from a closed list and cites the
+  lines a memory rests on; code sets the references from what is cited), subject keys are stamped by code the same
+  way, and v1 recalls nothing, since the journal is sent whole. Asked then whether an embedding search should be
+  added at all, the owner chose "Later, optional (Recommended)": v1 has tags, references and subject keys and no
+  embedding model; in v1.x recall uses keys and text search, and an optional embeddings slot in the player's preset,
+  off by default, is added only if measurement shows misses it would fix. The memory design is the Engine
+  session's; the knowledge session's part is the closed list of subject keys and the tables.

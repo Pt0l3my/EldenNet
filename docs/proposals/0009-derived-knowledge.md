@@ -36,21 +36,33 @@ Part of the character's profile. The persona's own `tags` (race and faction, as 
 
 ```toml
 [belongs]
-been  = ["liurnia"]                    # regions known at first hand, beyond the home region
-kinds = ["warrior", "hunter", "wild"]  # callings and standing, from a closed list in types.toml
+ground = ["limgrave"]                  # the regions it knows as its own; where absent, the persona's home
+been   = ["liurnia"]                   # regions known at first hand, beyond its ground
+kinds  = ["folk", "warrior", "hunter"] # callings and standing, from a closed list (knowledge/audience.toml)
 
 [[belongs.also]]                       # a membership that opens with the playthrough
 faction = "carian"
 when    = ["stage('sworn')"]
 
 [[belongs.tie]]                        # an involvement: a bond to a figure or a house, a part in a quest's affair
-to   = "figures.carian.ranni"
-as   = "sworn"
-when = ["stage('sworn')"]
+to     = "lore.figures.carian.ranni"   # an entry, or one part of it (`lore.<...>#<part>`)
+as     = "sworn"
+when   = ["stage('sworn')"]
+inside = true                          # it is in the thing itself: the account others give of it is never its own
 ```
 
-A hidden loyalty stays out of the persona's tags for good, as O193 has it; it is an `also` or a `tie` with the
-criterion of the stage at which it opens (tracks rule 6), so what it brings arrives with that stage and not before.
+- **`ground`** is apart from the persona's home because the home says whose news a character hears, and that is not
+  always ground it knows: one met at a place by night knows no more of that country than the place.
+- **`kinds`** include `folk`: one who shares the land's common life and talk. The everyday world (its beasts, its
+  roads' folk, its soldiery) and what folk say reach a character by that kind; one who lives apart from it (in the
+  hold, or a stranger to the land) lacks the word and so lacks them, with no list of exceptions.
+- **A tie gives the thing it is a tie to**, as fact, behind the tie's criteria.
+- **`inside`** is how a hidden loyalty stays hidden (tracks rule 6), and how a character is kept from repeating
+  what others say of its own kind. Without it a character tied to a thing would still hold the road's rumour of
+  that thing before the tie opens, which is false of one who is in it. With it, the thing reaches the character by
+  the tie alone. A hidden loyalty stays out of the persona's tags for good, as O193 has it; its tie or its `also`
+  carries the criterion of the stage at which it opens, so what it brings arrives with that stage and not before.
+  Until a character's stage track exists the criterion is `false`.
 
 ### 2.2 Whom a line is known to: `audience`
 
@@ -66,19 +78,30 @@ audience = ["kind:warrior", "faction:castle_garrison"]
 | --- | --- | --- |
 | `all` | everyone | the entry's own certainty |
 | `heard` | everyone | rumour |
-| (a `places.<key>` entry, with no word needed) | home or `been` is `<key>`; a neighbouring home | the entry's own; rumour |
 | `kind:<word>`, `race:<word>`, `faction:<word>` | a character of that kind, people or faction | the entry's own |
-| `tie:<subject>` (and `tie:<subject>/<as>`) | a character with that involvement (in that part) | the entry's own |
-| `far` (a kind) | one who trades or wanders widely takes every level-0 line it has by no other path | rumour |
+| `home:<region>` | one whose ground it is, or who has been there | the entry's own |
+| `tie:<entry>` (and `tie:<entry>/<as>`) | a character with that involvement (in that role) | the entry's own |
 
-Neighbouring regions join `regions.toml` as one more column.
+Any selector may end `~rumour` or `~belief`. Three rules need no word:
+
+- **The place rule.** A `places.<key>` entry that names no audience is known as fact to those whose ground `<key>`
+  is and to those who have been there, and as rumour to those whose ground lies beside it. An audience of its own,
+  the entry's or a part's, stands in the rule's stead, so it names its ground as well where it means it.
+- **The tie rule.** A character with a tie to an entry holds that entry (§2.1).
+- **`far`** (a kind): one who trades or wanders widely takes as rumour every level-0 line no other path gives.
+
+Races and factions are the words of `identity/types.toml`'s `[tags]`, as a persona's tags are; kinds and the
+regions' neighbours are in `knowledge/audience.toml`.
 
 ### 2.3 The deriver: one mechanism, no remainder
 
 At load, for each character and each library unit, the deriver takes every path by which the character meets the
-unit's audience, keeps the best (fact over rumour over belief; then tie, faction, people, home, been, kind, near,
-all, heard, far), and gives the character the unit with that certainty. Each unit still sits behind its own
-criteria, under the same lints and the same golden per character.
+unit's audience, keeps the best that is always open (fact over rumour over belief; then tie, faction, people,
+ground, been, kind, near, all, far), and gives the character the unit with that certainty. A path behind a
+membership's or a tie's criteria gives the unit once more where it is surer, so a rumour of the road becomes a
+fact when the bond that tells it opens; of two copies open at once the surer is the one a prompt can show. Each
+unit still sits behind its own criteria, under the same lints and the same golden per character. A file's own
+segments are bounded as before (48); the deriver adds at most three for each way in (75).
 
 The owner's answer to O200 is that the logic builds **the whole** of a character's knowledge: "what rules don't
 give" shouldn't be a thing. So there is no hand link, no exception list and no refusal list beside the rules:
@@ -86,8 +109,8 @@ give" shouldn't be a thing. So there is no hand link, no exception list and no r
 - **What is shared from inside is an entry too.** An oath, an errand, a people seen from within: each is an entry
   of the library about that bond, affair or people, and it reaches every character it is about through the
   involvement its profile declares. An entry may carry, beside its text as others know it, an `inside` text for
-  those it is about, in the second person; where an entry has none, those it is about do not take it (it is
-  written from outside).
+  those who are in it, in the second person (not built yet: until it is, a tie from inside that opens gives the
+  entry's text as it stands, and every such tie in the shipped content waits behind `false`).
 - **What is one character's alone stays in its own file,** which now holds only that: its `self` lines, its news
   ties and the lines behind what it remembers of the Tarnished (0008, whose "own file only" rule stands). These
   are the entries about that character, reached by the plainest rule there is: they are its own. The file links
@@ -124,8 +147,9 @@ is proposal 0010.
    `when` opens only while that `when` holds, in Unlock mode, as a personal segment's does.
 3. **No model.** The deriver is rules over content. Nothing is inferred from a profile's prose.
 4. **Closed words.** Kinds, races and factions are checked lists; a word outside them is a load error, as is a
-   tie to no entry. A hidden involvement carries the stage from which it holds, and one read at every stage must
-   hold at every stage (WHY§978, WHY§982).
+   tie to no entry or part. A hidden involvement is a tie from `inside` with the criterion of the stage from which
+   it holds, and the loader refuses one without a criterion; an involvement read at every stage must hold at every
+   stage (WHY§978, WHY§982).
 5. **Seen in review.** Each character's golden lists every unit it holds at each fixture state, so a changed rule,
    audience or profile shows as a diff of exactly the characters it moves.
 6. **Plugins.** A content plugin's character (O65) gets the shipped library by its `[belongs]`, and a plugin's
@@ -162,9 +186,9 @@ many units are open at once at each fixture state.
 
 - **The knowledge model (the knowledge session, on `feat/lore`):** `[belongs]`, `audience` and `inside`, the
   kinds and the regions' neighbours (`knowledge/audience.toml`), the deriver in `Knowledge::build`, lints, the
-  golden, `explain`, and tests. The first slice is built: on a scratch copy of the shipped content, with a first
-  rough set of audiences, the fifteen characters keep all but 25 of the lines they hold today, and the golden names
-  each of the 25.
+  golden, `explain`, and tests. Three slices are built (all but the entries' `inside` texts). On a trial copy of
+  the shipped content, with every entry's audience written from "who in the land knows this without being told",
+  the twenty-four characters keep every line they hold today; review sheet P6 holds the trial.
 - **The engine (the Engine session):** `[belongs]` in the persona file's schema (the owner: "part of their
   profile"), and the Profile page showing no involvement before its stage.
 - **Content:** an audience on each of the hundred entries; a `[belongs]` on each of the twenty-five

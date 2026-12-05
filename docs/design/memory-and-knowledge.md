@@ -282,6 +282,11 @@ lists in code; code sets the rest from the events a keepsake's `refs` cite, so n
 - `actors` (code's): the `subject` and `object` of every event it cites, as `events` writes them (`player`,
   `persona:<id>`, `card:<id>`), its keeper and `mute` left out. A later recall gathers by them (§4.5).
 - `place` (code's): the `place_id` of the newest event it cites, else that of the conversation it came from.
+- `keys` (code's; O202, from the journal's next schema, not yet built): the subject keys of the lines it cites. Each
+  talk line is stored with the keys its turn's knowledge pick resolved (proposal 0010), and each event's ids map to
+  keys through the knowledge model's tables, so a keepsake about the war has the war's key only if it cites the line
+  where the war came up. Never chosen by the model; a choice among the cited lines' keys stays a fallback, able to
+  narrow and never to add.
 
 **One memory per witness and moment** (deduplicated by event id). Every profiled witness writes its own memory of a
 scene (§3.1), and none is copied to another. An event reaches a keeper's evidence once: the job reads only events above
@@ -722,7 +727,8 @@ v1's `JournalRecall` sends the journal whole. A v1.x `SceneRecall` reads the res
 from keepsakes, from the older journal versions that keep the evicted ones and from a backfill of the log, and selects
 within the same 450 tokens, without moving block 8 or the store API:
 1. **Gather, in code.** The candidates are this NPC's memories in this journey whose `actors` include someone present
-   or named (`memory_actors`, §8.7). A diary entry is never one (§4.1).
+   or named (`memory_actors`, §8.7), and those sharing a subject key (§2.3) with the turn's situation (O202). A diary
+   entry is never one (§4.1).
 2. **Two searches** over the candidates, by `memories_fts` (BM25): one with the Tarnished's newest line, one with the
    conversation so far. Their union is ranked, and at most 12 are kept (EST; SkyrimNet keeps up to 12 above a
    similarity of 0.52, WHY§99). With no candidate, there is no call.
@@ -732,6 +738,10 @@ within the same 450 tokens, without moving block 8 or the store API:
    fallback takes the candidate both searches ranked first, else none. Each gate writes one `decisions` row (§8.7).
 4. **Show.** The memory picked renders in block 8 under the fixed line "This comes back to you:", before the keepsake
    groups, and the lowest-weight keepsakes give way to it (§4.4).
+
+No embedding model in v1 or by default (O202, decided 2026-12-05): if testing on the C11 and C14 packs shows misses an
+embedding search would fix (near-synonyms the keys and BM25 cannot reach), v1.x adds an optional `embeddings` slot to
+the player's preset (O88), off by default, as a third search in step 2 beside the two, never instead of them.
 
 ```text
 {{ name }} is talking with {{ partner }}. Place: {{ place }}.        # the setup
@@ -851,18 +861,31 @@ SN04 §9.1 shows that a quest-gated fact must say whether it holds *while* a sta
 ### 5.4 Selection per turn
 
 ```text
-knowledge_lines(P, open units, last3_player, npc_last, shown_last_turn, offers) -> (always[≤4], topic[≤3]):
+knowledge_lines(P, open units, talk, situation, offers) -> (always[≤4], topic[≤ room]):
   always  = open `known` units of mode always, sorted by (priority desc, the file's order), take 4
-  for u in open `known` units of mode topic, and each offer:
-      score(u) = Σ over distinct topic terms t of u:  2 if t ∈ newest player line
-                                                     1 if t ∈ the two player lines before it, or npc_last
-                 + 0.5 if u was shown last turn        # follow-ups like "And where is that?"
-  topic   = those with score > 0, sorted by (score desc, the NPC's own text before the library's and an offer,
-            priority desc, id), take 3
+  keys    = the situation as subject keys, each at the most any source gives it (proposal 0010 §2.4):
+            the prompting event 4, an affair newly learned 3 (the cue's item, the since-line's items),
+            a recent event 2, a named one near 2, the region 1; never the speaker or the Tarnished
+  for u in open `known` units of mode topic with a certainty, and each offer:
+      talk(u)   = Σ over distinct topic terms t of u:  4 if t ∈ newest player line
+                                                      2 if t ∈ the two player lines before it, or npc_last
+      met(u)    = Σ over the keys u's `subjects` (its entry's and its own) share with `keys`
+      beside(u) = 2 if u's entry neighbours one with a unit at 4 or more by the talk, the prompting event and
+                  what was newly learned (its entry's other parts, the entries its `see` names, those naming it)
+      chosen if talk(u) > 0, or met(u) + beside(u) ≥ 2
+      score(u)  = talk(u) + met(u) + beside(u) + 1 if u was shown last turn
+  room    = `knowledge.lines` less the `always` units and the cue's own line
+  topic   = the chosen, sorted by (score desc, the NPC's own text before the library's and an offer,
+            priority desc, id), take room
 ```
 
+Amended on 2026-12-05 for proposal 0010's pick as built (§2.4; WHY§1023 to §1026): the talk's weights doubled
+beside the situation's, the cap of three gone, and the follow-up rule changed. A line shown last turn takes a point
+more among the chosen; it is not chosen for that alone. The two lines before the newest still count, so a follow-up
+keeps its lines for two turns.
+
 - **World topic offers:** known items not shown in block 5b that have `topics` and a line are scored with the same
-  rule, `rank` standing for `priority`, inside the shared cap of 3 (§12.6). The cue's own line takes one of the 3.
+  rule, `rank` standing for `priority`, inside the shared room (§12.6). The cue's own line takes one of the room.
 - **Matching:** NFKC, lowercase, diacritics folded, punctuation as spaces; plural `s`, `es` and `'s` are stripped on
   both sides; multi-word topics match as contiguous phrases. Because a plural's ending is set aside, a short common
   word matches where it should not ("goods" in "Good evening"): topic words are specific, or phrases.
@@ -875,6 +898,19 @@ knowledge_lines(P, open units, last3_player, npc_last, shown_last_turn, offers) 
 - **What the NPC remembers** (§6.5's memory terms) is read once, when the conversation opens, and held to its last
   line, so the open set does not move within a talk for that reason.
 - Selection is deterministic: the same inputs give the same lines.
+- **How many (proposal 0010 §2.2; WHY§1016):** the setting `knowledge.lines` (4 to 16, 10 by default) counts the
+  whole turn: the `always` units first, then the topic lines in what is left. A low setting can leave a turn its
+  `always` units alone, never fewer. Block 7's 280 tokens may trim the chosen first (§5.5): its budget is to be
+  measured again with C11 and C14.
+- **The situation (proposal 0010 §2.3; WHY§1015):** every turn, spoken or one the NPC starts, hands the selection
+  its situation in the game's ids: the place row and the region key, the named ones within 20 m of the Tarnished
+  (at most 4, the speaker left out), and what the speaker perceived in the last two minutes (at most 4 events of
+  augur's perceived kinds, each with its kind, subject, object and place, actors named as the store names them; a
+  boss fight begun or ended adds the name id each bar shows, up to 3, and an end its outcome).
+  A line prompted by an event (none in v1) carries that event as the situation's `prompt`, never repeated among the
+  recent ones. The knowledge model maps it to subject keys with tables of its own (proposal 0010 §2.3); a fight's
+  bosses map to none until S6 verifies their ids, the speaker's own road waits for the stage tracks, and the site
+  for S2.
 
 ### 5.5 Rendering (block 7)
 
@@ -883,7 +919,8 @@ Grouped by certainty, `always` first: "You know: …" (fact), "You have heard: �
 word, "v": version}`, never its text; the memory job renders it as a `C` line, "(knew|heard|believed) text", from the
 content as it then stands. World topic offers render under the same labels; their ids, not their text, go to
 `shown_context` (§12.7). When block 7 passes its 280 tokens the topic lines go first, the last first; the `always`
-lines, the since-line and the cue are never trimmed.
+lines, the since-line and the cue are never trimmed. The 280 are about twelve library lines, so ten fit; the budget
+is measured again on the C11 and C14 packs once proposal 0010's pick scores (its §4).
 
 ### 5.6 Authoring scale and the drafting aid
 

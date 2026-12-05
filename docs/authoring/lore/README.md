@@ -146,22 +146,59 @@ a trap never in the prompt before it is sprung, and a hidden loyalty opened once
 
 ### 4.3 An entry's audience, and a character's `[belongs]` (proposal 0009)
 
-Since proposal 0009 a character's lore is to be derived, not linked by hand. Until every character is moved over,
-§4.1's hand links stand for the files that have no `[belongs]` table; a file with the table links nothing.
+Since proposal 0009 a character's lore is derived, not linked by hand. Until every character is moved over, §4.1's
+hand links stand for the files that have no `[belongs]` table; a file with the table links nothing.
 
-- **Every new entry names its `audience`:** who takes it by rule. `all` (everyone, as fact), `heard` (everyone, as
-  rumour), `kind:<word>`, `race:<word>`, `faction:<word>`, `home:<region>`, `tie:<entry>` with an optional `/<as>`;
-  any of them may end `~rumour` or `~belief`. A `places.<key>` entry needs no word for its own region: its
-  residents hold it as fact and their neighbours as rumour. A part may name a narrower audience of its own.
-- **Kinds are a closed list** in `content/eldenring/knowledge/audience.toml`, with the regions' neighbours. A kind
-  says a calling or a standing in our own words (`warrior`, `trader`, `faithful`, `death_wise`); add one only with
-  the first entry or profile that needs it. `far` is the kind of one who trades or wanders widely: it takes every
-  level-0 line as rumour that no other path gives.
-- **Ask of each entry:** who in the land would know this without being told, and how surely? Write the fewest
-  selectors that say so. Where one character alone seems to need a line, the audience or that character's
+**Every new entry names its `audience`:** who in the land knows it without being told, and how surely.
+
+- `all` is for what no one alive in the land lacks (the tree, the Ring, the war, burial, coin). Use it sparingly.
+- `kind:folk` is for the everyday world and for what folk say; `kind:folk~rumour` for what the land has only
+  heard. Those who live apart from the land's talk lack the kind, and so lack these lines by rule.
+- A calling's knowledge goes to its kind (`kind:warrior`, `kind:faithful`, `kind:death_wise`), a people's to its
+  `race:`, a faction's to its `faction:`, a country's to `home:<region>`. Any selector may end `~rumour` or
+  `~belief`. `heard` is everyone, as rumour.
+- A `places.<key>` entry needs no audience: its own ground holds it as fact, its neighbours as rumour. Give it
+  one only to say otherwise, and then name its ground too (`home:<key>`), since the audience stands in the rule's
+  stead. A tale of the place that even its residents only hear is a part with `home:<key>~rumour`.
+- A part may name a narrower audience than its entry. Do so where a part tells what only some would say: what
+  folk say of the queen is `kind:folk`, though the entry is `all`.
+- Kinds are a closed list in `content/eldenring/knowledge/audience.toml`, with the regions' neighbours; races
+  and factions are the words of `identity/types.toml`'s `[tags]` (the Engine session's file: ask for a word).
+  `far` is the kind of one who trades or wanders widely: it takes as rumour every level-0 line no other path gives.
+
+**A character's `[belongs]`** says what it is, in closed words: its `ground` where that is not its home, where it
+has `been`, its `kinds`, a later membership (`also`), and its involvements (`tie`).
+
+- A tie gives the thing it is a tie to. Write `inside = true` where the character is in the thing itself: a hidden
+  loyalty (tracks rule 6), or a part that tells of its own kind as others see it. The account others give is then
+  never its own, and the thing opens only with the tie's criteria (`false` until its stage track exists).
+- Where one character alone seems to need a line, or must not have one, the audience or that character's
   `[belongs]` is what is wrong: no list of exceptions exists.
-- **The check** is the golden per character: switching a character to `[belongs]` must lose no line it holds today
-  unless its review says why, and every line it gains is read as a link once was.
+
+**The checks.** `eldennet-engine explain --knowledge <content> --npc <id> [--unit <ref>]` prints why a character
+holds a line, or the audience it does not meet. The golden per character is the review: switching a character to
+`[belongs]` must lose no line it holds today unless its sheet says why, every "leaves out" of its note is read
+again, and a changed certainty is settled by a rule, never by a list.
+
+### 4.4 An entry's `subjects` (proposal 0010)
+
+The pick chooses a turn's lines by what each is about, so an entry that is about someone, somewhere or some fall
+says so: `subjects = ["npc:<profile>", "region:<key>", "boss:<alias>", "w:<world stage>", "q:<track>"]`, on the
+entry or on the one part it is true of.
+
+- Write none for what needs no word: the entry itself, a place's own region, a figures entry's own profile. Other
+  entries it bears on go in `see`.
+- Name a character only where the entry tells of that character's trade, people or post as a stranger meets it
+  (the merchant for the road's traders, the smith for smithing). **Never name a hidden tie**: a line picked
+  because that character stands near would point at it. A relation deeper than the entry's own level is not a
+  subject of the entry.
+- Name a boss and its world stage on the figure and on the place that fall changes, so that the fall brings their
+  lines.
+- `see` now chooses lines too: when the talk is on an entry, the entries its `see` names come beside it, and so do
+  the entries whose `see` names it (0010 §2.4). Name in `see` what one would speak of in the same breath, and no
+  more.
+- After a change of `subjects`, `see` or topics, run `eldennet-engine golden check --pick` (the fixture turns are
+  `tests/knowledge/pick/cases.toml`) and read the diff as the unlock golden's is read.
 
 ## 5. Subcategories
 

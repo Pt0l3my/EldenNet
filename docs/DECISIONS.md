@@ -4259,3 +4259,23 @@ arrangement both propose, as (a): knowledge by keys and rules now; the same keys
 is made, from the ids of the events it cites (MEM §2.3); one situation feeding two selections (block 7's knowledge,
 block 8's memories), never merged; embeddings a later local option for free talk only, off by default, never deciding
 what is open. (b) is embeddings from the start, as SkyrimNet has them.
+
+*Note (2026-12-05, later).* **Owner's words** (to the Lore session, relayed by it): "how will EldenNet embed the
+memories that are generated? is it necessary, can't we just ask the memory model itself to generate with
+tags/references and then also embed? Script based recall engine should be fine for knowledge." So the knowledge half
+is **decided: (a), keys and rules** for the pick of a turn's knowledge lines. The memory half stays open, with the
+Engine session's answer put to the owner through the Lore session: the memory model already writes each keepsake with
+references and tags (it cites the job's numbered evidence lines and picks its tags and emotion from closed lists; code
+sets who, where and what kind from the cited lines, MEM §2.3, §3.6 step 6); subject keys are stamped by code from the
+lines each keepsake cites; embedding is not needed in v1 (the journal is sent whole) and could come in v1.x as an
+optional `embeddings` slot in the player's preset (O88), a third search in SceneRecall (MEM §4.5) beside the keys,
+never instead of them. Recommended: keys now, the embeddings slot after SceneRecall's first measurement (WHY§1014).
+
+*Note (2026-12-05, later still).* The memory half **decided: later, optional**. Put to the owner by the Lore session as
+both sessions' view, with the question "Should an embedding search be added at all?" and three options (later and
+optional, recommended; an optional slot from v1; never). **Owner's answer** (relayed by the Lore session): "Later,
+optional (Recommended)", the option described as: "v1: tags, references and subject keys only, no embedding model. In
+v1.x, when memories outgrow the journal, recall uses keys plus text search; an optional 'embeddings' slot in the
+player's model preset (off by default) is added only if testing shows misses that embeddings would fix." So O202 is
+decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
+talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.

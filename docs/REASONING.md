@@ -1035,6 +1035,22 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1010 | 2026-12-05 | All twenty-four hand-linked characters tried as derived: 19 of about 780 open lines lost, 37 to 177 units held | FACT | #lore #knowledge #0009 |
 | 1011 | 2026-12-05 | A persona's home is not always the ground it knows at first hand: [belongs] needs its own word for that | LIKELY | #lore #knowledge #0009 |
 | 1012 | 2026-12-05 | A reason once written for leaving a link out is read again under derivation | METHOD | #lore #knowledge #0009 |
+| 1013 | 2026-12-05 | A generated guard compiles every public header with `near` and `far` erased, so the GCC build catches what only the DLL did | METHOD | #build #engine |
+| 1014 | 2026-12-05 | O202's memory half: memories are already written with references and tags; their subject keys can come from what each cites, and embedding is an optional later search | LIKELY | #memory #knowledge #decisions |
+| 1015 | 2026-12-05 | The turn's situation for the pick: what each persona perceived in the last two minutes, from each step's events and their frozen audiences, in the game's ids | DECIDED | #knowledge #engine #0010 |
+| 1016 | 2026-12-05 | `knowledge.lines` holds the whole turn, the standing lines within it; block 7's budget waits for the pick to score | DECIDED | #knowledge #engine #settings #0010 |
+| 1017 | 2026-12-05 | A hidden loyalty is kept under derivation by what the character is: a tie from inside, with its stage's criterion | DECIDED | #lore #knowledge #0009 |
+| 1018 | 2026-12-05 | An audience is written from one question: who in the land knows this without being told, and how surely | METHOD | #lore #knowledge #0009 |
+| 1019 | 2026-12-05 | The twenty-four tried as derived on the third slice's rules: no line lost, 74 certainties moved by rule, 755 open lines become 3,403 | FACT | #lore #knowledge #0009 |
+| 1020 | 2026-12-05 | A persona's [belongs] lives in its persona file and reaches the deriver through its knowledge file, made for it when absent | DECIDED | #knowledge #0009 #engine |
+| 1021 | 2026-12-05 | The character-profile design's six follow-ups, checked against what is built: four settled, one harmless, one moved to the sightings list | DECIDED | #profiles #roadmap #engine |
+| 1022 | 2026-12-05 | The roadmap audited against O54 to O202 and what is built: 57 findings applied, 12 left to the owner or others | FACT | #roadmap #audit |
+| 1023 | 2026-12-05 | The pick's weights: only what the moment is about brings neighbours, or a crowded place fills every turn | METHOD | #knowledge #pick #lore |
+| 1024 | 2026-12-05 | A point for the speaker's own profile was tried and dropped: it lifted outsiders' lines over the speaker's own | FACT | #knowledge #pick #lore |
+| 1025 | 2026-12-05 | A line shown last turn no longer chooses itself: with room for ten it would have stayed for good | FACT | #knowledge #pick #lore |
+| 1026 | 2026-12-05 | The pick on the pilot's packs: C11 0 of 40 moved, C14 1 of 46; block 7's 280 tokens now bound the lines | FACT | #knowledge #pick #lore #c11 #c14 |
+| 1027 | 2026-12-05 | The since-line's items reach the pick: C14 7 of 46 prompts gain a line, C11 none | FACT | #knowledge #pick #engine #c11 #c14 |
+| 1028 | 2026-12-05 | A keepsake's schema-bound fields were designed but never built; O202's keys come with them | FACT | #memory #engine #knowledge #roadmap |
 
 ## Entries
 
@@ -14354,3 +14370,190 @@ WHY§883, WHY§885, S11.2.de
 - (Lore's, as written.) A reason once written for leaving a link out ("a link here would point at it") is read again
   under derivation: a hidden loyalty is kept by its involvement's stage; a hand's caution that the unit's own criteria
   already serve is dropped.
+
+### 1013. A generated guard compiles every public header with `near` and `far` erased, so the GCC build catches what only the DLL did
+
+`2026-12-05` · METHOD · `#build` `#engine` · refs: WHY§478, WHY§858, WHY§990, feat/engine 5b7c8ea, ffe4272
+
+- The third member named `near` in a public header (the deriver's KnowledgeFiles::near, merged at 6a01448) passed
+  GCC, MinGW's core and clang-cl's core and failed only in the clang-cl DLL, which includes windows.h before ours. It
+  was renamed `neighbours` (5b7c8ea). A rule in the notes had not stopped it twice, so a check does now.
+- ffe4272: windows_names_guard.cpp, generated at configure, defines `near` and `far` as nothing and includes every
+  public header of en-proto, en-prompt, en-llm, en-augur, en-core, en-store, en-gal and en-overlay (four overlay
+  headers that reach GraceUI's or Dear ImGui's left out), built with -Werror: GCC only warns "declaration does not
+  declare anything". Shown to fail with the old member and to pass without it. A parameter so named is not caught,
+  and needs not be: it only loses its name.
+- Later (2026-12-05): it caught the fourth on its first day, in the GCC build: TurnSituation's member `near`
+  (WHY§1015), renamed `nearby` before the commit was pushed.
+
+### 1014. O202's memory half: memories are already written with references and tags; their subject keys can come from what each cites, and embedding is an optional later search
+`2026-12-05` · LIKELY · `#memory` `#knowledge` `#decisions` · refs: O202, WHY§98, §99, §1009, MEM §2.3, §3.6, §4.5, proposal 0010 §5
+- The owner decided knowledge by keys and rules and asked whether memories need embedding, or whether the memory model
+  could write them with tags and references. It already does, in checked form: each keepsake cites the job's numbered
+  evidence lines and picks tags and emotion from closed lists; code sets who, where and what kind from what it cites
+  and drops or downgrades a keepsake its lines do not bear out (MEM §3.6 step 6).
+- Subject keys for memories need no new model output: each talk line's turn can keep the keys the knowledge pick
+  resolved for it, and a keepsake takes the keys of exactly the lines it cites. A model choice among those keys is the
+  fallback, able to narrow but never to add.
+- Embedding is not needed in v1, which sends the journal whole. In v1.x it could be an optional `embeddings` slot of the
+  preset (O88) and a third search in SceneRecall's gathering, beside the keys and BM25, never instead of them; it
+  costs a second model, re-embedding on a change of model, and no golden. Recommended after SceneRecall's first
+  measurement on the C11 and C14 packs shows misses of the kind it fixes. Put to the owner through the Lore session.
+
+### 1015. The turn's situation for the pick: what each persona perceived in the last two minutes, from each step's events and their frozen audiences, in the game's ids
+`2026-12-05` · DECIDED · `#knowledge` `#engine` `#0010` · refs: proposal 0010 §2.2, §2.3, WHY§1009, ARCH §6.3
+- Proposal 0010 asks the engine for the turn's situation in game ids, for the knowledge model to map to keys. Built
+  without waiting for Lore's word on the shape (the owner: carry on), on the defaults the Engine session proposed:
+  `TurnSituation` (place row, region key, the named ones near, the prompting event, the recent events) handed to the
+  knowledge model with each turn, the spoken turns and EldenNet's own lines alike.
+- Recent events: each step's augur events are noted with the personas augur's `visible_to` says perceived them (the
+  core never reads audience rows, MEM §1.3; a CI grep caught a first draft that did), so a persona only ever has what
+  it perceived. Kept: persistent and keyed events of 19 perceived kinds (places, graces, bosses, the
+  personas seen, met, struck and fallen, deaths, mounts, combat's start and end, kills, a status taken). Left out: the
+  talk (the turn reads it already), stages (the speaker's own is given apart; another's is never told), every blow and
+  heal, and the engine's bookkeeping. Within 120 s of the turn on the monotonic clock, newest first, each once, at
+  most 4; 64 kept for every persona together, cleared outside the world.
+- Actors named as the store's rows name them ("player", "persona:<id>", "card:<index>/<variant>"), one function for
+  both; a character with no profile is left out, never named. The near list: within 20 m of the Tarnished (augur's
+  witness radius), nearest first, at most 4, the speaker and the dead left out. Only subject and object for now; an
+  event's own ids (a boss, a grace) can join when Lore's tables want them. v1 has no prompting event yet.
+- Later (2026-12-05): Lore's answers: the monotonic clock stays; no `item` field; a boss fight begun or ended carries
+  `bosses`, each bar's name id (up to 3, a bar with no name read left out), and an end its `outcome` in augur's word
+  (feat/engine 74e85a9). Lore's table from a bar to its boss stays empty until S6 verifies the ids (O48).
+
+### 1016. `knowledge.lines` holds the whole turn, the standing lines within it; block 7's budget waits for the pick to score
+`2026-12-05` · DECIDED · `#knowledge` `#engine` `#settings` `#0010` · refs: proposal 0010 §2.2, §4, O201, PAGES §4.6.6, ARCH §11.5
+- O201 asked for up to ten lines a turn as a setting. Built as `knowledge = { lines = 10 }` in settings.toml, 4 to 16,
+  read at the next request, on Behaviour › Conversation as "What comes to mind". It counts the turn's whole pick: the
+  standing lines (the post, the stage's own) are counted first and the lines by topic fill what is left. So a low
+  setting can leave a turn with its standing lines alone, never with fewer.
+- Today's selection still takes at most three lines by topic, so the setting only narrows it until proposal 0010's
+  scoring lands; the default, 10, changes no turn now.
+- Block 7 stays trimmed at 280 tokens, about twelve lines of the library's average length: enough for ten, so a
+  setting above about twelve is cut by the budget, not the setting, until the budget is measured again with the C11
+  and C14 packs once the pick scores (0010 §4).
+
+### 1017. A hidden loyalty is kept under derivation by what the character is: a tie from inside, with its stage's criterion
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0009` · refs: proposal 0009 §2.1, tracks rule 6, review sheet P6, feat/lore 42d9f1c
+- A hidden loyalty is kept under derivation by what the character is, not by a list: a tie from `inside` to the
+  thing, with its stage's criterion. Until it opens the character holds nothing of the thing by any other path, not
+  even the road's rumour (Belonging::inside; the reader refuses one without `when`). Drafted by the Lore session.
+
+### 1018. An audience is written from one question: who in the land knows this without being told, and how surely
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#0009` · refs: the lore kit §4.3, feat/lore 42d9f1c
+- An audience is written from one question: who in the land knows this without being told, and how surely. `all` only
+  for what no one alive in the land lacks; the kind `folk` for the everyday world and what folk say; a place's own
+  audience replaces the place rule. Drafted by the Lore session.
+
+### 1019. The twenty-four tried as derived on the third slice's rules: no line lost, 74 certainties moved by rule, 755 open lines become 3,403
+`2026-12-05` · FACT · `#lore` `#knowledge` `#0009` · refs: review sheet P6, feat/lore 42d9f1c, WHY§1010, proposal 0010 §4
+- Trial of the twenty-four hand-linked characters as derived (feat/lore 42d9f1c's rules and audiences): no line lost at
+  any fixture state; 74 certainty differences, each by a rule the sheet names; seven hidden loyalties or "as others
+  tell it" parts are ties from inside; nothing of spoiler 2 or more opens. Open lines at the last state: 755 by hand,
+  3,403 derived (three to sixfold each). No prompt grows, but the pick chooses among more lines, so the C11 and C14
+  packs move when a group switches and block 7 wants measuring then. Drafted by the Lore session.
+
+### 1020. A persona's [belongs] lives in its persona file and reaches the deriver through its knowledge file, made for it when absent
+`2026-12-05` · DECIDED · `#knowledge` `#0009` `#engine` · refs: proposal 0009 §2.1 and §5, NPC §3.1, feat/engine a074a39
+- The owner put [belongs] in "their profile", so it is a table of the persona file, read by one reader shared with the
+  knowledge files (`belongs_read.hpp`). Knowledge::build hands it to the persona's knowledge file, the deriver's one
+  input, or to a file made for it under the persona file's name, with the persona's provenance (KN10 reads it).
+- One home: a persona's knowledge file may not hold a [belongs] (an error, not a fallback), and beside its persona's it
+  links nothing by hand. A character with no persona file (a KnowledgeSubject) keeps it in its knowledge file.
+- Every check names the file that gives it (`Belongs::file`): the build's checks, a derived segment's compiled criteria
+  and the lint's findings on derived units, which otherwise named the knowledge file at the persona file's line.
+- Code only: `resolved()` is a list of named fields and no page reads it, so no involvement shows before its stage. The
+  persona's hash covers it, so a change of [belongs] marks a player's layer as made on an older file, as `tags` does.
+
+### 1021. The character-profile design's six follow-ups, checked against what is built: four settled, one harmless, one moved to the sightings list
+`2026-12-05` · DECIDED · `#profiles` `#roadmap` `#engine` · refs: S7.3, S15.1.c, NPC §4.5, §4.7, §4.8, §9.5, ARCH §11.6, feat/engine 6c93c64b
+- The design of 2026-11-07 (588f083) left six follow-ups, kept at S7.3 since; none had been looked at again.
+- (a) Check without saving: built with the profile editor on 2026-11-23 (6c93c64b). `profile.check` takes the same
+  document as `profile.save`, is checked the same way, and writes nothing.
+- (b) Whether a nomadic merchant the Tarnished met is a sighting: NPC §4.7 offers the player's own profiles for named
+  NPCs, bosses and invaders, and a nomadic merchant stays mute unless a character profile binds it (NPC §1). It is
+  answered where the sightings list is built (S15.1.c, v0.6), with what S1's rows show of those merchants.
+- (c) PL3's unknown-alias error: the catalogue (`flags/catalog.toml`) ships as a plain file that the player can read
+  and replace under `overrides\` (ARCH §11.6). The error ("flag() names no alias of the catalogue") quotes nothing
+  and suggests no alias, and the spoiler level of a player's file is not reported (PL3). It reveals nothing the
+  install does not, so nothing changes.
+- (d) Hash widths, as built: `card_hash` is BLAKE3's first 4 bytes, 8 hex digits, in card pool keys (NPC §4.1,
+  §9.5). A shipped record's hash, a persona's and a layer's `base_hash`, is FNV-1a 64, 16 hex digits (`record_hash`).
+  Both only detect a change that retires a pool or marks a layer as made on an older file, so neither needs more.
+- (e) Word caps: a character's `words_max` (6 to 12) is its bark cap, as a card's `bark_words_max`, read from its
+  `base` card when unset (NPC §4.5). It is also the one reply length a player's layer may set on it.
+- (f) Pool keys: NPC §9.5 gives `character:{id}@{profile_hash}/{gates}/{trigger}/{ctx}`. Only the player's own
+  characters (`mine:`) have no key yet, so that goes with (b) to S15.1.c.
+
+### 1022. The roadmap audited against O54 to O202 and what is built: 57 findings applied, 12 left to the owner or others
+`2026-12-05` · FACT · `#roadmap` `#audit` · refs: docs/ROADMAP.md, O163, O194, O140, O101, G15, WHY§1021
+- The first whole audit since mid-November, by one read-only reader over every part not done; each finding checked
+  against a decision, a reasoning entry, a commit or code before it was applied. S7.3 was settled the same day apart.
+- Statuses: stale `[planned]` and `[done]` removed from the stage headings S6, S8 and S9 to S14, so each takes its
+  parts' status; about 28 parts corrected. `[waiting]` kept only where the owner alone can act (S8.1.h's run 3);
+  parts waiting on a package of ours or on testers became planned (S10.1.c, S11.1.a, S13.1.a to c, S14.1.d, S16.1.a).
+- Done or merged: S10.2.d done; S13.2.f and g merged into S14.2.b and c by O163 (a), with S14.2.a's needs fixed.
+- Rewordings: F10 pages where the menu is GraceUI's on F5 (G15); the task's cost where the reader runs on our own
+  thread (O101); X1 run and scored (S11.1.c); the live sets on the owner's models through Jobrunner (O140); the
+  pilot's review Lore's since O194's restatement (S11.3.c, S14.1.b); titles narrowed where v0.2 built half of a part
+  (S13.3.b, S15.1.c, S15.2.a).
+- Left unsure, for the owner or another session: whether NanoGPT's timings (run 3) are still wanted; S7.7.b;
+  whether CI workflows are still the plan, as neither repository has one; DP36 after O101 to O106; S9.1.a's route
+  now that drafts come by hand from Lore's notes; whether "six personas" in S14.4.a means six or all shipped.
+
+### 1023. The pick's weights: only what the moment is about brings neighbours, or a crowded place fills every turn
+`2026-12-05` · METHOD · `#knowledge` `#pick` `#lore` · refs: proposal 0010 §2.4, tests/knowledge/golden/pick.txt, feat/lore 228b453
+- Drafted by Lore. The weights as built: talk 4 and 2 per term; the prompting event 4; an affair newly learned 3; a
+  recent event 2; a named one near 2; a neighbour 2; the region 1; shown last turn 1, for the order alone. A line is
+  chosen at 2 points without the talk.
+- Only what the moment is about (the talk, the prompting event and what was newly learned, at 4) brings neighbours.
+- Tried first with neighbours from any line at 4: at the hold, four named ones near put the hold's lines at 9 and
+  pulled the Fingers' and the Tarnished's lines into every turn there, whatever was said (the golden's
+  `gideon_in_the_hold`).
+
+### 1024. A point for the speaker's own profile was tried and dropped: it lifted outsiders' lines over the speaker's own
+`2026-12-05` · FACT · `#knowledge` `#pick` `#lore` · refs: proposal 0010 §2.4, feat/lore 228b453
+- Drafted by Lore. A point for `npc:<speaker>` lifted, in the pilot's first prompt, the library's lines about the
+  road traders over the merchant's own line of his trade, which then fell to block 7's trim.
+- A line about a speaker's people, written from outside, is not more relevant because the speaker is the one talking.
+- The speaker's own road waits for the stage tracks: a `q:` key of its active stage (S14.1.c).
+
+### 1025. A line shown last turn no longer chooses itself: with room for ten it would have stayed for good
+`2026-12-05` · FACT · `#knowledge` `#pick` `#lore` · refs: MEM §5.4, unit_select.cpp, test_pick.cpp, feat/lore 228b453
+- Drafted by Lore. Under MEM §5.4 as it stood, a line shown last turn scored a half by that alone, so it was chosen
+  again, noted again as shown, and chosen again: it stayed as long as a place was free. With three places that was
+  bounded; with room for ten, every line once shown would stay.
+- Now the point orders the chosen and chooses nothing; follow-ups are carried by the two lines before the newest, as
+  before (test "0010: a line shown last turn leads its equals, and stays for nothing else"). MEM §5.4 amended.
+
+### 1026. The pick on the pilot's packs: C11 0 of 40 moved, C14 1 of 46; block 7's 280 tokens now bound the lines
+`2026-12-05` · FACT · `#knowledge` `#pick` `#lore` `#c11` `#c14` · refs: tests/fixtures/prompt/golden/CHANGES.md, feat/lore 228b453
+- Drafted by Lore. With the cue's item alone as newly learned: C11's forty prompts do not move; one of C14's
+  forty-six (c14-kale-f05) gains one line, a neighbour.
+- The three pilot prompt goldens keep their text, with 2, 4 and 1 chosen lines trimmed by block 7's 280 tokens. So
+  for a character with many standing lines the count is bounded by block 7's budget before `knowledge.lines`.
+- Later the same day: with the since-line's items passed, see WHY§1027.
+
+### 1027. The since-line's items reach the pick: C14 7 of 46 prompts gain a line, C11 none
+`2026-12-05` · FACT · `#knowledge` `#pick` `#engine` `#c11` `#c14` · refs: feat/engine 64804bd, 474e850, 5f35aa6, proposal 0010 §2.2
+- Lore's ask (a): the conversation keeps `since_items()`'s result when it builds the since-line, and every turn that
+  shows the line sets `TurnTalk::since`, so its affairs score as newly learned (3) beside the cue's item.
+- Measured by exporting the jobpacks before and after (C11 and C14, invented talk, no model run): C11's forty
+  prompts do not move; seven of C14's forty-six do (g08, g09, g09-last, r08, r10-last, e08, e10-last), all in
+  block 7: six gain a news offer ("You have heard"), and in four the line of what the speaker knows changes.
+- Merged with it: feat/lore 228b453 at 5f35aa6, and a fix to Lore's test_pick.cpp (474e850), whose aggregate missed
+  two members under GCC's -Wmissing-field-initializers. Block 7's 280 tokens are still to be measured again.
+
+### 1028. A keepsake's schema-bound fields were designed but never built; O202's keys come with them
+`2026-12-05` · FACT · `#memory` `#engine` `#knowledge` `#roadmap` · refs: O202, MEM §2.3, §4.5, WHY§1014, S14.1.k, memory_job.cpp
+- MEM §2.3 gives a keepsake `emotion` and `tags` from closed lists (the model's) and `type`, `actors` and `place` set
+  by code from the evidence it cites; the worked example's checks expect them. The job's schema as built asks only
+  id, text, basis, weight, about, refs and check_key, and the journal keeps nothing more. The lived layer's entry of
+  2026-11-28 noted the lack; no decision deferred them, and no roadmap part held them.
+- WHY§1014 read the design as built ("it already does"); for the build that holds only for `refs` and the checks
+  of MEM §3.6 step 6.
+- So O202's `keys` cannot be added alone: S14.1.k builds the journal's next schema whole. Where each cited line's
+  keys come from: a talk line (L) from its turn's resolved keys, stored with its event; a note (N) from its event's
+  actors and place; a context line (C) from the shown unit's `subjects` or the world item's key.
+- The split, by proposal 0010 §2.3: the knowledge model maps ids and talk to keys (Lore's); the job's schema, its
+  validation, the stored lines and the journal are the Engine session's. Nothing reads `keys` in v1.
