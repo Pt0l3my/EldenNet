@@ -527,7 +527,13 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
     batch.push_back(std::move(ev));
   }
   stage_moves_.clear();
+  const std::size_t from = out.events.size();
   bus_.run(std::move(batch), now, augur_, view_, out.events);
+  // What each persona perceived lately (proposal 0010 §2.2 point 4), from this step's events; nothing outlives a world.
+  if (content_loaded_) {
+    for (std::size_t i = from; i < out.events.size(); ++i) recent_.note(out.events[i], directory_);
+  }
+  if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) recent_.clear();
 }
 
 Outputs Core::step(CoreInput input, Mono now) {
@@ -834,6 +840,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.world_model = &knowledge_;
     w.flags = &flags_;
   }
+  w.recent = &recent_;
+  w.knowledge_lines = behaviour_.knowledge.lines;
   // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
   if (const auto& a = barks_.own().answer(); a && at < a->until) {
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};

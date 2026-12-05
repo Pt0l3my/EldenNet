@@ -47,6 +47,7 @@
 #include "en/core/memory_job.hpp"
 #include "en/core/own_lines.hpp"
 #include "en/core/predicates.hpp"
+#include "en/core/situation.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
 #include "en/core/triggers.hpp"
@@ -463,6 +464,7 @@ class Core {
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation
   std::vector<std::uint64_t> engaged_;          // the opponents the Tarnished is engaged with (Augur's events)
+  RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
   std::vector<std::uint8_t> hostile_teams_;
 
   // Quest and world awareness, and the behaviour settings.

@@ -371,6 +371,28 @@ struct KnowledgeLine {
 
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
+inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
+
+// The turn's situation (proposal 0010 §2.2 points 1 and 4, §2.3), in the game's own ids: the knowledge model maps them
+// to subject keys with tables of its own. The engine builds it (situation.hpp); no text of the game's or of the talk's
+// is in it. Like the talk, it only chooses among what is open already.
+struct SituationEvent {
+  std::string kind;         // augur's kind name ("PersonaDied")
+  std::string subject;      // "player", "persona:<id>" or "card:<index>/<variant>", as the store's rows; empty: none
+  std::string object;       // as `subject`
+  std::uint32_t place = 0;  // the event's PlaceName row; 0 when none was read
+
+  friend bool operator==(const SituationEvent&, const SituationEvent&) = default;
+};
+struct TurnSituation {
+  std::uint32_t place = 0;               // where the two stand: the PlaceName row; 0 when none was read
+  std::string region;                    // its region key; empty when none was read
+  std::vector<std::string> nearby;       // the persona ids of the named ones near, nearest first, the speaker left out
+  std::optional<SituationEvent> prompt;  // the event that prompted the line: none for a spoken turn and v1's own lines
+  std::vector<SituationEvent> recent;    // what the speaker perceived lately, newest first
+
+  friend bool operator==(const TurnSituation&, const TurnSituation&) = default;
+};
 
 // The talk a turn's selection reads (MEM §5.4). Nothing here opens a unit: a word of the Tarnished's only chooses
 // among what is open already.
@@ -382,6 +404,8 @@ struct TurnTalk {
   std::span<const std::string> offered;     // known items block 5b does not show (Grounding::offered)
   std::string_view cued;                    // the item whose own line the cue shows: never offered beside it
   std::size_t topic_slots = kTopicLinesMax; // one fewer when the cue's own line takes the first (MEM §12.13)
+  const TurnSituation* situation = nullptr;  // proposal 0010: for the pick's scoring, which reads it once it lands
+  std::size_t lines = kKnowledgeLinesDefault;  // the setting `knowledge.lines`: all of the turn's lines, standing within
 };
 
 // knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never

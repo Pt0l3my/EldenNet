@@ -546,7 +546,13 @@ struct Conversation::Impl {
         npc_last = turn.text;
       }
     }
+    // The situation in the game's ids (proposal 0010 §2.3): where the two stand, the named ones near, and what the
+    // speaker perceived lately; a spoken turn has no prompting event.
+    const TurnSituation situation =
+        cast() != nullptr ? situation_of(snap(), *cast(), conv->persona, in->world.recent, now) : TurnSituation{};
     TurnTalk talk;
+    talk.situation = &situation;
+    talk.lines = in->world.knowledge_lines;
     talk.player = player;
     talk.npc_last = npc_last;
     talk.shown_last = conv->knowledge_last;

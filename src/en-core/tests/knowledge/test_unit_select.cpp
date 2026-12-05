@@ -201,6 +201,23 @@ TEST_CASE("M2: at most four always lines, by priority and then the file's order"
         "e_top b_high post c_mid " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4");
 }
 
+TEST_CASE("Proposal 0010: `knowledge.lines` holds the whole turn, the standing lines within it, the talk's narrowed first") {
+  const UnitsWorld w = units_world();
+  const FlagState fs = units_state(w, "fresh");
+  const std::vector<std::string> said = {"What is the toll?"};
+  TurnTalk talk;
+  talk.player = said;
+  const auto at = [&](std::size_t lines) {
+    talk.lines = lines;
+    return shape(w.knowledge.knowledge_lines(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), talk));
+  };
+  // The setting's floor is 4 (behaviour.hpp); the selection narrows to whatever it is given.
+  CHECK(at(kKnowledgeLinesDefault) == kPost + " " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4");
+  CHECK(at(4) == kPost + " " + kTrade + "=4 " + kBridge + "=4 " + kWatch + "=4");
+  CHECK(at(3) == kPost + " " + kTrade + "=4 " + kBridge + "=4");
+  CHECK(at(1) == kPost);
+}
+
 TEST_CASE("M2: a known piece of news block 5b has no room for is offered when the talk touches its topics") {
   const UnitsWorld w = units_world();
   const std::string star = "w:star_fallen";
