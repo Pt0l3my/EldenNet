@@ -6704,6 +6704,8 @@ def check_read_talk(result):
          "the line's bit %s and the searches %s (objects %s, deep %s)" % (
              tby["line_by"], tby["line_searches_by"], talk.get("objects_copied"), talk.get("deep_objects")), failures)
     # The line's place: behind the pane's pointer, four lengths over the two talks with text, nothing in the third.
+    need(talk.get("line_searches_held") == 0 and sum(talk.get("line_searches_held_by") or [1]) == 0,
+         "the searches held back before the name's length was known: %s" % talk.get("line_searches_held"), failures)
     places = talk.get("text_places") or []
     spoken = [t for t in places if t["depth"] == 2 and t["via_word"] == 0xA0 and t["inner"] == 0x20 and t["offset"] == 0]
     need(len(spoken) == 1 and places and places[0] is spoken[0] and

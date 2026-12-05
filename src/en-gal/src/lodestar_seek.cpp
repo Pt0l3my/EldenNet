@@ -1017,7 +1017,8 @@ struct TalkSeek::Impl {
     deeps.reserve(kMaxDeep);
     places.reserve(kMaxTexts);
     for (auto* by : {&told.looks_by, &told.line_by, &told.number_by, &told.near_known_by, &told.as_handle_by,
-                     &told.as_handle_half_by, &told.as_entity_by, &told.as_param_by, &told.searches_by}) {
+                     &told.as_handle_half_by, &told.as_entity_by, &told.as_param_by, &told.searches_by,
+                     &told.searches_held_by}) {
       by->assign(kSpans, 0);
     }
     told.numbers.reserve(kMaxNumbers);
@@ -1127,8 +1128,13 @@ struct TalkSeek::Impl {
     TextTold& t = place->told;
     ++t.sightings;
     ++t.sightings_by[span];
+    if (to_end) {
+      // A run the copy's end cut: its length is only the least it can be, and it moves with the copy's readable
+      // end. It is a sighting and no more: no length of it is told, and it takes no part in the changes.
+      ++t.to_end;
+      return;
+    }
     t.length_by[span] = units;
-    t.to_end += to_end ? 1 : 0;
     if (place->last_pass != 0 && place->last_length != units) ++t.length_changes;
     place->last_length = units;
     place->last_pass = pass;
@@ -1147,6 +1153,13 @@ struct TalkSeek::Impl {
       if (std::any_of(objects.begin(), objects.end(), same) || std::any_of(deeps.begin(), deeps.end(), same)) continue;
       into.push_back(own_object ? Ref{v, at, 0} : Ref{v, via, at});
     }
+  }
+
+  void held() {
+    const std::uint32_t span = span_now();
+    const std::lock_guard lock(mutex);
+    ++told.searches_held;
+    ++told.searches_held_by[span];
   }
 
   void end_search(bool cut) {
@@ -1195,6 +1208,13 @@ void TalkSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
   if (count) m.due_us = now_us + kEveryUs;
   const int line = m.look(gt, reader, count, now_us, spent);
   if (spent) return;
+  if (m.passed_over == 0) {
+    // Fail closed: no search before the reader has counted the name's units, and none goes on without the count.
+    // The look at a standing line that is held back so is counted.
+    if (m.phase != Phase::Idle) m.end_search(true);
+    if (line == 2 && count) m.held();
+    return;
+  }
   if (m.phase == Phase::Idle) {
     if (line != 2 || now_us < m.rest_until_us) return;
     m.objects.clear();

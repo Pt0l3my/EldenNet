@@ -1273,6 +1273,8 @@ struct TalkFound {
   std::vector<std::uint32_t> near_known_by, as_handle_by, as_handle_half_by, as_entity_by, as_param_by;
   std::uint32_t searches = 0;      // searches for the line's text that came to their end
   std::uint32_t searches_cut = 0;  //   and those the line's end cut short
+  std::uint32_t searches_held = 0;  //   the looks at a standing line at which no search began, because the
+  std::vector<std::uint32_t> searches_held_by;  //   length to pass over was not yet known; and by span
   std::vector<std::uint32_t> searches_by;
   std::uint32_t objects = 0, deep_objects = 0;  // objects copied in the last search, by depth
   std::vector<TextTold> texts;

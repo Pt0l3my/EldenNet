@@ -1034,7 +1034,8 @@ constexpr auto kKeys = std::to_array<Key>({
     AO("list_kinds"), AU("list_places"), AO("word_values"), U("more"), AU("addresses_by"), AO("value_kinds"),
     O("talk"), U("talk_looks"), AU("talk_looks_by"), AU("line_by"), AU("number_by"), AO("talk_numbers"),
     U("numbers_more"), AU("near_known_by"), AU("as_handle_by"), AU("as_handle_half_by"), AU("as_entity_by"),
-    AU("as_param_by"), U("line_searches"), U("line_searches_cut"), AU("line_searches_by"), U("deep_objects"),
+    AU("as_param_by"), U("line_searches"), U("line_searches_cut"), AU("line_searches_by"), U("line_searches_held"),
+    AU("line_searches_held_by"), U("deep_objects"),
     AO("text_places"), U("inner"), U("length_changes"), U("to_end"), AU("length_by"), AU("lengths"),
     U("texts_more"), U("sightings_lost"),
     // What the round itself cost: EldenNet's own figures.
@@ -2413,6 +2414,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("line_searches", f.searches);
     w.number("line_searches_cut", f.searches_cut);
     numbers(w, "line_searches_by", f.searches_by);
+    w.number("line_searches_held", f.searches_held);
+    numbers(w, "line_searches_held_by", f.searches_held_by);
     w.number("objects_copied", f.objects);
     w.number("deep_objects", f.deep_objects);
     w.begin_array("text_places");

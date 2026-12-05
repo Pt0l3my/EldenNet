@@ -53,7 +53,7 @@ YOU ASKED, last round, whether EldenNet could read what the NPC says. This round
 line. To find it, the round has to look through memory for text, so the NPC's words pass through EldenNet's own
 memory on your PC. Nothing of them is kept: for each place where text lies it writes the place, and for a place
 whose text changes in length (as a line does from one line to the next) how many characters long it was. No
-character of any text, no name, nothing derived from the words.
+character of any text, no name; of the words, nothing but those lengths.
 
 AFTERWARDS, in the chat: who the second NPC was, whether the NPCs' words showed on screen in the first two talks and
 not in the third, whether the spirit stood there when you pressed Pause and had gone when you came back to the spot,
@@ -84,8 +84,10 @@ What is read and written differently from the last round, as you agreed on 5 Dec
     in how many searches, task by task; and, ONLY for a place whose text had more than one length, THE LENGTHS IN
     CHARACTERS (eight different ones at most) and the last one in each task. For a place whose text never changed
     in length, no length. Text as long as your character's name is passed over as if it were not there, so that
-    the name's length is never written, whatever holds it. While a line is spoken this takes up to 96 small reads
-    in a step of EldenNet's own thread; the game's own threads are never used.
+    the name's length is never written, whatever holds it. No search begins before EldenNet's reader has counted
+    the name's letters. Text that the end of a copy cuts off is counted where it lay and gives no length. While a
+    line is spoken this takes up to 96 small reads in a step of EldenNet's own thread; the game's own threads are
+    never used.
   - The characters manager's other lists, every two seconds from your first confirmation on: 256 bytes of the
     manager's object, the words that follow its pointer to the set of players (a little less than the 264 I asked
     for); 8 bytes for your character's address and the first 8 bytes of your character's object; and for each of
@@ -494,13 +496,15 @@ What it does
     four characters or more, as the game stores them, each a letter of the Latin scripts, a digit, common
     punctuation, a space or a line's break, two letters among them, ended as the game ends its text or by the end of
     the copy. What it finds is counted and dropped at once: no character is kept, compared or written. Text as long
-    as your character's name (EldenNet's reader counts its letters in memory, as in every round) is passed over. It
-    writes: the searches that came to their end, task by task, and those the bit's end cut short; how many objects
-    the last search read at each of the two steps; and for each place of text (192 kept, the 96 seen most told, those
-    whose length changed first): which step it lay at, the offset of the pointer in the menus object and of the
-    pointer behind it, the offset of the text, in how many searches it was there, task by task, how often its length
-    was another than the time before, and how often it ran to the end of the copy; and ONLY where it had more than
-    one length: THE LENGTHS, in characters, eight different ones at most, and the last one in each task.
+    as your character's name (EldenNet's reader counts its letters in memory, as in every round) is passed over. No
+    search begins before EldenNet's reader has counted the name's letters; the looks at a spoken line that were held
+    back so are counted, task by task. It writes: the searches that came to their end, task by task, and those the
+    bit's end cut short; how many objects the last search read at each of the two steps; and for each place of text
+    (192 kept, the 96 seen most told, those whose length changed first): which step it lay at, the offset of the
+    pointer in the menus object and of the pointer behind it, the offset of the text, in how many searches it was
+    there, task by task, how often its length was another than the time before, and how often it ran to the end of the
+    copy (such a sighting gives no length); and ONLY where it had more than one length: THE LENGTHS, in characters,
+    eight different ones at most, and the last one in each task.
   - The characters manager's other lists, new in this round, from the same thread, at the start of its steps, every two
     seconds from your first confirmation on: 256 bytes of the manager's object (the 32 words that follow its pointer
     to the set of players); 8 bytes for your character's address and the first 8 bytes of your character's object;

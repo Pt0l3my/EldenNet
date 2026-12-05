@@ -4206,6 +4206,7 @@ TEST_CASE("in game: the talk's watch tells the number, matches it with a near ch
   o.line_bit = 0x20;
   o.number_at = 0x90;
   Seek seek(o);
+  seek.pass_over(13);  // the name's length, as the reader hands it over: no search begins without it
   GuardedReader reader(*w.sys);
   const auto gt = en::proto::GameThread::issue();
   const Seek::Near nears[3] = {{0xFFF0'0000'0000'0011ull, 5000, 20000100},
@@ -4279,6 +4280,7 @@ TEST_CASE("in game: the talk's watch tells the number, matches it with a near ch
   CHECK(std::accumulate(f.as_handle_half_by.begin(), f.as_handle_half_by.end(), 0u) == 0);
   // The search: only while a line was spoken; the pane once, and the line's buffer behind it.
   CHECK(f.searches >= 8);
+  CHECK(f.searches_held == 0);
   CHECK(f.searches_by[0] == 0);
   CHECK(f.searches_by[1] >= 4);
   CHECK(f.searches_by[2] == 0);
@@ -4346,6 +4348,144 @@ TEST_CASE("in game: the talk's watch tells the number, matches it with a near ch
   CHECK(spoken_again->sightings < g.searches);  // the searches that met the sixteen noted nothing there
   CHECK(spoken_again->lengths.empty());         // one length noted: none told
   CHECK(spoken_again->length_changes == 0);
+}
+
+TEST_CASE("in game: the search for the line begins only once the length to pass over is known") {
+  // The line's bit stands and text lies behind the menus' object, but the reader has not yet counted the name's
+  // units: no search begins, nothing is noted, and each look held back so is counted. With the count, it begins;
+  // if the count is lost again, the search under way ends there.
+  using Seek = lodestar::TalkSeek;
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t menus = w.mem.alloc(0x2000), pane = w.mem.alloc(0x400), line = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(menus + 0x200, pane);
+  w.mem.put<std::uint64_t>(pane + 0x40, line);
+  w.mem.put_utf16(line, u"The forge is warm today.");
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0x24);
+  Seek::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.menus_slot = rva(w.at("st_menus"));
+  o.kinds_at = 0x1C;
+  o.line_bit = 0x20;
+  o.number_at = 0x90;
+  Seek seek(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 50'000'000;
+  const auto steps = [&](int n) {
+    for (int i = 0; i < n; ++i) {
+      now += 33'333;
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  REQUIRE(seek.due(now));
+  reader.begin_tick();
+  seek.step(gt, reader, now);  // one look at the standing line
+  {
+    const lodestar::TalkFound f = seek.found();
+    CHECK(f.line_by[0] == 1);
+    CHECK(f.searches == 0);
+    CHECK(f.searches_cut == 0);
+    CHECK(f.searches_held == 1);
+    CHECK(f.searches_held_by[0] == 1);
+    CHECK(f.objects == 0);
+    CHECK(f.texts.empty());
+  }
+  steps(60);  // two seconds more of it
+  {
+    const lodestar::TalkFound f = seek.found();
+    CHECK(f.searches == 0);
+    CHECK(f.texts.empty());
+    CHECK(f.searches_held == f.line_by[0]);
+  }
+  seek.pass_over(13);
+  steps(60);
+  const lodestar::TalkFound g = seek.found();
+  CHECK(g.searches >= 2);
+  CHECK(g.texts.size() == 1);
+  const std::uint32_t held = g.searches_held;
+  CHECK(held < g.line_by[0]);
+  seek.pass_over(0);  // the count is gone: nothing more is searched
+  steps(60);
+  const lodestar::TalkFound h = seek.found();
+  CHECK(h.searches <= g.searches + 1);
+  CHECK(h.searches_held > held);
+  REQUIRE(h.texts.size() == 1);
+  CHECK(h.texts[0].sightings <= g.texts[0].sightings + 1);
+  lodestar::Found found;
+  found.talk = h;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"line_searches_held\"") != std::string::npos);
+  const en::gal::report::Vocabulary* vocabularies[] = {&lodestar::vocabulary()};
+  CHECK(en::gal::report::lint(*text, vocabularies).has_value());
+}
+
+TEST_CASE("in game: a run of text that the copy's end cuts is a sighting and gives no length") {
+  // The pane's pointer leads first to a buffer of 0x40 bytes and then to one of 0x80, each full of text with no
+  // end in it: the run meets the copy's end at 32 units and then at 64. Two lengths at one place, and neither is
+  // the text's: the place is told, with its sightings all cut, and no length, no change of length.
+  using Seek = lodestar::TalkSeek;
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t menus = w.mem.alloc(0x2000), pane = w.mem.alloc(0x400);
+  const std::uint64_t small = w.mem.alloc(0x40), large = w.mem.alloc(0x80);
+  for (std::uint64_t at = 0; at < 0x40; at += 2) w.mem.put<std::uint16_t>(small + at, u'a' + (at / 2) % 26);
+  for (std::uint64_t at = 0; at < 0x80; at += 2) w.mem.put<std::uint16_t>(large + at, u'a' + (at / 2) % 26);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(menus + 0x200, pane);
+  w.mem.put<std::uint64_t>(pane + 0x40, small);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0x24);
+  Seek::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.menus_slot = rva(w.at("st_menus"));
+  o.kinds_at = 0x1C;
+  o.line_bit = 0x20;
+  o.number_at = 0x90;
+  Seek seek(o);
+  seek.pass_over(13);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 50'000'000;
+  const auto steps = [&](int n) {
+    for (int i = 0; i < n; ++i) {
+      now += 33'333;
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  steps(60);
+  const lodestar::TalkFound first = seek.found();
+  REQUIRE(first.searches >= 2);
+  REQUIRE(first.texts.size() == 1);
+  CHECK(first.texts[0].to_end == first.texts[0].sightings);
+  w.mem.put<std::uint64_t>(pane + 0x40, large);
+  steps(60);
+  const lodestar::TalkFound f = seek.found();
+  REQUIRE(f.searches >= 4);
+  REQUIRE(f.texts.size() == 1);
+  const lodestar::TextTold& t = f.texts[0];
+  CHECK(t.depth == 2);
+  CHECK(t.inner == 0x40);
+  CHECK(t.sightings >= 4);
+  CHECK(t.to_end == t.sightings);
+  CHECK(t.lengths.empty());
+  CHECK(t.length_changes == 0);
+  CHECK(std::accumulate(t.length_by.begin(), t.length_by.end(), 0u) == 0);
+  lodestar::Found found;
+  found.talk = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"lengths\": []") != std::string::npos);
+  CHECK(text->find("\"length_changes\": 0") != std::string::npos);
 }
 
 TEST_CASE("in game: the watch of listed fields counts by span, and tells a value and a time only where asked") {
