@@ -95,3 +95,95 @@ longer hold those two at all (the place rule had given them to the castle next d
 - The four audiences are corrected in the same commit, and the goldens read against this sheet.
 - The notes' draft files stay as the record of the hand's intent; no knowledge file is made for a character
   with no words of its own.
+
+## The tables as tried
+
+As they stood in the trial, to be copied into each persona file with a comment on each tie.
+
+`iji` (at liurnia):
+
+```toml
+[belongs]
+kinds = ["folk", "crafter", "soldier", "settled", "learned"]
+
+[[belongs.also]]
+race = "troll"
+
+[[belongs.tie]]
+to = "lore.figures.carian.rennala"
+
+[[belongs.tie]]
+to = "lore.powers.moon_and_stars.stars"
+
+[[belongs.tie]]
+to = "lore.powers.moon_and_stars.stars#moon"
+
+[[belongs.tie]]
+to     = "lore.peoples.giants.trolls"
+when   = ["false"]
+inside = true
+```
+
+`thops` (at liurnia):
+
+```toml
+[belongs]
+been  = ["raya_lucaria"]
+kinds = ["folk", "sorcery", "learned", "lowly"]
+```
+
+`miriel` (at liurnia):
+
+```toml
+[belongs]
+kinds = ["faithful", "learned", "teacher", "sorcery", "settled"]
+```
+
+`hyetta` (at liurnia):
+
+```toml
+[belongs]
+ground = []
+been   = ["liurnia"]
+kinds  = ["folk", "faithful", "traveller"]
+```
+
+`rya` (at liurnia):
+
+```toml
+[belongs]
+ground = []
+been   = ["liurnia"]
+kinds  = ["folk", "traveller"]
+```
+
+`boggart` (at liurnia):
+
+```toml
+[belongs]
+kinds = ["folk", "robber", "lowly"]
+```
+
+`gowry` (at caelid):
+
+```toml
+[belongs]
+kinds = ["folk", "learned", "sorcery", "teacher", "settled"]
+```
+
+`millicent` (at caelid):
+
+```toml
+[belongs]
+kinds = ["folk"]
+
+[[belongs.tie]]
+to     = "lore.history.shattering.caelid_battle"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.powers.rot.scarlet_rot#coming"
+when   = ["false"]
+inside = true
+```
