@@ -27,13 +27,16 @@ This round is after these things.
   4. The riding number's own small values, which the last round only counted.
   5. What the game holds while you talk to an NPC, so that EldenNet's characters can later know that you spoke.
 
-THE TASKS, which you agreed to on 4 December: about fifteen minutes in the game, with no death and no level. Stand
-beside a grace, with no spirit out. The same four camera steps as last time, which count down by themselves: stand
-still; turn the camera slowly one full circle to the right; look up as far as it goes, then down, then level; walk
-straight ahead without touching the camera. Summon a spirit beside the grace and stay near it for 15 seconds. Rest at
-the grace, which sends the spirit away, stand up again and stand for 15 seconds. Mount for 12 seconds and get off.
-Talk to an NPC twice: each time 12 seconds in the conversation, then leave it. Last, go to where the NPC invader
-appears and stay within sight of it for 15 seconds. Quit.
+THE TASKS, which you agreed to on 4 December, part by part: the core tasks (about 12 minutes), the two short talks
+(about 2 more) and the invader (about 3 more with the way there); about seventeen minutes in the game together, with
+no death and no level. ONE THING DIFFERS from what I asked you: I said 10 seconds in each conversation; the round
+holds each for 12, and gives leaving it 8 seconds of its own, as every state in these rounds has. That is about half a
+minute more than you agreed to. Stand beside a grace, with no spirit out. The same four camera steps as last time,
+which count down by themselves: stand still; turn the camera slowly one full circle to the right; look up as far as it
+goes, then down, then level; walk straight ahead without touching the camera. Summon a spirit beside the grace and
+stay near it for 15 seconds. Rest at the grace, which sends the spirit away, stand up again and stand for 15 seconds.
+Mount for 12 seconds and get off. Talk to an NPC twice: each time 12 seconds in the conversation, then leave it. Last,
+go to where the NPC invader appears and stay within sight of it for 15 seconds. Quit.
 
 THE PLACE. The round needs a grace with a spot right beside it where the game lets you summon a spirit, and open
 level ground there where your horse comes and where you can walk straight for ten seconds. The spirit must be
@@ -136,7 +139,7 @@ alone, labelled @LABEL@.
 How long it takes
 -----------------
 
-About 23 minutes: 5 to unzip and start, 1 at the title screen, then about 15 for the tasks, and a couple to send the
+About 25 minutes: 5 to unzip and start, 1 at the title screen, then about 17 for the tasks, and a couple to send the
 files. The panel keeps the time for you.
 
 
@@ -377,35 +380,33 @@ What it does
     Every other second, as in the last round: of each of those 48 that is a character and not your own, the first
     496 bytes of its object (about 24 KiB), from which it takes the fields the table places: the handle, the
     kind, the model, the map's id, the side, the dead bit, the on-screen bit, and now the type and the block.
-    Every second, as in the last rounds: the world's clock (the first 32 bytes of its object), the play time
-    (the first 168 bytes of the save data's object) and your sheet (its first 192 bytes, for your level and for
-    the length of your name), through the table, with your focus, your stamina and the count of your deaths as
-    in the last round. Of the level, the name, the focus, the stamina and the count it writes only in how many
-    looks each was there and in how many it had changed; of the count also how often it rose by one, beside how
-    often your health fell to nothing. As in the last round, each counted for every stretch between two of your
-    confirmations: in how many looks the level was another than the look before; in how many the most of your
-    health, of your focus and of your stamina was; in how many your lock held something; in how many of those
-    the near characters' fields were read in the same look, and in how many of these one of them carried the
-    same number; in how many looks your focus and your stamina stood below their most; how often the count of
-    loading screens rose by one, or changed otherwise; and in how many looks the candidate for your ride state
-    held something, with how many different values it took; in how many looks the menu number read something;
-    and in how many a character of another kind than the commonest was near. Of the characters near, for each
-    kind number seen (the game's own small numbers), THE NUMBER and how many sightings, task by task. New in
-    this round: of the ride state, each VALUE it took (the game's own small numbers, eight at most) and in
-    how many looks, task by task; and the camera's counts, as said below. Never the level, a most, a count, or
-    any number of your character's sheet. It
-    writes: how many times each of these was there to be read; how long the list was, and for how many of its
-    elements a character lay behind the address and a plain distance beside it; for each stretch between two of
-    your confirmations, in how many seconds your position had moved more than a centimetre since the second
-    before, your health read nothing, your character was there, its dead bit was set, and its block was
-    another than in the look before; in how many looks the clock's minute had stepped on by one, stood, or
-    jumped, and the play time had risen; and, as it stood just after each of your confirmations and tasks:
-    whether a save was loaded and in which slot, whether your character was there, YOUR HEALTH AND YOUR MAXIMUM
-    HEALTH, and the length of the list. Of the characters' fields it writes counts only, as in the last round,
-    with the type and the block counted the same way: how many characters had a block shaped as one, how many
-    were in your block, how many types there were and how many characters of the commonest. It never writes
-    the position itself, your block's number, or any of those numbers of other characters. Where the table
-    lacks one of these places the reader reads nothing of it and says which.
+    Every second, as in the last rounds: the world's clock (the first 32 bytes of its object), the play time (the
+    first 168 bytes of the save data's object) and your sheet (its first 192 bytes, for your level and for the
+    length of your name), through the table, with your focus, your stamina and the count of your deaths as in the
+    last round. Of the level, the name, the focus, the stamina and the count it writes only in how many looks each
+    was there and in how many it had changed; of the count also how often it rose by one, beside how often your
+    health fell to nothing. As in the last round, each counted for every stretch between two of your confirmations:
+    in how many looks the level was another than the look before; in how many the most of your health, of your focus
+    and of your stamina was; in how many your lock held something; in how many of those the near characters' fields
+    were read in the same look, and in how many of these one of them carried the same number; in how many looks your
+    focus and your stamina stood below their most; how often the count of loading screens rose by one, or changed
+    otherwise; and in how many looks the candidate for your ride state held something, with how many different
+    values it took; in how many looks the menu number read something; and in how many a character of another kind
+    than the commonest was near. Of the characters near, for each kind number seen (the game's own small numbers),
+    THE NUMBER and how many sightings, task by task. New in this round: of the ride state, each VALUE it took (the
+    game's own small numbers, eight at most) and in how many looks, task by task; and the camera's counts, as said
+    below. Never the level, a most, a count, or any number of your character's sheet. It writes: how many times each
+    of these was there to be read; how long the list was, and for how many of its elements a character lay behind
+    the address and a plain distance beside it; for each stretch between two of your confirmations, in how many
+    seconds your position had moved more than a centimetre since the second before, your health read nothing, your
+    character was there, its dead bit was set, and its block was another than in the look before; in how many looks
+    the clock's minute had stepped on by one, stood, or jumped, and the play time had risen; and, as it stood just
+    after each of your confirmations and tasks: whether a save was loaded and in which slot, whether your character
+    was there, YOUR HEALTH AND YOUR MAXIMUM HEALTH, and the length of the list. Of the characters' fields it writes
+    counts only, as in the last round, with the type and the block counted the same way: how many characters had a
+    block shaped as one, how many were in your block, how many types there were and how many characters of the
+    commonest. It never writes the position itself, your block's number, or any of those numbers of other
+    characters. Where the table lacks one of these places the reader reads nothing of it and says which.
   - The sheet scan, as in the last round, from the same thread, from your first confirmation on, every two seconds or a
     little slower until the game ends: your character's address from the character manager (8 bytes), the sheet's
     address from your character's object (8 bytes), then up to 64 KiB of memory from where the save data's object
