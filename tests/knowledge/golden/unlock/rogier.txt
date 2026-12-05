@@ -17,6 +17,10 @@ known topic fact s0 text lore.beasts.grazers.herds
     Sheep, deer and boar run wild over the open country, and no one herds them.
 known topic fact s0 text lore.beasts.grazers.herds#wary
     The herds scatter at the sound of a rider, but a boar will turn and charge.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -215,10 +219,6 @@ known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.dragons.dragons
     Dragons still live in the land, and each keeps a hunting ground of its own.
-known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
-    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
-known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
-    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic rumour s0 text lore.customs.law.gaols
     An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
     end.
@@ -287,6 +287,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 v0 lore.figures.carian.rennala#queen
+    Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
@@ -335,14 +337,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -361,8 +359,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 v0 lore.figures.carian.rennala#queen
-    Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
@@ -403,6 +399,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -429,6 +429,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
@@ -477,14 +479,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -503,8 +501,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
@@ -545,6 +541,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -571,6 +571,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
@@ -619,14 +621,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -645,8 +643,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
@@ -687,6 +683,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -713,6 +713,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 v0 lore.figures.carian.rennala#queen
+    Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
@@ -761,14 +763,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -787,8 +785,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 v0 lore.figures.carian.rennala#queen
-    Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
@@ -829,6 +825,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -855,6 +855,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
@@ -903,14 +905,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -929,8 +927,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
@@ -971,6 +967,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -997,6 +997,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
@@ -1045,14 +1047,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1071,8 +1069,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
@@ -1113,6 +1109,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -1139,6 +1139,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
@@ -1187,14 +1189,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1213,8 +1211,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
@@ -1255,6 +1251,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -1304,13 +1304,13 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 
 == rogier @ two_runes
@@ -1322,6 +1322,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
@@ -1370,14 +1372,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1396,8 +1394,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
@@ -1438,6 +1434,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky

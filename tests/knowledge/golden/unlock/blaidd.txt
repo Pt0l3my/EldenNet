@@ -341,14 +341,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -401,6 +397,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -459,14 +459,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -519,6 +515,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -577,14 +577,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -637,6 +633,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -695,14 +695,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -755,6 +751,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -813,14 +813,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -873,6 +869,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -931,14 +931,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -991,6 +987,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1049,14 +1049,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1109,6 +1105,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1152,13 +1152,13 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 
 == blaidd @ two_runes
@@ -1206,14 +1206,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic fact s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1266,6 +1262,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.

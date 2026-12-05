@@ -353,14 +353,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -443,14 +439,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -533,14 +525,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -623,14 +611,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -713,14 +697,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -803,14 +783,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -893,14 +869,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -935,14 +907,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 
 == nepheli_loux @ two_runes
 = as @ fresh
@@ -1021,14 +989,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
