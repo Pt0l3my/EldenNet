@@ -198,6 +198,7 @@ them, under "Shortcuts on". The two settings that arrange EldenNet's own pages a
 | `pools.max_jobs_per_session` | Prepared-line batches per session | AI › Models (Prepared lines) | Combat | Next request |
 | `[slots.<slot>]` `provider`, `model`, `fallback`, `fallback_provider` (`providers.toml`, ARCH §11.1; O88) | Each job's provider, model and fallback | AI › Models (one row per slot) | — | Next request |
 | `safety.level` | Content safety: faithful or gentle (O17) | Behaviour › Conversation | — | Next request |
+| `knowledge.lines` | What an NPC brings to mind each turn: 4 to 16 lines, 10 by default (proposal 0010) | Behaviour › Conversation | — | Next request |
 | `hotkeys.talk`, `hotkeys.skip_page` | Talk; skip page (*since G37, 2026-11-22: defaults EldenNet registers, rebound on GraceUI › Hotkeys; WHY§362*) | Settings › Hotkeys | Conversation | Now |
 | `hotkeys.menu` *new*, *GraceUI's*, replacing `hotkeys.settings` | Open the menu (F5) | GraceUI › Hotkeys | Settings › Hotkeys (a link) | Now |
 | `hotkeys.debug` | Debug view (F11) (*since G37, 2026-11-22: a default EldenNet registers, rebound on GraceUI › Hotkeys; WHY§362*) | Settings › Hotkeys | Settings › Developer | Now |
@@ -674,7 +675,9 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 
 - **Purpose.** Talking with named NPCs, calling out to others, and how faithful lines are.
 - **Sections.** **Conversation**: `features.chat`, with one sentence. **Call-out**: `features.callout`. **Content
-  safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **Keys**: talk and
+  safety**: `safety.level` (faithful, gentle; O17), with "Safety and spoiler rules always apply". **What comes to
+  mind**: `knowledge.lines` (4 to 16, 10 by default; proposal 0010), with one sentence: more lines let an NPC bring more
+  of what it knows to a turn, at a longer prompt. **Keys**: talk and
   skip page (shortcuts), reach (`range.talk_m`, a shortcut), following the game's subtitles (a shortcut). **Notes**:
   typing only at safe moments (O9), the Steam keyboard on a pad (O11), names only once told (O18), lines to the
   Tarnished wait while this menu is open (D34). A later-version line: choosing from a list of intents on a pad (v1.1).

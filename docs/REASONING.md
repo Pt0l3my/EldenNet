@@ -1037,6 +1037,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1012 | 2026-12-05 | A reason once written for leaving a link out is read again under derivation | METHOD | #lore #knowledge #0009 |
 | 1013 | 2026-12-05 | A generated guard compiles every public header with `near` and `far` erased, so the GCC build catches what only the DLL did | METHOD | #build #engine |
 | 1014 | 2026-12-05 | O202's memory half: memories are already written with references and tags; their subject keys can come from what each cites, and embedding is an optional later search | LIKELY | #memory #knowledge #decisions |
+| 1015 | 2026-12-05 | The turn's situation for the pick: what each persona perceived in the last two minutes, from each step's events and their frozen audiences, in the game's ids | DECIDED | #knowledge #engine #0010 |
+| 1016 | 2026-12-05 | `knowledge.lines` holds the whole turn, the standing lines within it; block 7's budget waits for the pick to score | DECIDED | #knowledge #engine #settings #0010 |
 
 ## Entries
 
@@ -14383,3 +14385,32 @@ WHY§883, WHY§885, S11.2.de
   preset (O88) and a third search in SceneRecall's gathering, beside the keys and BM25, never instead of them; it
   costs a second model, re-embedding on a change of model, and no golden. Recommended after SceneRecall's first
   measurement on the C11 and C14 packs shows misses of the kind it fixes. Put to the owner through the Lore session.
+
+### 1015. The turn's situation for the pick: what each persona perceived in the last two minutes, from each step's events and their frozen audiences, in the game's ids
+`2026-12-05` · DECIDED · `#knowledge` `#engine` `#0010` · refs: proposal 0010 §2.2, §2.3, WHY§1009, ARCH §6.3
+- Proposal 0010 asks the engine for the turn's situation in game ids, for the knowledge model to map to keys. Built
+  without waiting for Lore's word on the shape (the owner: carry on), on the defaults the Engine session proposed:
+  `TurnSituation` (place row, region key, the named ones near, the prompting event, the recent events) handed to the
+  knowledge model with each turn, the spoken turns and EldenNet's own lines alike.
+- Recent events: each step's augur events are noted with the audience augur froze at the step, so a persona only
+  ever has what it perceived. Kept: persistent and keyed events of 19 perceived kinds (places, graces, bosses, the
+  personas seen, met, struck and fallen, deaths, mounts, combat's start and end, kills, a status taken). Left out: the
+  talk (the turn reads it already), stages (the speaker's own is given apart; another's is never told), every blow and
+  heal, and the engine's bookkeeping. Within 120 s of the turn on the monotonic clock, newest first, each once, at
+  most 4; 64 kept for every persona together, cleared outside the world.
+- Actors named as the store's rows name them ("player", "persona:<id>", "card:<index>/<variant>"), one function for
+  both; a character with no profile is left out, never named. The near list: within 20 m of the Tarnished (augur's
+  witness radius), nearest first, at most 4, the speaker and the dead left out. Only subject and object for now; an
+  event's own ids (a boss, a grace) can join when Lore's tables want them. v1 has no prompting event yet.
+
+### 1016. `knowledge.lines` holds the whole turn, the standing lines within it; block 7's budget waits for the pick to score
+`2026-12-05` · DECIDED · `#knowledge` `#engine` `#settings` `#0010` · refs: proposal 0010 §2.2, §4, O201, PAGES §4.6.6, ARCH §11.5
+- O201 asked for up to ten lines a turn as a setting. Built as `knowledge = { lines = 10 }` in settings.toml, 4 to 16,
+  read at the next request, on Behaviour › Conversation as "What comes to mind". It counts the turn's whole pick: the
+  standing lines (the post, the stage's own) are counted first and the lines by topic fill what is left. So a low
+  setting can leave a turn with its standing lines alone, never with fewer.
+- Today's selection still takes at most three lines by topic, so the setting only narrows it until proposal 0010's
+  scoring lands; the default, 10, changes no turn now.
+- Block 7 stays trimmed at 280 tokens, about twelve lines of the library's average length: enough for ten, so a
+  setting above about twelve is cut by the budget, not the setting, until the budget is measured again with the C11
+  and C14 packs once the pick scores (0010 §4).

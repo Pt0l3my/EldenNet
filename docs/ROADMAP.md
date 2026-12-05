@@ -3450,7 +3450,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 - j Proposal 0009: each important NPC's whole knowledge derived from its profile, and a picker of the turn's lines
   - needs: e, g
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
-    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014
+    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3480,6 +3480,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     for knowledge"), so proposal 0010's pick goes ahead on keys. The memory half stays open (WHY§1014): memories are
     written with references and tags already, their keys can come from the lines each cites, and embedding would be
     an optional later search beside the keys; put to the owner through Lore.
+    The Engine session's inputs to the pick, built the same day: the turn's situation in the game's ids (the place,
+    the named ones near, what the speaker perceived in the last two minutes; WHY§1015) handed with every turn, and the
+    setting `knowledge.lines` (4 to 16, 10 by default; the standing lines counted within it; WHY§1016). Next: Lore's
+    scoring on them; then block 7's budget measured again.
 
 ### S14.2 The roster's first batch
 
