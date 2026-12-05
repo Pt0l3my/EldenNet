@@ -998,3 +998,27 @@ stage that reveals him.
 **Next:** the second nine (part 38) when their profiles come; the stage segments with S14.1.c; the lake country's
 starting list and its first characters.
 
+
+## 41. B16 and the lake's first six (2026-12-05)
+
+**B16, the lake country from within** (`docs/lore/reviews/B16-the-lake-country-from-within.md`): ten entries,
+sixteen units, all level 1: the lake's shallows and drowned towns, its roads, the church on the east heights and
+the wedding held there, the two hidden villages, the academy's approaches and its key, the soldiers who hold the
+highway, the lake's lobsters, and the old war in a new file (`history/age_of_the_tree`). Ninety-eight entries in
+sixty-four files. The kit's §4.1 gains the lake country's starting list, planned from these entries.
+
+**Six drafted files** (`docs/authoring/lore/npcs/`), each with its O193 values, as parts 34 and 38 did for the
+eighteen before: Thops (28 units), Miriel (31), Iji (30), Hyetta (15), Rya (12) and Boggart (23). Links alone. Two
+new faction words are proposed for the Engine session to settle (`academy`, `carian`), and Miriel has no race word.
+Rya's loyalty is hidden at the first meeting and opens with her invitation; Boggart's theft is never in a prompt
+before the Tarnished has the necklace from him; Hyetta's file is small and mostly hearsay, since she is blind and
+passing through. Sellen's and Gideon Ofnir's drafts take three of B16's lines. All fifteen drafts lint clean as
+real files against stand-in profiles (31 NPC files).
+
+**A question found on the way**, sent to the Engine session for a number: every line of a region's own ground is
+level 1 and waits on `runes >= 1`, so a Tarnished who came round the castle with no Great Rune finds the lake's
+people unable to speak of the lake. The library may not use `region()` today. Lore recommends letting a `places`
+entry name its own region as one more criterion; the texts do not change either way.
+
+**Next:** the Engine session's answer and number for that question; the second nine and these six when their
+profiles come; the stage segments with S14.1.c, which now have the lake's ground for the stages that stand in it.

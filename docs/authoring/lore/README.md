@@ -118,6 +118,16 @@ to start from, and every line of it is still judged for the character: held at a
 A character of another region starts from that region's entries in the same way: its roads and its seat, the lord's
 name, and the country next to it as rumour. The list for a region is added here when its first files are written.
 
+**The lake country** (planned from B16's entries, 2026-12-05; to be measured like the grassland's when its first
+files land). Its own ground is level 1, so every line of it waits on the library's criterion as well as the file's.
+
+| Held by | Links |
+|---|---|
+| nearly all, as fact | `places.liurnia.lake_country` (`#base`, `#academy`), `places.liurnia.shallows` (`#base`, `#gate_town`), `places.liurnia.highways#base`, `peoples.soldiery.lake_garrisons`, `places.raya_lucaria.academy`, `powers.grace.tarnished#base` |
+| most | `beasts.shore_and_marsh.shallows`, `beasts.shore_and_marsh.lobsters`, `peoples.sorcerers.academy_folk#base`, `figures.carian.rennala#queen`, `places.liurnia.manor`, `places.liurnia.highways` (`#bellum`, `#west`) |
+| by the character | `places.liurnia.church_of_vows`, `places.liurnia.albinauric_village`, `places.liurnia.jarburg`, `things.keys_and_tokens.academy_key`, `places.raya_lucaria.approaches`, `history.age_of_the_tree.lake_wars`, `powers.moon_and_stars.stars#moon`, `peoples.sorcerers.academy_folk#shut` |
+| the countries next to it, as rumour | south: `places.limgrave.castle` (`#base`, `#lord`), `figures.golden_lineage.godrick#lord`; north: `places.liurnia.lift`, `places.altus.plateau` |
+
 ### 4.2 A file along its character's stage track
 
 Once a persona has a stage track, its knowledge file follows it with `during('s')` and `since('s')`. The rules are

@@ -84,7 +84,8 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.powers.erdtree.tree", "lore.powers.golden_order.order", "lore.figures.golden_lineage.marika",
              "lore.figures.golden_lineage.godfrey", "lore.figures.golden_lineage.godwyn",
-             "lore.history.shattering.war", "lore.history.shattering.caelid_battle"]
+             "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
+             "lore.history.age_of_the_tree.lake_wars"]
 
 # The lands, as one who gathers news of them.
 [[segment]]
@@ -100,5 +101,9 @@ link      = ["lore.places.limgrave.castle", "lore.figures.golden_lineage.godrick
              "lore.places.leyndell.capital#base", "lore.places.liurnia.lift"]
 ```
 
-50 library units by these links (50 as fact, 0 as rumour). Every own line and every link is read again by the review's
+51 library units by these links (51 as fact, 0 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Later (2026-12-05, B16).** `order` gains the Golden Order's old war on the lake country (level 1), which ended in a
+marriage: history of the kind he keeps. The lake's roads and villages are a local's ground, and wait for what his stages
+tell.
