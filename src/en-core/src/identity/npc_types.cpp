@@ -278,6 +278,39 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
         if (ty.match.kind == TypeMatch::Kind::Card && cards.find(ty.match.name) == nullptr) continue;  // turned off
         out.types_.push_back(std::move(ty));
       }
+    } else if (key == "tags") {
+      // O193: the words a tag may take, per key; a type's tags and a persona's are checked against them.
+      const auto* tw = v.as_table();
+      if (tw == nullptr) {
+        check.error(v, "tags", "must be a table of word lists");
+        continue;
+      }
+      for (auto&& [wk, wv] : *tw) {
+        const std::string name(wk.str());
+        if (name != "race" && name != "faction") {
+          check.error(wv, "tags", "has an unknown key " + shown(name));
+          continue;
+        }
+        const auto* list = wv.as_array();
+        std::vector<std::string> words;
+        bool ok = list != nullptr;
+        if (ok) {
+          for (const toml::node& n : *list) {
+            const auto* w = n.as_string();
+            if (w == nullptr || !is_slug(w->get(), 32) ||
+                std::find(words.begin(), words.end(), w->get()) != words.end()) {
+              ok = false;
+              break;
+            }
+            words.push_back(w->get());
+          }
+        }
+        if (!ok) {
+          check.error(wv, "tags." + name, "must be a list of distinct words: lower-case letters, digits and '_'");
+          continue;
+        }
+        out.tag_words_[name] = std::move(words);
+      }
     } else if (key == "default") {
       defaults = &v;
     } else if (key == "boss" || key == "named") {
@@ -295,6 +328,15 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
     }
   }
   if (!has_schema) errors.add(file.path, 0, "schema: is missing");
+  // Each type's tags are words of [tags] (O193).
+  for (std::size_t i = 0; i < out.types_.size(); ++i) {
+    for (const auto& [k, w] : out.types_[i].tags) {
+      if (!out.tag_word(k, w)) {
+        errors.add(file.path, out.types_[i].line,
+                   "type " + shown(out.types_[i].id) + ".tags." + k + ": is no word of [tags]." + k);
+      }
+    }
+  }
   // The shipped allowances, by a kind's name or a type of this file.
   if (defaults != nullptr) {
     if (const auto* dt = defaults->as_table()) {
@@ -317,6 +359,11 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   return out;
+}
+
+bool TypeTable::tag_word(std::string_view key, std::string_view word) const noexcept {
+  const auto it = tag_words_.find(key);
+  return it != tag_words_.end() && std::find(it->second.begin(), it->second.end(), word) != it->second.end();
 }
 
 const NpcType* TypeTable::type(std::string_view id) const noexcept {

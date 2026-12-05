@@ -173,6 +173,38 @@ TEST_CASE("O196: a title is optional, text of 48 characters at most, and held ap
   }
 }
 
+TEST_CASE("O193: what it is and whom it serves, the cards' two fields with their caps; tags in words, code only") {
+  // Both fields and both tags: read, the fields into the record, the tags kept apart from it.
+  const std::string tagged = with(kWren, "display_name_fallback = \"Wren\"",
+                                  "display_name_fallback = \"Wren\"\n"
+                                  "tags = { race = \"human\", faction = \"ford_folk\" }");
+  const std::string full = with(tagged, "[voice]\n",
+                                "[public]\nwhat_they_are = \"A river woman who mends nets.\"\n"
+                                "[private]\nallegiance = \"the ford and its folk\"\n[voice]\n");
+  {
+    const auto files = pack_of(kIndex, full.c_str());
+    auto pack = load_content(files);
+    REQUIRE_MESSAGE(pack.has_value(), (pack.has_value() ? std::string() : describe(pack.error().front())));
+    const Persona& p = pack->personas.at(0);
+    CHECK(p.tags.size() == 2);
+    CHECK(p.resolved(0)["public"]["what_they_are"] == "A river woman who mends nets.");
+    CHECK(p.resolved(0)["private"]["allegiance"] == "the ford and its folk");
+    CHECK_FALSE(p.resolved(0).contains("tags"));
+  }
+  // The cards' caps: 30 words and 20 words.
+  std::string words31 = "A river woman";
+  for (int i = 0; i < 28; ++i) words31 += " net";
+  CHECK(has(errors_of(kIndex, with(full, "A river woman who mends nets.", words31).c_str()), "public.what_they_are"));
+  std::string words21 = "the ford";
+  for (int i = 0; i < 19; ++i) words21 += " ford";
+  CHECK(has(errors_of(kIndex, with(full, "the ford and its folk", words21).c_str()), "private.allegiance"));
+  // A tag is a word, of race or faction only; the error never quotes the value.
+  const auto spaced = errors_of(kIndex, with(full, "\"ford_folk\"", "\"Ford Folk\"").c_str());
+  CHECK(has(spaced, "tags.faction"));
+  for (const ContentError& e : spaced) CHECK(describe(e).find("Ford Folk") == std::string::npos);
+  CHECK(has(errors_of(kIndex, with(full, "race = \"human\"", "creed = \"human\"").c_str()), "tags"));
+}
+
 TEST_CASE("the resolved record holds what may be rendered, and none of what never is") {
   const auto files = builtin_content();
   auto pack = load_content(files);
@@ -209,7 +241,7 @@ void leaves(const nlohmann::json& j, const std::string& at, std::vector<std::str
 }  // namespace
 
 TEST_CASE("the resolved record is exactly what the renderer reads: kRecordFields, the file's own values") {
-  // An invented record with every field the dialogue prompt reads, and fields it does not.
+  // An invented record with every field the dialogue prompt reads, and fields it does not (O193's tags among them).
   constexpr const char* kFull = R"toml(id = "wren"
 schema = 1
 drafted = "hand"
@@ -223,16 +255,19 @@ pronouns = "she"
 instructions = "Speak of the ford and the nets, and of little else, whoever asks, and keep it short."
 deflections = ["Not today.", "Ask the wind.", "That is mine to keep."]
 subjects = ["the ford"]
+tags = { race = "human", faction = "ford_folk" }
 [public]
 summary = "A net-mender at the ford."
 appearance = "A small woman with tar on her hands."
 role = "net-mender"
+what_they_are = "A river woman who mends the ferry's nets."
 [private]
 personality = "Quick and wary."
 honesty = "guarded: says little of the ferry"
 claims = "Says the ford was hers first."
 seeks = ["a dry spring"]
 ties = ["The ferryman: an old quarrel"]
+allegiance = "the ford and its folk"
 [voice]
 cadence = "Short, quick sentences."
 diction = "River words."
@@ -269,6 +304,10 @@ gist = "You have met before."
   std::sort(got.begin(), got.end());
   std::sort(want.begin(), want.end());
   CHECK(got == want);
+  // O193's tags are read and kept, never rendered: no prompt reads them.
+  CHECK(p.tags.at("race") == "human");
+  CHECK(p.tags.at("faction") == "ford_folk");
+  CHECK_FALSE(p.resolved(1).contains("tags"));
   CHECK(p.resolved(1)["stage"]["road"] == "You mend nets by the ford.");  // inherited
   got.clear();
   leaves(p.resolved(0), "", got);

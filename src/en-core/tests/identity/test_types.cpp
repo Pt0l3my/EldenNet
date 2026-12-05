@@ -176,3 +176,25 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   CHECK(fine->types().boss_scripted(10000050) == Scripted::None);
   CHECK(fine->types().boss_scripted(10010000) == Scripted::Unknown);
 }
+
+TEST_CASE("O193: the catalogue's [tags] words; a type's tags and a persona's among them") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto bad = [&](std::string_view from, std::string_view to) {
+    return problems_of(shipped_with({over("identity/types.toml", with_replaced(shipped, from, to))}));
+  };
+  // A type's tag must be a word of [tags].
+  CHECK(has_problem(bad("tags = { race = \"troll\" }", "tags = { race = \"giant\" }"),
+                    "type \"creature:troll\".tags.race: is no word of [tags].race"));
+  CHECK(has_problem(bad("race = [\"human\", \"demi_human\", \"troll\"]", "race = [\"human\", \"Human\"]"),
+                    "tags.race: must be a list of distinct words"));
+  CHECK(has_problem(bad("[tags]\n", "[tags]\ncreed = [\"none\"]\n"), "tags: has an unknown key \"creed\""));
+  // A persona's tags: words of the catalogue, or refused, naming the key.
+  const std::string boc = shipped_text("personas/boc.toml");
+  const auto boc_with = [&](std::string_view tags) {
+    return with_replaced(boc, "title = \"the Seamster\"", "title = \"the Seamster\"\ntags = " + std::string(tags));
+  };
+  auto fine = identity_of(shipped_with({over("personas/boc.toml", boc_with("{ race = \"demi_human\" }"))}));
+  REQUIRE_MESSAGE(fine.has_value(), (fine.has_value() ? std::string() : describe(fine.error().front())));
+  CHECK(has_problem(problems_of(shipped_with({over("personas/boc.toml", boc_with("{ faction = \"tailors\" }"))})),
+                    "tags.faction: is no word of identity/types.toml's [tags].faction (O193)"));
+}
