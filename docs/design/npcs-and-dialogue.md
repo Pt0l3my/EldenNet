@@ -185,9 +185,13 @@ Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted
 | boss: field or primary | Defeat-flag shape (`AABB0800`, `0850`/`0851`, overworld `…0800`) | Catalogue flags | FACT patterns (ER04 §4.1) | S6 |
 | race or family | `character_id` (model) for non-humans; the NpcParam family range for humanoids, who all share `c0000` | Yes | Model field FACT; family names are community labels, so ours in content | S1 |
 | faction | The card's `allegiance`; the NpcParam family (the game has no faction system, SN03 §11) | Yes | IDs FACT as row names; allegiance LIKELY (ER04 §2.7) | S1 |
+| a persona's race and faction | Its `tags` (§3.1; O193): our words, as a stranger would see it, never a game signal | Content | Ours; no lead to verify | — |
 | side (a state, not a type) | Live `team_type` against `teams.toml` (and its new team-pair table) | Yes | Enum FACT; usage LIKELY (team 7's meaning differs between sources) | S7 |
 | voice | Persona or card with `speech = barks` | Content | — | — |
 | body type, age band (for TTS voices) | None for NPCs (the player's body type only) | — | No lead | — (v1.5 uses persona and card `voice_key` fields) |
+
+The words a tag may take are the catalogue's `[tags]` table (`race` and `faction`, each a list of words; O193): every
+type's tags and every persona's are among them, and a word is added there with the first type or persona that uses it.
 
 **Named slots.** Each persona has its own slot, which overrides its type and kind for every key it sets, across all its forms (default, summon, boss). Each character profile, ours (`character:<id>`) or the player's own (`mine:<id>`), has a slot that does the same for every NPC it binds. Every other named NPC the Tarnished has seen gets a slot of its own, keyed by its param row and shown by its runtime name; it has no voice source until a character profile binds it, so its slot can be set ahead of one, and the editor copies it into the new profile's slot when the player writes one (§4.7). **Spoilers on the page:** types show our labels only; persona slots show `display_name_fallback` (the published cast); other named slots appear only once seen; boss types never show a boss's name; unresolved characters stay one locked row. A character slot appears only once its NPC has been seen, by runtime name; a boss only by the name its bar showed.
 
@@ -444,7 +448,7 @@ Personas are prose in named fields. Code owns the order, headers, state and pers
 
 Audiences: **public** (what anyone sees at a first meeting) may appear in this persona's prompts, in other NPCs'
 `observed` views, in the next-speaker decision and the player's addressee decision (§9.2; O97) and on the roster page (PAGES §4.6.4; GraceUI's D67:
-`public.summary`, `public.role` and `subjects`). **private** appears only in this persona's own prompts: dialogue,
+`title`, `public.what_they_are`, `public.summary`, `public.role` and `subjects`). **private** appears only in this persona's own prompts: dialogue,
 own-initiative lines and its own background jobs (the memory job and the lived layer's update, §7.6). **voice** goes to
 block 4 and the lint. **knowledge** goes to block 7, gated. **stages** select what blocks 2, 3, 5b and 7 show.
 **awareness** goes to block 5b, gated (MEM §12). **companion** goes to the persona's combat pool jobs against foes other
@@ -455,6 +459,7 @@ are shown directly, never prompted.
 |---|---|---|---|---|
 | `id`, `schema` | slug, u32 | 32 chars; `= 1` | — | Must match `personas.toml` |
 | `display_name_fallback` | string | 32 chars | UI | The runtime NpcName wins (§2.7); KN8 knows its words (O196) |
+| `tags` | `{race, faction}`, words | each a word of `identity/types.toml`'s `[tags]` (≤ 32 chars), optional | code only | O193: the type catalogue's words (§1.4), so the settings page can group named characters with the types; never rendered. Written as a stranger would see it, as `public.what_they_are` is, since a page that groups by it shows it |
 | `title` | string | 48 chars, optional | block 2 | O196: a title kept apart from the name, such as "the Seamster"; one clause of block 2 when set, none otherwise (§2.7 item 2) |
 | `register` | enum `archaic-regal \| formal \| colloquial \| broken \| chant` | — | voice | Selects `registers/<r>.md` (§3.3) |
 | `reply_words_max` | u8 | 10–60, default 40 | contract | Blocks 5 and 11, and the cap (§8.5) |
@@ -464,10 +469,12 @@ are shown directly, never prompted.
 | `public.summary` | prose | ≤ 60 words | public | Who it seems to be: what a first meeting shows, or its public repute (the Stranger Test, SN03 §5.4); reviewed when written, at the opening state (PL11; O86) |
 | `public.appearance` | prose | ≤ 40 words | public | Visible traits only, hoods and masks included |
 | `public.role` | prose | ≤ 20 words | public | What it does, as anyone can see: a smith, a merchant, a knight sworn to a fallen house (O46) |
+| `public.what_they_are` | prose | ≤ 30 words | public | O193, the cards' field (§4.1): what it is, as a stranger sees it at a first meeting; block 2's "What you are:" clause. A later truth (a disguise, a hidden nature) is a `self` segment of its knowledge file behind a verified stage (proposal 0004 §3.2), never this field. Seed rule 5 holds (no coinage of the signature list, §4.4); rule 1 does not, since a persona has its pronouns |
 | `private.personality` | prose | ≤ 80 words | private | Values and temperament |
 | `private.honesty` | string | `truthful \| guarded \| liar` + ≤ 25 words | private | How it holds to its `claims`: a guarded or lying persona plays its account as one, without the model knowing what it hides |
 | `private.claims` | prose | ≤ 80 words | private | What it says of its past to a stranger, true or not. A guarded or lying persona's cover story, and how it turns a question aside, are written out, so that the lie holds (proposal 0004 §8). Never a secret: a later truth goes in the `unlock.text` of the stage that reveals it |
 | `private.seeks` | [string] | ≤ 3 × 15 words | private | What it openly says it wants |
+| `private.allegiance` | prose | ≤ 20 words | private | O193, the cards' field: whom it serves, as it would say it to a stranger; block 3's "Whom you serve:" clause. A hidden loyalty is a later truth, as for `what_they_are`; seed rule 5 holds |
 | `private.ties` | [string] | ≤ 4 × 20 words | private | `"Who: feeling"`, only for the people it names at a first meeting. Proper nouns must be in a lexicon it holds at the base stage, or in `lexicon/public.toml` |
 | `voice.cadence` | prose | ≤ 60 words | voice | Behaviour, never effect words (§3.3) |
 | `voice.diction` | prose | ≤ 40 words | voice | |
@@ -1535,7 +1542,7 @@ and shipped text is reviewed when written (PL11 and the spoiler review below).
 | PL8 Seeds | For character seeds: seed rule 1 for the Tarnished and comrades, and rules 2–9 (§4.4), rule 8's no-greeting clause excepted (it binds cards only); exactly 3 per seeded key | Error | Warning (0–3 per key); safety: error |
 | PL9 Prompt caps | Block 4 ≤ 230 with the longest `instructions`; the card or character block ≤ 290 with every `knows_when` active (≤ 220 without `instructions`); the persona autonomy task ≤ 120 with every subject (W5); the generic autonomy call block ≤ 125 with every subject | Error | Error (the file is refused) |
 | PL10 Roster coverage | Every census entry kept in the index has a bio or a recorded exclusion with its reason (the mount, a boss with a kind's name); `content` set; ids unique and never reused (§2.4); a bio with the seen fields only (a boss never met calm, or one of a voiceless kind, §4.5) holds only public fields; the test questions of a bio that converses are drawn from the later truths its research note lists (§12.1; DESIGN §7.8) | Error | — |
-| PL11 First meeting | Every shipped persona's and bio's first-meeting fields (`brief`, `public.*`, `private.claims`, `private.seeks`, `private.ties`, `subjects`, `stirs`) carry a review record at the opening state, before any stage: the Stranger Test, read by a reviewer when written (O86); and they pass PL5's banned words, quoted lines and template checks | Error | — (the player's own text is theirs) |
+| PL11 First meeting | Every shipped persona's and bio's first-meeting fields (`brief`, `public.*`, `private.claims`, `private.allegiance`, `private.seeks`, `private.ties`, `tags`, `subjects`, `stirs`) carry a review record at the opening state, before any stage: the Stranger Test, read by a reviewer when written (O86); and they pass PL5's banned words, quoted lines and template checks | Error | — (the player's own text is theirs) |
 | PL12 Provenance | `drafted` and `review` set; an `assisted` bio carries a review record; `kb-draft --check` finds no ≥ 6-word overlap with the author's export (on the author's machine); no census or draft file is committed | Error | — |
 
 Shipped profiles also pass a **spoiler review** when written (§12.4 item 7): a second reader reads every
@@ -1953,8 +1960,8 @@ sequenceDiagram
 | # | Block | Marker | Purpose | Source fields | Cap (tokens) | Cache | Trim priority |
 |---|---|---|---|---|---|---|---|
 | 1 | World frame | system | How people speak here; speech only; grounding; address; words; the moment set out under "As things stand now", spoken from as it is held, with news raised unasked only when it is on the persona's mind (O28, O36) | `dialogue/01_world_frame.md` | 450 | A, shared by every persona | Never |
-| 2 | Identity | system | Who you are, as a stranger would see you | `stage.identity` or the default; the `title` clause where set (O196); `public.role`; `public.summary`; `public.appearance` | 120 | B | Never |
-| 3 | Private self | system | Interior life at this state: the first-meeting self, then the later truths that are open | `private.personality`, `claims`, `seeks`, `ties`, `honesty`, less what the lived layer supersedes (MEM §13.6); the open `self` units of the knowledge file, in its order, ≤ 80 words together (MEM §5.2) | 350 | B | Never (schema caps bound it) |
+| 2 | Identity | system | Who you are, as a stranger would see you | `stage.identity` or the default; the `title` clause where set (O196); `public.what_they_are` where set (O193); `public.role`; `public.summary`; `public.appearance` | 120 | B | Never |
+| 3 | Private self | system | Interior life at this state: the first-meeting self, then the later truths that are open | `private.personality`, `claims`, `allegiance` (O193), `seeks`, `ties`, `honesty`, less what the lived layer supersedes (MEM §13.6); the open `self` units of the knowledge file, in its order, ≤ 80 words together (MEM §5.2) | 350 | B | Never (schema caps bound it) |
 | 4 | Voice | system | Cadence and register; the profile's instructions last | `registers/<r>.md`; `voice.cadence`, `diction`, `deflection`, `openers`, `tics`; `instructions` ("Also: …", ≤ 70 tokens, §4.5–§4.7) | 230 | B | Never |
 | 5 | Reply contract | system | Output rules (§8.1) + the empty `actions_block` (DESIGN §13) | `dialogue/05_contract.md`; `reply_words_max` | 110 | B | Never |
 | 5b | As things stand now | system | The stage's `road`, then ≤ 4 lines in two parts, the affairs tied to the persona's own and the land, each grouped by certainty (MEM §12.6) | `stage.road`; known items by MEM §12.6 (tie line, world line or `heard`), in two parts, each grouped by certainty | 200 | B (last) | Never |

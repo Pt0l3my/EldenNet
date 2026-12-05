@@ -551,8 +551,9 @@ base-game roster by EldenNet v1.0).
   character whose name the game has not shown, SP5; the **general profile**, from its bio's first-meeting layer (a
   persona's, or the roster bio of every other named NPC and named boss, EldenNet O46), each field reviewed at the
   opening state when written (the Stranger Test, EldenNet NPC §3.1): a persona's title (`title`, O196), shown as its own
-  item with the name left without it; who they appear to be (`public.summary`), what they
-  do (`public.role`) and, for one that speaks, what they like to talk about (`subjects`); the news temperament in words;
+  item with the name left without it; what they are (`public.what_they_are`, O193), as a stranger sees it; who they
+  appear to be (`public.summary`), what they do (`public.role`) and, for one that speaks, what they like to talk
+  about (`subjects`); the news temperament in words;
   for a met character, an "On this journey" line with the status word and a link to their row on Playthrough);
   **Allowances** (the slot's row of `allow."<slot>"`, its slot `persona:…`, `character:…`, `mine:…` or `named:…`, as
   shortcuts, with inherited values faint and their source); **Reactions** (this slot's per-reaction tri-states,

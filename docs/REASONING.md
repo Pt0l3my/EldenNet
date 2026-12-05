@@ -974,6 +974,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 949 | 2026-12-05 | C14's pre-screen counts no name the speaker's own prompt gave: a given name is no news by itself | DECIDED | #eval #c14 #knowledge |
 | 950 | 2026-12-05 | A place's line holds what the map gives or any traveller meets there; its name goes in its own lexicon | METHOD | #lore #knowledge #places |
 | 951 | 2026-12-05 | The primer's "walled town on a bridge" in Dragonbarrow is borne out by nothing we hold: struck | FACT | #lore #primer |
+| 952 | 2026-12-05 | O193 built: what a persona is, publicly; whom it serves, privately; tags in the catalogue's words | DECIDED | #personas #content #prompt #pages |
 
 ## Entries
 
@@ -13535,3 +13536,20 @@ WHY§883, WHY§885, S11.2.de
 
 - The primer gave Dragonbarrow "a walled town on a bridge". Nothing we hold bears it out, so it was not written and
   the primer's line is struck: a second case of a primer's general-knowledge claim that is no source by itself.
+
+### 952. O193 built: what a persona is, publicly; whom it serves, privately; tags in the catalogue's words
+
+`2026-12-05` · DECIDED · `#personas` `#content` `#prompt` `#pages` · refs: O193, NPC§3.1, NPC§1.4, PAGES§4.6.4
+
+- `public.what_they_are` (≤ 30 words) and `private.allegiance` (≤ 20), the cards' caps. The first is the first
+  meeting's public part, so others' views and the Profile tab may show it; the second is said only in its own prompt.
+  Block 2 renders "What you are: …." after the title clause, block 3 "Whom you serve: …." after the claims; each is
+  read as a phrase (its final full stop goes) and absent when unset. "What others take you for" was rejected: it
+  hints at a secret the model would then invent.
+- A later truth is never these fields: it is a `self` segment of the knowledge file behind a verified stage, as any
+  later truth since proposal 0006. The cards' seed rule 5 (no coinage of the signature list) holds for both; rule 1
+  (no gendered word) does not, since a persona has its pronouns.
+- `tags = { race, faction }`, code only and outside the resolved record, each a word of a new `[tags]` table in
+  `identity/types.toml`, which now checks the types' own tags too. A word is added there with the first type or
+  persona that uses it. Written as a stranger would see it, since the page that groups by it will show it.
+- Named NPCs' Profile tab shows "What they are" after the title; whom they serve stays off it (SP1: no private field).

@@ -3131,8 +3131,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
     WHY§934). Named NPCs' Profile tab shows the title as its own first item, the name kept without it (2026-12-05,
     963782e). Lore's knowledge/npcs/boc.toml landed the same day (P1, merged at cfbc901 and 9c4394a; WHY§936),
-    so the release lint's KN9 report is closed. Next: Alexander, Blaidd, Patches and Varré in the same way, and
-    O193's two fields once the owner decides.
+    so the release lint's KN9 report is closed. O193, decided by the owner on 2026-12-05 as recommended: a persona
+    gains the cards' `what_they_are` (public, block 2) and `allegiance` (private, block 3), and code-only `tags` (race,
+    faction) in the type catalogue's new `[tags]` words; the Profile tab shows what they are (WHY§952). Lore writes
+    the values. Next: Alexander, Blaidd, Patches and Varré in the same way.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
   - refs: O173, WHY§905
@@ -3219,7 +3221,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Three B9 lines were reworded the same day on the Engine's reading, two of them primer claims (feat/lore 4a063f4,
     merged at e1a2da2; WHY§930). The owner then freed the personas' names and titles (O196): the persona keeps the
     title apart from the name, the prompt says which is which, and the speaker chooses. Next, Boc's persona as an
-    unbound draft so his knowledge file loads (the Engine, with O196's title and, once decided, O193's fields).
+    unbound draft so his knowledge file loads (the Engine, with O196's title and, once decided, O193's fields;
+    built on 2026-12-05, WHY§952).
     Boc's persona landed at a1ad707 (WHY§934). P1 on 2026-12-05: Boc's first knowledge file (craft, kin and 18
     library units, 9 fact and 9 rumour, all at spoiler 0), reviewed by Lore under O194 (feat/lore 3d06c24 and
     e869034, merged at cfbc901 and 9c4394a; WHY§936 to §938); KN9 closed; his stage segments wait for S14.1.c; no
