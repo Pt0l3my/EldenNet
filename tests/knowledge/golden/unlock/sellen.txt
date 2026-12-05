@@ -1,0 +1,545 @@
+# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
+# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
+# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# shut for a stranger, and shown here as it stands when every memory term reads in its favour.
+
+== sellen @ after_godrick
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
+== sellen @ after_mohg
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
+== sellen @ after_morgott
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
+== sellen @ after_radahn
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
+== sellen @ after_rykard
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
+== sellen @ ashen
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
+== sellen @ erdtree_burned
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
+
+== sellen @ fresh
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+
+== sellen @ lake_no_rune
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+
+== sellen @ two_runes
+known topic fact s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.

@@ -56,13 +56,14 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 6);
-  // The two fixtures', between the sixteen shipped files by path (P3's nine, P2's four, Boc's, the pilot's, the
-  // Lantern-Keeper's).
+  // The two fixtures', between the twenty-five shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // pilot's, the Lantern-Keeper's).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "edgar", "gostoc", "irina", "kale",
-                                          "kenneth_haight", "lantern_keeper", "nepheli_loux", "patches", "roderika",
-                                          "rogier", "test_stake", "test_tollwarden", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
+                                          "gideon_ofnir", "gostoc", "hewg", "irina", "kale", "kenneth_haight",
+                                          "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
+                                          "rogier", "sellen", "test_stake", "test_tollwarden", "varre", "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -302,20 +303,21 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Sixteen files, by path: P3's nine (the castle and the headland), P2's four (Alexander, Blaidd, Patches, Varré),
-  // Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
+  // Twenty-five files, by path: P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four
+  // (Alexander, Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "edgar", "gostoc", "irina", "kale",
-                                          "kenneth_haight", "lantern_keeper", "nepheli_loux", "patches", "roderika",
-                                          "rogier", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
+                                          "gideon_ofnir", "gostoc", "hewg", "irina", "kale", "kenneth_haight",
+                                          "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
+                                          "rogier", "sellen", "varre", "yura"});
   const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
     const auto& all = k->knowledge_files().npcs;
     const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });
     REQUIRE_MESSAGE(it != all.end(), npc);
     return *it;
   };
-  // P2's four and P3's nine: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind
+  // P2's four, P3's nine and P5's nine: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind
   // the first Great Rune; no always-line, no news of their own, and each reviewed on its sheet.
   const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
     const NpcKnowledge& n = file(npc);
@@ -331,6 +333,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   for (const char* npc : {"yura", "roderika", "gostoc", "rogier", "nepheli_loux", "kenneth_haight", "bernahl", "irina",
                           "edgar"}) {
     links_alone(npc, "P3-castle-and-headland");
+  }
+  for (const char* npc : {"melina", "ranni", "d", "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
+    links_alone(npc, "P5-the-second-nine");
   }
   // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
   const NpcKnowledge& boc = file("boc");
