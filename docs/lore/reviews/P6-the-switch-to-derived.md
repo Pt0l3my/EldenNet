@@ -10,7 +10,7 @@ switch follows group by group, and each group's commit names this sheet.
 
 | | Hand-made | Derived |
 | --- | --- | --- |
-| Open lines at the last state, all characters | about 780 | about 3,300 |
+| Open lines at the last state, all characters | 755 | 3,403 |
 | Lines a character holds today and would lose | | none |
 | Lines whose certainty differs | | 74 (50 rumour to fact, 24 fact to rumour) |
 | Lines a note left out with a reason, now held | | 4, each read below |
