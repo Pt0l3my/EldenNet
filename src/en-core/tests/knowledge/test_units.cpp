@@ -2,7 +2,9 @@
 // every rule of the two formats is refused in a variant of a fixture, with the error's fixed words. Invented data.
 #include <doctest.h>
 
+#include <algorithm>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "units_rig.hpp"
@@ -54,17 +56,13 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 5);
-  // The two fixtures', and the seven shipped (P2's four, Boc's, the pilot's, the Lantern-Keeper's), by path.
-  REQUIRE(files.npcs.size() == 9);
-  CHECK(files.npcs[0].npc == "alexander");
-  CHECK(files.npcs[1].npc == "blaidd");
-  CHECK(files.npcs[2].npc == "boc");
-  CHECK(files.npcs[3].npc == "kale");
-  CHECK(files.npcs[4].npc == "lantern_keeper");
-  CHECK(files.npcs[5].npc == "patches");
-  CHECK(files.npcs[6].npc == "test_stake");  // the two fixtures', between the shipped files by path
-  CHECK(files.npcs[7].npc == "test_tollwarden");
-  CHECK(files.npcs[8].npc == "varre");
+  // The two fixtures', between the sixteen shipped files by path (P3's nine, P2's four, Boc's, the pilot's, the
+  // Lantern-Keeper's).
+  std::vector<std::string> names;
+  for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "edgar", "gostoc", "irina", "kale",
+                                          "kenneth_haight", "lantern_keeper", "nepheli_loux", "patches", "roderika",
+                                          "rogier", "test_stake", "test_tollwarden", "varre", "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -285,34 +283,45 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Seven files, by path: P2's four (Alexander, Blaidd, Patches, Varré), Boc's (P1), the pilot's and the
-  // Lantern-Keeper's (M2).
-  REQUIRE(k->knowledge_files().npcs.size() == 7);
-  CHECK(k->knowledge_files().npcs[4].npc == "lantern_keeper");
-  // P2's four: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind the first
-  // Great Rune; no always-line, no news of their own, and each reviewed on P2's sheet.
-  for (const std::size_t i : {std::size_t{0}, std::size_t{1}, std::size_t{5}, std::size_t{6}}) {
-    const NpcKnowledge& n = k->knowledge_files().npcs[i];
-    CHECK_MESSAGE(n.review == "P2-four-on-the-grassland", n.npc);
+  // Sixteen files, by path: P3's nine (the castle and the headland), P2's four (Alexander, Blaidd, Patches, Varré),
+  // Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
+  std::vector<std::string> names;
+  for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "edgar", "gostoc", "irina", "kale",
+                                          "kenneth_haight", "lantern_keeper", "nepheli_loux", "patches", "roderika",
+                                          "rogier", "varre", "yura"});
+  const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
+    const auto& all = k->knowledge_files().npcs;
+    const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });
+    REQUIRE_MESSAGE(it != all.end(), npc);
+    return *it;
+  };
+  // P2's four and P3's nine: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind
+  // the first Great Rune; no always-line, no news of their own, and each reviewed on its sheet.
+  const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
+    const NpcKnowledge& n = file(npc);
+    CHECK_MESSAGE(n.review == sheet, n.npc);
+    CHECK_MESSAGE(!n.segments.empty(), n.npc);
     for (const Segment& s : n.segments) {
       CHECK_MESSAGE(s.block == UnitBlock::Known, n.npc);
       CHECK_MESSAGE(s.mode == UnitMode::Topic, n.npc);
       CHECK_MESSAGE((s.parts.empty() || (n.npc == "alexander" && s.id == "within" && s.spoiler == 1)), n.npc);
     }
+  };
+  for (const char* npc : {"alexander", "blaidd", "patches", "varre"}) links_alone(npc, "P2-four-on-the-grassland");
+  for (const char* npc : {"yura", "roderika", "gostoc", "rogier", "nepheli_loux", "kenneth_haight", "bernahl", "irina",
+                          "edgar"}) {
+    links_alone(npc, "P3-castle-and-headland");
   }
-  CHECK(k->knowledge_files().npcs[0].npc == "alexander");
-  CHECK(k->knowledge_files().npcs[1].npc == "blaidd");
-  CHECK(k->knowledge_files().npcs[5].npc == "patches");
-  CHECK(k->knowledge_files().npcs[6].npc == "varre");
   // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
-  const NpcKnowledge& boc = k->knowledge_files().npcs[2];
+  const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
   CHECK(boc.review == "P1-boc");
   REQUIRE(boc.segments.size() == 4);
   CHECK(boc.segments[0].id == "craft");
   CHECK(boc.segments[1].id == "kin");
   for (const Segment& s : boc.segments) CHECK(s.block != UnitBlock::News);
-  const NpcKnowledge& kale = k->knowledge_files().npcs[3];
+  const NpcKnowledge& kale = file("kale");
   CHECK(kale.npc == "kale");
   REQUIRE(kale.segments.size() >= 2);
   CHECK(kale.segments[0].id == "star");

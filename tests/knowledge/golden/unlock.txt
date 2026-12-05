@@ -2,9 +2,18 @@
 # which lists the units open for that character at each fixture state. Made by
 # `eldennet-engine golden update --unlock`; read them, never edit them.
 @ unlock/alexander.txt
+@ unlock/bernahl.txt
 @ unlock/blaidd.txt
 @ unlock/boc.txt
+@ unlock/edgar.txt
+@ unlock/gostoc.txt
+@ unlock/irina.txt
 @ unlock/kale.txt
+@ unlock/kenneth_haight.txt
 @ unlock/lantern_keeper.txt
+@ unlock/nepheli_loux.txt
 @ unlock/patches.txt
+@ unlock/roderika.txt
+@ unlock/rogier.txt
 @ unlock/varre.txt
+@ unlock/yura.txt

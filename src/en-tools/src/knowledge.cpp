@@ -24,6 +24,7 @@
 #include <fstream>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include <toml.hpp>
@@ -232,14 +233,46 @@ void print_diff(const std::string& before, const std::string& now) {
   }
 }
 
-// The files an index names (`@ <folder>/<npc>.txt`), as written.
-std::vector<std::string> index_files(const std::string& text) {
-  std::vector<std::string> out;
+// Whether a golden file is an index: its first line that is no comment starts with `@ `. (No line of the one-file
+// form does.)
+bool is_index(const std::string& text) {
   std::size_t at = 0;
   while (at < text.size()) {
     const std::size_t end = std::min(text.find('\n', at), text.size());
-    if (text.compare(at, 2, "@ ") == 0) out.push_back(text.substr(at + 2, end - at - 2));
+    if (end > at && text[at] != '#') return text.compare(at, 2, "@ ") == 0;
     at = end + 1;
+  }
+  return false;
+}
+
+// The files an index names, as written (`<folder>/<id>.txt`). An index names only files of its own shape: each line
+// that is no comment is `@ <folder>/<id>.txt`, <id> in a persona id's characters (so no `..`, no absolute path and
+// no other folder), in order by id. `bad` takes the number of the first line that is not (0: none).
+std::vector<std::string> index_files(const std::string& text, std::string_view folder, std::size_t& bad) {
+  std::vector<std::string> out;
+  std::string last;
+  std::size_t at = 0, number = 0;
+  bad = 0;
+  while (at < text.size()) {
+    const std::size_t end = std::min(text.find('\n', at), text.size());
+    const std::string line = text.substr(at, end - at);
+    at = end + 1;
+    ++number;
+    if (line.empty() || line[0] == '#') continue;
+    const std::string head = "@ " + std::string(folder) + "/";
+    const bool shaped = line.size() > head.size() + 4 && line.compare(0, head.size(), head) == 0 &&
+                        line.compare(line.size() - 4, 4, ".txt") == 0;
+    const std::string id = shaped ? line.substr(head.size(), line.size() - head.size() - 4) : std::string();
+    const bool slug = !id.empty() && id.size() <= 64 && id[0] >= 'a' && id[0] <= 'z' &&
+                      std::all_of(id.begin(), id.end(), [](char c) {
+                        return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_';
+                      });
+    if (!slug || id <= last) {
+      if (bad == 0) bad = number;
+      continue;
+    }
+    last = id;
+    out.push_back(line.substr(2));
   }
   return out;
 }
@@ -253,6 +286,13 @@ int golden_per_npc(const Args& args, const World& world, const std::optional<std
   const fs::path dir = index_path.parent_path() / folder;
   const std::vector<std::string> npcs = core::unlock_npcs(world.knowledge, args.npcs);
   const std::string index = core::unlock_index(world.knowledge, folder, args.npcs);
+  std::size_t bad = 0;
+  const std::vector<std::string> listed = before ? index_files(*before, folder, bad) : std::vector<std::string>{};
+  if (bad != 0) {
+    std::fprintf(stderr, "golden: line %zu of the index is not `@ %s/<id>.txt`, in order by id\n", bad, folder.c_str());
+    return 2;
+  }
+  const std::vector<std::string> now_listed = index_files(index, folder, bad);
   const auto one = [&](const std::string& npc) {
     const std::vector<std::string> only = {npc};
     return core::unlock_golden(world.knowledge, world.states, only);
@@ -268,14 +308,12 @@ int golden_per_npc(const Args& args, const World& world, const std::optional<std
         return 2;
       }
     }
-    // A character that left the index leaves the folder: only a file the old index names, and only by a plain name.
-    const std::vector<std::string> now = index_files(index);
-    for (const std::string& old : before ? index_files(*before) : std::vector<std::string>{}) {
-      const std::string prefix = folder + "/";
-      const std::string name = old.rfind(prefix, 0) == 0 ? old.substr(prefix.size()) : std::string();
-      const bool plain = !name.empty() && name.find_first_of("/\\") == std::string::npos &&
-                         name.find("..") == std::string::npos;
-      if (plain && std::find(now.begin(), now.end(), old) == now.end()) fs::remove(dir / name, ec);
+    // A character that left the index leaves the folder: only a file the old index names (each `<folder>/<id>.txt`
+    // by the check above), and nothing else.
+    for (const std::string& old : listed) {
+      if (std::find(now_listed.begin(), now_listed.end(), old) == now_listed.end()) {
+        fs::remove(dir / old.substr(folder.size() + 1), ec);
+      }
     }
     std::ofstream out(index_path, std::ios::binary | std::ios::trunc);
     out << index;
@@ -290,12 +328,11 @@ int golden_per_npc(const Args& args, const World& world, const std::optional<std
   // The index first: a character with no file, or a file with no character. With --npc the golden covers the NPCs
   // named and no others, as the one-file form does.
   if (before && *before != index) {
-    const std::vector<std::string> a = index_files(*before), b = index_files(index);
-    for (const std::string& l : a) {
-      if (std::find(b.begin(), b.end(), l) == b.end()) std::printf("- @ %s\n", l.c_str());
+    for (const std::string& l : listed) {
+      if (std::find(now_listed.begin(), now_listed.end(), l) == now_listed.end()) std::printf("- @ %s\n", l.c_str());
     }
-    for (const std::string& l : b) {
-      if (std::find(a.begin(), a.end(), l) == a.end()) std::printf("+ @ %s\n", l.c_str());
+    for (const std::string& l : now_listed) {
+      if (std::find(listed.begin(), listed.end(), l) == listed.end()) std::printf("+ @ %s\n", l.c_str());
     }
     differs = true;
   }
@@ -349,7 +386,7 @@ int run_golden_unlock(int argc, char** argv) {
   if (!world) return code;
   // One file per character when the golden is already an index, or an update asks for that form.
   const auto existing = read_file(args->golden, 4u * 1024 * 1024);
-  if ((existing && !index_files(*existing).empty()) || (args->update && args->per_npc)) {
+  if ((existing && is_index(*existing)) || (args->update && args->per_npc)) {
     return golden_per_npc(*args, *world, existing);
   }
   const std::string now = core::unlock_golden(world->knowledge, world->states, args->npcs);

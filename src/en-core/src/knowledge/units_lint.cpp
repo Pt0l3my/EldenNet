@@ -378,6 +378,7 @@ std::vector<std::string> unlock_npcs(const Knowledge& k, std::span<const std::st
     if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
     out.push_back(n.npc);
   }
+  std::sort(out.begin(), out.end());  // by id, so that the index never changes by order alone
   return out;
 }
 
