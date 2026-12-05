@@ -10,6 +10,13 @@ file = "personas/kale.toml"
 flag_block = { alias = "kale", base = 990700, verified = true }
 npc_params = [ { param = 81200, form = "default", expect_name_id = 0, verified = true } ]
 
+# Boc as the shipped index has him: an unbound draft (S14.1.b), so no row resolves him here either. He is listed so
+# that this world reads his knowledge file as the shipped one does (knowledge/npcs/boc.toml).
+[[persona]]
+id = "boc"
+file = "personas/boc.toml"
+npc_params = []
+
 [[persona]]
 id = "lantern_keeper"
 file = "personas/lantern_keeper.toml"
