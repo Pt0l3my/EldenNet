@@ -180,6 +180,7 @@ struct EvalTurn {
   std::vector<proto::Message> prompt;       // its first request's messages, as the prompt rendered them
   std::string flags;                        // the fixture flag state the world was in, or "" for none
   std::string cue;                          // the item its reply's request was cued with (MEM §12.13), or ""
+  std::optional<TapRender> render;          // its first request's prompt as the tap saw it rendered (block 7)
   // Its reply's first try (the last attempt opened before any regeneration, after a Reset), and its regeneration.
   [[nodiscard]] std::optional<std::size_t> first_try(const std::vector<TapAttempt>& all) const;
   [[nodiscard]] std::optional<std::size_t> regeneration(const std::vector<TapAttempt>& all) const;

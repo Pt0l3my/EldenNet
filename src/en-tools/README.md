@@ -579,6 +579,10 @@ reply read through the speech as the game would show it (so a first Recall line 
 hint terms, O181, and a reply of a Recall line alone is a row with no reply to judge). Every probe is the first line
 of a conversation, its prompt rendered by the real core after a recorded history of ours, and each item runs six times,
 with seeds 1 to 6 (Jobrunner's `seed` and `repeat`).
+Writing a jobpack also prints block 7's measure over its prompts (MEM §5.4: at most 280 tokens): the estimate's mean and
+largest, the prompts over the cap (the since-line, a cue and `always` lines are never trimmed), the knowledge lines
+given and kept, and the prompts whose topic lines the trim cut, by job id. The eval's tap renders each prompt through
+the prompt's report to see it (`TapRender`); ids and numbers only.
 - **C14, the awareness set** (`tests/c14/c14.toml`, v0.3's increment of NPC §12.5): Kalé's 40 probes, ten at each of
   `fresh`, `after_godrick`, `after_radahn` and `erdtree_burned` (4 on changes he knows, 2 on items he does not, 2
   unrelated controls, 2 cue slots), 240 replies, in `tests/scenarios/talk/c14-kale.toml`'s world. At each state after
