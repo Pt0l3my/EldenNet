@@ -54,11 +54,17 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 5);
-  // The two fixtures', and the three shipped (Boc's, the pilot's, the Lantern-Keeper's), by path.
-  REQUIRE(files.npcs.size() == 5);
-  CHECK(files.npcs[0].npc == "boc");
-  CHECK(files.npcs[1].npc == "kale");
-  CHECK(files.npcs[2].npc == "lantern_keeper");
+  // The two fixtures', and the seven shipped (P2's four, Boc's, the pilot's, the Lantern-Keeper's), by path.
+  REQUIRE(files.npcs.size() == 9);
+  CHECK(files.npcs[0].npc == "alexander");
+  CHECK(files.npcs[1].npc == "blaidd");
+  CHECK(files.npcs[2].npc == "boc");
+  CHECK(files.npcs[3].npc == "kale");
+  CHECK(files.npcs[4].npc == "lantern_keeper");
+  CHECK(files.npcs[5].npc == "patches");
+  CHECK(files.npcs[6].npc == "test_stake");  // the two fixtures', between the shipped files by path
+  CHECK(files.npcs[7].npc == "test_tollwarden");
+  CHECK(files.npcs[8].npc == "varre");
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -272,17 +278,34 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  REQUIRE(k->knowledge_files().npcs.size() == 3);  // Boc's (P1), the pilot's and the Lantern-Keeper's (M2), by path
-  CHECK(k->knowledge_files().npcs[2].npc == "lantern_keeper");
+  // Seven files, by path: P2's four (Alexander, Blaidd, Patches, Varré), Boc's (P1), the pilot's and the
+  // Lantern-Keeper's (M2).
+  REQUIRE(k->knowledge_files().npcs.size() == 7);
+  CHECK(k->knowledge_files().npcs[4].npc == "lantern_keeper");
+  // P2's four: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind the first
+  // Great Rune; no always-line, no news of their own, and each reviewed on P2's sheet.
+  for (const std::size_t i : {std::size_t{0}, std::size_t{1}, std::size_t{5}, std::size_t{6}}) {
+    const NpcKnowledge& n = k->knowledge_files().npcs[i];
+    CHECK_MESSAGE(n.review == "P2-four-on-the-grassland", n.npc);
+    for (const Segment& s : n.segments) {
+      CHECK_MESSAGE(s.block == UnitBlock::Known, n.npc);
+      CHECK_MESSAGE(s.mode == UnitMode::Topic, n.npc);
+      CHECK_MESSAGE((s.parts.empty() || (n.npc == "alexander" && s.id == "within" && s.spoiler == 1)), n.npc);
+    }
+  }
+  CHECK(k->knowledge_files().npcs[0].npc == "alexander");
+  CHECK(k->knowledge_files().npcs[1].npc == "blaidd");
+  CHECK(k->knowledge_files().npcs[5].npc == "patches");
+  CHECK(k->knowledge_files().npcs[6].npc == "varre");
   // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
-  const NpcKnowledge& boc = k->knowledge_files().npcs[0];
+  const NpcKnowledge& boc = k->knowledge_files().npcs[2];
   CHECK(boc.npc == "boc");
   CHECK(boc.review == "P1-boc");
   REQUIRE(boc.segments.size() == 4);
   CHECK(boc.segments[0].id == "craft");
   CHECK(boc.segments[1].id == "kin");
   for (const Segment& s : boc.segments) CHECK(s.block != UnitBlock::News);
-  const NpcKnowledge& kale = k->knowledge_files().npcs[1];
+  const NpcKnowledge& kale = k->knowledge_files().npcs[3];
   CHECK(kale.npc == "kale");
   REQUIRE(kale.segments.size() >= 2);
   CHECK(kale.segments[0].id == "star");
