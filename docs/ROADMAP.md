@@ -1370,6 +1370,36 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     recommended (WHY§966): three places in about 18 minutes, the spoken line's place and length and the set of
     players' neighbours read, three new kinds of number, one talk with subtitles off; plan 9, report schema 28,
     package 0.1.0-lodestar.37. Next: its README, in WHY§962's order.
+    Round 27 built and verified on 2026-12-05 (package 0.1.0-lodestar.37, plan 9, the talk; engine feat/lodestar
+    6411bca; WHY§987 to §990): three talks with two NPCs (one with the subtitles off) for who is spoken to and the
+    spoken line's place and length; a spirit and an NPC invader each against a stand at its own spot; the characters
+    manager's words after the set of players. The line's text is known by its shape and never kept; a place's lengths
+    are told only where they changed, and text as long as the character's name is passed over. Two things differ
+    from the owner's yes (a leave of 10 s and a stand of 10 s after each of the first two talks): told in the README,
+    not asked again. README read by the Engine session the same day: three changes asked, one sentence of the
+    README and two guards, so that no search begins before the name's length is known and a run cut by a copy's
+    end gives no length. Rebuilt the same day (engine feat/lodestar c6fca49, package 0.1.0-lodestar.37 again): the
+    search for the line's text begins only once the reader has counted the name's units, and the looks held back
+    are counted; a run of text that the copy's end cuts is a sighting and gives no length; the README says of the
+    words that nothing but those lengths is written. The two differences from the owner's yes were told at the
+    README's top and not asked again (O194). Sent to the owner for the run.
+    Round 27 ran on 2026-12-05, twelve marks of twelve, the report clean, nothing cut and no search held back (WHY§1000
+    to §1004): the line's bit follows a talk's subtitle, so it is named `subtitle` (WHY§1005); the menus' 0x90 is
+    state, not who is spoken to; the spirits found as a lead behind the characters manager's 0x10FA8; the invader,
+    who is spoken to and the line's text not yet placed. feat/lodestar c6fca49 merged into feat/engine at 4f5eb01 and
+    its layout's notes (ff0dc97, comments only) at 731e3f6. The owner's four answers the same day (Lodestar's record;
+    Later lines on WHY§1000 to §1002 and §1005; feat/lodestar 87cc3a0 merged at 563c452): the talk with the subtitles
+    off ran in full, so 0x20 is the subtitle's alone; the prayer's subtitle stood with 0x93, so a subtitle on screen
+    is either menus' byte at 3; the two spirits are the two characters behind 0x10FA8; the two NPCs sat a few units
+    apart, so round 27's 20 fields are leads for who is spoken to. Next: round 28, a sign of speech with the
+    subtitles off and who is spoken to from one spot first, then the spirits through the layout, the line's place,
+    the invader last. The owner agreed round 28 the same day, as recommended (Lodestar's record, its message 134):
+    five talks from one spot (smith, the second NPC, smith; then both with the subtitles off), the spirits stood
+    without, with and after a summon, no invader; reading A (the main objects' first 4 KiB twice a second, only
+    where and how often something changed at a line's or a talk's start and end), reading B (the text search also
+    in the talks without subtitles, and a read of up to 2 KiB where a copy's end cut a run, lengths only) and
+    reading C (the spirits' list and its two counts through EldenNet's reader, their kind numbers and looks within
+    30 m, no position). Built as plan 10 and report schema 29, package 0.1.0-lodestar.38; the README comes first.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -2518,6 +2548,33 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     protocol or ABI change (1.26, 1.14). For EldenNet: nothing to change; its log lines hold none of those shapes
     (WHY§972), and its launcher only reads the list the release tool writes. The next spikes repack takes 0.2.125's
     test build, whose report scan also finds an IPv4 address before a full stop.
+- dq Panels moved in place, and EldenNet's use of the ABI reviewed (GraceUI 0.2.126) [done]
+  - refs: GraceUI:D350, GraceUI:D176, WHY§999
+  - gives: GraceUI's D350 (ABI 1.15; protocol 1.26 unchanged): set_panel_bounds moves one of a mod's panels in place,
+    keeping its id, whether it is shown, its last list and any input holder, and takes none of the mod's 16 panels;
+    read behind has_cap("panel-bounds"). With it, Grace's review of EldenNet's use of the ABI (ten points). EldenNet
+    pinned 0.2.126 (main 31c74ab; 4ded638), the floor unchanged, and answered the review (2b070d0; merged at
+    c298d90): one set of panels for the session, moved in place at a display or Menu-size change, today's path kept
+    without the cap or when a move is refused; holder events routed by grant; a holder lost with GraceUI closed once;
+    notice text cut on a character's start; F11 and the Mark read again when rebound; fonts from the GraceUI copy that
+    answered connect; the launcher's check reports files present but not listed. Point 3 (FULL notices retried) was
+    done already (S13.2.m). The fake GraceUI now answers as grace-host does. The fake game's GraceUI cases wait for a
+    Windows test build of GraceUI.
+- dr A mod's Dear ImGui drawn at its scale, and hello-panel following the display (GraceUI 0.2.127) [done]
+  - refs: GraceUI:D351
+  - gives: GraceUI's D351 (eldennet-changes §155; ABI 1.15 and protocol 1.26 unchanged): graceui_imgui.hpp's `build`
+    puts vertices and clips in the panel's pixels as Dear ImGui's own renderers do, and `feed` divides the pointer by
+    the framebuffer scale; with Dear ImGui's defaults nothing changes. For EldenNet: nothing required, since none of
+    its contexts sets DisplayPos or DisplayFramebufferScale (checked 2026-12-05); its F11 view may follow the content
+    scale later through set_panel_bounds (dq). Pinned with the next GraceUI change EldenNet needs.
+- ds The in-game review's fixes: the log's scrubs judge a mod's whole text (GraceUI 0.2.128) [done]
+  - refs: GraceUI:D352, GraceUI:D348
+  - gives: GraceUI's D352 (eldennet-changes §156; ABI 1.15 and protocol 1.26 unchanged): the `log` slot judges a mod's
+    text whole before cutting it, and leaves out a line that seems to name a key by its name (a name ending in token,
+    secret or password, then `:` or `=` and 8 or more characters) or by a provider's key shape. For EldenNet: nothing
+    to change. Its lines to the slot are the overlay's few in fixed words (what connect made, a hotkey taken, the
+    faces, the refused count; S13.2.l); the recorder's key=value lines go to its own Log page, not the slot (checked
+    2026-12-05). Pinned with the next GraceUI change EldenNet needs.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3164,7 +3221,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     step 2 as M1 (Kalé's tie lines as news segments, prompts byte-identical), M2 (the seven KB keys as segments, MEM
     5.4's selection, block 7) and M3 (the old fields refused); the library's first notes as B0 (the authoring kit), B1
     (a primer of six research notes) and B2 (the grassland's first entries).
-- b Five more personas (fourteen drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped
+- b Five more personas (twenty-three drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12, O196
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
@@ -3188,6 +3245,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Alexander's base stages, and the nine name the sheet as their review (9dd3ca0; WHY§982). With their knowledge
     files (P3) every profile has one, sixteen NPC files, and the release lint reports nothing. Next: the second nine
     of Lore's notes (Melina to Corhyn), in the roster's order, with their O193 values verbatim.
+    Boc read field by field the same day on Lore's P4 sheet: seven rewordings applied, his longing to look better
+    left to the stage that opens it (fdc580c; WHY§991). All fourteen drafts now name a review sheet; Kalé, the
+    pilot, waits for the owner's own.
+    The second nine (Melina to Corhyn) drafted the same day from Lore's notes, with their O193 values verbatim and
+    a title only for the witch ("Witch", her first meeting's name being "Renna") and Gideon Ofnir ("the All-Knowing");
+    read against the notes before the build, six fields reworded (merged at 90c3392; WHY§992). Unbound, one base
+    stage each; the release lint's nine KN9 reports wait for their knowledge files. Next: Lore's review of the nine
+    (P5), and their knowledge files.
+    Read field by field the same day on Lore's P5 sheet: seven pass as written, two rewordings applied (Fia's last
+    stir is the dying, not the dead; Gideon keeps one seek), and the nine name the sheet as their review (05f2728;
+    WHY§996). With their knowledge files, links alone (WHY§997), there are twenty-five NPC files and the release lint
+    reports nothing. Next of this kind: the lake's six and the rot country's two, when their profiles are drafted.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
@@ -3345,6 +3414,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     104 entries in 64 files; no NPC file links them, so neither the unlock golden nor the job packs move (feat/lore
     fbeb633, merged at 3c26bae; WHY§986). Two more knowledge files drafted (Gowry, Millicent): seventeen in all wait
     for their profiles.
+    O198 decided the same day, (b) as recommended (WHY§984, Later line): a `places.<key>.*` entry may also open on
+    `region('<key>')`, its own region alone. Next: the Lore session's parse rule, lint and tests with the criterion
+    on the level-1 region entries and the unlock golden, in one change for the Engine to review and merge.
+    Built by Lore the same day (feat/lore 2450ae3; WHY§993, §994): the parse rule, KN5's refusal at an effective
+    spoiler of 2 or more, the fixture state's `region` key with a tenth state, and the region-bound lines moved under
+    their place entries. The core's half by the Engine (83ba4f8; WHY§995): the snapshot's region key is passed into
+    the flag state, kept only when regions.toml names it, held while no place is read. Merged at 2c6ad57. In game
+    `region()` still reads shut until the place group maps blocks to regions (S2).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
@@ -3370,6 +3447,33 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     JourneyChanged's replacing it; a rollback moves it back to the cut, and a journey taken back whole loses it; Forget's
     time read back from the `forgotten` rows at open; the core reads both from the file while it is open. A Forget of
     the whole journey now counts for every persona's motive, in RAM too.
+- j Proposal 0009: each important NPC's whole knowledge derived from its profile, and a picker of the turn's lines
+  - needs: e, g
+  - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
+    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012
+  - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
+    involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
+    deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
+    exceptions or refusals; a wrong result is fixed in the rule or the entry's audience), and a full set held for each
+    NPC from which a picker shows up to ten lines a turn (a setting) by the subject and the situation, on references
+    every entry carries. Lore revises 0009 with the picker and owns the knowledge model's side (schema, deriver,
+    scoring, lints, goldens); the Engine session owns what feeds it (the turn's situation), MEM §5.4 and §5.5, the
+    setting and block 7's budget. Next: 0009's revised text, and the picker's own questions to the owner.
+    The same day (WHY§1006 to §1008): 0009 revised to hold the set alone (a character's own lines stay in its own
+    file, which links nothing; 0008's rule stands), and the pick split into proposal 0010, with one question, O202
+    (by keys and rules, recommended, or by embeddings), open while the owner talks it over with Lore. The deriver's
+    first slice built (feat/lore 6ea220c, merged at 6a01448): `audience` on entries and parts, [belongs] read from
+    the knowledge file until the persona schema carries it, knowledge/audience.toml, the deriver in Knowledge::build;
+    shipped content and goldens unchanged. Next: the migration's data with no line lost unless the review says why,
+    `inside`, `explain`, the two limits of WHY§1007; 0010 waits for O202 and the situation's inputs (the Engine's).
+    Later the same day (WHY§1009 to §1012): the deriver's member `near` renamed `neighbours`, as the Windows
+    headers' empty macro erased it in the DLL build (5b7c8ea; WHY§990); audiences on every library entry and the
+    shipped knowledge/audience.toml (feat/lore 7386ce9, inert while no shipped file has [belongs]); all twenty-four
+    hand-linked characters tried as derived lose 19 of about 780 open lines; [belongs] gains `ground` beside `been`,
+    defaulting to the home; O202 put to the owner with the arrangement both sessions propose (0010 §5). Next: the
+    deriver's second slice (a unit in both groups, the derived groups' bound, tag words checked against types.toml's
+    [tags], whose reader the Engine session builds, `inside`, `explain`, `ground`), then the characters switched
+    group by group.
 
 ### S14.2 The roster's first batch
 

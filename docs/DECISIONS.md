@@ -3932,6 +3932,8 @@ again with the roster's first batch.
 **Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
 
 *2026-12-05:* option (c) is asked again, with the roster's first six files measured, as O197.
+*2026-12-05, later:* the cap itself is reopened by O201: the owner's answer turns it from a count of links into how
+many lines a turn shows and how they are chosen.
 
 ## O193
 
@@ -4069,7 +4071,7 @@ pages.
 ## O197
 
 **A common set of library units by topic, or plain links only?** · *Open since 2026-12-05 (O192 (c) asked again by
-the Lore session, which puts it to the owner)*
+the Lore session, which puts it to the owner) · Answered by the owner 2026-12-05 with a new direction (proposal 0009)*
 
 **Question.** O192 left option (c) open: a set of common units every profile gets by topic without linking them, to be
 judged with the roster's first batch. Six files now exist (Kalé and Boc shipped; Alexander, Blaidd, Patches and Varré
@@ -4085,12 +4087,28 @@ what is common is little and regional, the same line is held differently by diff
 names would be a line nobody reviewed for that character (O86). Nothing is built for (a): the kit's list is there
 (docs/authoring/lore/README.md §4.1; the measurement in docs/lore/PLAN.md part 33). The Engine agrees.
 
+**Owner's words.** "We already have a profile for every named NPCs that make them unique, what knowledge they have is
+something that should be constructed by script via their faction, history, quests (their involvements) by a smart
+system. So Blaidd would be added knowledge to know what the shattering is and who was involved, who Ranni is and what
+she done and her story to that point, his oath, etc." (to the Lore session, 2026-12-05; relayed by it.)
+
+**Outcome.** Neither option as written. Links are no longer written one unit at a time: a deriver builds each
+character's linked set from what its profile says it is (home, where it has been, people, faction, calling, ties,
+quests) and from an audience that each library entry names, and every unit still opens only on its own criteria
+(O86). The Lore session writes the design as proposal 0009, with three questions for the owner: where the derivation
+runs (O199), what becomes of the hand-made links (O200) and the cap of 128 linked units (O201, after O192). Until
+0009 is decided the files stay as they are: plain links (O179), written and reviewed by hand. A first measurement
+outside the repository, on the sixteen hand-made files: one audience line per entry and some eight membership words
+per profile give back 84% of the hand links (93% to 100% for fourteen of fifteen; the merchant 49%), agree on fact or
+rumour for 86% of those, and give each character two to three times as many units.
+
 **Follows from.** O192 (c); O179 (plain links); O86 (positive grounding); WHY§970.
 
 ## O198
 
 **How does a region's own ground at spoiler 1 open for a Tarnished standing in that region without the progress
-its criterion asks for?** · *Open since 2026-12-05 (asked by the Lore session, which puts it to the owner)*
+its criterion asks for?** · *Open since 2026-12-05 (asked by the Lore session, which puts it to the owner) ·
+Decided by the owner 2026-12-05, as recommended*
 
 **Question.** The library's level-1 ground about a region opens on `runes >= 1` (or `>= 2`), a stand-in for "the
 journey is under way", written as that region is told of from the grassland. But a Tarnished can stand in the lake
@@ -4114,4 +4132,130 @@ the academy and the castle on the grassland are regions of their own, so a lake-
 the academy. Meanwhile Lore writes the lake country's ground with today's criteria; a criterion can be added to an
 entry later without touching its text.
 
+**Owner's words.** "go with b" (to the Lore session, 2026-12-05, on reading the three options with (b) recommended;
+relayed by it).
+**Outcome.** (b). A `places.<key>.*` entry in the library may name its own region, `region('<key>')`, as one more
+criterion, and only that key, a region of regions.toml; every other library entry and every `self` segment still
+refuses `region()`, and the evaluator is unchanged. The rule is for places alone: entries outside `places` keep
+their progress criteria. The Lore session builds the parse rule with its lint and tests on its own branch, at its
+offer, and adds the criterion to the region entries at level 1 in the same change (B11's, B16's and B17's `places`
+entries), with the unlock golden; the Engine session reviews and merges it.
+
 **Follows from.** O86 (positive grounding); proposal 0006 §4.4; MEM §5.1 (the levels); WHY§984.
+
+## O199
+
+**Where does the derivation of a character's knowledge run?** · *Open since 2026-12-05 (asked by the Lore session
+in proposal 0009 §6, which puts it to the owner) · Decided by the owner 2026-12-05, as recommended*
+
+**Question.** O197's answer has a deriver build each character's links from what its profile says it is
+(`[belongs]`) and whom each library entry is known to (`audience`), proposal 0009 §2. The deriver can run in the
+engine at load, or as a tool that writes the links into each character's file.
+**Options:** (a) at load, in the engine: one source of truth; a plugin's or a player's override character is served
+the same way; the golden per character is the checked-in record of the result; (b) a tool that writes the links
+into each file, checked in: the links can be read in the file itself, but they go stale with every library change,
+and a plugin author must run the tool.
+**Recommended:** (a). **The Engine agrees:** a load-time pass beside the knowledge loader's link check, with the
+golden per character as the review surface (0009 §3 rule 5); nothing in the turn changes.
+
+**Owner's words.** "In the engine, at load (Recommended)" (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** (a). The deriver runs in the engine at load, beside the knowledge loader; a plugin's or a player's
+override character is served the same way, and the golden per character is the checked-in record of its result.
+
+**Follows from.** O197; proposal 0009 §2.3; O192; O65 (content plugins).
+
+## O200
+
+**What becomes of the hand-made links once a deriver builds them?** · *Open since 2026-12-05 (asked by the Lore
+session in proposal 0009 §6, which puts it to the owner) · Answered by the owner 2026-12-05: neither option*
+
+**Question.** Sixteen character files hold links written by hand today (twenty-five with P5's nine). With a deriver
+most of them would be given by the rules.
+**Options:** (a) keep only what the rules do not give: a character's file holds its own lines, its exceptions and
+its refusals; the files shrink, and the golden proves that nothing was lost; (b) keep them all beside the derived
+ones: nothing to migrate, but two ways to say the same thing, and the drift proposal 0009 §1 describes stays.
+**Recommended:** (a). **The Engine agrees:** the migration is checked by the golden per character, which must not
+change except where the sheet says why.
+
+**Owner's words.** "the logic should be able to build the whole knowledge of each important NPC by itself, "what
+rules don't give" shouldn't be a thing, that's an issue." With it the owner sent the morning's direction again, word
+for word: "We already have a profile for every named NPCs that make them unique, what knowledge they have is
+something that should be constructed by script via their faction, history, quests (their involvements) by a smart
+system. So Blaidd would be added knowledge to know what the shattering is and who was involved, who Ranni is and what
+she done and her story to that point, his oath, etc." (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** Neither (a) nor (b): one mechanism, and no remainder. Every important NPC's whole knowledge is built by
+the deriver from what its profile declares (its faction, history, quests and ties: its involvements) and whom each
+library entry is known to; there is no hand link, no hand exception and no refusal list. What one character alone
+knows (an oath, an errand) is an entry of the library too, reached through an involvement the profile declares.
+Where the rules give a wrong result, the rule or the entry's audience is corrected, never the character's list.
+Lore revises proposal 0009 to say so; the files read today stay as they are until its revised text is agreed.
+
+**Follows from.** O197; O199; proposal 0009 §1, §3.
+
+## O201
+
+**What becomes of the cap of 128 linked units a character (O192)?** · *Open since 2026-12-05 (asked by the Lore
+session in proposal 0009 §6, which puts it to the owner) · Answered by the owner 2026-12-05: neither option*
+
+**Question.** The Engine session confirms that 128 guards nothing in the engine's structure: it is one check at
+load. The prompt is guarded elsewhere and unchanged (block 7 shows at most four standing lines and three by topic,
+and at an equal score a character's own line wins). O192's reason was review: every link was a line someone had
+read for that character. With a deriver, what is reviewed is the rule and the golden.
+**Options:** (a) keep 128 for links written by hand; bound derived links at 512 a character; and add a lint that
+reports how many units are open at once at each fixture state: the hand-made part stays small enough to read, and
+the count that the turn's selection really sees is watched; (b) keep 128 for everything and let the deriver drop
+the furthest paths first: smaller sets, but a widely travelled character silently loses rumours as the library
+grows.
+**Recommended:** (a).
+
+**Owner's words.** "that sounds like a lot, how many token would that be? should we also introduce an automatic
+context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a full
+knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick up to
+10 (default) that are most relevant to the ongoing subject and the situation/event. For that, we need very
+sophisticated knowledge system with references for each entry in the system so that EldenNet can pick them on the
+fly reliably. Let Engine know about this." (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** Neither (a) nor (b): the count of linked units stops being the question. Each important NPC holds a
+full knowledge set, built by the deriver (O200) and part of its profile; none of it is in a prompt but what a turn
+picks (a unit is about 23 tokens; a set of 54 to 106 units is about 1,300 to 2,500 tokens held by the engine, and
+today's pick of four standing lines and three by topic about 165). A picker, context-driven as SkyrimNet's knowledge
+injection is, chooses up to ten lines a turn by default, a setting, by the ongoing subject and the situation or
+event; every library entry carries references, a closed list of the subjects it is about, so that the pick is made
+on keys and is reliable. Selection still only chooses among what is open (O86, O173). The picker's design is
+written by the Lore session with the Engine session's part (what a turn carries, block 7's budget, the setting),
+and its own questions go to the owner from that text.
+
+**Follows from.** O192; O197; proposal 0009 §4, §6.
+
+## O202
+
+**Does the pick of a turn's knowledge lines (proposal 0010) match by keys and rules, or by embeddings as SkyrimNet
+does?** · *Open since 2026-12-05 (asked by the Lore session in proposal 0010 §5)*
+
+**Question.** O201 asks for a picker that takes up to ten knowledge lines a turn, by the ongoing subject and the
+situation, on references every entry carries. Proposal 0010 turns each turn's context into subject keys (the talk,
+through the lexicon and aliases; the region and site; the event that prompted the line; who is near; the speaker's
+active stage) and scores each open unit by the keys it shares with them. What scores the match?
+**Options:** (a) keys and rules: every entry's references and the situation's keys are matched by rule; the same
+lines on every PC, nothing to download, pinned by a golden, and each choice can be explained; it needs the
+references to be kept well, which the load checks enforce; (b) embeddings: a small model scores each line against
+the talk, so a line whose words differ from the question's can still be found; but it must ship or be downloaded,
+its scores differ between machines and versions, no golden can pin it, and it knows nothing of the situation unless
+that is turned into text. Either way the pick only chooses among units already open (O86, O173).
+**Recommended:** (a), with embeddings left as a possible later option beside the rules.
+
+**Follows from.** O201; proposal 0010 §2.2, §3, §5.
+
+**Owner's words** (2026-12-05, to the Lore session, relayed by it): "SN uses embedding model for memories as far as I
+am aware, not sure about knowledge entries, I believe that is scripted by engine. double check with Engine agent.
+You, Engine agent and me, can evaluate what would be best arrangement for EldenNet, Knowledge entries come supplied
+with EldenNet with their references, and in contrast memories don't exist until something happens that creates them,
+so those need to be made on the fly (aka embedded with tags and references so they can be recalled at the right
+moment into prompt)." Still open: the owner asks the Lore and Engine sessions to weigh the arrangement with them. The
+fact checked (WHY§1009): in SkyrimNet, who may know a knowledge entry is a scripted condition per NPC; an
+always-inject entry shows whenever it passes; every other entry surfaces only through an embedding search.
+
+*Note (2026-12-05).* Weighed by both sessions and put to the owner by the Lore session: proposal 0010 §5 holds the
+arrangement both propose, as (a): knowledge by keys and rules now; the same keys stamped by code on each memory as it
+is made, from the ids of the events it cites (MEM §2.3); one situation feeding two selections (block 7's knowledge,
+block 8's memories), never merged; embeddings a later local option for free talk only, off by default, never deciding
+what is open. (b) is embeddings from the start, as SkyrimNet has them.
