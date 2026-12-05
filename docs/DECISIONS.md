@@ -4225,3 +4225,22 @@ written by the Lore session with the Engine session's part (what a turn carries,
 and its own questions go to the owner from that text.
 
 **Follows from.** O192; O197; proposal 0009 §4, §6.
+
+## O202
+
+**Does the pick of a turn's knowledge lines (proposal 0010) match by keys and rules, or by embeddings as SkyrimNet
+does?** · *Open since 2026-12-05 (asked by the Lore session in proposal 0010 §5)*
+
+**Question.** O201 asks for a picker that takes up to ten knowledge lines a turn, by the ongoing subject and the
+situation, on references every entry carries. Proposal 0010 turns each turn's context into subject keys (the talk,
+through the lexicon and aliases; the region and site; the event that prompted the line; who is near; the speaker's
+active stage) and scores each open unit by the keys it shares with them. What scores the match?
+**Options:** (a) keys and rules: every entry's references and the situation's keys are matched by rule; the same
+lines on every PC, nothing to download, pinned by a golden, and each choice can be explained; it needs the
+references to be kept well, which the load checks enforce; (b) embeddings: a small model scores each line against
+the talk, so a line whose words differ from the question's can still be found; but it must ship or be downloaded,
+its scores differ between machines and versions, no golden can pin it, and it knows nothing of the situation unless
+that is turned into text. Either way the pick only chooses among units already open (O86, O173).
+**Recommended:** (a), with embeddings left as a possible later option beside the rules.
+
+**Follows from.** O201; proposal 0010 §2.2, §3, §5.

@@ -1028,6 +1028,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1003 | 2026-12-05 | A pattern over fixed windows after a mark fails when the tester lets the game run on | METHOD | #lodestar |
 | 1004 | 2026-12-05 | The ride state reads 0xFFFFFFFF in the Roundtable Hold, a third value | FACT | #lodestar #layout |
 | 1005 | 2026-12-05 | 0x20 renamed `subtitle`; round 28 seeks a sign of speech without subtitles first | DECIDED | #lodestar #gal #menus #native-talk |
+| 1006 | 2026-12-05 | The owner's answers split knowledge in two: the set, derived at load (0009), and the pick (0010) | DECIDED | #lore #knowledge |
+| 1007 | 2026-12-05 | The deriver makes segments at load, so criteria, lints, open_units and the golden need no change | METHOD | #lore #knowledge #engine |
+| 1008 | 2026-12-05 | The deriver's first trial on the shipped content: fifteen characters lose 25 of some 520 lines and hold two to three times as many | FACT | #lore #knowledge |
 
 ## Entries
 
@@ -14273,3 +14276,35 @@ WHY§883, WHY§885, S11.2.de
   already at nearly one spot (the second NPC sat a few units from the smith), so its 20 fields are leads for the
   partner; round 28 tests them with talks to A, then B, then A again from one spot, a field of the partner's
   returning to A's value.
+
+### 1006. The owner's answers split knowledge in two: the set, derived at load (0009), and the pick (0010)
+
+`2026-12-05` · DECIDED · `#lore` `#knowledge` · refs: proposal 0009, proposal 0010, O199, O200, O201
+
+- (Lore's, as written.) The owner's answers split the work in two: the set (0009: every character's lore derived at
+  load from [belongs] and each entry's audience, one mechanism, no hand link) and the pick (0010: references on
+  every entry, up to ten lines a turn by the talk and the situation). A character's own lines stay in its own file,
+  which links nothing; 0008's rule stands.
+
+### 1007. The deriver makes segments at load, so criteria, lints, open_units and the golden need no change
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#engine` · refs: proposal 0009 §2.3, feat/lore 6ea220c
+
+- (Lore's, as written.) The deriver makes segments at load instead of a second path through the model: one per
+  certainty and per gating membership, each linking what the rules give. Criteria, lints, open_units and the golden
+  then need no change, and the golden per character is the review surface for every rule.
+- The Engine's review (merged at 6a01448): the best path wins by always-open first, then the surer, then the nearer;
+  a file with [belongs] may link nothing by hand, and its schema is checked before the table is read. Two limits,
+  for the next slice: a unit reached as rumour by an always-open path and as fact behind a gated tie stays rumour
+  when the tie opens; and races and factions in an audience are not yet checked, since Knowledge is built before
+  Identity and types.toml's reader needs the cards. The check wants one reader of [tags] shared by both.
+
+### 1008. The deriver's first trial on the shipped content: fifteen characters lose 25 of some 520 lines and hold two to three times as many
+
+`2026-12-05` · FACT · `#lore` `#knowledge` · refs: proposal 0009 §4, PLAN part 46
+
+- (Lore's, as written.) First trial on the shipped content with rough audiences on 47 entries: fifteen characters
+  lose 25 of some 520 open lines across the ten fixture states and hold two to three times as many. Tokens: a
+  library line is about 23; a typical derived set 1,300 to 2,500, never in a prompt; ten picked lines about 235.
+- The trial ran on a scratch copy outside the repository; no shipped file has [belongs] yet. Its comparison, state by
+  state, is the migration's acceptance check: no line lost unless the review says why.
