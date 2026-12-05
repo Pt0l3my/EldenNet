@@ -3579,6 +3579,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     tests/knowledge/golden/pick.txt. The since-line's items are passed by the engine since the same day (64804bd;
     in C14 7 of 46 prompts change, in C11 none; WHY§1027). Waiting: a fight's bosses (S6), the speaker's own road
     (S14.1.c), the site (S2); block 7's budget to re-measure.
+- k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [next]
+  - needs: j
+  - refs: O202, MEM§2.3, MEM§4.5, WHY§1014
+  - gives: found on 2026-12-05 while planning O202's memory half: MEM §2.3's schema-bound fields, designed with
+    S8.1.f on 2026-11-16, were never built (the lived layer's note of 2026-11-28: keepsakes have no type, emotion or
+    actors yet), and `keys` comes with them. The knowledge model's side (a turn's resolved keys, a unit's subjects, an
+    event's ids as keys) is Lore's; the job's schema, its validation, the journal and the stored lines are the Engine
+    session's. Nothing reads `keys` in v1, which sends the journal whole; v1.x's recall gathers by them (S17.3.h).
 
 ### S14.2 The roster's first batch
 

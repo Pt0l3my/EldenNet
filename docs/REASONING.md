@@ -1050,6 +1050,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1025 | 2026-12-05 | A line shown last turn no longer chooses itself: with room for ten it would have stayed for good | FACT | #knowledge #pick #lore |
 | 1026 | 2026-12-05 | The pick on the pilot's packs: C11 0 of 40 moved, C14 1 of 46; block 7's 280 tokens now bound the lines | FACT | #knowledge #pick #lore #c11 #c14 |
 | 1027 | 2026-12-05 | The since-line's items reach the pick: C14 7 of 46 prompts gain a line, C11 none | FACT | #knowledge #pick #engine #c11 #c14 |
+| 1028 | 2026-12-05 | A keepsake's schema-bound fields were designed but never built; O202's keys come with them | FACT | #memory #engine #knowledge #roadmap |
 
 ## Entries
 
@@ -14542,3 +14543,17 @@ WHY§883, WHY§885, S11.2.de
   block 7: six gain a news offer ("You have heard"), and in four the line of what the speaker knows changes.
 - Merged with it: feat/lore 228b453 at 5f35aa6, and a fix to Lore's test_pick.cpp (474e850), whose aggregate missed
   two members under GCC's -Wmissing-field-initializers. Block 7's 280 tokens are still to be measured again.
+
+### 1028. A keepsake's schema-bound fields were designed but never built; O202's keys come with them
+`2026-12-05` · FACT · `#memory` `#engine` `#knowledge` `#roadmap` · refs: O202, MEM §2.3, §4.5, WHY§1014, S14.1.k, memory_job.cpp
+- MEM §2.3 gives a keepsake `emotion` and `tags` from closed lists (the model's) and `type`, `actors` and `place` set
+  by code from the evidence it cites; the worked example's checks expect them. The job's schema as built asks only
+  id, text, basis, weight, about, refs and check_key, and the journal keeps nothing more. The lived layer's entry of
+  2026-11-28 noted the lack; no decision deferred them, and no roadmap part held them.
+- WHY§1014 read the design as built ("it already does"); for the build that holds only for `refs` and the checks
+  of MEM §3.6 step 6.
+- So O202's `keys` cannot be added alone: S14.1.k builds the journal's next schema whole. Where each cited line's
+  keys come from: a talk line (L) from its turn's resolved keys, stored with its event; a note (N) from its event's
+  actors and place; a context line (C) from the shown unit's `subjects` or the world item's key.
+- The split, by proposal 0010 §2.3: the knowledge model maps ids and talk to keys (Lore's); the job's schema, its
+  validation, the stored lines and the journal are the Engine session's. Nothing reads `keys` in v1.
