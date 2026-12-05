@@ -961,17 +961,40 @@ No NPC file changes and no golden moves.
 **Next:** the first nine as their profiles arrive; the stage segments with S14.1.c; then the lake country's first
 characters, whose drafts need that region's own starting list (the kit's §4.1).
 
-## 39. G1: a golden per character (2026-12-05)
+## 39. A golden per character (2026-12-05)
 
-The unlock golden was one file for the whole roster: 376 KB at seven characters, and one large diff whenever a
-file landed. As agreed with the Engine session it is now one file per character
+The unlock golden was one file for the whole roster: 376 KB at seven characters, and one large diff whenever a file
+landed. As agreed with the Engine session it is now one file per character
 (`tests/knowledge/golden/unlock/<npc>.txt`), listed by an index. The index is the old path,
-`tests/knowledge/golden/unlock.txt`, so the check's command is what it was; the seven files together are the old
-file, section for section, byte for byte. `golden update` keeps whichever form it finds (`--per-npc` writes this
-one the first time), a check compares the index and then each file, and an update removes only a file the old index
-named. The fixtures' golden stays one file. The core's test compares each character's golden with its own embedded
+`tests/knowledge/golden/unlock.txt`, so the check's command is what it was; the seven files together are the old file,
+section for section, byte for byte. `golden update` keeps whichever form it finds (`--per-npc` writes this one the
+first time), a check compares the index and then each file, and an update removes only a file the old index named. The
+index names only files of its own shape (`@ unlock/<id>.txt`, in order by id), and any other line is refused with its
+number. The fixtures' golden stays one file. The core's test compares each character's golden with its own embedded
 file, so no single literal grows with the roster. No prompt reads any of it: the job packs do not move.
 
 **Next:** the Engine session's nine profiles, each with its knowledge file from part 34's drafts and a golden file
 of its own.
+
+## 40. P3: the castle and the headland (2026-12-05)
+
+The Engine session drafted the nine personas of part 34 with their O193 values verbatim, and asked for the same
+two things as for P2, both on `docs/lore/reviews/P3-castle-and-headland.md`:
+
+- **A review of every field of the nine persona files**, and of Boc's and Alexander's new base stages (`hiding`,
+  `stuck`). They pass; eleven small rewordings are proposed for the Engine session to apply, each for want of
+  something in our notes that holds the wording, or because a field read at every stage showed what one stage
+  lacks (Boc's sewing things, which have been taken from him when he is first met).
+- **Their knowledge files**, landed from the drafts as they stood: links alone, 18 to 47 units each. Sixteen NPC
+  files now; the release lint reports nothing. Each lands as one golden file of its own and one index line.
+
+Four of Lore's own O193 values carried words PL5 warns of in other fields (curt, blunt, gruff, terse, cryptic); they
+are reworded, two on the sheet for the Engine session and two in the second nine's notes.
+
+The Engine session's answers to the stage-track notes are recorded in `tracks.md`: the five base stages now bear
+NPC §3.6's ids, Boc is first met hiding by the road, Alexander stuck, and Varré's roads name no lord before the
+stage that reveals him.
+
+**Next:** the second nine (part 38) when their profiles come; the stage segments with S14.1.c; the lake country's
+starting list and its first characters.
 

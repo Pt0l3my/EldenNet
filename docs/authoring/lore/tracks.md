@@ -5,9 +5,9 @@ For the five personas of v0.5 after Kalé: Boc, Alexander, Blaidd, Patches and V
 notes add the other half: what the character's knowledge file (`knowledge/npcs/<id>.toml`) gains or changes at each
 stage. Every flag alias is a placeholder, unresolved and unverified until S6 reads the block in game, and a stage on
 an unverified flag is inactive if it shows anything (NPC §3.2), so nothing here opens before S6. The stage ids are
-NPC §3.6's; the shipped base stages have ids of their own for now (`in_the_cave` for Boc and for Patches,
-`on_the_road`, `in_the_mist`, `at_the_first_step`), and whichever ids S14.1.c keeps, the segments follow. Ids here
-are `lore-note:tracks.<npc>.<stage>`. Our own words throughout, from the primer's `questlines` and ER07 §4.
+NPC §3.6's, and since 2026-12-05 the five shipped base stages bear them (`hiding`, `stuck`, `mistwood`, `cave`,
+`first_step`), so a track only adds stages. Ids here are `lore-note:tracks.<npc>.<stage>`. Our own words throughout,
+from the primer's `questlines` and ER07 §4.
 
 ## 1. The rules these notes keep
 
@@ -56,8 +56,8 @@ Drafts:
 - Links `since('attendant')`, as fact: `lore.places.liurnia.lake_country#base`, `lore.powers.grace.guidance#rest`
   (he keeps beside the places where a Tarnished rests). His file has neither now.
 
-For the Engine session: his persona's one stage today is `in_the_cave`, in the sea cave, which is `collapsed`'s
-place; the first meeting by NPC §3.6 and the primer is in the brush by the road. Whether he can speak while
+Answered (2026-12-05): his base stage is now `hiding`, in the brush by the road, and the sea cave is `collapsed`'s.
+P3's sheet proposes that the stage's road say the theft, so `robbed` may fold into it. Whether he can speak while
 `collapsed` is the conscious-state lead (NPC §3.6): if he cannot, `beaten` is never shown and is dropped.
 
 Waits for S6, in words only: the wish to be made anew, behind `queen_fallen` (level 2, with the tie NPC §3.6 holds
@@ -78,16 +78,16 @@ of the burnt mountain, the last duel) are GK at levels 2 and 3 and have no flag 
 
 Drafts:
 
-- `wedged`: "You are wedged fast in a hole in the ground and cannot get out alone. Someone strong must knock you
-  free."
+- `wedged`: "You are wedged fast in a hole in the ground and cannot get out alone. Someone strong must free
+  you." (Our notes hold that he is freed, and not how.)
 - Links that change certainty (rule 3): `lore.places.caelid.rot_country`, `lore.powers.rot.scarlet_rot#base`. Rumour
   `during('stuck')`; fact `since('tunnel')`.
 - From `festival`: `lore.figures.redmane.radahn#general` and `lore.history.shattering.caelid_battle` as fact; until
   then rumour, as P2 has them. P2's sheet notes the case: without the track he holds the general's death as rumour
   though he fought there.
 
-For the Engine session: his persona's base stage today reads as freed and travelling (`on_the_road`); NPC §3.6's
-base is `stuck`. `wedged` needs the base to be the stuck one, or a `stuck` stage of its own.
+Answered (2026-12-05): his base stage is now `stuck`, whose road already says he is stuck fast and waits to be
+freed; `wedged` adds nothing to it and is dropped unless his track wants more.
 
 Waits for S6, in words only: what the festival was to him (level 2); the second sticking and the hardening in the
 mountain's heat (level 2); the last duel and what he leaves behind (level 3). `within`, his one line today, stays
@@ -173,10 +173,11 @@ Drafts:
   Nothing to add.
 
 His roads in NPC §3.6 speak of "your lord" from the base stage on. By rule 6 and F1 the loyalty is hidden until
-`rose_church`: a road is in his own prompt, so it may say "your lord" only if the model is trusted never to say
-whose man he is before the reveal. Lore's reading is that the three roads before `rose_church` should say what he
-does (takes the measure of newcomers, means to show this one a truer road) without the lord, and that the lord
-enters at `rose_church`. That is the Engine session's text; this note only raises it.
+`rose_church`: a road is in his own prompt, so it may say "your lord" only if the model is trusted never to say whose
+man he is before the reveal. Lore's reading is that the three roads before `rose_church` should say what he does
+(takes the measure of newcomers, means to show this one a truer road) without the lord, and that the lord enters at
+`rose_church`. Answered (2026-12-05): the Engine session agreed; NPC §3.6's roads before `rose_church` no longer name
+a lord.
 
 Waits for S6, in words only: at `rose_church`, a `self` segment that says he serves the lord of blood and recruits
 for him (the name stays held back), and `lore.peoples.invaders.bloody_fingers` as fact from then on; at `trials`

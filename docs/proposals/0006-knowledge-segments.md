@@ -377,7 +377,7 @@ slip in their order).
 
 - **Unlock goldens:** per NPC and fixture state, the open units with their block, certainty and version, made by
   `eldennet-engine golden update`, read by the reviewer and committed (MEM §7.8); a later change shows as a diff.
-  As built (G1, 2026-12-05): one file per character under `tests/knowledge/golden/unlock/`, listed by the index
+  As built (2026-12-05): one file per character under `tests/knowledge/golden/unlock/`, listed by the index
   `tests/knowledge/golden/unlock.txt`, which is still the file the check names; a character's file lands or
   changes alone, and no one file grows with the roster.
 - **T2 stays** as the hand-written oracle of `known(P)`'s rule on Kalé, the Lantern-Keeper and the CI fixtures, apart

@@ -18,8 +18,8 @@ herself; what he has done is her second stage's, and her name's echo of an older
 The first meeting only, as F1's rules have it (`docs/lore/reviews/F1-what-they-are.md`): what a stranger sees and is
 told, no pronoun, nothing a later stage reveals.
 
-- `what_they_are` (21 words): A warrior with a pair of axes, curt and steady, met inside the castle, who means to bring
-  down its lord.
+- `what_they_are` (23 words): A warrior with a pair of axes, steady and of few words, met inside the castle, who means
+  to bring down its lord.
 - `allegiance` (20 words): a Tarnished of the hold where Tarnished gather, ward of one of its great men; set against the
   castle's lord
 - `tags`: `race = "human"`; no faction
@@ -106,3 +106,7 @@ link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_
 
 29 library units by these links (25 as fact, 4 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/nepheli_loux.toml`, reviewed on
+`docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
+for the stage track.
