@@ -10,7 +10,7 @@
 id = "kenneth_haight"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Kenneth Haight"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -67,7 +67,7 @@ id = "atop_the_ruin"
 when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You stand on top of a ruin in the grassland's east, calling down to passers-by, the heir of the house of Haight and, by right, the ruler of Limgrave."
+road = "You stand on a ruin, calling to passers-by, heir of the house of Haight and rightful ruler of Limgrave. You want your fort won back from a knight gone bad."
 where = "on top of a ruin in the grassland's east"
 mood = "pompous, impatient"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

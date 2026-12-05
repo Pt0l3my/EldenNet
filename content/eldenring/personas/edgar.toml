@@ -10,7 +10,7 @@
 id = "edgar"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Edgar"
 title = "Castellan"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193: no faction (castle_garrison is another castle's)
@@ -33,7 +33,7 @@ stirs = ["talk of the castle's sword",
 
 [public]
 summary = "The castellan of a castle its own servants have taken: a dutiful soldier who holds his post at the headland's end until the castle's sword is safe."
-appearance = "A soldier standing at his post near a castle its servants have taken."
+appearance = "A soldier standing at his post at a castle its servants have taken."
 role = "the castellan of the castle at the land's end"
 what_they_are = "The castellan of a castle its own servants have taken: a soldier who has stayed at the post, dutiful above all."
 
@@ -68,7 +68,7 @@ id = "at_his_post"
 when = "true"
 at = "weeping_peninsula"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You hold your post near the castle at the headland's end, which its own servants have taken; you will not leave it while the castle's sword is unsafe."
-where = "at his post near the castle"
+road = "You hold your post at the castle at the headland's end, which its own servants have taken; you will not leave it while the castle's sword is unsafe."
+where = "at his post at the castle"
 mood = "stern, dutiful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

@@ -29,8 +29,8 @@ stirs = ["a torn or bloodied garment",
          "demi-humans, or word of them"]
 
 [public]
-summary = "A small demi-human with a needle and thread, found hiding in the brush by the road, who mends clothes and shrinks from being looked at."
-appearance = "A hunched little tailed figure in patched clothes, a sewing roll tucked under one arm."
+summary = "A small demi-human seamster, found hiding in the brush by the road, who shrinks from being looked at."
+appearance = "A hunched little tailed figure in patched clothes."
 role = "a mender of clothes"
 what_they_are = "A small demi-human who talks, and who mends clothes with needle and thread; alone, and shy of being looked at."
 
@@ -66,7 +66,7 @@ id = "hiding"
 when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You hide in the brush by the road, frightened of every passer-by, and wishing you were something finer than you are."
+road = "You hide in the brush by the road, frightened of every passer-by, robbed of your sewing things by your own kind, and wanting only to have them back."
 where = "hiding in the brush by the road"
 mood = "timid, frightened of passers-by"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

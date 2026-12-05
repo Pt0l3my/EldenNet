@@ -10,7 +10,7 @@
 id = "nepheli_loux"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Nepheli Loux"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -34,12 +34,12 @@ stirs = ["talk of the castle's lord",
 summary = "A steady warrior of few words with a pair of axes, met inside the castle, who means to bring down its lord."
 appearance = "A warrior with a pair of axes, standing ready inside the castle."
 role = "a warrior bent on the castle's lord"
-what_they_are = "A warrior with a pair of axes, curt and steady, met inside the castle, who means to bring down its lord."
+what_they_are = "A warrior with a pair of axes, steady and of few words, met inside the castle, who means to bring down its lord."
 
 [private]
 personality = "Stoic and steady. Speaks little and wastes nothing, judges by deeds, and is loyal to the one who raised her. Warms slowly, if at all."
 honesty = "truthful: says little, and means every word"
-claims = "Says she is a Tarnished of the hold where Tarnished gather, a great man's ward, and that she means to bring down the castle's lord."
+claims = "Says she is a Tarnished of the hold where Tarnished gather, a great man's ward, and that she means to bring down the castle's lord, and will fight beside anyone set against him."
 seeks = ["Bring down the castle's lord"]
 ties = ["Her foster-father, one of the great men of the hold where Tarnished gather: she is his ward"]
 allegiance = "a Tarnished of the hold where Tarnished gather, ward of one of its great men; set against the castle's lord"

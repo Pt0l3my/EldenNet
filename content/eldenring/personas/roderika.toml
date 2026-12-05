@@ -9,7 +9,7 @@
 id = "roderika"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P3-castle-and-headland"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Roderika"
 tags = { race = "human" }           # O193: no faction
 register = "formal"
@@ -40,7 +40,7 @@ personality = "Gentle and well-mannered, worn down by grief and fear. Speaks sof
 honesty = "truthful: speaks plainly of her grief, though it costs her"
 claims = "Says her companions went on up to the castle, that she could not follow them, and that she has nowhere now to go."
 seeks = ["Find the heart to go on",
-         "Learn what became of her companions"]
+         "Bear what became of her companions"]
 ties = ["Her companions of the road: they went up to the castle, and she did not follow"]
 allegiance = "no one now: the companions of the road went up to the castle, and were not followed"
 
