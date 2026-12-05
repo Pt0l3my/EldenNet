@@ -3527,7 +3527,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - needs: e, g
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
-    WHY§1017, WHY§1018, WHY§1019, WHY§1020
+    WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
+    WHY§1041
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3587,6 +3588,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the race word, landed before it (74e85a9), so the switch waits only on Lore's groups A, B and C, Kalé last.
     Block 7 measured the same day (engine ff95e43, WHY§1030): never over 280 tokens (C14 230 on average, at most
     278), but the trim cuts topic lines in 22 of C14's 46 prompts and 6 of C11's 40; measured again after group C.
+    The switch done the same day for all twenty-five shipped characters (feat/lore 61c299c, aefb5c5 and 86088fe,
+    groups A to C, with the first `inside` texts fea2128; merged at c917be7; WHY§1035 to §1041): every character's
+    lore derived from its [belongs], the twenty-one knowledge files that held links alone gone, no line lost at any
+    fixture state (754 lines at the last state become 3,382), and the persona files' comment on it reworded
+    (1aaef5b). A derived line never stands, so every C11 and C14 prompt of Kalé moved. The first `inside` texts
+    open the ties kept back for four peoples. Left, Lore's: a leaner unlock golden before the roster grows
+    (WHY§1040). Left, the Engine session's: C11 and C14 rerun on the derived prompts and block 7 measured again.
 - k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [active]
   - needs: j
   - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031

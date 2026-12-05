@@ -1057,6 +1057,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1032 | 2026-12-05 | A tester's mark at a line's start comes after the speech began: the "before" side of a comparison must end well before it | METHOD | #lodestar #probe |
 | 1033 | 2026-12-05 | The characters manager's three summon fields are read only where the caller asks, else skipped and zero | DECIDED | #lodestar #backend |
 | 1034 | 2026-12-05 | Round 28's README read: four departures from the owner's words each within the yes and told; the package may go | DECIDED | #lodestar #probe #privacy |
+| 1035 | 2026-12-05 | The switch: every shipped character's lore is derived from what it is | DECIDED | #lore #knowledge #0009 |
+| 1036 | 2026-12-05 | A check of a note's left-outs by full reference found four of twelve: read them by loose match and by eye | FACT | #lore #method |
+| 1037 | 2026-12-05 | A people's account as strangers tell it reaches one of that people only by a tie from inside | DECIDED | #lore #knowledge #0009 |
+| 1038 | 2026-12-05 | A derived line never stands: only a character's own text is in every prompt | DECIDED | #lore #knowledge #0010 |
+| 1039 | 2026-12-05 | A tie that names one part gives that part whatever audience the part has | METHOD | #lore #knowledge #0009 |
+| 1040 | 2026-12-05 | The unlock goldens are 5 MB: a leaner form before the roster grows | FACT | #lore #tests |
+| 1041 | 2026-12-05 | The first `inside` texts: four peoples told to their own, each saying no more than its text | DECIDED | #lore #knowledge #0009 |
 
 ## Entries
 
@@ -14644,3 +14651,53 @@ WHY§883, WHY§885, S11.2.de
 - Told, not asked again, as O194 has it for what stays inside an answer. The README also tells the read's cost (some
   sixty reads, about 100 KiB and 30 ms of EldenNet's own thread twice a second) and to quit and tell if the game
   stutters; the player's name length stays guarded; nothing personal is written. Lodestar sends the package.
+### 1035. The switch: every shipped character's lore is derived from what it is
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0009` · refs: proposal 0009 §2.3, review sheet P6, Lore's PLAN §50, feat/lore 61c299c, aefb5c5, 86088fe
+- Lore's draft: every shipped character's lore is derived. Twenty-five [belongs] tables sit in the persona files
+  (only that table and its comment lines touched); the twenty-one knowledge files that held links alone are gone,
+  and alexander.toml, boc.toml and kale.toml kept their own words. No shipped file links the library by hand.
+- No line a hand link gave is lost at any fixture state: 754 lines at the last state become 3,382 over the
+  twenty-four. Three groups: A, the second nine (61c299c); B, fourteen of the grassland, the castle and the headland
+  (aefb5c5); C, Kalé (86088fe). Merged into feat/engine with fea2128 (roadmap S14.1.j has the merge and its check).
+### 1036. A check of a note's left-outs by full reference found four of twelve: read them by loose match and by eye
+`2026-12-05` · FACT · `#lore` `#method` · refs: review sheet P6, WHY§1035
+- Lore's draft: the trial's check matched the notes' "Leaves out" by full reference and found four. The notes write
+  the short form (jars#filled) or prose (the stilled stars), and the group-by-group reading caught eight more.
+- Each of the eight is now kept back by a tie from inside behind `false` in the persona's table: Alexander's, Boc's
+  and Kalé's own peoples as strangers tell them; Blaidd's howl, the wood's well, the moon's sorcery and the academy's
+  shut gates; Boc's line of the faith's scorn; Patches' cave; Ranni's stilled stars.
+- Rule since: a note's left-outs are read by loose match and by eye, not by full reference alone.
+### 1037. A people's account as strangers tell it reaches one of that people only by a tie from inside
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0009` · refs: proposal 0009 §2.3, the authoring guide §4.3, WHY§1036
+- Lore's draft: one of a people holds that people's entry only by a tie from inside, kept back until the entry has
+  `inside` texts. The same holds for a line that tells of the character's own doing as others tell it.
+- Why: the outside account says how a thing seems to strangers; given to one of the people as what they know, it
+  would have them speak of themselves as strangers do. The first `inside` texts open the first four (WHY§1041).
+### 1038. A derived line never stands: only a character's own text is in every prompt
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0010` · refs: proposal 0009 §2.3, proposal 0010, Lore's PLAN §50, WHY§1030
+- Lore's draft: what the library gives is picked turn by turn; only a character's own text can stand before it at
+  every turn. Kalé's two standing library lines (what a Tarnished is, the old road north) became picked lines.
+- So every C11 and C14 prompt moved by that alone: block 7's "You know" opens with his trade line, then holds what
+  the turn is about. 24 of his lines changed certainty by rule (ground is fact, a calling's line rumour outside it).
+  The three pilot goldens' block 7 reads 247, 267 and 226 of 280 with nothing trimmed (before: 251, 275 and 274, with
+  2, 4 and 1 topic lines trimmed). C11 and C14 are measured again before their numbers are quoted (WHY§1042).
+- If either falls, Lore's first thing to try is one own-text standing line in his file for what a Tarnished is.
+### 1039. A tie that names one part gives that part whatever audience the part has
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#0009` · refs: knowledge.cpp, test_derive.cpp, feat/lore 86088fe
+- Lore's draft: a part's own audience says only which involvement in the whole entry it takes; a tie naming the
+  part gives it to the character with the part's audience. It lets one line be a character's to tell behind a
+  criterion of its own: Kalé's cliff path, a tie from inside to lake_country#cliff_path behind met >= 2.
+- The only deriver change of the switch; tested, and no other golden moves.
+### 1040. The unlock goldens are 5 MB: a leaner form before the roster grows
+`2026-12-05` · FACT · `#lore` `#tests` · refs: knowledge_cli_test.py, Lore's PLAN §50
+- Lore's draft: ten states by twenty-five characters, each line with its text, make 5 MB in all; one file of every
+  character's lines passed the golden reader's 4 MiB, so the command-line test's changed-criterion golden now covers
+  its two fixture characters only. A leaner form is wanted before the roster grows (Lore's, open on S14.1.j).
+### 1041. The first `inside` texts: four peoples told to their own, each saying no more than its text
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0009` · refs: review sheet I1, proposal 0009 §2.3, Lore's PLAN §50, feat/lore fea2128
+- Lore's draft: fourteen `inside` texts on four peoples' entries (the living jars, the demi-humans, the road traders,
+  the misbegotten), each saying no more than its text; where the outside account says how a thing seems, the inside
+  says less. The ties kept back for Alexander, Boc and Kalé open; Hewg gains one; the poachers stay kept from
+  Alexander until his stage.
+- Own lines that said the same are retired: Alexander's `within` and Boc's `kin`, and knowledge/npcs/alexander.toml
+  with it. No C11 or C14 prompt moves by this commit, so one rerun covers everything since 64804bd.
