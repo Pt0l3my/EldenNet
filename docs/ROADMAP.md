@@ -3184,6 +3184,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     reports wait for their knowledge files. With them, the first five's base stages took NPC §3.6's ids, and Boc's
     and Alexander's now say the first meeting: Boc hiding by the road, Alexander stuck fast (WHY§976). Next: Lore's
     review of the nine, and their knowledge files.
+    Reviewed by Lore the same day on P3's sheet; its eleven rewordings are applied, the last three to Boc's and
+    Alexander's base stages, and the nine name the sheet as their review (9dd3ca0; WHY§982). With their knowledge
+    files (P3) every profile has one, sixteen NPC files, and the release lint reports nothing. Next: the second nine
+    of Lore's notes (Melina to Corhyn), in the roster's order, with their O193 values verbatim.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
@@ -3327,6 +3331,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     behind an index at the old path, together byte for byte the old file; the check's command and its exit codes are
     unchanged, and each new knowledge file adds one file and one index line (feat/lore 00d69a7, merged at c3cbcb5;
     WHY§981).
+    P3 the same day, the castle and the headland: the knowledge files of the nine drafted on 2026-12-05 (Yura to
+    Edgar), links alone, 18 to 47 units, each with its own golden file and index line; the seven older golden files
+    are unchanged and the job packs byte-identical; 16 NPC files, no KN9 report left. Lore read the nine persona files
+    field by field on P3's sheet; its eleven rewordings are applied (the Engine, 9dd3ca0). The golden's index now
+    refuses a line of any other shape (feat/lore c65f476 and fd22b9f, merged at a112ab9; WHY§981, §982).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

@@ -1004,6 +1004,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 979 | 2026-12-05 | A link whose certainty changes along a road is two segments; the first meeting is spoiler 0 in its own file | METHOD | #lore #knowledge #stages |
 | 980 | 2026-12-05 | The second nine drafts are links alone; a first meeting under another name, or above level 0, rests on the persona | METHOD | #lore #knowledge #roster |
 | 981 | 2026-12-05 | The unlock golden is one file per character, listed by an index at the old path | DECIDED | #lore #knowledge #tests #golden |
+| 982 | 2026-12-05 | A persona field read at every stage must hold at every stage; what one stage lacks or adds goes in its road | METHOD | #lore #personas #stages #review |
 
 ## Entries
 
@@ -13976,3 +13977,20 @@ WHY§883, WHY§885, S11.2.de
   each character's file by the id the content gives); an update removes only a plain name in the golden's own folder
   that the old index listed; the lines follow the knowledge files, sorted by path. Merged at c3cbcb5, the label
   renamed at 3b51805.
+- Later (2026-12-05): Lore's c65f476 goes further, as the Engine asked: an index line not of the shape
+  `@ unlock/<id>.txt`, with a persona id's characters and in order by id (another folder, `..`, an absolute path, a
+  capital, out of order, no `@`), is refused with its line number, exit 2, by check and by update, and nothing is
+  removed; the covered NPCs are sorted by id (merged with P3 at a112ab9).
+
+### 982. A persona field read at every stage must hold at every stage; what one stage lacks or adds goes in its road
+
+`2026-12-05` · METHOD · `#lore` `#personas` `#stages` `#review` · refs: docs/lore/reviews/P3-castle-and-headland.md, tracks.md §2, WHY§974, WHY§977
+
+- (Lore's, as written.) A persona field that is read at every stage must be true at every stage: reviewing Boc's new
+  base stage showed his appearance carrying a sewing roll at the one stage where his sewing things have been stolen.
+- What a single stage lacks or adds belongs in that stage's road (Boc's theft, Kenneth Haight's fort), and the
+  stage-independent fields say only what holds throughout.
+- The same reading applies to a knowledge file with no track: only what is true of the character at every step, held
+  as surely at each.
+- Applied in P3's eleven rewordings (engine 9dd3ca0); NPC §3.6's base roads of Alexander and Boc follow the shipped
+  ones, with a dated note.
