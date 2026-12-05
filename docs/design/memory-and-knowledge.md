@@ -891,7 +891,8 @@ knowledge_lines(P, open units, last3_player, npc_last, shown_last_turn, offers) 
 - **The situation (proposal 0010 §2.3; WHY§1015):** every turn, spoken or one the NPC starts, hands the selection
   its situation in the game's ids: the place row and the region key, the named ones within 20 m of the Tarnished
   (at most 4, the speaker left out), and what the speaker perceived in the last two minutes (at most 4 events of
-  augur's perceived kinds, each with its kind, subject, object and place, actors named as the store names them).
+  augur's perceived kinds, each with its kind, subject, object and place, actors named as the store names them; a
+  boss fight begun or ended adds the name id each bar shows, up to 3, and an end its outcome).
   A line prompted by an event (none in v1) carries that event as the situation's `prompt`, never repeated among the
   recent ones. The rule above does not read the situation; proposal 0010's scoring maps it to subject keys.
 

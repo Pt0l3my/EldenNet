@@ -3451,7 +3451,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - needs: e, g
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
-    WHY§1017, WHY§1018, WHY§1019
+    WHY§1017, WHY§1018, WHY§1019, WHY§1020
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3495,6 +3495,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     The trial (review sheet P6) passes: the twenty-four keep every line, 74 certainties move by rule, nothing of
     spoiler 2 or more opens. Next: the switch by groups, which waits on [belongs] in the persona schema and the race
     word `misbegotten` (the Engine session's), then each group's goldens and job packs, and block 7 measured.
+    Both built the same day (WHY§1020): `misbegotten` among [tags]' races (Hewg's persona keeps none until S1's
+    rows bear it out, Lore's condition); [belongs] a table of the persona file, read by the knowledge files' own
+    reader and handed to the deriver through the persona's knowledge file (one made for it when it has none). A
+    persona's knowledge file may no longer hold one; a character with no persona file keeps its own there. No page
+    shows it, so the Profile page shows no involvement before its stage. And Lore's (a) for the situation: a boss
+    fight begun or ended carries its bars' name ids and an end's outcome (WHY§1015). Next: Lore's switch, group by
+    group, and the scoring on the situation.
 
 ### S14.2 The roster's first batch
 

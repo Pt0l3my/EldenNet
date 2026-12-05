@@ -1042,6 +1042,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1017 | 2026-12-05 | A hidden loyalty is kept under derivation by what the character is: a tie from inside, with its stage's criterion | DECIDED | #lore #knowledge #0009 |
 | 1018 | 2026-12-05 | An audience is written from one question: who in the land knows this without being told, and how surely | METHOD | #lore #knowledge #0009 |
 | 1019 | 2026-12-05 | The twenty-four tried as derived on the third slice's rules: no line lost, 74 certainties moved by rule, 755 open lines become 3,403 | FACT | #lore #knowledge #0009 |
+| 1020 | 2026-12-05 | A persona's [belongs] lives in its persona file and reaches the deriver through its knowledge file, made for it when absent | DECIDED | #knowledge #0009 #engine |
 
 ## Entries
 
@@ -14408,6 +14409,9 @@ WHY§883, WHY§885, S11.2.de
   both; a character with no profile is left out, never named. The near list: within 20 m of the Tarnished (augur's
   witness radius), nearest first, at most 4, the speaker and the dead left out. Only subject and object for now; an
   event's own ids (a boss, a grace) can join when Lore's tables want them. v1 has no prompting event yet.
+- Later (2026-12-05): Lore's answers: the monotonic clock stays; no `item` field; a boss fight begun or ended carries
+  `bosses`, each bar's name id (up to 3, a bar with no name read left out), and an end its `outcome` in augur's word
+  (feat/engine 74e85a9). Lore's table from a bar to its boss stays empty until S6 verifies the ids (O48).
 
 ### 1016. `knowledge.lines` holds the whole turn, the standing lines within it; block 7's budget waits for the pick to score
 `2026-12-05` · DECIDED · `#knowledge` `#engine` `#settings` `#0010` · refs: proposal 0010 §2.2, §4, O201, PAGES §4.6.6, ARCH §11.5
@@ -14440,3 +14444,15 @@ WHY§883, WHY§885, S11.2.de
   tell it" parts are ties from inside; nothing of spoiler 2 or more opens. Open lines at the last state: 755 by hand,
   3,403 derived (three to sixfold each). No prompt grows, but the pick chooses among more lines, so the C11 and C14
   packs move when a group switches and block 7 wants measuring then. Drafted by the Lore session.
+
+### 1020. A persona's [belongs] lives in its persona file and reaches the deriver through its knowledge file, made for it when absent
+`2026-12-05` · DECIDED · `#knowledge` `#0009` `#engine` · refs: proposal 0009 §2.1 and §5, NPC §3.1, feat/engine a074a39
+- The owner put [belongs] in "their profile", so it is a table of the persona file, read by one reader shared with the
+  knowledge files (`belongs_read.hpp`). Knowledge::build hands it to the persona's knowledge file, the deriver's one
+  input, or to a file made for it under the persona file's name, with the persona's provenance (KN10 reads it).
+- One home: a persona's knowledge file may not hold a [belongs] (an error, not a fallback), and beside its persona's it
+  links nothing by hand. A character with no persona file (a KnowledgeSubject) keeps it in its knowledge file.
+- Every check names the file that gives it (`Belongs::file`): the build's checks, a derived segment's compiled criteria
+  and the lint's findings on derived units, which otherwise named the knowledge file at the persona file's line.
+- Code only: `resolved()` is a list of named fields and no page reads it, so no involvement shows before its stage. The
+  persona's hash covers it, so a change of [belongs] marks a player's layer as made on an older file, as `tags` does.

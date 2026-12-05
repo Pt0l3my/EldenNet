@@ -563,7 +563,8 @@ base-game roster by EldenNet v1.0).
 - **Data.** Reads `named`, `named/<id>`, `kinds`. Writes `settings.set` (shortcut rows).
 - **Rules.** A general profile holds first-meeting knowledge only (G8): its bio's `public.summary`, `public.role` and
   `subjects` (EldenNet O46); never a stage, fate, later form, reveal, quest step or relation the story discloses later,
-  nor a road, gist, private field, tie, forbid list, beckon, knowledge entry or quest track (SP1). Every named boss and
+  nor a road, gist, private field, tie, `[belongs]` membership or involvement (proposal 0009), forbid list, beckon,
+  knowledge entry or quest track (SP1). Every named boss and
   every named invader with a shipped bio is in the roster from the start, by its first-meeting name (for a boss the game
   never shows calm before its fight, the name its bar shows), read from the player's install; its general profile says
   only what a first meeting shows: for such a boss, which has the seen fields only and never converses (EldenNet O46;
