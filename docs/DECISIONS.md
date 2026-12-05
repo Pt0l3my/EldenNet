@@ -4090,7 +4090,8 @@ names would be a line nobody reviewed for that character (O86). Nothing is built
 ## O198
 
 **How does a region's own ground at spoiler 1 open for a Tarnished standing in that region without the progress
-its criterion asks for?** · *Open since 2026-12-05 (asked by the Lore session, which puts it to the owner)*
+its criterion asks for?** · *Open since 2026-12-05 (asked by the Lore session, which puts it to the owner) ·
+Decided by the owner 2026-12-05, as recommended*
 
 **Question.** The library's level-1 ground about a region opens on `runes >= 1` (or `>= 2`), a stand-in for "the
 journey is under way", written as that region is told of from the grassland. But a Tarnished can stand in the lake
@@ -4113,5 +4114,14 @@ cached prefix, so the rule against `region()` in a `self` segment stays as it is
 the academy and the castle on the grassland are regions of their own, so a lake-country line does not open inside
 the academy. Meanwhile Lore writes the lake country's ground with today's criteria; a criterion can be added to an
 entry later without touching its text.
+
+**Owner's words.** "go with b" (to the Lore session, 2026-12-05, on reading the three options with (b) recommended;
+relayed by it).
+**Outcome.** (b). A `places.<key>.*` entry in the library may name its own region, `region('<key>')`, as one more
+criterion, and only that key, a region of regions.toml; every other library entry and every `self` segment still
+refuses `region()`, and the evaluator is unchanged. The rule is for places alone: entries outside `places` keep
+their progress criteria. The Lore session builds the parse rule with its lint and tests on its own branch, at its
+offer, and adds the criterion to the region entries at level 1 in the same change (B11's, B16's and B17's `places`
+entries), with the unlock golden; the Engine session reviews and merges it.
 
 **Follows from.** O86 (positive grounding); proposal 0006 §4.4; MEM §5.1 (the levels); WHY§984.

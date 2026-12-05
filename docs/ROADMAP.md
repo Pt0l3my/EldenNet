@@ -3354,6 +3354,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     104 entries in 64 files; no NPC file links them, so neither the unlock golden nor the job packs move (feat/lore
     fbeb633, merged at 3c26bae; WHY§986). Two more knowledge files drafted (Gowry, Millicent): seventeen in all wait
     for their profiles.
+    O198 decided the same day, (b) as recommended (WHY§984, Later line): a `places.<key>.*` entry may also open on
+    `region('<key>')`, its own region alone. Next: the Lore session's parse rule, lint and tests with the criterion
+    on the level-1 region entries and the unlock golden, in one change for the Engine to review and merge.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

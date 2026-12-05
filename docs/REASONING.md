@@ -14020,6 +14020,9 @@ WHY§883, WHY§885, S11.2.de
   only progress criteria for it, so it stays shut for a Tarnished who stands in the region without that progress.
   Safe, and thin. The question of a region criterion in the library is open (O198). Until it is answered, B16 keeps
   `runes >= 1`; a criterion can be added to an entry without touching its text.
+- Later (2026-12-05): O198 is decided, (b), in the owner's words "go with b": a `places.<key>.*` entry may name its own
+  region as one more criterion, and only that key. The Lore session builds the parse rule and adds the criterion to
+  the region entries at level 1 in one change; entries outside `places` keep their progress criteria.
 
 ### 985. Six drafts for the lake: no theft or hidden errand in first-meeting values; a blind character's file is hearsay
 
