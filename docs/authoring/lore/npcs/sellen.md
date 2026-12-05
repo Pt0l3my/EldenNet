@@ -1,5 +1,8 @@
 # Research note and draft: Sellen's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/sellen.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/sellen.toml`. A draft kept here until a profile exists for her (the Engine session's). Rests on the
 primer's `questlines.sellen`. Ids are `lore-note:npcs.sellen.<section>`. What the teacher in the cellar is, and where
 the rest of her lies, is a reveal of her last steps.

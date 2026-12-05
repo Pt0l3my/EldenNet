@@ -1,5 +1,8 @@
 # Research note and draft: Enia's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/enia.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/enia.toml`. A draft kept here until a profile exists for her (the Engine session's). Rests on the
 primer's `questlines.enia`. Ids are `lore-note:npcs.enia.<section>`. She is met only by a Tarnished who holds a Great
 Rune, so her first meeting stands at the library's level 1 already.

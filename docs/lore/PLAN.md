@@ -1095,3 +1095,19 @@ feeds it. Fixtures and goldens already exercise it.
 **Next:** the owner's new direction (2026-12-05): what a character knows is to be built by rule from its profile
 (home, faction, people, quests, ties) instead of link by link. A deriver is prototyped and measured against the
 sixteen hand-made files first; then a proposal, with the design choices for the owner.
+
+## 45. The second nine reviewed and landed; proposal 0009 (2026-12-05)
+
+**P5** (`docs/lore/reviews/P5-the-second-nine.md`): the Engine session drafted the second nine's profiles from the
+notes (Melina, the witch at the church, D, Sellen, Fia, Hewg, Enia, Gideon Ofnir, the scribe). Read field by field:
+seven pass as written, and two take one rewording each (a stir of Fia's that leaned towards her hidden cause; a
+second `seeks` of Gideon Ofnir's that no note holds). Their nine knowledge files landed from the drafts, links
+alone, each with its golden: twenty-five NPC files, and the release lint's nine KN9 reports are gone.
+
+**Proposal 0009** (`docs/proposals/0009-derived-knowledge.md`): the owner's direction that knowledge be built from
+what a character is. A prototype's rules give back 97% of the 519 hand links and two to three times as much beside
+them. Three questions are with the owner: where the derivation runs, what becomes of the hand links, and the cap
+of 128 linked units. Until they are decided the hand method stands, as the nine above show.
+
+**Next:** the owner's answers on 0009, then its two slices; the lake's six and the rot country's two when their
+profiles are drafted.

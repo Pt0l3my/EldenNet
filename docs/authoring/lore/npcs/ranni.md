@@ -1,5 +1,8 @@
 # Research note and draft: Ranni's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/ranni.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/ranni.toml`. A draft kept here until a profile exists for her (the Engine session's). Rests on the
 primer's `questlines.ranni`. Ids are `lore-note:npcs.ranni.<section>`. She is first met under another name, as a witch
 with a gift, and the persona's first-meeting fields are that witch's. Her own name is held back (WHY§945) and who she is
