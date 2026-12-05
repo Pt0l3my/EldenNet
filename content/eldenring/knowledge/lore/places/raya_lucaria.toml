@@ -1,0 +1,18 @@
+# The library: places / raya_lucaria (proposal 0006 §3; B11, the lands further on). Our own words, written from the
+# research note docs/authoring/lore/places/raya_lucaria.md and never from the game's text. Places are named as the map
+# names them (O191). The academy from outside its gates, at spoiler 0: its name and its seal. Who sits within is
+# figures/carian's. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.places.raya_lucaria.academy"
+when    = ["true"]
+spoiler = 0
+topics  = ["raya lucaria", "academy gate", "sealed gates", "glintstone key"]
+see     = ["lore.places.liurnia.lake_country", "lore.peoples.sorcerers.academy_folk"]
+src     = ["lore-note:places.raya_lucaria.academy"]
+lexicon = ["Raya", "Lucaria"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the academy's key."

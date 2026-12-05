@@ -1,0 +1,25 @@
+# The library: places / leyndell (proposal 0006 §3; B11, the lands further on). Our own words, written from the research
+# note docs/authoring/lore/places/leyndell.md and never from the game's text. Places are named as the map names them
+# (O191). The capital as it is seen from outside its walls. Everything here is spoiler 1 and waits until the journey is
+# under way (one Great Rune held); who keeps it is spoiler 2 and is not here, and what its gates ask is
+# powers/ring_and_runes'. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.places.leyndell.capital"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["leyndell", "royal capital", "the capital"]
+see     = ["lore.places.altus.plateau", "lore.powers.ring_and_runes.ring", "lore.powers.erdtree.tree"]
+src     = ["lore-note:places.leyndell.capital"]
+lexicon = ["Leyndell", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls."
+
+  [[entry.part]]
+  id      = "dragon"
+  topics  = ["stone dragon", "dead dragon"]
+  text    = "A great dead dragon, grey as stone, lies across Leyndell's roofs."

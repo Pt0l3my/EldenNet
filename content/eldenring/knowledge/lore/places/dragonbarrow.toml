@@ -1,0 +1,19 @@
+# The library: places / dragonbarrow (proposal 0006 §3; B11, the lands further on). Our own words, written from the
+# research note docs/authoring/lore/places/dragonbarrow.md and never from the game's text. Places are named as the map
+# names them (O191). Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held).
+# Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.places.dragonbarrow.heights"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["dragonbarrow", "dragon country"]
+see     = ["lore.places.caelid.rot_country", "lore.beasts.dragons.dragons"]
+src     = ["lore-note:places.dragonbarrow.heights"]
+lexicon = ["Dragonbarrow"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "Dragonbarrow is the high country in the north of Caelid, where dragons gather."

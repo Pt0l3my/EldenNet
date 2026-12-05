@@ -1,0 +1,83 @@
+# The library: figures / golden_lineage (proposal 0006 §3; B10, the queen's house by name). Our own words, written from
+# the research note docs/authoring/lore/figures/golden_lineage.md and never from the game's text. What others hold of
+# the queen and of her first line, by plain name (O196): a title is the data's and the speaker's. The queen's name and
+# the castle's lord's are spoiler 0, as the game gives both in its first minutes; the first lord and the first of the
+# dead are spoiler 1 and wait until the journey is under way (one Great Rune held). No entry is `about` a profile yet:
+# none of these is a persona or a character of the content. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.figures.golden_lineage.marika"
+when    = ["true"]
+spoiler = 0
+topics  = ["marika", "the queen", "queen marika"]
+see     = ["lore.powers.ring_and_runes.ring", "lore.history.shattering.war"]
+src     = ["lore-note:figures.golden_lineage.marika"]
+lexicon = ["Marika"]
+content = "base"
+drafted = "assisted"
+review  = "B10-the-queens-house"
+text    = "Marika is the name of the queen who bore the Elden Ring."
+
+  [[entry.part]]
+  id      = "children"
+  topics  = ["demigod", "queen's children"]
+  text    = "Marika's children are called demigods."
+
+  [[entry.part]]
+  id      = "churches"
+  topics  = ["church of marika", "churches of marika"]
+  text    = "Churches across the land are named for Marika."
+
+# The lord of the castle on the cliffs, before and after the news of his fall: a reader gets the later version only
+# when it has that news. The name alone at first; what he holds and how he came there are not here.
+[[entry]]
+id      = "lore.figures.golden_lineage.godrick"
+when    = ["true"]
+spoiler = 0
+topics  = ["godrick", "lord of stormveil", "lord of the castle"]
+see     = ["lore.places.limgrave.castle"]
+src     = ["lore-note:figures.golden_lineage.godrick"]
+lexicon = ["Godrick", "Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B10-the-queens-house"
+
+  [[entry.part]]
+  id      = "lord"
+  topics  = ["godrick"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The lord of Stormveil Castle is named Godrick, and is counted among the demigods."
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    spoiler = 1
+    text    = "Godrick, the demigod who was lord of Stormveil Castle, is dead."
+
+# Tells where the Tarnished come from by name, so it waits until the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.figures.golden_lineage.godfrey"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["godfrey", "first elden lord", "first lord"]
+see     = ["lore.powers.grace.tarnished"]
+src     = ["lore-note:figures.golden_lineage.godfrey"]
+lexicon = ["Godfrey", "Lord"]
+content = "base"
+drafted = "assisted"
+review  = "B10-the-queens-house"
+text    = "Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come of them."
+
+# The first death among the demigods, by name, so it waits until the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.figures.golden_lineage.godwyn"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["godwyn", "black knives", "first to die"]
+see     = ["lore.history.shattering.war"]
+src     = ["lore-note:figures.golden_lineage.godwyn"]
+lexicon = ["Godwyn", "Night", "Black", "Knives"]
+content = "base"
+drafted = "assisted"
+review  = "B10-the-queens-house"
+text    = "Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives."
