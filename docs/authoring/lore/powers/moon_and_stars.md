@@ -16,3 +16,7 @@ For `knowledge/lore/powers/moon_and_stars.toml` (B9). Rests on the primer's `pow
   does (level 2); whose the dark moon is (level 3).
 - **Test questions:** who holds the stars; what happens if the stars move.
 - **Lexicon:** none.
+
+**Later (2026-12-05, B10).** `stilled` has a second version for a reader with the news of the general's fall: the
+stars stood still while he lived, and move again now he is dead. Without it a character who links both this line and
+the general's entry would hold the stars still and the general dead at once. Nobody links the line yet.

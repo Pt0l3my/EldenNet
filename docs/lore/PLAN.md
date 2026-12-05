@@ -746,3 +746,24 @@ resolve against the library as it stands (24, 26, 29 and 29 units). Three things
   and Varré have none until their tracks exist.
 
 Each draft lands when its persona file does (the Engine session's, after O193), with a sheet of its own.
+
+## 28. B10: the queen's house, by name (2026-12-05)
+
+The first batch of `figures`, now that names are free to use (O196): the queen, the castle's lord, the first lord,
+the first of the dead, the general of the east and the queen of the lake's academy, each by plain name, and the battle
+in the east with its two names. Seven entries, eleven units, spoiler 0 and 1; fifty-nine entries in all. Reviewed by
+Lore (O194) on `docs/lore/reviews/B10-the-queens-house.md`.
+
+- **Names by level.** Marika and Godrick at level 0 (the game gives both at once); the rest at level 1. Names that
+  are part of a reveal, or have nothing to say below level 2, are held back and come with their stages. The sheet
+  tells the owner of the one judgement (Godrick's name at 0).
+- **Three figures carry their news:** a line before and a line after the fall, read by the world stage's criterion.
+  B9's line of the stilled stars gained the same.
+- **Kalé** links seven of the eleven (121 of 128). The queen's lines rank at 30, below the lines of any talk of
+  queens. Eleven job-pack items gain a line and none loses one.
+- **No title in the data for a figure yet.** Lines use the plain name. A title field for figures, like the
+  personas', is the Engine session's to decide; `about` waits for the roster to hold these as characters.
+
+**Next:** the rest of `figures` and `history` at levels 0 and 1 as each name's stage allows; the four drafted
+knowledge files when their personas land.
+
