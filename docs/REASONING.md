@@ -957,6 +957,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 932 | 2026-12-04 | A WOFF2 with every table under the null transform passes Chromium's sanitiser; a wasm subsetter needs no tool | METHOD | #graceui #fonts |
 | 933 | 2026-12-04 | Alt+Tab with the menu open runs the close routine though the menu stays open: focus_lost is the clean sign | FACT | #graceui #input #spike |
 | 934 | 2026-12-04 | O196 built: a persona's title apart from its name, block 2's name less a trailing title, KN8 knows the names | FACT | #persona #prompt #knowledge |
+| 935 | 2026-12-04 | Under Wine and Proton a cursor read on the present thread costs 0.3 to 1.2 ms: read it where input is granted | FACT | #graceui #input #wine #budget |
 
 ## Entries
 
@@ -13340,3 +13341,16 @@ WHY§883, WHY§885, S11.2.de
   to the public lexicon; titles are not known words. Boc's persona is an unbound draft (no NpcParam row), and the
   dashboard's Named NPCs lists him, without his title: the pages' persona row has no field for it yet.
 - Built on wip/names (a5ddced, db3612d), merged into feat/engine at a1ad707.
+
+### 935. Under Wine and Proton a cursor read on the present thread costs 0.3 to 1.2 ms: read it where input is granted
+
+`2026-12-04` · FACT · `#graceui` `#input` `#wine` `#budget` · refs: GraceUI D343, D342, D232; S11.2.dk, S11.2.dm
+
+- GraceUI's menu_opening check (D342) read the first frames after F5 at 1.4 to 1.7 ms under Wine, over the 1.2 ms
+  budget, while later frames cost 0.1 to 0.2 ms. The cost was GraceUI's own, not the harness's: at a new holder of the
+  mouse the present thread called GetCursorPos and ScreenToClient to start the pointer there (D232), and under Wine
+  each is a round trip to its server, 0.3 to 1.2 ms. Proton, on a Steam Deck and on Linux, is Wine.
+- GraceUI 0.2.122 (D343) reads the cursor on the thread that asks for input, just after the grant, and the holder's
+  first frame uses that reading; the worst opening frame then reads 0.28 to 0.86 ms under Wine.
+- Rule for EldenNet's own present-thread work too: no call into the system that Wine serves by a round trip (cursor,
+  window or focus queries) inside a frame; read it where the event happens and hand the value over.

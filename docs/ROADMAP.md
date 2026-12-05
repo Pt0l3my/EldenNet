@@ -2456,6 +2456,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     files (241 KiB, web/assets/) before it first draws; until then it drew in system fonts (WHY§931, §932). For
     EldenNet: pages unchanged; if the launcher compiles the web app in (G29's memory-file route), it carries every file
     of web/dist/, the faces among them.
+
+- dm The cursor read where input is granted, not in the holder's first frame (GraceUI 0.2.122) [done]
+  - refs: GraceUI:D343
+  - gives: GraceUI's D343 (eldennet-changes §149): dk's menu_opening over budget was GraceUI's own cost. At a new holder
+    of the mouse the present thread called GetCursorPos and ScreenToClient, each a round trip to Wine's server (0.3 to
+    1.2 ms; Proton is Wine). The thread that asks for input now reads the cursor just after its grant; the worst opening
+    frame reads 0.28 to 0.86 ms under Wine (WHY§935). For EldenNet: nothing to change; a request_input made on
+    EldenNet's own thread makes the two calls there. The next spikes repack carries 0.2.122's test build and
+    grace-spike.dll in place of dk's, with the README unchanged.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
