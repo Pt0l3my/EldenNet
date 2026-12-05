@@ -857,3 +857,38 @@ there), copied and then judged line by line. Should a region's files later prove
 alike in every respect, the remedy to propose is a named list that a segment links by name, the certainty staying
 the segment's; never a set that arrives unlinked. The question goes to the owner through the Engine session.
 
+**Later (2026-12-05).** With the nine drafts of part 34 the count is fifteen files and 66 entries linked: two
+entries are in every file (the castle on the cliffs, what a Tarnished is) and six in twelve or more. The finding
+stands.
+
+## 34. Nine more drafts: the storm-hill, the castle and the headland (2026-12-05)
+
+While the persona fields of O193 are being built, the next characters a player meets were drafted in
+`docs/authoring/lore/npcs/`, in the shape of the first four: Yura, Roderika, Gostoc, Rogier, Nepheli Loux, Kenneth
+Haight, Bernahl, Irina and Edgar. Each draft holds what our documents say of the character, the two fields and the
+tags of O193 by F1's rules (the first meeting only), the links held as fact and as rumour, what is left out and
+why, what waits for the stage track and for S6, and the draft file itself.
+
+- **Checked as real files.** In a scratch copy of the content, with stand-in profiles, the nine lint clean beside
+  the three shipped files (12 NPC files, no error or warning). They link 18 to 45 units each.
+- **Links only.** None has a line of its own yet: with no stage track, a line must be true of the character at
+  every step and held as surely at each, and nearly everything these nine would say of themselves is a step's.
+  For the same reason a link whose certainty changes along the road waits (the hold is hearsay to Roderika in her
+  shack and her home later).
+- **Kept out on purpose.** A line told of the character as others tell it (the hunters of bloody fingers for Yura);
+  a hidden loyalty's ground (the recusants for Bernahl, the yellow madness for Edgar); and, for Nepheli Loux, the
+  first lord's line, so that nothing in her prompts sets his name beside hers.
+- **Questions these raise for the Engine session:** Gostoc's faction tag (`castle_garrison` only if a tag does not
+  make him the soldiers' ally in a fight); whether the voice that later speaks through Yura, and Edgar the avenger,
+  are second profiles; `Haight` in Kenneth Haight's own lexicon.
+- **A gap found.** Two of the nine trade in the arts of battle, and the library has no entry for them: the next
+  batch's.
+
+## 35. B14: arts and signs (2026-12-05)
+
+The gap part 34 found, filled: the arts of battle (`things/crafts`), the gold signs that call a helper to one fight
+(`customs/oaths`, a new file) and the winds that lift a rider (`things/wayside`), all at spoiler 0. Three entries,
+three units; eighty-five entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B14-arts-and-signs.md`. Kalé
+takes two (127 of 128); nothing moves in the job packs. Four of the nine drafts link the new lines.
+
+From here the library grows by what the drafted files show to be missing, a few lines at a time, as these did.
