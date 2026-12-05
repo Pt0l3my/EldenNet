@@ -875,6 +875,14 @@ knowledge_lines(P, open units, last3_player, npc_last, shown_last_turn, offers) 
 - **What the NPC remembers** (§6.5's memory terms) is read once, when the conversation opens, and held to its last
   line, so the open set does not move within a talk for that reason.
 - Selection is deterministic: the same inputs give the same lines.
+- **How many (proposal 0010 §2.2; WHY§1016):** the setting `knowledge.lines` (4 to 16, 10 by default) counts the
+  whole turn: the `always` units first, then the topic lines in what is left, still at most 3 until proposal 0010's
+  scoring replaces the rule above. A low setting can leave a turn its `always` units alone, never fewer.
+- **The situation (proposal 0010 §2.3; WHY§1015):** every turn, spoken or one the NPC starts, hands the selection
+  its situation in the game's ids: the place row and the region key, the named ones within 20 m of the Tarnished
+  (at most 4, the speaker left out), and what the speaker perceived in the last two minutes (at most 4 events of
+  augur's perceived kinds, each with its kind, subject, object and place, actors named as the store names them).
+  The rule above does not read it; proposal 0010's scoring maps it to subject keys.
 
 ### 5.5 Rendering (block 7)
 
@@ -883,7 +891,8 @@ Grouped by certainty, `always` first: "You know: …" (fact), "You have heard: �
 word, "v": version}`, never its text; the memory job renders it as a `C` line, "(knew|heard|believed) text", from the
 content as it then stands. World topic offers render under the same labels; their ids, not their text, go to
 `shown_context` (§12.7). When block 7 passes its 280 tokens the topic lines go first, the last first; the `always`
-lines, the since-line and the cue are never trimmed.
+lines, the since-line and the cue are never trimmed. The 280 are about twelve library lines, so ten fit; the budget
+is measured again on the C11 and C14 packs once proposal 0010's pick scores (its §4).
 
 ### 5.6 Authoring scale and the drafting aid
 

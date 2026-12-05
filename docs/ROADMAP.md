@@ -3482,8 +3482,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     an optional later search beside the keys; put to the owner through Lore.
     The Engine session's inputs to the pick, built the same day: the turn's situation in the game's ids (the place,
     the named ones near, what the speaker perceived in the last two minutes; WHY§1015) handed with every turn, and the
-    setting `knowledge.lines` (4 to 16, 10 by default; the standing lines counted within it; WHY§1016). Next: Lore's
-    scoring on them; then block 7's budget measured again.
+    setting `knowledge.lines` (4 to 16, 10 by default; the standing lines counted within it; WHY§1016); MEM §5.4 and
+    §5.5 amended for both. Next: Lore's scoring on them; then block 7's budget measured again.
 
 ### S14.2 The roster's first batch
 
