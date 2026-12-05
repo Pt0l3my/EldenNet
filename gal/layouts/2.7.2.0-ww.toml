@@ -512,6 +512,29 @@ status = "lead"
 main_player = { off = 0x1E508, ty = "ptr", far = true, group = "world", status = "confirmed" }
 by_distance = { off = 0x1F1E8, ty = "dlvector", far = true, group = "world", status = "confirmed" }
 player_set = { off = 0x10EF8, ty = "ptr", far = true, group = "session" }
+# LEADS from the twenty-seventh round, bound for the twenty-eighth to read through this file: the pointer to the
+# list of the player's summoned spirits, and the two numbers beside it that read 1 and 1 with none out and 2 and 3
+# with the tester's two (by the look of it a count of groups, and a count of characters with the one at the
+# list's start).
+summon_list = { off = 0x10FA8, ty = "ptr", far = true, group = "world" }
+summon_groups = { off = 0x10FC8, ty = "u32", far = true, group = "world" }
+summon_count = { off = 0x10FE0, ty = "u32", far = true, group = "world" }
+
+# The list behind characters.summon_list (a lead): a character at its start in every look of the twenty-seventh
+# round, which is not yet known for what it is, and the spirits in slots of sixteen bytes from 0x140 on (two were
+# seen, at 0x140 and 0x150). Seven slots are read: with the one at the start, eight characters at most.
+[class.summons]
+copy_size = 0x1B0
+status = "lead"
+[class.summons.fields]
+head = { off = 0x0, ty = "ptr", group = "world" }
+slots = { off = 0x140, ty = "array", elem = "summon_slot", len = 7, stride = 0x10, group = "world" }
+
+[class.summon_slot]
+stride = 0x10
+status = "lead"
+[class.summon_slot.fields]
+chr = { off = 0x0, ty = "ptr", group = "world" }
 
 [class.near_entry]
 stride = 0x10
@@ -525,6 +548,11 @@ copy_size = 0x100
 status = "lead"
 [class.menus.fields]
 open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed", bits = "open_kinds" }
+# LEADS (the twenty-seventh round; Engine's names, WHY§1005): the state of the subtitle of a talk's line, and of
+# an event's line outside a talk. Each read nothing before its first use, 3 while its subtitle was shown, and 1
+# after.
+subtitle_talk = { off = 0x92, ty = "u8", group = "ui" }
+subtitle_event = { off = 0x93, ty = "u8", group = "ui" }
 
 [class.camera]
 copy_size = 0x18
@@ -542,12 +570,12 @@ fov = { off = 0x50, ty = "f32", group = "camera" }
 # The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
 # modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in
 # the field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), page 0x1
-# (a page of the main menu is up: seen on the Equipment page). Two are LEADS, named by Engine's ruling of
-# 2026-12-05 (WHY§961). line 0x20: an NPC's line is being spoken; it stood alone through two talks for as long as
-# the line was, takes no input, and did not show with an invader's warning (the twenty-fifth round's eight
-# seconds of it are not explained; WHY§918's notice is withdrawn). By the twenty-seventh round it is the
-# talk's SUBTITLE that it follows: it never stood in a talk held with the subtitles off, and it did not stand
-# for an NPC's line of an event outside a talk. The name waits for Engine's word. held 0x80000: the game holds
+# (a page of the main menu is up: seen on the Equipment page). Two are LEADS, named by Engine's rulings of
+# 2026-12-05 (WHY§961, WHY§1005). subtitle 0x20 (named line until the twenty-seventh round): it stands while a
+# talk's subtitle is shown; not with the game's subtitles off, nor for a line of an event outside a talk. It
+# stood alone through two talks for as long as each subtitle was, takes no input, and did not show with an
+# invader's warning (the twenty-fifth round's eight seconds of it are not explained; WHY§918's notice is
+# withdrawn). held 0x80000: the game holds
 # the player for a moment of its own with no page up; it has only stood with 0x4: through fades, on a grace's
 # seat, in an NPC's list after each line of a talk, and around a death. A bit this table does not name is told
 # by its number.
@@ -555,7 +583,7 @@ fov = { off = 0x50, ty = "f32", group = "camera" }
 1 = "page"
 4 = "modal"
 16 = "main"
-32 = "line"
+32 = "subtitle"
 256 = "map"
 4096 = "grace"
 32768 = "system"

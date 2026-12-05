@@ -8,144 +8,141 @@ so on), without knowing which is which. This round starts the game with EldenNet
 the game as it runs, which of those places holds which of the eleven managers EldenNet needs. Then it tries, for a few
 minutes, the way EldenNet v1 will read the game: from a thread of its own, about ten times a second.
 
-This is the twenty-seventh round. The twenty-sixth worked, with two faults of mine. The camera is now confirmed: read
-through EldenNet's own reader, it held in every look. A new bit of the menu number stood through both of your talks
-with the smith, from before you pressed Pause to the end of his words: EldenNet calls it "a line is being spoken".
-Another number in the same object held one value in both talks and nothing outside them. The spirit and the invader
-were not found: I had you summon away from the grace and travel before the invader, so each copy differed from the
-others by the place as much as by the spirit or the invader. And the list of what fitted the invader was cut short.
+This is the twenty-eighth round. The twenty-seventh worked: all twelve tasks were gathered. What it showed:
+  - The bit EldenNet called "a line is being spoken" is the SUBTITLE's. It stood while a talk's subtitle was on
+    screen, and never in the talk you held with the subtitles off, though the smith spoke aloud. Two small numbers
+    beside it say the same: one of a talk's subtitle, one of an event's (the smith's prayer).
+  - The number I took for "who is spoken to" is those small states and nothing more.
+  - Your two spirits were found: the game lists them behind one pointer of its characters manager, with two counts
+    beside it.
+  - The line's text was not placed: my copies of 256 bytes were too short for a line.
+  - The invader was not placed. It is left for a later round.
 
-This round is after these things, in this order.
-  1. Faults mended before your time: a long list of fits now keeps whole fields first; the kind numbers of the
-     characters near you are written again; the camera's counts are written task by task.
-  2. The talk. Whether the number that stood through both talks says WHO is spoken to: you talk to the smith, to a
-     second NPC, and to the smith again. Where the game keeps the line that is being spoken, and how long it is.
-     And whether "a line is being spoken" still shows with the subtitles off.
-  3. The spirit and the invader, each compared with copies taken at its own spot without it: the spot where you
-     summon, before and after; the church, from outside its door. With them, the game's other lists of characters
-     and two numbers that changed with your spirit out.
+This round is after four things, in this order.
+  1. A sign that an NPC speaks which does not hang on the subtitles: what goes with the subtitle while they are
+     on, and whether it is still there in two talks with them off.
+  2. Who is spoken to: three talks from one spot, with the smith, a second NPC and the smith again.
+  3. Your spirits, read by EldenNet's own reader through its table of places, as EldenNet v1 will read them.
+  4. The line's text: a longer read where a copy's end cut a text off.
 
-THE TASKS, which you agreed to on 5 December: about eighteen minutes in the game, with no death needed and no level.
-At the Roundtable Hold: stand near the smith for 15 seconds; talk to him for 12 seconds, leave, and stand for 10;
-the same with a second NPC there who speaks; then turn the subtitles off, talk to the smith once more for 12 seconds
-and leave. Turn the subtitles back on. Travel to any place where the spirit icon shows: stand there for 12 seconds
-with no spirit, summon one without leaving the spot and stay for 15, walk off until it vanishes, walk back to the
-same spot and stand for 12. Travel to the invader's church: stand just outside its door for 12 seconds, go in, press
-Pause once the invader can move, and stay within sight of it for 15 seconds. Quit. TWO SMALL THINGS DIFFER from what
-I asked you: leaving a conversation has 10 seconds of its own, and after each of the first two talks you stand for
-10 seconds more on the same spot, so that the round has a copy without the talk to compare. About a minute more.
+THE TASKS, which you agreed to on 5 December: about fifteen minutes in the game, with no death, no level and no
+invader. At the Roundtable Hold, find one spot from which you can talk to the smith and to the NPC near him without
+walking (turning is fine; if there is no such spot, the closest you can get). From that spot, five talks: the
+smith, the second NPC, the smith again; then turn the subtitles off and talk to the smith and to the second NPC
+once more. After each talk, stand still for 8 seconds. Then turn the subtitles back on and travel to a spot where
+the spirit icon shows: stand 12 seconds with no spirit, summon and stay 15 seconds, walk off until they vanish,
+walk back and stand 12 seconds. Quit.
 
-THE TALKS. Press Pause once the NPC is speaking. Stay in the conversation for the twelve seconds; move on to the next
-line if you like; if it ends by itself before the time is up, start it again at once. Leave when the panel says so,
-and stay where you are. The second NPC can be anyone in the Hold who speaks when you talk to them.
+THE TALKS. Each talk has TWO presses of Pause. The first, the moment the NPC starts speaking (with the subtitles
+off: the moment you hear them). Then LET EVERY LINE PLAY TO ITS END: skip nothing and choose nothing, however long
+it takes; nothing is timed. The second press, when the talk is over and you have your controls back. Press it as
+soon as you can move again, and then stand still: the eight seconds after it are the round's picture of "nobody
+speaks". If the smith's list of services opens after his words, close it, and press Pause once you can move.
 
-THE SUBTITLES. Before the third talk, turn them off in the game's settings; after it, when the panel says so, turn
-them on again. If you play with them off anyway, tell me afterwards: the first two talks are then the ones without.
+THE SPOT. Stand on the same spot for all five talks and for the stands between them. That is what lets the round
+tell WHO is spoken to from WHERE you stand: in the last round you stood in two places.
 
-THE SPIRIT'S SPOT. Choose a spot well inside the area where the icon shows, and remember it: you stand on it three
-times (before the spirit, with it, and after it has gone). A few steps off does no harm; another part of the map
-would.
+THE SUBTITLES. Turn them off before the fourth talk (the panel says when) and on again after the fifth. With them
+off, press Pause when you HEAR the NPC.
 
-THE CHURCH. Stand outside the door, where the invasion has not yet begun. If it begins before you have pressed Pause
-for "I stand outside the door", carry on with the tasks as they come and tell me afterwards.
+THE SPIRIT'S SPOT. As in the last round: a spot well inside the area where the icon shows, on which you stand three
+times (before the spirits, with them, and after they have gone).
 
-YOU ASKED, last round, whether EldenNet could read what the NPC says. This round looks for WHERE the game keeps the
-line. To find it, the round has to look through memory for text, so the NPC's words pass through EldenNet's own
-memory on your PC. Nothing of them is kept: for each place where text lies it writes the place, and for a place
-whose text changes in length (as a line does from one line to the next) how many characters long it was. No
-character of any text, no name; of the words, nothing but those lengths.
+YOU ASKED whether EldenNet could read what an NPC says. This round still looks for WHERE the game keeps the line
+and how long it is. To find it, the round looks through memory for text, so the NPC's words pass through EldenNet's
+own memory on your PC. Nothing of them is kept: for each place where text lies it writes the place, and for a place
+whose text changes in length how many characters long it was. No character of any text, no name.
 
-AFTERWARDS, in the chat: who the second NPC was, whether the NPCs' words showed on screen in the first two talks and
-not in the third, whether the spirit stood there when you pressed Pause and had gone when you came back to the spot,
-whether the invasion began only after you went in, and anything that went differently from the steps.
+AFTERWARDS, in the chat: whether you could talk to both from one spot without walking; whether you heard the NPC in
+both talks with the subtitles off; whether a list or a menu opened in any talk; whether both spirits stood there
+when you pressed Pause and had gone when you came back; and anything that went differently from the steps.
 
 If something cannot be done, do the task as far as you can and press Pause: the run still counts, and the panel says
-what it could not gather. A task that puts the game into a state gets its verdict only when your NEXT task is
-confirmed or its own waiting task ends, so a done task may stand without "Got it." for a while. A verdict, once
-shown, stays. For the spirit and the invader "Got it." means only that the copies were taken while you stood there;
-for a talk, that the copies were taken and that the round saw the talk's number or the line's bit meanwhile.
+what it could not gather. A talk gets its verdict at your second press, a stand when its time is up or at your next
+press, the spirit's spot at your next press or timed end. A verdict, once shown, stays. "Got it." for a talk means
+that the round looked through it, twice a second, and that its watch ran; for a stand, that the round took its
+looks at "nobody speaks"; for the spirit's spot, that EldenNet's reader read the list there. Not what they show.
 
 No keys are tried in this round. GraceUI is not loaded in a read round, EldenNet registers no key, and the launcher
 holds one key only, Pause. A read round starts no store either: EldenNet's memory of conversations stays off, and
 nothing is written under EldenNet's saves folder.
 
-What is read and written differently from the last round, as you agreed on 5 December:
-  - The talk's watch, four times a second from your first confirmation on: the first 256 bytes of the game's menus
-    object. It writes, task by task: the looks, those with "a line is being spoken", and those with a number at the
-    talk's place; THE NUMBER'S VALUES (a number of the game's own, eight different ones at most) with how many looks
-    each; and in how many looks the number was the same as one of the ids of a character near you (its handle, its
-    entity id or its NPC param id, which EldenNet's reader has in memory anyway). Which id, as a count; never an id
-    of a character.
-  - The search for the line's text, ONLY WHILE "a line is being spoken" stands, and stopped where it falls: the
-    menus object's first 8 KiB; the first 1 KiB behind each address in them (256 at most); and the first 256 bytes
-    behind each address in those (1,024 at most). In each it looks for text by its shape: four characters or more,
-    as the game stores them, of the Latin scripts with common punctuation, two letters among them. It writes, for
-    each place where such text lay (96 places at most): where (which pointer, which pointer behind it, the offset),
-    in how many searches, task by task; and, ONLY for a place whose text had more than one length, THE LENGTHS IN
-    CHARACTERS (eight different ones at most) and the last one in each task. For a place whose text never changed
-    in length, no length. Text as long as your character's name is passed over as if it were not there, so that
-    the name's length is never written, whatever holds it. No search begins before EldenNet's reader has counted
-    the name's letters. Text that the end of a copy cuts off is counted where it lay and gives no length. While a
-    line is spoken this takes up to 96 small reads in a step of EldenNet's own thread; the game's own threads are
-    never used.
-  - The characters manager's other lists, every two seconds from your first confirmation on: 256 bytes of the
-    manager's object, the words that follow its pointer to the set of players (a little less than the 264 I asked
-    for); 8 bytes for your character's address and the first 8 bytes of your character's object; and for each of
-    those words that holds an address of memory in use, the first 1 KiB behind it and, of up to 8 addresses that
-    stand there, the first 112 bytes each. It writes for each such word: where it lies; task by task, in how many
-    looks it led straight to something shaped as a character, how many characters were listed behind it and the
-    most at once, in how many looks yours was among them and in how many another was; of the characters THE KIND
-    NUMBER (the game's own small number for what a character is) with its sightings, task by task; and where in
-    the list their addresses stood. No address, no character's own number.
-  - Two numbers of the characters manager's object that changed with your spirit out in the last round (they lie in
-    those 256 bytes): THEIR VALUES, as 32-bit numbers, eight different ones each at most, with how many looks,
-    task by task. Where one holds an address instead, that is counted and the address is not written.
-  - The whole of the characters manager's object, 128 KiB, copied once after each of five of your confirmations:
-    the spirit's spot without a spirit, with it, and without it again; outside the church; the invader. About 640
-    KiB over the run (the last round copied it eight times). It writes WHERE a field or a bit held one value with
-    the spirit and another in both copies without it at the same spot, and one value with the invader and another
-    in the four copies before it: places only, no value.
-  - The scan by phases also tells, in the game's named objects (some fifteen) and in your character's object and its
-    parts: where a field or a bit held one value in all three talks and another in the stands; and where a whole
-    field held one value in both talks with the smith and another in the talk with the second NPC. Places only.
-  - The watch of listed fields also follows the number at the talk's place, some eight times a second: the values it
-    took (eight at most), and for each of its first 64 changes the time and the value it changed to.
-  - The camera's counts are also written task by task: in how many looks it kept its shape, lay 2 to 20 metres from
-    your character and pointed at it, and in how many the field of view had changed. No direction, no angle, no
-    position, no field of view.
-  - The kind numbers of the characters near you, each with its sightings task by task, are written again (the last
-    round's README promised them and its report left them out: my fault).
-  - Kept from the last round: the set of players, once a second; the riding number's values; the camera through
-    EldenNet's reader.
-  - Not in this round: the camera's four steps, the rest at a grace and the mount.
+What is read and written in this round, as you agreed on 5 December (your answers A, B and C):
+  - A. The follow, twice a second, from your first press of Pause until 10.5 seconds after the fifth talk's end: the
+    first 256 bytes of the game's menus object, before and after each look; the first 4 KiB of each of the game's
+    main objects that EldenNet has named (some fifteen to eighteen); the first 2 KiB of your character's object
+    and the first 1 KiB of each of its parts (up to 32). About 100 KiB a look, read-only, on EldenNet's own thread:
+    some sixty reads, about 30 thousandths of a second of that thread twice a second, never the game's own threads.
+    Each look is sorted three ways: by whether a subtitle was on screen at that moment (the two small numbers of
+    the last round); by whether one of two bits of the menu number stood (the subtitle's, and the one the smith's
+    list showed); and by your presses (inside a talk, between its two presses; or in a stand, from 2 to 7.5
+    seconds after the press that began it). A look taken while the state changed is dropped. It writes WHERE a
+    field or a single bit held one value on one side and another on the other: with a subtitle and without;
+    with one of the two bits and without; inside your talks and in your stands. And where a whole field held one
+    value in both talks with the smith and another in the talk with the second NPC, with two notes: whether the
+    two later talks agree, and whether the two values are, each for a different character near you, the same KIND
+    of id (half a handle, an entity id, an NPC param id, half an address). Those ids are EldenNet's reader's, in
+    memory, as in the last round; none is written, and no value of any field.
+    When the fourth talk begins, what went with the subtitle up to then (64 places at most) is counted on through
+    the two talks without subtitles: task by task, in how many looks each place read as it did with a subtitle,
+    as it did without, or otherwise. Counts only. That is the answer the round is after.
+  - B. The search for the line's text, as in the last round while the subtitle's bit stands, AND NOW ALSO between
+    your two presses of Pause in the two talks with the subtitles off: the menus object's first 8 KiB; the first 1
+    KiB behind each address in them (256 at most); and the first 256 bytes behind each address in those (1,024 at
+    most). In each it looks for text by its shape: four characters or more, as the game stores them, of the Latin
+    scripts with common punctuation, two letters among them. NEW: where a text ran to the end of its copy, the
+    round reads once more at that place, UP TO 2 KiB (16 such places a search at most), to learn its length; what
+    it read is dropped at once. It writes, for each place where text lay (96 places at most): where (which
+    pointer, which pointer behind it, the offset), in how many searches, task by task; how often a text there ran
+    to the end of its copy, how often the longer read was made and how often even that was cut; and, ONLY for a
+    place whose text had more than one length, THE LENGTHS IN CHARACTERS (eight different ones at most) and the
+    last one in each task. Text as long as your character's name is passed over as if it were not there, in the
+    longer read too, so that the name's length is never written. No search begins before EldenNet's reader has
+    counted the name's letters. A text that even the longer read cuts off gives no length.
+  - The talk's watch, as in the last round, four times a second from your first press on: the first 256 bytes of the
+    menus object. It writes, task by task: the looks, those with the subtitle's bit, those with a number at the
+    place beside it, THAT NUMBER'S VALUES (the small states of the subtitles, which you allowed in the last round;
+    eight different ones at most) with their looks, and in how many looks it was the same as an id of a character
+    near you (none, by the last round).
+  - C. Your spirits, by EldenNet's own reader, ONCE A SECOND (not ten times, as I asked: once is enough): from the
+    characters manager, the pointer to the list and the two counts beside it (16 bytes); the list's first 432
+    bytes; and of the character at its start and of each of the seven places after it that holds one, the first 8
+    bytes, the first 496 bytes of its object (for its kind number), 112 bytes of the holder of its parts and 128
+    bytes of the part with its position. Where a read is refused, that look ends there and is counted. It writes,
+    task by task: the looks; those with the list read, with a character at its start, and with spirits in its
+    places; the most spirits in one look; what was listed and is no character; the looks a read was refused; THE
+    TWO COUNTS' VALUES (as in the last round); THE KIND NUMBERS of the one at the start and of the spirits (the
+    game's own small numbers); and in how many looks a spirit, and the one at the start, stood within 30 metres of
+    you or further. No position, no distance, no handle, no name.
+  - The two small numbers of the subtitles, by EldenNet's reader through its table, once a second: THEIR VALUES
+    (nothing, 1 or 3 in the last round) with their looks, task by task. They are two bytes of the number above.
+  - The watch of listed fields, some eight times a second, as in the last round: the menu number and the number at
+    the talk's place with their values (eight at most) and the times of their first 64 changes; the count of
+    loading screens. Nothing of your character in this round.
+  - NOT in this round, though the last rounds had them: the survey of the characters near you; the sheet scan (NO
+    NUMBER OF YOUR CHARACTER'S SHEET IS WRITTEN IN THIS ROUND); the scan by phases and its copies of the
+    characters manager; the manager's other lists; the set of players; the camera's counts; the riding number's
+    values task by task (its values alone are still written, as since the twenty-fifth round); the second watch
+    on the clock's object and the save data's object; the invader.
 
 Kept from the last rounds, as you allowed then: what EldenNet itself costs (the megabytes its own memory holds and how
 long its reader thread was at work, by its own clock; nothing of your PC).
 
-As in the last six rounds, by your choice then: the sheet scan reads the 64 KiB from where the save data's object
-begins and the 64 KiB from where your sheet begins. It writes NUMBERS OF YOUR CHARACTER, the first 512 of each: for
-every 32-bit number from 1 to 99,999,999 there that changes rarely or never, where it lies, what it read first and
-last, in how many looks it changed, and in which of your tasks; your level, your attributes and your runes are among
-them. And for every field that only ever rose by one, where it lies, how many times, and in which tasks; no value.
-Your character's name lies in that sheet: the scan copies those bytes with the rest, recognises text by its shape, in
-any script, and writes nothing of it, only where a run of text lies and how many fields long it is. One case its shape
-cannot catch: a name of ONE SINGLE LETTER looks like a small number. If the character you load has such a name, do not
-run this round, and tell me. EldenNet's own reader takes your level and counts the letters of your name in memory, and
-writes neither the level, nor a letter, nor the count.
+EldenNet's own reader takes your level and counts the letters of your name in memory, as in every round, and writes
+neither the level, nor a letter, nor the count. One case the text search's guard cannot catch: a name of ONE SINGLE
+LETTER. If the character you load has such a name, do not run this round, and tell me.
 
 The report goes from you to me and no further: no number of your character goes into the repository, the records, a
-message to another session or any page. As before it also holds your health, your maximum health and the save's slot
-as they stood just after each task, and never where you stand.
+message to another session or any page. As before it holds your health, your maximum health and the save's slot as
+they stood just after each task, and never where you stand.
 
 The game may again end with an error code when you quit. That code is the game's own on your PC, it does not show
 every time, and we do not know what decides it. If it shows, the launcher keeps its record quietly and says nothing at
 its next start.
 
 The other reading is as before, at the same careful pace: in the background, as since the seventh round, memory near
-the event flags' own object (about 24 MiB in all at most), the flags' reader, the clock and the play time; the survey
-of the last rounds (the first 2 KiB of each of up to 48 characters near you and of your own, and 40 bytes of the part
-with each one's health, every two seconds or a little slower, to the end of the run); and the background watch on the
-clock's object and the save data's object, 512 bytes each, once a second. If the game stutters, quit it and tell us.
+the event flags' own object (about 24 MiB in all at most), the flags' reader, the clock and the play time. If the
+game stutters, quit it and tell us.
 
 It only reads. It calls nothing in the game, adds nothing to it and changes nothing in it. The panel is a window of
 the launcher's own, outside the game. Nothing in this package is for playing with yet.
@@ -157,8 +154,8 @@ alone, labelled @LABEL@.
 How long it takes
 -----------------
 
-About 26 minutes: 5 to unzip and start, 1 at the title screen, then about 18 for the tasks, and a couple to send the
-files. The panel keeps the time for you.
+About 23 minutes: 5 to unzip and start, 1 at the title screen, then about 15 for the tasks (more if the NPCs have
+much to say: nothing in a talk is timed), and a couple to send the files. The panel keeps the time for you.
 
 
 What is in it
@@ -202,7 +199,7 @@ Before you start
 The steps
 ---------
 
-1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 9)
+1. Double-click read.cmd. (Or, in a command prompt in this folder: eldennet-launcher.exe --read --read-plan 10)
 
    The first time, the launcher asks where eldenring.exe is if it cannot find it through Steam, and shows its notices.
 
@@ -212,54 +209,53 @@ The steps
 3. When the round is ready, the panel's first task turns grey. From then on follow the panel. Its tasks, in order:
 
       1. Wait at the title screen               (the round does this one itself)
-      2. Go to the Roundtable Hold              load your usual character, go to the Hold and stand near the
-                                                smith, on foot, without talking to anyone; then press Pause
-      3. Stand still, 15 s                      hands off the keyboard and the mouse
-      4. Talk to the smith                      start talking; once he is speaking, press Pause
-      5. Stay in the conversation, 12 s         let him speak; do not leave
-      6. Leave the conversation, 10 s           end the talk now, without Pause, and stay where you are
-      7. Stand still, 10 s                      on the same spot, without talking to anyone
-      8. Talk to a second NPC                   go to another NPC in the Hold who speaks, and start talking;
-                                                once they are speaking, press Pause
-      9. Stay in the conversation, 12 s
-     10. Leave the conversation, 10 s           end the talk now, without Pause, and stay where you are
-     11. Stand still, 10 s                      on the same spot, without talking to anyone
-     12. Subtitles off, then the smith          turn the subtitles off in the game's settings, go back to the
-                                                smith and start talking; once he is speaking, press Pause
-     13. Stay in the conversation, 12 s
-     14. Leave the conversation, 10 s           end the talk now, without Pause, and stand still
-     15. Go where a spirit can be called        turn the subtitles back on; travel to a place where the spirit
+      2. Find your spot in the Roundtable Hold  load your usual character; find one spot from which you can talk
+                                                to the smith and to the NPC near him without walking; stand on
+                                                it, then press Pause
+      3. Stand still, 8 s                       hands off the keyboard and the mouse
+      4. Talk to the smith                      start talking; the moment he starts speaking, press Pause
+      5. Let him finish                         let every line play to its end; when the talk is over and you
+                                                can move again, press Pause
+      6. Stand still, 8 s                       on your spot, without talking to anyone
+      7. Talk to the second NPC                 turn to the other NPC, without walking if you can; the moment
+                                                they start speaking, press Pause
+      8. Let them finish                        as 5
+      9. Stand still, 8 s
+     10. Talk to the smith again                from the same spot; the moment he starts speaking, press Pause
+     11. Let him finish                         as 5
+     12. Stand still, 8 s
+     13. Subtitles off, then the smith          turn the subtitles off in the game's settings; talk to the smith
+                                                from your spot; the moment you HEAR him speak, press Pause
+     14. Let him finish                         as 5
+     15. Stand still, 8 s
+     16. The second NPC, subtitles still off    the moment you hear them speak, press Pause
+     17. Let them finish                        as 5
+     18. Stand still, 8 s
+     19. Go where a spirit can be called        turn the subtitles back on; travel to a place where the spirit
                                                 icon shows and stand there, on foot, with no spirit out; then
                                                 press Pause
-     16. Stand still, 12 s                      on that spot
-     17. Summon a spirit                        without leaving the spot; when it stands there, press Pause
-     18. Stay on the spot, 15 s                 where you stood, with the spirit near
-     19. Walk off until it vanishes             walk away until the spirit vanishes, then back to the same
-                                                spot; when you stand on it again, press Pause
      20. Stand still, 12 s                      on that spot
-     21. Go to the invader's church             travel to the grace near it and walk up to just outside the
-                                                church's door, without going in; then press Pause
-     22. Stand still, 12 s                      outside the door
-     23. Meet the invader                       go in; when it has appeared and can move, press Pause
-     24. Stay near the invader, 15 s            fight it or keep away, but stay within sight of it
+     21. Summon your spirits                    without leaving the spot; when they stand there, press Pause
+     22. Stay on the spot, 15 s                 where you stood, with them near
+     23. Walk off until they vanish             walk away until the spirits vanish, then back to the same spot;
+                                                when you stand on it again, press Pause
+     24. Stand still, 12 s                      on that spot
      25. Quit the game
 
    Take your time over the tasks of your own: nothing is counted until you press Pause. Whatever goes wrong on the
-   way (attacked, no spirit, the invasion early), carry on with the tasks as they come and send the files whatever
+   way (a talk that will not start, no spirit), carry on with the tasks as they come and send the files whatever
    the panel says at the end. Under a done task the panel says "Got it." or "Not gathered."; for a task that put the
    game into a state, only once the next task of yours is confirmed or its own waiting task ends. When all are done,
    its foot and the console say whether the run is usable.
 
-   The waiting tasks count down and end by themselves. Three of them ask you to do something as they begin, without
-   Pause: leaving the conversation (6, 10 and 14): read them before you start. A task of yours waits until you press
-   Pause (anywhere, while the game has the keyboard) or click the panel's button, which says what it stands for. The
-   last task has no button: quitting the game ends it. The task under way is highlighted; done tasks are grey, with
-   the time they took.
+   The waiting tasks count down and end by themselves. A task of yours waits until you press Pause (anywhere, while
+   the game has the keyboard) or click the panel's button, which says what it stands for. The last task has no
+   button: quitting the game ends it. The task under way is highlighted; done tasks are grey, with the time they
+   took.
 
-   Two things matter. Press Pause only once the game is really there (standing near the smith; the NPC speaking;
-   standing on the spirit's spot; the spirit standing there; back on the spot with the spirit gone; outside the
-   door; the invader there and able to move), and after pressing it stay as you are until the waiting task that
-   follows ends: that is when the round looks.
+   Two things matter. In a talk, press Pause the moment the NPC speaks, let every line play to its end, and press
+   Pause again as soon as you can move. And after that second press, and after each press at the spirit's spot,
+   stay as you are until the waiting task that follows ends: that is when the round looks.
 
 4. Quit the game as you usually do. The console then says whether the two files passed their check, and the launcher
    ends.
@@ -312,7 +308,7 @@ What it does
     Pause goes to the launcher and not to the game meanwhile) and gives it back at the end. When you confirm a
     task of yours, or a standing or looking task's time is up, the launcher writes the moment into the small
     block of memory it shares with EldenNet, and the round reads it there. The launcher also writes there, before
-    the game starts, which list of tasks this round follows (read.cmd names it: --read-plan 9). And the round
+    the game starts, which list of tasks this round follows (read.cmd names it: --read-plan 10). And the round
     writes there, for the panel, two bits for each task that ends with a mark: whether what the task was for
     was gathered. Nothing else passes between the two.
   - From the same thread, every two seconds, the watch: it follows the way to each named manager's object and
@@ -373,23 +369,6 @@ What it does
     flag. It writes each such flag's number, whether it read as set, and whether that agrees with what the round
     saw. Before that, once, it looks through the game's code as loaded for the places the table names and checks
     them (the same reading as the round's first pass).
-  - From the same thread, from your first confirmation on, every two seconds until the game ends, the character
-    survey: it reads your character's address and the two ends of the list of characters near you from the
-    character manager (24 bytes), the list's first 48 elements (768 bytes), and of your character and each of
-    those the first 2,048 bytes of its object (less where memory ends sooner) and, through the holder of its
-    parts, its health (two reads of 8 bytes). It follows each character over the session by its address (128 at
-    most), compares what it read with what it read two seconds before, and counts. It writes, for a 32-bit number
-    that keeps still in nearly every character: where it lies, how many different values the characters hold, the
-    largest group that shares one, how many are nothing, small, an address, shaped as an area's number or as large
-    as an id, and whether yours stands alone; where eight bytes are different in every character; where one number
-    is another divided by 10,000; where a bit flipped as a character's health went to nothing, and for how many
-    living and dead characters that bit then stood the same way; and where a bit flipped while you looked around
-    and not while you stood. And for twenty-one checks of the places the earlier rounds left open (two candidates for a
-    character's type, the block it is in and two candidates for the map it belongs to, the dead bit and its two
-    rivals) it counts, for your character and for the others apart, in how many looks each held: a place reading
-    nothing, or the number the design expects of a creature of the world, or the same as another place, or the
-    same as that place reads for you, or a number shaped as a block's, or another number than at the look before;
-    or two bits reading alike. It never writes what a number held, of your character or any other.
   - EldenNet's own reader on your character, from the same thread, once a second, through the table of places for
     your game's build (gal\layouts): the address of the game's state's object and the save's slot in it (4
     bytes); from the character manager, your character's address and the two ends of the list of characters near
@@ -397,184 +376,144 @@ What it does
     its first 2,048 bytes, the first 112 bytes of the holder of its parts, the first 352 bytes of the part with
     your health and the first 128 bytes of the part with your position; of the list of characters near you the
     first 48 elements (768 bytes) with the first eight bytes of each one's object; the first 256 bytes of the
-    game's loading object and of its menus object; and, as in the last round, the first 24 bytes of the camera's
-    object and the first 88 bytes of the object it points to. About 4.3 KiB a second.
+    game's loading object and of its menus object; and, as in the last rounds, the first 24 bytes of the camera's
+    object and the first 88 bytes of the object it points to (read, and in this round not counted or written).
+    About 4.3 KiB a second.
     Every other second, as in the last round: of each of those 48 that is a character and not your own, the first
     496 bytes of its object (about 24 KiB), from which it takes the fields the table places: the handle, the
     kind, the model, the map's id, the side, the dead bit, the on-screen bit, and now the type and the block.
-    Every second, as in the last rounds: the world's clock (the first 32 bytes of its object), the play time (the
-    first 168 bytes of the save data's object) and your sheet (its first 192 bytes, for your level and for the
-    length of your name), through the table, with your focus, your stamina and the count of your deaths as in the
-    last round. Of the level, the name, the focus, the stamina and the count it writes only in how many looks each
-    was there and in how many it had changed; of the count also how often it rose by one, beside how often your
-    health fell to nothing. As in the last round, each counted for every stretch between two of your confirmations:
-    in how many looks the level was another than the look before; in how many the most of your health, of your focus
-    and of your stamina was; in how many your lock held something; in how many of those the near characters' fields
-    were read in the same look, and in how many of these one of them carried the same number; in how many looks your
-    focus and your stamina stood below their most; how often the count of loading screens rose by one, or changed
-    otherwise; and in how many looks the candidate for your ride state held something, with how many different
-    values it took; in how many looks the menu number read something; and in how many a character of another kind
-    than the commonest was near. Of the characters near, for each kind number seen (the game's own small numbers),
-    THE NUMBER and how many sightings, task by task. As in the last round: of the ride state, each VALUE it took (the
-    game's own small numbers, eight at most) and in how many looks, task by task; and the camera's counts, as said
-    below. Never the level, a most, a count, or any number of your character's sheet. It writes: how many times each
-    of these was there to be read; how long the list was, and for how many of its elements a character lay behind
-    the address and a plain distance beside it; for each stretch between two of your confirmations, in how many
-    seconds your position had moved more than a centimetre since the second before, your health read nothing, your
-    character was there, its dead bit was set, and its block was another than in the look before; in how many looks
-    the clock's minute had stepped on by one, stood, or jumped, and the play time had risen; and, as it stood just
-    after each of your confirmations and tasks: whether a save was loaded and in which slot, whether your character
-    was there, YOUR HEALTH AND YOUR MAXIMUM HEALTH, and the length of the list. Of the characters' fields it writes
-    counts only, as in the last round, with the type and the block counted the same way: how many characters had a
-    block shaped as one, how many were in your block, how many types there were and how many characters of the
-    commonest. It never writes the position itself, your block's number, or any of those numbers of other
-    characters. Where the table lacks one of these places the reader reads nothing of it and says which.
-  - The sheet scan, as in the last round, from the same thread, from your first confirmation on, every two seconds or a
-    little slower until the game ends: your character's address from the character manager (8 bytes), the sheet's
-    address from your character's object (8 bytes), then up to 64 KiB of memory from where the save data's object
-    begins and up to 64 KiB from where the sheet begins, in pieces of 16 KiB (less where memory ends sooner). It
-    compares each 32-bit field with what it read there the time before. It writes, for every field whose number is
-    between 1 and 99,999,999 at the first or the last look and changed in eight looks at most: where it lies, THE
-    NUMBER AS FIRST READ AND AS LAST READ, in how many looks it changed, and in which of your tasks. Left out and only
-    counted: a number that changed more often (a timer), half of an address, and anything that reads as text. For text
-    (two letters or more in a row, as the game stores them, in any script) it writes where the run lies and how many
-    fields it covers, never a letter; a number standing right after a text, a fraction or an id is dropped with it,
-    and so is a number of two million or more whose lower half could be a letter. It also writes whether the sheet is
-    the object the save data's own words lead to. In this round the first 512 numbers an object, from its start.
-    For every field that only ever rose by one, whatever it holds: where it lies, how many times it rose and in
-    which tasks (256 an object at most), never its value. And, just before each look at the sheet: the address of
-    the holder of your character's parts (8 bytes), the address of the part with your health (8 bytes) and that
-    part's first 512 bytes, held against six numbers of the sheet as said at the top of this file: places and
-    counts, never a value.
-  - The survey, as in the last round, at its full pace to the end: of each character near, also 40 bytes of the
-    part with its health (the health, the focus and the stamina, each with its most). It writes for how
-    many sightings the focus and the stamina read as pairs (nothing or more, and no more than their most), had a most
-    of nothing, or had changed since the sighting before: counts only. As in the last round: for three bits of a
-    character's object, in how many looks the bit was set while the character's health read nothing, for your
-    character and for the others apart; and how many of the characters near you hold a sheet of the same kind as
-    yours, of another kind, or none.
-  - The scan by phases, from the same thread, ahead of the survey and the sheet scan in the round's queue. After each
-    of your twelve confirmations and timed ends but the last, in passes that begin between 1.5 and 7 seconds after
-    it: the first 4 KiB of each named object of the game (some fifteen), the first 2 KiB of your character's object
-    and the first 1 KiB of each of its parts (up to 32). Once after each of five of them (the spirit's spot without a
-    spirit, with it and without it again; outside the church; the invader): the whole of the characters manager's
-    object, 128 KiB, in sixteen pieces of 8 KiB. The game's other main objects are not copied. For every 32-bit field
-    it keeps, a phase at a time, which bits never changed and which were ever set. It writes, for each pattern, where
-    a field or a single bit fits: one number a fit, which packs the object (by EldenNet's own number), the offset, the
-    bit, and three yes-or-no notes; for the manager's pieces also which piece. The patterns: in the manager's whole
-    object and in your character's object and its parts, one value with the spirit there and another in both copies
-    without it, and one value with the invader there and another in the four copies before it; in the named objects
-    and in your character's object and its parts, one value in all three talks and another in the stands, and a whole
-    field with one value in both talks with the smith and another in the talk with the second NPC. Never a value. A
-    pass that is still under way eleven seconds after its confirmation, or when the next one comes, ends there with
-    nothing more copied; the report counts such passes, phase by phase.
+    Every second, as in the last rounds: the world's clock (the first 32 bytes of its object), the play time (the first
+    168 bytes of the save data's object) and your sheet (its first 192 bytes, for your level and for the length of your
+    name), through the table, with your focus, your stamina and the count of your deaths as in the last round. Of the
+    level, the name, the focus, the stamina and the count it writes only in how many looks each was there and in how
+    many it had changed; of the count also how often it rose by one, beside how often your health fell to nothing. As
+    in the last round, each counted for every stretch between two of your confirmations: in how many looks the level
+    was another than the look before; in how many the most of your health, of your focus and of your stamina was; in
+    how many your lock held something; in how many of those the near characters' fields were read in the same look, and
+    in how many of these one of them carried the same number; in how many looks your focus and your stamina stood below
+    their most; how often the count of loading screens rose by one, or changed otherwise; and in how many looks the
+    candidate for your ride state held something, with how many different values it took; in how many looks the menu
+    number read something; and in how many a character of another kind than the commonest was near. Of the characters
+    near, for each kind number seen (the game's own small numbers), THE NUMBER and how many sightings, task by task. As
+    in the last rounds: of the ride state, each VALUE it took (the game's own small numbers, eight at most). New in
+    this round, through the table: the two small numbers of the subtitles (two bytes of the menus object it has read
+    anyway), each VALUE with its looks, task by task; and your spirits, as said below. Never the level, a most, a
+    count, or any number of your character's sheet. It writes: how many times each of these was there to be read; how
+    long the list was, and for how many of its elements a character lay behind the address and a plain distance beside
+    it; for each stretch between two of your confirmations, in how many seconds your position had moved more than a
+    centimetre since the second before, your health read nothing, your character was there, its dead bit was set, and
+    its block was another than in the look before; in how many looks the clock's minute had stepped on by one, stood,
+    or jumped, and the play time had risen; and, as it stood just after each of your confirmations and tasks: whether a
+    save was loaded and in which slot, whether your character was there, YOUR HEALTH AND YOUR MAXIMUM HEALTH, and the
+    length of the list. Of the characters' fields it writes counts only, as in the last round, with the type and the
+    block counted the same way: how many characters had a block shaped as one, how many were in your block, how many
+    types there were and how many characters of the commonest. It never writes the position itself, your block's
+    number, or any of those numbers of other characters. Where the table lacks one of these places the reader reads
+    nothing of it and says which.
+  - Your spirits, new in this round, in the same look of EldenNet's reader, once a second, through the table of
+    places: from the characters manager's object, the pointer to the list of the summoned and the two counts beside
+    it (8, 4 and 4 bytes); where the pointer holds an address, the list's first 432 bytes; and of the character at
+    the list's start and of each of the seven places after it that holds an address (eight characters at most):
+    its first 8 bytes, to see that it is a character; then the first 496 bytes of its object, the first 112 bytes
+    of the holder of its parts and the first 128 bytes of the part with its position. A read that is refused ends
+    that look's reading of the list; it is counted and not tried again. From them it takes each one's kind number
+    and, in memory only, where it stands, which it holds against where your character stands. It writes, task by
+    task: the looks; those in which the list was read, a character stood at its start, and spirits stood in its
+    places; the most spirits in one look; the looks in which something listed was no character, and those in
+    which a read was refused; each VALUE of the two counts (eight different ones at most) with its looks; each
+    KIND NUMBER of the one at the start and of the spirits with its sightings; and in how many looks a spirit, and
+    the one at the start, stood within 30 metres of your character or further. No position, no distance, no
+    handle, no name.
   - The watch of listed fields, as in the last round, from the same thread, at the start of its steps, from the moment
     the round is ready at the title screen. Some eight times a second: the first 176 bytes of the menus object and the
-    first 72 bytes of the loading object. Once a second, once your save is loaded: your character's address from the
-    character manager (8 bytes) and the first 2,000 bytes of your character's object. Of three 32-bit numbers of the
-    menus object (the menu number, the main menu's own state and, new in this round, the number at the talk's place)
-    it writes: in how many looks each read something and in how many it had changed, task by task; the different
-    values it took, eight at most; and for each of its first 64 changes the time, in thousandths of a second since
-    the watch's first look, and the value it changed to. Of the loading count: the same counts, the times of the
-    changes, how many were a rise by one, and no value. Of four numbers and one bit of your character's object: the
-    counts, task by task, and how many different values each took; no value and no time. And when each of your
-    confirmations came, on the same clock.
-  - The talk's watch, new in this round, from the same thread, at the start of its steps, four times a second from
+    first 72 bytes of the loading object. Of two 32-bit numbers of the menus object (the menu number and the number at
+    the talk's place, which holds the subtitles' small states) it writes: in how many looks each read something and
+    in how many it had changed, task by task; the different values it took, eight at most; and for each of its first
+    64 changes the time, in thousandths of a second since the watch's first look, and the value it changed to. Of
+    the loading count: the same counts, the times of the changes, how many were a rise by one, and no value. And
+    when each of your confirmations came, on the same clock. Nothing of your character's object in this round.
+  - The talk's watch, as in the last round, from the same thread, at the start of its steps, four times a second from
     your first confirmation on: the first 256 bytes of the menus object. From them it takes the menu number, in which
-    one bit stands while a line is being spoken (the table of places names that bit), and the number at the talk's
-    place. It writes, task by task: the looks; those with that bit; those with a number at the talk's place; each
-    VALUE of that number (eight different ones at most) with its looks; and, in the looks for which EldenNet's reader
-    had read the characters near you within the last three seconds, in how many the number (or the eight bytes there)
-    was the same as a near character's handle, as half of one, as its entity id, or as its NPC param id. Those ids
-    are handed over in memory and none is written.
-  - The search for the line's text, new in this round, from the same thread, only while that bit stands. A search
-    begins when a look finds the bit, and each of its steps first reads the 256 bytes again: where the bit is gone,
-    the search ends there. It copies the menus object's first 8 KiB; then the first 1 KiB behind each address of
-    memory in use that stands in them (256 at most; none inside the game's own code or data); then the first 256
-    bytes behind each such address in those (1,024 at most); less wherever memory ends sooner. Up to 96 copies a step
-    of EldenNet's thread, and half a second's rest after a search. In every copy it looks for text by its shape:
-    four characters or more, as the game stores them, each a letter of the Latin scripts, a digit, common
-    punctuation, a space or a line's break, two letters among them, ended as the game ends its text or by the end of
-    the copy. What it finds is counted and dropped at once: no character is kept, compared or written. Text as long
-    as your character's name (EldenNet's reader counts its letters in memory, as in every round) is passed over. No
-    search begins before EldenNet's reader has counted the name's letters; the looks at a spoken line that were held
-    back so are counted, task by task. It writes: the searches that came to their end, task by task, and those the
-    bit's end cut short; how many objects the last search read at each of the two steps; and for each place of text
-    (192 kept, the 96 seen most told, those whose length changed first): which step it lay at, the offset of the
-    pointer in the menus object and of the pointer behind it, the offset of the text, in how many searches it was
-    there, task by task, how often its length was another than the time before, and how often it ran to the end of the
-    copy (such a sighting gives no length); and ONLY where it had more than one length: THE LENGTHS, in characters,
-    eight different ones at most, and the last one in each task.
-  - The characters manager's other lists, new in this round, from the same thread, at the start of its steps, every two
-    seconds from your first confirmation on: 256 bytes of the manager's object (the 32 words that follow its pointer
-    to the set of players); 8 bytes for your character's address and the first 8 bytes of your character's object;
-    and for each of the 32 words that holds an address of memory in use outside the game's own code and data, the
-    first 1 KiB behind it (less where memory ends sooner) and, unless that is itself shaped as a character, the
-    first 112 bytes behind each of the first 8 different such addresses that stand there. Something counts as a
-    character when its first eight bytes point into the game's own code or data and its own number is something. It
-    writes: the passes, task by task, and those with no manager's object to read; for each word that ever led
-    somewhere: its place; task by task, the looks, those in which it led straight to a character, how many characters
-    were listed behind it together and the most in one look, in how many looks your character was one of them, in how
-    many another was, and how many of the others were of the same kind of object as yours; each KIND NUMBER seen
-    there and its sightings, task by task (four different numbers a word at most); and the places in the first 1 KiB
-    where such an address stood (eight at most). And of two of the 32 words (our own numbers for them: 0xD0 and 0xE8
-    bytes after the pointer to the set), each 32-bit VALUE seen, eight different ones at most, with its looks, task
-    by task; a look in which the eight bytes there hold an address is counted and the address not written. Neither
-    an address nor a character's own number.
-  - The camera, as in the last round, with no reading of its own: after each look of EldenNet's reader, once a second,
-    the round takes what the reader read at the camera's place (sixteen fractions: three directions and a position;
-    and the two fractions after them) and counts, with your character's position, which the reader has in memory
-    anyway. It writes: in how many looks the block kept its shape (three unit directions at right angles), its
-    position lay 2 to 20 metres from your character, its third direction pointed towards your character or away, its
-    second pointed up, and whether the first direction crossed with the second gives the third or its opposite; task
-    by task, in how many looks the third direction's heading had grown or shrunk, whether it went once round, in how
-    many its height had risen or fallen, whether it swung by half or more, in how many your character had moved, and
-    in how many of those the position had moved with it; in how many looks the field of view lay between 0.2 and 2.5
-    and the number after it between 1 and 4, and how often each changed; and, new in this round, task by task: the
-    looks in which it kept its shape, lay 2 to 20 metres from your character and pointed towards it, and those in
-    which the field of view had changed. Your character's position, the directions, the angles and the field of view
-    stay in memory.
-  - The set of players, as in the last round, from the same thread, at the start of its steps, once a second from your
-    first confirmation on: 16 bytes of the characters manager's object (its pointer to the set, and your character's
-    address); the first 8 bytes of your character's object, for its kind; the first 1 KiB of the set; and of each of
-    the first 8 different addresses of memory in use that stand there, the first 112 bytes of what it leads to. One of
-    those counts as a character when its first eight bytes point into the game's own code or data and its own number
-    is something. It writes: the looks, and those with no set there; task by task, how many characters the looks
-    counted together and the most in one look, in how many looks your character was one of them, in how many another
-    was, and how many of the others were of the same kind of object as yours; of the others, each KIND NUMBER seen and
-    how many sightings, task by task (eight different numbers at most); and the places in the set's first 1 KiB where
-    such an address stood (sixteen at most). Neither an address nor a character's own number.
+    one bit stands while a talk's subtitle is on screen (the table of places names that bit), and the number at the
+    talk's place. It writes, task by task: the looks; those with that bit; those with a number at the talk's place;
+    each VALUE of that number (eight different ones at most) with its looks; and, in the looks for which EldenNet's
+    reader had read the characters near you within the last three seconds, in how many the number (or the eight
+    bytes there) was the same as a near character's handle, as half of one, as its entity id, or as its NPC param
+    id. Those ids are handed over in memory and none is written.
+  - The search for the line's text, from the same thread: while that bit stands, and, new in this round, between
+    your two confirmations of each of the two talks held with the subtitles off. A search begins when a look finds
+    the bit, or finds the round inside one of those two talks, and each of its steps first reads the 256 bytes
+    again: where what began the search has ended, the search ends there. It copies the menus object's first 8
+    KiB; then the first 1 KiB behind each address of memory in use that stands in them (256 at most; none inside
+    the game's own code or data); then the first 256 bytes behind each such address in those (1,024 at most); less
+    wherever memory ends sooner. Up to 96 copies a step of EldenNet's thread, and half a second's rest after a
+    search. In every copy it looks for text by its shape: four characters or more, as the game stores them, each a
+    letter of the Latin scripts, a digit, common punctuation, a space or a line's break, two letters among them,
+    ended as the game ends its text or by the end of the copy. New in this round, the longer read: where a text
+    ran to the end of its copy, the search reads once more from that text's start, up to 2 KiB (less where memory
+    ends sooner), for 16 such texts a search at most and the rest counted; it measures the text there and wipes
+    the copy. What it finds is counted and dropped at once: no character is kept, compared or written. Text as
+    long as your character's name (EldenNet's reader counts its letters in memory, as in every round) is passed
+    over, in the longer read as well. No search begins before EldenNet's reader has counted the name's letters;
+    the looks that were held back so are counted, task by task. It writes: the searches that came to their end,
+    task by task, those that began inside a talk without subtitles, and those cut short; how many objects the last
+    search read at each of the two steps; how many longer reads were made, how many of those were cut by their own
+    end, and how many cut texts went without one; and for each place of text (192 kept, the 96 seen most told,
+    those whose length changed first): which step it lay at, the offset of the pointer in the menus object and of
+    the pointer behind it, the offset of the text, in how many searches it was there, task by task, how often its
+    length was another than the time before, how often it ran to the end of the copy, how often the longer read
+    was made there and how often that was cut too (such a sighting gives no length); and ONLY where it had more
+    than one length: THE LENGTHS, in characters, eight different ones at most, and the last one in each task.
+  - The follow, new in this round, from the same thread, at the start of its steps, twice a second from your first
+    confirmation until ten and a half seconds after your confirmation that the fifth talk is over. A look: the
+    first 256 bytes of the menus object; your character's address from the characters manager (8 bytes), the
+    address of the holder of its parts (8 bytes) and the holder's first 256 bytes; the first 4 KiB of each named
+    object of the game (the managers the round has named, and the clock's, the save data's and the game state's
+    where they are not among them), the first 2 KiB of your character's object and the first 1 KiB of each of its
+    parts (up to 32), each halved down to 64 bytes where memory ends sooner; and the menus object's 256 bytes
+    again. A look is dropped where those 256 bytes say another state after it than before, or where the reader's
+    share of the step ran out. From the 256 bytes it takes two states: whether a subtitle is on screen (either of
+    the two small numbers reads 3) and whether one of two bits of the menu number stands (the subtitle's, and the
+    one the table calls "held"). It keeps the last five looks, and sorts each one two seconds after it was taken:
+    as "with a subtitle" or "without" where the look before and the look after say the same, and only up to the
+    fourth talk's beginning; as "with a bit" or "without", the same way; as inside a talk where your confirmation
+    of its end had not come two seconds later; and as a stand from 2 to 7.5 seconds after the confirmation that
+    began one. For each of those groups and each 32-bit field it keeps which bits were always set and which ever:
+    nothing else of a look outlasts those two seconds. It writes, for each of four comparisons, where a field or
+    a single bit fits: one number a fit, which packs the object (by its place in the round's own list), the offset,
+    the bit and three yes-or-no notes, whole fields first, 2,048 a comparison at most. With a subtitle against
+    without; with a bit against without; inside the talks against the stands; and a whole field with one value
+    through each of the first three talks, the same in both with the smith and another with the second NPC, with
+    the notes: whether the two talks without subtitles agree; and which kinds of id of the characters near you
+    the two values both are, each of another character (half a handle, an entity id, an NPC param id, half an
+    address; EldenNet's reader hands those ids over in memory, 48 characters at most, and none is written). When
+    the fourth talk begins, the fits of the first comparison become a list of 64 places at most (the rest
+    counted), each with its two values in memory; from then on it counts, in every look and task by task, whether
+    each place reads as it did with a subtitle, as it did without, or otherwise. It also writes its looks, task by
+    task, those dropped, and how many fell into each group. Never a value.
   - The kinds near you: EldenNet's reader counts the characters near you by their kind number, every other second,
-    and the report holds each number seen with its sightings, task by task (the last round's report left them out).
-  - The background watch on the clock's object and the save data's object, once a second, 512 bytes each, from the
-    round's start: which run of bits stepped as minutes and as hours do and how often, and which 32-bit number kept
-    rising and at what pace: the second reading of the time of day and of the play time. Of the save data's first 512
-    bytes it also writes, as of every object it watches, in how many readings each 32-bit half changed and rose: the
-    second reading of the count of deaths.
+    and the report holds each number seen with its sightings, task by task.
   - What the round cost, at every report, as in the last round: the megabytes EldenNet's own memory holds (at the
     start, at its most, now), the time its reader thread spent at work in its steps, by EldenNet's own clock, and the
     seconds since the round began. That time runs from each step's begin to its end, so it includes any moment Windows
     gave the processor to something else meanwhile: it is never less than the processor time the reader used, an upper
     bound of its cost. The launcher does not ask Windows about the game's window in this round.
-  - What it gathered, for the panel: the round tells the launcher one of two things for each of your twelve
-    confirmations and timed ends. The load: a save was loaded and your character was there. Each of the three talks,
-    told at the next confirmation or timed end: the scan by phases copied in it, and the talk's watch saw the line's
-    bit or a number at the talk's place meanwhile. Leaving the first two talks, told when you confirm the next talk:
-    the scan copied in the stand that follows. The spirit's spot without a spirit, with it, and without it again;
-    outside the church; the invader: each told at your next confirmation or timed end: the whole of the characters
-    manager's object was copied after it. The stay near the invader, told at its end: the manager's other lists
-    were looked at meanwhile. For the spirit and the invader "Got it." says that the copies were taken, not what they
-    show. The launcher shows it under the task, and writes it into its log.
+  - What it gathered, for the panel: the round tells the launcher one of two things for each of your fourteen
+    confirmations and the one timed end. The load: a save was loaded and your character was there. Each of the
+    five talks, told at your confirmation of its end: the follow took looks in it, and the talk's watch looked
+    meanwhile. Each stand (the first on your spot, and the one after each talk), told at your next confirmation:
+    the follow sorted looks as a stand in it. The spirit's spot without a spirit, with them, and without them
+    again: EldenNet's reader read the list of the summoned there; the last also at the timed end. "Got it." says
+    that the looks were taken, not what they show. The launcher shows it under the task, and writes it into its
+    log.
   - Every two seconds it writes lodestar-found.json into %APPDATA%\EldenNet\probe, and lodestar-table.toml when
-    another manager is named. This round's report may be up to 1 MiB, and what the round is after is kept to the
-    last: if the report ever grows past that, the sheet's numbers go first (down to 64 an object: they are not
-    this round's aim), then the detail of the watched objects, the one with the most first and the clock's, the
-    save data's and the flags' last; and only when nothing else is left, half of the longest list of the scan by
-    phases' fits. Each cut is said in the report and in the log. If it cannot be written at all, the round says so
-    in its log and on the panel. The files hold only numbers (offsets, sizes, counts, the jumps' numbers named above,
-    your character's health, maximum health and save slot, and in this round the numbers of the sheet scan: your
-    level, attributes, runes and count of deaths among them) and EldenNet's own labels: no names of the game's or of
-    your character, no text, no paths, and nothing of your PC.
+    another manager is named. This round's report may be up to 1 MiB; if it ever grows past that, the detail of the
+    watched objects goes first, the one with the most first and the clock's, the save data's and the flags' last.
+    Each cut is said in the report and in the log. If it cannot be written at all, the round says so in its log and
+    on the panel. The files hold only numbers (offsets, sizes, counts, the jumps' numbers named above, your
+    character's health, maximum health and save slot, the values named in capitals above, and the lengths of
+    text) and EldenNet's own labels: no names of the game's or of your character, no text, no paths, and nothing
+    of your PC.
   - Watches the game until it ends, and keeps a short record if it ends badly: the error's code, which module it was
     in and the time, never a memory dump.
 

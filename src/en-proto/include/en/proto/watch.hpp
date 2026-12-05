@@ -39,7 +39,9 @@ inline constexpr std::uint32_t kVersion = 3;  // 2: probe_plan appended; 3: prob
 // spirit summoned, an NPC invader met). 8: the sets (one character; the camera's four steps again, a spirit summoned
 // and sent away at one grace, mounted once, two talks with an NPC, an NPC invader met). 9: the talk (one character;
 // three talks with two NPCs, the last with the subtitles off, a spirit and an NPC invader each set against a stand
-// at its own spot). The DLL takes a number it does not know for a refusal of the round, never for plan 0.
+// at its own spot). 10: the voice (one character; five talks with two NPCs from one spot, each marked where it
+// begins and where it ends, the last two with the subtitles off; a spirit summoned and sent away at one spot).
+// The DLL takes a number it does not know for a refusal of the round, never for plan 0.
 inline constexpr std::uint32_t kPlanRounds = 0;
 inline constexpr std::uint32_t kPlanSurvey = 1;
 inline constexpr std::uint32_t kPlanSheet = 2;
@@ -50,7 +52,8 @@ inline constexpr std::uint32_t kPlanMenus = 6;
 inline constexpr std::uint32_t kPlanCamera = 7;
 inline constexpr std::uint32_t kPlanSets = 8;
 inline constexpr std::uint32_t kPlanTalk = 9;
-inline constexpr std::uint32_t kPlanCount = 10;
+inline constexpr std::uint32_t kPlanVoice = 10;
+inline constexpr std::uint32_t kPlanCount = 11;
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
 inline constexpr std::uint32_t kGatherUntold = 0;  // the round has not said (or cannot tell)

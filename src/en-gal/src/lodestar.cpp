@@ -863,6 +863,7 @@ constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "addre
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
 // The scan by phases: what a target is, and the round's patterns (the twenty-second round's, in its order).
 constexpr std::array<std::string_view, 3> kPhaseTarget = {"static", "player", "part"};
+constexpr std::array<std::string_view, 4> kFollowPattern = {"subtitle", "talk_sign", "marked", "partner"};
 constexpr std::array<std::string_view, 14> kPhasePattern = {"menu_open",           "mounted",
                                                             "locked_on",           "loadings",
                                                             "place",               "mounted_elsewhere",
@@ -1032,18 +1033,33 @@ constexpr auto kKeys = std::to_array<Key>({
     AU("shaped_by"), AU("near_player_by"), AU("towards_by"), AU("fov_changes_by"),
     O("lists_seek"), AU("passes_by"), AO("other_lists"), U("word"), AU("direct_by"),
     AO("list_kinds"), AU("list_places"), AO("word_values"), U("more"), AU("addresses_by"), AO("value_kinds"),
-    O("talk"), U("talk_looks"), AU("talk_looks_by"), AU("line_by"), AU("number_by"), AO("talk_numbers"),
+    O("talk"), U("talk_looks"), AU("talk_looks_by"), AU("subtitle_by"), AU("number_by"), AO("talk_numbers"),
     U("numbers_more"), AU("near_known_by"), AU("as_handle_by"), AU("as_handle_half_by"), AU("as_entity_by"),
-    AU("as_param_by"), U("line_searches"), U("line_searches_cut"), AU("line_searches_by"), U("line_searches_held"),
-    AU("line_searches_held_by"), U("deep_objects"),
+    AU("as_param_by"), U("text_searches"), U("text_searches_cut"), AU("text_searches_by"), U("text_searches_held"),
+    AU("text_searches_held_by"), AU("text_searches_marked_by"), U("long_reads"), U("long_cut"), U("long_more"),
+    U("deep_objects"),
     AO("text_places"), U("inner"), U("length_changes"), U("to_end"), AU("length_by"), AU("lengths"),
     U("texts_more"), U("sightings_lost"),
+    // The twenty-eighth round (in game). The follow: places of fields and counts of looks, no value. `fit_rows`
+    // as the scan by phases writes them; in the partner's rows the bit's five bits say which of the near
+    // characters' ids both values were (1 a half of a handle, 2 an entity id, 4 an NPC param id, 8 a half of an
+    // address), and the note 8 that the talks with the subtitles off agree. The summoned spirits through the
+    // layout: counts by span, and the two counts' and the types' own values. The subtitles' two states by value.
+    O("follow"), U("follow_looks"), U("folded"), U("mixed"), AU("follow_looks_by"), AU("talk_sign_by"),
+    AU("marked_by"), AU("quiet_by"), AO("follow_targets"), AO("follow_patterns"), W("follow_pattern", kFollowPattern),
+    U("on_looks"), U("off_looks"), B("learned"), AO("follow_candidates"), AU("on_by"), AU("off_by"),
+    AU("other_by"), U("candidates_more"), U("near_kept"),
+    O("summons"), U("frames"), AU("frames_by"), AU("list_by"), AU("head_by"), AU("slots_by"), AU("not_chr_by"),
+    AU("refused_by"),
+    AU("near_by"), AU("far_by"), AU("head_near_by"), AU("head_far_by"),
+    AO("summon_groups"), AO("summon_counts"), AO("head_kinds"), AO("slot_kinds"),
+    AO("subtitle_talk_states"), AO("subtitle_event_states"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 28, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 29, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2402,7 +2418,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.begin_object("talk");
     w.number("talk_looks", f.looks);
     numbers(w, "talk_looks_by", f.looks_by);
-    numbers(w, "line_by", f.line_by);
+    numbers(w, "subtitle_by", f.line_by);
     numbers(w, "number_by", f.number_by);
     kinds("talk_numbers", f.numbers);
     w.number("numbers_more", f.numbers_more);
@@ -2411,11 +2427,15 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "as_handle_half_by", f.as_handle_half_by);
     numbers(w, "as_entity_by", f.as_entity_by);
     numbers(w, "as_param_by", f.as_param_by);
-    w.number("line_searches", f.searches);
-    w.number("line_searches_cut", f.searches_cut);
-    numbers(w, "line_searches_by", f.searches_by);
-    w.number("line_searches_held", f.searches_held);
-    numbers(w, "line_searches_held_by", f.searches_held_by);
+    w.number("text_searches", f.searches);
+    w.number("text_searches_cut", f.searches_cut);
+    numbers(w, "text_searches_by", f.searches_by);
+    w.number("text_searches_held", f.searches_held);
+    numbers(w, "text_searches_held_by", f.searches_held_by);
+    numbers(w, "text_searches_marked_by", f.searches_marked_by);
+    w.number("long_reads", f.long_reads);
+    w.number("long_cut", f.long_cut);
+    w.number("long_more", f.long_more);
     w.number("objects_copied", f.objects);
     w.number("deep_objects", f.deep_objects);
     w.begin_array("text_places");
@@ -2428,6 +2448,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("sightings", t.sightings);
       w.number("length_changes", t.length_changes);
       w.number("to_end", t.to_end);
+      w.number("long_reads", t.long_reads);
+      w.number("long_cut", t.long_cut);
       numbers(w, "sightings_by", t.sightings_by);
       numbers(w, "length_by", t.length_by);
       numbers(w, "lengths", t.lengths);
@@ -2438,6 +2460,90 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("sightings_lost", f.sightings_lost);
     w.end_object();
   }
+  if (found.follow) {
+    const FollowFound& f = *found.follow;
+    w.begin_object("follow");
+    w.number("follow_looks", f.looks);
+    w.number("folded", f.folded);
+    w.number("mixed", f.mixed);
+    w.number("absent", f.absent);
+    numbers(w, "follow_looks_by", f.looks_by);
+    numbers(w, "subtitle_by", f.subtitle_by);
+    numbers(w, "talk_sign_by", f.sign_by);
+    numbers(w, "marked_by", f.marked_by);
+    numbers(w, "quiet_by", f.quiet_by);
+    w.begin_array("follow_targets");
+    for (const PhaseTarget& t : f.targets) {
+      w.begin_object();
+      w.word("target_is", kPhaseTarget[std::min<std::size_t>(t.kind, kPhaseTarget.size() - 1)]);
+      w.number("id", t.id);
+      w.number("rva", t.rva);
+      w.number("part_word", t.part);
+      w.number("bytes", t.bytes);
+      w.number("copied_times", t.copies);
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("follow_patterns");
+    for (const FollowPatternFound& p : f.patterns) {
+      w.begin_object();
+      w.word("follow_pattern", kFollowPattern[std::min<std::size_t>(p.pattern, kFollowPattern.size() - 1)]);
+      w.number("on_looks", p.on_looks);
+      w.number("off_looks", p.off_looks);
+      w.number("whole_fits", p.wholes);
+      w.number("bit_fits", p.bits);
+      w.boolean("fits_cut", p.cut);
+      w.begin_array("fit_rows");
+      for (const PhaseHit& h : p.hits) {
+        const std::uint64_t notes =
+            (h.whole ? 1u : 0u) | (h.one_bit ? 2u : 0u) | (h.off_zero ? 4u : 0u) | (h.on_small ? 8u : 0u);
+        w.number((std::uint64_t{h.target} << 26) | (std::uint64_t{h.offset & 0x1FFFFu} << 9) |
+                 (std::uint64_t{h.bit & 31u} << 4) | notes);
+      }
+      w.end_array();
+      w.end_object();
+    }
+    w.end_array();
+    w.boolean("learned", f.learned);
+    w.begin_array("follow_candidates");
+    for (const FollowCandidate& c : f.candidates) {
+      w.begin_object();
+      w.number("target", c.target);
+      w.number("offset", c.offset);
+      w.number("bit_of", c.bit);
+      numbers(w, "on_by", c.on_by);
+      numbers(w, "off_by", c.off_by);
+      numbers(w, "other_by", c.other_by);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("candidates_more", f.candidates_more);
+    w.number("near_kept", f.near_kept);
+    w.end_object();
+  }
+  if (found.summons) {
+    const SummonsFound& f = *found.summons;
+    w.begin_object("summons");
+    w.number("frames", f.frames);
+    numbers(w, "frames_by", f.frames_by);
+    numbers(w, "list_by", f.list_by);
+    numbers(w, "head_by", f.head_by);
+    numbers(w, "slots_by", f.slots_by);
+    numbers(w, "most_by", f.most_by);
+    numbers(w, "not_chr_by", f.not_chr_by);
+    numbers(w, "refused_by", f.refused_by);
+    numbers(w, "near_by", f.near_by);
+    numbers(w, "far_by", f.far_by);
+    numbers(w, "head_near_by", f.head_near_by);
+    numbers(w, "head_far_by", f.head_far_by);
+    kinds("summon_groups", f.groups);
+    kinds("summon_counts", f.counts);
+    kinds("head_kinds", f.head_kinds);
+    kinds("slot_kinds", f.slot_kinds);
+    w.end_object();
+  }
+  if (!found.subtitle_talk.empty()) kinds("subtitle_talk_states", found.subtitle_talk);
+  if (!found.subtitle_event.empty()) kinds("subtitle_event_states", found.subtitle_event);
 
   if (found.cost) {
     w.begin_object("cost");

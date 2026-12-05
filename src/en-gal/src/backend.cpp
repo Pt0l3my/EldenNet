@@ -150,6 +150,13 @@ std::optional<ObjView> ErBackend::object(const GameThread& gt, Group g, Cls c, s
   // A far field (WHY§506) lies past the copy, in a large object: it is read where it is, by a copy of its own.
   for (const FieldLayout& f : layout->fields) {
     if (!read || !f.is_far) continue;
+    if (!summons_ && (&f == b_.field(Fld::SummonList) || &f == b_.field(Fld::SummonGroups) ||
+                      &f == b_.field(Fld::SummonCount))) {
+      // The leads of the summoned are read only where the caller asked (set_summons): otherwise their bytes read
+      // nothing, and no read is spent on them.
+      std::fill_n(dst.begin() + f.far_at, f.size, std::byte{0});
+      continue;
+    }
     read = reader_.copy_into(gt, g, address + f.off, dst.subspan(f.far_at, f.size), 1).has_value();
   }
   if (!read) {
@@ -1077,6 +1084,14 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
       if (const auto n = menus->integer(b_.field(Fld::OpenKinds)); n && *n >= 0 && *n <= 0xFFFF'FFFF) {
         done.open_kinds = static_cast<std::uint32_t>(*n);
       }
+      // The subtitles' two states (the twenty-eighth round), a byte each.
+      for (const auto& [field, into] : {std::pair{Fld::SubtitleTalk, &done.subtitle_talk},
+                                        std::pair{Fld::SubtitleEvent, &done.subtitle_event}}) {
+        if (b_.field(field) == nullptr) continue;
+        if (const auto n = menus->integer(b_.field(field)); n && *n >= 0 && *n <= 0xFF) {
+          *into = static_cast<std::uint32_t>(*n);
+        }
+      }
     }
   }
   if (d_.address(Item::Loading).has_value() && b_.field(Fld::LoadCounter) != nullptr) {
@@ -1187,6 +1202,84 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         }
       }
     }
+  }
+  // The player's summoned spirits (the twenty-eighth round), where the layout binds the manager's pointer to their
+  // list: the two counts, the character at the list's start and the ones in its slots, each with its type and,
+  // through its parts, where it stands. Only where the caller asked (set_summons). Every read is the guarded
+  // reader's; the list's pointer is checked before the walk; a refused read ends the look there, told as failed and
+  // not tried again; a handle is taken only where it is something, as the near list's. Nothing here is the group's
+  // fault: a lead is read or it is not.
+  if (const FieldLayout* list_ptr = b_.field(Fld::SummonList);
+      summons_ && list_ptr != nullptr && !d_.vtables(Cls::Character).empty()) {
+    WorldAlone::SummonsRead read;
+    for (const auto& [field, into] : {std::pair{Fld::SummonGroups, &read.groups}, std::pair{Fld::SummonCount, &read.count}}) {
+      if (b_.field(field) == nullptr) continue;
+      if (const auto n = chars->integer(b_.field(field)); n && *n >= 0 && *n <= 0xFFFF'FFFFLL) {
+        *into = static_cast<std::uint32_t>(*n);
+      }
+    }
+    const std::uint64_t list_at = chars->ptr(list_ptr).value_or(0);
+    const FieldLayout* const slots = b_.field(Fld::SummonSlots);
+    const FieldLayout* const slot_chr = b_.field(Fld::SummonChr);
+    const bool list_ok = list_at != 0 && list_at % 8 == 0 && b_.size_of(Cls::Summons) != 0;
+    const auto list = list_ok ? object(gt, Group::World, Cls::Summons, list_at, kSummons, nullptr, false) : std::nullopt;
+    if (list_ok && !list) read.failed = true;
+    if (list) {
+      read.list = true;
+      // The addresses first (the list's copy is not kept past the first character's).
+      std::array<std::uint64_t, WorldAlone::SummonsRead::kOnes> at{};
+      std::array<bool, WorldAlone::SummonsRead::kOnes> head{};
+      std::size_t n = 0;
+      if (const FieldLayout* h = b_.field(Fld::SummonHead)) {
+        if (const std::uint64_t v = list->ptr(h).value_or(0); v != 0) {
+          at[n] = v;
+          head[n++] = true;
+        }
+      }
+      for (std::uint32_t k = 0; slots != nullptr && slot_chr != nullptr && slots->stride >= 8 && k < slots->len; ++k) {
+        const std::size_t off = std::size_t{slots->off} + std::size_t{k} * slots->stride;
+        if (off + slots->stride > list->bytes().size()) break;
+        const ObjView slot(list->bytes().subspan(off, slots->stride));
+        const std::uint64_t v = slot.ptr(slot_chr).value_or(0);
+        if (v == 0) continue;
+        ++read.slots_set;
+        if (n < at.size()) at[n++] = v;
+      }
+      for (std::size_t k = 0; k < n && !reader_.spent(); ++k) {
+        const auto first = first_word(at[k]);
+        if (!first) {
+          read.failed = true;
+          break;
+        }
+        if (!d_.vtables(Cls::Character).contains(*first)) {
+          ++read.not_chr;
+          continue;
+        }
+        const auto c = object(gt, Group::World, Cls::Character, at[k], kChr, nullptr, false);
+        if (!c) {
+          read.failed = true;
+          break;
+        }
+        WorldAlone::SummonOne& one = read.ones[read.n++];
+        one.head = head[k];
+        if (const auto h = c->u64(handle_field); h && *h != 0) one.handle = *h;
+        if (const auto t = c->integer(type_field); t && *t >= 0 && *t <= 0xFFFF'FFFF) {
+          one.type = static_cast<std::uint32_t>(*t);
+          one.has_type = true;
+        }
+        const std::uint64_t parts_at = has_parts ? c->ptr(b_.field(Fld::ChrParts)).value_or(0) : 0;
+        const auto parts = parts_at != 0 ? object(gt, Group::World, Cls::Parts, parts_at, kParts, nullptr, false)
+                                         : std::nullopt;
+        const std::uint64_t mot_at = parts ? parts->ptr(b_.field(Fld::PartsMotion)).value_or(0) : 0;
+        if (const auto mot = mot_at != 0 ? object(gt, Group::World, Cls::Motion, mot_at, kMotion, nullptr, false)
+                                         : std::nullopt) {
+          std::array<float, 3> pos{};
+          for (std::size_t i = 0; i < 3; ++i) pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
+          if (finite3(pos)) one.pos = pos;
+        }
+      }
+    }
+    done.summons = read;
   }
   if (has_near) {
     const auto begin = chars->u64(list_field);
