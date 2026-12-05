@@ -3,36 +3,33 @@
 
 == kale_greets: kale at fresh
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads
 
 == kale_asked_of_the_castle: kale at fresh
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads
 =9      fact    lore.places.limgrave.castle
-=9      rumour  lore.places.limgrave.castle#lord
-=9      rumour  lore.places.limgrave.castle#warden
+=9      fact    lore.places.limgrave.castle#lord
+=9      fact    lore.places.limgrave.castle#warden
+=3      fact    lore.places.limgrave.roads
+=3      rumour  lore.places.limgrave.roads#dragon
 =3      fact    lore.places.limgrave.roads#lie
 =3      fact    lore.places.limgrave.roads#soldiers
-=3      rumour  lore.places.limgrave.roads#dragon
-=2      fact    lore.places.stormhill.hill
+=2      fact    lore.figures.golden_lineage.godrick#lord
+=2      rumour  lore.places.liurnia.lake_country
 
 == kale_has_heard_the_castle_fell: kale at after_godrick
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads
 =4      fact    lore.places.limgrave.castle
 =4      rumour  lore.places.limgrave.castle#lord
 =4      rumour  lore.places.limgrave.castle#warden
 =3      rumour  lore.figures.golden_lineage.godrick#lord
+=3      rumour  lore.places.stormveil.within
 =3      rumour  lore.places.stormveil.within#gate
 
 == kale_since_the_star: kale at after_radahn
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads
 =6      rumour  lore.figures.redmane.radahn#general
+=5      rumour  lore.places.caelid.redmane_castle
+=5      rumour  lore.places.caelid.redmane_castle#host
 
 == rogier_in_the_hold: rogier at after_godrick
 =9      fact    lore.places.roundtable.hold
@@ -113,5 +110,3 @@ always  fact    lore.places.limgrave.roads
 
 == kale_himself: kale at fresh
 always  fact    trade
-always  fact    lore.powers.grace.tarnished
-always  fact    lore.places.limgrave.roads

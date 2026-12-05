@@ -10,6 +10,7 @@ npc    = "alexander"
 drafted = "assisted"
 review  = "P2-four-on-the-grassland"
 
+# His people from inside: spoiler 1, as the library's own line of it is, open once the Tarnished holds a Great Rune.
 [[segment]]
 id        = "within"
 when      = ["runes >= 1"]

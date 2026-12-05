@@ -1240,14 +1240,13 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             else if (beside(e.subcategory)) offer(Certainty::Rumour, kNear, nullptr, "near");
           }
           // An involvement in a thing gives the thing itself, as fact, behind the involvement's own criteria; a part
-          // with an audience of its own says which involvement it takes.
+          // with an audience of its own says which involvement in the whole it takes, and one in that part itself
+          // takes it whatever its audience.
           const auto in_it = [&](const Member& m) {
             return m.who == Audience::Who::Tie && m.word == e.id && (m.tie->part.empty() || m.tie->part == part.id);
           };
-          if (part.known_to.empty()) {
-            for (const Member& m : members) {
-              if (in_it(m)) offer(Certainty::Fact, kTie, m.opens, "tie");
-            }
+          for (const Member& m : members) {
+            if (in_it(m) && (part.known_to.empty() || !m.tie->part.empty())) offer(Certainty::Fact, kTie, m.opens, "tie");
           }
           for (const Audience& a : audience) {
             switch (a.who) {

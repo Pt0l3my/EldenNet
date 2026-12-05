@@ -182,9 +182,11 @@ def main():
 
     # explain (proposal 0009, 2.3): a hand-made file names the segment that links a unit; a file with [belongs] names
     # the path that gave it, or the audience it does not meet.
-    code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "kale", "--unit", "lore.places.limgrave.roads")
-    need(code == 0 and "lore.places.limgrave.roads#base  linked by hand in segment roads" in out,
-         "explain, a hand-made file: exit %d (%s)" % (code, err.strip()))
+    # No shipped file is hand-made any longer (the switch, sheet P6): the fixtures' toll-warden is.
+    code, out, err = run(a.engine, "explain", "--knowledge", content, *layers(fixtures)[:-2], "--npc", "test_tollwarden",
+                         "--unit", "lore.things.test_bridge.toll_bridge")
+    need(code == 0 and "lore.things.test_bridge.toll_bridge#base  linked by hand in segment bridge" in out,
+         "explain, a hand-made file: exit %d (%s %s)" % (code, out.strip(), err.strip()))
     derived = os.path.join(a.work, "derived")
     shutil.copytree(fixtures, derived)
     with open(os.path.join(derived, "knowledge", "npcs", "test_tollwarden.toml"), "w", encoding="utf-8", newline="\n") as f:

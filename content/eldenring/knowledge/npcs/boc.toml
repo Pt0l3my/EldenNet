@@ -13,6 +13,7 @@ review  = "P1-boc"
 
 # ---- Block 7, always ----
 
+# His craft, at every state.
 [[segment]]
 id        = "craft"
 when      = ["true"]
@@ -24,6 +25,7 @@ text      = "A seamster mends and alters clothes with needle and thread."
 
 # ---- Block 7, by topic ----
 
+# His own kind, as one of them tells it.
 [[segment]]
 id        = "kin"
 when      = ["true"]
