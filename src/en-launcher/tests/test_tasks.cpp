@@ -521,3 +521,41 @@ TEST_CASE("tasks: the sets (plan 8): fifteen marks, and a timed end with a mark 
   CHECK(seconds == 169);
 }
 
+TEST_CASE("tasks: the talk (plan 9): twelve marks, three talks, and each state beside a stand at its own spot") {
+  const std::vector<Task> tasks = read_tasks(9);
+  REQUIRE(tasks.size() == 25);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0, timed_marks = 0, talks = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    const Task& t = tasks[i];
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    talks += t.title == "Stay in the conversation" ? 1 : 0;
+    if (t.kind == TaskKind::Do) {
+      CHECK_FALSE(t.button.empty());
+      CHECK(t.mark);
+      REQUIRE(i + 1 < tasks.size());
+      CHECK(tasks[i + 1].kind == TaskKind::Wait);  // a timed task of ten seconds or more follows a confirmation
+      CHECK(tasks[i + 1].seconds >= 10);
+    } else if (t.kind == TaskKind::Wait && t.mark) {
+      ++timed_marks;
+      CHECK(t.seconds >= 10);
+      if (t.title == "Leave the conversation") {
+        REQUIRE(i + 1 < tasks.size());
+        CHECK(tasks[i + 1].title == "Stand still");  // the stand after a talk is a phase of its own
+        CHECK_FALSE(tasks[i + 1].mark);
+      }
+    }
+  }
+  CHECK(marks == 12);
+  CHECK(marks <= en::proto::watch::kGatherMarks);
+  CHECK(timed_marks == 3);  // the leave after each of the first two talks, and the invader's stay
+  CHECK(talks == 3);
+  CHECK(seconds == 167);
+}
+

@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <numeric>
 #include <ostream>
 #include <string>
 
@@ -3624,6 +3625,110 @@ TEST_CASE("in game: the scan by phases copies a long object as windows, and a fi
   CHECK(text->find("\"window_at\": 16384") != std::string::npos);
 }
 
+TEST_CASE("in game: a pattern of the scan by phases is tried on a second group of targets when it names one") {
+  // Two invented objects behind two statics, in two groups; a field of each reads 5 in the middle phase of three.
+  // A pattern of the first group alone fits one of them; the same pattern with the second group named, both.
+  using Scan = lodestar::PhaseScan;
+  for (const bool both : {false, true}) {
+    FakeWorld w;
+    w.world();
+    const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+    const std::uint64_t one = w.mem.alloc(0x100), two = w.mem.alloc(0x100);
+    w.mem.put<std::uint64_t>(w.at("st_characters"), one);
+    w.mem.put<std::uint64_t>(w.at("st_menus"), two);
+    Scan::Options o;
+    o.base = w.base;
+    o.image_size = w.sys->image().size();
+    o.image = &w.sys->image();
+    o.targets.push_back(Scan::Target{Scan::kStatic, 1006, rva(w.at("st_characters")), 0, 4, 0x100, 0b111, true});
+    o.targets.push_back(Scan::Target{Scan::kStatic, 1010, rva(w.at("st_menus")), 0, 7, 0x100, 0b111, true});
+    Scan::Pattern p{Scan::kLevel, 4, 0b010, 0b101, {}};
+    if (both) p.also = 7;
+    o.patterns = {p};
+    Scan scan(o);
+    GuardedReader reader(*w.sys);
+    const auto gt = en::proto::GameThread::issue();
+    std::uint64_t now = 60'000'000;
+    for (std::uint32_t phase = 0; phase < 3; ++phase) {
+      w.mem.put<std::uint32_t>(one + 0x20, phase == 1 ? 5 : 0);
+      w.mem.put<std::uint32_t>(two + 0x40, phase == 1 ? 5 : 0);
+      scan.mark(now);
+      now += 2'000'000;
+      REQUIRE(scan.due(now));
+      for (int i = 0; i < 40 && scan.due(now); ++i) {
+        reader.begin_tick();
+        (void)scan.step(gt, reader, now);
+      }
+      now += 12'000'000;
+    }
+    const lodestar::PhaseFound f = scan.found();
+    REQUIRE(f.patterns.size() == 1);
+    CHECK(f.patterns[0].targets == (both ? 2u : 1u));
+    REQUIRE(f.patterns[0].wholes == (both ? 2u : 1u));
+    bool first = false, second = false;
+    for (std::uint32_t i = 0; i < f.patterns[0].wholes; ++i) {
+      const lodestar::PhaseHit& hit = f.patterns[0].hits[i];
+      REQUIRE(hit.target < f.targets.size());
+      first = first || (f.targets[hit.target].id == 1006 && hit.offset == 0x20);
+      second = second || (f.targets[hit.target].id == 1010 && hit.offset == 0x40);
+    }
+    CHECK(first);
+    CHECK(second == both);
+  }
+}
+
+TEST_CASE("in game: a list of fits that is cut keeps whole fields before single bits") {
+  // An invented object of 0x2000 bytes behind a static. In the middle phase of three every field's bits 0, 1 and
+  // 2 are set beside a bit that never changes (three bit fits a field, more than the list holds), and the last
+  // field alone reads another whole number: one whole field, at the object's end, behind all the bits.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint32_t size = 0x2000, last = size - 4;
+  const std::uint64_t big = w.mem.alloc(size);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), big);
+  using Scan = lodestar::PhaseScan;
+  Scan::Options o;
+  o.base = w.base;
+  o.image_size = w.sys->image().size();
+  o.image = &w.sys->image();
+  o.targets.push_back(Scan::Target{Scan::kStatic, 1006, rva(w.at("st_characters")), 0, 4, size, 0b111, true});
+  o.patterns = {Scan::Pattern{Scan::kLevel, 4, 0b010, 0b101, {}}};
+  Scan scan(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 60'000'000;
+  for (std::uint32_t phase = 0; phase < 3; ++phase) {
+    for (std::uint32_t at = 0; at < last; at += 4) {
+      // Bit 31 differs from copy to copy, so the field as a whole fits nothing; bits 0, 1 and 2 fit.
+      w.mem.put<std::uint32_t>(big + at, (phase == 1 ? 7u : 0u) | (phase == 2 ? 0x80000000u : 0u) | 0x100u);
+    }
+    w.mem.put<std::uint32_t>(big + last, phase == 1 ? 9 : 0);
+    scan.mark(now);
+    now += 2'000'000;
+    REQUIRE(scan.due(now));
+    for (int i = 0; i < 40 && scan.due(now); ++i) {
+      reader.begin_tick();
+      (void)scan.step(gt, reader, now);
+    }
+    now += 12'000'000;
+  }
+  const lodestar::PhaseFound f = scan.found();
+  REQUIRE(f.patterns.size() == 1);
+  const lodestar::PhasePatternFound& p = f.patterns[0];
+  CHECK(p.wholes == 1);
+  CHECK(p.bits > Scan::kListed);
+  CHECK(p.cut);
+  CHECK(p.hits.size() == Scan::kListed);
+  std::size_t wholes_listed = 0;
+  for (const lodestar::PhaseHit& h : p.hits) {
+    if (!h.whole) continue;
+    ++wholes_listed;
+    CHECK(h.offset == last);
+  }
+  CHECK(wholes_listed == 1);
+}
+
 TEST_CASE("in game: the search for the camera's matrix finds it by the player's position and counts what it does") {
   // An invented camera: its object points, at 0x18, at an object that holds the camera's own transform at 0x10 as
   // rows (right, up, forward, position; y up) and a field of view just after it. The camera stands five metres
@@ -3929,6 +4034,458 @@ TEST_CASE("in game: the search for where near characters are listed notes a hand
   CHECK(text->find("\"handle_seek\"") != std::string::npos);
   CHECK(text->find("\"kind_value\": 5") != std::string::npos);
   CHECK(text->find("18442521888681984291") == std::string::npos);  // no handle
+}
+
+TEST_CASE("in game: the look at the manager's other lists finds a character listed behind a word, and tells two words' values") {
+  // An invented characters manager: its pointer to the set of players at 0x2000. After it: at 0x2008 the main
+  // player's own address; at 0x2010 a pointer to a list that holds a summon's address for a while; at 0x2018 a
+  // pointer to a block of handles; at 0x2020 a small number; at 0x2028 an address inside the image; at 0x2030 and
+  // 0x2040 the two words told by their values.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t manager = w.mem.alloc(0x4000), allies = w.mem.alloc(0x400), handles = w.mem.alloc(0x400);
+  const std::uint64_t hero = w.mem.alloc(0x400), summon = w.mem.alloc(0x400), other = w.mem.alloc(0x400);
+  const std::uint64_t player_class = w.base + 0x1000, npc_class = w.base + 0x2000;
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(manager + 0x3000, hero);
+  w.mem.put<std::uint64_t>(hero, player_class);
+  w.mem.put<std::uint64_t>(hero + 0x8, 0xFFF0'0000'0000'0001ull);
+  w.mem.put<std::uint32_t>(hero + 0x68, 0);
+  w.mem.put<std::uint64_t>(summon, npc_class);
+  w.mem.put<std::uint64_t>(summon + 0x8, 0xFFF0'0000'0000'0044ull);
+  w.mem.put<std::uint32_t>(summon + 0x68, 19);
+  w.mem.put<std::uint64_t>(other, 0x1234);  // no character: its first word is no address in the image
+  w.mem.put<std::uint64_t>(manager + 0x2008, hero);
+  w.mem.put<std::uint64_t>(manager + 0x2010, allies);
+  w.mem.put<std::uint64_t>(manager + 0x2018, handles);
+  w.mem.put<std::uint64_t>(manager + 0x2020, 12);
+  w.mem.put<std::uint64_t>(manager + 0x2028, w.base + 0x3000);
+  w.mem.put<std::uint64_t>(manager + 0x2030, 3);
+  w.mem.put<std::uint64_t>(manager + 0x2040, other);
+  w.mem.put<std::uint64_t>(allies + 0x20, other);
+  w.mem.put<std::uint64_t>(handles + 0x10, 0xFFF0'0000'0000'0044ull);
+  using Seek = lodestar::ListsSeek;
+  Seek::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.first_word = 0x2008;
+  o.main_player_word = 0x3000;
+  o.value_words = {0x2030, 0x2040};
+  Seek seek(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 90'000'000;
+  const auto seconds = [&](int n) {
+    for (int s2 = 0; s2 < n * 30; ++s2) {
+      now += 33'333;
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  seconds(9);  // span 0: no summon
+  seek.mark();
+  w.mem.put<std::uint64_t>(allies + 0x18, summon);
+  w.mem.put<std::uint64_t>(manager + 0x2030, 7);
+  w.mem.put<std::uint64_t>(manager + 0x2040, 5);
+  seconds(9);  // span 1: the summon listed, and both words another value
+  w.mem.put<std::uint64_t>(allies + 0x18, 0);
+  w.mem.put<std::uint64_t>(manager + 0x2030, 3);
+  seek.mark();
+  seconds(9);
+  const lodestar::ListsFound f = seek.found();
+  CHECK(f.passes >= 12);
+  CHECK(f.absent == 0);
+  CHECK(f.passes_by[0] >= 4);
+  // Three words lead somewhere: the main player's own, the list, the handles. Not the number, the image's
+  // address or the words told by their values (the second leads to no character, and is looked at as a list).
+  const auto list = [&](std::uint32_t word) -> const lodestar::ListTold* {
+    for (const lodestar::ListTold& t : f.lists) {
+      if (t.word == word) return &t;
+    }
+    return nullptr;
+  };
+  REQUIRE(list(0x2008) != nullptr);
+  REQUIRE(list(0x2010) != nullptr);
+  REQUIRE(list(0x2018) != nullptr);
+  CHECK(list(0x2020) == nullptr);
+  CHECK(list(0x2028) == nullptr);
+  CHECK(list(0x2030) == nullptr);
+  const lodestar::ListTold& own = *list(0x2008);
+  CHECK(own.direct_by[0] == own.looks_by[0]);  // it leads straight to a character, whose parts are not followed
+  CHECK(own.entries_by[0] == 0);
+  REQUIRE(own.kinds.size() == 1);
+  CHECK(own.kinds[0].value == 0);
+  const lodestar::ListTold& held = *list(0x2010);
+  CHECK(held.looks_by[0] >= 4);
+  CHECK(held.direct_by[1] == 0);
+  CHECK(held.entries_by[0] == 0);
+  CHECK(held.most_by[1] == 1);
+  CHECK(held.others_by[1] >= 3);
+  CHECK(held.others_by[1] == held.entries_by[1]);
+  CHECK(held.self_by[1] == 0);
+  CHECK(held.same_class_by[1] == 0);  // the summon is not of the main player's class
+  CHECK(held.others_by[2] == 0);
+  REQUIRE(held.kinds.size() == 1);
+  CHECK(held.kinds[0].value == 19);
+  CHECK(held.kinds[0].sightings_by[1] == held.others_by[1]);
+  CHECK(held.places == std::vector<std::uint32_t>{0x18});
+  CHECK(list(0x2018)->entries_by[1] == 0);
+  CHECK(list(0x2018)->kinds.empty());
+  // The two words by their values: 3, then 7, then 3; an address (counted, not told), then 5.
+  REQUIRE(f.values.size() == 2);
+  const lodestar::ValueTold& a = f.values[0];
+  CHECK(a.word == 0x2030);
+  REQUIRE(a.values.size() == 2);
+  CHECK(a.values[0].value == 3);
+  CHECK(a.values[0].sightings_by[0] >= 4);
+  CHECK(a.values[0].sightings_by[1] == 0);
+  CHECK(a.values[0].sightings_by[2] >= 3);
+  CHECK(a.values[1].value == 7);
+  CHECK(a.values[1].sightings_by[1] >= 3);
+  CHECK(a.addresses_by[0] == 0);
+  const lodestar::ValueTold& b = f.values[1];
+  CHECK(b.addresses_by[0] >= 4);
+  REQUIRE(b.values.size() == 1);
+  CHECK(b.values[0].value == 5);
+  CHECK(b.values[0].sightings_by[0] == 0);
+  lodestar::Found found;
+  found.lists = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"lists_seek\"") != std::string::npos);
+  CHECK(text->find("\"word\": 8208") != std::string::npos);
+  CHECK(text->find("\"list_places\": [24]") != std::string::npos);
+  const en::gal::report::Vocabulary* vocabularies[] = {&lodestar::vocabulary()};
+  CHECK(en::gal::report::lint(*text, vocabularies).has_value());
+}
+
+TEST_CASE("in game: the talk's watch tells the number, matches it with a near character's id, and finds the line's place") {
+  using Seek = lodestar::TalkSeek;
+  // Text by its shape.
+  {
+    const auto run = [](std::u16string_view text, bool nul, bool& to_end) {
+      std::vector<std::byte> bytes((text.size() + (nul ? 1 : 0)) * 2);
+      std::memcpy(bytes.data(), text.data(), text.size() * 2);
+      return Seek::text_run(bytes, 0, to_end);
+    };
+    bool to_end = false;
+    CHECK(run(u"Hi there", true, to_end) == 8);
+    CHECK_FALSE(to_end);
+    CHECK(run(u"Hi there", false, to_end) == 8);
+    CHECK(to_end);
+    CHECK(run(u"abc", true, to_end) == 0);           // too short
+    CHECK(run(u"1234 5678", true, to_end) == 0);     // no letters
+    CHECK(run(u"café au lait", true, to_end) == 12);
+    CHECK(run(u"one\ntwo", true, to_end) == 7);
+    CHECK(run(u"ab一cd", true, to_end) == 0);    // a character of no script it knows
+    CHECK(run(u"ab\x0001" u"cd", true, to_end) == 0);
+  }
+  // An invented menus' object: the open kinds at 0x1C (0x20: a line is spoken), the talk's number at 0x90, a
+  // label of its own at 0x300, and at 0x200 (and again at 0x208) a pointer to a pane. The pane holds a label at
+  // 0x80 and at 0x40 a pointer to the line's text. At 0x210 an address inside the image, which is not followed.
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t menus = w.mem.alloc(0x2000), pane = w.mem.alloc(0x400), line = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(menus + 0x200, pane);
+  w.mem.put<std::uint64_t>(menus + 0x208, pane);
+  w.mem.put<std::uint64_t>(menus + 0x210, w.base + 0x3000);
+  w.mem.put_utf16(menus + 0x300, u"Talk");
+  w.mem.put_utf16(pane + 0x80, u"Leave");
+  w.mem.put<std::uint64_t>(pane + 0x40, line);
+  Seek::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.menus_slot = rva(w.at("st_menus"));
+  o.kinds_at = 0x1C;
+  o.line_bit = 0x20;
+  o.number_at = 0x90;
+  Seek seek(o);
+  seek.pass_over(13);  // the name's length, as the reader hands it over: no search begins without it
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  const Seek::Near nears[3] = {{0xFFF0'0000'0000'0011ull, 5000, 20000100},
+                              {0xFFF0'0000'0000'0012ull, 5001, 20000200},
+                              {0xFFF0'0000'0000'0013ull, 5002, 20000300}};
+  std::uint64_t now = 50'000'000;
+  const auto seconds = [&](int n) {
+    for (int s2 = 0; s2 < n * 30; ++s2) {
+      now += 33'333;
+      reader.begin_tick();
+      if (s2 % 30 == 0) seek.nearby(nears, now);
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  const auto say = [&](std::u16string_view text) {
+    for (std::uint64_t at = 0; at < 0x100; at += 8) w.mem.put<std::uint64_t>(line + at, 0);
+    w.mem.put_utf16(line, text);
+  };
+  seconds(3);  // span 0: nobody speaks; the text of an earlier line still lies there, and is not looked for
+  say(u"An old line nobody reads");
+  seconds(1);
+  CHECK(seek.found().searches == 0);
+  CHECK(seek.found().texts.empty());
+  seek.mark();  // span 1: the first talk, two lines, the number a near character's entity id
+  w.mem.put<std::uint32_t>(menus + 0x90, 5001);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0x24);
+  say(u"The forge is warm today.");
+  seconds(3);
+  say(u"Mind the sparks.");
+  seconds(3);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0x80004);
+  seconds(1);
+  seek.mark();  // span 2: the talk is over
+  w.mem.put<std::uint32_t>(menus + 0x90, 0);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0);
+  seconds(2);
+  seek.mark();  // span 3: the second talk, the number another one's NPC param id
+  w.mem.put<std::uint32_t>(menus + 0x90, 20000300);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0x24);
+  say(u"No rain yet, I think.");
+  seconds(3);
+  seek.mark();  // span 4: the first one again, with no text on screen
+  w.mem.put<std::uint32_t>(menus + 0x90, 5001);
+  say(u"");
+  seconds(3);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0);
+  const lodestar::TalkFound f = seek.found();
+  CHECK(f.looks_by[0] >= 14);
+  CHECK(f.line_by[0] == 0);
+  CHECK(f.number_by[0] == 0);
+  CHECK(f.line_by[1] >= 20);
+  CHECK(f.line_by[1] < f.looks_by[1]);       // the line's bit fell before the talk was over
+  CHECK(f.number_by[1] == f.looks_by[1]);
+  CHECK(f.number_by[2] == 0);
+  CHECK(f.line_by[3] == f.looks_by[3]);
+  REQUIRE(f.numbers.size() == 2);
+  CHECK(f.numbers[0].value == 5001);
+  CHECK(f.numbers[0].sightings_by[1] == f.number_by[1]);
+  CHECK(f.numbers[0].sightings_by[3] == 0);
+  CHECK(f.numbers[0].sightings_by[4] == f.number_by[4]);
+  CHECK(f.numbers[1].value == 20000300);
+  CHECK(f.numbers[1].sightings_by[3] == f.number_by[3]);
+  CHECK(f.numbers_more == 0);
+  CHECK(f.near_known_by[1] == f.number_by[1]);
+  CHECK(f.as_entity_by[1] == f.near_known_by[1]);
+  CHECK(f.as_param_by[1] == 0);
+  CHECK(f.as_param_by[3] == f.near_known_by[3]);
+  CHECK(f.as_entity_by[3] == 0);
+  CHECK(f.as_entity_by[4] == f.near_known_by[4]);
+  CHECK(std::accumulate(f.as_handle_by.begin(), f.as_handle_by.end(), 0u) == 0);
+  CHECK(std::accumulate(f.as_handle_half_by.begin(), f.as_handle_half_by.end(), 0u) == 0);
+  // The search: only while a line was spoken; the pane once, and the line's buffer behind it.
+  CHECK(f.searches >= 8);
+  CHECK(f.searches_held == 0);
+  CHECK(f.searches_by[0] == 0);
+  CHECK(f.searches_by[1] >= 4);
+  CHECK(f.searches_by[2] == 0);
+  CHECK(f.searches_by[3] >= 2);
+  CHECK(f.searches_by[4] >= 2);
+  CHECK(f.objects == 1);
+  CHECK(f.deep_objects == 1);
+  REQUIRE(f.texts.size() == 3);
+  const lodestar::TextTold& spoken = f.texts[0];  // the place whose length changed comes first
+  CHECK(spoken.depth == 2);
+  CHECK(spoken.via == 0x200);
+  CHECK(spoken.inner == 0x40);
+  CHECK(spoken.offset == 0);
+  CHECK(spoken.lengths == std::vector<std::uint32_t>{24, 16, 21});
+  CHECK(spoken.length_changes == 2);
+  CHECK(spoken.to_end == 0);
+  CHECK(spoken.sightings_by[1] == f.searches_by[1]);
+  CHECK(spoken.length_by[1] == 16);
+  CHECK(spoken.length_by[3] == 21);
+  CHECK(spoken.sightings_by[4] == 0);  // no text in the talk without subtitles
+  // A label keeps one length: its place is told, its length is not.
+  const auto label = [&](std::uint32_t depth, std::uint32_t via, std::uint32_t offset) {
+    return std::any_of(f.texts.begin(), f.texts.end(), [&](const lodestar::TextTold& t) {
+      return t.depth == depth && t.via == via && t.offset == offset && t.lengths.empty() && t.length_changes == 0 &&
+             t.sightings == f.searches && std::accumulate(t.length_by.begin(), t.length_by.end(), 0u) == 0;
+    });
+  };
+  CHECK(label(0, 0, 0x300));
+  CHECK(label(1, 0x200, 0x80));
+  CHECK(f.texts_more == 0);
+  CHECK(f.sightings_lost == 0);
+  lodestar::Found found;
+  found.talk = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"talk\"") != std::string::npos);
+  CHECK(text->find("\"lengths\": [24, 16, 21]") != std::string::npos);
+  CHECK(text->find("forge") == std::string::npos);
+  CHECK(text->find("sparks") == std::string::npos);
+  const en::gal::report::Vocabulary* vocabularies[] = {&lodestar::vocabulary()};
+  CHECK(en::gal::report::lint(*text, vocabularies).has_value());
+  // Text as long as the length the round passes over is not noted at all: a line of sixteen characters is gone.
+  Seek wary(o);
+  wary.pass_over(16);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0x24);
+  say(u"The forge is warm today.");
+  now += 1'000'000;
+  for (int step = 0; step < 90; ++step) {
+    now += 33'333;
+    reader.begin_tick();
+    if (wary.due(now)) wary.step(gt, reader, now);
+  }
+  say(u"Mind the sparks.");
+  for (int step = 0; step < 90; ++step) {
+    now += 33'333;
+    reader.begin_tick();
+    if (wary.due(now)) wary.step(gt, reader, now);
+  }
+  const lodestar::TalkFound g = wary.found();
+  REQUIRE(g.searches >= 4);
+  const auto spoken_again = std::find_if(g.texts.begin(), g.texts.end(),
+                                         [](const lodestar::TextTold& t) { return t.depth == 2; });
+  REQUIRE(spoken_again != g.texts.end());
+  CHECK(spoken_again->sightings >= 2);
+  CHECK(spoken_again->sightings < g.searches);  // the searches that met the sixteen noted nothing there
+  CHECK(spoken_again->lengths.empty());         // one length noted: none told
+  CHECK(spoken_again->length_changes == 0);
+}
+
+TEST_CASE("in game: the search for the line begins only once the length to pass over is known") {
+  // The line's bit stands and text lies behind the menus' object, but the reader has not yet counted the name's
+  // units: no search begins, nothing is noted, and each look held back so is counted. With the count, it begins;
+  // if the count is lost again, the search under way ends there.
+  using Seek = lodestar::TalkSeek;
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t menus = w.mem.alloc(0x2000), pane = w.mem.alloc(0x400), line = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(menus + 0x200, pane);
+  w.mem.put<std::uint64_t>(pane + 0x40, line);
+  w.mem.put_utf16(line, u"The forge is warm today.");
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0x24);
+  Seek::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.menus_slot = rva(w.at("st_menus"));
+  o.kinds_at = 0x1C;
+  o.line_bit = 0x20;
+  o.number_at = 0x90;
+  Seek seek(o);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 50'000'000;
+  const auto steps = [&](int n) {
+    for (int i = 0; i < n; ++i) {
+      now += 33'333;
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  REQUIRE(seek.due(now));
+  reader.begin_tick();
+  seek.step(gt, reader, now);  // one look at the standing line
+  {
+    const lodestar::TalkFound f = seek.found();
+    CHECK(f.line_by[0] == 1);
+    CHECK(f.searches == 0);
+    CHECK(f.searches_cut == 0);
+    CHECK(f.searches_held == 1);
+    CHECK(f.searches_held_by[0] == 1);
+    CHECK(f.objects == 0);
+    CHECK(f.texts.empty());
+  }
+  steps(60);  // two seconds more of it
+  {
+    const lodestar::TalkFound f = seek.found();
+    CHECK(f.searches == 0);
+    CHECK(f.texts.empty());
+    CHECK(f.searches_held == f.line_by[0]);
+  }
+  seek.pass_over(13);
+  steps(60);
+  const lodestar::TalkFound g = seek.found();
+  CHECK(g.searches >= 2);
+  CHECK(g.texts.size() == 1);
+  const std::uint32_t held = g.searches_held;
+  CHECK(held < g.line_by[0]);
+  seek.pass_over(0);  // the count is gone: nothing more is searched
+  steps(60);
+  const lodestar::TalkFound h = seek.found();
+  CHECK(h.searches <= g.searches + 1);
+  CHECK(h.searches_held > held);
+  REQUIRE(h.texts.size() == 1);
+  CHECK(h.texts[0].sightings <= g.texts[0].sightings + 1);
+  lodestar::Found found;
+  found.talk = h;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"line_searches_held\"") != std::string::npos);
+  const en::gal::report::Vocabulary* vocabularies[] = {&lodestar::vocabulary()};
+  CHECK(en::gal::report::lint(*text, vocabularies).has_value());
+}
+
+TEST_CASE("in game: a run of text that the copy's end cuts is a sighting and gives no length") {
+  // The pane's pointer leads first to a buffer of 0x40 bytes and then to one of 0x80, each full of text with no
+  // end in it: the run meets the copy's end at 32 units and then at 64. Two lengths at one place, and neither is
+  // the text's: the place is told, with its sightings all cut, and no length, no change of length.
+  using Seek = lodestar::TalkSeek;
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t menus = w.mem.alloc(0x2000), pane = w.mem.alloc(0x400);
+  const std::uint64_t small = w.mem.alloc(0x40), large = w.mem.alloc(0x80);
+  for (std::uint64_t at = 0; at < 0x40; at += 2) w.mem.put<std::uint16_t>(small + at, u'a' + (at / 2) % 26);
+  for (std::uint64_t at = 0; at < 0x80; at += 2) w.mem.put<std::uint16_t>(large + at, u'a' + (at / 2) % 26);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(menus + 0x200, pane);
+  w.mem.put<std::uint64_t>(pane + 0x40, small);
+  w.mem.put<std::uint32_t>(menus + 0x1C, 0x24);
+  Seek::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.menus_slot = rva(w.at("st_menus"));
+  o.kinds_at = 0x1C;
+  o.line_bit = 0x20;
+  o.number_at = 0x90;
+  Seek seek(o);
+  seek.pass_over(13);
+  GuardedReader reader(*w.sys);
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 50'000'000;
+  const auto steps = [&](int n) {
+    for (int i = 0; i < n; ++i) {
+      now += 33'333;
+      reader.begin_tick();
+      if (seek.due(now)) seek.step(gt, reader, now);
+    }
+  };
+  steps(60);
+  const lodestar::TalkFound first = seek.found();
+  REQUIRE(first.searches >= 2);
+  REQUIRE(first.texts.size() == 1);
+  CHECK(first.texts[0].to_end == first.texts[0].sightings);
+  w.mem.put<std::uint64_t>(pane + 0x40, large);
+  steps(60);
+  const lodestar::TalkFound f = seek.found();
+  REQUIRE(f.searches >= 4);
+  REQUIRE(f.texts.size() == 1);
+  const lodestar::TextTold& t = f.texts[0];
+  CHECK(t.depth == 2);
+  CHECK(t.inner == 0x40);
+  CHECK(t.sightings >= 4);
+  CHECK(t.to_end == t.sightings);
+  CHECK(t.lengths.empty());
+  CHECK(t.length_changes == 0);
+  CHECK(std::accumulate(t.length_by.begin(), t.length_by.end(), 0u) == 0);
+  lodestar::Found found;
+  found.talk = f;
+  const auto text = lodestar::write_report(found);
+  REQUIRE(text.has_value());
+  CHECK(text->find("\"lengths\": []") != std::string::npos);
+  CHECK(text->find("\"length_changes\": 0") != std::string::npos);
 }
 
 TEST_CASE("in game: the watch of listed fields counts by span, and tells a value and a time only where asked") {

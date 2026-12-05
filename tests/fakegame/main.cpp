@@ -327,6 +327,9 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--summon-span") ok = p.numbers(o.summon_span) && o.summon_span.size() == 2;
     else if (n == L"--invader-span") ok = p.numbers(o.invader_span) && o.invader_span.size() == 2;
     else if (n == L"--talk-spans") ok = p.numbers(o.talk_spans) && o.talk_spans.size() % 2 == 0;
+    else if (n == L"--talk-lines") o.talk_lines = true;
+    else if (n == L"--talk-mute") ok = p.number(o.talk_mute);
+    else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--wide-sheet") o.wide_sheet = true;
     else if (n == L"--retitle-at-s") ok = p.number(o.retitle_at_s);
     else if (n == L"--retitle-for-s") ok = p.number(o.retitle_for_s);

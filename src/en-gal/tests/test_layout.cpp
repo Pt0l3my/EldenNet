@@ -61,6 +61,7 @@ status = "confirmed"
 vtable = { off = 0x0, ty = "ptr" }
 mode   = { off = 0x10, ty = "i32", group = "ui", range = [0, 3], enum = "mode" }
 flags  = { off = 0x14, ty = "bit", bit = 6, group = "world" }
+kinds  = { off = 0x18, ty = "u32", group = "ui", bits = "kinds" }
 name   = { off = 0x20, ty = "utf16[16]", group = "player" }
 inner  = { off = 0x40, ty = "ptr", to = "Inner", group = "world" }
 slots  = { off = 0x50, ty = "array", elem = "Slot", len = 3, stride = 0x10, group = "ui" }
@@ -333,6 +334,32 @@ TEST_CASE("a table of a field's bits names each bit once, and tells a bit with n
                   "must be a bit's name"));
 }
 
+TEST_CASE("a field names its bits table, which must be there, fit the field and stand alone") {
+  const auto layout = load_layout(gated(), kSample, kNeeds, LayoutMode::Release);
+  REQUIRE(layout.has_value());
+  const ClassLayout* holder = layout->find_class("Holder");
+  REQUIRE(holder != nullptr);
+  const FieldLayout* kinds = holder->field("kinds");
+  REQUIRE(kinds != nullptr);
+  CHECK(kinds->bits_table == "kinds");
+  CHECK(layout->find_bits(kinds->bits_table) != nullptr);
+  CHECK(layout->unused_bits().empty());
+  const std::string_view tie = "ty = \"u32\", group = \"ui\", bits = \"kinds\"";
+  CHECK(has_error(refusal(changed(tie, "ty = \"u32\", group = \"ui\", bits = \"other\"")),
+                  "layout.toml: class.Holder.fields.kinds.bits", "names no bits table of the file"));
+  // The table names bit 8 (256), which a field of eight bits does not have.
+  CHECK(has_error(refusal(changed(tie, "ty = \"u8\", group = \"ui\", bits = \"kinds\"")),
+                  "layout.toml: class.Holder.fields.kinds.bits", "names a table with a bit outside the field"));
+  CHECK(has_error(refusal(changed(tie, "ty = \"f32\", group = \"ui\", bits = \"kinds\"")),
+                  "layout.toml: class.Holder.fields.kinds.bits", "applies only to whole-number fields"));
+  CHECK(has_error(refusal(changed(tie, "ty = \"u32\", group = \"ui\", enum = \"mode\", bits = \"kinds\"")),
+                  "layout.toml: class.Holder.fields.kinds.bits", "cannot stand beside enum"));
+  // A table no field names is no error: the file loads, and says which.
+  const auto loose = load_layout(gated(), changed(tie, "ty = \"u32\", group = \"ui\""), kNeeds, LayoutMode::Release);
+  REQUIRE(loose.has_value());
+  CHECK(loose->unused_bits() == std::vector<std::string_view>{"kinds"});
+}
+
 TEST_CASE("everything the read groups need must be there, with its type") {
   CHECK(has_error(refusal(changed("level = { off = 0x4, ty = \"u16\"", "lvl = { off = 0x4, ty = \"u16\"")),
                   "layout.toml", "lacks the field \"Inner\".\"level\" that a read group needs"));
@@ -439,4 +466,11 @@ TEST_CASE("check_layout makes load_layout's checks from builds.toml's entry, wit
       changed("[class.Inner]\ncopy_size = 0x20\nstatus = \"confirmed\"", "[class.Inner]\ncopy_size = 0x20");
   CHECK(check_layout(entry, lead, kNeeds, LayoutMode::Dev).empty());
   CHECK_FALSE(check_layout(entry, lead, kNeeds, LayoutMode::Release).empty());
+  // Its notes: none for the sample; one for a bits table no field names; none for a file that does not pass.
+  CHECK(note_layout(entry, kSample, kNeeds, LayoutMode::Release).empty());
+  const std::string loose = changed("ty = \"u32\", group = \"ui\", bits = \"kinds\"", "ty = \"u32\", group = \"ui\"");
+  const std::vector<std::string> notes = note_layout(entry, loose, kNeeds, LayoutMode::Release, "layouts/a.toml");
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0] == "layouts/a.toml: bits.kinds: no field names this table");
+  CHECK(note_layout(entry, lead, kNeeds, LayoutMode::Release).empty());
 }
