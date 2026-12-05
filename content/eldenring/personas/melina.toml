@@ -61,6 +61,11 @@ beckon = ["Tarnished. A word.", "A moment, Tarnished.", "Tarnished, hear me."]
 home = []
 news = "close"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+ground = []                         # met where it stands, it knows no country as its own
+been   = ["roundtable"]
+kinds  = ["guide", "guided", "learned", "faithful", "tarnished"]
+
 [[stages]]
 id = "at_grace"
 when = "true"

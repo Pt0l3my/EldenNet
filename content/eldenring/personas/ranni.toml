@@ -65,6 +65,28 @@ beckon = ["Tarnished. A word with thee.", "Hold a moment, Tarnished.", "Come hit
 home = ["limgrave"]
 news = "close"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+ground = []                         # met where it stands, it knows no country as its own
+kinds  = ["sorcery", "spirit_wise"]
+
+[[belongs.tie]]
+to = "lore.places.limgrave.church"
+
+[[belongs.tie]]                     # her own house, hidden until its stage (tracks rule 6)
+to     = "lore.figures.carian.rennala"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # her own house, hidden until its stage (tracks rule 6)
+to     = "lore.places.liurnia.manor"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # her own house, hidden until its stage (tracks rule 6)
+to     = "lore.powers.moon_and_stars.stars#moon"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "church_by_night"
 when = "true"

@@ -54,7 +54,8 @@ always  fact    lore.places.limgrave.roads
 =3      fact    lore.powers.fingers.two_fingers#maidenless
 =3      fact    lore.powers.fingers.two_fingers#maidens
 =3      fact    lore.powers.fingers.two_fingers#readers
-=2      fact    lore.powers.ring_and_runes.ring#great_runes
+=2      rumour  lore.peoples.misbegotten.servants
+=2      rumour  lore.peoples.misbegotten.servants#punishment
 
 == roderika_knows_no_one_here: roderika at after_godrick
 
@@ -80,11 +81,16 @@ always  fact    lore.places.limgrave.roads
 =2      fact    lore.powers.grace.tarnished#claim
 
 == melina_follow_up: melina at after_godrick
-=3      fact    lore.powers.grace.guidance
-=2      fact    lore.powers.erdtree.tree
-=2      fact    lore.powers.erdtree.tree#faith
-=2      fact    lore.powers.erdtree.tree#minor
-=2      fact    lore.powers.grace.guidance#rest
+=5      fact    lore.powers.grace.guidance
+=4      fact    lore.powers.erdtree.tree
+=4      fact    lore.powers.erdtree.tree#faith
+=4      fact    lore.powers.erdtree.tree#minor
+=4      fact    lore.powers.grace.guidance#blessing
+=4      fact    lore.powers.grace.guidance#rest
+=2      fact    lore.powers.fingers.two_fingers
+=2      fact    lore.powers.fingers.two_fingers#maidenless
+=2      fact    lore.powers.fingers.two_fingers#maidens
+=2      fact    lore.powers.fingers.two_fingers#readers
 
 == kale_himself: kale at fresh
 always  fact    trade

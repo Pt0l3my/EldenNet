@@ -64,6 +64,9 @@ beckon = ["Friend, a moment?", "Tarnished, a word, if you would.", "A moment of 
 home = ["roundtable"]
 news = "plain"                      # O30: code only, never rendered
 
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["faithful", "learned", "teacher", "tarnished", "guided"]
+
 [[stages]]
 id = "at_the_hold"
 when = "true"

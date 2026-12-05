@@ -5,321 +5,1113 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == ranni @ after_godrick
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stand still, held there by a great general's strength.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ after_mohg
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stood still while a great general lived, and move again now he is dead.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ after_morgott
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stood still while a great general lived, and move again now he is dead.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ after_radahn
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stood still while a great general lived, and move again now he is dead.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ after_rykard
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stand still, held there by a great general's strength.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ ashen
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stood still while a great general lived, and move again now he is dead.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ erdtree_burned
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stood still while a great general lived, and move again now he is dead.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ fresh
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ lake_no_rune
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == ranni @ two_runes
+known topic fact s0 text lore.beasts.spirit_beasts.spirits
+    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
+known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
+    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
+known topic fact s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic fact s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
+known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic fact s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic fact s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stand still, held there by a great general's strength.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
-known topic fact s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits
-    Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
-known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
-    A horned steed comes at its rider's whistle, and is gone when it is not wanted.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.guidance
+known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
