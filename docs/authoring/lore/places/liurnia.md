@@ -104,3 +104,28 @@ session, 2026-12-05; a criterion can be added to an entry without touching its t
 - **Leaves out:** how it is reached; its keeper and what comes to it (level 2 and 3: `questlines.diallos`).
 - **Test questions:** who looks after the village; who threatens it.
 - **Lexicon:** Jarburg.
+
+## O198: a place entry opens on its own region (2026-12-05)
+
+The owner chose that a region's own ground opens for a Tarnished standing in it ("go with b"): every level-1 entry
+here now has two criteria, `runes >= 1` and `region('liurnia')`, and either opens it. The rule is for `places`
+entries only, and a region is matched by its key alone, so three things written elsewhere in B16 were filed with
+the place they are seen from, texts unchanged:
+
+- `lore.places.liurnia.shallows#lobsters` (was `beasts.shore_and_marsh.lobsters`);
+- `lore.places.liurnia.highways#soldiers` (was `peoples.soldiery.lake_garrisons`);
+- `lore.places.liurnia.academy_ways`, with `#key` and `#key_where` (was `places.raya_lucaria.approaches` and
+  `things.keys_and_tokens.academy_key`).
+
+### academy_ways: how the academy is reached, and its key (O198)
+- **Held to be so:** the three claims of `places/raya_lucaria.md` (approaches) and `things/keys_and_tokens.md`
+  (academy_key), as written there.
+- **Who would know it, and from when:** the lake country, once the journey is under way or while the Tarnished
+  stands by the lake.
+- **Versions:** none.
+- **Leaves out:** as those two sections do.
+- **Test questions:** whether there is a way in without the key; where a second key is.
+- **Lexicon:** none.
+
+What stays behind progress alone, standing by the lake or not: the queen's name (`figures/carian`), the old war
+(`history/age_of_the_tree`) and the moon's sorcery (`powers/moon_and_stars`). They are not places.

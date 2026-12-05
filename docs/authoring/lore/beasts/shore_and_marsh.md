@@ -14,6 +14,7 @@ have no primer section. Ids are `lore-note:beasts.shore_and_marsh.<section>`. Ev
 - **Lexicon:** none.
 
 ### lobsters: the lake's hunters (B16)
+**Moved (O198, 2026-12-05).** Now `lore.places.liurnia.shallows#lobsters`, filed with the place. The claim is unchanged.
 - **Held to be so:**
   - [GK s1] Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
 - **Who would know it, and from when:** the lake country; level 1 only because it names the lake country's own

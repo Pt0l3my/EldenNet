@@ -79,8 +79,7 @@ id        = "heard"
 when      = ["true"]
 certainty = "rumour"
 priority  = 40
-link      = ["lore.places.caelid.swamp", "lore.places.caelid.highway", "lore.peoples.soldiery.redmanes",
-             "lore.places.caelid.redmane_castle"]
+link      = ["lore.places.caelid.swamp", "lore.places.caelid.highway", "lore.places.caelid.redmane_castle"]
 ```
 
 13 library units by these links (9 as fact, 4 as rumour). Every own line and every link is read again by the review's

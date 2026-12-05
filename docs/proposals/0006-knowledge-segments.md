@@ -178,6 +178,9 @@ table of its own because:
   own: one with an unverified flag never opens, and another in the list still may (O173).
 - **In the library:** `flag()`, `boss()`, `stage()`, `world()`, `runes`, `journey`. No `knows()` (the library knows
   no NPC), no `region()`, and never `world()` under `!`, since it reads as `knows()` (W11).
+  *Later (O198, 2026-12-05):* an entry filed under `places/<key>` may name `region('<key>')`, its own region and no
+  other, as one more criterion, at an effective spoiler of 1 at most: a place's level-1 ground opens while the
+  Tarnished stands in it.
 - **In a personal file:** `flag()`, `boss()`, `stage()`, `knows()`, `region()` (never in a `self` segment, which is in
   the cached prefix), `runes`, `journey`, and two new atoms for a persona's own track: `during('s')`, while s is the
   stage whose content the prompt shows (the active stage, or the one a stage that only restricts inherits from), and

@@ -75,8 +75,8 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
              "lore.places.liurnia.shallows#base", "lore.places.liurnia.shallows#gate_town",
-             "lore.peoples.soldiery.lake_garrisons", "lore.beasts.shore_and_marsh.shallows#base",
-             "lore.beasts.shore_and_marsh.lobsters", "lore.powers.grace.tarnished#base",
+             "lore.places.liurnia.highways#soldiers", "lore.beasts.shore_and_marsh.shallows#base",
+             "lore.places.liurnia.shallows#lobsters", "lore.powers.grace.tarnished#base",
              "lore.powers.grace.tarnished#claim"]
 
 # Heard on the way.

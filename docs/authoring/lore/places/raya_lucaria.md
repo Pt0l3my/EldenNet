@@ -18,6 +18,8 @@ are named as the map names them (O191).
 - **Lexicon:** Raya, Lucaria.
 
 ### approaches: how the academy's rock is reached (B16)
+**Moved (O198, 2026-12-05).** Now `lore.places.liurnia.academy_ways` (its base text): the bridges are seen from the lake, and
+a line filed under the academy would open only inside it.
 - **Held to be so:**
   - [GK s1] Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 - **Who would know it, and from when:** the lake country, once the journey is under way.

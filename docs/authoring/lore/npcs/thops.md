@@ -71,7 +71,7 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.powers.sorcery.glintstone", "lore.powers.sorcery.teachers#base", "lore.powers.moon_and_stars.stars",
              "lore.places.raya_lucaria.academy", "lore.peoples.sorcerers.academy_folk",
-             "lore.places.raya_lucaria.approaches", "lore.things.keys_and_tokens.academy_key#base",
+             "lore.places.liurnia.academy_ways#base", "lore.places.liurnia.academy_ways#key",
              "lore.figures.carian.rennala#queen", "lore.history.age_of_the_tree.lake_wars"]
 
 # The lake under his feet.
@@ -81,7 +81,7 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
              "lore.places.liurnia.shallows", "lore.places.liurnia.highways#base",
-             "lore.peoples.soldiery.lake_garrisons", "lore.powers.grace.tarnished#base"]
+             "lore.places.liurnia.highways#soldiers", "lore.powers.grace.tarnished#base"]
 
 # The lake's hearsay, and the countries next to it.
 [[segment]]
@@ -89,10 +89,10 @@ id        = "heard"
 when      = ["true"]
 certainty = "rumour"
 priority  = 40
-link      = ["lore.things.keys_and_tokens.academy_key#where", "lore.places.liurnia.manor",
+link      = ["lore.places.liurnia.academy_ways#key_where", "lore.places.liurnia.manor",
              "lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lord",
              "lore.figures.golden_lineage.godrick#lord", "lore.places.liurnia.lift"]
 ```
 
-28 library units by these links (22 as fact, 6 as rumour). Every own line and every link is read again by the review's
+29 library units by these links (23 as fact, 6 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
