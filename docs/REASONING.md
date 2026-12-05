@@ -1031,6 +1031,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1006 | 2026-12-05 | The owner's answers split knowledge in two: the set, derived at load (0009), and the pick (0010) | DECIDED | #lore #knowledge |
 | 1007 | 2026-12-05 | The deriver makes segments at load, so criteria, lints, open_units and the golden need no change | METHOD | #lore #knowledge #engine |
 | 1008 | 2026-12-05 | The deriver's first trial on the shipped content: fifteen characters lose 25 of some 520 lines and hold two to three times as many | FACT | #lore #knowledge |
+| 1009 | 2026-12-05 | SkyrimNet scripts who may know a knowledge entry and embeds the rest of its retrieval; EldenNet's keepsakes already carry references set by code | FACT | #skyrimnet #knowledge #memory |
 
 ## Entries
 
@@ -14308,3 +14309,19 @@ WHY§883, WHY§885, S11.2.de
   library line is about 23; a typical derived set 1,300 to 2,500, never in a prompt; ten picked lines about 235.
 - The trial ran on a scratch copy outside the repository; no shipped file has [belongs] yet. Its comparison, state by
   state, is the migration's acceptance check: no line lost unless the review says why.
+
+### 1009. SkyrimNet scripts who may know a knowledge entry and embeds the rest of its retrieval; EldenNet's keepsakes already carry references set by code
+
+`2026-12-05` · FACT · `#skyrimnet` `#knowledge` `#memory` · refs: O202, SN04§9.1, MEM§2.3, MEM§4.1, MEM§4.5, WHY§99
+
+- Checked for O202 against SkyrimNet's MIT plugin header (PublicAPI.h, in the Skyrizz checkout) and SN04 §9.1: a
+  world knowledge entry has an Inja condition evaluated per NPC (faction, group, race, quest stage), so who may know
+  it is scripted. `PublicGetWorldKnowledgeForActor` with an empty query returns the always-inject entries alone ("no
+  HNSW"); with a query it adds a semantic search, the entry's text being "embedded for semantic search"; five
+  results by default. So an entry that is not always-inject reaches a prompt only through an embedding match.
+  Memories are recalled by embedding search too (SN04's Beta28 notes: two searches, each with its own threshold).
+- EldenNet's v1 recall sends the journal whole (MEM §4.1): at most eight keepsakes, the summary and the disposition,
+  within block 8's 450 tokens, so nothing ranks. Each keepsake's `about`, `actors` and `place` are set by code from
+  the ids of the events it cites (MEM §2.3), never by the model: the references the owner asks memories to be given
+  at creation exist in part already. The v1.x `SceneRecall` seam gathers by who is present or named, searches by
+  BM25 and lets a decision call pick (MEM §4.5); no embeddings anywhere (WHY§99).

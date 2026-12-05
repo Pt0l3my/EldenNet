@@ -4244,3 +4244,12 @@ that is turned into text. Either way the pick only chooses among units already o
 **Recommended:** (a), with embeddings left as a possible later option beside the rules.
 
 **Follows from.** O201; proposal 0010 §2.2, §3, §5.
+
+**Owner's words** (2026-12-05, to the Lore session, relayed by it): "SN uses embedding model for memories as far as I
+am aware, not sure about knowledge entries, I believe that is scripted by engine. double check with Engine agent.
+You, Engine agent and me, can evaluate what would be best arrangement for EldenNet, Knowledge entries come supplied
+with EldenNet with their references, and in contrast memories don't exist until something happens that creates them,
+so those need to be made on the fly (aka embedded with tags and references so they can be recalled at the right
+moment into prompt)." Still open: the owner asks the Lore and Engine sessions to weigh the arrangement with them. The
+fact checked (WHY§1009): in SkyrimNet, who may know a knowledge entry is a scripted condition per NPC; an
+always-inject entry shows whenever it passes; every other entry surfaces only through an embedding search.
