@@ -577,6 +577,26 @@ TEST_CASE("surfaces: toasts as notices, each id posted once and let go when no l
   CHECK(book.showing() == 0);
 }
 
+TEST_CASE("surfaces: text cut to a byte limit on a character's start, never inside one (Grace's ABI review, point 4)") {
+  // A 2-, 3- and 4-byte character across the limit by one byte: cut before it.
+  CHECK(utf8_fit(std::string(9, 'a') + "\xC3\xA9", 10) == 9);
+  CHECK(utf8_fit(std::string(8, 'a') + "\xE2\x82\xAC", 10) == 8);
+  CHECK(utf8_fit(std::string(7, 'a') + "\xF0\x9F\x8C\x99", 10) == 7);
+  // Across it by more than one byte, or ending on it, or within it.
+  CHECK(utf8_fit(std::string(9, 'a') + "\xF0\x9F\x8C\x99", 10) == 9);
+  CHECK(utf8_fit(std::string(8, 'a') + "\xC3\xA9" + "b", 10) == 10);
+  CHECK(utf8_fit("\xE2\x82\xAC", 10) == 3);
+  CHECK(utf8_fit("", 10) == 0);
+  CHECK(utf8_fit("\xF0\x9F\x8C\x99", 2) == 0);
+  // A toast past its 160 bytes, cut the same way.
+  ToastBook book;
+  const std::string text = std::string(proto::kToastMaxBytes - 1, 'a') + "\xE2\x82\xAC";
+  const std::vector<proto::Toast> toasts = {{1, proto::ToastLevel::Info, text}};
+  const auto calls = book.update(toasts);
+  REQUIRE(calls.size() == 1);
+  CHECK(calls[0].text == std::string(proto::kToastMaxBytes - 1, 'a'));
+}
+
 TEST_CASE("surfaces: a toast GraceUI answered full frees its key and is posted again, not let go (WHY§900)") {
   ToastBook book;
   std::vector<proto::Toast> toasts = {{7, proto::ToastLevel::Info, "They have nothing to say to you."}};

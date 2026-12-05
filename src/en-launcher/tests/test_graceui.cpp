@@ -100,8 +100,10 @@ TEST_CASE("GraceUI's pre-flight: every listed file matches, the ABI and the floo
   CHECK(r.files == 2);
   CHECK(r.checked == 2);
   CHECK(r.file.empty());
-  // A newer minor of the same major, and a later version, fit too (D74).
-  f.manifest("0.6.2", "[1, 4]", Folder::entry("graceui.dll", kDll));
+  // A newer minor of the same major, and a later version, fit too (D74), with the same files listed (a list without the
+  // font leaves it present and not listed, which manifest.py's check reports, D349).
+  f.manifest("0.6.2", "[1, 4]",
+             Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
   CHECK(check_graceui(f.grace).result == GraceCheck::Ok);
 }
 
@@ -136,6 +138,42 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     CHECK(r.result == GraceCheck::HashDiffers);
     CHECK(graceui_problem(r) == "fonts/NotoSans-Regular.ttf does not match graceui.toml");
     CHECK(graceui_problem(r).find(f.dir.path().string()) == std::string::npos);
+  }
+  SUBCASE("a file present but not listed, in the order GraceUI's manifest.py check reports them (D349)") {
+    Folder f;
+    f.put("graceui.dll", kDll);
+    f.put("fonts/NotoSans-Regular.ttf", kFont + "!");  // of another size
+    f.put("user/settings.toml", "GraceUI's own, at run time (D84): never listed, never reported");
+    f.put("web/user/extra.js", "not listed: only the top-level user/ is GraceUI's");
+    f.put("fonts/Extra.ttf", "not listed either");
+    f.manifest("0.2.70", "[1, 10]",
+               Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont) +
+                   Folder::entry("NOTICE.txt", "a notice"));
+    // Missing first, whatever else differs.
+    GraceReport r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::FileMissing);
+    CHECK(r.file == "NOTICE.txt");
+    // Then present but not listed, the first by name, before the size that differs, though its name comes first.
+    f.put("NOTICE.txt", "a notice");
+    r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::NotListed);
+    CHECK(r.file == "fonts/Extra.ttf");
+    CHECK(r.checked == 0);
+    CHECK(std::string(to_string(r.result)) == "not_listed");
+    CHECK(graceui_problem(r) == "fonts/Extra.ttf is in GraceUI's folder, but graceui.toml does not list it");
+    std::filesystem::remove(f.grace / "fonts" / "Extra.ttf");
+    r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::NotListed);
+    CHECK(r.file == "web/user/extra.js");
+    std::filesystem::remove_all(f.grace / "web");
+    // Then the listed files' sizes and hashes; graceui.toml itself and user/ are never named.
+    r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::SizeDiffers);
+    CHECK(r.file == "fonts/NotoSans-Regular.ttf");
+    f.put("fonts/NotoSans-Regular.ttf", kFont);
+    r = check_graceui(f.grace);
+    CHECK(r.result == GraceCheck::Ok);
+    CHECK(r.checked == 3);
   }
   SUBCASE("another ABI major, or a version older than the floor") {
     Folder f;
@@ -179,6 +217,15 @@ TEST_CASE("graceui.toml: what it must hold, each refusal in fixed words") {
                 "\" }\n") == "graceui.toml lists a file without its size and hash");
   CHECK(refused("graceui = \"0.1.0\"\nabi = [1, 0]\n[files]\n\"graceui.dll\" = 3\n") ==
         "graceui.toml lists a file without its size and hash");
+  // A name of up to 255 bytes, as GraceUI's release tool allows (manifest.py's MAX_NAME), and not one more.
+  const auto with_name = [&](const std::string& name) {
+    return "graceui = \"0.1.0\"\nabi = [1, 0]\n[files]\n" + dll + "\"" + name + "\" = { size = 1, sha256 = \"" +
+           std::string(64, 'c') + "\" }\n";
+  };
+  const std::string longest = "fonts/" + std::string(249, 'a');
+  REQUIRE(longest.size() == 255);
+  CHECK(refused(with_name(longest)).empty());
+  CHECK(refused(with_name(longest + "a")) == "graceui.toml lists a file outside its folder");
   CHECK(refused("graceui = [") == "graceui.toml is not valid TOML");
   CHECK(refused(std::string(kGraceTomlMaxBytes + 1, ' ')) == "graceui.toml is too large");
   CHECK(std::string(to_string(GraceCheck::HashDiffers)) == "hash_differs");
