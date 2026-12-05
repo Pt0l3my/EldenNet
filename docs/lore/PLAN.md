@@ -716,3 +716,18 @@ Three things stand before a file can land:
 Boc's note and draft are in `docs/authoring/lore/npcs/boc.md`: his craft and his kin in his own words, nine links
 as fact and five as rumour (nineteen units), and what waits. Notes for NPC files live under `npcs/` beside the
 library's categories.
+
+## 26. P1: Boc's first knowledge file (2026-12-05)
+
+With his persona file merged (an unbound draft, one stage: the sea cave) and the names answered (O196), the draft
+became `knowledge/npcs/boc.toml`: his craft always, his kin in his own words, nine library lines as fact and nine
+as rumour, all at spoiler 0. Reviewed by Lore (O194) on `docs/lore/reviews/P1-boc.md`; the review cut one clause
+and moved the road and its soldiers from seen to heard. The pilot's override index lists him as the shipped one
+does, since it replaces that index whole. No C11 or C14 item moves.
+
+**What his file still owes**, in order: one segment each for his three labelled steps, when his stage track exists
+(S14.1.c); the lake country's lines as fact from his third step; `golden_order#scorn` with the stage it belongs to;
+his later steps after the check of flags in game (S14.1.d).
+
+**Next:** Alexander, Blaidd, Patches and Varré, each as a note and draft under `docs/authoring/lore/npcs/` until its
+persona file exists (those wait on O193 with the Engine session).
