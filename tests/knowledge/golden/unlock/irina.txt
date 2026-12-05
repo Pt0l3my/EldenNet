@@ -340,6 +340,48 @@ known topic rumour s0 text lore.places.limgrave.castle
 known topic rumour s0 text lore.powers.grace.tarnished
     The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
 
+== irina @ lake_no_rune
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
 == irina @ two_runes
 known topic fact s0 text lore.places.weeping_peninsula.headland
     South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small

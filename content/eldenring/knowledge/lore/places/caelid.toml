@@ -28,11 +28,12 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
 
 # B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
-# (O194). All of it waits until the journey is under way (one Great Rune held). What flowered in the swamp, the
-# dunes beyond the castle and the festival held there are not here.
+# (O194). All of it opens once the journey is under way (one Great Rune held), or while the Tarnished stands in Caelid
+# (O198); the castle's host is filed here for that. What flowered in the swamp, the dunes beyond the castle and the
+# festival held there are not here.
 [[entry]]
 id      = "lore.places.caelid.swamp"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('caelid')"]
 spoiler = 1
 topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
 see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
@@ -45,7 +46,7 @@ text    = "The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, 
 
 [[entry]]
 id      = "lore.places.caelid.sellia"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('caelid')"]
 spoiler = 1
 topics  = ["sellia", "town of sorcery", "sealed town", "riddle"]
 see     = ["lore.places.caelid.swamp", "lore.powers.sorcery.glintstone"]
@@ -63,7 +64,7 @@ text    = "Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. I
 
 [[entry]]
 id      = "lore.places.caelid.highway"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('caelid')"]
 spoiler = 1
 topics  = ["highway", "south road", "road east", "great bridge"]
 see     = ["lore.places.caelid.rot_country", "lore.places.caelid.redmane_castle"]
@@ -76,10 +77,10 @@ text    = "A highway runs east through the south of Caelid, along the southern e
 
 [[entry]]
 id      = "lore.places.caelid.redmane_castle"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('caelid')"]
 spoiler = 1
 topics  = ["redmane castle", "castle on the coast", "soldiers' castle"]
-see     = ["lore.places.caelid.highway", "lore.peoples.soldiery.redmanes"]
+see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
 src     = ["lore-note:places.caelid.redmane_castle"]
 lexicon = ["Redmane", "Castle", "Impassable", "Greatbridge"]
 content = "base"
@@ -87,9 +88,15 @@ drafted = "assisted"
 review  = "B17-the-rot-country-from-within"
 text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red hold it."
 
+  [[entry.part]]
+  id      = "host"
+  topics  = ["redmanes", "soldiers in red", "the general's host", "radahn's soldiers"]
+  lexicon = ["Redmanes", "Radahn"]
+  text    = "The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot since his battle there."
+
 [[entry]]
 id      = "lore.places.caelid.cathedral"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('caelid')"]
 spoiler = 1
 topics  = ["cathedral of dragon communion", "dragon cathedral", "south coast"]
 see     = ["lore.powers.dragons.communion"]

@@ -1,0 +1,28 @@
+schema = 1
+npc    = "sellen"
+drafted = "assisted"
+review  = "P5-the-second-nine"
+
+# Her art and her school.
+[[segment]]
+id        = "craft"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.powers.sorcery.glintstone", "lore.powers.moon_and_stars.stars#base",
+             "lore.places.raya_lucaria.academy", "lore.peoples.sorcerers.academy_folk",
+             "lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
+             "lore.places.liurnia.lake_country#road", "lore.places.liurnia.lake_country#cliff_path",
+             "lore.customs.roads.night_roads#cellars", "lore.powers.grace.tarnished#base",
+             "lore.history.shattering.war#base", "lore.powers.sorcery.teachers",
+             "lore.places.liurnia.academy_ways#base", "lore.places.liurnia.academy_ways#key"]
+
+# Heard from below the road, and of a rival school.
+[[segment]]
+id        = "heard"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.limgrave.roads#base", "lore.places.limgrave.roads#soldiers",
+             "lore.places.limgrave.roads#dragon", "lore.places.limgrave.castle#base",
+             "lore.places.limgrave.castle#lord", "lore.figures.golden_lineage.godrick#lord",
+             "lore.powers.moon_and_stars.stars#moon"]

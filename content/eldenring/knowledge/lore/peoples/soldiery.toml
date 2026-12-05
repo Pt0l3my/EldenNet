@@ -19,32 +19,3 @@ text    = "Each lord's soldiers still wear his colours and hold his ground, long
   id      = "masterless"
   topics  = ["masterless", "sword for hire", "mercenary", "fort"]
   text    = "Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own."
-
-# B16 (the lake country from within): who holds the lake's roads. It waits until the journey is under way (one Great
-# Rune held). Reviewed by Lore, as the owner delegated (O194).
-[[entry]]
-id      = "lore.peoples.soldiery.lake_garrisons"
-when    = ["runes >= 1"]
-spoiler = 1
-topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison"]
-see     = ["lore.peoples.soldiery.hosts", "lore.places.liurnia.highways", "lore.peoples.sorcerers.academy_folk"]
-src     = ["lore-note:peoples.soldiery.lake_garrisons"]
-content = "base"
-drafted = "assisted"
-review  = "B16-the-lake-country-from-within"
-text    = "Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an enemy."
-
-# B17 (the rot country from within): whose the soldiers in red are. It waits until the journey is under way (one
-# Great Rune held), as the general's name does. Reviewed by Lore, as the owner delegated (O194).
-[[entry]]
-id      = "lore.peoples.soldiery.redmanes"
-when    = ["runes >= 1"]
-spoiler = 1
-topics  = ["redmanes", "soldiers in red", "the general's host", "radahn's soldiers"]
-see     = ["lore.peoples.soldiery.hosts", "lore.figures.redmane.radahn", "lore.places.caelid.rot_country"]
-src     = ["lore-note:peoples.soldiery.redmanes"]
-lexicon = ["Redmanes", "Radahn"]
-content = "base"
-drafted = "assisted"
-review  = "B17-the-rot-country-from-within"
-text    = "The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot since his battle there."

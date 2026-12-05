@@ -35,11 +35,12 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   topics  = ["cliff path", "pass the castle", "around the castle", "another way"]
   text    = "A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by."
 
-# B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both wait until the journey is
-# under way: one Great Rune held. Whose the manor is, and the towers beyond it, are not here.
+# B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both open once the journey is
+# under way (one Great Rune held), or while the Tarnished stands in Liurnia (O198). Whose the manor is, and the towers
+# beyond it, are not here.
 [[entry]]
 id      = "lore.places.liurnia.manor"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["caria manor", "carian manor", "manor in the north"]
 see     = ["lore.places.liurnia.lake_country"]
@@ -52,7 +53,7 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
 
 [[entry]]
 id      = "lore.places.liurnia.lift"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["grand lift", "great lift", "dectus", "medallion"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.altus.plateau"]
@@ -64,11 +65,12 @@ review  = "B11-the-lands-further-on"
 text    = "At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who brings both halves of its medallion."
 
 # B16 (the lake country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
-# (O194). All of it waits until the journey is under way (one Great Rune held), like B11's. What befell the village
-# under the cliffs, the mad village in the north-east and the sealed tower in the lake are not here.
+# (O194). All of it opens once the journey is under way (one Great Rune held), like B11's, or while the Tarnished
+# stands in Liurnia (O198); the lake's soldiers, its lobsters and the ways to the academy are filed here for that. What
+# befell the village under the cliffs, the mad village in the north-east and the sealed tower in the lake are not here.
 [[entry]]
 id      = "lore.places.liurnia.shallows"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["lake", "shallows", "wading", "drowned town", "crossing the lake"]
 see     = ["lore.places.liurnia.lake_country", "lore.beasts.shore_and_marsh.shallows"]
@@ -89,9 +91,14 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
   topics  = ["way down to the lake", "cliffs behind the castle", "south shore"]
   text    = "From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake."
 
+  [[entry.part]]
+  id      = "lobsters"
+  topics  = ["lobster", "great lobster", "jet of water", "lake beasts"]
+  text    = "Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water."
+
 [[entry]]
 id      = "lore.places.liurnia.highways"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["highway", "east shore", "road north", "bellum highway", "road to the manor"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.liurnia.lift", "lore.places.liurnia.manor"]
@@ -112,9 +119,14 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
   topics  = ["west shore", "road to the manor", "north-west"]
   text    = "West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west shore."
 
+  [[entry.part]]
+  id      = "soldiers"
+  topics  = ["academy's soldiers", "soldiers of the lake", "camps on the highway", "garrison"]
+  text    = "Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an enemy."
+
 [[entry]]
 id      = "lore.places.liurnia.church_of_vows"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["church of vows", "absolution", "atonement", "pastor"]
 see     = ["lore.places.liurnia.highways", "lore.history.age_of_the_tree.lake_wars"]
@@ -132,7 +144,7 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
 
 [[entry]]
 id      = "lore.places.liurnia.albinauric_village"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["village of the albinaurics", "albinauric village", "village under the cliffs"]
 see     = ["lore.peoples.albinaurics.made_folk"]
@@ -145,7 +157,7 @@ text    = "The Village of the Albinaurics lies under the cliffs at the south-wes
 
 [[entry]]
 id      = "lore.places.liurnia.jarburg"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["jarburg", "village of jars", "jar village"]
 see     = ["lore.peoples.jars.living_jars"]
@@ -155,3 +167,28 @@ content = "base"
 drafted = "assisted"
 review  = "B16-the-lake-country-from-within"
 text    = "Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia."
+
+# O198's change (2026-12-05): how the academy's rock is reached, and its key, filed with the lake country, where they
+# are seen and spoken of, so that they open for a Tarnished who stands by the lake. The key is not called by the game's
+# name for it, which stands among the search words only; a second key, and where it lies, are not here.
+[[entry]]
+id      = "lore.places.liurnia.academy_ways"
+when    = ["runes >= 1", "region('liurnia')"]
+spoiler = 1
+topics  = ["bridge to the academy", "south gate", "east gate", "way into the academy"]
+see     = ["lore.places.raya_lucaria.academy", "lore.places.liurnia.shallows"]
+src     = ["lore-note:places.liurnia.academy_ways"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate."
+
+  [[entry.part]]
+  id      = "key"
+  topics  = ["academy key", "glintstone key", "key to the academy", "seal on the gates"]
+  text    = "The academy's key is a piece of glintstone that answers to the seal on its gates."
+
+  [[entry.part]]
+  id      = "key_where"
+  topics  = ["where a key lies", "islet", "sleeping dragon"]
+  text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
