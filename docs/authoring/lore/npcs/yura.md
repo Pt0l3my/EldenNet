@@ -52,8 +52,9 @@ at level 1 by the library's criteria, the recusants and the eating of dragons' h
 ### Waits (for the stage track, then for S6 where marked)
 
 - The gully and the academy's gate: his second and third steps (S14.1.c), each with its quarry.
-- His end on the plateau and the voice that takes his body, after S6. Whether that voice is a second profile is the
-  Engine session's question (ER04 §2.2: the row is reused).
+- His end on the plateau and the voice that takes his body, after S6. The Engine session's answer: one persona per mind,
+  settled by the game's ids at S6; the voice is a second persona if it has a row of its own, and a late stage of this
+  file if not (ER04 §2.2: the row is reused).
 
 ### Test questions (C9 and the review)
 
