@@ -1,0 +1,29 @@
+# The library: figures / redmane (proposal 0006 §3; B10, the queen's house by name). Our own words, written from the
+# research note docs/authoring/lore/figures/redmane.md and never from the game's text. What others hold of the general
+# of the east, by plain name (O196). Everything here is spoiler 1 and waits until the journey is under way (one Great
+# Rune held); what became of him after his battle, and his host, are spoiler 2 and are not here. Reviewed by Lore, as
+# the owner delegated (O194).
+schema = 1
+
+# The general, before and after the news of his fall: a reader gets the later version only when it has that news.
+[[entry]]
+id      = "lore.figures.redmane.radahn"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["radahn", "red general", "great general", "the general"]
+see     = ["lore.powers.moon_and_stars.stars", "lore.history.shattering.caelid_battle"]
+src     = ["lore-note:figures.redmane.radahn"]
+lexicon = ["Radahn"]
+content = "base"
+drafted = "assisted"
+review  = "B10-the-queens-house"
+
+  [[entry.part]]
+  id      = "general"
+  topics  = ["radahn"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Radahn is the general who is said to hold the stars still."
+    [[entry.part.version]]
+    when    = ["world('general_fallen')"]
+    text    = "Radahn, the general who was said to hold the stars still, is dead."

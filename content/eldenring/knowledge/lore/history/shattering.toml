@@ -2,7 +2,7 @@
 # docs/authoring/lore/history/shattering.md and never from the game's text: the one thing behind everything a traveller
 # sees, as anyone would tell it. It is the shared ground of every character (owner, 2026-12-04): the library says what
 # broke and that all live in its wake; how one person lives through it is that character's own bio, and the model's to
-# voice. Nothing here says who broke the Ring or why. Everything is spoiler 0. Reviewed by the owner on 2026-12-04
+# voice. Nothing here says who broke the Ring or why. Everything of B4 is spoiler 0. Reviewed by the owner on 2026-12-04
 # (docs/lore/reviews/B4-neighbours.md; PL12).
 schema = 1
 
@@ -32,3 +32,18 @@ text    = "Long ago the Elden Ring was shattered, and the queen's children went 
   id      = "queen"
   topics  = ["queen", "the queen"]
   text    = "Of the queen whose Ring it was, folk say only that she is gone."
+
+# B10: the battle in the east, with its two names (O196), reviewed by Lore as the owner delegated (O194). It tells how
+# the rot came, so it waits until the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.history.shattering.caelid_battle"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["radahn", "malenia", "battle in caelid", "battle of caelid"]
+see     = ["lore.powers.rot.scarlet_rot", "lore.figures.redmane.radahn", "lore.places.caelid.rot_country"]
+src     = ["lore-note:history.shattering.caelid_battle"]
+lexicon = ["Radahn", "Malenia"]
+content = "base"
+drafted = "assisted"
+review  = "B10-the-queens-house"
+text    = "In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her."

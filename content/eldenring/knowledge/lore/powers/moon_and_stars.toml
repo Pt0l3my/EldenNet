@@ -31,4 +31,10 @@ text    = "Sorcerers watch the stars, and hold that what is to come can be read 
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["stars stood still", "held the stars", "stilled stars"]
-  text    = "It is said the stars stand still, held there by a great general's strength."
+    # B10: after the news of the general's fall the stars are told as moving again, so that no reader holds both.
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "It is said the stars stand still, held there by a great general's strength."
+    [[entry.part.version]]
+    when    = ["world('general_fallen')"]
+    text    = "It is said the stars stood still while a great general lived, and move again now he is dead."
