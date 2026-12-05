@@ -8,6 +8,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.places.leyndell.capital"
+audience = ["kind:learned~rumour", "kind:guide~rumour"]
 when    = ["runes >= 1", "region('leyndell')"]
 spoiler = 1
 topics  = ["leyndell", "royal capital", "the capital"]

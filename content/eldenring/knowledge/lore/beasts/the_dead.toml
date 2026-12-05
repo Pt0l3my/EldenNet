@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.the_dead.risen"
+audience = ["kind:death_wise", "kind:spirit_wise"]
 when    = ["true"]
 spoiler = 0
 topics  = ["skeleton", "walking dead", "undead"]

@@ -15,14 +15,6 @@ using namespace en::core::test;
 
 namespace {
 
-constexpr const char* kAudienceToml = R"toml(schema = 1
-kinds  = ["tollkeeper", "warrior", "far"]
-
-[[near]]
-region = "limgrave"
-to     = ["snowfield"]
-)toml";
-
 constexpr const char* kWarden = R"toml(schema = 1
 npc    = "test_tollwarden"
 drafted = "hand"
@@ -56,9 +48,13 @@ void swap_text(std::vector<ContentFile>& files, const std::string& path, const s
   FAIL(path);
 }
 
-// Audiences on the fixtures' entries, the audience file, and the toll-warden's file with a [belongs].
+// Audiences on the fixtures' entries, a kind and a neighbour of the fixtures' added to the shipped audience file, and
+// the toll-warden's file with a [belongs].
 void derived(std::vector<ContentFile>& files, const std::string& warden = kWarden) {
-  files.push_back(ContentFile{"knowledge/audience.toml", kAudienceToml, ContentOrigin::Shipped});
+  swap_text(files, "knowledge/audience.toml", "kinds  = [", "kinds  = [\"tollkeeper\", ");
+  for (ContentFile& f : files) {
+    if (f.path == "knowledge/audience.toml") f.text += "\n[[near]]\nregion = \"snowfield\"\nto     = [\"limgrave\"]\n";
+  }
   const auto audience = [&](const std::string& path, const std::string& id_line, const std::string& value) {
     swap_text(files, path, id_line + "\n", id_line + "\n" + value + "\n");
   };
@@ -125,11 +121,14 @@ TEST_CASE("0009: a character with [belongs] is given the library by what it is")
                         "rumour places.snowfield.test_drift#base",
                         "rumour things.test_bridge.gully_ford#base",
                     }));
-  // He is at home on the grassland, so the shipped library's ground there is his as fact, whole; the fixture names
-  // the snowfield alone as its neighbour, so no other region's ground reaches him.
+  // The shipped library reaches him by the same rules: at home on the grassland, its ground is his as fact; a
+  // neighbouring region's is rumour; what everyone knows is his; a far region's ground, with no audience, is not.
   const std::vector<std::string> land = given(w, true);
-  CHECK(std::find(land.begin(), land.end(), "fact places.limgrave.roads#base") != land.end());
-  CHECK(std::all_of(land.begin(), land.end(), [](const std::string& s) { return s.rfind("fact places.limgrave.", 0) == 0; }));
+  const auto holds = [&](std::string_view unit) { return std::find(land.begin(), land.end(), unit) != land.end(); };
+  CHECK(holds("fact places.limgrave.roads#base"));
+  CHECK(holds("rumour places.stormhill.hill#base"));
+  CHECK(holds("fact history.shattering.war#base"));
+  CHECK(std::none_of(land.begin(), land.end(), [](const std::string& s) { return s.find(" places.altus.") != std::string::npos; }));
   // Three made segments beside his own: fact, rumour, and fact behind the tie's criteria.
   const NpcKnowledge& n = warden_file(w);
   REQUIRE(n.segments.size() == 4);

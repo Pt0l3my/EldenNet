@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.golden_order.order"
+audience = ["kind:learned", "kind:faithful"]
 when    = ["true"]
 spoiler = 0
 topics  = ["golden order", "the order", "faith"]

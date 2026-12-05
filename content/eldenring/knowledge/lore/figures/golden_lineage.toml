@@ -8,6 +8,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.figures.golden_lineage.marika"
+audience = ["kind:learned", "kind:faithful"]
 when    = ["true"]
 spoiler = 0
 topics  = ["marika", "the queen", "queen marika"]
@@ -33,6 +34,7 @@ text    = "Marika is the name of the queen who bore the Elden Ring."
 # when it has that news. The name alone at first; what he holds and how he came there are not here.
 [[entry]]
 id      = "lore.figures.golden_lineage.godrick"
+audience = ["kind:soldier", "kind:noble", "kind:learned", "kind:guided", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["godrick", "lord of stormveil", "lord of the castle"]
@@ -57,6 +59,7 @@ review  = "B10-the-queens-house"
 # Tells where the Tarnished come from by name, so it waits until the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.figures.golden_lineage.godfrey"
+audience = ["kind:learned", "kind:far~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["godfrey", "first elden lord", "first lord"]
@@ -71,6 +74,7 @@ text    = "Godfrey was the first Elden Lord. He and his warriors lost grace and 
 # The first death among the demigods, by name, so it waits until the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.figures.golden_lineage.godwyn"
+audience = ["kind:death_wise", "kind:learned"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["godwyn", "black knives", "first to die"]

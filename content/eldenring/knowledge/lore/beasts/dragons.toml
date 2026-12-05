@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.dragons.dragons"
+audience = ["kind:hunter", "heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["dragon", "hunting ground"]

@@ -8,6 +8,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.history.shattering.war"
+audience = ["all"]
 when    = ["true"]
 spoiler = 0
 topics  = ["shattering", "shards", "great war"]
@@ -37,6 +38,7 @@ text    = "Long ago the Elden Ring was shattered, and the queen's children went 
 # the rot came, so it waits until the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.history.shattering.caelid_battle"
+audience = ["kind:learned", "kind:warrior~rumour", "home:caelid"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["radahn", "malenia", "battle in caelid", "battle of caelid"]

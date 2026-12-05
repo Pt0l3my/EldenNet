@@ -7,6 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.omens.horned"
+audience = ["kind:learned~rumour", "home:leyndell"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["omen", "horned child", "born with horns"]

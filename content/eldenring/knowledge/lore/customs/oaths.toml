@@ -5,6 +5,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.customs.oaths.signs"
+audience = ["kind:tarnished"]
 when    = ["true"]
 spoiler = 0
 topics  = ["summon sign", "summoning sign", "gold sign", "golden sign", "sign of gold", "sign on the ground"]
