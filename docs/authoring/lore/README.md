@@ -172,6 +172,17 @@ has `been`, its `kinds`, a later membership (`also`), and its involvements (`tie
 - A tie gives the thing it is a tie to. Write `inside = true` where the character is in the thing itself: a hidden
   loyalty (tracks rule 6), or a part that tells of its own kind as others see it. The account others give is then
   never its own, and the thing opens only with the tie's criteria (`false` until its stage track exists).
+- **A text's `inside`.** Beside any `text` of the library (an entry's, a part's or a version's) an `inside` holds
+  the same thing as it is told to one who is in it, in the second person and under the text's cap:
+
+  ```toml
+  text   = "The lake's royal house keeps sworn swords, bound for life."
+  inside = "You are sworn to the lake's royal house for life, and you chose it."
+  ```
+
+  One who holds the line by a tie from `inside` is given the `inside`; everyone else, and one inside where no
+  `inside` is written, is given the text. Write one only where the line would read falsely to someone it is about:
+  an oath, an errand, a people seen from within. It opens nothing: the same criteria stand over both.
 - Where one character alone seems to need a line, or must not have one, the audience or that character's
   `[belongs]` is what is wrong: no list of exceptions exists.
 
