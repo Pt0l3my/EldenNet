@@ -1,0 +1,611 @@
+# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
+# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
+# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# shut for a stranger, and shown here as it stands when every memory term reads in its favour.
+
+== corhyn @ after_godrick
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.
+
+== corhyn @ after_mohg
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.
+
+== corhyn @ after_morgott
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.
+
+== corhyn @ after_radahn
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.
+
+== corhyn @ after_rykard
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.
+
+== corhyn @ ashen
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.
+
+== corhyn @ erdtree_burned
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.
+
+== corhyn @ fresh
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+
+== corhyn @ lake_no_rune
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+
+== corhyn @ two_runes
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.golden_order.order#scorn
+    The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    Marika's children are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.powers.sorcery.glintstone#incantations
+    Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
+known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.

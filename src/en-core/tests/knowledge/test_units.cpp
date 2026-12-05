@@ -55,20 +55,23 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
   for (const LoreEntry& e : files.entries) {
     if (e.review == "fixture") fixtures.push_back(&e);
   }
-  REQUIRE(fixtures.size() == 5);
-  // The two fixtures', between the sixteen shipped files by path (P3's nine, P2's four, Boc's, the pilot's, the
-  // Lantern-Keeper's).
+  REQUIRE(fixtures.size() == 6);
+  // The two fixtures', between the twenty-five shipped files by path (P5's nine, P3's nine, P2's four, Boc's, the
+  // pilot's, the Lantern-Keeper's).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : files.npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "edgar", "gostoc", "irina", "kale",
-                                          "kenneth_haight", "lantern_keeper", "nepheli_loux", "patches", "roderika",
-                                          "rogier", "test_stake", "test_tollwarden", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
+                                          "gideon_ofnir", "gostoc", "hewg", "irina", "kale", "kenneth_haight",
+                                          "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
+                                          "rogier", "sellen", "test_stake", "test_tollwarden", "varre", "yura"});
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
   CHECK(fixtures[0]->about == "test_stake");
   CHECK(fixtures[1]->id == "lore.history.test_age.burning");
-  CHECK(fixtures[4]->id == "lore.things.test_bridge.gully_ford");
+  CHECK(fixtures[3]->id == "lore.places.snowfield.test_drift");  // O198: a place entry that reads its own region
+  CHECK(fixtures[3]->when.source == std::vector<std::string>{"runes >= 2", "region('snowfield')"});
+  CHECK(fixtures[5]->id == "lore.things.test_bridge.gully_ford");
 
   const LoreEntry* bridge = files.entry("lore.things.test_bridge.toll_bridge");
   REQUIRE(bridge != nullptr);
@@ -178,7 +181,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2 to B17: a hundred and four entries in sixty-four files, by path; each drafted with help, none above spoiler 1, and
+  // B2 to B17: a hundred entries in sixty-four files, by path; each drafted with help, none above spoiler 1, and
   // none of them a fixture's. B2's to B5's carry the owner's review by their sheets' names (PL12): B4's six and B5's
   // five by their own, the seven whose texts N1 reworded with the map's names (O191) by N1's, and of B2's nine and
   // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six, B8's seven, B9's six and
@@ -186,10 +189,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // of them beside B5's lake country), B12's five (the feared, and the castle within), B13's ten (things by the
   // wayside, the scarabs among them beside B7's vermin) and B14's three (the arts of battle beside B8's smithing,
   // the winds that lift a rider beside B13's wayside, the gold signs), B15's three (the teachers beside B6's
-  // sorcery, the drowned village beside B2's grassland, what the fallen leave beside B13's keys), B16's ten (the
-  // lake country from within: five beside B5's lake country, the academy's approaches and its key, the lake's
-  // soldiers and lobsters, and the old war in a file of its own) and B17's six (the rot country from within: five
-  // beside B5's rot country, and the general's host beside B4's soldiers) carry Lore's, as the owner delegated the review of
+  // sorcery, the drowned village beside B2's grassland, what the fallen leave beside B13's keys), B16's seven (the
+  // lake country from within: six beside B5's lake country, the academy's ways and its key, the lake's soldiers and
+  // lobsters among them as parts since O198, and the old war in a file of its own) and B17's five (the rot country
+  // from within, beside B5's rot country, the general's host a part of the castle's entry) carry Lore's, as the owner delegated the review of
   // descriptions on 2026-12-04 (O194), by their sheets' names.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
@@ -218,12 +221,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b16 = in(".age_of_the_tree.") || e.id == "lore.places.liurnia.shallows" ||
                      e.id == "lore.places.liurnia.highways" || e.id == "lore.places.liurnia.church_of_vows" ||
                      e.id == "lore.places.liurnia.albinauric_village" || e.id == "lore.places.liurnia.jarburg" ||
-                     e.id == "lore.places.raya_lucaria.approaches" ||
-                     e.id == "lore.things.keys_and_tokens.academy_key" ||
-                     e.id == "lore.beasts.shore_and_marsh.lobsters" ||
-                     e.id == "lore.peoples.soldiery.lake_garrisons";
-    const bool b17 = (in(".places.caelid.") && e.id != "lore.places.caelid.rot_country") ||
-                     e.id == "lore.peoples.soldiery.redmanes";
+                     e.id == "lore.places.liurnia.academy_ways";
+    const bool b17 = in(".places.caelid.") && e.id != "lore.places.caelid.rot_country";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
@@ -257,7 +256,6 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   CHECK(ids == std::vector<std::string>{
                    "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
                    "lore.beasts.grazers.herds", "lore.beasts.shore_and_marsh.shallows",
-                   "lore.beasts.shore_and_marsh.lobsters",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites",
@@ -276,7 +274,6 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering", "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
-                   "lore.peoples.soldiery.lake_garrisons", "lore.peoples.soldiery.redmanes",
                    "lore.peoples.sorcerers.academy_folk", "lore.places.altus.plateau",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
@@ -288,8 +285,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
                    "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
-                   "lore.places.liurnia.jarburg",
-                   "lore.places.raya_lucaria.academy", "lore.places.raya_lucaria.approaches",
+                   "lore.places.liurnia.jarburg", "lore.places.liurnia.academy_ways",
+                   "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.weeping_peninsula.headland", "lore.powers.crucible.knights",
@@ -302,24 +299,25 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.crafts.smithing",
                    "lore.things.crafts.battle_arts",
                    "lore.things.flasks.tears", "lore.things.keys_and_tokens.imp_seals",
-                   "lore.things.keys_and_tokens.remembrances", "lore.things.keys_and_tokens.academy_key",
+                   "lore.things.keys_and_tokens.remembrances",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Sixteen files, by path: P3's nine (the castle and the headland), P2's four (Alexander, Blaidd, Patches, Varré),
-  // Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
+  // Twenty-five files, by path: P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four
+  // (Alexander, Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "edgar", "gostoc", "irina", "kale",
-                                          "kenneth_haight", "lantern_keeper", "nepheli_loux", "patches", "roderika",
-                                          "rogier", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
+                                          "gideon_ofnir", "gostoc", "hewg", "irina", "kale", "kenneth_haight",
+                                          "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
+                                          "rogier", "sellen", "varre", "yura"});
   const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
     const auto& all = k->knowledge_files().npcs;
     const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });
     REQUIRE_MESSAGE(it != all.end(), npc);
     return *it;
   };
-  // P2's four and P3's nine: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind
+  // P2's four, P3's nine and P5's nine: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind
   // the first Great Rune; no always-line, no news of their own, and each reviewed on its sheet.
   const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
     const NpcKnowledge& n = file(npc);
@@ -335,6 +333,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   for (const char* npc : {"yura", "roderika", "gostoc", "rogier", "nepheli_loux", "kenneth_haight", "bernahl", "irina",
                           "edgar"}) {
     links_alone(npc, "P3-castle-and-headland");
+  }
+  for (const char* npc : {"melina", "ranni", "d", "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
+    links_alone(npc, "P5-the-second-nine");
   }
   // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
   const NpcKnowledge& boc = file("boc");

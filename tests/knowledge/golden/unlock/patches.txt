@@ -541,6 +541,74 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the
     cliff.
 
+== patches @ lake_no_rune
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.customs.trade.wayside
+    Trade is done at a wayside fire: the buyer comes to the seller, and nobody haggles long.
+known topic fact s0 text lore.customs.trade.wayside#stock
+    A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
+known topic fact s0 text lore.customs.trade.wayside#no_markets
+    Since the war there are no markets. What is sold has been made, found or taken by its seller.
+known topic fact s0 text lore.places.limgrave.river
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
+known topic fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.commoners.folk#wary
+    The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
+known topic fact s0 text lore.peoples.nobles.wandering
+    Nobles in faded finery walk the roads in slow files, as lost as the common folk.
+known topic fact s0 text lore.peoples.nobles.wandering#houses
+    A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic rumour s0 text lore.powers.spirits.ashes
+    The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s0 text lore.places.stormveil.within#gate
+    The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the
+    cliff.
+
 == patches @ two_runes
 known topic fact s0 text lore.customs.trade.runes_as_coin
     Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.

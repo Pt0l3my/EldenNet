@@ -1,0 +1,33 @@
+schema = 1
+npc    = "corhyn"
+drafted = "assisted"
+review  = "P5-the-second-nine"
+
+# The faith he teaches.
+[[segment]]
+id        = "faith"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.powers.erdtree.tree", "lore.powers.golden_order.order#base", "lore.powers.golden_order.order#scorn",
+             "lore.figures.golden_lineage.marika#base", "lore.figures.golden_lineage.marika#children",
+             "lore.figures.golden_lineage.marika#churches", "lore.customs.faith.churches",
+             "lore.powers.sorcery.glintstone#incantations", "lore.customs.burial.rites#base",
+             "lore.customs.burial.rites#catacombs", "lore.powers.ring_and_runes.ring#base",
+             "lore.powers.ring_and_runes.ring#great_runes", "lore.powers.sorcery.teachers"]
+
+# The hold and its Tarnished.
+[[segment]]
+id        = "hold"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.places.roundtable.hold", "lore.powers.fingers.two_fingers#base",
+             "lore.powers.fingers.two_fingers#readers", "lore.powers.grace.tarnished#base",
+             "lore.powers.grace.guidance#base", "lore.history.shattering.war#base", "lore.history.shattering.war#wake"]
+
+# Another's calling.
+[[segment]]
+id        = "heard"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.powers.golden_order.order#hunters", "lore.beasts.the_dead.risen#live_in_death"]

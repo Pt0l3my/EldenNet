@@ -603,6 +603,80 @@ known topic rumour s0 text lore.places.liurnia.lake_country
 known topic rumour s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 
+== bernahl @ lake_no_rune
+known topic fact s0 text lore.places.stormhill.hill
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
+known topic fact s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the Stormhill road in packs when the wind is up.
+known topic fact s0 text lore.places.stormhill.hill#giant
+    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
+known topic fact s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the Stormhill road by chained giants, under guard.
+known topic fact s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.customs.war.hosts_at_war#fields
+    Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic fact s0 text lore.peoples.giants.trolls
+    Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
+    carriages.
+known topic fact s0 text lore.peoples.giants.trolls#wild
+    Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+known topic fact s0 text lore.powers.fingers.two_fingers#maidens
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+known topic fact s0 text lore.powers.fingers.two_fingers#maidenless
+    A Tarnished with no maiden is counted unlucky, and is mocked for it.
+known topic fact s0 text lore.things.flasks.tears
+    A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
+    grace refills them.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.customs.oaths.signs
+    A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+
 == bernahl @ two_runes
 known topic fact s0 text lore.places.stormhill.hill
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.

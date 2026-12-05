@@ -7,11 +7,11 @@
 # neither Lore's note nor NPC §3.6 gives it another, and the game itself keeps her from a Tarnished with no rune. Only
 # what a stranger meets at the first meeting is here: what becomes of the Fingers waits for her later stages (level 3).
 # No title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's values,
-# verbatim, as reworded in the note for PL5 (O193). Every field waits for review (O43, O45, O46, O194).
+# verbatim, as reworded in the note for PL5 (O193). Read field by field on Lore's P5 sheet (O194).
 id = "enia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's, as the owner delegated (O194): its sheet in docs/lore/reviews/ is to come
+review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Enia"
 tags = { race = "human", faction = "two_fingers" }  # O193
 register = "formal"

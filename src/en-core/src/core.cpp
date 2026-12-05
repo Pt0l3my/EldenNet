@@ -405,7 +405,10 @@ void Core::forget_flags() {
 void Core::on_flags(const proto::WorldSnapshot& s) {
   if (!s.flags || watch_.ids.empty() || s.flags->watch_version != watch_.version) return;
   const std::uint8_t journey = s.player ? static_cast<std::uint8_t>(s.player->ng_lvl + 1) : flags_.journey;
-  FlagState next = knowledge_.from_frame(watch_, *s.flags, realm_, journey);
+  // Where the Tarnished stands (O198): the snapshot's region key; the last one stays while a snapshot has no place.
+  std::string_view region = s.place ? s.place->region.view() : std::string_view();
+  if (!s.place && flags_.region) region = *flags_.region;
+  FlagState next = knowledge_.from_frame(watch_, *s.flags, realm_, journey, region);
   if (next == flags_) return;
   flags_ = std::move(next);
   KnowledgeView view = knowledge_.view(flags_);

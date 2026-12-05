@@ -8,11 +8,11 @@
 # knowledge file (WHY§978), and the library's lines that would point at them stay unlinked until then (Lore's note). No
 # race tag until her stage and S6's look at her row (WHY§975). Her title is the one our research holds for that first
 # meeting (ER04 §7: the display name's "Witch"; O196). What she is and whom she serves are Lore's values, verbatim
-# (O193). Every field waits for review (O43, O45, O46, O194).
+# (O193). Read field by field on Lore's P5 sheet (O194).
 id = "ranni"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's, as the owner delegated (O194): its sheet in docs/lore/reviews/ is to come
+review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Renna"     # the name given at the first meeting (ER04 §1, §2.2)
 title = "Witch"                     # O196: a title, not her name; the speaker may use it or leave it out
 tags = {}                           # O193: no race tag yet (Lore's note; WHY§975); no faction, now or later

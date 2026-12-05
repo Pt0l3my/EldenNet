@@ -36,6 +36,10 @@ known always fact s0 text crossroads
 known always fact s0 text crossroads
     Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
 
+== lantern_keeper @ lake_no_rune
+known always fact s0 text crossroads
+    Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
+
 == lantern_keeper @ two_runes
 known always fact s0 text crossroads
     Four roads meet at the lamp. Travellers pass at every hour, and few of them stop.
