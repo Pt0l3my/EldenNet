@@ -244,6 +244,27 @@
 #   loading screen, in another area: 10,853 bits fitted, records of 16 bytes from 0x11000 on among them, which is
 #   the place's doing; of fifteen whole fields the report kept one, at 0xC, the list of fits having been cut at
 #   4,096 from its end (a fault of the round: whole fields should have been kept first).
+# - the twenty-seventh read-only round (2026-12-05; one run of the talk's plan, twelve marks of twelve). The open
+#   kinds' 0x20 stood through two talks for as long as their subtitles (7.4 s and 15.9 s in the first, 2.5 s and
+#   40.8 s in the second, the NPC's own list's 0x80004 between) and never in a third talk held with the game's
+#   subtitles turned off, in which 0x80004 stood as before: the bit follows the subtitle on screen, not the voice.
+#   The menus' 0x90 is four bytes of state, not a number of who is spoken to: the byte at 0x92 read 3 exactly
+#   while 0x20 stood and 1 between, the byte at 0x93 read 3 for 18.5 s during an NPC's line of an event, outside
+#   any talk and with no bit of the open kinds standing, and 1 after. It matched no near character's handle,
+#   entity id or NPC param id in 1,577 looks.
+#   Leads for the spirits: the characters manager's 0x10FC8 read 1 and 0x10FE0 read 1 everywhere, and 2 and 3 in
+#   exactly the thirteen looks with the tester's spirits out, at the spot where both read 1 before and after;
+#   and in those thirteen looks the object behind the manager's 0x10FA8, which holds a character of type 5 at
+#   its start in every look, held two more of type 5 at 0x140 and 0x150. Neither number moved with an invader.
+#   Leads for the invader, against a stand in the same area before the invasion: five words of the manager from
+#   0x1E6C8 to 0x1E6E8 that read nothing before and something with it, numbers at 0x1E618 and 0x1EEA8, small
+#   flags from 0x1F060 to 0x1F1A0. The near list held type 5 only. The set of players had a second entry, not of
+#   the main player's class, from the arrival in the invader's area on.
+#   Leads for who is spoken to: 20 whole fields that held one value in both talks with one NPC and another with
+#   the second: 0x2C0 and 0x2C8 of the main player, thirteen between 0x1F0 and 0x280 of its part 0xD; the tester
+#   also stood in another place, so they may tell the place. The ride state read 0xFFFFFFFF in the Roundtable
+#   Hold: a third value beside nothing and one. The camera kept its shape in 429 looks of 429; the ten looks in
+#   which the position or the axis disagreed lie in the three spans with a loading screen or the quit.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -519,9 +540,12 @@ fov = { off = 0x50, ty = "f32", group = "camera" }
 # (a page of the main menu is up: seen on the Equipment page). Two are LEADS, named by Engine's ruling of
 # 2026-12-05 (WHY§961). line 0x20: an NPC's line is being spoken; it stood alone through two talks for as long as
 # the line was, takes no input, and did not show with an invader's warning (the twenty-fifth round's eight
-# seconds of it are not explained; WHY§918's notice is withdrawn). held 0x80000: the game holds the player for a
-# moment of its own with no page up; it has only stood with 0x4: through fades, on a grace's seat, in an NPC's
-# list after each line of a talk, and around a death. A bit this table does not name is told by its number.
+# seconds of it are not explained; WHY§918's notice is withdrawn). By the twenty-seventh round it is the
+# talk's SUBTITLE that it follows: it never stood in a talk held with the subtitles off, and it did not stand
+# for an NPC's line of an event outside a talk. The name waits for Engine's word. held 0x80000: the game holds
+# the player for a moment of its own with no page up; it has only stood with 0x4: through fades, on a grace's
+# seat, in an NPC's list after each line of a talk, and around a death. A bit this table does not name is told
+# by its number.
 [bits.open_kinds.values]
 1 = "page"
 4 = "modal"
