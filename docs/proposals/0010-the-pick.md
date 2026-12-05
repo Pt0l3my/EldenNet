@@ -1,6 +1,6 @@
 # Proposal 0010: The pick: knowledge chosen by the talk and by the situation
 
-**Status: proposed 2026-12-05 by the knowledge session; O202 open (§5).**
+**Status: proposed 2026-12-05 by the knowledge session; O202 decided for knowledge, open for memories (§6).**
 It holds the second half of the owner's answer of 2026-12-05 to proposal 0009's O201: "should we also introduce an
 automatic context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a
 full knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick
@@ -159,4 +159,9 @@ where), never by a model. Recall from a larger store is a later seam (v1.x), by 
 
 ## 6. Decided
 
-Open.
+- **O202, for knowledge: keys and rules** (the owner, 2026-12-05): "Script based recall engine should be fine for
+  knowledge." §2 stands as proposed.
+- **O202, for memories: open.** The owner in the same answer: "how will EldenNet embed the memories that are
+  generated? is it necessary, can't we just ask the memory model itself to generate with tags/references and then
+  also embed?" The memory design is the Engine session's (MEM §2.3, §4); the question is with it, and the knowledge
+  session's part is the closed list of subject keys that a memory's tags would be checked against.
