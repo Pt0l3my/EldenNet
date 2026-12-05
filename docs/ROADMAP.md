@@ -1386,7 +1386,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Round 27 ran on 2026-12-05, twelve marks of twelve, the report clean, nothing cut and no search held back (WHY§1000
     to §1004): the line's bit follows a talk's subtitle, so it is named `subtitle` (WHY§1005); the menus' 0x90 is
     state, not who is spoken to; the spirits found as a lead behind the characters manager's 0x10FA8; the invader,
-    who is spoken to and the line's text not yet placed. Next: round 28, a sign of speech with the subtitles off and
+    who is spoken to and the line's text not yet placed. feat/lodestar c6fca49 merged into feat/engine at 4f5eb01 and
+    its layout's notes (ff0dc97, comments only) at 731e3f6. Next: round 28, a sign of speech with the subtitles off and
     who is spoken to from one spot first, then the spirits through the layout, the line's place, the invader last.
 ### S10.2 EldenNet v0.1
 
