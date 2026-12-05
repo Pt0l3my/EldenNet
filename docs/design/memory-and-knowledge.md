@@ -892,7 +892,8 @@ knowledge_lines(P, open units, last3_player, npc_last, shown_last_turn, offers) 
   its situation in the game's ids: the place row and the region key, the named ones within 20 m of the Tarnished
   (at most 4, the speaker left out), and what the speaker perceived in the last two minutes (at most 4 events of
   augur's perceived kinds, each with its kind, subject, object and place, actors named as the store names them).
-  The rule above does not read it; proposal 0010's scoring maps it to subject keys.
+  A line prompted by an event (none in v1) carries that event as the situation's `prompt`, never repeated among the
+  recent ones. The rule above does not read the situation; proposal 0010's scoring maps it to subject keys.
 
 ### 5.5 Rendering (block 7)
 
