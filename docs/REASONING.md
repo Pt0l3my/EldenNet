@@ -13341,6 +13341,8 @@ WHY§883, WHY§885, S11.2.de
   to the public lexicon; titles are not known words. Boc's persona is an unbound draft (no NpcParam row), and the
   dashboard's Named NPCs lists him, without his title: the pages' persona row has no field for it yet.
 - Built on wip/names (a5ddced, db3612d), merged into feat/engine at a1ad707.
+- Later (2026-12-05): Named NPCs' Profile tab shows the title as its own first item ("Title"), and the list and
+  the name keep the name alone; PAGES §3 lists `title` among the persona fields the page reads.
 
 ### 935. Under Wine and Proton a cursor read on the present thread costs 0.3 to 1.2 ms: read it where input is granted
 
