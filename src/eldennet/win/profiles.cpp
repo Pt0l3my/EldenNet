@@ -114,6 +114,7 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     ov::ProfileRow r;
     r.key = std::string(kPersonaKey) + p.id;
     r.name = p.display_name_fallback;
+    r.title = p.title;
     r.role = string_at(p.record, {"public", "role"});
     r.summary = string_at(p.record, {"public", "summary"});
     if (const auto it = p.record.find("subjects"); it != p.record.end() && it->is_array()) {

@@ -49,6 +49,7 @@ struct ProfileRow {
   std::string key;      // "persona.kale"
   std::string name;     // the first-meeting name (the record's fallback; the runtime name once text is read, SP3)
   // What a first meeting shows (SP1), reviewed when written (PL11):
+  std::string title;    // the persona's title, apart from its name (O196); empty with none
   std::string role;     // public.role
   std::string summary;  // public.summary
   std::vector<std::string> subjects;
