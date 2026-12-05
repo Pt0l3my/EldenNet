@@ -3175,6 +3175,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     gains the cards' `what_they_are` (public, block 2) and `allegiance` (private, block 3), and code-only `tags` (race,
     faction) in the type catalogue's new `[tags]` words; the Profile tab shows what they are (WHY§952). Lore writes
     the values. Next: Alexander, Blaidd, Patches and Varré in the same way.
+    Drafted the same day (d74d7c9; WHY§964), reviewed by Lore on P2's sheet with its seven rewordings applied, and
+    given their knowledge files (merged at a5d87be; WHY§974): the five drafts are done, unbound until S6 reads their
+    ids. Next: the nine of Lore's part 34 (Yura to Edgar), in the roster's order, with their O193 values verbatim.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
 - d All of spike S6, in game [waiting]
   - refs: O173, WHY§905
@@ -3296,6 +3299,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     128); nothing moves in the job packs; reviewed by Lore under O194 (feat/lore fa25cfa, merged at 57d33fa;
     WHY§973). Nine more knowledge files drafted in docs/authoring/lore/npcs/ with their O193 values (Yura, Roderika,
     Gostoc, Rogier, Nepheli Loux, Kenneth Haight, Bernahl, Irina, Edgar), waiting for their profiles.
+    P2 the same day, four on the grassland: Lore's first knowledge files for Alexander, Blaidd, Patches and Varré,
+    links alone but for one line of Alexander's at spoiler 1 behind the first Great Rune; the unlock golden gains
+    their nine states each, nothing of Kalé's, Boc's or the Lantern-Keeper's moves, and the job packs are
+    byte-identical; seven NPC files, and the release lint reports nothing. Lore read the four persona files field by
+    field on the same sheet; its seven rewordings are applied (the Engine, f5c0bf4), and the four name the sheet as
+    their review (feat/lore 3210f78, merged at a5d87be; WHY§974). A golden per character is the next step, Lore's to
+    propose (WHY§944).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

@@ -996,6 +996,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 971 | 2026-12-05 | A notice GraceUI answers full is posted again: the banner, the badge and toasts, as the content notice | DECIDED | #engine #graceui |
 | 972 | 2026-12-05 | EldenNet's own lines in GraceUI's log: a few, in fixed words, written by en-overlay behind the cap | DECIDED | #engine #graceui #privacy |
 | 973 | 2026-12-05 | A knowledge file drafted before its profile is linted in a scratch copy; with no stage track it holds links | METHOD | #lore #knowledge #roster |
+| 974 | 2026-12-05 | A persona's field says only what our notes hold: P2's seven rewordings, and the sheet named | DECIDED | #lore #personas |
 
 ## Entries
 
@@ -13496,6 +13497,10 @@ WHY§883, WHY§885, S11.2.de
 - So en_embed_files writes `#pragma clang diagnostic ignored "-Woverlength-strings"` only into a generated source
   that holds a file past 65,536 bytes, with a line saying why; the other four embeds are unchanged and stay pedantic.
   cl.exe, which truly caps literals, is no toolchain of ours (O60). Engine 1a4feab.
+- Later (2026-12-05): with seven NPC files the unlock golden passed 262,144 characters, GCC's limit on a constexpr
+  loop's steps, which a string_view made from a plain literal spends counting its length. Lore's P2 makes the helper
+  write each literal with `sv`, so the compiler gives the length (merged at a5d87be). One golden for every character
+  will not scale to the roster; a golden per character is the next step, Lore's to propose.
 
 ### 945. The land's great figures by plain name, each at the level where the game gives it; a name in a reveal waits
 
@@ -13847,3 +13852,18 @@ WHY§883, WHY§885, S11.2.de
   character's road (the hold is hearsay to Roderika at first and her home later), waits for the track.
 - Drafting the next characters is also how the library's gaps are found: B14's three entries came from what two of the
   nine drafts needed (docs/lore c78c237, feat/lore fa25cfa).
+
+### 974. A persona's field says only what our notes hold: P2's seven rewordings, and the sheet named
+
+`2026-12-05` · DECIDED · `#lore` `#personas` · refs: O193, O194, S14.1.b, WHY§964, WHY§944
+
+- Lore read the four drafts (Alexander, Blaidd, Patches, Varré) field by field by three questions: is it what a
+  stranger meets at the first meeting and nothing later; what in our notes holds it; is it plainly our own wording.
+  All four pass; seven rewordings were proposed, each for want of a note that holds the wording: Alexander's jar
+  chips rather than dents, and he is met on the grassland, where no road holds him; Blaidd hunts a traitor, as our
+  notes have him, Kalé is known to him and may send a traveller his way, he seeks a capable hand for the hunt, and
+  his wolf's head has no colour; Patches's tic is a stock phrase plainly ours, since no game text checks one.
+- The persona files are the Engine session's, so it applied them (engine f5c0bf4), and the four name Lore's sheet as
+  their review, as the owner delegated (O194). Lore's knowledge files came with the same sheet (merged at a5d87be).
+- For the nine to come: a detail no note holds is left out (a colour, a road, a tie's warmth), and a tic is a stock
+  phrase of the character's kind, never a line the game might hold.
