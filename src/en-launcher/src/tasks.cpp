@@ -571,6 +571,72 @@ std::vector<Task> sets_tasks() {
   };
 }
 
+// The twenty-seventh read-only round (plan 9, "the talk"; the owner's yes of 2026-12-05): three talks in the
+// Roundtable Hold (the smith, a second NPC, the smith again with the subtitles off), each compared with a stand
+// at the same spot; a spirit at a spot where one can be called, compared with the same spot before and after it;
+// an NPC invader, compared with the stand outside its church. Twelve marks. The leave after each of the first two
+// talks ends with a mark, so that the stand after it is a phase of its own.
+std::vector<Task> talk_tasks() {
+  using K = TaskKind;
+  return {
+      {K::Round, "Wait at the title screen",
+       "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""},
+      {K::Do, "Go to the Roundtable Hold",
+       "Load your usual character and go to the Roundtable Hold. Stand near the smith, on foot, without talking "
+       "to anyone. Then press Pause.",
+       0, true, "I stand near the smith"},
+      {K::Wait, "Stand still", "Hands off the keyboard and the mouse until the time is up.", 15, false, ""},
+      {K::Do, "Talk to the smith", "Start talking to him. Once he is speaking, press Pause.", 0, true,
+       "We are talking"},
+      {K::Wait, "Stay in the conversation",
+       "Let him speak. Move on to the next line if you like, but do not leave until the time is up.", 12, false, ""},
+      {K::Wait, "Leave the conversation", "End the talk now and stay where you are until the time is up.", 10, true,
+       ""},
+      {K::Wait, "Stand still", "On the same spot, without talking to anyone, until the time is up.", 10, false, ""},
+      {K::Do, "Talk to a second NPC",
+       "Go to another NPC in the Hold who speaks, and start talking. Once they are speaking, press Pause.", 0, true,
+       "We are talking"},
+      {K::Wait, "Stay in the conversation", "Do not leave until the time is up.", 12, false, ""},
+      {K::Wait, "Leave the conversation", "End the talk now and stay where you are until the time is up.", 10, true,
+       ""},
+      {K::Wait, "Stand still", "On the same spot, without talking to anyone, until the time is up.", 10, false, ""},
+      {K::Do, "Subtitles off, then the smith",
+       "Turn the subtitles off in the game's settings. Go back to the smith and start talking. Once he is "
+       "speaking, press Pause.",
+       0, true, "Talking, subtitles off"},
+      {K::Wait, "Stay in the conversation", "Do not leave until the time is up.", 12, false, ""},
+      {K::Wait, "Leave the conversation", "End the talk now and stand still until the time is up.", 10, false, ""},
+      {K::Do, "Go where a spirit can be called",
+       "Turn the subtitles back on. Travel to a place where the spirit icon shows and stand there, on foot, with "
+       "no spirit out. Then press Pause.",
+       0, true, "I stand there, no spirit"},
+      {K::Wait, "Stand still", "On that spot, until the time is up.", 12, false, ""},
+      {K::Do, "Summon a spirit",
+       "Use your spirit ashes without leaving the spot. When the spirit stands there, press Pause.", 0, true,
+       "My spirit is here"},
+      {K::Wait, "Stay on the spot", "Stand where you stood, with the spirit near, until the time is up.", 15, false,
+       ""},
+      {K::Do, "Walk off until it vanishes",
+       "Walk away until the spirit vanishes, then walk back to the same spot. When you stand on it again, press "
+       "Pause.",
+       0, true, "Back on the spot, no spirit"},
+      {K::Wait, "Stand still", "On that spot, until the time is up.", 12, false, ""},
+      {K::Do, "Go to the invader's church",
+       "Travel to the grace near it and walk up to just outside the church's door, without going in. Then press "
+       "Pause.",
+       0, true, "I stand outside the door"},
+      {K::Wait, "Stand still", "Outside the door, until the time is up.", 12, false, ""},
+      {K::Do, "Meet the invader", "Go in. When the invader has appeared and can move, press Pause.", 0, true,
+       "The invader is here"},
+      {K::Wait, "Stay near the invader", "Fight it or keep away, but stay within sight of it until the time is up.", 15,
+       true, ""},
+      {K::End, "Quit the game",
+       "Quit as you usually do. Whatever happened on the way, send the files: the round's own line below says "
+       "what it gathered.",
+       0, false, ""},
+  };
+}
+
 }  // namespace
 
 std::vector<Task> read_tasks(std::uint32_t plan) {
@@ -582,6 +648,7 @@ std::vector<Task> read_tasks(std::uint32_t plan) {
   if (plan == 6) return menus_tasks();
   if (plan == 7) return camera_tasks();
   if (plan == 8) return sets_tasks();
+  if (plan == 9) return talk_tasks();
   // The fourteenth read-only round. First the save's slot, by the two numbers it must read: the last character of
   // the tester's list is loaded, then the usual one (the owner agreed, 2026-11-23, and the owner's save file gave
   // their slots). Then, with the usual character, the parts watch's phases: standing, walking, standing, one hit,

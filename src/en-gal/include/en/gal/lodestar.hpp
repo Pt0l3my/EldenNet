@@ -1197,6 +1197,9 @@ struct CameraReadFound {
   std::uint32_t fov_changes = 0;
   std::uint32_t aspect_in_range = 0;  // looks with the aspect between 1 and 4
   std::uint32_t aspect_changes = 0;
+  // By the marks passed (the twenty-seventh round): the shaped looks, those with the position 2 to 20 m from the
+  // main player, those with the third axis towards it, and the looks in which the field of view had changed.
+  std::vector<std::uint32_t> shaped_by, nearby_by, towards_by, fov_changes_by;
 };
 
 // The look at the set of players (the twenty-sixth round): behind the characters manager's pointer to it, the
@@ -1210,6 +1213,71 @@ struct SetFound {
   std::vector<std::uint32_t> looks_by, entries_by, most_by, self_by, others_by, same_class_by;
   std::vector<KindTold> kinds;
   std::vector<std::uint32_t> places;
+};
+
+// The look at the characters manager's other lists (the twenty-seventh round): each word of the manager's object
+// after its pointer to the set of players that holds an address is looked at as the set is: the first bytes behind
+// it, and behind each address listed there. By the marks passed, for each such word: looks in which it held an
+// address; looks in which that address led straight to something shaped as a character; such characters listed
+// behind it, summed and the most in a look; looks with the main player among them, with another, and the others of
+// the main player's class. The types of the characters by value, and where in the object their addresses stood.
+struct ListTold {
+  std::uint32_t word = 0;  // the word's place in the manager's object
+  std::uint32_t looks = 0;
+  std::vector<std::uint32_t> looks_by, direct_by, entries_by, most_by, self_by, others_by, same_class_by;
+  std::vector<KindTold> kinds;
+  std::vector<std::uint32_t> places;
+};
+// A word of the manager's object told by its values (the owner allowed the numbers, 2026-12-05): the 32-bit number
+// at the place, by the marks passed, eight different ones at most. A look in which the eight bytes there hold an
+// address is counted and its value is not told.
+struct ValueTold {
+  std::uint32_t word = 0;
+  std::uint32_t looks = 0;
+  std::uint32_t more = 0;  // looks with a ninth value or a later one
+  std::vector<std::uint32_t> addresses_by;
+  std::vector<KindTold> values;
+};
+struct ListsFound {
+  std::uint32_t passes = 0;  // looks over all the words
+  std::uint32_t absent = 0;  // with no manager's object to read
+  std::vector<std::uint32_t> passes_by;
+  std::vector<ListTold> lists;
+  std::vector<ValueTold> values;
+};
+
+// The talk (the twenty-seventh round). Four times a second the first bytes of the menus' object: by the marks
+// passed, the looks, those with the line's bit of the open kinds, and those with a number at the talk's place; the
+// number's values (the owner allowed them); and, in the looks that had the near characters' ids from the reader,
+// whether the number is one of their handles (the eight bytes, or either half), entity ids or NPC param ids.
+// While the line's bit stands, the search for the line's text: the menus' object, what it points to and what
+// those point to, each looked through for text by its shape. A place of text is told by where it lies, and one
+// whose text had more than one length also by how many characters it held; no character of it is kept or told.
+struct TextTold {
+  std::uint32_t depth = 0;   // 0: in the menus' own object; 1: behind a pointer of it; 2: behind one of that
+  std::uint32_t via = 0;     // depth 1 and 2: the pointer's place in the menus' object
+  std::uint32_t inner = 0;   // depth 2: the second pointer's place in the object between
+  std::uint32_t offset = 0;  // of the text in what was read
+  std::uint32_t sightings = 0;
+  std::uint32_t length_changes = 0;  // sightings with another length than the sighting before
+  std::uint32_t to_end = 0;          // sightings in which it ran to the end of what was read: the length is the least
+  std::vector<std::uint32_t> sightings_by, length_by;  // by the marks passed: sightings, and the length last seen
+  std::vector<std::uint32_t> lengths;                  // the different lengths, eight at most, in characters
+                                                       // (both lengths only where the place had more than one)
+};
+struct TalkFound {
+  std::uint32_t looks = 0;
+  std::vector<std::uint32_t> looks_by, line_by, number_by;
+  std::vector<KindTold> numbers;
+  std::uint32_t numbers_more = 0;  // looks with a ninth value or a later one
+  std::vector<std::uint32_t> near_known_by, as_handle_by, as_handle_half_by, as_entity_by, as_param_by;
+  std::uint32_t searches = 0;      // searches for the line's text that came to their end
+  std::uint32_t searches_cut = 0;  //   and those the line's end cut short
+  std::vector<std::uint32_t> searches_by;
+  std::uint32_t objects = 0, deep_objects = 0;  // objects copied in the last search, by depth
+  std::vector<TextTold> texts;
+  std::uint32_t texts_more = 0;      // places of text kept beyond the ones told
+  std::uint32_t sightings_lost = 0;  // sightings at places beyond the ones kept
 };
 
 // The search for where the game lists some of the characters near (the twenty-fifth round; a summoned spirit, an
@@ -1274,6 +1342,8 @@ struct Found {
   std::optional<CameraReadFound> camera_read;  // the camera through the layout (the twenty-sixth round)
   std::optional<SetFound> player_set;          // the look at the set of players
   std::vector<KindTold> ride_states;           // the ride state's values, as kinds are told
+  std::optional<ListsFound> lists;             // the manager's other lists (the twenty-seventh round)
+  std::optional<TalkFound> talk;               // the talk's number and the line's text
   std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
 };

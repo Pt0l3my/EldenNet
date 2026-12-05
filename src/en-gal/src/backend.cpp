@@ -1251,6 +1251,10 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
                 one.type = static_cast<std::uint32_t>(*t);
                 one.has_type = true;
               }
+              if (const auto e = c->integer(entity_field); e && *e > 0 && *e <= 0xFFFF'FFFFLL) {
+                one.entity = static_cast<std::uint32_t>(*e);
+              }
+              if (param && *param > 0 && *param <= 0xFFFF'FFFFLL) one.param = static_cast<std::uint32_t>(*param);
             }
             if (const auto block = block_of(c->integer(block_field))) {
               ++done.near_block;

@@ -147,7 +147,7 @@ struct PhaseScan::Impl {
 
   // Whether the pattern can be tried on the target: of its group, and copied in every phase the pattern names.
   [[nodiscard]] static bool tried(const Pattern& p, const Kept& k) {
-    if (p.group != k.t.group || k.bytes == 0) return false;
+    if ((p.group != k.t.group && (p.also == kNoAlso || p.also != k.t.group)) || k.bytes == 0) return false;
     const std::uint32_t names = p.kind == kLevel ? (p.on | p.off) : p.on;
     if (names == 0 || (p.kind == kLevel && (p.on == 0 || p.off == 0))) return false;
     for (std::uint32_t ph = 0; ph < kPhases; ++ph) {

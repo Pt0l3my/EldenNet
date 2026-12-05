@@ -206,12 +206,15 @@ class ErBackend final : public proto::GameBackend {
     std::optional<CameraRead> camera;
     // The near characters one by one (the twenty-fifth round), in a call that reads their fields: each one's type
     // as read, its handle and where its object lies, for the caller to count the types and to look for where the
-    // game lists some of them. The caller tells no handle and no address.
+    // game lists some of them. The caller tells no handle and no address. Its entity id and its NPC param id too
+    // (the twenty-seventh round; 0: none read), for the caller to compare with a number of the game's: none is told.
     struct NearOne {
       std::uint64_t handle = 0;
       std::uint64_t at = 0;
       std::uint32_t type = 0;
       bool has_type = false;
+      std::uint32_t entity = 0;
+      std::uint32_t param = 0;
     };
     static constexpr std::size_t kNearOnes = 48;
     std::array<NearOne, kNearOnes> near_ones{};

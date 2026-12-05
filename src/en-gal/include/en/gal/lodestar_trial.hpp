@@ -773,7 +773,7 @@ class PhaseScan {
   static constexpr std::uint32_t kPhases = 16;
   // kListed: the fits told a pattern. A place's number is one among all that differ with the place, so the list is
   // long, and the report writes a fit as four numbers.
-  static constexpr std::size_t kMaxTargets = 512, kMaxPatterns = 12, kListed = 4096, kMaxParts = 32;
+  static constexpr std::size_t kMaxTargets = 512, kMaxPatterns = 13, kListed = 4096, kMaxParts = 32;
   static constexpr std::uint32_t kMaxSpan = 0x2000;
   static constexpr std::uint64_t kEveryUs = 2'000'000;
   // After a phase's mark. A pass begins no later than seven seconds after it: a pass of the named objects and
@@ -786,6 +786,7 @@ class PhaseScan {
   static constexpr std::uint64_t kPassEndUs = 11'000'000;
   enum : std::uint32_t { kStatic = 0, kPlayer = 1, kPart = 2 };
   enum : std::uint32_t { kLevel = 0, kCount = 1 };
+  static constexpr std::uint32_t kNoAlso = 0xFFFF'FFFF;
 
   struct Target {
     std::uint32_t kind = kStatic;
@@ -807,6 +808,7 @@ class PhaseScan {
     std::uint32_t off = 0;      // kLevel: the phases with the other
     std::array<std::uint8_t, kPhases> count{};  // kCount: what the count is to have gone up by, by phase
     bool whole_only = false;    // kLevel: no bit by itself (a number is looked for, as a place's id, not a flag)
+    std::uint32_t also = kNoAlso;  // a second group it is tried on (the twenty-seventh round)
   };
   struct Options {
     std::uint64_t base = 0;
@@ -951,6 +953,95 @@ class SetSeek {
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
   [[nodiscard]] SetFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The look at the manager's other lists (lodestar.hpp's ListsFound; the twenty-seventh round). Every kEveryUs a
+// pass: kWords words of the characters manager's object from `first_word` on, in one copy, and the main player's
+// address and class; then, for each of those words that holds an address outside the game's image, the first
+// kSetSpan bytes behind it and the first kLookSpan bytes behind each plausible address in them (kMaxEntries at
+// most). A few copies a step. Everything is allocated when it is made.
+class ListsSeek {
+ public:
+  static constexpr std::size_t kWords = 32, kMaxEntries = 8, kMaxKinds = 4, kMaxPlaces = 8, kMaxValues = 2,
+                               kValuesTold = 8;
+  static constexpr std::uint32_t kSpans = 16, kSetSpan = 0x400, kLookSpan = 0x70;
+  static constexpr std::uint64_t kEveryUs = 2'000'000;
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint64_t image_base = 0;        // where the game's image lies, and how long it is
+    std::uint64_t image_size = 0;
+    std::uint32_t manager_slot = 0;      // the characters manager's static
+    std::uint32_t first_word = 0;        // in the manager's object: the first of the kWords words looked at
+    std::uint32_t main_player_word = 0;  // and the main player's address
+    std::uint32_t handle_at = 0x8;       // in a character: its handle, and its type
+    std::uint32_t type_at = 0x68;
+    // Words among the kWords told by their values (0: none).
+    std::array<std::uint32_t, kMaxValues> value_words{};
+  };
+  explicit ListsSeek(Options options);
+  ~ListsSeek();
+  ListsSeek(const ListsSeek&) = delete;
+  ListsSeek& operator=(const ListsSeek&) = delete;
+
+  void mark() noexcept;                                         // any thread
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;  // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] ListsFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The talk (lodestar.hpp's TalkFound; the twenty-seventh round). Every kEveryUs the first kHead bytes of the
+// menus' object. While the line's bit of the open kinds stands there, and only then, the search for the line's
+// text: the object's first kOwnSpan bytes, the first kObjectSpan bytes behind each address in them (kMaxObjects
+// at most), and the first kDeepSpan bytes behind each address in those (kMaxDeep at most); the first bytes are
+// read again at each step of it, and it stops where the bit is gone. Text is known by its shape (text_run below)
+// and dropped where it is found: its place and its length are kept, and the length is told only of a place that
+// had more than one. Everything is allocated when it is made.
+class TalkSeek {
+ public:
+  static constexpr std::size_t kMaxNear = 48, kMaxNumbers = 8, kMaxTexts = 192, kToldTexts = 96, kMaxObjects = 256,
+                               kMaxDeep = 1024, kMaxLengths = 8, kRunsAnObject = 6;
+  static constexpr std::uint32_t kSpans = 16, kHead = 0x100, kOwnSpan = 0x2000, kObjectSpan = 0x400,
+                                 kDeepSpan = 0x100, kStepCopies = 96;
+  static constexpr std::uint64_t kEveryUs = 250'000, kSearchRestUs = 500'000, kNearFreshUs = 3'000'000;
+  struct Near {
+    std::uint64_t handle = 0;
+    std::uint32_t entity = 0, param = 0;
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint64_t image_base = 0;  // where the game's image lies, and how long it is
+    std::uint64_t image_size = 0;
+    std::uint32_t menus_slot = 0;  // the menus' static
+    std::uint32_t kinds_at = 0;    // in its object, below kHead: the open kinds
+    std::uint32_t line_bit = 0;    //   their bit that stands while a line is spoken (0: no text is searched for)
+    std::uint32_t number_at = 0;   //   and the talk's number, at a multiple of 8
+  };
+  explicit TalkSeek(Options options);
+  ~TalkSeek();
+  TalkSeek(const TalkSeek&) = delete;
+  TalkSeek& operator=(const TalkSeek&) = delete;
+
+  // A run of text at `at` (even) in `bytes`, by its shape: four or more UTF-16 units, each a printable character
+  // of the Latin scripts, common punctuation or a line's break, two letters among them, ended by a zero unit or by
+  // the end of the bytes (`to_end`). Its length in units, or 0.
+  [[nodiscard]] static std::uint32_t text_run(std::span<const std::byte> bytes, std::size_t at, bool& to_end) noexcept;
+
+  void mark() noexcept;                                             // any thread
+  void nearby(std::span<const Near> now_near, std::uint64_t now_us);  // the stepping thread's
+  // Text of this many units is passed over as if it were not there (the stepping thread's; 0: none). The round
+  // hands it the length of the player character's name, so that no place's lengths can tell it.
+  void pass_over(std::uint32_t units) noexcept;
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;      // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] TalkFound found() const;
 
  private:
   struct Impl;
