@@ -464,15 +464,27 @@ Work beside the engine and the increments, and the owner's housekeeping.
     master list's next row, chosen: "<key>" (GraceUI 0.2.22, GraceUI's D218, WHY§393), for a named.<param> row that
     becomes mine.<id> (WHY§387).
 
-### S7.3 Follow-ups from the character-profile design [next]
+### S7.3 Follow-ups from the character-profile design
 
-- refs: DESIGN§7.7, NPC§4.8
-- S7.3.a A check-without-saving message, to match GraceUI's profile check [next]
-- b Whether merchants count as the player's sightings [next]
-- c Whether the unknown-alias error of lint PL3 reveals that an alias exists [next]
-- d Hash widths [next]
-- e A card's bark word cap against a character's word cap [next]
-- f Character keys in the bark pool store [next]
+- refs: DESIGN§7.7, NPC§4.8, WHY§1021
+- S7.3.a A check-without-saving message, to match GraceUI's profile check [done]
+  - gives: built with the profile editor on 2026-11-23 (`profile.check`, 6c93c64b): checked as a save is, nothing
+    written (WHY§1021).
+- b Whether merchants count as the player's sightings [done]
+  - gives: merged into S15.1.c on 2026-12-05, which builds the sightings list: whether a nomadic merchant the
+    Tarnished met is offered there (WHY§1021).
+- c Whether the unknown-alias error of lint PL3 reveals that an alias exists [done]
+  - gives: settled on 2026-12-05 with nothing to change: the catalogue ships as a plain file the player can read and
+    override, and the error names no alias and suggests none (WHY§1021).
+- d Hash widths [done]
+  - gives: settled by what is built: `card_hash` 8 hex digits of BLAKE3 in pool keys, a shipped record's hash (a
+    persona's, a layer's `base_hash`) 16 hex digits of FNV-1a 64; both only detect a change (WHY§1021).
+- e A card's bark word cap against a character's word cap [done]
+  - gives: settled in NPC §4.5: a character's `words_max` (6 to 12) is its bark cap, as a card's `bark_words_max`,
+    read from its `base` card when unset, and the one reply length a player's layer may set on it (WHY§1021).
+- f Character keys in the bark pool store [done]
+  - gives: settled in NPC §9.5: `character:{id}@{profile_hash}/{gates}/{trigger}/{ctx}`; the player's own
+    characters' keys go with S15.1.c (WHY§1021).
 
 ### S7.4 The LLM Jobrunner
 
@@ -3542,7 +3554,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
   - refs: DESIGN§7.7, WHY§521
   - gives: narrowed on 2026-11-23: the profile editor and the draft helper came early, in v0.2, over the shipped
     personas (S7.2.b). Left for here: the sightings list and the player's own characters it makes (`mine.<id>` rows,
-    WHY§521).
+    WHY§521). From S7.3 (2026-12-05, WHY§1021): whether a nomadic merchant the Tarnished met is a sighting, and the
+    bark pool key of a player's own character, beside NPC §9.5's `character:` keys.
 - d The rest of the base game's roster bios
   - needs: S9.2.c, S14.2.a
 

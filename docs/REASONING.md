@@ -1043,6 +1043,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1018 | 2026-12-05 | An audience is written from one question: who in the land knows this without being told, and how surely | METHOD | #lore #knowledge #0009 |
 | 1019 | 2026-12-05 | The twenty-four tried as derived on the third slice's rules: no line lost, 74 certainties moved by rule, 755 open lines become 3,403 | FACT | #lore #knowledge #0009 |
 | 1020 | 2026-12-05 | A persona's [belongs] lives in its persona file and reaches the deriver through its knowledge file, made for it when absent | DECIDED | #knowledge #0009 #engine |
+| 1021 | 2026-12-05 | The character-profile design's six follow-ups, checked against what is built: four settled, one harmless, one moved to the sightings list | DECIDED | #profiles #roadmap #engine |
 
 ## Entries
 
@@ -14456,3 +14457,23 @@ WHY§883, WHY§885, S11.2.de
   and the lint's findings on derived units, which otherwise named the knowledge file at the persona file's line.
 - Code only: `resolved()` is a list of named fields and no page reads it, so no involvement shows before its stage. The
   persona's hash covers it, so a change of [belongs] marks a player's layer as made on an older file, as `tags` does.
+
+### 1021. The character-profile design's six follow-ups, checked against what is built: four settled, one harmless, one moved to the sightings list
+`2026-12-05` · DECIDED · `#profiles` `#roadmap` `#engine` · refs: S7.3, S15.1.c, NPC §4.5, §4.7, §4.8, §9.5, ARCH §11.6, feat/engine 6c93c64b
+- The design of 2026-11-07 (588f083) left six follow-ups, kept at S7.3 since; none had been looked at again.
+- (a) Check without saving: built with the profile editor on 2026-11-23 (6c93c64b). `profile.check` takes the same
+  document as `profile.save`, is checked the same way, and writes nothing.
+- (b) Whether a nomadic merchant the Tarnished met is a sighting: NPC §4.7 offers the player's own profiles for named
+  NPCs, bosses and invaders, and a nomadic merchant stays mute unless a character profile binds it (NPC §1). It is
+  answered where the sightings list is built (S15.1.c, v0.6), with what S1's rows show of those merchants.
+- (c) PL3's unknown-alias error: the catalogue (`flags/catalog.toml`) ships as a plain file that the player can read
+  and replace under `overrides\` (ARCH §11.6). The error ("flag() names no alias of the catalogue") quotes nothing
+  and suggests no alias, and the spoiler level of a player's file is not reported (PL3). It reveals nothing the
+  install does not, so nothing changes.
+- (d) Hash widths, as built: `card_hash` is BLAKE3's first 4 bytes, 8 hex digits, in card pool keys (NPC §4.1,
+  §9.5). A shipped record's hash, a persona's and a layer's `base_hash`, is FNV-1a 64, 16 hex digits (`record_hash`).
+  Both only detect a change that retires a pool or marks a layer as made on an older file, so neither needs more.
+- (e) Word caps: a character's `words_max` (6 to 12) is its bark cap, as a card's `bark_words_max`, read from its
+  `base` card when unset (NPC §4.5). It is also the one reply length a player's layer may set on it.
+- (f) Pool keys: NPC §9.5 gives `character:{id}@{profile_hash}/{gates}/{trigger}/{ctx}`. Only the player's own
+  characters (`mine:`) have no key yet, so that goes with (b) to S15.1.c.
