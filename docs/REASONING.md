@@ -1014,6 +1014,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 989 | 2026-12-05 | A state tied to a place is compared with a stand at that place without it; the stand first where it cannot be undone | METHOD | #lodestar |
 | 990 | 2026-12-05 | `near` and `far` are macros in the Windows headers: a member so named fails under clang-cl alone | FACT | #build |
 | 991 | 2026-12-05 | P4: a longing held at level 2 leaves its seed in level-0 fields easily; the trait stays, the wish waits | METHOD | #lore #personas #spoilers |
+| 992 | 2026-12-05 | The second nine: a field read at every stage takes nothing that only the first meeting makes true | METHOD | #lore #personas #spoilers |
 
 ## Entries
 
@@ -14086,3 +14087,17 @@ WHY§883, WHY§885, S11.2.de
   stays (he thinks little of himself, ER04 §2.2) and the wish waits for its stage. A seed line and a claim are read
   at every stage, so neither offers what one stage cannot do.
 - The seven rewordings are applied (engine fdc580c), and his file names the sheet as its review.
+
+### 992. The second nine: a field read at every stage takes nothing that only the first meeting makes true
+
+`2026-12-05` · METHOD · `#lore` `#personas` `#spoilers` · refs: WHY§974, WHY§978, WHY§982, NPC§3.6
+
+- Melina to Corhyn drafted from Lore's notes (engine b6c2c78), read against them before the build (303e190), and
+  merged (90c3392). Six fields changed, each for one of three reasons. A tie that the note keeps under Waits waits
+  too (Gideon Ofnir's ward). A place a later stage leaves goes out of `claims` (Fia's place at the hold), though an
+  O193 value keeps it verbatim. A gate the game may or may not show first is worded so that it holds either way
+  (Enia's road and a greeting say whom she speaks the Fingers' word to, not what this Tarnished bears).
+- A companion who travels with the Tarnished has no home (Melina, `home = []`): no note holds one, and the base
+  stage's `at` still gives her hearing. Every other profile keeps the region where it is first met.
+- What no note holds goes (the witch's stir "a want of courtesy"), and a manner is not repeated as an appearance.
+  All nine base-stage ids are ours, since NPC §3.6 and the tracks name none for them.

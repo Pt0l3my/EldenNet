@@ -3173,7 +3173,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     step 2 as M1 (Kalé's tie lines as news segments, prompts byte-identical), M2 (the seven KB keys as segments, MEM
     5.4's selection, block 7) and M3 (the old fields refused); the library's first notes as B0 (the authoring kit), B1
     (a primer of six research notes) and B2 (the grassland's first entries).
-- b Five more personas (fourteen drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped
+- b Five more personas (twenty-three drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12, O196
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
@@ -3200,6 +3200,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Boc read field by field the same day on Lore's P4 sheet: seven rewordings applied, his longing to look better
     left to the stage that opens it (fdc580c; WHY§991). All fourteen drafts now name a review sheet; Kalé, the
     pilot, waits for the owner's own.
+    The second nine (Melina to Corhyn) drafted the same day from Lore's notes, with their O193 values verbatim and
+    a title only for the witch ("Witch", her first meeting's name being "Renna") and Gideon Ofnir ("the All-Knowing");
+    read against the notes before the build, six fields reworded (merged at 90c3392; WHY§992). Unbound, one base
+    stage each; the release lint's nine KN9 reports wait for their knowledge files. Next: Lore's review of the nine
+    (P5), and their knowledge files.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
