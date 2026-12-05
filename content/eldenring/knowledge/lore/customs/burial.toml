@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.customs.burial.rites"
-audience = ["kind:death_wise", "kind:faithful"]
+audience = ["all"]
 when    = ["true"]
 spoiler = 0
 topics  = ["burial", "buried", "funeral", "graveyard"]
@@ -30,6 +30,7 @@ text    = "The dead of the faith are laid in catacombs dug down to the Erdtree's
   # Hints at a death older than the faith's, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "old_rites"
+  audience = ["kind:death_wise", "kind:learned"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["old rites", "pale flame", "grave keeper"]

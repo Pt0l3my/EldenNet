@@ -7,7 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.roundtable.hold"
-audience = ["kind:guided", "kind:tarnished~rumour"]
+audience = ["home:roundtable", "kind:guided", "kind:tarnished~rumour", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["roundtable", "the hold", "tarnished gather"]

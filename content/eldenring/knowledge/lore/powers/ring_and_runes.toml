@@ -7,7 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.ring_and_runes.ring"
-audience = ["kind:learned", "kind:guided"]
+audience = ["all"]
 when    = ["true"]
 spoiler = 0
 topics  = ["elden ring", "world's order", "broken ring"]
@@ -26,6 +26,7 @@ text    = "The Elden Ring is the order of the world, and the queen was its beare
   # Tells what the road to the capital asks, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "capital"
+  audience = ["kind:learned", "kind:guided"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["capital", "two runes", "capital's gate"]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""eldennet-engine's lint --knowledge and golden --unlock, end to end (proposal 0006, 9.3 and 9.4): the knowledge
-fixtures lint clean and agree with their committed golden; the shipped content lints with no error; a slip in a copy of
+"""eldennet-engine's lint --knowledge, golden --unlock and explain, end to end (proposal 0006, 9.3 and 9.4; 0009, 2.3):
+the knowledge fixtures lint clean and agree with their committed golden; the shipped content lints with no error; a slip in a copy of
 the fixtures is an error named by rule, file and key, never by a value; a changed criterion shows as a diff of the
 golden, and golden update writes the new one; usage errors. Every word of the fixtures is invented.
 
@@ -178,6 +178,36 @@ def main():
     need(code == 0, "golden check --unlock, after update: exit %d" % code)
     with open(mine, encoding="utf-8") as f:
         need(all(len(line.rstrip("\n")) <= 120 for line in f), "the unlock golden: a line passes 120 columns")
+
+    # explain (proposal 0009, 2.3): a hand-made file names the segment that links a unit; a file with [belongs] names
+    # the path that gave it, or the audience it does not meet.
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "kale", "--unit", "lore.places.limgrave.roads")
+    need(code == 0 and "lore.places.limgrave.roads#base  linked by hand in segment roads" in out,
+         "explain, a hand-made file: exit %d (%s)" % (code, err.strip()))
+    derived = os.path.join(a.work, "derived")
+    shutil.copytree(fixtures, derived)
+    with open(os.path.join(derived, "knowledge", "npcs", "test_tollwarden.toml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write('schema = 1\nnpc    = "test_tollwarden"\ndrafted = "hand"\nreview  = "fixture"\n\n[[segment]]\n'
+                'id        = "post"\nwhen      = ["true"]\nmode      = "always"\ncertainty = "fact"\npriority  = 80\n'
+                'text      = "The toll at the bridge is two coins for a traveller and four for a cart."\n\n'
+                '[belongs]\nkinds = ["warrior"]\n')
+    quiet = layers(derived)[:-2]  # explain reads no state
+    code, out, err = run(a.engine, "explain", "--knowledge", content, *quiet, "--npc", "test_tollwarden", "--unit",
+                         "lore.places.limgrave.roads#base")
+    need(code == 0 and "fact    lore.places.limgrave.roads#base  by ground" in out,
+         "explain, a derived file: exit %d (%s %s)" % (code, out.strip(), err.strip()))
+    code, out, err = run(a.engine, "explain", "--knowledge", content, *quiet, "--npc", "test_tollwarden", "--unit",
+                         "lore.things.test_bridge.toll_bridge#base")
+    need(code == 0 and "lore.things.test_bridge.toll_bridge#base  not held: it meets none of the audience: none" in out,
+         "explain, a unit not held: exit %d (%s)" % (code, out.strip()))
+    code, out, err = run(a.engine, "explain", "--knowledge", content, *quiet, "--npc", "test_tollwarden")
+    need(code == 0 and "kinds: warrior" in out and " by kind:warrior" in out, "explain, the whole file: exit %d" % code)
+    code, out, err = run(a.engine, "explain", "--knowledge", content)
+    need(code == 2 and "usage:" in err, "explain with no npc: exit %d" % code)
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "kale", "--unit", "lore.places.limgrave.none")
+    need(code == 2 and "names no entry" in err, "explain with an unknown unit: exit %d" % code)
+    code, out, err = run(a.engine, "explain", "--knowledge", content, "--npc", "nobody")
+    need(code == 2, "explain with an unknown npc: exit %d" % code)
 
     # Usage.
     code, out, err = run(a.engine, "lint", "--knowledge", content)

@@ -5,7 +5,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.customs.law.gaols"
-audience = ["kind:hunter", "kind:soldier"]
+audience = ["kind:hunter", "kind:soldier", "kind:noble", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["evergaol", "gaol", "stone ring", "prison"]

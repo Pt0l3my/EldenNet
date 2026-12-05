@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.customs.faith.churches"
-audience = ["kind:faithful"]
+audience = ["all"]
 when    = ["true"]
 spoiler = 0
 topics  = ["church", "chapel", "ruined church"]

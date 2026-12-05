@@ -31,6 +31,7 @@ text    = "Long ago the Elden Ring was shattered, and the queen's children went 
 
   [[entry.part]]
   id      = "queen"
+  audience = ["kind:folk"]
   topics  = ["queen", "the queen"]
   text    = "Of the queen whose Ring it was, folk say only that she is gone."
 
