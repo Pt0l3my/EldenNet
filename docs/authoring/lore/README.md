@@ -175,8 +175,8 @@ has `been`, its `kinds`, a later membership (`also`), and its involvements (`tie
   never its own, and the thing opens only with the tie's criteria (`false` until its stage track exists).
 - **A people's account as strangers tell it is not its own people's.** One of a people takes that people's entry
   by a tie from inside, kept back behind `false` until the entry has `inside` texts (sheet I1 has the first four
-  peoples'), and no line of its own file repeats what an `inside` says. The same goes for a line that tells of the character's own doing as others tell it (a
-  howl heard in a wood, a cave where travellers are robbed).
+  peoples'), and no line of its own file repeats what an `inside` says. The same goes for a line that tells of
+  the character's own doing as others tell it (a howl heard in a wood, a cave where travellers are robbed).
 - **A tie may name one part** (`to = "lore.<...>#part"`), and then gives that part whatever audience the part has.
   With `inside = true` and a criterion of its own it makes one line the character's to tell at the right time
   (`when = ["met >= 2"]`: the trader's way round the castle, for a customer who has come back).
