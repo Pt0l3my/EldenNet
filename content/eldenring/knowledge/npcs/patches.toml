@@ -1,0 +1,35 @@
+# Patches's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, at the one stage his persona has so
+# far (in his cave on the river). Our own words throughout, from the note docs/authoring/lore/npcs/patches.md. Reviewed
+# by Lore, as the owner delegated (O194), on docs/lore/reviews/P2-four-on-the-grassland.md. Links alone: that he
+# ambushes, yields and sets up shop are his stages' (S14.1.c), and the Manor is for the check of flags in game
+# (S14.1.d). He does not link the library's line of travellers waylaid on the river, which is told of him, nor its line
+# of the snare chests: the one in his cave is a trap he would not tell.
+schema = 1
+npc    = "patches"
+drafted = "assisted"
+review  = "P2-four-on-the-grassland"
+
+# What a man who lives off the road holds as fact: how the land trades, the river and its caves, the roads and who holds
+# them, the roads by night, the vermin of the caves, the folk he finds on the road, what a Tarnished is, what travellers
+# make.
+[[segment]]
+id        = "known"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.places.limgrave.river#base",
+             "lore.places.limgrave.roads#base", "lore.places.limgrave.roads#lie",
+             "lore.places.limgrave.roads#soldiers", "lore.customs.roads.night_roads", "lore.beasts.vermin.vermin",
+             "lore.peoples.commoners.folk", "lore.peoples.nobles.wandering", "lore.peoples.soldiery.hosts",
+             "lore.powers.grace.tarnished#base", "lore.things.crafts.smithing#making"]
+
+# What he has heard and would sell on: that some Tarnished hunt their own, the castle, its lord and its gate, the lake
+# country and the path past the castle, the ashes Tarnished call on.
+[[segment]]
+id        = "heard"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.powers.grace.tarnished#hunters", "lore.places.limgrave.castle#base",
+             "lore.places.limgrave.castle#lord", "lore.places.liurnia.lake_country#base",
+             "lore.places.liurnia.lake_country#cliff_path", "lore.powers.spirits.ashes#base",
+             "lore.figures.golden_lineage.godrick#lord", "lore.places.stormveil.within#gate"]

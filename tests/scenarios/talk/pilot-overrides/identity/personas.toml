@@ -18,6 +18,30 @@ npc_params = []                           # an unbound draft, as shipped (S14.1.
 enabled = true
 
 [[persona]]
+id = "alexander"
+file = "personas/alexander.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "blaidd"
+file = "personas/blaidd.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "patches"
+file = "personas/patches.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
+id = "varre"
+file = "personas/varre.toml"
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
+
+[[persona]]
 id = "lantern_keeper"
 file = "personas/lantern_keeper.toml"
 npc_params = [ { param = 81100, form = "default", expect_name_id = 0, verified = true } ]
