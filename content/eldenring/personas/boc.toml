@@ -1,8 +1,9 @@
-# Boc, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2, ER07 §4.6),
-# never from the game's text. A demi-human who has learnt to sew, met first in a sea cave on the grassland's western
-# shore. An unbound draft: the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1
-# captures his rows and S6 reads his block (S14.1.c brings his stage track). His name and title are kept apart (O196).
-# Every field waits for review (O43, O45, O46; O194 for his knowledge file).
+# Boc, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2, ER07 §4.6), never
+# from the game's text. A demi-human who has learnt to sew, met first hiding in the brush by a grassland road (NPC
+# §3.6's `hiding`; the cave is his later stage, collapsed: WHY§976). An unbound draft: the persona index gives him no
+# NpcParam row yet, so nothing resolves him in game until S1 captures his rows and S6 reads his block (S14.1.c brings
+# his stage track). His name and title are kept apart (O196). Every field waits for review (O43, O45, O46; O194 for his
+# knowledge file).
 id = "boc"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
@@ -28,7 +29,7 @@ stirs = ["a torn or bloodied garment",
          "demi-humans, or word of them"]
 
 [public]
-summary = "A small demi-human with a needle and thread, found in a sea cave on the shore, who mends clothes and shrinks from being looked at."
+summary = "A small demi-human with a needle and thread, found hiding in the brush by the road, who mends clothes and shrinks from being looked at."
 appearance = "A hunched little tailed figure in patched clothes, a sewing roll tucked under one arm."
 role = "a mender of clothes"
 what_they_are = "A small demi-human who talks, and who mends clothes with needle and thread; alone, and shy of being looked at."
@@ -53,7 +54,7 @@ tics = [ { text = "Not that I'm much to look at", max_per_conversation = 1 } ]
 # What he knows beyond this file goes in knowledge/npcs/boc.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
-greet  = ["Oh! You gave me a start. Hello there.", "Ah, hello. Anything wants mending?", "Hello, friend. Mind the damp in here."]
+greet  = ["Oh! You gave me a start. Hello there.", "Ah, hello. Anything wants mending?", "Please, I mean no harm. Hello."]
 beckon = ["Friend, have you a moment?", "Oh, over here, if you please.", "A word, if it's no trouble?"]
 
 [awareness]                         # MEM §12.2
@@ -61,11 +62,11 @@ home = ["limgrave"]
 news = "close"                      # O30: he keeps to himself; code only, never rendered
 
 [[stages]]
-id = "in_the_cave"
+id = "hiding"
 when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You keep to a sea cave on the grassland's western shore, mending what you can and hoping to be left in peace."
-where = "in a damp sea cave on the grassland's western shore"
-mood = "timid, glad of a kind face"
+road = "You hide in the brush by the road, frightened of every passer-by, and wishing you were something finer than you are."
+where = "hiding in the brush by the road"
+mood = "timid, frightened of passers-by"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
