@@ -16,3 +16,15 @@ its region's batch.
   general's men and what they tend (places: caelid, s2).
 - **Test questions:** whose soldiers hold the lands beyond the castle; why the soldiers still fight.
 - **Lexicon:** none.
+
+### lake_garrisons: who holds the lake's roads (B16)
+- **Held to be so:**
+  - [GK s1; the primer's `history.shattering` holds that the academy shut its gates] Soldiers in the academy's
+    colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an
+    enemy.
+- **Who would know it, and from when:** the lake country and road traders, once the journey is under way.
+- **Versions:** none.
+- **Leaves out:** the academy's knights by their own name, and the manor's guard (general knowledge only, and no
+  line needs them yet).
+- **Test questions:** whom the soldiers answer to now; who guards the manor.
+- **Lexicon:** none.

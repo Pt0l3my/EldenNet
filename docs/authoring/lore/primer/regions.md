@@ -43,11 +43,20 @@ opening state; what changes later is the playthrough note's and the world stages
 - [GK s1] Jar-folk, Albinaurics and a turtle pastor's church are all hidden in its corners.
 - [F ER04§2.2 s1] Met here: Hyetta, Thops, Rya, Boggart, Iji, Latenna, Albus, Miriel, Sellen's errand, Varre later.
 - [GK s1] A great lift on its northern cliff goes up to Altus and needs a medallion in two halves.
+- [GK s1] (B16) The lake can be waded or ridden almost anywhere, and towns lie drowned in it, one at the foot of
+  the academy's rock. A path comes down to its south shore from the cliffs behind the castle. A highway follows the
+  east shore north, and climbs from the north-east to the lift; the manor's road climbs from the north-west shore.
+- [GK s1] (B16) The pastor's church is on the heights to the east; the Albinaurics' village is under the cliffs at
+  the south-west end; the jars' village is under the cliffs on the east side.
+- [GK s1] (B16) Soldiers in the academy's colours hold the highway, the camps and the drowned towns, and great
+  lobsters hunt the shallows, spitting water from far off.
 - [GK s2] A village of the mad lies in the north-east; a tower of the divine stands in the lake, sealed.
 
 ## raya_lucaria
 
 - [GK s0] The academy of glintstone sorcery. Its gates are sealed and open only to a glintstone key.
+- [GK s1] (B16) Bridges reach its rock from the south and from the east, each ending at a sealed gate. A key is
+  said to lie on an islet west of the rock, where a dragon sleeps.
 - [GK s1] Rennala, queen of the full moon, sits in its great library with an amber egg, and scholars crawl about
   her. Legacy dungeon; her fall is the world stage `queen_fallen`.
 - [GK s2] After her fall she remains, harmless, and offers rebirth to those who bring what it needs.

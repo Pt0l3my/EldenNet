@@ -75,7 +75,8 @@ link      = ["lore.powers.sorcery.glintstone", "lore.powers.moon_and_stars.stars
              "lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
              "lore.places.liurnia.lake_country#road", "lore.places.liurnia.lake_country#cliff_path",
              "lore.customs.roads.night_roads#cellars", "lore.powers.grace.tarnished#base",
-             "lore.history.shattering.war#base", "lore.powers.sorcery.teachers"]
+             "lore.history.shattering.war#base", "lore.powers.sorcery.teachers", "lore.places.raya_lucaria.approaches",
+             "lore.things.keys_and_tokens.academy_key#base"]
 
 # Heard from below the road, and of a rival school.
 [[segment]]
@@ -89,5 +90,9 @@ link      = ["lore.places.limgrave.roads#base", "lore.places.limgrave.roads#sold
              "lore.powers.moon_and_stars.stars#moon"]
 ```
 
-23 library units by these links (16 as fact, 7 as rumour). Every own line and every link is read again by the review's
+25 library units by these links (18 as fact, 7 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Later (2026-12-05, B16).** `craft` gains how the academy's rock is reached and what its key is (level 1): the gates of
+her own school. Where a key lies is the lake's hearsay, not hers; the old war ends in the queen's marriage, and stays
+out with the queen.

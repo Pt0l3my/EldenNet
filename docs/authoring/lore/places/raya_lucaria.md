@@ -16,3 +16,12 @@ are named as the map names them (O191).
   schools within. The key is not called by the game's name for it; that name is a search word only.
 - **Test questions:** what the academy is called; how its gates open.
 - **Lexicon:** Raya, Lucaria.
+
+### approaches: how the academy's rock is reached (B16)
+- **Held to be so:**
+  - [GK s1] Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
+- **Who would know it, and from when:** the lake country, once the journey is under way.
+- **Versions:** none.
+- **Leaves out:** the broken spans and what stands on them; the way in from the plateau's side.
+- **Test questions:** whether there is a way in without the key.
+- **Lexicon:** none.
