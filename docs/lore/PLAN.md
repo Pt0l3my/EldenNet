@@ -1285,3 +1285,19 @@ without loss.
 blind girl and the sick one, whose notes have their countries as hearsay.
 
 **Waiting on other parts:** the Engine session's persona files for the eight.
+
+## 52. The same keys for memories; a fight's bosses in the pick (2026-12-05)
+
+The owner chose keys and references for memories as for knowledge (O202), with an embedding search as a later
+option. The Engine session built the journal's side (each memory stores keys set by code); this part gives the
+keys, from the tables the pick already reads (0010 §2.5): a turn's, an event's and a shown line's. They are wired
+into the core, and a reply's stored event now carries its turn's keys.
+
+With it, what waited on the Engine's answer about the bosses' names: identity binds none, so the one list is the
+knowledge model's, `knowledge/bosses.toml`, from the name a boss bar shows to the boss of the flag catalogue. The
+pick scores a fight's boss as it scores anyone in an event. The table ships empty until S6 verifies the ids (O48).
+A text that stands in for a library line now takes that line's subjects, in the pick and in a memory's keys.
+
+No shipped prompt moves (C11 0 of 40, C14 0 of 46); the unlock and pick goldens agree.
+
+**Waiting on other parts:** S6 for the bosses' rows; v1.x for the recall that reads the keys.

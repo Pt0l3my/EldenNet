@@ -1,7 +1,7 @@
 # Proposal 0010: The pick: knowledge chosen by the talk and by the situation
 
 **Status: proposed 2026-12-05 by the knowledge session; O202 decided (§6); the references and the pick are built
-(§2.4).**
+(§2.4), and the keys for memories (§2.5).**
 It holds the second half of the owner's answer of 2026-12-05 to proposal 0009's O201: "should we also introduce an
 automatic context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a
 full knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick
@@ -114,13 +114,36 @@ A line may be chosen when it is open, is a `topic` line and has a certainty. It 
 - **The room:** the setting's lines, less the standing lines (four at most) and the cue's own line. A news item
   block 5b has no room for is offered by the talk alone, as before.
 
-**Not built yet, each waiting on another part:** the bosses of a fight (the engine's fight events carry no boss
-yet, and the table from the game's ids to boss keys stays empty until S6 verifies them); the speaker's own road
-(its stage, with the stage tracks); the site within a region (S2 maps the map's blocks).
+- **A fight's bosses** score as the others in an event do: four in the event that prompted the line, two in one
+  lately perceived. The engine's fight events carry the name each boss bar shows, by the game's own id, and
+  `knowledge/bosses.toml` names the boss of the flag catalogue for each id. The table ships empty: a row goes in
+  only once S6 has verified its id in game (O48), and a bar no row names is no key.
+- **A text that stands in for a library line** (`over`) is about what that line is about, so the situation picks
+  it as it would have picked the line.
+
+**Not built yet, each waiting on another part:** the speaker's own road (its stage, with the stage tracks); the
+site within a region (S2 maps the map's blocks); the bosses' rows (S6).
 
 **Measured on the pilot's packs:** C11's forty prompts do not move; one of C14's forty-six gains one line (a
 neighbour). The three pilot prompt goldens keep their text: the pick chooses one to four lines more, and block 7's
 280 tokens trim them, so its budget is the bound to measure next (the Engine session's).
+
+### 2.5 The same keys for memories, as built
+
+O202's memory half (§6) stamps each memory with subject keys by code. The engine's memory job stores them; the
+knowledge model gives them, through three functions that read the same tables as the pick:
+
+| What | Its keys |
+| --- | --- |
+| A turn (stored with its reply) | The situation's keys in the pick's order (the prompting event, what was lately perceived, those near, the region, what was newly learned); then what each open line the talk touches is about (its entry first); then the affair of each offered news item the talk touches. |
+| An event a memory cites | The profiles in it, the region it happened in, and the boss each bar names. |
+| A line a prompt showed | A library line: what it is about. An own text that stands in for library lines: what they are about. A news item: its affair (a road's step as its road). |
+
+- Whose memory it is is never one of its keys, and neither is the Tarnished: every memory would carry them.
+- The turn's room bounds the lines shown, never the keys: the talk was about a thing whether or not its line
+  fitted. A line that came only as a neighbour is no key, since the talk was not about it.
+- No text of the talk and no id of the game's is in a key. Nothing reads the keys in v1 (the journal goes whole);
+  v1.x's recall gathers by them.
 
 ## 3. The rules that keep it safe
 
