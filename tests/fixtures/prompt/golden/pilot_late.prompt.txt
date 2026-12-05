@@ -1,5 +1,5 @@
 # prompt golden: pilot_late (format 1)
-# tokens 1732 (target 2800, hard cap 3500); 4 messages, 3 cache breakpoints
+# tokens 1733 (target 2800, hard cap 3500); 4 messages, 3 cache breakpoints
 # blocks (tokens/cap): 1=402/450 2=102/120 3=346/350 4=224/230 5=73/110 5b=167/200 6=29/840 7=226/280 8=0/450 9=60/210 10=25/120 11=77/130
 # trimmed: earlier lines 0, exchanges 0, nearby others 0
 [ system ]
@@ -49,7 +49,7 @@ The Tarnished: "The woods to the east were as you said."
 Ah. Then you were lucky, or quick.
 [ user ]
 What you know now:
-You are inside the ruined church by the grassland road, beside his pack. You feel easygoing, curious how that went.
+You are inside the ruined church by the grassland road, beside your pack. You feel easygoing, curious how that went.
 In an earlier talk the Tarnished asked about a howling in the misty woods to the east, and you passed on what is said of the wolf-headed swordsman there.
 You know: A lone trader lives by knowing which roads are watched, which are washed out, and who pays. A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark. Bears live in the Mistwood, and worse. An old well in the Mistwood goes down further than a well should. East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
 

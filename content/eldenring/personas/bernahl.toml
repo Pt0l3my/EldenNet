@@ -76,6 +76,6 @@ when = "true"
 at = "stormhill"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep a shack on the storm-hill, a knight with no lord, teaching the arts of battle to anyone who can pay in runes."
-where = "in his shack on the storm-hill"
+where = "in your shack on the storm-hill"
 mood = "plain-spoken, weary"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

@@ -73,6 +73,6 @@ when = "true"
 at = "weeping_peninsula"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You hold your post at the castle at the headland's end, which its own servants have taken; you will not leave it while the castle's sword is unsafe."
-where = "at his post at the castle"
+where = "at your post at the castle"
 mood = "stern, dutiful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

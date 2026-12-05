@@ -79,6 +79,6 @@ when = "true"
 at = "roundtable"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You work the forge in the Roundtable Hold, chained to it, and smith for whichever Tarnished brings arms and stone."
-where = "at his forge in the hold"
+where = "at your forge in the hold"
 mood = "rough, tireless"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
