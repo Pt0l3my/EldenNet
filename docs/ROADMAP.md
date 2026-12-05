@@ -1364,6 +1364,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     `held` (WHY§961), with a lead for the talker at the menus' 0x90; the set of players and the near list hold neither
     a spirit nor an invader; leads for the spirit in the characters manager, not told apart from the place. Next:
     round 27 in WHY§962's order, put to the owner by Lodestar.
+    The owner's answers the same day (WHY§965): the NPC was the smith, whose own list after his line is 0x80004, so
+    `held` covers an NPC's list too; the invader's warning is not 0x20 (WHY§918 does not hold); an invader comes after
+    a wait in its area, so each comparison of round 27 is made at one spot. Round 27 agreed by the owner as
+    recommended (WHY§966): three places in about 18 minutes, the spoken line's place and length and the set of
+    players' neighbours read, three new kinds of number, one talk with subtitles off; plan 9, report schema 28,
+    package 0.1.0-lodestar.37. Next: its README, in WHY§962's order.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
@@ -2490,6 +2496,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     and that every word is drawn in GraceUI's faces in both views. No protocol or ABI change (1.26, 1.14). For
     EldenNet: nothing to change; the launcher's grace-serve (G29) gets the quiet server, and the spikes repack keeps
     0.2.122's test build, since 0.2.123 changes nothing the runs measure.
+- do An independent review's findings on 0.2.120 to 0.2.123 fixed (GraceUI 0.2.124) [done]
+  - refs: GraceUI:D346
+  - gives: GraceUI's D346 (eldennet-changes §151; PR 269, merged at 751c8fa): the test build's exit_paths fails if
+    characters, mouse or raw input reach the game while a holder holds, not only presses; menu_opening counts a reopen
+    during the menu's fade-out as an opening, and an older test build reads as one before 0.2.121 by its header's
+    version; the report's privacy scan finds IPv6 addresses and no longer takes a version such as v1.2.3.4 for one.
+    In game, a mouse holder's starting cursor is read after its confinement, and an older grant's note can no longer
+    overwrite a newer one's. No protocol or ABI change (1.26, 1.14). For EldenNet: nothing to change; the next spikes
+    repack takes 0.2.124's test build, whose checks are stricter.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3244,6 +3259,19 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     under the land), twelve units at spoiler 0 and 1, each place named as the map names it (O191); linked by nobody
     yet, so nothing moves; 67 entries; reviewed by Lore under O194 (feat/lore 3da3295, merged at 5cffc83; WHY§950,
     §951).
+    O193's fields then left block 2 no room beside the summary, so where `what_they_are` is set it takes the summary's
+    place (WHY§963). Alexander, Blaidd, Patches and Varré drafted the same day as unbound personas, with F1's values in
+    all seven (the Engine, d74d7c9; WHY§964); their four knowledge files are Lore's, named by KN9 until they
+    come.
+    B12 the same day, the feared, and the castle within: five entries (the monks of flame, the perfumers, the Tarnished
+    who hunt their own as red phantoms, the yellow madness, the castle within its gate), eight units at spoiler 0 and
+    1; Kalé links one (122 of 128); 72 entries; reviewed by Lore under O194 (feat/lore 83551f1; WHY§967, §968). The
+    last general ground at levels 0 and 1: from here the library grows with the roster and its stages.
+    B13 the same day, things by the wayside: ten entries (the map pillars, the pointing figures, the gates of light, the
+    snare chests, the walking tombs, the flasks of tears, the imp-sealed doors, the scarabs; dragon communion and the
+    Crucible knights), eleven units at spoiler 0 and 1; Kalé links three (125 of 128); 82 entries; a seventh primer
+    note (things); reviewed by Lore under O194 (feat/lore 8154802, merged with B12 at 6e47405; WHY§969). No C11 or
+    C14 item moves with either.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

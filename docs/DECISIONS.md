@@ -3931,6 +3931,8 @@ again with the roster's first batch.
 
 **Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
 
+*2026-12-05:* option (c) is asked again, with the roster's first six files measured, as O197.
+
 ## O193
 
 **What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question) · Decided by the owner 2026-12-05, as recommended*
@@ -3982,6 +3984,14 @@ format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5).
 
 **Follows from.** PL12 and KN10 (a review record before release); proposal 0006 §9.2; O191 and O192 (questions that
 still go to the owner). Amends who reviews; the rule that nothing unreviewed ships is unchanged.
+
+*Restated by the owner on 2026-12-05* (to the Lore session, after its report of B12): "looks okay, but like I said
+descriptions are better of at your judgement, because you know better with your database and research capabilities, I
+am for design choices and complex decisions." Read so: the judgements inside a description (a line's wording, its
+level, which name stands where, a first use of a character's name) are Lore's, and so is the review of the personas'
+drafted fields; the owner is asked about design choices and complex decisions. Lore's reports to the owner carry no
+sample lines unless a design choice hangs on them. The as-applied list above narrows accordingly: a first use of a
+name goes to the owner only where it raises a design question.
 
 ## O195
 
@@ -4055,3 +4065,24 @@ tells the owner it has done so, asking only where a name is itself a spoiler.
 matched by id, and the bio's layers); a persona's `display_name_fallback`, which already holds Kalé's name for the
 pages.
 
+
+## O197
+
+**A common set of library units by topic, or plain links only?** · *Open since 2026-12-05 (O192 (c) asked again by
+the Lore session, which puts it to the owner)*
+
+**Question.** O192 left option (c) open: a set of common units every profile gets by topic without linking them, to be
+judged with the roster's first batch. Six files now exist (Kalé and Boc shipped; Alexander, Blaidd, Patches and Varré
+drafted), all of the grassland. Measured (2026-12-05): of 58 library entries linked, three are linked by all six and
+nine by four or more; a file of 15 to 21 links shares 5 to 8 of them with most of the others. Of the 17 units that
+three or more files link, 8 are a fact to some and a rumour to others, and only 3 are held alike by all their holders.
+The cap presses on Kalé alone (125 of 128). **Options:** (a) plain links stay the one way a unit reaches a character
+(O179), with a starting list per region in the authoring kit, copied and then judged line by line; (b) named lists
+that a segment links by name, the certainty staying the segment's: a small format change, built only if a region's
+files prove to link a dozen or more units alike in every respect; (c) the common set as first described, arriving
+unlinked. **Recommended:** (a), with (b) kept as the remedy to propose if the roster shows the need, and (c) dropped:
+what is common is little and regional, the same line is held differently by different characters, and a line no file
+names would be a line nobody reviewed for that character (O86). Nothing is built for (a): the kit's list is there
+(docs/authoring/lore/README.md §4.1; the measurement in docs/lore/PLAN.md part 33). The Engine agrees.
+
+**Follows from.** O192 (c); O179 (plain links); O86 (positive grounding); WHY§970.

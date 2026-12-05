@@ -985,6 +985,14 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 960 | 2026-12-05 | The camera's view and matrix confirmed: a confirmed field agreeing on another path is the second reading | DECIDED | #lodestar #gal #camera #method |
 | 961 | 2026-12-05 | The open kinds' 0x20 is named `line` and 0x80000 `held`: `notice` and `fade` were too narrow | DECIDED | #lodestar #gal #menus #native-talk |
 | 962 | 2026-12-05 | Round 27's order: the tool's mends, talks with two NPCs, then the spirit and invader at their own spots | DECIDED | #lodestar #gal |
+| 963 | 2026-12-05 | Block 2 says what the persona is in the summary's place: O193's clause had no room beside it | DECIDED | #persona #prompt #lore |
+| 964 | 2026-12-05 | Alexander, Blaidd, Patches and Varré drafted as unbound personas; a hidden loyalty stays out of every field | DECIDED | #lore #personas |
+| 965 | 2026-12-05 | The owner on round 26: the smith's list, a warning that is not 0x20, and an invader that comes after a wait | FACT | #lodestar #gal #menus |
+| 966 | 2026-12-05 | Round 27 agreed by the owner: three places, two new readings, three new numbers and one talk with subtitles off | DECIDED | #lodestar #gal #native-talk |
+| 967 | 2026-12-05 | B12: no library file is named for a loyalty that is itself a reveal | METHOD | #lore #knowledge #spoilers |
+| 968 | 2026-12-05 | B12 writes the last general ground at levels 0 and 1; the library now grows with the roster and its stages | DECIDED | #lore #knowledge |
+| 969 | 2026-12-05 | B13: ground our research does not hold enters the primer first, as what any traveller plainly sees | METHOD | #lore #knowledge #primer |
+| 970 | 2026-12-05 | The six knowledge files share little, and what they share is the region's: plain links, not a common set | FACT | #lore #knowledge #roster |
 
 ## Entries
 
@@ -13217,6 +13225,9 @@ WHY§883, WHY§885, S11.2.de
 - If so it takes no input, and WHY§706's "a game menu is open" is `open_kinds` without 0x20 (Lodestar's name for the
   bit: `notice`). No gate reads `open_kinds` yet outside the probe, so nothing changes now; round 26 has an invader
   again and confirms it or not.
+- Later (2026-12-05): it does not hold. The owner: "what warning? I only had the usual one from the game (that I have
+  been invaded by <name> with pulse effect for a few seconds)." The warning came in round 26 and 0x20 did not show at
+  any look; 0x20 is `line` (WHY§961). What set it for 8.3 s in round 25 is not known (WHY§965).
 
 ### 919. O192 answered: a character's file links at most 128 units of the library
 
@@ -13657,6 +13668,9 @@ WHY§883, WHY§885, S11.2.de
 - Both are leads. The names are ours, and nothing reads them outside the probe yet (WHY§918), so renaming costs only
   the layout's bits table. For the native talk (WHY§848), `line` is the window in which the line's place and the
   talker's id (the menus' 0x90, a lead) are sought.
+- Later (2026-12-05): the owner's answers (WHY§965). The warning is not 0x20, so `line`'s description stays. The NPC
+  was the smith of the Roundtable Hold, who has a list of his own after his line: 0x80004 after each line was that
+  list, and `held` covers an NPC's own list too, not only a seat, a fade and a death.
 
 ### 962. Round 27's order: the tool's mends, talks with two NPCs, then the spirit and invader at their own spots
 
@@ -13671,3 +13685,112 @@ WHY§883, WHY§885, S11.2.de
   summoned, before the summon; the invader against a copy where it comes, before it comes, if the owner can stand
   there first (WHY§957). (b)'s values at 0x10FC8 and 0x10FE0 are written as numbers; Lodestar asks the owner outright,
   as it proposed.
+
+### 963. Block 2 says what the persona is in the summary's place: O193's clause had no room beside it
+
+`2026-12-05` · DECIDED · `#persona` `#prompt` `#lore` · refs: O193, O196, WHY§388, WHY§934, WHY§952
+
+- O193 (b) put block 2's "What you are:" clause beside the summary. Block 2's cap is 120 tokens (WHY§388), and Boc's
+  block 2 came to 117 before it (WHY§934): with F1's values Alexander's came to about 165. That was an oversight of
+  O193's build, found when the four drafts were loaded.
+- So where `public.what_they_are` is set, block 2 renders it in the summary's place. The two say much the same, and the
+  stage's road and place already say where the persona is and what it is doing. Where it is unset, block 2 is as before.
+  The summary stays the public paragraph of the pages and of others' views.
+- A titled persona keeps its appearance short: Alexander's appearance, and Varré's appearance and role, were trimmed to
+  fit. Kalé's block 2 now comes to about 102 of 120 tokens and his block 3 to about 346 of 350, the tightest of the
+  seven: a longer field of his needs a shorter one beside it.
+- The Engine wrote F1's values into all seven personas in one commit with the goldens they change (Lore held its point
+  4), and added `living_jar` and `half_wolf` to identity/types.toml's races. C11's arm copy of Kalé's file takes the
+  same three lines, since it tracks the shipped file but for its cadence. The pilot goldens change, and so do C11's
+  and C14's prompts for Kalé, in blocks 2 and 3; their items do not.
+- Design: npcs-and-dialogue.md's block 2 row, the field's row and a dated note after O181's.
+
+### 964. Alexander, Blaidd, Patches and Varré drafted as unbound personas; a hidden loyalty stays out of every field
+
+`2026-12-05` · DECIDED · `#lore` `#personas` · refs: O43, O46, O86, O193, O194, O196, S14.1.b, WHY§934, WHY§963
+
+- The four v0.5 personas join Boc as unbound drafts: in the persona index, enabled, with `npc_params = []`, so nothing
+  resolves them in game until S1 captures their rows (S14.1.c brings their stage tracks). Each has one base stage on the
+  grassland, `drafted = "assisted"` and `review = "pending"`, and Lore's F1 values verbatim.
+- Only what a stranger meets at the first meeting is in their fields. Where a persona's true loyalty is hidden (Varré,
+  Blaidd), it goes in the knowledge file behind its stage (O46, O86), the allegiance says only what a stranger is told,
+  and the tags keep no faction for good (O193).
+- Titles under O196: Alexander's and Varré's are kept apart from the name. Blaidd has none until S6's name check says
+  whether the game gives him one at the first meeting. Patches has none.
+- Their four knowledge files are Lore's: until they come, the release lint's KN9 names them (four reports), and no C11
+  or C14 item moves.
+
+### 965. The owner on round 26: the smith's list, a warning that is not 0x20, and an invader that comes after a wait
+
+`2026-12-05` · FACT · `#lodestar` `#gal` `#menus` · refs: WHY§918, WHY§953, WHY§957, WHY§961
+
+- The NPC: "the smith (that looks like a misbegotten) from the roundtable hold". He has a list of his own after his
+  line, so 0x80004 after each spoken line was that list, and the tester stayed in it between the two talks. The second
+  object in the set of players between the two travels belongs to that place.
+- The warning: "what warning? I only had the usual one from the game (that I have been invaded by <name> with pulse
+  effect for a few seconds)." It came in round 26, and 0x20 did not show at any look of the watch (eight a second):
+  WHY§918's LIKELY does not hold. What set 0x20 for 8.3 s in round 25 is not known; by round 26 it is a spoken line.
+- The invader's coming: "The invaders appear several seconds of staying in their summon area I believe, that's how this
+  one was summoned at the church". With the public wikis the owner pointed to, leads only (O48): an NPC invader comes
+  after a short while in its area, and a spirit can be summoned only inside a marked area and goes when the player
+  leaves it. So both comparisons of round 27's (a) can be made at one spot each, with no grace and no rest.
+
+### 966. Round 27 agreed by the owner: three places, two new readings, three new numbers and one talk with subtitles off
+
+`2026-12-05` · DECIDED · `#lodestar` `#gal` `#native-talk` · refs: WHY§924, WHY§943, WHY§962, WHY§965
+
+- The owner chose the recommended option of each of Lodestar's four questions (2026-12-05), in WHY§962's order:
+  - Tasks, about 18 minutes, no death and no level: at the Roundtable Hold, talks with the smith and a second NPC who
+    speaks; at a spirit's area, without, with and without again at one spot; at the invader's church, outside first,
+    then inside until it can move. "Yes, as described (Recommended)".
+  - New reading: only while an NPC's line is spoken, the menus object and two depths of what it points to, for text by
+    its shape, with no word written; and all run, the 264 bytes after the set of players, each address's first 1 KiB
+    and up to 8 characters listed. "Yes, read it (Recommended)".
+  - New numbers: the menus' number that was the same in both talks with the smith and whether it equals a nearby
+    character's id; the two small numbers in the characters manager that changed with the spirit out; the spoken
+    line's length in characters. Never a word, a name, a position or the character's sheet. "Yes, write them
+    (Recommended)".
+  - One talk with the smith with subtitles off, about 1.5 minutes. "Yes, include it (Recommended)".
+- Lodestar builds plan 9 in en-proto's watch.hpp (kPlanCount 10), the block unchanged, as plans 6 to 8 were added;
+  report schema 28; package 0.1.0-lodestar.37. The Engine agrees the plan's shape.
+- Round 27's mends are in on feat/lodestar, local until the round's milestone: whole fields kept first when a list is
+  cut (WHY§958), a field naming its bits table with the loader's checks, and the layout's renames and the camera's
+  status (WHY§960, §961). A bits table no field names is a lint note, not a warning: the exit code does not change.
+  The Engine agrees.
+
+### 967. B12: no library file is named for a loyalty that is itself a reveal
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#spoilers` · refs: O86, O194, WHY§945
+
+- The Tarnished who hunt their own as red phantoms are filed under peoples/invaders, for what their quarry sees: whom
+  they serve is level 2, and a file named for it would say it. The same reason kept the bridge's warden out of a house
+  file in B10. B12 is feat/lore 83551f1, merged with B13 into feat/engine.
+
+### 968. B12 writes the last general ground at levels 0 and 1; the library now grows with the roster and its stages
+
+`2026-12-05` · DECIDED · `#lore` `#knowledge` · refs: O194, WHY§951
+
+- B12 writes the last general ground at levels 0 and 1 that the notes held, all from what a traveller sees, since the
+  primer's lines for it are general knowledge only. The fire of the giants is held back: its one line points at the
+  journey's turn. From here the library grows with the roster and its stages; level 2 and above waits for the check of
+  flags in game (S14.1.d).
+
+### 969. B13: ground our research does not hold enters the primer first, as what any traveller plainly sees
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#primer` · refs: O194, WHY§930, WHY§950
+
+- Ground our research documents do not hold (the things of the road, what a Tarnished carries) enters the primer first,
+  as general knowledge, and only as what any traveller plainly sees or meets: no maker, no cause, no purpose, no count.
+  A library line may then rest on it as on any primer line (B13 is feat/lore 8154802; docs/lore 1aa3f52).
+- Nothing is called by the game's name for an item; such a name may stand among an entry's search words, which no
+  prompt renders.
+
+### 970. The six knowledge files share little, and what they share is the region's: plain links, not a common set
+
+`2026-12-05` · FACT · `#lore` `#knowledge` `#roster` · refs: O192, O179, O86, O197; docs/lore/PLAN.md part 33
+
+- The six knowledge files that exist share little, and what they share is the region's: 3 of 58 linked entries are in
+  all six, 9 in four or more. The same unit is held as fact by one character and rumour by another (8 of the 17 units
+  that three or more files link), so a shared set would flatten what a link's segment is there to say.
+- Lore recommends plain links only, with a starting list per region in the kit; a named list linked by name is the
+  fallback, an unlinked common set is not. Put to the owner as O197 (docs/lore c095cda).
