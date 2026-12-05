@@ -1258,6 +1258,11 @@ file of every character's lines had outgrown the reader's four megabytes and now
 characters. The unlock goldens are five megabytes in all, ten states for each of twenty-five characters: a leaner
 form (a line by id where its text does not turn on the state) is worth making before the roster grows.
 
-**Next:** the first `inside` texts (the jars, the demi-humans, the road traders, the misbegotten), which open the
-ties kept back above; the lake's six and the rot country's two when their profiles are drafted; a fight's bosses
-in the pick once the engine's ids are bound; the stage segments with S14.1.c.
+**The first `inside` texts, the same day (sheet I1).** The living jars, the demi-humans, the road traders and the
+misbegotten are each told to their own: fourteen `inside` texts, saying no more than their texts. The ties kept
+back for Alexander, Boc and Kalé open, Hewg gains one, and the poachers stay kept from Alexander until his stage.
+Alexander's `within` and Boc's `kin` said the same and are retired. The pick's golden has fourteen turns. No eval
+prompt moves.
+
+**Next:** the lake's six and the rot country's two when their profiles are drafted; a fight's bosses in the pick
+once the engine's ids are bound; the stage segments with S14.1.c; a leaner unlock golden.

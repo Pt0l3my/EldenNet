@@ -174,8 +174,8 @@ has `been`, its `kinds`, a later membership (`also`), and its involvements (`tie
   loyalty (tracks rule 6), or a part that tells of its own kind as others see it. The account others give is then
   never its own, and the thing opens only with the tie's criteria (`false` until its stage track exists).
 - **A people's account as strangers tell it is not its own people's.** One of a people takes that people's entry
-  by a tie from inside, kept back behind `false` until the entry has `inside` texts; until then its own file's
-  line is its account. The same goes for a line that tells of the character's own doing as others tell it (a
+  by a tie from inside, kept back behind `false` until the entry has `inside` texts (sheet I1 has the first four
+  peoples'), and no line of its own file repeats what an `inside` says. The same goes for a line that tells of the character's own doing as others tell it (a
   howl heard in a wood, a cave where travellers are robbed).
 - **A tie may name one part** (`to = "lore.<...>#part"`), and then gives that part whatever audience the part has.
   With `inside = true` and a criterion of its own it makes one line the character's to tell at the right time

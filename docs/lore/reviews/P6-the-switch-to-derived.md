@@ -159,3 +159,9 @@ Read again and held, with the reason:
 - **The cliff path** stays his to tell a customer who has come back: a tie from inside behind `met >= 2`, the
   hand segment's own criterion. For it the deriver lets an involvement in one part give that part whatever
   audience the part has.
+
+### Later the same day: the first `inside` texts (sheet I1)
+
+The three peoples' entries kept back above now have `inside` texts, and their ties are open: Alexander, Boc and
+Kalé hold their own people's account from inside, and Hewg his. The poachers of jars stay kept from Alexander
+until the stage that meets them.

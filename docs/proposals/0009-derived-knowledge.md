@@ -114,9 +114,9 @@ give" shouldn't be a thing. So there is no hand link, no exception list and no r
   where there is one, and the text as it stands where there is none. In the shipped content a tie to a hidden
   loyalty waits behind `false` until its stage track exists, so no shipped `inside` shows yet.
 - **A people's account as strangers tell it is not its own people's.** One of a people holds that people's entry
-  by a tie from inside alone, kept back until the entry has `inside` texts; until then its own file's lines are
-  its account (the jar's `within`, the tailor's `kin`, the trader's trade). The same holds for a line that tells
-  of the character's own doing as others tell it.
+  by a tie from inside alone, kept back until the entry has `inside` texts. The first four peoples have theirs
+  (review sheet I1), and the own lines that said the same are retired. The same holds for a line that tells of
+  the character's own doing as others tell it.
 - **A tie may name one part,** and then gives that part whatever audience the part has; a part's own audience
   says only which involvement in the whole entry it takes. So one line can be a character's to tell behind a
   criterion of its own (the trader's way round the castle, for a customer who has come back).
