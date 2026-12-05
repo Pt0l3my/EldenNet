@@ -1,0 +1,299 @@
+# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
+# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
+# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# shut for a stranger, and shown here as it stands when every memory term reads in its favour.
+
+== hewg @ after_godrick
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ after_mohg
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ after_morgott
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ after_radahn
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ after_rykard
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ ashen
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ erdtree_burned
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ fresh
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ lake_no_rune
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+
+== hewg @ two_runes
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.places.roundtable.hold
+    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+known topic fact s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+known topic fact s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
+known topic rumour s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic rumour s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic rumour s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
