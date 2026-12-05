@@ -98,12 +98,20 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
-   **The twenty-sixth round** (package 0.1.0-lodestar.36, plan 8, engine 23e5dd3 on Engine's 6f2c947; the
+   **The twenty-sixth round, reviewed** (2026-12-05; the record's "The twenty-sixth round in game"): the camera
+   read through the layout held every statement (put to Engine for WHY§614); the ride state reads nothing or
+   one; the open kinds' 0x20 stands while an NPC's line is spoken, and the menus' 0x90 is a lead for who is
+   spoken to; the set of players behind 0x10EF8 holds neither a spirit nor an invader, nor does the near list.
+   Leads for the spirit at 0x10FC8 and 0x10FE0 of the characters manager, not told apart from the place. Owed
+   for the next round: a copy without the spirit and without the invader at their own spots; the sets' other
+   pointers; whole fits kept first when a list is cut; the near types by value again; the spoken line's place
+   and length; the bits table tied to its field (`bits = "open_kinds"`, Engine's four loader checks).
+   **The twenty-sixth round** (package 0.1.0-lodestar.36, plan 8, engine bf99dd3 on Engine's 6f2c947; the
    record's "What was changed for the twenty-sixth round"; O195): the camera through the layout, the characters
    manager's whole object in eight phases against a spirit (without, with, without at one grace) and an NPC
    invader, the set of players once a second, the ride state's values, two talks with an NPC for the `talking`
-   pattern; the layout's table of the open kinds' bits. Built and verified 2026-12-04/05; with Engine for its
-   read of the README, then the owner's run. The subtitle's place and length wait for the twenty-seventh round.
+   pattern; the layout's table of the open kinds' bits. Built and verified 2026-12-04/05; README read by Engine
+   on 2026-12-05; with the owner for the run. The subtitle's place and length wait for the twenty-seventh round.
    **The twenty-fifth round, reviewed** (2026-12-04; the record's "The twenty-fifth round in game"): confirmed
    (WHY§614): `menus.open_kinds`, `player_character.ride_state` (42 fields). Leads: the camera's transform
    (`camera.view` 0x8, `view.matrix` 0x10 by rows, `view.fov` 0x50): WHY§812's first reading held every
