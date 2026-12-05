@@ -1013,6 +1013,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 988 | 2026-12-05 | "Which one" of two of a kind is sought as a whole field, never bit by bit: an id is a number, not a flag | METHOD | #lodestar |
 | 989 | 2026-12-05 | A state tied to a place is compared with a stand at that place without it; the stand first where it cannot be undone | METHOD | #lodestar |
 | 990 | 2026-12-05 | `near` and `far` are macros in the Windows headers: a member so named fails under clang-cl alone | FACT | #build |
+| 991 | 2026-12-05 | P4: a longing held at level 2 leaves its seed in level-0 fields easily; the trait stays, the wish waits | METHOD | #lore #personas #spoilers |
 
 ## Entries
 
@@ -14075,3 +14076,13 @@ WHY§883, WHY§885, S11.2.de
 
 - (Lodestar's, as written.) `near` and `far` are macros in the Windows headers; a member so named compiles under GCC
   and Clang on Linux and fails under clang-cl. Found by the Release build, before any package.
+
+### 991. P4: a longing held at level 2 leaves its seed in level-0 fields easily; the trait stays, the wish waits
+
+`2026-12-05` · METHOD · `#lore` `#personas` `#spoilers` · refs: docs/lore/reviews/P4-boc-field-by-field.md, WHY§982
+
+- (Lore's, as written.) P4: Boc's persona file read as a whole. A longing that the notes hold at level 2 leaves its
+  seed in level-0 fields easily (a hope in `personality`, a second `seeks`, a tie to the one who wished it): the trait
+  stays (he thinks little of himself, ER04 §2.2) and the wish waits for its stage. A seed line and a claim are read
+  at every stage, so neither offers what one stage cannot do.
+- The seven rewordings are applied (engine fdc580c), and his file names the sheet as its review.

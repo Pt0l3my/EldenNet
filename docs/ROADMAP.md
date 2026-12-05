@@ -3197,6 +3197,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     Alexander's base stages, and the nine name the sheet as their review (9dd3ca0; WHY§982). With their knowledge
     files (P3) every profile has one, sixteen NPC files, and the release lint reports nothing. Next: the second nine
     of Lore's notes (Melina to Corhyn), in the roster's order, with their O193 values verbatim.
+    Boc read field by field the same day on Lore's P4 sheet: seven rewordings applied, his longing to look better
+    left to the stage that opens it (fdc580c; WHY§991). All fourteen drafts now name a review sheet; Kalé, the
+    pilot, waits for the owner's own.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
