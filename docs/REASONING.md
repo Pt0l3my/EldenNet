@@ -14394,8 +14394,9 @@ WHY§883, WHY§885, S11.2.de
   without waiting for Lore's word on the shape (the owner: carry on), on the defaults the Engine session proposed:
   `TurnSituation` (place row, region key, the named ones near, the prompting event, the recent events) handed to the
   knowledge model with each turn, the spoken turns and EldenNet's own lines alike.
-- Recent events: each step's augur events are noted with the audience augur froze at the step, so a persona only
-  ever has what it perceived. Kept: persistent and keyed events of 19 perceived kinds (places, graces, bosses, the
+- Recent events: each step's augur events are noted with the personas augur's `visible_to` says perceived them (the
+  core never reads audience rows, MEM §1.3; a CI grep caught a first draft that did), so a persona only ever has what
+  it perceived. Kept: persistent and keyed events of 19 perceived kinds (places, graces, bosses, the
   personas seen, met, struck and fallen, deaths, mounts, combat's start and end, kills, a status taken). Left out: the
   talk (the turn reads it already), stages (the speaker's own is given apart; another's is never told), every blow and
   heal, and the engine's bookkeeping. Within 120 s of the turn on the monotonic clock, newest first, each once, at
