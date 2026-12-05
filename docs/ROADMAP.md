@@ -1437,6 +1437,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     in the talks without subtitles, and a read of up to 2 KiB where a copy's end cut a run, lengths only) and
     reading C (the spirits' list and its two counts through EldenNet's reader, their kind numbers and looks within
     30 m, no position). Built as plan 10 and report schema 29, package 0.1.0-lodestar.38; the README comes first.
+    README read by the Engine session on 2026-12-05 (WHY§1034): its four departures from the owner's words are each
+    told and within the yes; the package may go (Lodestar sends it). Lodestar's drafts are WHY§1032 and §1033;
+    feat/lodestar 4348854 merges into feat/engine after the current check.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]

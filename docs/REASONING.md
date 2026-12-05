@@ -1054,6 +1054,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1029 | 2026-12-05 | A library text's `inside` sits beside its text, not as a version or a second entry | METHOD | #knowledge #derive #lore |
 | 1030 | 2026-12-05 | Block 7 measured under the pick: never over 280 tokens, but the trim cuts topic lines in nearly half of C14's prompts | FACT | #knowledge #prompt #eval #lore |
 | 1031 | 2026-12-05 | The journal's next schema: refs that hold across jobs, a turn's keys stored with its reply, three seams for the knowledge model | METHOD | #memory #engine #knowledge |
+| 1032 | 2026-12-05 | A tester's mark at a line's start comes after the speech began: the "before" side of a comparison must end well before it | METHOD | #lodestar #probe |
+| 1033 | 2026-12-05 | The characters manager's three summon fields are read only where the caller asks, else skipped and zero | DECIDED | #lodestar #backend |
+| 1034 | 2026-12-05 | Round 28's README read: four departures from the owner's words each within the yes and told; the package may go | DECIDED | #lodestar #probe #privacy |
 
 ## Entries
 
@@ -14607,3 +14610,37 @@ WHY§883, WHY§885, S11.2.de
 - The knowledge model's side is three functions, unset until Lore builds them: `ConversationWorld::turn_keys`,
   `InputCtx::event_keys` and `InputCtx::context_keys`. Until then no keys are stored, and nothing reads them in v1. The
   end-to-end test (a talk's NpcSaid carrying `keys`) comes with the core's wiring of them.
+
+### 1032. A tester's mark at a line's start comes after the speech began: the "before" side of a comparison must end well before it
+`2026-12-05` · METHOD · `#lodestar` `#probe` · refs: Lodestar's message 135, its record's twenty-eighth round, feat/lodestar 4348854
+- A mark the tester gives "when the NPC starts speaking" comes after the speech began, since the tester presses when
+  the NPC is already speaking. So a comparison whose one side is "before the mark" holds what it means to exclude.
+- Round 28's "no subtitle" looks, taken in the stand before the first talk without subtitles, would have held a
+  spoken line, and no sign of speech could have fitted. The subtitle's sides now close at the end of that stand
+  (7.5 s after its mark), and what goes with the subtitle is learned once they are closed.
+- Found on the fake game, whose talks begin before their marks as the tester's will, before any run in the game.
+  Drafted by Lodestar.
+
+### 1033. The characters manager's three summon fields are read only where the caller asks, else skipped and zero
+`2026-12-05` · DECIDED · `#lodestar` `#backend` · refs: Lodestar's message 135, WHY§1005, feat/lodestar 4348854
+- The Engine session's two conditions on round 28's reading C, as built: `ErBackend::set_summons(bool)`, off by
+  default and on for plan 10 alone; with it off, the three far fields (`summon_list` 0x10FA8, `summon_groups`
+  0x10FC8, `summon_count` 0x10FE0, all leads) are skipped in `object()` and read as zero. A unit test holds a plain
+  `world_alone` to the same count of copies as a layout without them, so no other round and no v1 build pays for them.
+- Guarded and bounded: the list's pointer is checked (not null, aligned); the head and seven slots, eight characters
+  at most; a listed address is a character only where its first word is a character's vtable (else `not_chr_by`); a
+  refused read ends that look's walk, is counted (`refused_by`) and not retried. Nothing of it in the snapshot or its
+  schema. Drafted by Lodestar.
+
+### 1034. Round 28's README read: four departures from the owner's words each within the yes and told; the package may go
+`2026-12-05` · DECIDED · `#lodestar` `#probe` `#privacy` · refs: Lodestar's message 135, WHY§943, WHY§1005, O194
+- Read whole at feat/lodestar 4348854 (package 0.1.0-lodestar.38, plan 10, schema 29). The four places where the
+  build is not word for word the owner's answers are each told in the README, and each stays within what was agreed:
+  the follow runs on 10.5 s past the fifth talk's end, since that stand is the "nobody speaks" side (the same copies,
+  longer); the partner's notes say only whether two values are the same KIND of id of two near characters, round
+  27's kind of count, no id or value written; the subtitles' two bytes by value are those the owner allowed in round
+  27; the spirits are read once a second, not ten times (narrower), with counts of the reads and near or far for the
+  one at the list's start, which is listed there too.
+- Told, not asked again, as O194 has it for what stays inside an answer. The README also tells the read's cost (some
+  sixty reads, about 100 KiB and 30 ms of EldenNet's own thread twice a second) and to quit and tell if the game
+  stutters; the player's name length stays guarded; nothing personal is written. Lodestar sends the package.
