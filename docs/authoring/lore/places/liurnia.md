@@ -21,3 +21,24 @@ not been there. What is found inside it waits for its own batch. Places are name
   northern cliff; the academy's queen and what a key to its gates is (all level 1 and above; questlines).
 - **Test questions:** who rules the academy; how the academy's gates are opened; what lies north of the lake.
 - **Lexicon:** Liurnia, Stormveil (public); Castle (the entry's own, in "Stormveil Castle").
+
+### manor: the manor in the north-west (B11)
+- **Held to be so:**
+  - [the map, O191] Caria Manor stands on the heights in the north-west of Liurnia.
+- **Who would know it, and from when:** the lake country, once the journey is under way (one Great Rune held).
+- **Versions:** none.
+- **Leaves out:** whose seat it is (general knowledge only, so not written); who guards it; the three towers beyond it
+  (questlines).
+- **Test questions:** where the manor is; whose it is.
+- **Lexicon:** Caria, Manor.
+
+### lift: the great lift (B11)
+- **Held to be so:**
+  - [the map, O191] At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau.
+  - [GK s1, met by every traveller at its foot] It moves only for one who brings both halves of its medallion.
+- **Who would know it, and from when:** the lake country and far travellers, once the journey is under way.
+- **Versions:** none.
+- **Leaves out:** where the halves lie (level 2). The medallion is not called by the game's name for it.
+- **Test questions:** how to get up to the plateau; what the lift needs.
+- **Lexicon:** Grand, Lift, Dectus; Altus, Plateau.
+

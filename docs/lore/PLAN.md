@@ -746,3 +746,52 @@ resolve against the library as it stands (24, 26, 29 and 29 units). Three things
   and Varré have none until their tracks exist.
 
 Each draft lands when its persona file does (the Engine session's, after O193), with a sheet of its own.
+
+## 28. B10: the queen's house, by name (2026-12-05)
+
+The first batch of `figures`, now that names are free to use (O196): the queen, the castle's lord, the first lord,
+the first of the dead, the general of the east and the queen of the lake's academy, each by plain name, and the battle
+in the east with its two names. Seven entries, eleven units, spoiler 0 and 1; fifty-nine entries in all. Reviewed by
+Lore (O194) on `docs/lore/reviews/B10-the-queens-house.md`.
+
+- **Names by level.** Marika and Godrick at level 0 (the game gives both at once); the rest at level 1. Names that
+  are part of a reveal, or have nothing to say below level 2, are held back and come with their stages. The sheet
+  tells the owner of the one judgement (Godrick's name at 0).
+- **Three figures carry their news:** a line before and a line after the fall, read by the world stage's criterion.
+  B9's line of the stilled stars gained the same.
+- **Kalé** links seven of the eleven (121 of 128). The queen's lines rank at 30, below the lines of any talk of
+  queens. Eleven job-pack items gain a line and none loses one.
+- **No title in the data for a figure yet.** Lines use the plain name. A title field for figures, like the
+  personas', is the Engine session's to decide; `about` waits for the roster to hold these as characters.
+
+**Next:** the rest of `figures` and `history` at levels 0 and 1 as each name's stage allows; the four drafted
+knowledge files when their personas land.
+
+## 29. B11: the lands further on (2026-12-05)
+
+Places beyond the lake country's southern shore, as a traveller tells them: the academy by name and its sealed gates
+(spoiler 0); the manor in the north-west, the great lift, the plateau and the hard way up to it, the capital from
+outside, the burnt mountain, the dragons' high country and the rivers under the land (spoiler 1). Eight entries,
+twelve units; sixty-seven entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B11-the-lands-further-on.md`.
+
+- **What holds a place's line** is the map (names and where things lie, O191) or what any traveller sees or meets.
+  One primer claim that neither bears out was struck from the primer.
+- **Each name is in its entry's own lexicon.** The public lexicon keeps to what anyone says in the first hour.
+- **Nobody links these yet.** They are for the characters who travel: nothing moves in the golden or the packs.
+
+**Still unwritten at levels 0 and 1:** the castle from within; the mountaintops and the far north; the peoples of the
+faith and the hunters; the dead who live; the yellow madness and the reddened fingers. The fire of the giants is
+held back for now: its one line points at the journey's turn.
+
+## 30. O193 answered: Lore writes what each persona is and whom it serves (2026-12-05)
+
+The owner: "personas' race and allegiance fields (O193) you can go for it since it falls close to your work, but let
+engine know". The Engine session was told at once and builds the fields; Lore writes the values. The first set, for
+Kalé, Boc, the four drafted personas and the test persona, is on `docs/lore/reviews/F1-what-they-are.md`.
+
+- **First meeting only.** What a stranger sees, and what the character would tell one. A hidden loyalty is written
+  nowhere on the sheet and gets no tag; it waits for the character's verified stage.
+- **From now on** each persona's and each roster bio's values come with its knowledge file, on that file's sheet.
+- **Waits on the Engine session:** the fields' names and limits, the two new race words, and who writes the values
+  into the persona files.
+
