@@ -3933,7 +3933,7 @@ again with the roster's first batch.
 
 ## O193
 
-**What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question)*
+**What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question) · Decided by the owner 2026-12-05, as recommended*
 
 **Question.** The game has no faction system (SN03 §11), so race and faction are our own labels. Three places hold
 them now. The type catalogue (`identity/types.toml`, O38) tags eight of its fourteen types with a race and a faction
@@ -3951,6 +3951,12 @@ reads, so the settings page can group named characters with the types; (c) the c
 where proposal 0004 puts them. If (b), the work splits as the owner suggested: the Engine session builds the fields,
 their lints, the prompt line and the tag check against the catalogue; the Lore session writes the values for Kalé and
 the lantern keeper now, and for every later persona and roster bio with its knowledge file, on its review sheets.
+
+**Owner's words.** "the docs are fine, personas' race and allegiance fields (O193) you can go for it since it falls
+close to your work, but let engine know" (to the Lore session, 2026-12-05; relayed by it and read in its record).
+**Outcome.** (b), with the split as recommended: the Engine session builds the persona's two fields, their lints, the
+prompt line and the code-only tags checked against the catalogue; the Lore session writes the values, telling the
+Engine session first.
 
 **Follows from.** O38 (types and allowances); O43 and O46 (the roster and the bio's layers, proposal 0004); O86
 (positive grounding); npcs-and-dialogue §1.4.
