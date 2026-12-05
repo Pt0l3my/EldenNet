@@ -1015,6 +1015,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 990 | 2026-12-05 | `near` and `far` are macros in the Windows headers: a member so named fails under clang-cl alone | FACT | #build |
 | 991 | 2026-12-05 | P4: a longing held at level 2 leaves its seed in level-0 fields easily; the trait stays, the wish waits | METHOD | #lore #personas #spoilers |
 | 992 | 2026-12-05 | The second nine: a field read at every stage takes nothing that only the first meeting makes true | METHOD | #lore #personas #spoilers |
+| 993 | 2026-12-05 | O198 built: a place entry opens on its own region; region-bound lines filed under their places | DECIDED | #lore #knowledge #spoilers |
+| 994 | 2026-12-05 | Regions match by key alone: what is seen of one region from another is filed where the speaker stands | METHOD | #lore #knowledge |
+| 995 | 2026-12-05 | The running core did not fill the flag state's region, so region() read Unknown in play | FACT | #engine #knowledge |
+| 996 | 2026-12-05 | P5: a stir is read at every stage, so it may not warm a character to a hidden cause | METHOD | #lore #personas #review |
+| 997 | 2026-12-05 | Twenty-five NPC knowledge files: P5's nine are links alone, none of spoiler 2 or more at any fixture state | FACT | #lore #knowledge |
+| 998 | 2026-12-05 | Ten knowledge lines a turn would not fit block 7's trim at 280 tokens; a turn's situation has no subject keys yet | FACT | #engine #knowledge #prompt |
+| 999 | 2026-12-05 | A holder's events belong to the grant they came under; panels are moved in place, not made anew | METHOD | #graceui #overlay |
 
 ## Entries
 
@@ -14104,3 +14111,80 @@ WHY§883, WHY§885, S11.2.de
   stage's `at` still gives her hearing. Every other profile keeps the region where it is first met.
 - What no note holds goes (the witch's stir "a want of courtesy"), and a manner is not repeated as an appearance.
   All nine base-stage ids are ours, since NPC §3.6 and the tracks name none for them.
+
+### 993. O198 built: a place entry opens on its own region; region-bound lines filed under their places
+
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#spoilers` · refs: O198, 0006§4, KN5, PLAN part 44
+
+- (Lore's, as written.) O198 built by Lore at the Engine session's request. A library entry under places/<key> may
+  name region('<key>'), its own region only, as one more criterion; KN5 refuses it at an effective spoiler of 2 or
+  more. Region-bound lines that sat under peoples, beasts and things (the lake's soldiers and lobsters, the academy's
+  key, the red host) moved under their place entries so that one rule opens them; history and figures (the lake's
+  wars, its queen, the moon) keep progress alone, since they are not ground.
+- Built on feat/lore 2450ae3 and docs/lore 4da0ba2, merged at 2c6ad57 with the core's half (WHY§995).
+
+### 994. Regions match by key alone: what is seen of one region from another is filed where the speaker stands
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` · refs: O198, WHY§993
+
+- (Lore's, as written.) Regions match by key alone, so what is seen of one region from another is filed under the
+  region the speaker stands in: the ways to the academy are places.liurnia.academy_ways, not places.raya_lucaria.
+
+### 995. The running core did not fill the flag state's region, so region() read Unknown in play
+
+`2026-12-05` · FACT · `#engine` `#knowledge` · refs: O198, WHY§993
+
+- (Lore's, as written.) The running core does not yet fill FlagState::region (from_frame takes none), so region()
+  reads Unknown in play; fixtures set it through the fixture state's `region` key. O198 takes effect in the game when
+  the core feeds the snapshot's region key into the flag state.
+- Later (2026-12-05): filled by the Engine (83ba4f8). from_frame takes the snapshot's region key and keeps it only
+  when regions.toml names it; a snapshot with no place block keeps the last one, and a change of region is a new
+  flag state. In game it still reads Unknown until the place group maps blocks to regions (S2): the snapshot's key
+  is empty until then, so nothing opens before the mapping is verified.
+
+### 996. P5: a stir is read at every stage, so it may not warm a character to a hidden cause
+
+`2026-12-05` · METHOD · `#lore` `#personas` `#review` · refs: P5, O194, WHY§974, WHY§982, tracks §1 rule 6
+
+- (Lore's, as written.) The second nine read field by field (sheet P5). Seven pass as written. Two rewordings: a
+  stir that warmed a character to her hidden cause from the first meeting (stirs are read at every stage, so they
+  fall under rule 6 as a road does), and a second `seeks` that no note holds and that is not true at every stage. A
+  witch's sorcery as a subject stands: it is level 0 in the library and her own file links it; only her house and
+  its moon wait for her stage.
+- Applied by the Engine session at 05f2728: Fia's last stir is "talk of the dying", and Gideon keeps one seek.
+
+### 997. Twenty-five NPC knowledge files: P5's nine are links alone, none of spoiler 2 or more at any fixture state
+
+`2026-12-05` · FACT · `#lore` `#knowledge` · refs: P5, PLAN part 45
+
+- (Lore's, as written.) Twenty-five NPC knowledge files: the nine of P5 are links alone, 11 to 51 units open at
+  most, none of spoiler 2 or more at any of the ten fixture states.
+
+### 998. Ten knowledge lines a turn would not fit block 7's trim at 280 tokens; a turn's situation has no subject keys yet
+
+`2026-12-05` · FACT · `#engine` `#knowledge` `#prompt` · refs: O201, MEM§5.4, NPC§7.3, proposal 0009
+
+- Block 7 is trimmed to 280 tokens, its lines chosen by topic going first, the last first (renderer.cpp; NPC §7.3).
+  Ten lines of about 23 tokens are about 235 tokens before the since-line and the rest of the block, so at ten the
+  trim would cut what the picker chose: the budget is to be measured again and raised with the setting.
+- `talk.topic_slots` is no setting: TurnTalk's field, at most kTopicLinesMax (3), one fewer when the cue's own line
+  takes the first; the four standing lines are kAlwaysLinesMax. An own line passes an empty TurnTalk.
+- What a turn could carry of its situation today: the snapshot's place (a PlaceName row and a region key, empty in
+  game until S2 maps blocks), the nearest characters by NpcParam row (a persona only once bound), the persona's
+  active stage and the flag state; the events (augur) carry persona indexes and handles. None is a library subject
+  key: a table from each to keys is needed, in data, checked at load.
+
+### 999. A holder's events belong to the grant they came under; panels are moved in place, not made anew
+
+`2026-12-05` · METHOD · `#graceui` `#overlay` · refs: GraceUI:D350, GraceUI:D176, S11.2.dq
+
+- Grace's review of EldenNet's use of the ABI found holder events routed by a flag: when the box gave input back and
+  the choice was granted before the next poll, the box's last events went to the choice. Each grant is now numbered,
+  an end retires the oldest, and an event goes to the oldest grant whose end has not come (2b070d0); both orders of
+  the case fail with the flag put back.
+- With set_panel_bounds (ABI 1.15) the surfaces keep one set of panels for the session and move them at a display or
+  Menu-size change, the box even while it holds input; a new set per display used up the mod's 16 panels and could
+  not be made while the box held. Today's path stays without the cap, or when GraceUI refuses a move.
+- The fake GraceUI was only as strict as EldenNet's own needs: three tests passed on its wrong answers (holder mail
+  kept after its end, the poll's order, a second request's answer) and were set right with it. A fake is checked
+  against the host's rules whenever the ABI moves, not against the code it tests.

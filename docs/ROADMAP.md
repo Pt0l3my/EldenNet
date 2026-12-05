@@ -2531,6 +2531,25 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     protocol or ABI change (1.26, 1.14). For EldenNet: nothing to change; its log lines hold none of those shapes
     (WHY§972), and its launcher only reads the list the release tool writes. The next spikes repack takes 0.2.125's
     test build, whose report scan also finds an IPv4 address before a full stop.
+- dq Panels moved in place, and EldenNet's use of the ABI reviewed (GraceUI 0.2.126) [done]
+  - refs: GraceUI:D350, GraceUI:D176, WHY§999
+  - gives: GraceUI's D350 (ABI 1.15; protocol 1.26 unchanged): set_panel_bounds moves one of a mod's panels in place,
+    keeping its id, whether it is shown, its last list and any input holder, and takes none of the mod's 16 panels;
+    read behind has_cap("panel-bounds"). With it, Grace's review of EldenNet's use of the ABI (ten points). EldenNet
+    pinned 0.2.126 (main 31c74ab; 4ded638), the floor unchanged, and answered the review (2b070d0; merged at
+    c298d90): one set of panels for the session, moved in place at a display or Menu-size change, today's path kept
+    without the cap or when a move is refused; holder events routed by grant; a holder lost with GraceUI closed once;
+    notice text cut on a character's start; F11 and the Mark read again when rebound; fonts from the GraceUI copy that
+    answered connect; the launcher's check reports files present but not listed. Point 3 (FULL notices retried) was
+    done already (S13.2.m). The fake GraceUI now answers as grace-host does. The fake game's GraceUI cases wait for a
+    Windows test build of GraceUI.
+- dr A mod's Dear ImGui drawn at its scale, and hello-panel following the display (GraceUI 0.2.127) [done]
+  - refs: GraceUI:D351
+  - gives: GraceUI's D351 (eldennet-changes §155; ABI 1.15 and protocol 1.26 unchanged): graceui_imgui.hpp's `build`
+    puts vertices and clips in the panel's pixels as Dear ImGui's own renderers do, and `feed` divides the pointer by
+    the framebuffer scale; with Dear ImGui's defaults nothing changes. For EldenNet: nothing required, since none of
+    its contexts sets DisplayPos or DisplayFramebufferScale (checked 2026-12-05); its F11 view may follow the content
+    scale later through set_panel_bounds (dq). Pinned with the next GraceUI change EldenNet needs.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3373,6 +3392,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     O198 decided the same day, (b) as recommended (WHY§984, Later line): a `places.<key>.*` entry may also open on
     `region('<key>')`, its own region alone. Next: the Lore session's parse rule, lint and tests with the criterion
     on the level-1 region entries and the unlock golden, in one change for the Engine to review and merge.
+    Built by Lore the same day (feat/lore 2450ae3; WHY§993, §994): the parse rule, KN5's refusal at an effective
+    spoiler of 2 or more, the fixture state's `region` key with a tenth state, and the region-bound lines moved under
+    their place entries. The core's half by the Engine (83ba4f8; WHY§995): the snapshot's region key is passed into
+    the flag state, kept only when regions.toml names it, held while no place is read. Merged at 2c6ad57. In game
+    `region()` still reads shut until the place group maps blocks to regions (S2).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
