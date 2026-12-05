@@ -1197,3 +1197,33 @@ sixfold; no prompt does.
 
 **Next:** the switch, group by group, once the persona schema carries `[belongs]` and `misbegotten` is a race; the
 entries' `inside` texts with the first group that needs one; then proposal 0010's references and the pick.
+
+## 49. The pick: references and scoring built (2026-12-05)
+
+**References (0010 §2.1).** `subjects` on an entry or a part, in closed keys checked at load; every open line
+carries what it is about and the entries its `see` names. Thirty-seven entries and six parts name theirs, each no
+deeper than the entry's own text.
+
+**The pick (0010 §2.4).** The turn's lines are now chosen by the talk and by the situation the Engine session hands
+over in the game's ids: the event that prompted the line, an affair newly learned, an event lately perceived, a
+named one near, the region. A line the moment is about brings its neighbours (its entry's other parts and `see`,
+both ways); what merely stands around brings none. The turn holds the setting's lines (ten by default), the
+standing lines and the cue's line within them; the old cap of three by topic is gone.
+
+**Two things left out on purpose.** A point for the speaker's own profile was tried and dropped: it lifted the
+library's lines about a speaker's people over the speaker's own text. And being shown last turn no longer keeps a
+line by itself: with room for ten it would have stayed for good.
+
+**Pinned.** `tests/knowledge/pick/cases.toml` holds twelve fixture turns over the shipped content and
+`tests/knowledge/golden/pick.txt` their lines; `golden check --pick` runs with the knowledge tool's test.
+
+**Measured.** C11 does not move; one C14 prompt gains a neighbour's line; the three pilot prompt goldens keep their
+text, the extra lines trimmed by block 7's 280 tokens, which is now the bound (the Engine session's to measure).
+
+**Waiting on other parts:** the since-line's items reach the pick once the Engine session passes them
+(`TurnTalk::since`; the cue's item already does); a fight's bosses, with the engine's fight events and S6's ids;
+the speaker's own road, with the stage tracks; the site, with S2.
+
+**Next:** the switch to derived knowledge (P6), group by group, once the persona schema carries `[belongs]` and
+`misbegotten` is a race.
+

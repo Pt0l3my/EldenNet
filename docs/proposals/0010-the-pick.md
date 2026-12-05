@@ -1,6 +1,7 @@
 # Proposal 0010: The pick: knowledge chosen by the talk and by the situation
 
-**Status: proposed 2026-12-05 by the knowledge session; O202 decided (§6).**
+**Status: proposed 2026-12-05 by the knowledge session; O202 decided (§6); the references and the pick are built
+(§2.4).**
 It holds the second half of the owner's answer of 2026-12-05 to proposal 0009's O201: "should we also introduce an
 automatic context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a
 full knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick
@@ -67,6 +68,8 @@ What is added:
 4. **Lines an NPC starts itself** are picked the same way, from the place, those near and the events it has lately
    perceived, where today they get the standing lines alone.
 
+§2.4 holds the weights as built.
+
 It stays deterministic: the same content, state and context give the same lines on every PC, with no model to ship,
 and a golden pins it.
 
@@ -76,6 +79,48 @@ The turn stays game-shaped: the engine hands the selection the game's own ids (t
 near characters' persona ids, the prompting event's kind and the ids in it, the speaker's active stage), and the
 knowledge model maps them to subject keys with tables of its own, loaded and checked with the library. So every key
 lives where the lints can see it.
+
+### 2.4 The pick as built: the weights
+
+A line may be chosen when it is open, is a `topic` line and has a certainty. It takes points for each of these:
+
+| What touches the line | Points |
+| --- | --- |
+| A topic word of its own in the Tarnished's newest line | 4 for each word |
+| The same in the two lines before it, or in the NPC's own last line | 2 for each word |
+| It is about someone in the event that prompted the line | 4 |
+| It is about an affair the speaker has newly learned (the since-line's, the cue's) | 3 |
+| It is about someone in an event the speaker perceived in the last two minutes | 2 |
+| It is about a named one who stands near | 2 |
+| It stands beside a line the moment is about (below) | 2 |
+| It is about the region the two stand in | 1 |
+| It was shown last turn | 1, for the order alone |
+
+- **Chosen** when the talk touches it, or when the rest gives it two points. So the region alone chooses nothing;
+  it lifts a line that something else has chosen.
+- **Beside.** When the talk, the prompting event and what was newly learned give a line four points, the moment is
+  about it, and its neighbours come with it: the other parts of its entry, the entries its `see` names, and the
+  entries whose `see` names it. Those near, what happened lately and the place bring no neighbours: they stand
+  around the moment, and would otherwise fill every turn in a crowded place.
+- **One key counts once,** at the most any source gives it: someone who is near and is in the prompting event is
+  four points.
+- **The speaker and the Tarnished are no line's subject.** A line is not about the moment because the speaker is in
+  it; a card and a character with no profile name nothing.
+- **Shown last turn chooses nothing.** MEM §5.4 kept such a line one turn more by that point alone; with room for
+  ten, a line once shown would have stayed as long as there was room. The two lines before the newest still count,
+  so a follow-up keeps its lines for two turns as before.
+- **The order:** by points; then the NPC's own text before the library's and the land's; then `priority` (a news
+  item's rank); then id.
+- **The room:** the setting's lines, less the standing lines (four at most) and the cue's own line. A news item
+  block 5b has no room for is offered by the talk alone, as before.
+
+**Not built yet, each waiting on another part:** the bosses of a fight (the engine's fight events carry no boss
+yet, and the table from the game's ids to boss keys stays empty until S6 verifies them); the speaker's own road
+(its stage, with the stage tracks); the site within a region (S2 maps the map's blocks).
+
+**Measured on the pilot's packs:** C11's forty prompts do not move; one of C14's forty-six gains one line (a
+neighbour). The three pilot prompt goldens keep their text: the pick chooses one to four lines more, and block 7's
+280 tokens trim them, so its budget is the bound to measure next (the Engine session's).
 
 ## 3. The rules that keep it safe
 
@@ -87,7 +132,8 @@ lives where the lints can see it.
    already bears on. A hidden tie is never a reference: a line picked because someone stands near would point at
    what the playthrough has not shown.
 5. **Pinned.** A golden holds the pick for a set of fixture talks and situations, so a changed weight or reference
-   shows as a diff.
+   shows as a diff (`tests/knowledge/pick/cases.toml`, `tests/knowledge/golden/pick.txt`; `eldennet-engine golden
+   check --pick`).
 
 ## 4. What it costs
 
@@ -103,8 +149,8 @@ A library line is 94 characters on average, about 23 tokens.
 The set's size costs no prompt: only the pick is sent. Block 7 is trimmed to 280 tokens today, so ten lines need
 its budget measured again (the Engine session's, with the C11 and C14 packs).
 
-- **The knowledge model (the knowledge session):** `about` on every entry and its checks, the tables from the
-  game's ids to subject keys, the scoring, the pick's golden.
+- **The knowledge model (the knowledge session):** `subjects` on the entries and their checks, the mapping from the
+  game's ids to subject keys, the scoring, the pick's golden. Built, but for what §2.4 lists as waiting.
 - **The engine (the Engine session):** the situation handed to the selection for a spoken turn and for a line an
   NPC starts (its recent events, a small new input); MEM §5.4 and §5.5 amended; the setting and its page; block
   7's budget.

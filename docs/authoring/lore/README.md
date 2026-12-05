@@ -194,6 +194,11 @@ entry or on the one part it is true of.
   subject of the entry.
 - Name a boss and its world stage on the figure and on the place that fall changes, so that the fall brings their
   lines.
+- `see` now chooses lines too: when the talk is on an entry, the entries its `see` names come beside it, and so do
+  the entries whose `see` names it (0010 §2.4). Name in `see` what one would speak of in the same breath, and no
+  more.
+- After a change of `subjects`, `see` or topics, run `eldennet-engine golden check --pick` (the fixture turns are
+  `tests/knowledge/pick/cases.toml`) and read the diff as the unlock golden's is read.
 
 ## 5. Subcategories
 
