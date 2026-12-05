@@ -81,7 +81,9 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    word (`wolves` for `wolf`, `fortress` for `castle`) go in `knowledge/aliases.toml`. A word that is said of other
    things all day is no topic either (`rest`, which found a line about grace in "the rest of the road"): use the
    phrase (`to rest`, `site of grace`).
-5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state.
+5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state: the
+   character's own file, `tests/knowledge/golden/unlock/<npc>.txt` (`golden update --unlock` writes it, and lists
+   it in the index beside the folder).
    **When linking in an NPC's file, mind the ranks.** A part answers to its entry's topics as well as its own, and
    at an equal score the higher `priority` wins. So a segment of general ground ranks at or below the segment that
    holds the local line or the entry's first line, or a side line takes the place of the line the talk asked for
