@@ -116,6 +116,13 @@ to start from, and every line of it is still judged for the character: held at a
 A character of another region starts from that region's entries in the same way: its roads and its seat, the lord's
 name, and the country next to it as rumour. The list for a region is added here when its first files are written.
 
+### 4.2 A file along its character's stage track
+
+Once a persona has a stage track, its knowledge file follows it with `during('s')` and `since('s')`. The rules are
+in [tracks.md](tracks.md) §1, with the five v0.5 personas worked through stage by stage: what a stage adds (`self`,
+`known`, `news`), a link that turns from rumour to fact as two segments, the first meeting's own truths at level 0,
+a trap never in the prompt before it is sprung, and a hidden loyalty opened once at its stage.
+
 ## 5. Subcategories
 
 The eight categories are closed (O174). Subcategories are ours to add; these are the first plan, to be cut or split

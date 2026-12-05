@@ -51,8 +51,8 @@ The road north, the castle at its end and its lord by name and repute, the lake 
 ### Waits (for the stage track, then for S6 where marked)
 
 - At his post: the sword and the letter (S14.1.c).
-- After S6: his leaving, his oath, and the avenger in the lake country, which may be a second profile (the Engine
-  session's question, as for Yura).
+- After S6: his leaving, his oath, and the avenger in the lake country. The Engine session's answer: the same mind, so a
+  late stage of this file, not a second persona.
 
 ### Test questions (C9 and the review)
 

@@ -21,8 +21,8 @@ told, no pronoun, nothing a later stage reveals.
   sure of being owed the land.
 - `allegiance` (17 words): the house of Haight and its claim: by the heir's own account, the rightful ruler of Limgrave
 - `tags`: `race = "human"`; no faction
-- What holds them: ER04 §2.2: where he stands, what he claims, the manner. `Haight` is his own name's word; the Engine
-  session's lint may want it in his profile's lexicon.
+- What holds them: ER04 §2.2: where he stands, what he claims, the manner. `Haight` is his own name's word, which the
+  lints know as soon as his profile exists (the Engine session, 2026-12-05).
 
 ## What he can hold now, with no stage track
 

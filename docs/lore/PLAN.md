@@ -910,3 +910,24 @@ the roster needs, and is the next thing Lore proposes to the Engine session.
 
 **Next:** the stage tracks of the five v0.5 personas as notes (S14.1.c), with placeholder flag aliases until S6
 verifies them; the nine drafts of part 34 as their profiles arrive.
+
+## 37. The stage tracks' knowledge side, as notes (2026-12-05)
+
+`docs/authoring/lore/tracks.md`, for S14.1.c: the design already holds each v0.5 persona's stages (NPC §3.6), so the
+notes add only what each stage gives the character's knowledge file. Eight rules (the kit's new §4.2 points at them)
+and the five personas stage by stage, with drafts at levels 0 and 1 and words only for level 2 and above. Nothing in
+content moves: every alias is a placeholder until S6, and a `during()` or `since()` needs its stage to exist first.
+
+Three things the notes raise for the Engine session, whose files they are: Boc's and Alexander's shipped base stages
+are not NPC §3.6's base stages (the sea cave is where Boc lies beaten, not where he is first met; Alexander is first
+met stuck, not on the road), and Varré's illustrative roads say "your lord" before the stage that reveals the
+loyalty. One finding of method: a character's plan against the Tarnished (a trapped chest, a cliff's edge) never
+goes in its prompt before it has happened, so two of Patches's steps need flags S6 has yet to find.
+
+The Engine session's answers on the nine drafts are recorded in them: Gostoc's faction tag is `castle_garrison`
+(tags are code only); "Haight" needs no lexicon line; one persona per mind is settled by the game's ids at S6, so
+Edgar's later self is a late stage of his own file, and the voice that later speaks from Yura's body is a second
+persona only if the game gives it a row of its own.
+
+**Next:** the nine drafts as their profiles arrive; the segments of these notes when S14.1.c brings the stages; a
+golden per character once the Engine session answers.
