@@ -1032,6 +1032,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1007 | 2026-12-05 | The deriver makes segments at load, so criteria, lints, open_units and the golden need no change | METHOD | #lore #knowledge #engine |
 | 1008 | 2026-12-05 | The deriver's first trial on the shipped content: fifteen characters lose 25 of some 520 lines and hold two to three times as many | FACT | #lore #knowledge |
 | 1009 | 2026-12-05 | SkyrimNet scripts who may know a knowledge entry and embeds the rest of its retrieval; EldenNet's keepsakes already carry references set by code | FACT | #skyrimnet #knowledge #memory |
+| 1010 | 2026-12-05 | All twenty-four hand-linked characters tried as derived: 19 of about 780 open lines lost, 37 to 177 units held | FACT | #lore #knowledge #0009 |
+| 1011 | 2026-12-05 | A persona's home is not always the ground it knows at first hand: [belongs] needs its own word for that | LIKELY | #lore #knowledge #0009 |
+| 1012 | 2026-12-05 | A reason once written for leaving a link out is read again under derivation | METHOD | #lore #knowledge #0009 |
 
 ## Entries
 
@@ -14325,3 +14328,29 @@ WHY§883, WHY§885, S11.2.de
   the ids of the events it cites (MEM §2.3), never by the model: the references the owner asks memories to be given
   at creation exist in part already. The v1.x `SceneRecall` seam gathers by who is present or named, searches by
   BM25 and lets a decision call pick (MEM §4.5); no embeddings anywhere (WHY§99).
+
+### 1010. All twenty-four hand-linked characters tried as derived: 19 of about 780 open lines lost, 37 to 177 units held
+
+`2026-12-05` · FACT · `#lore` `#knowledge` `#0009` · refs: docs/lore/PLAN.md part 47, proposal 0009 §5, WHY§1008
+
+- (Lore's, as written.) All twenty-four characters with hand links, tried as derived on a scratch copy with the first
+  audiences (feat/lore 7386ce9): the lint is clean; state by state they lose 19 open lines of about 780, each named
+  by the golden comparison, and hold 37 to 177 units where a hand gave 11 to 130.
+
+### 1011. A persona's home is not always the ground it knows at first hand: [belongs] needs its own word for that
+
+`2026-12-05` · LIKELY · `#lore` `#knowledge` `#0009` · refs: docs/lore/PLAN.md part 47
+
+- (Lore's, as written.) A persona's home (whose news it hears) is not always the ground it knows at first hand;
+  [belongs] needs its own word for that, defaulting to the home.
+- Read as known ground, awareness.home gives the witch met at the church all of the grassland as fact. Lore proposes
+  `ground = [...]` in [belongs], beside `been`, defaulting to the home when absent; the Engine session agrees and
+  carries it into the persona schema with [belongs] at the migration.
+
+### 1012. A reason once written for leaving a link out is read again under derivation
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#0009` · refs: docs/lore/PLAN.md part 47, the tracks' rule 6
+
+- (Lore's, as written.) A reason once written for leaving a link out ("a link here would point at it") is read again
+  under derivation: a hidden loyalty is kept by its involvement's stage; a hand's caution that the unit's own criteria
+  already serve is dropped.

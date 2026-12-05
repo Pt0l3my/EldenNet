@@ -4253,3 +4253,9 @@ so those need to be made on the fly (aka embedded with tags and references so th
 moment into prompt)." Still open: the owner asks the Lore and Engine sessions to weigh the arrangement with them. The
 fact checked (WHY§1009): in SkyrimNet, who may know a knowledge entry is a scripted condition per NPC; an
 always-inject entry shows whenever it passes; every other entry surfaces only through an embedding search.
+
+*Note (2026-12-05).* Weighed by both sessions and put to the owner by the Lore session: proposal 0010 §5 holds the
+arrangement both propose, as (a): knowledge by keys and rules now; the same keys stamped by code on each memory as it
+is made, from the ids of the events it cites (MEM §2.3); one situation feeding two selections (block 7's knowledge,
+block 8's memories), never merged; embeddings a later local option for free talk only, off by default, never deciding
+what is open. (b) is embeddings from the start, as SkyrimNet has them.

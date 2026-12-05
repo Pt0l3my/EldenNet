@@ -3450,7 +3450,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 - j Proposal 0009: each important NPC's whole knowledge derived from its profile, and a picker of the turn's lines
   - needs: e, g
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
-    WHY§1006, WHY§1007, WHY§1008
+    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3466,6 +3466,14 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     the knowledge file until the persona schema carries it, knowledge/audience.toml, the deriver in Knowledge::build;
     shipped content and goldens unchanged. Next: the migration's data with no line lost unless the review says why,
     `inside`, `explain`, the two limits of WHY§1007; 0010 waits for O202 and the situation's inputs (the Engine's).
+    Later the same day (WHY§1009 to §1012): the deriver's member `near` renamed `neighbours`, as the Windows
+    headers' empty macro erased it in the DLL build (5b7c8ea; WHY§990); audiences on every library entry and the
+    shipped knowledge/audience.toml (feat/lore 7386ce9, inert while no shipped file has [belongs]); all twenty-four
+    hand-linked characters tried as derived lose 19 of about 780 open lines; [belongs] gains `ground` beside `been`,
+    defaulting to the home; O202 put to the owner with the arrangement both sessions propose (0010 §5). Next: the
+    deriver's second slice (a unit in both groups, the derived groups' bound, tag words checked against types.toml's
+    [tags], whose reader the Engine session builds, `inside`, `explain`, `ground`), then the characters switched
+    group by group.
 
 ### S14.2 The roster's first batch
 
