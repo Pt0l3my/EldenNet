@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.jars.living_jars"
+audience = ["kind:warrior~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["living jar", "jar", "clay"]

@@ -5,6 +5,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.customs.roads.night_roads"
+audience = ["kind:traveller"]
 when    = ["true"]
 spoiler = 0
 topics  = ["by night", "after dark", "at night"]

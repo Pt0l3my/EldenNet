@@ -7,6 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.giants.trolls"
+audience = ["kind:warrior", "kind:soldier"]
 when    = ["true"]
 spoiler = 0
 topics  = ["giant", "troll"]

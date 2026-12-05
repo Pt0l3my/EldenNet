@@ -8,6 +8,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.peoples.clergy.fire_monks"
+audience = ["kind:learned~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["fire monk", "monks", "red cowl"]
@@ -21,6 +22,7 @@ text    = "Monks in red cowls wield flame, and keep to camps and forts of their 
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.peoples.clergy.perfumers"
+audience = ["kind:learned~rumour", "home:leyndell"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["perfumer", "perfume", "case of bottles"]

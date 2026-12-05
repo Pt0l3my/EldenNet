@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.merchants.road_traders"
+audience = ["kind:traveller~rumour", "kind:settled~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["merchant", "merchants", "trader", "traders", "nomad", "nomads"]

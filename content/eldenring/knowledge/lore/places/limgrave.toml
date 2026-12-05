@@ -61,6 +61,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 
 [[entry]]
 id      = "lore.places.limgrave.castle"
+audience = ["heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["castle", "cliffs", "storm"]

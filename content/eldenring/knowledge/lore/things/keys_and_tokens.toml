@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.things.keys_and_tokens.imp_seals"
+audience = ["kind:traveller", "kind:robber"]
 when    = ["true"]
 spoiler = 0
 topics  = ["imp statue", "stone imp", "stonesword key", "sealed door", "mist door"]
@@ -20,6 +21,7 @@ text    = "Some doors are barred by a mist and a stone imp, and open only to a s
 # one to bring. Reviewed by Lore, as the owner delegated (O194).
 [[entry]]
 id      = "lore.things.keys_and_tokens.remembrances"
+audience = ["kind:guided"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["remembrance", "memory of the fallen", "what a demigod leaves", "finger reader's trade"]

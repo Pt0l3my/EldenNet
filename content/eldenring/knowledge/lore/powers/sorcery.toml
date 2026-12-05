@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.sorcery.glintstone"
+audience = ["kind:sorcery"]
 when    = ["true"]
 spoiler = 0
 topics  = ["sorcery", "sorcerer", "glintstone"]
@@ -25,6 +26,7 @@ text    = "Sorcery is the study of glintstone, a blue stone said to come from th
 # B15 (teachers and tokens): how the two arts are come by. Reviewed by Lore, as the owner delegated (O194).
 [[entry]]
 id      = "lore.powers.sorcery.teachers"
+audience = ["kind:sorcery", "kind:teacher"]
 when    = ["true"]
 spoiler = 0
 topics  = ["learn sorcery", "learn sorceries", "learn incantations", "teach me", "teacher", "new spell", "scroll", "prayerbook"]

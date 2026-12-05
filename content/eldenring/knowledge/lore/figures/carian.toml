@@ -9,6 +9,7 @@ schema = 1
 # news.
 [[entry]]
 id      = "lore.figures.carian.rennala"
+audience = ["kind:sorcery~rumour", "kind:learned~rumour", "kind:far~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["rennala", "queen of the academy", "queen of the lake", "carian"]

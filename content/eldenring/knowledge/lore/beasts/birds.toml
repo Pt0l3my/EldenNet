@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.birds.birds"
+audience = ["kind:soldier"]
 when    = ["true"]
 spoiler = 0
 topics  = ["eagle", "bird", "crag"]
