@@ -61,7 +61,7 @@ struct Moment {
 };
 
 SituationEvent event(std::string kind, std::string subject, std::string object = {}) {
-  return SituationEvent{std::move(kind), std::move(subject), std::move(object), 0};
+  return SituationEvent{std::move(kind), std::move(subject), std::move(object), 0, {}, {}};
 }
 
 std::string shape(const std::vector<KnowledgeLine>& lines) {
