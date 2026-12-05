@@ -96,6 +96,53 @@ def main():
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(broken))
     need(code == 1 and "error knowledge/npcs/test_stake.toml:" in out, "lint --knowledge, a broken file: exit %d" % code)
 
+    # One file per character (the shipped golden's form): the index lists a file for each NPC with a knowledge file;
+    # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
+    with open(shipped_golden, encoding="utf-8") as f:
+        index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
+    need("@ unlock/kale.txt" in index and len(index) == 7, "the shipped golden: an index of seven files")
+    need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
+         "the shipped golden: a file the index names is missing")
+    per = os.path.join(a.work, "per", "unlock.txt")
+    os.makedirs(os.path.dirname(per))
+    code, out, err = run(a.engine, "golden", "update", "--per-npc", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and os.path.isfile(os.path.join(a.work, "per", "unlock", "kale.txt")),
+         "golden update --unlock --per-npc: exit %d (%s)" % (code, err.strip()))
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and "agrees" in out, "golden check --unlock, one file per character: exit %d" % code)
+    for name in sorted(os.listdir(os.path.join(a.work, "per", "unlock"))):
+        with open(os.path.join(a.work, "per", "unlock", name), encoding="utf-8") as f:
+            mine_text = f.read()
+        with open(os.path.join(os.path.dirname(shipped_golden), "unlock", name), encoding="utf-8") as f:
+            need(mine_text == f.read(), "the shipped golden: %s is not what update writes" % name)
+        need(all(len(line) <= 120 for line in mine_text.split("\n")), "the unlock golden: a line passes 120 columns")
+    kale = os.path.join(a.work, "per", "unlock", "kale.txt")
+    edit(kale, "known always fact s0 text trade\n", "known always rumour s0 text trade\n")
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 1 and "differs" in out and "- == kale @ after_godrick  known always rumour s0 text trade" in out,
+         "golden check --unlock, a changed file: exit %d" % code)
+    need("== boc @" not in out, "golden check --unlock, a changed file: another character's lines are in the diff")
+    with open(per, "a", encoding="utf-8", newline="\n") as f:
+        f.write("@ unlock/ghost.txt\n")
+    ghost = os.path.join(a.work, "per", "unlock", "ghost.txt")
+    keep = os.path.join(a.work, "per", "unlock", "notes.md")
+    for path in (ghost, keep):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("nobody's\n")
+    os.remove(os.path.join(a.work, "per", "unlock", "boc.txt"))
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 1 and "- @ unlock/ghost.txt" in out, "golden check --unlock: a file no character has: exit %d" % code)
+    need("+ == boc @ fresh" in out, "golden check --unlock: a character with no file")
+    code, out, err = run(a.engine, "golden", "update", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and not os.path.exists(ghost) and os.path.isfile(keep),
+         "golden update --unlock: the file the old index named is removed, and nothing else")
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0, "golden check --unlock, after the update: exit %d" % code)
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--npc", "kale",
+                         "--golden", per)
+    need(code == 1 and "- @ unlock/boc.txt" in out and "== kale @" not in out,
+         "golden check --unlock --npc: the golden covers the NPCs named and no others: exit %d" % code)
+
     # A changed criterion shows as a diff, by NPC, state and unit; update writes the new golden, which then agrees.
     later = os.path.join(a.work, "later")
     shutil.copytree(fixtures, later)

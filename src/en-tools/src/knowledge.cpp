@@ -2,7 +2,8 @@
 // 0006 §9.3, §9.4; en-core's units_lint.hpp), over a content folder and the fixture flag states.
 //
 //   eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
-//   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]... [layers]
+//   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
+//                                           [--per-npc] [layers]
 //
 // --npc ID: the golden covers these NPCs only (every NPC with a knowledge file when none is given).
 //
@@ -42,7 +43,8 @@ using tools::read_file;
 
 void knowledge_usage(bool golden) {
   std::fputs(golden ? "usage: eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE\n"
-                      "                              [--npc ID]... [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n"
+                      "                              [--npc ID]... [--per-npc] [--overrides DIR]... [--bind ID=FILE]...\n"
+                      "                              [--characters FILE]\n"
                     : "usage: eldennet-engine lint --knowledge <content folder> --states DIR [--release]\n"
                       "                            [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
              stderr);
@@ -55,6 +57,7 @@ struct Args {
   std::vector<std::string> npcs;
   bool release = false;
   bool update = false;
+  bool per_npc = false;  // golden update: write one file per character and an index (the form is kept afterwards)
 };
 
 struct World {
@@ -185,6 +188,8 @@ std::optional<Args> parse(int argc, char** argv, bool golden) {
       a.npcs.emplace_back(argv[++i]);
     } else if (s == "--release" && !golden) {
       a.release = true;
+    } else if (s == "--per-npc" && golden) {
+      a.per_npc = true;
     } else if (golden && (s == "check" || s == "update" || s == "--update")) {
       a.update = s != "check";
     } else {
@@ -193,6 +198,120 @@ std::optional<Args> parse(int argc, char** argv, bool golden) {
   }
   if (a.content.empty() || a.states.empty() || (golden && a.golden.empty())) return std::nullopt;
   return a;
+}
+
+// Our own diff of two goldens: the lines of one side the other lacks, under the header (and, for a text, the unit)
+// they stand below.
+void print_diff(const std::string& before, const std::string& now) {
+  const auto lines = [](const std::string& text) {
+    std::vector<std::string> out;
+    std::string header, unit;
+    std::size_t at = 0;
+    while (at < text.size()) {
+      const std::size_t end = std::min(text.find('\n', at), text.size());
+      const std::string line = text.substr(at, end - at);
+      at = end + 1;
+      if (line.empty() || line[0] == '#') continue;
+      if (line.rfind("== ", 0) == 0) {
+        header = line;
+      } else if (line[0] != ' ') {
+        unit = line.substr(line.rfind(' ') + 1);
+        out.push_back(header + "  " + line);
+      } else {
+        out.push_back(header + "  " + unit + ":" + line);
+      }
+    }
+    return out;
+  };
+  const std::vector<std::string> a = lines(before), b = lines(now);
+  for (const std::string& l : a) {
+    if (std::find(b.begin(), b.end(), l) == b.end()) std::printf("- %s\n", l.c_str());
+  }
+  for (const std::string& l : b) {
+    if (std::find(a.begin(), a.end(), l) == a.end()) std::printf("+ %s\n", l.c_str());
+  }
+}
+
+// The files an index names (`@ <folder>/<npc>.txt`), as written.
+std::vector<std::string> index_files(const std::string& text) {
+  std::vector<std::string> out;
+  std::size_t at = 0;
+  while (at < text.size()) {
+    const std::size_t end = std::min(text.find('\n', at), text.size());
+    if (text.compare(at, 2, "@ ") == 0) out.push_back(text.substr(at + 2, end - at - 2));
+    at = end + 1;
+  }
+  return out;
+}
+
+// The unlock golden as one file per character: FILE is the index, and the files stand in the folder beside it that
+// bears its name without the extension. Update writes them and removes a file the old index names and the new one
+// does not (nothing else in the folder is touched); check compares the index, then each file.
+int golden_per_npc(const Args& args, const World& world, const std::optional<std::string>& before) {
+  const fs::path index_path(args.golden);
+  const std::string folder = index_path.stem().string();
+  const fs::path dir = index_path.parent_path() / folder;
+  const std::vector<std::string> npcs = core::unlock_npcs(world.knowledge, args.npcs);
+  const std::string index = core::unlock_index(world.knowledge, folder, args.npcs);
+  const auto one = [&](const std::string& npc) {
+    const std::vector<std::string> only = {npc};
+    return core::unlock_golden(world.knowledge, world.states, only);
+  };
+  if (args.update) {
+    std::error_code ec;
+    fs::create_directories(dir, ec);
+    for (const std::string& npc : npcs) {
+      std::ofstream out(dir / (npc + ".txt"), std::ios::binary | std::ios::trunc);
+      out << one(npc);
+      if (!out) {
+        std::fputs("golden: a golden file cannot be written\n", stderr);
+        return 2;
+      }
+    }
+    // A character that left the index leaves the folder: only a file the old index names, and only by a plain name.
+    const std::vector<std::string> now = index_files(index);
+    for (const std::string& old : before ? index_files(*before) : std::vector<std::string>{}) {
+      const std::string prefix = folder + "/";
+      const std::string name = old.rfind(prefix, 0) == 0 ? old.substr(prefix.size()) : std::string();
+      const bool plain = !name.empty() && name.find_first_of("/\\") == std::string::npos &&
+                         name.find("..") == std::string::npos;
+      if (plain && std::find(now.begin(), now.end(), old) == now.end()) fs::remove(dir / name, ec);
+    }
+    std::ofstream out(index_path, std::ios::binary | std::ios::trunc);
+    out << index;
+    if (!out) {
+      std::fputs("golden: the golden file cannot be written\n", stderr);
+      return 2;
+    }
+    std::printf("golden: wrote %s and %zu files beside it\n", args.golden.c_str(), npcs.size());
+    return 0;
+  }
+  bool differs = false;
+  // The index first: a character with no file, or a file with no character. With --npc the golden covers the NPCs
+  // named and no others, as the one-file form does.
+  if (before && *before != index) {
+    const std::vector<std::string> a = index_files(*before), b = index_files(index);
+    for (const std::string& l : a) {
+      if (std::find(b.begin(), b.end(), l) == b.end()) std::printf("- @ %s\n", l.c_str());
+    }
+    for (const std::string& l : b) {
+      if (std::find(a.begin(), a.end(), l) == a.end()) std::printf("+ @ %s\n", l.c_str());
+    }
+    differs = true;
+  }
+  for (const std::string& npc : npcs) {
+    const auto file = read_file((dir / (npc + ".txt")).string(), 4u * 1024 * 1024);
+    const std::string now = one(npc);
+    if (file && *file == now) continue;
+    print_diff(file ? *file : std::string(), now);
+    differs = true;
+  }
+  if (!differs) {
+    std::printf("golden: %s agrees\n", args.golden.c_str());
+    return 0;
+  }
+  std::puts("golden: the unlock golden differs (read the diff; golden update --unlock rewrites it)");
+  return 1;
 }
 
 }  // namespace
@@ -228,6 +347,11 @@ int run_golden_unlock(int argc, char** argv) {
   int code = 0;
   const auto world = build(*args, code);
   if (!world) return code;
+  // One file per character when the golden is already an index, or an update asks for that form.
+  const auto existing = read_file(args->golden, 4u * 1024 * 1024);
+  if ((existing && !index_files(*existing).empty()) || (args->update && args->per_npc)) {
+    return golden_per_npc(*args, *world, existing);
+  }
   const std::string now = core::unlock_golden(world->knowledge, world->states, args->npcs);
   if (args->update) {
     std::ofstream out(args->golden, std::ios::binary | std::ios::trunc);
@@ -248,34 +372,7 @@ int run_golden_unlock(int argc, char** argv) {
     std::printf("golden: %s agrees\n", args->golden.c_str());
     return 0;
   }
-  // Our own diff: the lines of one side the other lacks, under the header (and, for a text, the unit) they stand below.
-  const auto lines = [](const std::string& text) {
-    std::vector<std::string> out;
-    std::string header, unit;
-    std::size_t at = 0;
-    while (at < text.size()) {
-      const std::size_t end = std::min(text.find('\n', at), text.size());
-      const std::string line = text.substr(at, end - at);
-      at = end + 1;
-      if (line.empty() || line[0] == '#') continue;
-      if (line.rfind("== ", 0) == 0) {
-        header = line;
-      } else if (line[0] != ' ') {
-        unit = line.substr(line.rfind(' ') + 1);
-        out.push_back(header + "  " + line);
-      } else {
-        out.push_back(header + "  " + unit + ":" + line);
-      }
-    }
-    return out;
-  };
-  const std::vector<std::string> a = lines(*before), b = lines(now);
-  for (const std::string& l : a) {
-    if (std::find(b.begin(), b.end(), l) == b.end()) std::printf("- %s\n", l.c_str());
-  }
-  for (const std::string& l : b) {
-    if (std::find(a.begin(), a.end(), l) == a.end()) std::printf("+ %s\n", l.c_str());
-  }
+  print_diff(*before, now);
   std::puts("golden: the unlock golden differs (read the diff; golden update --unlock rewrites it)");
   return 1;
 }

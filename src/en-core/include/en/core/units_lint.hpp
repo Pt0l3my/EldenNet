@@ -27,6 +27,7 @@
 #include <cstdint>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/core/knowledge.hpp"
@@ -70,5 +71,12 @@ struct UnitLintOptions {
 // not move with the shipped content it is laid over.
 [[nodiscard]] std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
                                         std::span<const std::string> only = {});
+
+// The unlock golden as one file per character, so that no one file grows with the roster: the NPCs it covers, in its
+// order (those with a knowledge file and a profile; `only` as above), and the index that lists their files, one
+// `@ <folder>/<npc>.txt` line each under a comment header. Each file is unlock_golden(k, states, {npc}).
+[[nodiscard]] std::vector<std::string> unlock_npcs(const Knowledge& k, std::span<const std::string> only = {});
+[[nodiscard]] std::string unlock_index(const Knowledge& k, std::string_view folder,
+                                       std::span<const std::string> only = {});
 
 }  // namespace en::core
