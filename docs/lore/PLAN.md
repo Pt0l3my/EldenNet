@@ -795,3 +795,19 @@ Kalé, Boc, the four drafted personas and the test persona, is on `docs/lore/rev
 - **Waits on the Engine session:** the fields' names and limits, the two new race words, and who writes the values
   into the persona files.
 
+## 31. B12: the feared, and the castle within (2026-12-05)
+
+The last general ground at spoiler 0 and 1 that the notes held unwritten: the monks of flame and the perfumers
+(`peoples/clergy`), the Tarnished who hunt their own as red phantoms (`peoples/invaders`, named for what their quarry
+sees), the yellow madness (`powers/frenzy`), and Stormveil Castle within its gate (`places/stormveil`). Five entries,
+eight units; seventy-two entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B12-the-feared.md`. Kalé takes
+one line, how the castle's gate is held, as rumour (122 of 128); nothing moves in the job packs.
+
+The four drafted knowledge files (`docs/authoring/lore/npcs/`) gained the links B10 to B12 make theirs, each with a
+dated Later line: the castle's lord by name for all four, the queen's name for Varré, the general and the battle in
+the east for Alexander, the academy by name for Blaidd, the castle's gate for Patches.
+
+**What is left at levels 0 and 1** is small: the mountaintops and the far north as seen from afar, the lake
+country's and the peninsula's own customs. From here the library grows with the roster and its stages: spoiler 2 and
+above waits for the check of flags in game (S14.1.d).
+

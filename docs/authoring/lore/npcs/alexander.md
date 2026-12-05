@@ -98,8 +98,14 @@ certainty = "rumour"
 priority  = 40
 link      = ["lore.beasts.dragons.dragons#base", "lore.places.limgrave.roads#dragon",
              "lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lord",
-             "lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot#base"]
+             "lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot#base",
+             "lore.figures.golden_lineage.godrick#lord", "lore.figures.redmane.radahn#general",
+             "lore.history.shattering.caelid_battle"]
 ```
 
 24 library units by these links (16 as fact, 8 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Later (2026-12-05, B10).** The draft's `heard` gains the castle's lord by name, the general of the east and the
+battle in the east: a warrior who goes where the strong are has heard of the strongest. The last two are level 1 by
+their own entries and open with the first Great Rune.

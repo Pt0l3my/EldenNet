@@ -84,8 +84,12 @@ certainty = "rumour"
 priority  = 40
 link      = ["lore.powers.grace.tarnished#hunters", "lore.places.limgrave.castle#base",
              "lore.places.limgrave.castle#lord", "lore.places.liurnia.lake_country#base",
-             "lore.places.liurnia.lake_country#cliff_path", "lore.powers.spirits.ashes#base"]
+             "lore.places.liurnia.lake_country#cliff_path", "lore.powers.spirits.ashes#base",
+             "lore.figures.golden_lineage.godrick#lord", "lore.places.stormveil.within#gate"]
 ```
 
 29 library units by these links (23 as fact, 6 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Later (2026-12-05, B10 and B12).** `heard` gains the castle's lord by name and how the castle's gate is held,
+with the side way round it: a man who lives by knowing ways in and out.

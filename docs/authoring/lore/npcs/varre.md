@@ -66,7 +66,8 @@ link      = ["lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.
              "lore.powers.ring_and_runes.ring#base", "lore.powers.ring_and_runes.ring#great_runes",
              "lore.powers.erdtree.tree#base", "lore.powers.golden_order.order#base", "lore.history.shattering.war",
              "lore.places.roundtable.hold", "lore.places.limgrave.roads#base", "lore.places.limgrave.castle#base",
-             "lore.places.limgrave.castle#lord"]
+             "lore.places.limgrave.castle#lord", "lore.figures.golden_lineage.godrick#lord",
+             "lore.figures.golden_lineage.marika#base", "lore.figures.golden_lineage.marika#children"]
 
 [[segment]]
 id        = "heard"
@@ -79,3 +80,7 @@ link      = ["lore.places.limgrave.roads#dragon", "lore.places.liurnia.lake_coun
 
 29 library units by these links (26 as fact, 3 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Later (2026-12-05, B10).** With names free to use (O196) the draft's `known` gains the castle's lord by name and
+the queen's name and her children's: he points the newly come at the castle and speaks of its lord, so these are
+fact to him. Nothing else of B10 to B12 is his at every stage.

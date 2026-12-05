@@ -1,0 +1,19 @@
+# Research note: places / stormveil
+
+For `knowledge/lore/places/stormveil.toml` (B12). Rests on the primer's `regions.stormveil`. Ids are
+`lore-note:places.stormveil.<section>`. The castle from outside is `places/limgrave`'s `castle`; its lord by name is
+`figures/golden_lineage`'s. Places are named as the map names them (O191).
+
+### within: the castle within its gate
+- **Held to be so:**
+  - [seen] Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its
+    garrison holds them.
+  - [seen] The main gate is covered by great bolt-throwers, and a broken side way goes round it along the cliff.
+  - [seen, level 1] Things stitched together out of many arms and legs walk its halls.
+- **Who would know it, and from when:** those who have been in, and by rumour the road below, from the start; the
+  stitched things once the journey is under way (one Great Rune held), since they show what is done in the castle.
+- **Versions:** none in B12. (After the lord's fall the garrison has lost its head: the world stage's line says so.)
+- **Leaves out:** whose castle it was before (general knowledge only); who keeps the gate and who is met inside
+  (roster characters); what the lord does and why (general knowledge only; `places/limgrave` gives the rumour).
+- **Test questions:** how to get into the castle; what is inside.
+- **Lexicon:** Castle (the site's name); Stormveil (public).

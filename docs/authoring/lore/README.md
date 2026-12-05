@@ -108,7 +108,7 @@ as the batches show. A subcategory is a file, so its key is lowercase, at most 3
 | Category | Subcategories |
 |---|---|
 | `places` | The region keys of `regions.toml`, one file each: `limgrave`, `stormhill`, `weeping_peninsula`, `stormveil`, `liurnia`, `raya_lucaria`, `caelid`, `dragonbarrow`, `altus`, `gelmir`, `volcano_manor`, `leyndell`, `mountaintops`, `snowfield`, `haligtree`, `farum_azula`, `roundtable`, `underground`, `depths` |
-| `peoples` | `tarnished`, `merchants`, `commoners`, `soldiery`, `nobles`, `clergy`, `sorcerers`, `hunters`, `demi_humans`, `misbegotten`, `omens`, `albinaurics`, `jars`, `giants`, `beastmen`, `ancients`, `deathbound`, `recusants`, `blood_sworn`, `flame_touched` |
+| `peoples` | `tarnished`, `merchants`, `commoners`, `soldiery`, `nobles`, `clergy`, `sorcerers`, `hunters`, `demi_humans`, `misbegotten`, `omens`, `albinaurics`, `jars`, `giants`, `beastmen`, `ancients`, `deathbound`, `recusants`, `invaders`, `blood_sworn`, `flame_touched` |
 | `figures` | By house or allegiance: `golden_lineage`, `carian`, `redmane`, `capital`, `manor`, `haligtree`, `blood`, `roundtable`, `wanderers`, `ancients` |
 | `history` | By age: `before_the_tree`, `age_of_the_tree`, `night_of_knives`, `shattering`, `stalemate`, `journey` |
 | `powers` | `grace`, `erdtree`, `ring_and_runes`, `golden_order`, `fingers`, `death`, `moon_and_stars`, `rot`, `blood`, `frenzy`, `giants_flame`, `dragons`, `sorcery`, `spirits`, `crucible`, `sleep` |
