@@ -1003,6 +1003,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 978 | 2026-12-05 | A plan against the Tarnished, and a hidden loyalty, open only from the stage that says they are done or shown | METHOD | #lore #knowledge #stages #spoilers |
 | 979 | 2026-12-05 | A link whose certainty changes along a road is two segments; the first meeting is spoiler 0 in its own file | METHOD | #lore #knowledge #stages |
 | 980 | 2026-12-05 | The second nine drafts are links alone; a first meeting under another name, or above level 0, rests on the persona | METHOD | #lore #knowledge #roster |
+| 981 | 2026-12-05 | The unlock golden is one file per character, listed by an index at the old path | DECIDED | #lore #knowledge #tests #golden |
 
 ## Entries
 
@@ -13507,6 +13508,8 @@ WHY§883, WHY§885, S11.2.de
   loop's steps, which a string_view made from a plain literal spends counting its length. Lore's P2 makes the helper
   write each literal with `sv`, so the compiler gives the length (merged at a5d87be). One golden for every character
   will not scale to the roster; a golden per character is the next step, Lore's to propose.
+- Later (2026-12-05): proposed and built by Lore the same day: one golden file per character behind an index at
+  the old path, so no embedded literal grows with the roster (WHY§981).
 
 ### 945. The land's great figures by plain name, each at the level where the game gives it; a name in a reveal waits
 
@@ -13956,3 +13959,20 @@ WHY§883, WHY§885, S11.2.de
   rune-bearer), which the persona's own fields carry while the library's lines wait on their criterion. And the one
   who "knows something of everything" is drafted like the rest, his deeper knowledge told stage by stage at each
   fact's own level.
+
+### 981. The unlock golden is one file per character, listed by an index at the old path
+
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#tests` `#golden` · refs: proposal 0006 §9.4, docs/lore/PLAN.md §39, src/en-tools/README.md, WHY§944
+
+- (Lore's, as written; named G1 in feat/lore 00d69a7, a label left out here because GraceUI's decisions are
+  G-numbers.) One file for the roster had reached 376 KB at seven characters, had already broken GCC's constexpr
+  limit once as an embedded literal (WHY§944's Later line), and made every landed file one large diff in a file every
+  session's merge touches.
+- The index keeps the check's command unchanged; the per-character file is exactly what `--npc` already wrote, so the
+  split is byte for byte the old golden.
+- Rejected: a folder as the `--golden` argument (changes the command), and implicit switching by a sibling folder's
+  presence (nothing in the file says which form it is).
+- The Engine's review on merge: a check never opens a path the index names (it compares the index as text, and reads
+  each character's file by the id the content gives); an update removes only a plain name in the golden's own folder
+  that the old index listed; the lines follow the knowledge files, sorted by path. Merged at c3cbcb5, the label
+  renamed at 3b51805.

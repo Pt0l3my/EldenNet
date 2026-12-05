@@ -3323,6 +3323,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     moves; reviewed by Lore under O194 (feat/lore a929e01, merged at 1aa8633). Nine more knowledge files drafted the
     same way (Melina, the witch at the church, D, Sellen, Fia, Hewg, Enia, Gideon Ofnir, Corhyn), links alone (WHY§980):
     eighteen in all wait for their profiles in docs/authoring/lore/npcs/.
+    A golden per character the same day: the unlock golden is one file per character in tests/knowledge/golden/unlock/,
+    behind an index at the old path, together byte for byte the old file; the check's command and its exit codes are
+    unchanged, and each new knowledge file adds one file and one index line (feat/lore 00d69a7, merged at c3cbcb5;
+    WHY§981).
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md
