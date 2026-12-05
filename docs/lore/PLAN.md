@@ -961,3 +961,17 @@ No NPC file changes and no golden moves.
 **Next:** the first nine as their profiles arrive; the stage segments with S14.1.c; then the lake country's first
 characters, whose drafts need that region's own starting list (the kit's §4.1).
 
+## 39. G1: a golden per character (2026-12-05)
+
+The unlock golden was one file for the whole roster: 376 KB at seven characters, and one large diff whenever a
+file landed. As agreed with the Engine session it is now one file per character
+(`tests/knowledge/golden/unlock/<npc>.txt`), listed by an index. The index is the old path,
+`tests/knowledge/golden/unlock.txt`, so the check's command is what it was; the seven files together are the old
+file, section for section, byte for byte. `golden update` keeps whichever form it finds (`--per-npc` writes this
+one the first time), a check compares the index and then each file, and an update removes only a file the old index
+named. The fixtures' golden stays one file. The core's test compares each character's golden with its own embedded
+file, so no single literal grows with the roster. No prompt reads any of it: the job packs do not move.
+
+**Next:** the Engine session's nine profiles, each with its knowledge file from part 34's drafts and a golden file
+of its own.
+
