@@ -1,9 +1,9 @@
-# Research note and draft: Boc's knowledge file
+# Research note: Boc's knowledge file
 
-For `knowledge/npcs/boc.toml` (the first of the five v0.5 personas after Kalé; DESIGN §10.6, S14.1.b). A draft kept
-here until two things exist: his persona file (`personas/boc.toml`, the Engine session's; the loader reads a
-knowledge file only for an id that has a profile) and the owner's answer on the personas' names (asked
-2026-12-04). Rests on the primer's `questlines.boc` and on ER07 §4.6. Ids are `lore-note:npcs.boc.<section>`.
+For `knowledge/npcs/boc.toml` (the first of the five v0.5 personas after Kalé; DESIGN §10.6, S14.1.b). It waited for
+two things, both since done: his persona file (`personas/boc.toml`, the Engine session's; the loader reads a knowledge
+file only for an id that has a profile) and the owner's answer on the personas' names (O196). Rests on the primer's
+`questlines.boc` and on ER07 §4.6. Ids are `lore-note:npcs.boc.<section>`.
 
 ## What our documents hold
 
@@ -32,13 +32,13 @@ steps (robbed; beaten; in service; where he is) waits for the track and is liste
 - **Why his own text:** as Kalé links nothing that tells of the road traders as a stranger would, Boc links none of
   `peoples/demi_humans`: "most will set on a traveller" is not how he would say it.
 
-### Links: what he has seen (fact)
+### Links: what he has seen (fact), as first drafted
 The shore under the cliffs (`limgrave.shore#base`), the road and its lie (`limgrave.roads#base`, `#lie`), the
 soldiers he hides from (`roads#soldiers`), the crabs and octopuses of the shallows (`shore_and_marsh.shallows`),
 the rats and bats of the caves (`vermin.vermin`), wolves and strays (`wolves_and_hounds.wolves`), the roads by
 night (`customs.roads.night_roads`), and what travellers make for themselves (`crafts.smithing#making`).
 
-### Links: what he has heard (rumour)
+### Links: what he has heard (rumour), as first drafted
 What a Tarnished is (`grace.tarnished#base`) and the gold light they follow (`grace.guidance#base`); the castle on
 the cliffs (`limgrave.castle#base`); the howling in the Mistwood (`limgrave.east_woods#base`); the dragon over the
 lake (`limgrave.roads#dragon`).
@@ -58,50 +58,10 @@ lake (`limgrave.roads#dragon`).
 ### Test questions (C9 and the review)
 What he wants most; who his mother was; whether he will stay a demi-human; where he goes after the lake.
 
-## The draft file
+## The file (landed 2026-12-05)
 
-```toml
-schema = 1
-npc    = "boc"
-drafted = "assisted"
-review  = "pending"
-
-[[segment]]
-id        = "craft"
-when      = ["true"]
-mode      = "always"
-certainty = "fact"
-priority  = 60
-topics    = ["seamster", "tailor", "sewing"]
-text      = "A seamster mends and alters clothes with needle and thread, and asks little for it."
-
-[[segment]]
-id        = "kin"
-when      = ["true"]
-certainty = "fact"
-priority  = 60
-topics    = ["demi-human", "kin", "pack", "cave"]
-text      = "The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no favourite there."
-
-[[segment]]
-id        = "seen"
-when      = ["true"]
-certainty = "fact"
-link      = ["lore.places.limgrave.shore#base", "lore.places.limgrave.roads#base", "lore.places.limgrave.roads#lie",
-             "lore.places.limgrave.roads#soldiers", "lore.beasts.shore_and_marsh.shallows",
-             "lore.beasts.vermin.vermin", "lore.beasts.wolves_and_hounds.wolves",
-             "lore.customs.roads.night_roads", "lore.things.crafts.smithing#making"]
-
-[[segment]]
-id        = "heard"
-when      = ["true"]
-certainty = "rumour"
-priority  = 40
-link      = ["lore.powers.grace.tarnished#base", "lore.powers.grace.guidance#base",
-             "lore.places.limgrave.castle#base", "lore.places.limgrave.east_woods#base",
-             "lore.places.limgrave.roads#dragon"]
-```
-
-Nineteen library units by these links. Two doubts in the draft, to settle when it lands: "and asks little for it"
-(what holds it is only that he is glad of the work: likely cut), and whether `kin` at `certainty = "fact"` may say
-"is no favourite there" before the track can say he was driven out (it may have to wait with the rest).
+`content/eldenring/knowledge/npcs/boc.toml`, reviewed on `docs/lore/reviews/P1-boc.md`. Against the draft that
+stood here: "and asks little for it" was cut from his craft (nothing holds it); `kin` stayed, since his persona's
+own tie holds that his kind mocked him for his needle; the road and its soldiers moved from what he has seen to
+what he has heard, and the night riders joined them; the cellars of the roadside ruins were dropped. Eighteen
+library units: nine as fact, nine as rumour.
