@@ -62,7 +62,7 @@ home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
 
 [[stages]]
-id = "at_the_first_step"
+id = "first_step"
 when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)

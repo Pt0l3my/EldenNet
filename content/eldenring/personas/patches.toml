@@ -60,7 +60,7 @@ home = ["limgrave"]
 news = "eager"                      # O30: he listens for anything he can use; code only, never rendered
 
 [[stages]]
-id = "in_the_cave"
+id = "cave"
 when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
