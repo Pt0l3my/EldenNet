@@ -29,6 +29,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/core/belongs.hpp"
 #include "en/proto/expected.hpp"
 
 namespace en::core {
@@ -196,6 +197,10 @@ struct Persona {
   // O193: `race` and `faction`, each a word of identity/types.toml's [tags] (checked when the identity is built); code
   // only, never in `resolved()`, so no prompt reads them. Either may be absent.
   std::map<std::string, std::string, std::less<>> tags;
+  // Proposal 0009 §2.1: what the character is beyond its tags and home, for the deriver (`[belongs]`; given false when
+  // the file has none). Checked in itself here, against the library and the lists when the knowledge is built; code
+  // only, never in `resolved()`, so no prompt reads it.
+  Belongs belongs;
   Register reg = Register::Formal;
   std::uint8_t reply_words_max = 40;
   std::vector<std::string> address_forms;
