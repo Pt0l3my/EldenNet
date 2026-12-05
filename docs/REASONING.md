@@ -1039,6 +1039,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1014 | 2026-12-05 | O202's memory half: memories are already written with references and tags; their subject keys can come from what each cites, and embedding is an optional later search | LIKELY | #memory #knowledge #decisions |
 | 1015 | 2026-12-05 | The turn's situation for the pick: what each persona perceived in the last two minutes, from each step's events and their frozen audiences, in the game's ids | DECIDED | #knowledge #engine #0010 |
 | 1016 | 2026-12-05 | `knowledge.lines` holds the whole turn, the standing lines within it; block 7's budget waits for the pick to score | DECIDED | #knowledge #engine #settings #0010 |
+| 1017 | 2026-12-05 | A hidden loyalty is kept under derivation by what the character is: a tie from inside, with its stage's criterion | DECIDED | #lore #knowledge #0009 |
+| 1018 | 2026-12-05 | An audience is written from one question: who in the land knows this without being told, and how surely | METHOD | #lore #knowledge #0009 |
+| 1019 | 2026-12-05 | The twenty-four tried as derived on the third slice's rules: no line lost, 74 certainties moved by rule, 755 open lines become 3,403 | FACT | #lore #knowledge #0009 |
 
 ## Entries
 
@@ -14417,3 +14420,23 @@ WHY§883, WHY§885, S11.2.de
 - Block 7 stays trimmed at 280 tokens, about twelve lines of the library's average length: enough for ten, so a
   setting above about twelve is cut by the budget, not the setting, until the budget is measured again with the C11
   and C14 packs once the pick scores (0010 §4).
+
+### 1017. A hidden loyalty is kept under derivation by what the character is: a tie from inside, with its stage's criterion
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0009` · refs: proposal 0009 §2.1, tracks rule 6, review sheet P6, feat/lore 42d9f1c
+- A hidden loyalty is kept under derivation by what the character is, not by a list: a tie from `inside` to the
+  thing, with its stage's criterion. Until it opens the character holds nothing of the thing by any other path, not
+  even the road's rumour (Belonging::inside; the reader refuses one without `when`). Drafted by the Lore session.
+
+### 1018. An audience is written from one question: who in the land knows this without being told, and how surely
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#0009` · refs: the lore kit §4.3, feat/lore 42d9f1c
+- An audience is written from one question: who in the land knows this without being told, and how surely. `all` only
+  for what no one alive in the land lacks; the kind `folk` for the everyday world and what folk say; a place's own
+  audience replaces the place rule. Drafted by the Lore session.
+
+### 1019. The twenty-four tried as derived on the third slice's rules: no line lost, 74 certainties moved by rule, 755 open lines become 3,403
+`2026-12-05` · FACT · `#lore` `#knowledge` `#0009` · refs: review sheet P6, feat/lore 42d9f1c, WHY§1010, proposal 0010 §4
+- Trial of the twenty-four hand-linked characters as derived (feat/lore 42d9f1c's rules and audiences): no line lost at
+  any fixture state; 74 certainty differences, each by a rule the sheet names; seven hidden loyalties or "as others
+  tell it" parts are ties from inside; nothing of spoiler 2 or more opens. Open lines at the last state: 755 by hand,
+  3,403 derived (three to sixfold each). No prompt grows, but the pick chooses among more lines, so the C11 and C14
+  packs move when a group switches and block 7 wants measuring then. Drafted by the Lore session.

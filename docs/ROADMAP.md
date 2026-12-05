@@ -3450,7 +3450,8 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 - j Proposal 0009: each important NPC's whole knowledge derived from its profile, and a picker of the turn's lines
   - needs: e, g
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
-    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016
+    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
+    WHY§1017, WHY§1018, WHY§1019
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3487,6 +3488,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     O202's memory half decided the same day (later, optional): no embedding model in v1; a keepsake's `keys` set by
     code from the lines it cites, each talk line stored with its turn's resolved keys (MEM §2.3, §4.5); an optional
     `embeddings` slot in v1.x only if testing shows misses it would fix.
+    The deriver's second and third slices the same day (feat/lore f4e67c4, 42d9f1c; WHY§1017 to §1019): a unit in
+    both groups shows the surer copy; [belongs] `ground`; `explain --knowledge`; a place's own audience replaces the
+    place rule; a tie gives its entry, or one part, as fact; ties from `inside` keep hidden loyalties; tag words checked
+    through TagWords; every library audience rewritten, with the kind `folk`. Built but for entries' `inside` texts.
+    The trial (review sheet P6) passes: the twenty-four keep every line, 74 certainties move by rule, nothing of
+    spoiler 2 or more opens. Next: the switch by groups, which waits on [belongs] in the persona schema and the race
+    word `misbegotten` (the Engine session's), then each group's goldens and job packs, and block 7 measured.
 
 ### S14.2 The roster's first batch
 
