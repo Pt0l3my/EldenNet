@@ -3294,7 +3294,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The knowledge base is S14.1.e to j's (audit of 2026-12-05): proposal 0006's steps 1 and 2 done, 0008 done, 0009 and
     0010 under way. Left here: the verified flag catalogue (with d) and the full lexicon.
 - b Five more personas (twenty-three drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
-  - refs: O10, O30, MEM§12, O196
+  - refs: O10, O30, MEM§12, O196, O203, WHY§1044
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
     of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
@@ -3329,6 +3329,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     stir is the dying, not the dead; Gideon keeps one seek), and the nine name the sheet as their review (05f2728;
     WHY§996). With their knowledge files, links alone (WHY§997), there are twenty-five NPC files and the release lint
     reports nothing. Next of this kind: the lake's six and the rot country's two, when their profiles are drafted.
+    Their [belongs] tables were tried as derived the same day, before the profiles (Lore's sheet P7, WHY§1044): none
+    loses a line its draft file linked. Next: the eight drafted from Lore's notes (B16, B17) with P7's tables, and
+    the tag words `carian` and `academy` in the type catalogue's [tags]; O203 (a country known only as told) open.
     The pilot's review is Lore's too since O194's restatement of 2026-12-05, not the owner's (S11.3.c) (audit of
     2026-12-05).
     Still to come: news awareness, the test questions and the world stages.
@@ -3528,7 +3531,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
     WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
-    WHY§1041, WHY§1042
+    WHY§1041, WHY§1042, WHY§1043, WHY§1045
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3598,6 +3601,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     average, C14 207, none over 280), the lines kept by topic about doubled, and the trim still cutting about four
     lines in 24 of C14's 46 prompts and 4 of C11's 40; the cap and the count stay as they are until C14's model runs
     show a trimmed line missed.
+    Lore's leaner unlock golden the same day (5b30f2f, merged at 0b22f82; WHY§1043): each character's sparsest state
+    in full, every other state as its difference, 5.2 MB down to 1.5 MB. With it, four audiences corrected (40085f9;
+    WHY§1045), found by trying the next eight as derived: five shipped characters' lines move, no pick case or prompt.
 - k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [active]
   - needs: j
   - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031

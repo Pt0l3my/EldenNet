@@ -1065,6 +1065,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1040 | 2026-12-05 | The unlock goldens are 5 MB: a leaner form before the roster grows | FACT | #lore #tests |
 | 1041 | 2026-12-05 | The first `inside` texts: four peoples told to their own, each saying no more than its text | DECIDED | #lore #knowledge #0009 |
 | 1042 | 2026-12-05 | Block 7 after the switch: lighter on average, more lines by topic kept, the trim still cutting in half of C14 | FACT | #knowledge #prompt #eval #lore |
+| 1043 | 2026-12-05 | The unlock golden per character: the sparsest state in full, each other state as its difference from it | METHOD | #lore #tests |
+| 1044 | 2026-12-05 | A character with no profile yet can be tried as derived, in a scratch layer | METHOD | #lore #knowledge #0009 |
+| 1045 | 2026-12-05 | An entry's audience is read from the side of those who live with the thing, not only of those who tell of it | FACT | #lore #knowledge |
 
 ## Entries
 
@@ -14715,3 +14718,24 @@ WHY§883, WHY§885, S11.2.de
   castle questions), the pick gives up to ten lines and the 280 tokens cut about four of them, the weakest first.
   Every item a probe asks about still shows. The choice between the cap and the count stays the pick's (Lore's,
   WHY§1030); the model runs of C14 will say whether a trimmed line is ever missed.
+### 1043. The unlock golden per character: the sparsest state in full, each other state as its difference from it
+`2026-12-05` · METHOD · `#lore` `#tests` · refs: units_lint.cpp, Lore's PLAN §50, WHY§1040, feat/lore 5b30f2f
+- Lore's draft: a character's golden held every open line once for each of the ten states, 5.2 MB for twenty-five
+  characters. Its first section is now the state at which the fewest units are open, in full; each other state lists
+  what differs from it (+ open there and not in the first, with its text; - the other way). 1.5 MB in all.
+- A state's section now answers the review's question, what this state opens. `golden check` and its diff work as
+  before, and the fixtures' golden is rewritten too. This is the leaner form WHY§1040 asked for. Merged at 0b22f82.
+### 1044. A character with no profile yet can be tried as derived, in a scratch layer
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#0009` · refs: Lore's sheet P7, Lore's PLAN §51
+- Lore's draft: a subject with a [belongs] in a scratch layer over the shipped content, explained by the engine, set
+  against its note's draft links and left-outs. Done for the next eight (Iji, Thops, Miriel, Hyetta, Rya, Boggart,
+  Gowry, Millicent): none loses a line its draft file linked; 30 certainty differences by P6's rules.
+- Their tables stand at the end of sheet P7, to go into the persona files when the Engine session drafts them. One
+  question from them is put to the owner as O203 (a country known only as told).
+### 1045. An entry's audience is read from the side of those who live with the thing, not only of those who tell of it
+`2026-12-05` · FACT · `#lore` `#knowledge` · refs: Lore's sheet P7, feat/lore 40085f9
+- Lore's draft: four audiences were wrong in their own right and showed only when characters of that country were
+  tried: the lake's queen was unknown to her own country; the lake's shellfish; the village of jars and where a key
+  is said to lie were hearsay even to the lake.
+- Corrected in content alone (40085f9): five shipped characters' lines move, no line a hand link gave is lost, and no
+  pick case or eval prompt moves.

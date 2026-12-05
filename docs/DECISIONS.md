@@ -4279,3 +4279,21 @@ v1.x, when memories outgrow the journal, recall uses keys plus text search; an o
 player's model preset (off by default) is added only if testing shows misses that embeddings would fix." So O202 is
 decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
 talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.
+
+## O203
+
+**A country known only as told, in a character's [belongs]: a third list, `heard`?** · *Open since 2026-12-05
+(asked by the Lore session with sheet P7)*
+
+**Question.** [belongs] can say a country is a character's own (`ground`) or seen at first hand (`been`); both give
+that country's places as fact. Two of the next eight characters know their country only as it was told to them: one
+is blind, one lies sick and cannot walk. Their notes have those lines as hearsay; the tables give them as fact (10
+lines).
+**Options:** (a) add a third list, `heard`, of countries known only as told: the place rule then gives their places
+as rumour; a small addition to the format, the deriver and the lint; (b) leave the format as it is and accept fact
+for those lines.
+**Recommended:** (a). It says what is true of them, costs one list and one rule, and a later character who has only
+heard of a country (a prisoner, a child) will need it too.
+**Status.** Open; nothing waits on it: the tables of sheet P7 stand until it is answered.
+
+**Follows from.** O199, O200; proposal 0009 §2.3; Lore's sheet P7.
