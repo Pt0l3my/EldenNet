@@ -3932,6 +3932,8 @@ again with the roster's first batch.
 **Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
 
 *2026-12-05:* option (c) is asked again, with the roster's first six files measured, as O197.
+*2026-12-05, later:* the cap itself is reopened by O201: the owner's answer turns it from a count of links into how
+many lines a turn shows and how they are chosen.
 
 ## O193
 
@@ -4144,7 +4146,7 @@ entries), with the unlock golden; the Engine session reviews and merges it.
 ## O199
 
 **Where does the derivation of a character's knowledge run?** · *Open since 2026-12-05 (asked by the Lore session
-in proposal 0009 §6, which puts it to the owner)*
+in proposal 0009 §6, which puts it to the owner) · Decided by the owner 2026-12-05, as recommended*
 
 **Question.** O197's answer has a deriver build each character's links from what its profile says it is
 (`[belongs]`) and whom each library entry is known to (`audience`), proposal 0009 §2. The deriver can run in the
@@ -4156,12 +4158,16 @@ and a plugin author must run the tool.
 **Recommended:** (a). **The Engine agrees:** a load-time pass beside the knowledge loader's link check, with the
 golden per character as the review surface (0009 §3 rule 5); nothing in the turn changes.
 
+**Owner's words.** "In the engine, at load (Recommended)" (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** (a). The deriver runs in the engine at load, beside the knowledge loader; a plugin's or a player's
+override character is served the same way, and the golden per character is the checked-in record of its result.
+
 **Follows from.** O197; proposal 0009 §2.3; O192; O65 (content plugins).
 
 ## O200
 
 **What becomes of the hand-made links once a deriver builds them?** · *Open since 2026-12-05 (asked by the Lore
-session in proposal 0009 §6, which puts it to the owner)*
+session in proposal 0009 §6, which puts it to the owner) · Answered by the owner 2026-12-05: neither option*
 
 **Question.** Sixteen character files hold links written by hand today (twenty-five with P5's nine). With a deriver
 most of them would be given by the rules.
@@ -4171,12 +4177,25 @@ ones: nothing to migrate, but two ways to say the same thing, and the drift prop
 **Recommended:** (a). **The Engine agrees:** the migration is checked by the golden per character, which must not
 change except where the sheet says why.
 
+**Owner's words.** "the logic should be able to build the whole knowledge of each important NPC by itself, "what
+rules don't give" shouldn't be a thing, that's an issue." With it the owner sent the morning's direction again, word
+for word: "We already have a profile for every named NPCs that make them unique, what knowledge they have is
+something that should be constructed by script via their faction, history, quests (their involvements) by a smart
+system. So Blaidd would be added knowledge to know what the shattering is and who was involved, who Ranni is and what
+she done and her story to that point, his oath, etc." (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** Neither (a) nor (b): one mechanism, and no remainder. Every important NPC's whole knowledge is built by
+the deriver from what its profile declares (its faction, history, quests and ties: its involvements) and whom each
+library entry is known to; there is no hand link, no hand exception and no refusal list. What one character alone
+knows (an oath, an errand) is an entry of the library too, reached through an involvement the profile declares.
+Where the rules give a wrong result, the rule or the entry's audience is corrected, never the character's list.
+Lore revises proposal 0009 to say so; the files read today stay as they are until its revised text is agreed.
+
 **Follows from.** O197; O199; proposal 0009 §1, §3.
 
 ## O201
 
 **What becomes of the cap of 128 linked units a character (O192)?** · *Open since 2026-12-05 (asked by the Lore
-session in proposal 0009 §6, which puts it to the owner)*
+session in proposal 0009 §6, which puts it to the owner) · Answered by the owner 2026-12-05: neither option*
 
 **Question.** The Engine session confirms that 128 guards nothing in the engine's structure: it is one check at
 load. The prompt is guarded elsewhere and unchanged (block 7 shows at most four standing lines and three by topic,
@@ -4188,5 +4207,21 @@ the count that the turn's selection really sees is watched; (b) keep 128 for eve
 the furthest paths first: smaller sets, but a widely travelled character silently loses rumours as the library
 grows.
 **Recommended:** (a).
+
+**Owner's words.** "that sounds like a lot, how many token would that be? should we also introduce an automatic
+context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a full
+knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick up to
+10 (default) that are most relevant to the ongoing subject and the situation/event. For that, we need very
+sophisticated knowledge system with references for each entry in the system so that EldenNet can pick them on the
+fly reliably. Let Engine know about this." (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** Neither (a) nor (b): the count of linked units stops being the question. Each important NPC holds a
+full knowledge set, built by the deriver (O200) and part of its profile; none of it is in a prompt but what a turn
+picks (a unit is about 23 tokens; a set of 54 to 106 units is about 1,300 to 2,500 tokens held by the engine, and
+today's pick of four standing lines and three by topic about 165). A picker, context-driven as SkyrimNet's knowledge
+injection is, chooses up to ten lines a turn by default, a setting, by the ongoing subject and the situation or
+event; every library entry carries references, a closed list of the subjects it is about, so that the pick is made
+on keys and is reliable. Selection still only chooses among what is open (O86, O173). The picker's design is
+written by the Lore session with the Engine session's part (what a turn carries, block 7's budget, the setting),
+and its own questions go to the owner from that text.
 
 **Follows from.** O192; O197; proposal 0009 §4, §6.

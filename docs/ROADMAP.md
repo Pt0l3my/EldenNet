@@ -3398,6 +3398,17 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     JourneyChanged's replacing it; a rollback moves it back to the cut, and a journey taken back whole loses it; Forget's
     time read back from the `forgotten` rows at open; the core reads both from the file while it is open. A Forget of
     the whole journey now counts for every persona's motive, in RAM too.
+- j Proposal 0009: each important NPC's whole knowledge derived from its profile, and a picker of the turn's lines
+  - needs: e, g
+  - refs: O197, O199, O200, O201, docs/proposals/0009-derived-knowledge.md
+  - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
+    involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
+    deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
+    exceptions or refusals; a wrong result is fixed in the rule or the entry's audience), and a full set held for each
+    NPC from which a picker shows up to ten lines a turn (a setting) by the subject and the situation, on references
+    every entry carries. Lore revises 0009 with the picker and owns the knowledge model's side (schema, deriver,
+    scoring, lints, goldens); the Engine session owns what feeds it (the turn's situation), MEM §5.4 and §5.5, the
+    setting and block 7's budget. Next: 0009's revised text, and the picker's own questions to the owner.
 
 ### S14.2 The roster's first batch
 
