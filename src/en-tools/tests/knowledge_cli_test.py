@@ -123,21 +123,39 @@ def main():
          "golden check --unlock, a changed file: exit %d" % code)
     need("== boc @" not in out, "golden check --unlock, a changed file: another character's lines are in the diff")
     with open(per, "a", encoding="utf-8", newline="\n") as f:
-        f.write("@ unlock/ghost.txt\n")
-    ghost = os.path.join(a.work, "per", "unlock", "ghost.txt")
+        f.write("@ unlock/zz_ghost.txt\n")
+    ghost = os.path.join(a.work, "per", "unlock", "zz_ghost.txt")
     keep = os.path.join(a.work, "per", "unlock", "notes.md")
     for path in (ghost, keep):
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write("nobody's\n")
     os.remove(os.path.join(a.work, "per", "unlock", "boc.txt"))
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
-    need(code == 1 and "- @ unlock/ghost.txt" in out, "golden check --unlock: a file no character has: exit %d" % code)
+    need(code == 1 and "- @ unlock/zz_ghost.txt" in out, "golden check --unlock: a file no character has: exit %d" % code)
     need("+ == boc @ fresh" in out, "golden check --unlock: a character with no file")
     code, out, err = run(a.engine, "golden", "update", "--unlock", content, "--states", states, "--golden", per)
     need(code == 0 and not os.path.exists(ghost) and os.path.isfile(keep),
          "golden update --unlock: the file the old index named is removed, and nothing else")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
     need(code == 0, "golden check --unlock, after the update: exit %d" % code)
+    # An index names only files of its own shape, in order by id: another folder, a path upwards, an absolute path
+    # or a line out of order is refused with the line's number, by check and by update, and nothing is removed.
+    with open(per, encoding="utf-8") as f:
+        good = f.read()
+    victim = os.path.join(a.work, "per", "victim.txt")
+    with open(victim, "w", encoding="utf-8", newline="\n") as f:
+        f.write("not a golden\n")
+    for bad_line in ("@ unlock/../victim.txt", "@ ../per/victim.txt", "@ /tmp/victim.txt", "@ other/zz.txt",
+                     "@ unlock/Zed.txt", "@ unlock/alexander.txt", "unlock/zz.txt"):
+        with open(per, "w", encoding="utf-8", newline="\n") as f:
+            f.write(good + bad_line + "\n")
+        for verb in ("check", "update"):
+            code, out, err = run(a.engine, "golden", verb, "--unlock", content, "--states", states, "--golden", per)
+            need(code == 2 and ("line %d of the index" % (len(good.splitlines()) + 1)) in err, "golden %s --unlock, a bad index line (%s): exit %d"
+                 % (verb, bad_line, code))
+    need(os.path.isfile(victim), "golden update --unlock: a file outside the folder was removed")
+    with open(per, "w", encoding="utf-8", newline="\n") as f:
+        f.write(good)
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--npc", "kale",
                          "--golden", per)
     need(code == 1 and "- @ unlock/boc.txt" in out and "== kale @" not in out,
