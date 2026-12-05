@@ -3336,6 +3336,11 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     are unchanged and the job packs byte-identical; 16 NPC files, no KN9 report left. Lore read the nine persona files
     field by field on P3's sheet; its eleven rewordings are applied (the Engine, 9dd3ca0). The golden's index now
     refuses a line of any other shape (feat/lore c65f476 and fd22b9f, merged at a112ab9; WHY§981, §982).
+    B16 the same day, the lake country from within: ten entries, sixteen units, all at spoiler 1 behind `runes >= 1`;
+    98 entries in 64 files; no NPC file links them, so neither the unlock golden nor the job packs move (feat/lore
+    db39c4c, merged at bc71b01; WHY§983). Whether a region's own ground may also open by `region()` for a Tarnished
+    standing there is O198, open (WHY§984). Six more knowledge files drafted for the lake (Thops, Miriel, Iji, Hyetta,
+    Rya, Boggart; WHY§985): fifteen in all wait for their profiles.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

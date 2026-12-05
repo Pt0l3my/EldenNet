@@ -4086,3 +4086,32 @@ names would be a line nobody reviewed for that character (O86). Nothing is built
 (docs/authoring/lore/README.md §4.1; the measurement in docs/lore/PLAN.md part 33). The Engine agrees.
 
 **Follows from.** O192 (c); O179 (plain links); O86 (positive grounding); WHY§970.
+
+## O198
+
+**How does a region's own ground at spoiler 1 open for a Tarnished standing in that region without the progress
+its criterion asks for?** · *Open since 2026-12-05 (asked by the Lore session, which puts it to the owner)*
+
+**Question.** The library's level-1 ground about a region opens on `runes >= 1` (or `>= 2`), a stand-in for "the
+journey is under way", written as that region is told of from the grassland. But a Tarnished can stand in the lake
+country with no Great Rune (the cliff path past the castle), and on the plateau too. For that player every local's
+level-1 ground stays shut while they stand in it: a character at the foot of the manor's hill cannot say where the
+manor is. It errs on the safe side, never the unsafe one, and leaves locals thin for exactly the players who went
+round. The library may not use `region()` today (proposal 0006 §4.4), and there is no atom for "has set foot in".
+**Options:** (a) as now, the library's criteria alone: safe and simple, and a local says only spoiler-0 ground to a
+player who came round; (b) a `places` entry in the library may name its own region as one more criterion,
+`region('liurnia')`: any one criterion opens a level, so the line opens while the talk is in that region, for
+whoever links it; grounding by where the player stands, no new saved state, one lint (only in `places`, only the
+entry's own region); (c) a new latch, `reached('liurnia')`, true once the Tarnished has first set foot there, so
+the line stays open after they leave; it needs a saved set of regions reached, or a verified flag per region.
+**Recommended:** (b): the smallest change, it follows O86 (the prompt holds what is safe where the player is), and a
+line about a place the player is standing in spoils nothing. (c) is better still for talk elsewhere afterwards, and
+can follow if the Playthrough state ever keeps regions reached. **The Engine agrees:** (b) is one parse rule in the
+knowledge loader (`region()` in the library only in a `places.<key>` entry whose key is a region of regions.toml,
+and only that key), with the evaluator unchanged (a region not yet known reads as shut); block 7 is outside the
+cached prefix, so the rule against `region()` in a `self` segment stays as it is. Regions are matched by key alone:
+the academy and the castle on the grassland are regions of their own, so a lake-country line does not open inside
+the academy. Meanwhile Lore writes the lake country's ground with today's criteria; a criterion can be added to an
+entry later without touching its text.
+
+**Follows from.** O86 (positive grounding); proposal 0006 §4.4; MEM §5.1 (the levels); WHY§984.

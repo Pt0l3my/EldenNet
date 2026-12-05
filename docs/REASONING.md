@@ -1005,6 +1005,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 980 | 2026-12-05 | The second nine drafts are links alone; a first meeting under another name, or above level 0, rests on the persona | METHOD | #lore #knowledge #roster |
 | 981 | 2026-12-05 | The unlock golden is one file per character, listed by an index at the old path | DECIDED | #lore #knowledge #tests #golden |
 | 982 | 2026-12-05 | A persona field read at every stage must hold at every stage; what one stage lacks or adds goes in its road | METHOD | #lore #personas #stages #review |
+| 983 | 2026-12-05 | B16: the lake country from within, ten entries at spoiler 1; 98 entries in 64 files | FACT | #lore #library #liurnia |
+| 984 | 2026-12-05 | A region's own ground stays shut for a Tarnished who stands there without its progress: safe, and thin (O198) | METHOD | #lore #spoilers #criteria |
+| 985 | 2026-12-05 | Six drafts for the lake: no theft or hidden errand in first-meeting values; a blind character's file is hearsay | METHOD | #lore #personas #drafts |
 
 ## Entries
 
@@ -13994,3 +13997,31 @@ WHY§883, WHY§885, S11.2.de
   as surely at each.
 - Applied in P3's eleven rewordings (engine 9dd3ca0); NPC §3.6's base roads of Alexander and Boc follow the shipped
   ones, with a dated note.
+
+### 983. B16: the lake country from within, ten entries at spoiler 1; 98 entries in 64 files
+
+`2026-12-05` · FACT · `#lore` `#library` `#liurnia` · refs: docs/lore/reviews/B16-the-lake-country-from-within.md, PLAN part 41
+
+- (Lore's, as written.) B16: the lake country from within, ten entries (sixteen units), all spoiler 1 behind
+  `runes >= 1`; 98 entries in 64 files. The champion of the old war is not named (WHY§945); the academy's key is not
+  called by the game's name. No NPC file links them, so the unlock golden and the job packs do not move (feat/lore
+  db39c4c, merged at bc71b01).
+
+### 984. A region's own ground stays shut for a Tarnished who stands there without its progress: safe, and thin (O198)
+
+`2026-12-05` · METHOD · `#lore` `#spoilers` `#criteria` · refs: proposal 0006 §4.4, MEM §5.1, PLAN part 41, O198
+
+- (Lore's, as written.) A region's own ground is level 1 by the levels' definition (MEM §5.1), and the library has
+  only progress criteria for it, so it stays shut for a Tarnished who stands in the region without that progress.
+  Safe, and thin. The question of a region criterion in the library is open (O198). Until it is answered, B16 keeps
+  `runes >= 1`; a criterion can be added to an entry without touching its text.
+
+### 985. Six drafts for the lake: no theft or hidden errand in first-meeting values; a blind character's file is hearsay
+
+`2026-12-05` · METHOD · `#lore` `#personas` `#drafts` · refs: docs/authoring/lore/npcs/, tracks.md §1 rules 5 and 6, WHY§978
+
+- (Lore's, as written.) Six drafted files for the lake (Thops, Miriel, Iji, Hyetta, Rya, Boggart). A theft or a hidden
+  errand is never in the first-meeting values (track rules 5 and 6): Rya's values say only that she was robbed and
+  asks help; Boggart's say nothing of the necklace. A blind character's file is mostly hearsay. A character's own
+  people, as the library tells of them from outside, are not theirs to link (Iji and the trolls, as Boc and Alexander
+  before).
