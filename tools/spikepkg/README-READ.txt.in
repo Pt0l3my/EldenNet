@@ -73,10 +73,9 @@ nothing is written under EldenNet's saves folder.
 
 What is read and written differently from the last round, as you agreed on 4 December:
   - The whole of the characters manager's object, 128 KiB, copied once after each of eight of your confirmations and
-    timed ends: the load, standing in the open, the spirit, the rest, the mount, the two talks and the invader.
-    About 1 MiB over the run. It writes WHERE a field or a bit held one value with the spirit there and
-    another in the three copies without it, and the same for the invader against every copy before it: places only, no
-    value.
+    timed ends: the load, standing in the open, the spirit, the rest, the mount, the two talks and the invader. About
+    1 MiB over the run. It writes WHERE a field or a bit held one value with the spirit there and another in the three
+    copies without it, and the same for the invader against every copy before it: places only, no value.
   - The set of players, once a second from your first confirmation on: 16 bytes of the characters manager (its pointer
     to the set and your character's address), the first 8 bytes of your character's object, the first 1 KiB of the
     set, and of up to 8 objects the set points to their first 112 bytes each. That is less than you allowed (up to 8,
@@ -95,8 +94,9 @@ What is read and written differently from the last round, as you agreed on 4 Dec
   - The scan by phases copies the game's named objects (some fifteen), your character's object and its parts in the
     two talks as well, and tells where a field or a bit held one value in both talks and another in the stands and
     on the horse: places only.
-  - Not in this round: the last round's camera search and its list search. Nothing reads the objects behind the
-    camera's or the characters manager's pointers any more, the set of players apart.
+  - Not in this round: the last round's camera search and its list search. Of the objects behind the camera's and
+    the characters manager's pointers nothing is read any more but the two named above: the camera's 88 bytes and
+    the set of players.
 
 Kept from the last rounds, as you allowed then: what EldenNet itself costs (the megabytes its own memory holds and how
 long its reader thread was at work, by its own clock; nothing of your PC).
