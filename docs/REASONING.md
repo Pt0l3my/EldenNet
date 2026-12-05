@@ -975,6 +975,16 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 950 | 2026-12-05 | A place's line holds what the map gives or any traveller meets there; its name goes in its own lexicon | METHOD | #lore #knowledge #places |
 | 951 | 2026-12-05 | The primer's "walled town on a bridge" in Dragonbarrow is borne out by nothing we hold: struck | FACT | #lore #primer |
 | 952 | 2026-12-05 | O193 built: what a persona is, publicly; whom it serves, privately; tags in the catalogue's words | DECIDED | #personas #content #prompt #pages |
+| 953 | 2026-12-05 | The open kinds' 0x20 stood alone through two talks with an NPC while its line was spoken; 0x80004 followed | FACT | #lodestar #menus #native-talk |
+| 954 | 2026-12-05 | The camera through the layout held every statement in 366 frames; the field of view changes | FACT | #lodestar #camera |
+| 955 | 2026-12-05 | Neither a summoned spirit nor an NPC invader stands in the set of players behind 0x10EF8, nor in the near list | FACT | #lodestar #summons |
+| 956 | 2026-12-05 | The characters manager's 0x10FC8 and 0x10FE0 change with a spirit summoned; not told apart from the place | LIKELY | #lodestar #summons |
+| 957 | 2026-12-05 | A state the tester can make only at another spot is compared with a copy at that spot without it | METHOD | #lodestar #method |
+| 958 | 2026-12-05 | When a list of fits is cut, whole fields are kept before single bits | METHOD | #lodestar #method |
+| 959 | 2026-12-05 | The ride state reads nothing on foot and one mounted; after a death, nine digits: a reader bounds what it takes | FACT | #lodestar #gal |
+| 960 | 2026-12-05 | The camera's view and matrix confirmed: a confirmed field agreeing on another path is the second reading | DECIDED | #lodestar #gal #camera #method |
+| 961 | 2026-12-05 | The open kinds' 0x20 is named `line` and 0x80000 `held`: `notice` and `fade` were too narrow | DECIDED | #lodestar #gal #menus #native-talk |
+| 962 | 2026-12-05 | Round 27's order: the tool's mends, talks with two NPCs, then the spirit and invader at their own spots | DECIDED | #lodestar #gal |
 
 ## Entries
 
@@ -13553,3 +13563,111 @@ WHY§883, WHY§885, S11.2.de
   `identity/types.toml`, which now checks the types' own tags too. A word is added there with the first type or
   persona that uses it. Written as a stranger would see it, since the page that groups by it will show it.
 - Named NPCs' Profile tab shows "What they are" after the title; whom they serve stays off it (SP1: no private field).
+
+### 953. The open kinds' 0x20 stood alone through two talks with an NPC while its line was spoken; 0x80004 followed
+
+`2026-12-05` · FACT · `#lodestar` `#menus` `#native-talk` · refs: WHY§918, docs/ops/probes/2026-11-22-l5.md
+
+- Round 26, two talks with one NPC: 0x20 alone from the first talk's start (five seconds before the tester's mark)
+  for 14.9 s, then 0x80004 for 15.7 s, 0x20 again straight from it for 15.4 s through the second talk, 0x80004 for
+  10.2 s, then nothing. It did not show at the NPC invader's arrival in this run.
+- In the menus' object the scan's talking pattern fitted bit 5 of the open kinds as a whole field, and a whole field
+  at 0x90 that read nothing outside the talks and one number, not a small one, in both: a lead for who is spoken to,
+  with one NPC in both talks. 0x80004 also stood 7.5 s on the grace's seat and 1.4 s around the death.
+
+### 954. The camera through the layout held every statement in 366 frames; the field of view changes
+
+`2026-12-05` · FACT · `#lodestar` `#camera` · refs: WHY§812, WHY§614, docs/ops/probes/2026-11-22-l5.md
+
+- `camera.view` and `view.matrix` read by the reader in 366 frames: the block kept its shape in all (the first axis
+  cross the second is the third); the position 2 to 20 m from the main player in 353; the third axis at the main
+  player in 357 and away in 2; the second up in 363. Turn: the heading grew in 12 looks of 14, never shrank, went once
+  round. Look: the height rose, fell and swung by half. Walk: the player moved in 5 looks and the position with it.
+- `view.fov` (0x50) lay in a field of view's range in all 366 looks and changed 39 times: no constant, read every
+  frame. The fraction at 0x54 was never between 1 and 4: not the picture's width over its height.
+
+### 955. Neither a summoned spirit nor an NPC invader stands in the set of players behind 0x10EF8, nor in the near list
+
+`2026-12-05` · FACT · `#lodestar` `#summons` · refs: WHY§917, WHY§833, docs/ops/probes/2026-11-22-l5.md
+
+- 377 looks with the set there (8 without, the loading screens): the main player at its start every time; with the
+  spirit and with the invader the set's first 1 KiB led to one character only. Objects at 0xC0, 0xC8 and 0xE8 of it
+  (one between the two travels, two after the death) do not read as characters. The near list held one type again.
+
+### 956. The characters manager's 0x10FC8 and 0x10FE0 change with a spirit summoned; not told apart from the place
+
+`2026-12-05` · LIKELY · `#lodestar` `#summons` · refs: WHY§955, WHY§957
+
+- With the spirit against three copies without it: whole fields at 0x10FC8 (a small number with the spirit, another
+  without) and 0x10FE0 (a small number with it, one bit apart without), close behind the sets' pointers; one at
+  0x1E51C; the first halves of 111 records of 16 bytes from 0x12F58 and of 111 more from 0x18D28. The spirit could be
+  summoned only a short ride from the grace, so its copy is also a copy at another spot. The invader's copy came after
+  a loading screen: 10,853 bit fits, the place's doing.
+
+### 957. A state the tester can make only at another spot is compared with a copy at that spot without it
+
+`2026-12-05` · METHOD · `#lodestar` `#method` · refs: WHY§956
+
+- A copy taken elsewhere tells the place, not the state. So a spirit is compared with a copy where it is summoned,
+  before the summon, and an invader with a copy where it comes, before it comes.
+
+### 958. When a list of fits is cut, whole fields are kept before single bits
+
+`2026-12-05` · METHOD · `#lodestar` `#method` · refs: WHY§956
+
+- Round 26's list of fits was cut at 4,096 from its end, and the whole fields went with the bits: of the invader's
+  fifteen whole fields the report holds one (0xC of the manager). The writer keeps whole fields first, with a unit
+  test (Lodestar's mend for round 27).
+
+### 959. The ride state reads nothing on foot and one mounted; after a death, nine digits: a reader bounds what it takes
+
+`2026-12-05` · FACT · `#lodestar` `#gal` · refs: WHY§910, docs/ops/probes/2026-11-22-l5.md
+
+- Round 26: nothing on foot (319 looks), one on the horse (68); in 5 looks after the main player's death a number of
+  nine digits, the object going away. A reader takes anything but nothing and one as not known. Round 25's three other
+  values were not seen at one look a second.
+
+### 960. The camera's view and matrix confirmed: a confirmed field agreeing on another path is the second reading
+
+`2026-12-05` · DECIDED · `#lodestar` `#gal` `#camera` `#method` · refs: WHY§614, WHY§812, WHY§954
+
+- WHY§614's three conditions for `camera.view` and `view.matrix` on 2.7.2.0 WW: the reader read them through the layout
+  in the game (366 frames); the behaviours that give them meaning were seen (the turn, the look and the walk); and the
+  second reading is the main player's position, a confirmed field read on its own path, lying 2 to 20 m from the
+  camera's in 353 looks with the forward axis pointing at it in 357. A reader on the wrong place could not agree so;
+  round 25's search by shape, in another run, found the same block. Both are confirmed.
+- The rule: for a field whose value is geometry, a confirmed field read on another path that agrees in nearly every
+  look, in a way chance could not give, counts as the second reading; a survey's count is not needed. The looks that
+  disagreed (13 for the distance, 9 for the axis) are named in the record, the loads and the death if those they are.
+- `view.fov` stays a lead: its range holds, but nothing has yet given its meaning, or told whether it is vertical
+  (WHY§812). Lodestar checks round 26's 39 changes against the run's spans (the ride, the look); if they say nothing,
+  S1 settles it with a label over a head. WHY§812's reading holds for the axes and the position.
+
+### 961. The open kinds' 0x20 is named `line` and 0x80000 `held`: `notice` and `fade` were too narrow
+
+`2026-12-05` · DECIDED · `#lodestar` `#gal` `#menus` `#native-talk` · refs: WHY§827, WHY§833, WHY§918, WHY§953
+
+- 0x20 stood through both talks while the line was spoken and not at the invader's arrival (WHY§953), so its name is
+  `line`: an NPC's line is being spoken. WHY§918's `notice` is dropped; if the owner says the warning came in round 25
+  and not in 26, or the two share the bit, the description widens, not the name. Whether `line` stands with the
+  game's subtitles off is open: if the bit is the subtitle, a player without subtitles has none.
+- 0x80000 has only ever stood with 0x4 (0x80004): through fades (WHY§827), 19.6 s and 7.5 s on a grace's seat with no
+  grace menu, 15.7 s and 10.2 s after each line of a talk, 1.4 s about a death. More than a fade, so `held`: the game
+  holds the player for a moment of its own, with no page up.
+- Both are leads. The names are ours, and nothing reads them outside the probe yet (WHY§918), so renaming costs only
+  the layout's bits table. For the native talk (WHY§848), `line` is the window in which the line's place and the
+  talker's id (the menus' 0x90, a lead) are sought.
+
+### 962. Round 27's order: the tool's mends, talks with two NPCs, then the spirit and invader at their own spots
+
+`2026-12-05` · DECIDED · `#lodestar` `#gal` · refs: WHY§917, WHY§924, WHY§957, WHY§958, WHY§961, WHY§848
+
+- (d) first, before the owner's time: the cut keeps whole fields first (WHY§958), the bits table tied to its field
+  (`bits = "open_kinds"`) with Engine's four loader checks, and the near types by value again.
+- (c) first in the owner's time, since the native talk needs it (WHY§848): the menus' 0x90 through talks with two
+  different NPCs, and the spoken line's place and length sought while `line` stands, as counts; its words are never
+  written to a report or a file (WHY§924). If the owner agrees, one talk with subtitles off (WHY§961).
+- (a) next, with (b) read from the same copies, which adds no step for the owner: the spirit against a copy where it is
+  summoned, before the summon; the invader against a copy where it comes, before it comes, if the owner can stand
+  there first (WHY§957). (b)'s values at 0x10FC8 and 0x10FE0 are written as numbers; Lodestar asks the owner outright,
+  as it proposed.

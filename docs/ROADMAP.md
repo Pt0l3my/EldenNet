@@ -1358,6 +1358,12 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     game. Sent to the owner on 2026-12-05 (engine feat/lodestar bf99dd3, docs e060e7a; the package rebuilt for its
     README alone; merged into feat/engine at d866d4d). The bits table's tie (`bits = "NAME"`) comes with round 27.
     Next: the owner's run.
+    Round 26 run and reviewed on 2026-12-05 (WHY§953 to §962; Lodestar's record in docs/ops/probes/2026-11-22-l5.md):
+    the camera through the layout held every statement, and `camera.view` and `view.matrix` are confirmed (WHY§960;
+    the field of view stays a lead); a spoken line told by the open kinds' 0x20, now `line`, and 0x80000 renamed
+    `held` (WHY§961), with a lead for the talker at the menus' 0x90; the set of players and the near list hold neither
+    a spirit nor an invader; leads for the spirit in the characters manager, not told apart from the place. Next:
+    round 27 in WHY§962's order, put to the owner by Lodestar.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
