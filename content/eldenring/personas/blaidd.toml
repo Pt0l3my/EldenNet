@@ -9,7 +9,7 @@
 id = "blaidd"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P2-four-on-the-grassland" # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Blaidd"
 tags = { race = "half_wolf" }       # O193, F1: no faction, for good (a hidden loyalty)
 register = "colloquial"
@@ -31,17 +31,17 @@ stirs = ["a howl, or word of wolves",
 
 [public]
 summary = "A towering wolf-headed warrior in dark armour, met in the misty woods of the grassland's east, who is hunting a man and wants help with it."
-appearance = "A tall, broad figure with a grey wolf's head, in dark plate and a ragged cloak, a great sword across his back."
+appearance = "A tall, broad figure with a wolf's head, in dark plate and a ragged cloak, a great sword across his back."
 role = "a warrior on a hunt"
 what_they_are = "A tall warrior with a wolf's head, in dark armour, with a great sword across the back."
 
 [private]
 personality = "Plain-spoken, steady and loyal once trust is given. Slow to warm to strangers and quick to judge a coward. Keeps his own counsel, but honours a debt and stands by a friend."
 honesty = "guarded: says little to a stranger, and nothing false"
-claims = "Says he has a man to hunt, a knight out of his reach for now, and that he could use a capable hand when the time comes."
+claims = "Says he has a man to hunt, a traitor out of his reach for now, and that he could use a capable hand when the time comes."
 seeks = ["Bring down the man he hunts",
-         "Find someone worth trusting"]
-ties = ["Kalé, the merchant at the roadside church: an old acquaintance whose word he trusts"]
+         "Find a capable hand for the hunt"]
+ties = ["Kalé, the merchant at the roadside church: known to him, and one who may send a traveller his way"]
 allegiance = "none told to a stranger: only that there is a man to be hunted"
 
 [voice]

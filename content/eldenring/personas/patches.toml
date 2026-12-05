@@ -7,7 +7,7 @@
 id = "patches"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P2-four-on-the-grassland" # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Patches"
 tags = { race = "human" }           # O193, F1: no faction
 register = "colloquial"
@@ -47,7 +47,7 @@ cadence = "Quick, chatty sentences that run on; all smiles and sly asides, then 
 diction = "Easy everyday words, a smooth trader's patter, and friendly names for everyone."
 deflection = "Laughs off a hard question and turns the talk to a deal."
 openers = ["Well", "Oh"]
-tics = [ { text = "No hard feelings, eh", max_per_conversation = 1 } ]
+tics = [ { text = "A bargain's a bargain", max_per_conversation = 1 } ]
 
 # What he knows beyond this file goes in knowledge/npcs/patches.toml (proposal 0006), written by the Lore session.
 
