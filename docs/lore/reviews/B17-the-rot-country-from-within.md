@@ -74,3 +74,8 @@ level 2 and stay in words until S6.
 The job packs (C11, C14) are byte-identical to P3's. Native: 56 of 56. MinGW and clang-cl under Wine: 428 cases
 each; clang-cl: no warning. Release lint: 104 entries, 16 NPC files, 9 states, no error, warning or report. The
 seventeen drafts lint clean as real files against stand-in profiles (33 NPC files).
+
+## Later (O198, 2026-12-05)
+
+The place entries of this batch now open on `runes >= 1` or on `region('caelid')`. The general's host is a part of
+the castle's entry, `lore.places.caelid.redmane_castle#host`, text unchanged: five entries, the same seven units.

@@ -75,8 +75,8 @@ link      = ["lore.powers.sorcery.glintstone", "lore.powers.moon_and_stars.stars
              "lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
              "lore.places.liurnia.lake_country#road", "lore.places.liurnia.lake_country#cliff_path",
              "lore.customs.roads.night_roads#cellars", "lore.powers.grace.tarnished#base",
-             "lore.history.shattering.war#base", "lore.powers.sorcery.teachers", "lore.places.raya_lucaria.approaches",
-             "lore.things.keys_and_tokens.academy_key#base"]
+             "lore.history.shattering.war#base", "lore.powers.sorcery.teachers",
+             "lore.places.liurnia.academy_ways#base", "lore.places.liurnia.academy_ways#key"]
 
 # Heard from below the road, and of a rival school.
 [[segment]]

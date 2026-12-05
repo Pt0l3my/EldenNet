@@ -71,7 +71,7 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot#base", "lore.powers.rot.scarlet_rot#sick",
              "lore.powers.rot.scarlet_rot#coming", "lore.history.shattering.caelid_battle", "lore.places.caelid.swamp",
-             "lore.places.caelid.sellia", "lore.places.caelid.highway", "lore.peoples.soldiery.redmanes"]
+             "lore.places.caelid.sellia", "lore.places.caelid.highway", "lore.places.caelid.redmane_castle#host"]
 
 # A sage's ground.
 [[segment]]
@@ -87,7 +87,7 @@ id        = "heard"
 when      = ["true"]
 certainty = "rumour"
 priority  = 40
-link      = ["lore.places.caelid.redmane_castle", "lore.figures.redmane.radahn#general",
+link      = ["lore.places.caelid.redmane_castle#base", "lore.figures.redmane.radahn#general",
              "lore.places.dragonbarrow.heights", "lore.places.limgrave.roads#base"]
 ```
 

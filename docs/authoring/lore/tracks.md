@@ -204,8 +204,8 @@ stage's; nothing here changes a rule above. The links land with the stages (S14.
 | Persona | Stage | As fact, `since` the stage | As rumour |
 |---|---|---|---|
 | Boc | `attendant` | `lore.places.liurnia.shallows#base`, `#descent` (he waits where the Tarnished comes down to the lake) | none |
-| Patches | `lake` | `lore.places.liurnia.shallows#base`, `#gate_town`, `lore.places.liurnia.highways#base`, `lore.peoples.soldiery.lake_garrisons`, `lore.beasts.shore_and_marsh.lobsters` | `lore.things.keys_and_tokens.academy_key#where`, `lore.places.liurnia.jarburg` |
-| Varré | `rose_church` | `lore.places.liurnia.lake_country#base`, `#academy`, `lore.places.liurnia.shallows#base`, `lore.peoples.soldiery.lake_garrisons` | none |
+| Patches | `lake` | `lore.places.liurnia.shallows#base`, `#gate_town`, `lore.places.liurnia.highways#base`, `lore.places.liurnia.highways#soldiers`, `lore.places.liurnia.shallows#lobsters` | `lore.places.liurnia.academy_ways#key_where`, `lore.places.liurnia.jarburg` |
+| Varré | `rose_church` | `lore.places.liurnia.lake_country#base`, `#academy`, `lore.places.liurnia.shallows#base`, `lore.places.liurnia.highways#soldiers` | none |
 | Blaidd | `sworn` | `lore.places.liurnia.highways#west`, `lore.history.age_of_the_tree.lake_wars`, `lore.peoples.sorcerers.academy_folk#shut` (the house's side of it) | none |
 
 Varré's and Blaidd's stages are level 2, so their rows stay in words until S6 (rule 7), though the lines themselves

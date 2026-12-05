@@ -83,7 +83,7 @@ certainty = "rumour"
 priority  = 40
 link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
              "lore.places.liurnia.shallows#base", "lore.places.liurnia.shallows#descent",
-             "lore.places.liurnia.highways#base", "lore.peoples.soldiery.lake_garrisons",
+             "lore.places.liurnia.highways#base", "lore.places.liurnia.highways#soldiers",
              "lore.places.limgrave.castle#base"]
 ```
 

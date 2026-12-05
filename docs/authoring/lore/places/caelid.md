@@ -77,3 +77,8 @@ question of a region's own ground is in `places/liurnia.md`, B16).
 - **Leaves out:** what the rite costs in the end (`beasts.dragons.dragons#hearts` has the hearsay).
 - **Test questions:** none that spoil.
 - **Lexicon:** Cathedral, Dragon, Communion.
+
+## O198 (2026-12-05)
+
+Every level-1 entry here now opens on `runes >= 1` or on `region('caelid')`. The general's host is a part of the
+castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.redmanes`), text unchanged.

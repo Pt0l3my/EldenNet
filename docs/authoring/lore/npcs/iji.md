@@ -76,8 +76,7 @@ link      = ["lore.places.liurnia.manor", "lore.places.liurnia.highways", "lore.
              "lore.powers.moon_and_stars.stars", "lore.peoples.sorcerers.academy_folk#base",
              "lore.peoples.sorcerers.academy_folk#shut", "lore.history.age_of_the_tree.lake_wars",
              "lore.places.liurnia.church_of_vows#wedding", "lore.places.liurnia.lake_country#base",
-             "lore.places.liurnia.lake_country#academy", "lore.places.liurnia.shallows#base",
-             "lore.peoples.soldiery.lake_garrisons"]
+             "lore.places.liurnia.lake_country#academy", "lore.places.liurnia.shallows#base"]
 
 # His trade, and what any old soldier knows.
 [[segment]]
