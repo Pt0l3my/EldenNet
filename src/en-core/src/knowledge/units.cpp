@@ -491,9 +491,10 @@ void read_audience_file(const ContentFile& f, std::span<const std::string> regio
       for (const std::string& n : to) {
         if (!known(n) || n == key) errors.add(f.path, line_of(row), at + ".to: names no other region of regions.toml");
       }
-      const bool twice = std::any_of(out.near.begin(), out.near.end(), [&](const auto& n) { return n.first == key; });
+      const bool twice = std::any_of(out.neighbours.begin(), out.neighbours.end(),
+                                     [&](const auto& n) { return n.first == key; });
       if (twice) errors.add(f.path, line_of(row), at + ".region: is named twice");
-      out.near.emplace_back(std::move(key), std::move(to));
+      out.neighbours.emplace_back(std::move(key), std::move(to));
     }
   }
 }
