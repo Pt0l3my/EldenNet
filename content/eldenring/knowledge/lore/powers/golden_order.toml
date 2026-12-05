@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.golden_order.order"
-audience = ["kind:learned", "kind:faithful"]
+audience = ["all"]
 when    = ["true"]
 spoiler = 0
 topics  = ["golden order", "the order", "faith"]
@@ -19,12 +19,14 @@ text    = "The Golden Order is the faith and law of the Erdtree, and ruled the w
 
   [[entry.part]]
   id      = "scorn"
+  audience = ["kind:folk", "kind:learned", "kind:faithful"]
   topics  = ["horned", "horns", "misshapen", "outcast"]
   text    = "The Golden Order scorns those born horned or misshapen, and what it scorns it hides away or drives out."
 
   # Names the hunt and its quarry, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "hunters"
+  audience = ["kind:death_wise", "kind:learned~rumour", "kind:faithful~rumour"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["hunter of the dead", "order's hunters", "stain"]

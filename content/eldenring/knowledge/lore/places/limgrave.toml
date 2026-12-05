@@ -31,6 +31,7 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
 
   [[entry.part]]
   id      = "dragon"
+  audience = ["home:limgrave~rumour", "home:stormhill~rumour"]
   topics  = ["dragon", "lake"]
   text    = "A dragon is said to hunt over Agheel Lake."
 
@@ -61,7 +62,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 
 [[entry]]
 id      = "lore.places.limgrave.castle"
-audience = ["heard"]
+audience = ["home:stormhill", "home:stormveil", "home:limgrave~rumour", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["castle", "cliffs", "storm"]

@@ -180,7 +180,9 @@ struct LinkedUnit {
 // What a character is, beyond its persona's tags and home (proposal 0009 §2.1): the deriver's input.
 struct Belonging {
   std::string race, faction, kind;  // `also`: one membership
-  std::string to, as;               // `tie`: an involvement with a subject, and the part taken in it
+  std::string to, as;               // `tie`: an involvement with a subject (an entry), and the role taken in it
+  std::string part;                 // `tie`: the one part of the entry it is an involvement in; empty: the entry
+  bool inside = false;              // `tie`: it is in the thing itself, so the outside account never reaches it
   Criteria when;                    // ["true"] where the file gives none
   std::string at;                   // "belongs.also[i]" or "belongs.tie[i]"
 };

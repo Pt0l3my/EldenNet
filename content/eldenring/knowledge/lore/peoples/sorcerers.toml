@@ -7,7 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.sorcerers.academy_folk"
-audience = ["kind:sorcery", "home:liurnia", "home:raya_lucaria"]
+audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["sorcerer", "scholar", "student of the academy"]

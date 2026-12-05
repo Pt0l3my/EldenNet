@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.things.flasks.tears"
-audience = ["kind:tarnished"]
+audience = ["kind:tarnished", "kind:guided"]
 when    = ["true"]
 spoiler = 0
 topics  = ["flask", "flask of tears", "red tears", "blue tears"]

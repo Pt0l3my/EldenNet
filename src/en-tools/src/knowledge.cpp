@@ -440,7 +440,9 @@ int run_explain(int argc, char** argv) {
   for (const core::Belonging& m : be.also) {
     also.push_back((!m.race.empty() ? "race:" + m.race : !m.faction.empty() ? "faction:" + m.faction : "kind:" + m.kind) + " (" + m.at + ")");
   }
-  for (const core::Belonging& m : be.ties) ties.push_back(m.to + (m.as.empty() ? "" : "/" + m.as) + " (" + m.at + ")");
+  for (const core::Belonging& m : be.ties) {
+    ties.push_back(m.to + (m.part.empty() ? "" : "#" + m.part) + (m.as.empty() ? "" : "/" + m.as) + (m.inside ? ", inside" : "") + " (" + m.at + ")");
+  }
   std::printf("explain: %s\n  ground: %s\n  been: %s\n  kinds: %s\n  also: %s\n  ties: %s\n", n->npc.c_str(),
               be.ground_given ? joined(be.ground).c_str() : "its persona's home", joined(be.been).c_str(), joined(be.kinds).c_str(),
               joined(also).c_str(), joined(ties).c_str());
@@ -463,9 +465,14 @@ int run_explain(int argc, char** argv) {
         for (const core::Audience& a : e.parts[pi].known_to.empty() ? e.known_to : e.parts[pi].known_to) {
           audience.push_back(core::to_string(a) + (a.certainty == core::Certainty::Fact ? "" : std::string("~") + core::to_string(a.certainty)));
         }
-        std::printf("-       %s  not held: %s%s\n", name(ei, pi).c_str(),
-                    e.about == n->npc ? "the entry tells of this character" : ("it meets none of the audience: " + joined(audience)).c_str(),
-                    e.category == "places" ? " (nor is the region its ground, been or a neighbour)" : "");
+        const auto inside = std::find_if(be.ties.begin(), be.ties.end(), [&](const core::Belonging& m) {
+          return m.inside && m.to == e.id && (m.part.empty() || m.part == e.parts[pi].id);
+        });
+        const std::string why = e.about == n->npc      ? std::string("the entry tells of this character")
+                                : inside != be.ties.end() ? "held back by " + inside->at + ", an involvement from inside that has not opened it"
+                                                          : "it meets none of the audience: " + joined(audience);
+        std::printf("-       %s  not held: %s%s\n", name(ei, pi).c_str(), why.c_str(),
+                    e.category == "places" && audience.empty() ? " (nor is the region its ground, been or a neighbour)" : "");
       }
     }
   }

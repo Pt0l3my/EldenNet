@@ -98,7 +98,8 @@ constexpr Spec kSegmentSpec{kSegment};
 constexpr std::array<Field, 4> kAlso = {text("race", 0, 32), text("faction", 0, 32), text("kind", 0, 32),
                                         list("when", 1, kCriteriaMax, 0, 400)};
 constexpr Spec kAlsoSpec{kAlso};
-constexpr std::array<Field, 3> kTie = {required(text("to", 0, 96)), text("as", 0, 32), list("when", 1, kCriteriaMax, 0, 400)};
+constexpr std::array<Field, 4> kTie = {required(text("to", 0, 96)), text("as", 0, 32), list("when", 1, kCriteriaMax, 0, 400),
+                                       boolean("inside")};
 constexpr Spec kTieSpec{kTie};
 constexpr std::array<Field, 5> kBelongs = {list("ground", 0, 8, 0, 32), list("been", 0, 8, 0, 32), list("kinds", 0, 12, 0, 32),
                                            tables("also", 1, kAlsoMax, &kAlsoSpec), tables("tie", 1, kTieMax, &kTieSpec)};
@@ -447,7 +448,13 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
         m.when = read_when(row);
         if (tie) {
           m.to = row["to"].value_or(std::string());
+          if (const std::size_t hash = m.to.find('#'); hash != std::string::npos) {
+            m.part = m.to.substr(hash + 1);
+            m.to.resize(hash);
+          }
           m.as = row["as"].value_or(std::string());
+          m.inside = row["inside"].value_or(false);
+          if (m.inside && !m.when.given) r.error(m.when.line, m.at + ".inside", "an involvement from inside names the criteria that open it");
           if (!m.as.empty() && !is_slug(m.as, 32)) r.error(m.when.line, m.at + ".as", "must be a slug of at most 32 characters");
         } else {
           m.race = row["race"].value_or(std::string());
@@ -697,8 +704,9 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
       if (!m.kind.empty() && !kind(m.kind)) errors.add(n.file, m.when.line, m.at + ".kind: names no kind of " + std::string(kAudienceFile));
     }
     for (const Belonging& m : b.ties) {
-      const auto ref = parse_lore_ref(m.to);
-      if (!ref || !ref->part.empty() || out.entry(m.to) == nullptr) errors.add(n.file, m.when.line, m.at + ".to: names no entry of the library");
+      const LoreEntry* e = parse_lore_ref(m.to) ? out.entry(m.to) : nullptr;
+      const bool part = e != nullptr && (m.part.empty() || std::any_of(e->parts.begin(), e->parts.end(), [&](const KnPart& p) { return p.id == m.part; }));
+      if (!part) errors.add(n.file, m.when.line, m.at + ".to: names no entry of the library, or no part of it");
     }
   }
   for (const NpcKnowledge& n : out.npcs) {

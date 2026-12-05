@@ -13,6 +13,7 @@
 #include <toml.hpp>
 
 #include "en/prompt/messages.hpp"  // estimate_tokens
+#include "en/core/npc_types.hpp"  // TagWords
 #include "../content/schema.hpp"
 #include "units_read.hpp"
 
@@ -1097,6 +1098,39 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
       }
     }
+    // The races and factions an audience or a [belongs] names are words of identity/types.toml's [tags], as a
+    // persona's tags are (O193): one reading of them for both (TagWords).
+    {
+      const auto types = std::find_if(pack.others.begin(), pack.others.end(), [](const ContentFile& f) { return f.path == kTypesPath; });
+      std::optional<TagWords> words;
+      if (types != pack.others.end()) {
+        if (auto read = TagWords::parse(*types)) words = std::move(*read);  // its own errors are Identity's to report
+      }
+      const auto word = [&](std::string_view key, const std::string& w, const std::string& file, std::size_t line, const std::string& at) {
+        if (types == pack.others.end()) {
+          errors.add(file, line, at + ": " + std::string(kTypesPath) + " is missing, so no " + std::string(key) + " can be named");
+        } else if (words && !words->has(key, w)) {
+          errors.add(file, line, at + ": is no " + std::string(key) + " of " + std::string(kTypesPath) + "'s [tags]");
+        }
+      };
+      const auto selectors = [&](const std::vector<Audience>& list, const std::string& file, std::size_t line, const std::string& at) {
+        for (std::size_t i = 0; i < list.size(); ++i) {
+          const std::string key = at + '.' + std::string("audience[") + std::to_string(i) + "]";
+          if (list[i].who == Audience::Who::Race) word("race", list[i].word, file, line, key);
+          if (list[i].who == Audience::Who::Faction) word("faction", list[i].word, file, line, key);
+        }
+      };
+      for (const LoreEntry& e : k.files_.entries) {
+        selectors(e.known_to, e.file, e.line, e.at);
+        for (const KnPart& part : e.parts) selectors(part.known_to, e.file, part.line, part.at);
+      }
+      for (const NpcKnowledge& n : k.files_.npcs) {
+        for (const Belonging& m : n.belongs.also) {
+          if (!m.race.empty()) word("race", m.race, n.file, m.when.line, m.at + ".race");
+          if (!m.faction.empty()) word("faction", m.faction, n.file, m.when.line, m.at + ".faction");
+        }
+      }
+    }
     // Proposal 0009 §2.3, the deriver: a character whose file has [belongs] is given every unit of the library whose
     // audience it meets, by the best path, as segments made here. They are compiled, resolved, linted and shown in
     // the golden as a file's own are; nothing is opened by it, since each unit keeps its own criteria.
@@ -1114,6 +1148,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         Audience::Who who;
         std::string word, as;
         const Belonging* opens;  // its criteria, or none: always
+        const Belonging* tie = nullptr;  // the involvement itself
       };
       std::vector<Member> members;
       for (const Persona& p : pack.personas) {
@@ -1128,7 +1163,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (!m.faction.empty()) members.push_back({Audience::Who::Faction, m.faction, {}, gate(m)});
         if (!m.kind.empty()) members.push_back({Audience::Who::Kind, m.kind, {}, gate(m)});
       }
-      for (const Belonging& m : be.ties) members.push_back({Audience::Who::Tie, m.to, m.as, gate(m)});
+      for (const Belonging& m : be.ties) members.push_back({Audience::Who::Tie, m.to, m.as, gate(m), &m});
       const auto has = [](const std::vector<std::string>& list, std::string_view w) { return std::find(list.begin(), list.end(), w) != list.end(); };
       const std::vector<std::string>& ground = be.ground_given ? be.ground : home;  // the regions it knows as its own
       const bool wanders_far = has(be.kinds, "far");
@@ -1169,12 +1204,24 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             else if (key(g) < key(*same)) *same = std::move(g);
           };
           const bool place = e.category == "places";
-          if (place) {
+          const std::vector<Audience>& audience = part.known_to.empty() ? e.known_to : part.known_to;
+          // The place rule is a place's audience where it names none: its own ground and those who have been there as
+          // fact, its neighbours as rumour. An audience of its own, the entry's or the part's, stands in its place.
+          if (place && audience.empty()) {
             if (has(ground, e.subcategory)) offer(Certainty::Fact, kGround, nullptr, "ground");
             else if (has(be.been, e.subcategory)) offer(Certainty::Fact, kBeen, nullptr, "been");
             else if (beside(e.subcategory)) offer(Certainty::Rumour, kNear, nullptr, "near");
           }
-          const std::vector<Audience>& audience = part.known_to.empty() ? e.known_to : part.known_to;
+          // An involvement in a thing gives the thing itself, as fact, behind the involvement's own criteria; a part
+          // with an audience of its own says which involvement it takes.
+          const auto in_it = [&](const Member& m) {
+            return m.who == Audience::Who::Tie && m.word == e.id && (m.tie->part.empty() || m.tie->part == part.id);
+          };
+          if (part.known_to.empty()) {
+            for (const Member& m : members) {
+              if (in_it(m)) offer(Certainty::Fact, kTie, m.opens, "tie");
+            }
+          }
           for (const Audience& a : audience) {
             switch (a.who) {
               case Audience::Who::All:
@@ -1187,15 +1234,28 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               default:
                 for (const Member& m : members) {
                   if (m.who != a.who || m.word != a.word || (!a.as.empty() && m.as != a.as)) continue;
+                  if (m.tie != nullptr && !m.tie->part.empty()) continue;  // an involvement in one part is none in the whole
                   const int rank = a.who == Audience::Who::Tie ? kTie : a.who == Audience::Who::Faction ? kFaction :
                                    a.who == Audience::Who::Race ? kRace : kKind;
                   offer(a.certainty, rank, m.opens, to_string(a));
                 }
             }
           }
+          // An involvement from inside (a hidden loyalty, tracks rule 6; or a thing that tells of the character's own
+          // kind): the thing reaches the character by that involvement alone, so the account others give of it, even
+          // the road's rumour, is never theirs. What it gives when it opens is the entry's text until entries carry an
+          // `inside` text of their own (proposal 0009 §2.3).
+          const bool held_back = std::any_of(members.begin(), members.end(), [&](const Member& m) { return in_it(m) && m.tie->inside; });
+          if (held_back) {
+            std::erase_if(got, [&](const Got& g) {
+              return std::none_of(members.begin(), members.end(), [&](const Member& m) { return in_it(m) && m.tie->inside && m.opens == g.opens; });
+            });
+          }
           const auto always = [&] { return std::find_if(got.begin(), got.end(), [](const Got& x) { return x.opens == nullptr; }); };
           const bool level0 = std::max(e.spoiler, part.spoiler) == 0;
-          if (always() == got.end() && wanders_far && level0 && (place || !audience.empty())) offer(Certainty::Rumour, kFar, nullptr, "far");
+          if (!held_back && always() == got.end() && wanders_far && level0 && (place || !audience.empty())) {
+            offer(Certainty::Rumour, kFar, nullptr, "far");
+          }
           // The always-open path gives the unit; a membership's path gives it once more only where it is surer, so a
           // rumour of the road becomes a fact when the bond that tells it opens (the surer open copy is the one shown).
           const auto open = always();

@@ -8,7 +8,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.powers.dragons.communion"
-audience = ["kind:hunter~rumour"]
+audience = ["kind:hunter~rumour", "kind:learned~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["dragon communion", "dragon heart", "eat the heart"]
