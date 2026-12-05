@@ -1036,6 +1036,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1011 | 2026-12-05 | A persona's home is not always the ground it knows at first hand: [belongs] needs its own word for that | LIKELY | #lore #knowledge #0009 |
 | 1012 | 2026-12-05 | A reason once written for leaving a link out is read again under derivation | METHOD | #lore #knowledge #0009 |
 | 1013 | 2026-12-05 | A generated guard compiles every public header with `near` and `far` erased, so the GCC build catches what only the DLL did | METHOD | #build #engine |
+| 1014 | 2026-12-05 | O202's memory half: memories are already written with references and tags; their subject keys can come from what each cites, and embedding is an optional later search | LIKELY | #memory #knowledge #decisions |
 
 ## Entries
 
@@ -14368,3 +14369,17 @@ WHY§883, WHY§885, S11.2.de
   headers that reach GraceUI's or Dear ImGui's left out), built with -Werror: GCC only warns "declaration does not
   declare anything". Shown to fail with the old member and to pass without it. A parameter so named is not caught,
   and needs not be: it only loses its name.
+
+### 1014. O202's memory half: memories are already written with references and tags; their subject keys can come from what each cites, and embedding is an optional later search
+`2026-12-05` · LIKELY · `#memory` `#knowledge` `#decisions` · refs: O202, WHY§98, §99, §1009, MEM §2.3, §3.6, §4.5, proposal 0010 §5
+- The owner decided knowledge by keys and rules and asked whether memories need embedding, or whether the memory model
+  could write them with tags and references. It already does, in checked form: each keepsake cites the job's numbered
+  evidence lines and picks tags and emotion from closed lists; code sets who, where and what kind from what it cites
+  and drops or downgrades a keepsake its lines do not bear out (MEM §3.6 step 6).
+- Subject keys for memories need no new model output: each talk line's turn can keep the keys the knowledge pick
+  resolved for it, and a keepsake takes the keys of exactly the lines it cites. A model choice among those keys is the
+  fallback, able to narrow but never to add.
+- Embedding is not needed in v1, which sends the journal whole. In v1.x it could be an optional `embeddings` slot of the
+  preset (O88) and a third search in SceneRecall's gathering, beside the keys and BM25, never instead of them; it
+  costs a second model, re-embedding on a change of model, and no golden. Recommended after SceneRecall's first
+  measurement on the C11 and C14 packs shows misses of the kind it fixes. Put to the owner through the Lore session.

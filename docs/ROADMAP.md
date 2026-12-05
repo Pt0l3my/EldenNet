@@ -3450,7 +3450,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 - j Proposal 0009: each important NPC's whole knowledge derived from its profile, and a picker of the turn's lines
   - needs: e, g
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
-    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013
+    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3476,6 +3476,10 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     group by group. 7386ce9 merged at d4b7354, and the reader built (ffe4272): TagWords, one reading of types.toml's
     [tags] for TypeTable and the knowledge model, with a guard that compiles every public header with `near` and
     `far` erased (WHY§1013).
+    The owner then decided O202's knowledge half: (a), keys and rules ("Script based recall engine should be fine
+    for knowledge"), so proposal 0010's pick goes ahead on keys. The memory half stays open (WHY§1014): memories are
+    written with references and tags already, their keys can come from the lines each cites, and embedding would be
+    an optional later search beside the keys; put to the owner through Lore.
 
 ### S14.2 The roster's first batch
 
