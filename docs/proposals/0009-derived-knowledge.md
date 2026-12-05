@@ -129,8 +129,8 @@ files link lore, with one audience line per entry and about eight membership wor
 
 - The rules give back nearly all that was chosen by hand, and two to three times as much beside it: mostly the
   whole of a character's home ground and calling, where a hand picked a few lines.
-- Block 7 takes at most four standing lines and then picks by topic (MEM §5.4), so breadth costs no prompt; it
-  means a character has an answer on more subjects.
+- Block 7 takes at most four standing lines and three by topic (MEM §5.4), so breadth costs no prompt; it means
+  a character has an answer on more subjects.
 - Where the certainty differs, the hand-made file had usually judged one line apart (a rumour a resident holds as
   rumour). A part's own audience, or a hand link, keeps those.
 - The merchant passes the cap of 128 linked units (O192) on today's library, and the library is a fraction of the
@@ -149,28 +149,32 @@ files link lore, with one audience line per entry and about eight membership wor
 
 ## 6. Questions for the owner
 
-Numbers are the Engine session's to give.
-
-### (first) Where the derivation runs
+### O199: Where the derivation runs
 
 - *At load, in the engine (recommended):* one source of truth; a plugin's or a player's override character is
   served the same way; the golden per character is the checked-in record of the result.
 - *A tool that writes the links into each file, checked in:* the links can be read in the file itself, but they go
   stale with every library change, and a plugin author must run the tool.
 
-### (second) What becomes of the hand-made links
+### O200: What becomes of the hand-made links
 
 - *Keep only what the rules do not give (recommended):* a character's file holds its own lines, its exceptions and
   its refusals; the sixteen files shrink, and the golden proves that nothing was lost.
 - *Keep them all beside the derived ones:* nothing to migrate, but two ways to say the same thing, and the drift §1
   describes stays.
 
-### (third) The cap of 128 linked units a character (O192)
+### O201: The cap of 128 linked units a character (O192)
 
-- *Raise it to 512 for derived links, and keep 128 for links written by hand (recommended):* the cap was set to
-  keep one hand-made file reviewable; a derived set is reviewed through its rules and its golden instead.
-- *Keep 128 and let the deriver drop the furthest paths first:* smaller sets, but a widely travelled character
-  silently loses rumours as the library grows.
+The Engine session confirms that 128 guards nothing in the engine's structure: it is one check at load. The prompt
+is guarded elsewhere and unchanged (block 7 shows at most four standing lines and three by topic, and at an equal
+score a character's own line wins). O192's reason was review: every link was a line someone had read for that
+character. With a deriver, what is reviewed is the rule and the golden.
+
+- *Keep 128 for links written by hand; bound derived links at 512 a character; and add a lint that reports how
+  many units are open at once at each fixture state (recommended):* the hand-made part stays small enough to read,
+  and the count that the turn's selection really sees is watched.
+- *Keep 128 for everything and let the deriver drop the furthest paths first:* smaller sets, but a widely
+  travelled character silently loses rumours as the library grows.
 
 ## 7. Decided
 
