@@ -2506,6 +2506,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     In game, a mouse holder's starting cursor is read after its confinement, and an older grant's note can no longer
     overwrite a newer one's. No protocol or ABI change (1.26, 1.14). For EldenNet: nothing to change; the next spikes
     repack takes 0.2.124's test build, whose checks are stricter.
+- dp The local server with one tab measured, and the browser view's fourth security review (GraceUI 0.2.125) [done]
+  - refs: GraceUI:D347, GraceUI:D348
+  - gives: GraceUI's D347 (tests only): a DOM test serves through the real grace-serve with one tab on a live page at
+    20 times the demo's pace; the whole process took 10 to 20 ms of processor time in 10 s (0.1 to 0.2% of one core,
+    against §8's 1%). D348 (eldennet-changes §152; PR 273, merged at 9e94ec3): a review of everything browser-facing
+    since 0.2.96 found nothing high or medium and two low findings, both fixed. The server and the host read
+    graceui.toml's names by one rule, so a list one refuses the other refuses too; the log file and the Log page leave
+    out a line that seems to name an address other than loopback's, an e-mail address, a SteamID or a key, as one that
+    names a path, and four numbers joined by dots count as an address unless "v" or "version" stands before them. No
+    protocol or ABI change (1.26, 1.14). For EldenNet: nothing to change; its log lines hold none of those shapes
+    (WHY§972), and its launcher only reads the list the release tool writes. The next spikes repack takes 0.2.125's
+    test build, whose report scan also finds an IPv4 address before a full stop.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard

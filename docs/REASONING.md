@@ -13658,6 +13658,10 @@ WHY§883, WHY§885, S11.2.de
 - `view.fov` stays a lead: its range holds, but nothing has yet given its meaning, or told whether it is vertical
   (WHY§812). Lodestar checks round 26's 39 changes against the run's spans (the ride, the look); if they say nothing,
   S1 settles it with a label over a head. WHY§812's reading holds for the axes and the position.
+- Later (2026-12-05): Grace confirms the aspect from EldenNet's own surface: the surfaces' answer and every
+  on_present frame carry the back buffer's display_width and display_height. en-overlay already projects with the
+  display's aspect, taken from that answer and the display events, and with the feed's only without a display
+  (WHY§812; barks.cpp's aspect_of).
 
 ### 961. The open kinds' 0x20 is named `line` and 0x80000 `held`: `notice` and `fade` were too narrow
 
@@ -13828,6 +13832,10 @@ WHY§883, WHY§885, S11.2.de
   opts in to none). Fixed words and numbers alone, so nothing personal reaches GraceUI's file or its Log page (PV3);
   EldenNet's own log keeps its fuller lines. The talk hotkey's line goes past the roadmap's list: it is the view's
   case, and the one a player meets.
+- Later (2026-12-05): GraceUI 0.2.125 (D348) leaves out of its log file and Log page a line that seems to name an
+  address other than loopback's, an e-mail address, a SteamID or a key; four numbers joined by dots count as an
+  address unless "v" or "version" stands before them. None of these lines holds such a shape; a later line that names
+  a game build writes it "v2.7.2.0", never bare (Grace's note; roadmap S11.2.dp).
 
 ### 973. A knowledge file drafted before its profile is linted in a scratch copy; with no stage track it holds links
 
