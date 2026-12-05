@@ -206,6 +206,42 @@
 #   the main player, no character of another type stood among them. They are likely not in the near list at all.
 #   The search for where they are listed read the manager's first 4 KiB and 48 objects behind it and found
 #   nothing; the manager's known fields lie far beyond that (0x10EF8 to 0x1F1E8).
+# - the twenty-sixth read-only round (2026-12-05; one run of the sets' plan, fifteen marks of fifteen). The camera
+#   through this file: the reader read it in 366 frames. The sixteen fractions kept their shape in all of them
+#   (three unit axes at right angles, the first cross the second the third); the position lay 2 to 20 m from the
+#   main player in 353; the third axis pointed at the main player in 357 and away in 2; the second pointed up in
+#   363. In the turn's span the third axis's heading grew in 12 looks of 14, never shrank, and went once round;
+#   in the look's span its height rose, fell and swung by half; in the walk's span the main player moved in 5
+#   looks and the position moved with it in 5. The fraction at 0x50 lay between 0.2 and 2.5 in all 366 and
+#   changed 39 times; the one at 0x54 was never between 1 and 4, so it is not the picture's width over its
+#   height. Whether this confirms camera.view and view.matrix is Engine's to rule (WHY§614 asks for a second
+#   reading in the same run; here it is the main player's position, read on another path, and the twenty-fifth
+#   round's search by shape): they stay leads until then.
+#   The ride state took two values in the reader's 392 looks, nothing on foot (319) and one on the horse (68), and
+#   in 5 looks after the main player's death a number of nine digits: the object was going away. A reader of the
+#   ride state takes anything but nothing and one as not known.
+#   The open kinds through two talks with one NPC: 0x20 alone from each talk's start for some fifteen seconds
+#   (the spoken line), then 0x80004 for ten to sixteen (by the look of it the NPC's own list, as at a grace's
+#   seat: 0x80004 stood for seven seconds while the tester sat at one), and 0x20 again straight from it for the
+#   second talk. So 0x20 marks a line being spoken, and 0x80000 is more than a fade. At the invader's arrival
+#   0x20 did not show this time. Before each of the two travels the map's 0x100 stood for four to six seconds,
+#   with 0x4 for its prompt near the end; and at the first load from the title screen 0x104 and then 0x100 stood
+#   for a second and a half, so something of the map's kind is up there too (the twenty-fifth round read nothing
+#   there). In the menus' object the scan's talking pattern fitted the
+#   open kinds' bit 5 as a whole field, and beside it a whole field at 0x90 that read nothing outside the talks
+#   and one number, not a small one, in both: a lead for who is spoken to.
+#   The set of players (behind 0x10EF8): the main player stood at its start in every look; no spirit and no
+#   invader stood in its first 1 KiB as a character (one entry in all the spans with either). Other objects stood
+#   at 0xC0, 0xC8 and 0xE8 of it between two loading screens and after the death; they do not read as characters.
+#   The near list again held one type only. So neither the near list nor this set tells a spirit or an invader.
+#   The scan of the manager's whole object: with the spirit there, against three copies without it, two whole
+#   fields fitted near the sets' pointers, at 0x10FC8 (a small number with the spirit, another without) and at
+#   0x10FE0 (a small number with it, one bit apart without), one at 0x1E51C, and the first halves of 111 records
+#   of 16 bytes at 0x12F58 and of 111 more at 0x18D28. The tester could summon only away from the grace (a short
+#   ride), so place and spirit are not told apart by this run: leads, no more. The invader's copy came after a
+#   loading screen, in another area: 10,853 bits fitted, records of 16 bytes from 0x11000 on among them, which is
+#   the place's doing; of fifteen whole fields the report kept one, at 0xC, the list of fits having been cut at
+#   4,096 from its end (a fault of the round: whole fields should have been kept first).
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -480,7 +516,9 @@ fov = { off = 0x50, ty = "f32", group = "camera" }
 # field), map 0x100, grace 0x1000 (a grace's own menu), system 0x8000 (the main menu's system page), fade 0x80000,
 # page 0x1 (a page of the main menu is up: seen on the Equipment page). notice 0x20 is a LEAD (WHY§918): seen
 # alone for some eight seconds as an NPC invader arrived, by the tester's guess the warning across the screen; it
-# takes no input. A bit this table does not name is told by its number.
+# takes no input. A bit this table does not name is told by its number. The twenty-sixth round saw 0x20 alone
+# through both talks with an NPC while the line was spoken, and not at an invader's arrival; and 0x80000 with
+# 0x4 after each spoken line and at a grace's seat. The names notice and fade are due a second look (Engine's).
 [bits.open_kinds.values]
 1 = "page"
 4 = "modal"
