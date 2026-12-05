@@ -61,3 +61,16 @@ content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
 text    = "Great stone tombs walk the land on legs of their own, tolling a bell as they go."
+
+# B14: the winds that lift a rider. Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.things.wayside.updraughts"
+when    = ["true"]
+spoiler = 0
+topics  = ["updraught", "updraft", "rising wind", "wind from the ground", "spirit spring", "up the cliff"]
+see     = ["lore.beasts.spirit_beasts.spirits"]
+src     = ["lore-note:things.wayside.updraughts"]
+content = "base"
+drafted = "assisted"
+review  = "B14-arts-and-signs"
+text    = "Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff."

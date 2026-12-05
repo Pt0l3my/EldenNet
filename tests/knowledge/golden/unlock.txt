@@ -500,6 +500,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -630,6 +632,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
@@ -775,6 +779,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -905,6 +911,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
@@ -1050,6 +1058,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -1180,6 +1190,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
@@ -1325,6 +1337,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -1455,6 +1469,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
@@ -1598,6 +1614,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -1728,6 +1746,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
@@ -1873,6 +1893,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -2003,6 +2025,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
@@ -2148,6 +2172,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -2278,6 +2304,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
@@ -2419,6 +2447,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -2537,6 +2567,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
@@ -2680,6 +2712,8 @@ known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic rumour s0 text lore.places.limgrave.east_woods
@@ -2810,6 +2844,8 @@ known topic rumour s0 text lore.things.wayside.waygates
     away.
 known topic rumour s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic rumour s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.ring_and_runes.ring
