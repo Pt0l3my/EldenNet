@@ -1,5 +1,8 @@
 # Research note and draft: D's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/d.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/d.toml`. A draft kept here until a profile exists for him (the Engine session's). Rests on the
 primer's `questlines.d`. Ids are `lore-note:npcs.d.<section>`. His twin, who later wears the same armour and name, is
 another mind: a second persona if the game gives it a row of its own (the Engine session's rule, as for Yura).

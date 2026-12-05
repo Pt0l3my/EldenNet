@@ -1,5 +1,8 @@
 # Research note and draft: Sellen's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/sellen.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/sellen.toml`. A draft kept here until a profile exists for her (the Engine session's). Rests on the
 primer's `questlines.sellen`. Ids are `lore-note:npcs.sellen.<section>`. What the teacher in the cellar is, and where
 the rest of her lies, is a reveal of her last steps.
@@ -75,8 +78,8 @@ link      = ["lore.powers.sorcery.glintstone", "lore.powers.moon_and_stars.stars
              "lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
              "lore.places.liurnia.lake_country#road", "lore.places.liurnia.lake_country#cliff_path",
              "lore.customs.roads.night_roads#cellars", "lore.powers.grace.tarnished#base",
-             "lore.history.shattering.war#base", "lore.powers.sorcery.teachers", "lore.places.raya_lucaria.approaches",
-             "lore.things.keys_and_tokens.academy_key#base"]
+             "lore.history.shattering.war#base", "lore.powers.sorcery.teachers",
+             "lore.places.liurnia.academy_ways#base", "lore.places.liurnia.academy_ways#key"]
 
 # Heard from below the road, and of a rival school.
 [[segment]]

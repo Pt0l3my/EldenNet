@@ -134,3 +134,12 @@ The job packs (C11, C14) are byte-identical to P3's. Native: 56 of 56. MinGW and
 each; clang-cl: no warning. Release lint: 98 entries, 16 NPC files, 9 states, no error, warning or report. The
 fifteen drafts (the second nine and the lake's six) lint clean as real files against stand-in profiles (31 NPC
 files).
+
+## Later (O198, 2026-12-05)
+
+The owner answered the question above: "go with b". The place entries of this batch now open on `runes >= 1` or on
+`region('liurnia')`. So that they open in the same way, four of its units were filed with the place they are seen
+from, texts unchanged: the lobsters are `lore.places.liurnia.shallows#lobsters`, the soldiers
+`lore.places.liurnia.highways#soldiers`, and the academy's approaches and key are one entry,
+`lore.places.liurnia.academy_ways` (`#key`, `#key_where`). Seven entries of this batch remain, with the same sixteen
+units; a hundred entries in sixty-four files. The old war stays behind progress alone.

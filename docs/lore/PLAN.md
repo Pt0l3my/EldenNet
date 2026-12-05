@@ -1056,3 +1056,58 @@ The Engine session merged P3 with its eleven rewordings, B16 and B17, accepted t
 
 **Next:** the criterion on the region entries when the parse rule lands; the second nine's profiles; O197 with the
 owner.
+
+## 44. O198 built: a place opens where the Tarnished stands (2026-12-05)
+
+The Engine session asked Lore to build O198's rule on `feat/lore`, so that the rule, the criterion and the goldens
+land as one piece.
+
+**The rule.** In the library, `region('<key>')` is read only in an entry filed under `places/<key>`, and only for
+that same key; anywhere else in the library it is refused as before. The key is checked where the library is
+loaded, which already knows the regions. A new KN5 check refuses the criterion on library ground of spoiler 2 or
+more: it opens level 1 at most.
+
+**The content.** The level-1 `places` entries whose key is a region now read `["runes >= 1", "region('<key>')"]`:
+all of `places.liurnia` and `places.caelid` from B11, B16 and B17, the plateau, the heights, the mountain, the
+capital, the rivers under the ground, and the stitched part of the castle. Lines that belong to a region but sat
+elsewhere moved under its place entries, so that they open the same way:
+
+| Was | Now |
+| --- | --- |
+| `beasts.shore_and_marsh.lobsters` | `places.liurnia.shallows#lobsters` |
+| `peoples.soldiery.lake_garrisons` | `places.liurnia.highways#soldiers` |
+| `places.raya_lucaria.approaches`, `things.keys_and_tokens.academy_key` | `places.liurnia.academy_ways` (`#key`, `#key_where`) |
+| `peoples.soldiery.redmanes` | `places.caelid.redmane_castle#host` |
+
+Regions match by key alone, so the ways to the academy as seen from the lake are filed under the lake country,
+not under the academy. The lake's wars, its queen and the moon stay behind progress alone: they are history and
+figures, not ground. The library is a hundred entries in sixty-four files.
+
+**The tests.** A fixture flag state may now name a `region` (a key of `regions.toml`); `lake_no_rune` is the tenth
+state: in Liurnia with no Great Rune. Each character's golden gains its section, and shows the lake's ground open
+there for those who link it. The C11 and C14 job packs are byte for byte P3's. The drafts under
+`docs/authoring/lore/npcs/` and the starting lists (README §4.1, tracks §8) point at the new ids.
+
+**A gap, told to the Engine session.** The running engine does not yet put the Tarnished's region into the flag
+state, so in play `region()` reads unknown and stays shut: O198 takes effect in the game once the place group
+feeds it. Fixtures and goldens already exercise it.
+
+**Next:** the owner's new direction (2026-12-05): what a character knows is to be built by rule from its profile
+(home, faction, people, quests, ties) instead of link by link. A deriver is prototyped and measured against the
+sixteen hand-made files first; then a proposal, with the design choices for the owner.
+
+## 45. The second nine reviewed and landed; proposal 0009 (2026-12-05)
+
+**P5** (`docs/lore/reviews/P5-the-second-nine.md`): the Engine session drafted the second nine's profiles from the
+notes (Melina, the witch at the church, D, Sellen, Fia, Hewg, Enia, Gideon Ofnir, the scribe). Read field by field:
+seven pass as written, and two take one rewording each (a stir of Fia's that leaned towards her hidden cause; a
+second `seeks` of Gideon Ofnir's that no note holds). Their nine knowledge files landed from the drafts, links
+alone, each with its golden: twenty-five NPC files, and the release lint's nine KN9 reports are gone.
+
+**Proposal 0009** (`docs/proposals/0009-derived-knowledge.md`): the owner's direction that knowledge be built from
+what a character is. A prototype's rules give back 97% of the 519 hand links and two to three times as much beside
+them. Three questions are with the owner: where the derivation runs, what becomes of the hand links, and the cap
+of 128 linked units. Until they are decided the hand method stands, as the nine above show.
+
+**Next:** the owner's answers on 0009, then its two slices; the lake's six and the rot country's two when their
+profiles are drafted.

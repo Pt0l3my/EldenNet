@@ -1,5 +1,8 @@
 # Research note and draft: Melina's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/melina.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/melina.toml`. A draft kept here until a profile exists for her (the Engine session's). Rests on the
 primer's `questlines.melina`. Ids are `lore-note:npcs.melina.<section>`. She is the Tarnished's own companion on the
 road, met at grace and nowhere else, and what she is and what she means to do are kept to the journey's last steps.

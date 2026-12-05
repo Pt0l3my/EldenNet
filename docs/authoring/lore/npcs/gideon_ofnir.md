@@ -1,5 +1,8 @@
 # Research note and draft: Gideon Ofnir's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/gideon_ofnir.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/gideon_ofnir.toml`. A draft kept here until a profile exists for him (the Engine session's). Rests
 on the primer's `questlines.gideon_ofnir`. Ids are `lore-note:npcs.gideon_ofnir.<section>`. He knows more than any file
 of ours can hold at these levels: the draft links the general ground and leaves his deeper knowledge to his stages, each

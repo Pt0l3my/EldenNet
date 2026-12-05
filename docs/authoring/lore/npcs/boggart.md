@@ -70,8 +70,8 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
              "lore.places.liurnia.shallows#base", "lore.places.liurnia.shallows#gate_town",
-             "lore.beasts.shore_and_marsh.shallows#base", "lore.beasts.shore_and_marsh.lobsters",
-             "lore.places.liurnia.highways#base", "lore.peoples.soldiery.lake_garrisons"]
+             "lore.beasts.shore_and_marsh.shallows#base", "lore.places.liurnia.shallows#lobsters",
+             "lore.places.liurnia.highways#base", "lore.places.liurnia.highways#soldiers"]
 
 # How a man lives now.
 [[segment]]
@@ -88,7 +88,7 @@ id        = "heard"
 when      = ["true"]
 certainty = "rumour"
 priority  = 40
-link      = ["lore.powers.grace.tarnished#hunters", "lore.things.keys_and_tokens.academy_key#where",
+link      = ["lore.powers.grace.tarnished#hunters", "lore.places.liurnia.academy_ways#key_where",
              "lore.places.liurnia.jarburg", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
              "lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lord",
              "lore.figures.golden_lineage.godrick#lord"]

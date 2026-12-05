@@ -28,6 +28,8 @@ search words only.
 - **Lexicon:** Roundtable, Hold (a map name: O191).
 
 ### academy_key: the key to the academy (B16)
+**Moved (O198, 2026-12-05).** Now `lore.places.liurnia.academy_ways#key` and `#key_where`, filed with the lake country, where
+the key is spoken of. The claims and what holds them are unchanged.
 - **Held to be so:**
   - [GK s1] The academy's key is a piece of glintstone that answers to the seal on its gates.
   - [GK s1, told as hearsay; F ER04§2.2 s1 holds that a scholar by the lake asks for a spare one] One is said to

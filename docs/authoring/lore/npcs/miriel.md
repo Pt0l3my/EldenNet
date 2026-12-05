@@ -94,7 +94,7 @@ id        = "heard"
 when      = ["true"]
 certainty = "rumour"
 priority  = 40
-link      = ["lore.places.liurnia.highways#base", "lore.peoples.soldiery.lake_garrisons", "lore.places.liurnia.manor",
+link      = ["lore.places.liurnia.highways#base", "lore.places.liurnia.highways#soldiers", "lore.places.liurnia.manor",
              "lore.places.liurnia.lift", "lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lord",
              "lore.figures.golden_lineage.godrick#lord"]
 ```

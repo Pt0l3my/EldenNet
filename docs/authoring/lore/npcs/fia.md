@@ -1,5 +1,8 @@
 # Research note and draft: Fia's knowledge file
 
+**Landed 2026-12-05 (P5):** the file is `content/eldenring/knowledge/npcs/fia.toml`, reviewed on
+`docs/lore/reviews/P5-the-second-nine.md`. This note stays as its research note; the draft below is as it landed.
+
 For `knowledge/npcs/fia.toml`. A draft kept here until a profile exists for her (the Engine session's). Rests on the
 primer's `questlines.fia`. Ids are `lore-note:npcs.fia.<section>`. Whom she truly serves is hidden at the first meeting,
 and the library's lines of those who live in death are not hers to link: a stranger's account of her own cause.
