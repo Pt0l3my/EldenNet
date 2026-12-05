@@ -422,8 +422,10 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
   std::string out =
       "# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as\n"
       "# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120\n"
-      "# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.\n"
-      "# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is\n"
+      "# columns. A character's first section is the state at which the fewest units are open, in full; each other\n"
+      "# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.\n"
+      "# Made by `eldennet-engine golden update --unlock`; read it, never edit it.\n"
+      "# A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is\n"
       "# shut for a stranger, and shown here as it stands when every memory term reads in its favour.\n";
   // The text under its unit, folded at spaces so no line passes 120 columns (a word longer than a line stands alone).
   const auto fold = [&out](std::string_view text) {
@@ -440,32 +442,63 @@ std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
       text.remove_prefix(std::min(cut + 1, text.size()));
     }
   };
+  struct Row {
+    std::string line, text;
+    bool operator==(const Row&) const = default;
+  };
   for (const NpcKnowledge& n : k.knowledge_files().npcs) {
     const auto subject = k.subject(n.npc);
     if (!subject) continue;
     if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
-    for (const LintState& s : states) {
-      out += "\n== " + n.npc + " @ " + s.name + "\n";
+    std::vector<std::vector<Row>> open(states.size());
+    for (std::size_t si = 0; si < states.size(); ++si) {
+      const LintState& s = states[si];
       const WorldView view = k.derive(s.state);
       const auto row = [](const OpenUnit& u) {
         return std::string(to_string(u.block)) + " " + (u.block == UnitBlock::Known ? to_string(u.mode) : "-") + " " +
                (u.certainty ? to_string(*u.certainty) : "-") + " s" + std::to_string(u.spoiler) + " " +
-               (u.version < 0 ? std::string("text") : "v" + std::to_string(u.version)) + " " + u.id + "\n";
+               (u.version < 0 ? std::string("text") : "v" + std::to_string(u.version)) + " " + u.id;
       };
       // A stranger's reading first, then what only a memory opens or gives another version of.
       const std::vector<OpenUnit> stranger = k.open_units(*subject, s.state, view);
-      for (const OpenUnit& u : stranger) {
-        out += row(u);
-        fold(u.text);
-      }
+      for (const OpenUnit& u : stranger) open[si].push_back(Row{row(u), u.text});
       for (const OpenUnit& u : k.open_units(*subject, s.state, view, {}, kRecallFavour)) {
         const bool same = std::any_of(stranger.begin(), stranger.end(), [&](const OpenUnit& o) {
           return o.id == u.id && o.version == u.version && o.text == u.text && o.certainty == u.certainty;
         });
-        if (same) continue;
-        out += "~ " + row(u);
-        fold(u.text);
+        if (!same) open[si].push_back(Row{"~ " + row(u), u.text});
       }
+    }
+    // The state at which the fewest are open (the first of equals) stands in full; the others against it, so that a
+    // character's file holds each line once for each state that changes it, not once for every state.
+    std::size_t base = 0;
+    for (std::size_t si = 1; si < states.size(); ++si) {
+      if (open[si].size() < open[base].size()) base = si;
+    }
+    const auto has = [](const std::vector<Row>& rows, const Row& r) { return std::find(rows.begin(), rows.end(), r) != rows.end(); };
+    const auto section = [&](std::size_t si) {
+      out += "\n== " + n.npc + " @ " + states[si].name + "\n";
+      if (si == base) {
+        for (const Row& r : open[si]) {
+          out += r.line + "\n";
+          fold(r.text);
+        }
+        return;
+      }
+      out += "= as @ " + states[base].name + "\n";
+      for (const Row& r : open[base]) {
+        if (!has(open[si], r)) out += "- " + r.line + "\n";
+      }
+      for (const Row& r : open[si]) {
+        if (has(open[base], r)) continue;
+        out += "+ " + r.line + "\n";
+        fold(r.text);
+      }
+    };
+    if (states.empty()) continue;
+    section(base);
+    for (std::size_t si = 0; si < states.size(); ++si) {
+      if (si != base) section(si);
     }
   }
   return out;

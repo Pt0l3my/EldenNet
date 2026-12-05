@@ -361,9 +361,19 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
   CHECK(golden == unlock_golden(*k, states));  // the files together are the one golden, section for section
   // The pilot's two lines open where the news has reached him, and nowhere else: at `fresh` he has only what block 7
   // always gives him.
+  // `fresh` is the state at which he holds the fewest, so it stands in full and the others against it.
+  const auto section = [&](const std::string& head) {
+    const auto from = golden.find("== " + head + "\n");
+    REQUIRE_MESSAGE(from != std::string::npos, head);
+    const auto to = golden.find("\n== ", from + 1);
+    return golden.substr(from, to == std::string::npos ? std::string::npos : to - from);
+  };
   CHECK(golden.find("== kale @ fresh\nknown always fact s0 text trade\n") != std::string::npos);
-  CHECK(golden.find("== kale @ after_godrick\nnews - rumour s1 text castle\n") != std::string::npos);
-  CHECK(golden.find("== kale @ after_radahn\nnews - fact s1 text star\n") != std::string::npos);
+  CHECK(section("kale @ fresh").find("news ") == std::string::npos);
+  CHECK(section("kale @ after_godrick").find("= as @ fresh\n") != std::string::npos);
+  CHECK(section("kale @ after_godrick").find("\n+ news - rumour s1 text castle\n") != std::string::npos);
+  CHECK(section("kale @ after_godrick").find("text star\n") == std::string::npos);
+  CHECK(section("kale @ after_radahn").find("\n+ news - fact s1 text star\n") != std::string::npos);
 }
 
 TEST_CASE("The unlock golden: the committed file is what the engine gives, and a changed criterion shows as a diff") {

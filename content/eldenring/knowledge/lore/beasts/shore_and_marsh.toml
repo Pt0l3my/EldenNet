@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.shore_and_marsh.shallows"
-audience = ["kind:lowly", "kind:wild", "kind:folk~rumour"]
+audience = ["home:liurnia", "kind:lowly", "kind:wild", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["crab", "shallows", "wading"]

@@ -120,7 +120,7 @@ def main():
     kale = os.path.join(a.work, "per", "unlock", "kale.txt")
     edit(kale, "known always fact s0 text trade\n", "known always rumour s0 text trade\n")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
-    need(code == 1 and "differs" in out and "- == kale @ after_godrick  known always rumour s0 text trade" in out,
+    need(code == 1 and "differs" in out and "- == kale @ fresh  known always rumour s0 text trade" in out,
          "golden check --unlock, a changed file: exit %d" % code)
     need("== boc @" not in out, "golden check --unlock, a changed file: another character's lines are in the diff")
     with open(per, "a", encoding="utf-8", newline="\n") as f:
@@ -169,7 +169,7 @@ def main():
          "when    = [\"world('castle_fallen')\", \"runes >= 2\"]", "when    = [\"world('queen_fallen')\"]")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, *layers(later), *only, "--golden", golden)
     need(code == 1 and "differs" in out, "golden check --unlock, a changed criterion: exit %d" % code)
-    need("- == test_tollwarden @ after_godrick  known topic rumour s1 text lore.things.test_bridge.gully_ford" in out,
+    need("- == test_tollwarden @ after_godrick  + known topic rumour s1 text lore.things.test_bridge.gully_ford" in out,
          "golden check --unlock: the diff names the unit that closed")
     need("+ == " not in out, "golden check --unlock: the diff adds a line though nothing opened")
     mine = os.path.join(a.work, "unlock.txt")

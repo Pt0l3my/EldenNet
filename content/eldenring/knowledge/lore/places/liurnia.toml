@@ -162,6 +162,7 @@ text    = "The Village of the Albinaurics lies under the cliffs at the south-wes
 
 [[entry]]
 id      = "lore.places.liurnia.jarburg"
+audience = ["home:liurnia~rumour"]    # a hidden village: hearsay even to its own country (sheet P7)
 when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["jarburg", "village of jars", "jar village"]
@@ -195,5 +196,6 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 
   [[entry.part]]
   id      = "key_where"
+  audience = ["home:liurnia~rumour", "home:raya_lucaria~rumour"]    # "is said to lie": hearsay to those who live there
   topics  = ["where a key lies", "islet", "sleeping dragon"]
   text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
