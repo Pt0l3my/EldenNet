@@ -16,3 +16,17 @@ content = "base"
 drafted = "assisted"
 review  = "B11-the-lands-further-on"
 text    = "The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the academy's key."
+
+# B16 (the lake country from within): how the academy's rock is reached, reviewed by Lore as the owner delegated
+# (O194). It waits until the journey is under way (one Great Rune held).
+[[entry]]
+id      = "lore.places.raya_lucaria.approaches"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["bridge to the academy", "south gate", "east gate", "way into the academy"]
+see     = ["lore.places.raya_lucaria.academy", "lore.things.keys_and_tokens.academy_key"]
+src     = ["lore-note:places.raya_lucaria.approaches"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate."

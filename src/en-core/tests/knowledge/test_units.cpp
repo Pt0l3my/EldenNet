@@ -178,16 +178,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2 to B15: eighty-eight entries in sixty-three files, by path; each drafted with help, none above spoiler 1, and
+  // B2 to B16: ninety-eight entries in sixty-four files, by path; each drafted with help, none above spoiler 1, and
   // none of them a fixture's. B2's to B5's carry the owner's review by their sheets' names (PL12): B4's six and B5's
   // five by their own, the seven whose texts N1 reworded with the map's names (O191) by N1's, and of B2's nine and
   // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six, B8's seven, B9's six and
   // B10's seven (the figures, and the battle in the east beside B4's war), B11's eight (the lands further on, two
   // of them beside B5's lake country), B12's five (the feared, and the castle within), B13's ten (things by the
   // wayside, the scarabs among them beside B7's vermin) and B14's three (the arts of battle beside B8's smithing,
-  // the winds that lift a rider beside B13's wayside, the gold signs) and B15's three (the teachers beside B6's
-  // sorcery, the drowned village beside B2's grassland, what the fallen leave beside B13's keys) carry Lore's, as
-  // the owner delegated the review of descriptions on 2026-12-04 (O194), by their sheets' names.
+  // the winds that lift a rider beside B13's wayside, the gold signs), B15's three (the teachers beside B6's
+  // sorcery, the drowned village beside B2's grassland, what the fallen leave beside B13's keys) and B16's ten (the
+  // lake country from within: five beside B5's lake country, the academy's approaches and its key, the lake's
+  // soldiers and lobsters, and the old war in a file of its own) carry Lore's, as the owner delegated the review of
+  // descriptions on 2026-12-04 (O194), by their sheets' names.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
@@ -212,12 +214,20 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.things.wayside.updraughts";
     const bool b15 = e.id == "lore.powers.sorcery.teachers" || e.id == "lore.places.limgrave.summonwater" ||
                      e.id == "lore.things.keys_and_tokens.remembrances";
+    const bool b16 = in(".age_of_the_tree.") || e.id == "lore.places.liurnia.shallows" ||
+                     e.id == "lore.places.liurnia.highways" || e.id == "lore.places.liurnia.church_of_vows" ||
+                     e.id == "lore.places.liurnia.albinauric_village" || e.id == "lore.places.liurnia.jarburg" ||
+                     e.id == "lore.places.raya_lucaria.approaches" ||
+                     e.id == "lore.things.keys_and_tokens.academy_key" ||
+                     e.id == "lore.beasts.shore_and_marsh.lobsters" ||
+                     e.id == "lore.peoples.soldiery.lake_garrisons";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
                     in(".misbegotten.") || in(".shattering.");
     const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
-    const char* sheet = b15  ? "B15-teachers-and-tokens"
+    const char* sheet = b16  ? "B16-the-lake-country-from-within"
+                        : b15 ? "B15-teachers-and-tokens"
                         : b14 ? "B14-arts-and-signs"
                         : b13 ? "B13-things-by-the-wayside"
                         : b12 ? "B12-the-feared"
@@ -243,6 +253,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   CHECK(ids == std::vector<std::string>{
                    "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
                    "lore.beasts.grazers.herds", "lore.beasts.shore_and_marsh.shallows",
+                   "lore.beasts.shore_and_marsh.lobsters",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites",
@@ -252,6 +263,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.carian.rennala", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.redmane.radahn",
+                   "lore.history.age_of_the_tree.lake_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.clergy.fire_monks",
                    "lore.peoples.clergy.perfumers",
@@ -260,6 +272,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering", "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
+                   "lore.peoples.soldiery.lake_garrisons",
                    "lore.peoples.sorcerers.academy_folk", "lore.places.altus.plateau",
                    "lore.places.caelid.rot_country", "lore.places.dragonbarrow.heights",
                    "lore.places.gelmir.mountain", "lore.places.leyndell.capital",
@@ -267,7 +280,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
                    "lore.places.limgrave.summonwater",
                    "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
-                   "lore.places.raya_lucaria.academy", "lore.places.roundtable.hold", "lore.places.stormhill.hill",
+                   "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
+                   "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
+                   "lore.places.liurnia.jarburg",
+                   "lore.places.raya_lucaria.academy", "lore.places.raya_lucaria.approaches",
+                   "lore.places.roundtable.hold", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.weeping_peninsula.headland", "lore.powers.crucible.knights",
                    "lore.powers.dragons.communion",
@@ -279,7 +296,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.crafts.smithing",
                    "lore.things.crafts.battle_arts",
                    "lore.things.flasks.tears", "lore.things.keys_and_tokens.imp_seals",
-                   "lore.things.keys_and_tokens.remembrances",
+                   "lore.things.keys_and_tokens.remembrances", "lore.things.keys_and_tokens.academy_key",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
