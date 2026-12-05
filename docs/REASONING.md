@@ -1044,6 +1044,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1019 | 2026-12-05 | The twenty-four tried as derived on the third slice's rules: no line lost, 74 certainties moved by rule, 755 open lines become 3,403 | FACT | #lore #knowledge #0009 |
 | 1020 | 2026-12-05 | A persona's [belongs] lives in its persona file and reaches the deriver through its knowledge file, made for it when absent | DECIDED | #knowledge #0009 #engine |
 | 1021 | 2026-12-05 | The character-profile design's six follow-ups, checked against what is built: four settled, one harmless, one moved to the sightings list | DECIDED | #profiles #roadmap #engine |
+| 1022 | 2026-12-05 | The roadmap audited against O54 to O202 and what is built: 57 findings applied, 12 left to the owner or others | FACT | #roadmap #audit |
+| 1023 | 2026-12-05 | The pick's weights: only what the moment is about brings neighbours, or a crowded place fills every turn | METHOD | #knowledge #pick #lore |
+| 1024 | 2026-12-05 | A point for the speaker's own profile was tried and dropped: it lifted outsiders' lines over the speaker's own | FACT | #knowledge #pick #lore |
+| 1025 | 2026-12-05 | A line shown last turn no longer chooses itself: with room for ten it would have stayed for good | FACT | #knowledge #pick #lore |
+| 1026 | 2026-12-05 | The pick on the pilot's packs: C11 0 of 40 moved, C14 1 of 46; block 7's 280 tokens now bound the lines | FACT | #knowledge #pick #lore #c11 #c14 |
+| 1027 | 2026-12-05 | The since-line's items reach the pick: C14 7 of 46 prompts gain a line, C11 none | FACT | #knowledge #pick #engine #c11 #c14 |
 
 ## Entries
 
@@ -14477,3 +14483,62 @@ WHY§883, WHY§885, S11.2.de
   `base` card when unset (NPC §4.5). It is also the one reply length a player's layer may set on it.
 - (f) Pool keys: NPC §9.5 gives `character:{id}@{profile_hash}/{gates}/{trigger}/{ctx}`. Only the player's own
   characters (`mine:`) have no key yet, so that goes with (b) to S15.1.c.
+
+### 1022. The roadmap audited against O54 to O202 and what is built: 57 findings applied, 12 left to the owner or others
+`2026-12-05` · FACT · `#roadmap` `#audit` · refs: docs/ROADMAP.md, O163, O194, O140, O101, G15, WHY§1021
+- The first whole audit since mid-November, by one read-only reader over every part not done; each finding checked
+  against a decision, a reasoning entry, a commit or code before it was applied. S7.3 was settled the same day apart.
+- Statuses: stale `[planned]` and `[done]` removed from the stage headings S6, S8 and S9 to S14, so each takes its
+  parts' status; about 28 parts corrected. `[waiting]` kept only where the owner alone can act (S8.1.h's run 3);
+  parts waiting on a package of ours or on testers became planned (S10.1.c, S11.1.a, S13.1.a to c, S14.1.d, S16.1.a).
+- Done or merged: S10.2.d done; S13.2.f and g merged into S14.2.b and c by O163 (a), with S14.2.a's needs fixed.
+- Rewordings: F10 pages where the menu is GraceUI's on F5 (G15); the task's cost where the reader runs on our own
+  thread (O101); X1 run and scored (S11.1.c); the live sets on the owner's models through Jobrunner (O140); the
+  pilot's review Lore's since O194's restatement (S11.3.c, S14.1.b); titles narrowed where v0.2 built half of a part
+  (S13.3.b, S15.1.c, S15.2.a).
+- Left unsure, for the owner or another session: whether NanoGPT's timings (run 3) are still wanted; S7.7.b;
+  whether CI workflows are still the plan, as neither repository has one; DP36 after O101 to O106; S9.1.a's route
+  now that drafts come by hand from Lore's notes; whether "six personas" in S14.4.a means six or all shipped.
+
+### 1023. The pick's weights: only what the moment is about brings neighbours, or a crowded place fills every turn
+`2026-12-05` · METHOD · `#knowledge` `#pick` `#lore` · refs: proposal 0010 §2.4, tests/knowledge/golden/pick.txt, feat/lore 228b453
+- Drafted by Lore. The weights as built: talk 4 and 2 per term; the prompting event 4; an affair newly learned 3; a
+  recent event 2; a named one near 2; a neighbour 2; the region 1; shown last turn 1, for the order alone. A line is
+  chosen at 2 points without the talk.
+- Only what the moment is about (the talk, the prompting event and what was newly learned, at 4) brings neighbours.
+- Tried first with neighbours from any line at 4: at the hold, four named ones near put the hold's lines at 9 and
+  pulled the Fingers' and the Tarnished's lines into every turn there, whatever was said (the golden's
+  `gideon_in_the_hold`).
+
+### 1024. A point for the speaker's own profile was tried and dropped: it lifted outsiders' lines over the speaker's own
+`2026-12-05` · FACT · `#knowledge` `#pick` `#lore` · refs: proposal 0010 §2.4, feat/lore 228b453
+- Drafted by Lore. A point for `npc:<speaker>` lifted, in the pilot's first prompt, the library's lines about the
+  road traders over the merchant's own line of his trade, which then fell to block 7's trim.
+- A line about a speaker's people, written from outside, is not more relevant because the speaker is the one talking.
+- The speaker's own road waits for the stage tracks: a `q:` key of its active stage (S14.1.c).
+
+### 1025. A line shown last turn no longer chooses itself: with room for ten it would have stayed for good
+`2026-12-05` · FACT · `#knowledge` `#pick` `#lore` · refs: MEM §5.4, unit_select.cpp, test_pick.cpp, feat/lore 228b453
+- Drafted by Lore. Under MEM §5.4 as it stood, a line shown last turn scored a half by that alone, so it was chosen
+  again, noted again as shown, and chosen again: it stayed as long as a place was free. With three places that was
+  bounded; with room for ten, every line once shown would stay.
+- Now the point orders the chosen and chooses nothing; follow-ups are carried by the two lines before the newest, as
+  before (test "0010: a line shown last turn leads its equals, and stays for nothing else"). MEM §5.4 amended.
+
+### 1026. The pick on the pilot's packs: C11 0 of 40 moved, C14 1 of 46; block 7's 280 tokens now bound the lines
+`2026-12-05` · FACT · `#knowledge` `#pick` `#lore` `#c11` `#c14` · refs: tests/fixtures/prompt/golden/CHANGES.md, feat/lore 228b453
+- Drafted by Lore. With the cue's item alone as newly learned: C11's forty prompts do not move; one of C14's
+  forty-six (c14-kale-f05) gains one line, a neighbour.
+- The three pilot prompt goldens keep their text, with 2, 4 and 1 chosen lines trimmed by block 7's 280 tokens. So
+  for a character with many standing lines the count is bounded by block 7's budget before `knowledge.lines`.
+- Later the same day: with the since-line's items passed, see WHY§1027.
+
+### 1027. The since-line's items reach the pick: C14 7 of 46 prompts gain a line, C11 none
+`2026-12-05` · FACT · `#knowledge` `#pick` `#engine` `#c11` `#c14` · refs: feat/engine 64804bd, 474e850, 5f35aa6, proposal 0010 §2.2
+- Lore's ask (a): the conversation keeps `since_items()`'s result when it builds the since-line, and every turn that
+  shows the line sets `TurnTalk::since`, so its affairs score as newly learned (3) beside the cue's item.
+- Measured by exporting the jobpacks before and after (C11 and C14, invented talk, no model run): C11's forty
+  prompts do not move; seven of C14's forty-six do (g08, g09, g09-last, r08, r10-last, e08, e10-last), all in
+  block 7: six gain a news offer ("You have heard"), and in four the line of what the speaker knows changes.
+- Merged with it: feat/lore 228b453 at 5f35aa6, and a fix to Lore's test_pick.cpp (474e850), whose aggregate missed
+  two members under GCC's -Wmissing-field-initializers. Block 7's 280 tokens are still to be measured again.

@@ -861,18 +861,31 @@ SN04 §9.1 shows that a quest-gated fact must say whether it holds *while* a sta
 ### 5.4 Selection per turn
 
 ```text
-knowledge_lines(P, open units, last3_player, npc_last, shown_last_turn, offers) -> (always[≤4], topic[≤3]):
+knowledge_lines(P, open units, talk, situation, offers) -> (always[≤4], topic[≤ room]):
   always  = open `known` units of mode always, sorted by (priority desc, the file's order), take 4
-  for u in open `known` units of mode topic, and each offer:
-      score(u) = Σ over distinct topic terms t of u:  2 if t ∈ newest player line
-                                                     1 if t ∈ the two player lines before it, or npc_last
-                 + 0.5 if u was shown last turn        # follow-ups like "And where is that?"
-  topic   = those with score > 0, sorted by (score desc, the NPC's own text before the library's and an offer,
-            priority desc, id), take 3
+  keys    = the situation as subject keys, each at the most any source gives it (proposal 0010 §2.4):
+            the prompting event 4, an affair newly learned 3 (the cue's item, the since-line's items),
+            a recent event 2, a named one near 2, the region 1; never the speaker or the Tarnished
+  for u in open `known` units of mode topic with a certainty, and each offer:
+      talk(u)   = Σ over distinct topic terms t of u:  4 if t ∈ newest player line
+                                                      2 if t ∈ the two player lines before it, or npc_last
+      met(u)    = Σ over the keys u's `subjects` (its entry's and its own) share with `keys`
+      beside(u) = 2 if u's entry neighbours one with a unit at 4 or more by the talk, the prompting event and
+                  what was newly learned (its entry's other parts, the entries its `see` names, those naming it)
+      chosen if talk(u) > 0, or met(u) + beside(u) ≥ 2
+      score(u)  = talk(u) + met(u) + beside(u) + 1 if u was shown last turn
+  room    = `knowledge.lines` less the `always` units and the cue's own line
+  topic   = the chosen, sorted by (score desc, the NPC's own text before the library's and an offer,
+            priority desc, id), take room
 ```
 
+Amended on 2026-12-05 for proposal 0010's pick as built (§2.4; WHY§1023 to §1026): the talk's weights doubled
+beside the situation's, the cap of three gone, and the follow-up rule changed. A line shown last turn takes a point
+more among the chosen; it is not chosen for that alone. The two lines before the newest still count, so a follow-up
+keeps its lines for two turns.
+
 - **World topic offers:** known items not shown in block 5b that have `topics` and a line are scored with the same
-  rule, `rank` standing for `priority`, inside the shared cap of 3 (§12.6). The cue's own line takes one of the 3.
+  rule, `rank` standing for `priority`, inside the shared room (§12.6). The cue's own line takes one of the room.
 - **Matching:** NFKC, lowercase, diacritics folded, punctuation as spaces; plural `s`, `es` and `'s` are stripped on
   both sides; multi-word topics match as contiguous phrases. Because a plural's ending is set aside, a short common
   word matches where it should not ("goods" in "Good evening"): topic words are specific, or phrases.
@@ -886,15 +899,18 @@ knowledge_lines(P, open units, last3_player, npc_last, shown_last_turn, offers) 
   line, so the open set does not move within a talk for that reason.
 - Selection is deterministic: the same inputs give the same lines.
 - **How many (proposal 0010 §2.2; WHY§1016):** the setting `knowledge.lines` (4 to 16, 10 by default) counts the
-  whole turn: the `always` units first, then the topic lines in what is left, still at most 3 until proposal 0010's
-  scoring replaces the rule above. A low setting can leave a turn its `always` units alone, never fewer.
+  whole turn: the `always` units first, then the topic lines in what is left. A low setting can leave a turn its
+  `always` units alone, never fewer. Block 7's 280 tokens may trim the chosen first (§5.5): its budget is to be
+  measured again with C11 and C14.
 - **The situation (proposal 0010 §2.3; WHY§1015):** every turn, spoken or one the NPC starts, hands the selection
   its situation in the game's ids: the place row and the region key, the named ones within 20 m of the Tarnished
   (at most 4, the speaker left out), and what the speaker perceived in the last two minutes (at most 4 events of
   augur's perceived kinds, each with its kind, subject, object and place, actors named as the store names them; a
   boss fight begun or ended adds the name id each bar shows, up to 3, and an end its outcome).
   A line prompted by an event (none in v1) carries that event as the situation's `prompt`, never repeated among the
-  recent ones. The rule above does not read the situation; proposal 0010's scoring maps it to subject keys.
+  recent ones. The knowledge model maps it to subject keys with tables of its own (proposal 0010 §2.3); a fight's
+  bosses map to none until S6 verifies their ids, the speaker's own road waits for the stage tracks, and the site
+  for S2.
 
 ### 5.5 Rendering (block 7)
 
