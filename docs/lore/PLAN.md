@@ -1137,3 +1137,34 @@ gain two to three times as many; the comparison of goldens is the migration's ac
 **Next:** the migration's data, to no loss (an audience on each entry, a `[belongs]` for each of the twenty-five,
 parts' own audiences where a part is narrower); `inside`; `explain`; then 0010's references and scoring once its
 question is answered and the engine hands over the situation.
+
+## 47. An audience on every entry; all twenty-four tried as derived (2026-12-05)
+
+**In the content (feat/lore):** each of the hundred entries has a first `audience`, and
+`knowledge/audience.toml` holds twenty-one kinds and the regions' neighbours. It is inert until a file has
+`[belongs]`: lint, goldens and job packs are unchanged. The kit's §4.3 tells an author how to write one.
+
+**The trial** (a scratch copy, nothing committed): the twenty-four characters with links, each given a `[belongs]`
+in place of them. The lint is clean; comparing goldens state by state they lose 19 open lines of some 780, each
+named, and hold 37 to 177 units where a hand had given 11 to 130.
+
+**What the trial shows must be settled before a character is switched:**
+
+- *Home is not always the ground one knows.* A persona's `awareness.home` says whose news it hears. Taken as the
+  ground it knows at first hand, it gives the witch met at the church all of the grassland as fact. `[belongs]`
+  needs its own word for the regions a character knows as its own, defaulting to the home.
+- *Breadth wants review.* A character now holds what its kinds give, including lines its note had left out with a
+  reason ("a link here would point at it"). Each such reason is read again: either it is a hidden loyalty, which
+  an involvement's stage keeps shut, or it was a hand's caution that the unit's own criteria already serve.
+- *Certainty by path* differs from the hand's in places (a resident who held a line as rumour); a part's own
+  audience says so where it matters.
+- *Rumour until a tie opens, then fact,* is not yet possible (a unit is given once); the next slice settles it.
+
+**The picker (0010):** the owner asked that the Engine session double-check how SkyrimNet chooses knowledge
+entries (our note: conditions scripted per NPC, then always-inject plus an embedding match) and that the three of
+us weigh the arrangement; the owner's own distinction is that knowledge ships with its references while memories
+are made in play and need theirs stamped as they are made. Asked of the Engine session; no change until it
+answers.
+
+**Next:** `[belongs]` in the persona schema (the Engine session's) with its word for known ground; `inside`
+texts; `explain`; then the characters switched group by group, each on a review sheet with its golden's diff.
