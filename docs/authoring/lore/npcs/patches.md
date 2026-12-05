@@ -93,3 +93,7 @@ questions when the file lands.
 
 **Later (2026-12-05, B10 and B12).** `heard` gains the castle's lord by name and how the castle's gate is held,
 with the side way round it: a man who lives by knowing ways in and out.
+
+**Landed (2026-12-05, P2).** The file is `content/eldenring/knowledge/npcs/patches.toml`, reviewed on
+`docs/lore/reviews/P2-four-on-the-grassland.md`. The always-line `trade` was cut: it was manner more than knowledge, and
+his persona file's claims say what he is. This note stays as the record of what waits for his stage track.

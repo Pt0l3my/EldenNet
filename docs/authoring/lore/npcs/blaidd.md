@@ -88,3 +88,6 @@ questions when the file lands.
 **Later (2026-12-05, B10 and B11).** `known` gains the academy by name and its sealed gates (the lake country is
 his own); `heard` gains the castle's lord by name. Not the queen of the lake's academy: the library's line of her is
 a stranger's account of his own house, so it is not his to link.
+
+**Landed (2026-12-05, P2).** The file is `content/eldenring/knowledge/npcs/blaidd.toml`, as drafted, reviewed on
+`docs/lore/reviews/P2-four-on-the-grassland.md`. This note stays as the record of what waits for his stage track.
