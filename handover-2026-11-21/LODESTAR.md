@@ -108,9 +108,9 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the search for text between the marks of a talk without subtitles and a longer read (2 KiB) where a copy's
    end cut a run, the spirits by the reader through the layout (`summon_list`, `summon_groups`,
    `summon_count`; read only where asked, guarded and bounded: Engine's two conditions), the subtitles' two
-   states through the layout. The invader is dropped. Built and verified 2026-12-05; the README is with
-   Engine for its read, and six points where the build is not word for word the owner's yes are put to Engine
-   in message 135. Not yet with the owner. When the run comes back: is there a place that reads "on" in the
+   states through the layout. The invader is dropped. Built and verified 2026-12-05. Engine read the README
+   whole and ruled the four points where the build is not word for word the owner's yes as within it, told and
+   not asked again (WHY§1032 to §1034). With the owner for the run since 2026-12-05. When the run comes back: is there a place that reads "on" in the
    two talks without subtitles and "off" in the stands (`follow_candidates`); does a `partner` fit carry a
    kind of id; do the summons' counts and kinds agree with the twenty-seventh round; did a longer read give
    a line's length. Ask the owner in the chat: one spot without walking? the NPC heard in both talks without
