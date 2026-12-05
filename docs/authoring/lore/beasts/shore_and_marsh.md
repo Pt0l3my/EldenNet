@@ -12,3 +12,13 @@ have no primer section. Ids are `lore-note:beasts.shore_and_marsh.<section>`. Ev
 - **Leaves out:** nothing later: these are beasts and no more. The rot-marsh's creatures are `beasts/rot_born`.
 - **Test questions:** none that spoil; the unit must not place a named danger at a named spot.
 - **Lexicon:** none.
+
+### lobsters: the lake's hunters (B16)
+- **Held to be so:**
+  - [GK s1] Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
+- **Who would know it, and from when:** the lake country; level 1 only because it names the lake country's own
+  water (`runes >= 1`).
+- **Versions:** none.
+- **Leaves out:** nothing later. A kind in a country, not a named danger at a named spot.
+- **Test questions:** none that spoil.
+- **Lexicon:** none.

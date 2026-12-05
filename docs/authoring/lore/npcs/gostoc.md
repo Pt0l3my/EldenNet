@@ -20,9 +20,8 @@ told, no pronoun, nothing a later stage reveals.
 - `what_they_are` (21 words): The keeper of the castle's main gate: a humble-spoken, fawning man who offers a stranger
   advice on the safer way in.
 - `allegiance` (16 words): the castle and its lord, by the telling: a lowly servant who only keeps the gate
-- `tags`: `race = "human"`; the faction is the Engine session's to settle: `castle_garrison` is what he claims to be,
-  and fits if a tag only says whose colours a character stands among; if it makes him the soldiers' ally in a fight, or
-  the Tarnished's enemy on sight, it stays empty
+- `tags`: `race = "human"`, `faction = "castle_garrison"`: what he claims at the first meeting, and nothing more (the
+  Engine session, 2026-12-05: tags are code only, v1 has no faction system, and no tag makes anyone an ally or an enemy)
 - What holds them: ER04 §2.2: the gate, the advice, the manner. What he does to the fallen and what he thinks of his
   lord are hidden at the first meeting, so neither is in a field (F1's rule for a hidden loyalty).
 
@@ -105,3 +104,7 @@ link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_
 
 26 library units by these links (23 as fact, 3 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/gostoc.toml`, reviewed on
+`docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
+for the stage track.

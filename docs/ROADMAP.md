@@ -2506,6 +2506,18 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     In game, a mouse holder's starting cursor is read after its confinement, and an older grant's note can no longer
     overwrite a newer one's. No protocol or ABI change (1.26, 1.14). For EldenNet: nothing to change; the next spikes
     repack takes 0.2.124's test build, whose checks are stricter.
+- dp The local server with one tab measured, and the browser view's fourth security review (GraceUI 0.2.125) [done]
+  - refs: GraceUI:D347, GraceUI:D348
+  - gives: GraceUI's D347 (tests only): a DOM test serves through the real grace-serve with one tab on a live page at
+    20 times the demo's pace; the whole process took 10 to 20 ms of processor time in 10 s (0.1 to 0.2% of one core,
+    against §8's 1%). D348 (eldennet-changes §152; PR 273, merged at 9e94ec3): a review of everything browser-facing
+    since 0.2.96 found nothing high or medium and two low findings, both fixed. The server and the host read
+    graceui.toml's names by one rule, so a list one refuses the other refuses too; the log file and the Log page leave
+    out a line that seems to name an address other than loopback's, an e-mail address, a SteamID or a key, as one that
+    names a path, and four numbers joined by dots count as an address unless "v" or "version" stands before them. No
+    protocol or ABI change (1.26, 1.14). For EldenNet: nothing to change; its log lines hold none of those shapes
+    (WHY§972), and its launcher only reads the list the release tool writes. The next spikes repack takes 0.2.125's
+    test build, whose report scan also finds an IPv4 address before a full stop.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3152,7 +3164,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     step 2 as M1 (Kalé's tie lines as news segments, prompts byte-identical), M2 (the seven KB keys as segments, MEM
     5.4's selection, block 7) and M3 (the old fields refused); the library's first notes as B0 (the authoring kit), B1
     (a primer of six research notes) and B2 (the grassland's first entries).
-- b Five more personas, with their news awareness, subjects and test questions; all nine world stages verified or dropped
+- b Five more personas (fourteen drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped
   - refs: O10, O30, MEM§12, O196
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
@@ -3163,7 +3175,25 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     gains the cards' `what_they_are` (public, block 2) and `allegiance` (private, block 3), and code-only `tags` (race,
     faction) in the type catalogue's new `[tags]` words; the Profile tab shows what they are (WHY§952). Lore writes
     the values. Next: Alexander, Blaidd, Patches and Varré in the same way.
+    Drafted the same day (d74d7c9; WHY§964), reviewed by Lore on P2's sheet with its seven rewordings applied, and
+    given their knowledge files (merged at a5d87be; WHY§974): the five drafts are done, unbound until S6 reads their
+    ids. Next: the nine of Lore's part 34 (Yura to Edgar), in the roster's order, with their O193 values verbatim.
+    The nine drafted the same day (fa7ed29; WHY§975), each trimmed by WHY§974's rule, with Lore's O193
+    values verbatim and a title only for Gostoc ("Gatekeeper") and Edgar ("Castellan"): unbound, one base stage each.
+    A later form of one mind is a stage of its file, and a shared talk code binds nothing. The release lint's nine KN9
+    reports wait for their knowledge files. With them, the first five's base stages took NPC §3.6's ids, and Boc's
+    and Alexander's now say the first meeting: Boc hiding by the road, Alexander stuck fast (WHY§976). Next: Lore's
+    review of the nine, and their knowledge files.
+    Reviewed by Lore the same day on P3's sheet; its eleven rewordings are applied, the last three to Boc's and
+    Alexander's base stages, and the nine name the sheet as their review (9dd3ca0; WHY§982). With their knowledge
+    files (P3) every profile has one, sixteen NPC files, and the release lint reports nothing. Next: the second nine
+    of Lore's notes (Melina to Corhyn), in the roster's order, with their O193 values verbatim.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
+  - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
+  - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
+    segments per stage drafted at spoiler 0 and 1, to land in the same change as the stages. S6 is asked for two
+    flags no label holds: Patches's chest opened and his kick given. The first five's base stages already carry NPC
+    §3.6's ids, so each track only adds stages (01205be; WHY§976).
 - d All of spike S6, in game [waiting]
   - refs: O173, WHY§905
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -3284,6 +3314,37 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     128); nothing moves in the job packs; reviewed by Lore under O194 (feat/lore fa25cfa, merged at 57d33fa;
     WHY§973). Nine more knowledge files drafted in docs/authoring/lore/npcs/ with their O193 values (Yura, Roderika,
     Gostoc, Rogier, Nepheli Loux, Kenneth Haight, Bernahl, Irina, Edgar), waiting for their profiles.
+    P2 the same day, four on the grassland: Lore's first knowledge files for Alexander, Blaidd, Patches and Varré,
+    links alone but for one line of Alexander's at spoiler 1 behind the first Great Rune; the unlock golden gains
+    their nine states each, nothing of Kalé's, Boc's or the Lantern-Keeper's moves, and the job packs are
+    byte-identical; seven NPC files, and the release lint reports nothing. Lore read the four persona files field by
+    field on the same sheet; its seven rewordings are applied (the Engine, f5c0bf4), and the four name the sheet as
+    their review (feat/lore 3210f78, merged at a5d87be; WHY§974). A golden per character is the next step, Lore's to
+    propose (WHY§944).
+    B15 the same day, teachers and tokens: three entries the second nine drafts showed missing (sorcery and prayers
+    taught for runes, the drowned village in the grassland's north-east and its boatman, and what the greatest of the
+    fallen leave for the hold's finger reader, at spoiler 1), five units; 88 entries; no NPC file changes and no golden
+    moves; reviewed by Lore under O194 (feat/lore a929e01, merged at 1aa8633). Nine more knowledge files drafted the
+    same way (Melina, the witch at the church, D, Sellen, Fia, Hewg, Enia, Gideon Ofnir, Corhyn), links alone (WHY§980):
+    eighteen in all wait for their profiles in docs/authoring/lore/npcs/.
+    A golden per character the same day: the unlock golden is one file per character in tests/knowledge/golden/unlock/,
+    behind an index at the old path, together byte for byte the old file; the check's command and its exit codes are
+    unchanged, and each new knowledge file adds one file and one index line (feat/lore 00d69a7, merged at c3cbcb5;
+    WHY§981).
+    P3 the same day, the castle and the headland: the knowledge files of the nine drafted on 2026-12-05 (Yura to
+    Edgar), links alone, 18 to 47 units, each with its own golden file and index line; the seven older golden files
+    are unchanged and the job packs byte-identical; 16 NPC files, no KN9 report left. Lore read the nine persona files
+    field by field on P3's sheet; its eleven rewordings are applied (the Engine, 9dd3ca0). The golden's index now
+    refuses a line of any other shape (feat/lore c65f476 and fd22b9f, merged at a112ab9; WHY§981, §982).
+    B16 the same day, the lake country from within: ten entries, sixteen units, all at spoiler 1 behind `runes >= 1`;
+    98 entries in 64 files; no NPC file links them, so neither the unlock golden nor the job packs move (feat/lore
+    db39c4c, merged at bc71b01; WHY§983). Whether a region's own ground may also open by `region()` for a Tarnished
+    standing there is O198, open (WHY§984). Six more knowledge files drafted for the lake (Thops, Miriel, Iji, Hyetta,
+    Rya, Boggart; WHY§985): fifteen in all wait for their profiles.
+    B17 the same day, the rot country from within: six entries, seven units, all at spoiler 1 behind `runes >= 1`;
+    104 entries in 64 files; no NPC file links them, so neither the unlock golden nor the job packs move (feat/lore
+    fbeb633, merged at 3c26bae; WHY§986). Two more knowledge files drafted (Gowry, Millicent): seventeen in all wait
+    for their profiles.
 - h Proposal 0008: memory criteria in an NPC's own knowledge file (slice K7) [done]
   - needs: g
   - refs: O188, O189, O190, docs/proposals/0008-memory-criteria.md

@@ -52,8 +52,9 @@ at level 1 by the library's criteria, the recusants and the eating of dragons' h
 ### Waits (for the stage track, then for S6 where marked)
 
 - The gully and the academy's gate: his second and third steps (S14.1.c), each with its quarry.
-- His end on the plateau and the voice that takes his body, after S6. Whether that voice is a second profile is the
-  Engine session's question (ER04 §2.2: the row is reused).
+- His end on the plateau and the voice that takes his body, after S6. The Engine session's answer: one persona per mind,
+  settled by the game's ids at S6; the voice is a second persona if it has a row of its own, and a late stage of this
+  file if not (ER04 §2.2: the row is reused).
 
 ### Test questions (C9 and the review)
 
@@ -102,3 +103,7 @@ link      = ["lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lo
 
 26 library units by these links (17 as fact, 9 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/yura.toml`, reviewed on
+`docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
+for the stage track.

@@ -996,6 +996,19 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 971 | 2026-12-05 | A notice GraceUI answers full is posted again: the banner, the badge and toasts, as the content notice | DECIDED | #engine #graceui |
 | 972 | 2026-12-05 | EldenNet's own lines in GraceUI's log: a few, in fixed words, written by en-overlay behind the cap | DECIDED | #engine #graceui #privacy |
 | 973 | 2026-12-05 | A knowledge file drafted before its profile is linted in a scratch copy; with no stage track it holds links | METHOD | #lore #knowledge #roster |
+| 974 | 2026-12-05 | A persona's field says only what our notes hold: P2's seven rewordings, and the sheet named | DECIDED | #lore #personas |
+| 975 | 2026-12-05 | One persona per mind, bound by its own rows: a later form is a stage, and a shared code binds nothing | DECIDED | #personas #identity #roster |
+| 976 | 2026-12-05 | A base stage is the first meeting as NPC §3.6 has it, under its id there; no road names a hidden loyalty early | DECIDED | #personas #stages #spoilers |
+| 977 | 2026-12-05 | A knowledge file is read again against its persona when the persona lands: what the bio says is cut | METHOD | #lore #knowledge #personas |
+| 978 | 2026-12-05 | A plan against the Tarnished, and a hidden loyalty, open only from the stage that says they are done or shown | METHOD | #lore #knowledge #stages #spoilers |
+| 979 | 2026-12-05 | A link whose certainty changes along a road is two segments; the first meeting is spoiler 0 in its own file | METHOD | #lore #knowledge #stages |
+| 980 | 2026-12-05 | The second nine drafts are links alone; a first meeting under another name, or above level 0, rests on the persona | METHOD | #lore #knowledge #roster |
+| 981 | 2026-12-05 | The unlock golden is one file per character, listed by an index at the old path | DECIDED | #lore #knowledge #tests #golden |
+| 982 | 2026-12-05 | A persona field read at every stage must hold at every stage; what one stage lacks or adds goes in its road | METHOD | #lore #personas #stages #review |
+| 983 | 2026-12-05 | B16: the lake country from within, ten entries at spoiler 1; 98 entries in 64 files | FACT | #lore #library #liurnia |
+| 984 | 2026-12-05 | A region's own ground stays shut for a Tarnished who stands there without its progress: safe, and thin (O198) | METHOD | #lore #spoilers #criteria |
+| 985 | 2026-12-05 | Six drafts for the lake: no theft or hidden errand in first-meeting values; a blind character's file is hearsay | METHOD | #lore #personas #drafts |
+| 986 | 2026-12-05 | B17: the rot country from within, six entries at spoiler 1; 104 entries in 64 files | FACT | #lore #library #caelid |
 
 ## Entries
 
@@ -13496,6 +13509,12 @@ WHY§883, WHY§885, S11.2.de
 - So en_embed_files writes `#pragma clang diagnostic ignored "-Woverlength-strings"` only into a generated source
   that holds a file past 65,536 bytes, with a line saying why; the other four embeds are unchanged and stay pedantic.
   cl.exe, which truly caps literals, is no toolchain of ours (O60). Engine 1a4feab.
+- Later (2026-12-05): with seven NPC files the unlock golden passed 262,144 characters, GCC's limit on a constexpr
+  loop's steps, which a string_view made from a plain literal spends counting its length. Lore's P2 makes the helper
+  write each literal with `sv`, so the compiler gives the length (merged at a5d87be). One golden for every character
+  will not scale to the roster; a golden per character is the next step, Lore's to propose.
+- Later (2026-12-05): proposed and built by Lore the same day: one golden file per character behind an index at
+  the old path, so no embedded literal grows with the roster (WHY§981).
 
 ### 945. The land's great figures by plain name, each at the level where the game gives it; a name in a reveal waits
 
@@ -13658,6 +13677,10 @@ WHY§883, WHY§885, S11.2.de
 - `view.fov` stays a lead: its range holds, but nothing has yet given its meaning, or told whether it is vertical
   (WHY§812). Lodestar checks round 26's 39 changes against the run's spans (the ride, the look); if they say nothing,
   S1 settles it with a label over a head. WHY§812's reading holds for the axes and the position.
+- Later (2026-12-05): Grace confirms the aspect from EldenNet's own surface: the surfaces' answer and every
+  on_present frame carry the back buffer's display_width and display_height. en-overlay already projects with the
+  display's aspect, taken from that answer and the display events, and with the feed's only without a display
+  (WHY§812; barks.cpp's aspect_of).
 
 ### 961. The open kinds' 0x20 is named `line` and 0x80000 `held`: `notice` and `fade` were too narrow
 
@@ -13828,6 +13851,10 @@ WHY§883, WHY§885, S11.2.de
   opts in to none). Fixed words and numbers alone, so nothing personal reaches GraceUI's file or its Log page (PV3);
   EldenNet's own log keeps its fuller lines. The talk hotkey's line goes past the roadmap's list: it is the view's
   case, and the one a player meets.
+- Later (2026-12-05): GraceUI 0.2.125 (D348) leaves out of its log file and Log page a line that seems to name an
+  address other than loopback's, an e-mail address, a SteamID or a key; four numbers joined by dots count as an
+  address unless "v" or "version" stands before them. None of these lines holds such a shape; a later line that names
+  a game build writes it "v2.7.2.0", never bare (Grace's note; roadmap S11.2.dp).
 
 ### 973. A knowledge file drafted before its profile is linted in a scratch copy; with no stage track it holds links
 
@@ -13839,3 +13866,174 @@ WHY§883, WHY§885, S11.2.de
   character's road (the hold is hearsay to Roderika at first and her home later), waits for the track.
 - Drafting the next characters is also how the library's gaps are found: B14's three entries came from what two of the
   nine drafts needed (docs/lore c78c237, feat/lore fa25cfa).
+
+### 974. A persona's field says only what our notes hold: P2's seven rewordings, and the sheet named
+
+`2026-12-05` · DECIDED · `#lore` `#personas` · refs: O193, O194, S14.1.b, WHY§964, WHY§944
+
+- Lore read the four drafts (Alexander, Blaidd, Patches, Varré) field by field by three questions: is it what a
+  stranger meets at the first meeting and nothing later; what in our notes holds it; is it plainly our own wording.
+  All four pass; seven rewordings were proposed, each for want of a note that holds the wording: Alexander's jar
+  chips rather than dents, and he is met on the grassland, where no road holds him; Blaidd hunts a traitor, as our
+  notes have him, Kalé is known to him and may send a traveller his way, he seeks a capable hand for the hunt, and
+  his wolf's head has no colour; Patches's tic is a stock phrase plainly ours, since no game text checks one.
+- The persona files are the Engine session's, so it applied them (engine f5c0bf4), and the four name Lore's sheet as
+  their review, as the owner delegated (O194). Lore's knowledge files came with the same sheet (merged at a5d87be).
+- For the nine to come: a detail no note holds is left out (a colour, a road, a tie's warmth), and a tic is a stock
+  phrase of the character's kind, never a line the game might hold.
+- Later (2026-12-05): PL5's lint also bars effect adjectives (curt, blunt, gruff, clipped and the like) in a summary,
+  a personality and a cadence: say what the character does (speaks little, says plainly what he thinks). Three of the
+  nine had six such words, which the shipped-content tests caught; Lore's what_they_are values are not in those fields.
+
+### 975. One persona per mind, bound by its own rows: a later form is a stage, and a shared code binds nothing
+
+`2026-12-05` · DECIDED · `#personas` `#identity` `#roster` · refs: O45, O46, O193, O196, S14.1.b, S14.1.c, WHY§974
+
+- Part 34's nine (Yura to Edgar) brought cases the first four did not: Edgar met again later as an avenger, a voice
+  met later in Yura's place (ER04 §1: his row reused), and two talk codes each shared with a later character (Yura's
+  318, Irina's 310).
+- One persona per mind, matched by id (O45). A later form of the same mind is a later stage of its file, bound by that
+  form's own NpcParam rows; so Edgar the avenger is a late stage of Edgar's file, never a second one. The voice in
+  Yura's place gets a persona of its own if S1 finds it a row of its own, and is otherwise a late stage of Yura's file.
+- A talk code is metadata and never resolves (ER04 §1): the index binds each persona by its rows alone, so a shared
+  code joins nothing, and neither persona reads the other's file.
+- Tags only group characters (O193) and make no one an ally or an enemy: Gostoc's `castle_garrison` is what he claims
+  to be; Edgar keeps no faction, the garrison being another castle's.
+- A name of several words needs no lexicon entry: KN8 takes every word of a persona's name (Kenneth Haight's house).
+- Titles only where our notes hold one (O196): Gostoc's "Gatekeeper" and Edgar's "Castellan". A tie to a character
+  with a profile of their own leaves the name out, which is that profile's to give (Nepheli's foster-father, Irina's
+  father, Edgar's daughter).
+
+### 976. A base stage is the first meeting as NPC §3.6 has it, under its id there; no road names a hidden loyalty early
+
+`2026-12-05` · DECIDED · `#personas` `#stages` `#spoilers` · refs: NPC§3.6, O46, O86, O193, S14.1.b, S14.1.c, WHY§974
+
+- Lore's track notes (docs/authoring/lore/tracks.md) found two shipped base stages that were not the first meeting:
+  Boc's sat in the sea cave, which NPC §3.6 gives his later, collapsed stage, and Alexander's had him travelling, where
+  NPC §3.6 has him stuck fast in the ground. Both now say the first meeting: Boc hiding in the brush by the road,
+  frightened of every passer-by; Alexander stuck fast on the grassland, waiting to be pulled free (engine 01205be).
+  Lore's P2 rewording of Alexander's `where` (no road) is kept in the new one.
+- The first five's base ids follow NPC §3.6 (`mistwood`, `cave`, `first_step`, `stuck`, `hiding`), so that a track adds
+  stages to a file and never renames one. Nothing else named the old ids.
+- A road is in the character's own prompt, so a hidden loyalty enters no road before the stage that reveals it, as it
+  enters no field or tag (F1, O193). Varré's shipped base road already names no lord; NPC §3.6's illustrative roads of
+  `first_step` and `after_rune`, and the rendered example of the latter, are reworded so, with a dated note.
+
+### 977. A knowledge file is read again against its persona when the persona lands: what the bio says is cut
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#personas` · refs: O193, O194, WHY§974, docs/lore/reviews/
+
+- (Lore's, as written for P2.) When a persona file lands, its drafted knowledge file is read again against it, and an
+  own line the persona already says (in its claims, its stage's road or its what_they_are) is cut: block 7 is for
+  knowledge the bio does not give. A line of manner is the persona's, never the knowledge file's. P2 cut two
+  always-lines so (Alexander's calling, Patches's trade).
+
+### 978. A plan against the Tarnished, and a hidden loyalty, open only from the stage that says they are done or shown
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#stages` `#spoilers` · refs: O86, O193, NPC§3.6, ER07§4.4, WHY§976
+
+- (Lore's, docs/authoring/lore/tracks.md §1 rules 5 and 6.) A character's plan against the Tarnished (a trapped chest,
+  a cliff's edge) never goes in its prompt before it has happened: a line the character would lie about is still a
+  line the model can let slip, and O86 keeps spoilers by what the prompt holds, not by the persona's honesty.
+- Such a line opens only `since` a stage that says the thing is done, so it needs a flag for "done" (for Patches: the
+  chest opened, the kick given); without one it is never in the file. S6 is asked for those two flags.
+- A hidden loyalty has the same shape: one `self` segment at the stage of the reveal, and only from then the
+  library's lines about the character's house as fact.
+
+### 979. A link whose certainty changes along a road is two segments; the first meeting is spoiler 0 in its own file
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#stages` · refs: proposal 0006 §4.4, WHY§973, docs/lore/reviews/
+
+- (Lore's, docs/authoring/lore/tracks.md §1 rules 3 and 4.) A link whose certainty changes along a character's road
+  is two segments: the links as rumour `during` the early stages, the same links as fact `since` the stage that takes
+  the character there. The files that landed with P2 hold such links under `true` as rumour (Alexander and the
+  rotted east, Patches and the lake country); they move into the pair when the track lands (WHY§973's rule, given
+  its shape).
+- What the first meeting itself shows is spoiler 0 in the character's own file, whatever level the primer gives the
+  same fact in another mouth.
+
+### 980. The second nine drafts are links alone; a first meeting under another name, or above level 0, rests on the persona
+
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#roster` · refs: docs/lore/PLAN.md §38, tracks.md §1 rules 4 and 6, WHY§945, WHY§973
+
+- (Lore's, as written.) The second nine drafts (the road's other meetings and the Roundtable's people) came out as links
+  alone, 11 to 50 units, with no line of their own: at the first meeting a character of the hold holds general ground,
+  and everything particular to it is a stage's.
+- Three things the first nine did not show. A first meeting under another name takes the stranger's fields and links
+  nothing of the hidden house. A first meeting can itself stand above level 0 (a reader who receives only a
+  rune-bearer), which the persona's own fields carry while the library's lines wait on their criterion. And the one
+  who "knows something of everything" is drafted like the rest, his deeper knowledge told stage by stage at each
+  fact's own level.
+
+### 981. The unlock golden is one file per character, listed by an index at the old path
+
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#tests` `#golden` · refs: proposal 0006 §9.4, docs/lore/PLAN.md §39, src/en-tools/README.md, WHY§944
+
+- (Lore's, as written; named G1 in feat/lore 00d69a7, a label left out here because GraceUI's decisions are
+  G-numbers.) One file for the roster had reached 376 KB at seven characters, had already broken GCC's constexpr
+  limit once as an embedded literal (WHY§944's Later line), and made every landed file one large diff in a file every
+  session's merge touches.
+- The index keeps the check's command unchanged; the per-character file is exactly what `--npc` already wrote, so the
+  split is byte for byte the old golden.
+- Rejected: a folder as the `--golden` argument (changes the command), and implicit switching by a sibling folder's
+  presence (nothing in the file says which form it is).
+- The Engine's review on merge: a check never opens a path the index names (it compares the index as text, and reads
+  each character's file by the id the content gives); an update removes only a plain name in the golden's own folder
+  that the old index listed; the lines follow the knowledge files, sorted by path. Merged at c3cbcb5, the label
+  renamed at 3b51805.
+- Later (2026-12-05): Lore's c65f476 goes further, as the Engine asked: an index line not of the shape
+  `@ unlock/<id>.txt`, with a persona id's characters and in order by id (another folder, `..`, an absolute path, a
+  capital, out of order, no `@`), is refused with its line number, exit 2, by check and by update, and nothing is
+  removed; the covered NPCs are sorted by id (merged with P3 at a112ab9).
+
+### 982. A persona field read at every stage must hold at every stage; what one stage lacks or adds goes in its road
+
+`2026-12-05` · METHOD · `#lore` `#personas` `#stages` `#review` · refs: docs/lore/reviews/P3-castle-and-headland.md, tracks.md §2, WHY§974, WHY§977
+
+- (Lore's, as written.) A persona field that is read at every stage must be true at every stage: reviewing Boc's new
+  base stage showed his appearance carrying a sewing roll at the one stage where his sewing things have been stolen.
+- What a single stage lacks or adds belongs in that stage's road (Boc's theft, Kenneth Haight's fort), and the
+  stage-independent fields say only what holds throughout.
+- The same reading applies to a knowledge file with no track: only what is true of the character at every step, held
+  as surely at each.
+- Applied in P3's eleven rewordings (engine 9dd3ca0); NPC §3.6's base roads of Alexander and Boc follow the shipped
+  ones, with a dated note.
+
+### 983. B16: the lake country from within, ten entries at spoiler 1; 98 entries in 64 files
+
+`2026-12-05` · FACT · `#lore` `#library` `#liurnia` · refs: docs/lore/reviews/B16-the-lake-country-from-within.md, PLAN part 41
+
+- (Lore's, as written.) B16: the lake country from within, ten entries (sixteen units), all spoiler 1 behind
+  `runes >= 1`; 98 entries in 64 files. The champion of the old war is not named (WHY§945); the academy's key is not
+  called by the game's name. No NPC file links them, so the unlock golden and the job packs do not move (feat/lore
+  db39c4c, merged at bc71b01).
+
+### 984. A region's own ground stays shut for a Tarnished who stands there without its progress: safe, and thin (O198)
+
+`2026-12-05` · METHOD · `#lore` `#spoilers` `#criteria` · refs: proposal 0006 §4.4, MEM §5.1, PLAN part 41, O198
+
+- (Lore's, as written.) A region's own ground is level 1 by the levels' definition (MEM §5.1), and the library has
+  only progress criteria for it, so it stays shut for a Tarnished who stands in the region without that progress.
+  Safe, and thin. The question of a region criterion in the library is open (O198). Until it is answered, B16 keeps
+  `runes >= 1`; a criterion can be added to an entry without touching its text.
+
+### 985. Six drafts for the lake: no theft or hidden errand in first-meeting values; a blind character's file is hearsay
+
+`2026-12-05` · METHOD · `#lore` `#personas` `#drafts` · refs: docs/authoring/lore/npcs/, tracks.md §1 rules 5 and 6, WHY§978
+
+- (Lore's, as written.) Six drafted files for the lake (Thops, Miriel, Iji, Hyetta, Rya, Boggart). A theft or a hidden
+  errand is never in the first-meeting values (track rules 5 and 6): Rya's values say only that she was robbed and
+  asks help; Boggart's say nothing of the necklace. A blind character's file is mostly hearsay. A character's own
+  people, as the library tells of them from outside, are not theirs to link (Iji and the trolls, as Boc and Alexander
+  before).
+
+### 986. B17: the rot country from within, six entries at spoiler 1; 104 entries in 64 files
+
+`2026-12-05` · FACT · `#lore` `#library` `#caelid` · refs: docs/lore/reviews/B17-the-rot-country-from-within.md, PLAN part 42
+
+- (Lore's, as written.) B17: the rot country from within, six entries (seven units), all spoiler 1 behind
+  `runes >= 1`; 104 entries in 64 files. Seventeen drafted knowledge files now wait for profiles (the second nine, the
+  lake's six, Gowry and Millicent). Millicent's draft leaves out the library's line of who brought the rot, since her
+  tie to that one is her road's reveal: a link would point at it.
+- No NPC file links the six, so the unlock golden and the job packs do not move (feat/lore fbeb633, merged at
+  3c26bae).

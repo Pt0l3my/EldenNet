@@ -51,8 +51,8 @@ The road north, the castle at its end and its lord by name and repute, the lake 
 ### Waits (for the stage track, then for S6 where marked)
 
 - At his post: the sword and the letter (S14.1.c).
-- After S6: his leaving, his oath, and the avenger in the lake country, which may be a second profile (the Engine
-  session's question, as for Yura).
+- After S6: his leaving, his oath, and the avenger in the lake country. The Engine session's answer: the same mind, so a
+  late stage of this file, not a second persona.
 
 ### Test questions (C9 and the review)
 
@@ -91,3 +91,7 @@ link      = ["lore.places.limgrave.roads#base", "lore.places.limgrave.castle#bas
 
 26 library units by these links (20 as fact, 6 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/edgar.toml`, reviewed on
+`docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
+for the stage track.

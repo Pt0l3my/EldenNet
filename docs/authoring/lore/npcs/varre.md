@@ -84,3 +84,6 @@ questions when the file lands.
 **Later (2026-12-05, B10).** With names free to use (O196) the draft's `known` gains the castle's lord by name and
 the queen's name and her children's: he points the newly come at the castle and speaks of its lord, so these are
 fact to him. Nothing else of B10 to B12 is his at every stage.
+
+**Landed (2026-12-05, P2).** The file is `content/eldenring/knowledge/npcs/varre.toml`, as drafted, reviewed on
+`docs/lore/reviews/P2-four-on-the-grassland.md`. This note stays as the record of what waits for his stage track.

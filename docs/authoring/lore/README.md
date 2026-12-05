@@ -81,7 +81,9 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    word (`wolves` for `wolf`, `fortress` for `castle`) go in `knowledge/aliases.toml`. A word that is said of other
    things all day is no topic either (`rest`, which found a line about grace in "the rest of the road"): use the
    phrase (`to rest`, `site of grace`).
-5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state.
+5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state: the
+   character's own file, `tests/knowledge/golden/unlock/<npc>.txt` (`golden update --unlock` writes it, and lists
+   it in the index beside the folder).
    **When linking in an NPC's file, mind the ranks.** A part answers to its entry's topics as well as its own, and
    at an equal score the higher `priority` wins. So a segment of general ground ranks at or below the segment that
    holds the local line or the entry's first line, or a side line takes the place of the line the talk asked for
@@ -115,6 +117,32 @@ to start from, and every line of it is still judged for the character: held at a
 
 A character of another region starts from that region's entries in the same way: its roads and its seat, the lord's
 name, and the country next to it as rumour. The list for a region is added here when its first files are written.
+
+**The lake country** (planned from B16's entries, 2026-12-05; to be measured like the grassland's when its first
+files land). Its own ground is level 1, so every line of it waits on the library's criterion as well as the file's.
+
+| Held by | Links |
+|---|---|
+| nearly all, as fact | `places.liurnia.lake_country` (`#base`, `#academy`), `places.liurnia.shallows` (`#base`, `#gate_town`), `places.liurnia.highways#base`, `peoples.soldiery.lake_garrisons`, `places.raya_lucaria.academy`, `powers.grace.tarnished#base` |
+| most | `beasts.shore_and_marsh.shallows`, `beasts.shore_and_marsh.lobsters`, `peoples.sorcerers.academy_folk#base`, `figures.carian.rennala#queen`, `places.liurnia.manor`, `places.liurnia.highways` (`#bellum`, `#west`) |
+| by the character | `places.liurnia.church_of_vows`, `places.liurnia.albinauric_village`, `places.liurnia.jarburg`, `things.keys_and_tokens.academy_key`, `places.raya_lucaria.approaches`, `history.age_of_the_tree.lake_wars`, `powers.moon_and_stars.stars#moon`, `peoples.sorcerers.academy_folk#shut` |
+| the countries next to it, as rumour | south: `places.limgrave.castle` (`#base`, `#lord`), `figures.golden_lineage.godrick#lord`; north: `places.liurnia.lift`, `places.altus.plateau` |
+
+**The rot country** (planned from B17's entries, 2026-12-05, in the same way).
+
+| Held by | Links |
+|---|---|
+| nearly all, as fact | `places.caelid.rot_country`, `powers.rot.scarlet_rot` (`#base`, `#sick`), `places.caelid.swamp`, `places.caelid.highway`, `peoples.soldiery.redmanes`, `powers.grace.tarnished#base` |
+| most | `powers.rot.scarlet_rot#coming`, `history.shattering.caelid_battle`, `places.caelid.sellia#base`, `places.caelid.redmane_castle`, `figures.redmane.radahn#general` |
+| by the character | `places.caelid.sellia#church`, `places.caelid.cathedral`, `powers.dragons.communion`, `places.dragonbarrow.heights` |
+| the countries next to it, as rumour | west: `places.limgrave.roads#base`, `places.limgrave.castle` (`#base`, `#lord`); north: `places.dragonbarrow.heights` |
+
+### 4.2 A file along its character's stage track
+
+Once a persona has a stage track, its knowledge file follows it with `during('s')` and `since('s')`. The rules are
+in [tracks.md](tracks.md) §1, with the five v0.5 personas worked through stage by stage: what a stage adds (`self`,
+`known`, `news`), a link that turns from rumour to fact as two segments, the first meeting's own truths at level 0,
+a trap never in the prompt before it is sprung, and a hidden loyalty opened once at its stage.
 
 ## 5. Subcategories
 

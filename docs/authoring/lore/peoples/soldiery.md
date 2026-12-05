@@ -16,3 +16,26 @@ its region's batch.
   general's men and what they tend (places: caelid, s2).
 - **Test questions:** whose soldiers hold the lands beyond the castle; why the soldiers still fight.
 - **Lexicon:** none.
+
+### lake_garrisons: who holds the lake's roads (B16)
+- **Held to be so:**
+  - [GK s1; the primer's `history.shattering` holds that the academy shut its gates] Soldiers in the academy's
+    colours still hold the lake country's highway, its camps and its drowned towns, and take every traveller for an
+    enemy.
+- **Who would know it, and from when:** the lake country and road traders, once the journey is under way.
+- **Versions:** none.
+- **Leaves out:** the academy's knights by their own name, and the manor's guard (general knowledge only, and no
+  line needs them yet).
+- **Test questions:** whom the soldiers answer to now; who guards the manor.
+- **Lexicon:** none.
+
+### redmanes: the general's host (B17)
+- **Held to be so:**
+  - [GK s1; F ER04§2.2 names the castle and its castellan; the primer's `regions.caelid`] The soldiers in red are
+    the Redmanes, the host of the general Radahn, and they have held Caelid against the rot since his battle there.
+- **Who would know it, and from when:** Caelid's people and soldiers anywhere, once the journey is under way (the
+  general's name is level 1: `figures/redmane`).
+- **Versions:** none in B17: what the host does after `general_fallen` is news and a stage's.
+- **Leaves out:** the general's state and why the host keeps the festival (level 2).
+- **Test questions:** where the general is now; why the soldiers stay.
+- **Lexicon:** Redmanes, Radahn.

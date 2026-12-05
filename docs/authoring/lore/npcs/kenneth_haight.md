@@ -21,8 +21,8 @@ told, no pronoun, nothing a later stage reveals.
   sure of being owed the land.
 - `allegiance` (17 words): the house of Haight and its claim: by the heir's own account, the rightful ruler of Limgrave
 - `tags`: `race = "human"`; no faction
-- What holds them: ER04 §2.2: where he stands, what he claims, the manner. `Haight` is his own name's word; the Engine
-  session's lint may want it in his profile's lexicon.
+- What holds them: ER04 §2.2: where he stands, what he claims, the manner. `Haight` is his own name's word, which the
+  lints know as soon as his profile exists (the Engine session, 2026-12-05).
 
 ## What he can hold now, with no stage track
 
@@ -112,3 +112,7 @@ link      = ["lore.places.weeping_peninsula.headland#base", "lore.places.weeping
 
 30 library units by these links (26 as fact, 4 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/kenneth_haight.toml`, reviewed on
+`docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
+for the stage track.

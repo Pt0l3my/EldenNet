@@ -13,6 +13,8 @@ opening state; what changes later is the playthrough note's and the world stages
 - [GK s1] Godrick's soldiers hold the gate on the north road and camp in the ruins.
 - [GK s1] A howling is heard in the Mistwood by night (ER07 §5: the howl leads to Blaidd).
 - [GK s1] A well in the Mistwood goes down to an underground river (underground).
+- [GK s0; F ER04§2.2] Summonwater Village, in the north-east, lies in ruins under shallow water; the dead rise
+  there, and a boatman of bones is said to call them up with a horn (B15). A hunter of the dead is met beside it.
 - Folk know: [s0] the roads, the church, the gate; [s1] that the castle's lord grafts; that Tarnished are back.
 
 ## stormhill
@@ -41,11 +43,20 @@ opening state; what changes later is the playthrough note's and the world stages
 - [GK s1] Jar-folk, Albinaurics and a turtle pastor's church are all hidden in its corners.
 - [F ER04§2.2 s1] Met here: Hyetta, Thops, Rya, Boggart, Iji, Latenna, Albus, Miriel, Sellen's errand, Varre later.
 - [GK s1] A great lift on its northern cliff goes up to Altus and needs a medallion in two halves.
+- [GK s1] (B16) The lake can be waded or ridden almost anywhere, and towns lie drowned in it, one at the foot of
+  the academy's rock. A path comes down to its south shore from the cliffs behind the castle. A highway follows the
+  east shore north, and climbs from the north-east to the lift; the manor's road climbs from the north-west shore.
+- [GK s1] (B16) The pastor's church is on the heights to the east; the Albinaurics' village is under the cliffs at
+  the south-west end; the jars' village is under the cliffs on the east side.
+- [GK s1] (B16) Soldiers in the academy's colours hold the highway, the camps and the drowned towns, and great
+  lobsters hunt the shallows, spitting water from far off.
 - [GK s2] A village of the mad lies in the north-east; a tower of the divine stands in the lake, sealed.
 
 ## raya_lucaria
 
 - [GK s0] The academy of glintstone sorcery. Its gates are sealed and open only to a glintstone key.
+- [GK s1] (B16) Bridges reach its rock from the south and from the east, each ending at a sealed gate. A key is
+  said to lie on an islet west of the rock, where a dragon sleeps.
 - [GK s1] Rennala, queen of the full moon, sits in its great library with an amber egg, and scholars crawl about
   her. Legacy dungeon; her fall is the world stage `queen_fallen`.
 - [GK s2] After her fall she remains, harmless, and offers rebirth to those who bring what it needs.
@@ -56,6 +67,10 @@ opening state; what changes later is the playthrough note's and the world stages
 - [GK s1] A sorcerers' town sealed by a riddle, a rot swamp at its heart, a great fire-wall on the south road,
   and the red-maned soldiers' castle on the coast.
 - [F ER04§2.2 s1] Gowry's shack and Millicent's church are here; Jerren holds the castle.
+- [GK s1] (B17) The swamp is at the region's heart, with the sorcerers' town on its east side and Millicent's
+  church on the heights behind the town. A highway runs east along the swamp's southern edge to a great bridge, and
+  the castle stands beyond the bridge at the south-east end. A ruined cathedral of dragon communion stands on the
+  south coast. The soldiers in red are the general's own host.
 - [GK s2] Radahn wanders the dunes beyond the castle. A festival of war is held to give him an honourable death.
 - World stages: `general_fallen`, then `star_fallen`.
 

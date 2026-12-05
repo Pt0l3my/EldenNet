@@ -892,3 +892,148 @@ three units; eighty-five entries in all. Reviewed by Lore (O194) on `docs/lore/r
 takes two (127 of 128); nothing moves in the job packs. Four of the nine drafts link the new lines.
 
 From here the library grows by what the drafted files show to be missing, a few lines at a time, as these did.
+
+## 36. P2: four on the grassland (2026-12-05)
+
+The Engine session drafted the four remaining personas of v0.5 (Alexander, Blaidd, Patches, Varré) with F1's values
+in them, and asked for two things, both on `docs/lore/reviews/P2-four-on-the-grassland.md`:
+
+- **A review of every field of the four persona files.** They pass; seven small rewordings are proposed for the
+  Engine session to apply (the files are its own), each for want of something in our notes that holds the wording.
+- **Their knowledge files**, landed from the drafts. Two drafted always-lines were cut once the persona files said
+  the same; Alexander keeps one line of his own at spoiler 1; the rest is links, 24 to 32 units each. Seven NPC
+  files now; the release lint reports nothing.
+
+Nothing of Kalé's, Boc's or the Lantern-Keeper's moves. The unlock golden grew past what the test build could take
+as one literal, which a small fix to the build's embedding helper cured; **a golden per character** is the shape
+the roster needs, and is the next thing Lore proposes to the Engine session.
+
+**Next:** the stage tracks of the five v0.5 personas as notes (S14.1.c), with placeholder flag aliases until S6
+verifies them; the nine drafts of part 34 as their profiles arrive.
+
+## 37. The stage tracks' knowledge side, as notes (2026-12-05)
+
+`docs/authoring/lore/tracks.md`, for S14.1.c: the design already holds each v0.5 persona's stages (NPC §3.6), so the
+notes add only what each stage gives the character's knowledge file. Eight rules (the kit's new §4.2 points at them)
+and the five personas stage by stage, with drafts at levels 0 and 1 and words only for level 2 and above. Nothing in
+content moves: every alias is a placeholder until S6, and a `during()` or `since()` needs its stage to exist first.
+
+Three things the notes raise for the Engine session, whose files they are: Boc's and Alexander's shipped base stages
+are not NPC §3.6's base stages (the sea cave is where Boc lies beaten, not where he is first met; Alexander is first
+met stuck, not on the road), and Varré's illustrative roads say "your lord" before the stage that reveals the
+loyalty. One finding of method: a character's plan against the Tarnished (a trapped chest, a cliff's edge) never
+goes in its prompt before it has happened, so two of Patches's steps need flags S6 has yet to find.
+
+The Engine session's answers on the nine drafts are recorded in them: Gostoc's faction tag is `castle_garrison`
+(tags are code only); "Haight" needs no lexicon line; one persona per mind is settled by the game's ids at S6, so
+Edgar's later self is a late stage of his own file, and the voice that later speaks from Yura's body is a second
+persona only if the game gives it a row of its own.
+
+**Next:** the nine drafts as their profiles arrive; the segments of these notes when S14.1.c brings the stages; a
+golden per character once the Engine session answers.
+
+## 38. Nine more drafts: the road's other meetings and the hold; B15 (2026-12-05)
+
+While the first nine wait for their profiles, the next nine are drafted the same way under
+`docs/authoring/lore/npcs/`: Melina, the witch at the church (Ranni's file, under the name she gives), D, Sellen,
+and the hold's people (Fia, Hewg, Enia, Gideon Ofnir, Corhyn). Each holds only what is true of the character at
+every stage: 11 to 50 units, all links, no line of their own yet. They lint clean as real files against stand-in
+profiles. What each is and whom each serves (O193) is drafted in the note, for the Engine session to take verbatim.
+
+What the drafts raise, for the Engine session and S6:
+
+- **A first meeting under another name.** The witch's persona fields are the stranger's; her own name is held back
+  (WHY§945), her house's lines stay unlinked until her stage (tracks.md §1 rule 6), and she gets no race tag yet.
+- **New tag values:** `misbegotten` for Hewg, if S1's rows bear it out; factions `golden_order` (D, Corhyn),
+  `two_fingers` (Enia) and `roundtable` (Gideon Ofnir), names for the Engine session to settle.
+- **A first meeting above level 0.** Enia receives only a rune-bearer, and D's own calling is level 1 in the
+  library: by tracks.md §1 rule 4 the persona's own fields say at the first meeting what the library's lines open
+  later.
+- **Melina's words at the churches** are one stage segment to a place; whether they are lines of ours at all is
+  the Engine session's question.
+
+**B15, teachers and tokens.** The gap these drafts found, filled: that sorcery and prayers are taught for runes
+(`powers/sorcery`), the drowned village in the grassland's north-east and its boatman (`places/limgrave`), and what
+the greatest of the fallen leave for the hold's finger reader (`things/keys_and_tokens`, spoiler 1). Three entries,
+five units; eighty-eight entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B15-teachers-and-tokens.md`.
+No NPC file changes and no golden moves.
+
+**Next:** the first nine as their profiles arrive; the stage segments with S14.1.c; then the lake country's first
+characters, whose drafts need that region's own starting list (the kit's §4.1).
+
+## 39. A golden per character (2026-12-05)
+
+The unlock golden was one file for the whole roster: 376 KB at seven characters, and one large diff whenever a file
+landed. As agreed with the Engine session it is now one file per character
+(`tests/knowledge/golden/unlock/<npc>.txt`), listed by an index. The index is the old path,
+`tests/knowledge/golden/unlock.txt`, so the check's command is what it was; the seven files together are the old file,
+section for section, byte for byte. `golden update` keeps whichever form it finds (`--per-npc` writes this one the
+first time), a check compares the index and then each file, and an update removes only a file the old index named. The
+index names only files of its own shape (`@ unlock/<id>.txt`, in order by id), and any other line is refused with its
+number. The fixtures' golden stays one file. The core's test compares each character's golden with its own embedded
+file, so no single literal grows with the roster. No prompt reads any of it: the job packs do not move.
+
+**Next:** the Engine session's nine profiles, each with its knowledge file from part 34's drafts and a golden file
+of its own.
+
+## 40. P3: the castle and the headland (2026-12-05)
+
+The Engine session drafted the nine personas of part 34 with their O193 values verbatim, and asked for the same
+two things as for P2, both on `docs/lore/reviews/P3-castle-and-headland.md`:
+
+- **A review of every field of the nine persona files**, and of Boc's and Alexander's new base stages (`hiding`,
+  `stuck`). They pass; eleven small rewordings are proposed for the Engine session to apply, each for want of
+  something in our notes that holds the wording, or because a field read at every stage showed what one stage
+  lacks (Boc's sewing things, which have been taken from him when he is first met).
+- **Their knowledge files**, landed from the drafts as they stood: links alone, 18 to 47 units each. Sixteen NPC
+  files now; the release lint reports nothing. Each lands as one golden file of its own and one index line.
+
+Four of Lore's own O193 values carried words PL5 warns of in other fields (curt, blunt, gruff, terse, cryptic); they
+are reworded, two on the sheet for the Engine session and two in the second nine's notes.
+
+The Engine session's answers to the stage-track notes are recorded in `tracks.md`: the five base stages now bear
+NPC §3.6's ids, Boc is first met hiding by the road, Alexander stuck, and Varré's roads name no lord before the
+stage that reveals him.
+
+**Next:** the second nine (part 38) when their profiles come; the stage segments with S14.1.c; the lake country's
+starting list and its first characters.
+
+
+## 41. B16 and the lake's first six (2026-12-05)
+
+**B16, the lake country from within** (`docs/lore/reviews/B16-the-lake-country-from-within.md`): ten entries,
+sixteen units, all level 1: the lake's shallows and drowned towns, its roads, the church on the east heights and
+the wedding held there, the two hidden villages, the academy's approaches and its key, the soldiers who hold the
+highway, the lake's lobsters, and the old war in a new file (`history/age_of_the_tree`). Ninety-eight entries in
+sixty-four files. The kit's §4.1 gains the lake country's starting list, planned from these entries.
+
+**Six drafted files** (`docs/authoring/lore/npcs/`), each with its O193 values, as parts 34 and 38 did for the
+eighteen before: Thops (28 units), Miriel (31), Iji (30), Hyetta (15), Rya (12) and Boggart (23). Links alone. Two
+new faction words are proposed for the Engine session to settle (`academy`, `carian`), and Miriel has no race word.
+Rya's loyalty is hidden at the first meeting and opens with her invitation; Boggart's theft is never in a prompt
+before the Tarnished has the necklace from him; Hyetta's file is small and mostly hearsay, since she is blind and
+passing through. Sellen's and Gideon Ofnir's drafts take three of B16's lines. All fifteen drafts lint clean as
+real files against stand-in profiles (31 NPC files).
+
+**A question found on the way**, sent to the Engine session for a number: every line of a region's own ground is
+level 1 and waits on `runes >= 1`, so a Tarnished who came round the castle with no Great Rune finds the lake's
+people unable to speak of the lake. The library may not use `region()` today. Lore recommends letting a `places`
+entry name its own region as one more criterion; the texts do not change either way.
+
+**Next:** the Engine session's answer and number for that question; the second nine and these six when their
+profiles come; the stage segments with S14.1.c, which now have the lake's ground for the stages that stand in it.
+
+## 42. B17 and two of the rot country (2026-12-05)
+
+**B17, the rot country from within** (`docs/lore/reviews/B17-the-rot-country-from-within.md`): six entries, seven
+units, all level 1: the swamp at the region's heart, the sealed town and the church behind it, the south road to
+the great bridge, the castle beyond it, the dragon cathedral on the south coast, and whose the soldiers in red
+are. A hundred and four entries in sixty-four files. The kit's §4.1 gains the rot country's starting list.
+
+**Two drafted files** with their O193 values: Gowry (20 units) and Millicent (13). Gowry's values say only what he
+shows; Millicent's file leaves out the line of who brought the rot, since her tie to that one is her road's
+reveal. Seventeen drafts now wait for profiles (the second nine, the lake's six, these two); all lint clean as
+real files against stand-in profiles.
+
+**Next:** as part 41's. Further regions from within (the plateau, the mountain's road) can follow the same
+pattern when a stage or a drafted character needs them.

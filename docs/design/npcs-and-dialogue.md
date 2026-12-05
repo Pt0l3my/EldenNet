@@ -924,15 +924,19 @@ Ranni (block 3740) has no stage rows in the research (ER07 §4.8 has her block h
 
 | Stage | `when` (offset) | `at` | `road` (illustrative) |
 |---|---|---|---|
-| `first_step` | `true` | `limgrave` | You linger by the first stretch of road, sizing up each newcomer and judging who might be worth your lord's notice. |
+| `first_step` | `true` | `limgrave` | You linger by the first stretch of road, sizing up each newcomer and judging who might be worth a closer look. |
 | `after_stormveil` | `flag('varre.stormveil')` (+6) | — | You keep watch by the road. This one went up to the castle on the cliffs and came back, which is more than most manage. |
-| `after_rune` | `flag('varre.great_rune')` (+11) | — | This one now bears a Great Rune. Strength of that kind deserves a better master, and you mean to win it for your lord. |
+| `after_rune` | `flag('varre.great_rune')` (+11) | — | This one now bears a Great Rune. Strength of that kind is wasted on the usual road, and you mean to offer them another. |
 | `roundtable` | `flag('varre.roundtable')` (+7) | — | This one has been taken in where the Tarnished gather. You mean to show them a truer road than the one offered there. |
 | `rose_church` | `flag('varre.audience')` (+8) | `liurnia` | You keep the rose-grown chapel by the lake now, and you have set this Tarnished on the path of your lord's service. |
 | `trials` | `flag('varre.invasions')` (+9) | — | You set this Tarnished one bloody task after another, to see what they are made of. |
 | `last_trial` | `flag('varre.last_trial')` (+10) | — | The trials are done. You have given this Tarnished the means to seek out your lord's hidden home. |
 | `maze_fight` | `flag('varre.maze_fight')` (+12) | `underground` (SPECULATION) | You wait for this Tarnished in the deep place, ready to test them yourself. |
 | `maze_beaten` | `flag('varre.maze_beaten')` (+13) | — | This Tarnished bested you in the deep place. Your road with them has run its course. |
+
+*Note (2026-12-05, WHY§976):* a road is in Varré's own prompt, so his lord enters no road before `rose_church`, the
+stage that reveals the loyalty, as it enters no field or tag before it (O193). The roads of `first_step` and
+`after_rune` were reworded so.
 
 In these tables a dash in `at` means the value inherits. File order is not play order: +11 can rise before or after +7, and the last stage in file order whose `when` holds wins (§3.2; MEM §12.3).
 
@@ -958,7 +962,7 @@ Ties (in full in MEM §12.2): `q:tanith` from `hosting`, `certainty = "fact"`, a
 
 | Stage | `when` (offset) | `at` | Other | `road` (illustrative) |
 |---|---|---|---|---|
-| `stuck` | `true` | `limgrave` | — | You are stuck fast in the ground by the road and can only wait for someone strong enough to pull you free. |
+| `stuck` | `true` | `limgrave` | — | You are stuck fast in the ground on the grassland, and can only wait for someone strong enough to free you. |
 | `tunnel` | `flag('alexander.tunnel')` (+6) | `caelid` (LIKELY) | — | Freed at last, you have set off east in search of battles worthy of a warrior of your kind. |
 | `festival` | `flag('alexander.festival')` (+8) | — | `awaits = "w:general_fallen"` | You have come to the festival at the red castle to test yourself against the general, as warriors from every road have done. |
 | `after_fall` | `flag('alexander.tunnel') && world('general_fallen')` (bridging stage, W10) | — | — | The talk in the east is that the battle at the red castle is over, and you are already seeking a trial worthy of a warrior of your kind. |
@@ -972,9 +976,13 @@ Tie: `w:general_fallen`, prominence only. His later beats (a hot spring on the m
 
 | Stage | `when` (offset) | `at` | `road` (illustrative) |
 |---|---|---|---|
-| `hiding` | `true` | `limgrave` | You hide in the brush by the road, frightened of every passer-by, and wishing you were something finer than you are. |
+| `hiding` | `true` | `limgrave` | You hide in the brush by the road, frightened of every passer-by, robbed of your sewing things by your own kind, and wanting only to have them back. |
 | `collapsed` | `flag('boc.collapsed')` (+6) | `depths` | You lie hurt in a cave by the sea after a beating you did nothing to deserve. |
 | `attendant` | `flag('boc.attendant')` (+7) | `liurnia` | You've set up near the cliffs above the lake, mending and altering clothes for the Tarnished, who saved you. |
+
+*Note (2026-12-05, WHY§982):* the base roads of Alexander and Boc are the shipped ones since Lore's P3 review: a
+road says only what holds at its stage (Boc's sewing things are taken at `hiding`; his wish for a finer form is a
+later level and waits for S6), and Alexander's says that he is freed, not how.
 
 Tie: `w:queen_fallen`, `certainty = "rumour"`, `basis = "played"` (his hope of a new form through the queen is GK; NpcParam 523420000 is LIKELY his later form, ER04 §1), `evidence = []`. It is inert, and it is dropped at release if no record exists (W8). His `later_form` stage, the reveal stage of `personas.toml` (§2.1, §2.7), waits for S1 and S6 and gets its `road` when it is authored. +3 means dead *or* concluded (ER05 §7), so no line may say that he died (W7).
 
@@ -1038,7 +1046,7 @@ In the land, you have heard: The red general who held the eastern wastes has fal
 
 ```text
 As things stand now:
-Your own road: This one now bears a Great Rune. Strength of that kind deserves a better master, and you mean to win it for your lord.
+Your own road: This one now bears a Great Rune. Strength of that kind is wasted on the usual road, and you mean to offer them another.
 In the land, you know: A star came down out of the sky and struck the land, and the shock of it was felt far and wide.
 In the land, you have heard: The red general who held the eastern wastes has fallen at last. The lord of the castle on the cliffs is dead, and his garrison has lost its head.
 ```

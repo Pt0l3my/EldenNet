@@ -42,3 +42,65 @@ not been there. What is found inside it waits for its own batch. Places are name
 - **Test questions:** how to get up to the plateau; what the lift needs.
 - **Lexicon:** Grand, Lift, Dectus; Altus, Plateau.
 
+
+## B16: the lake country from within
+
+What its own people stand on and would tell a traveller who has come down to the lake: level 1 by the levels'
+own definition (what the first regions say of themselves), so each waits on `runes >= 1` like B11's two. (How such
+ground should open for a Tarnished who came round the castle with no Great Rune is an open question with the Engine
+session, 2026-12-05; a criterion can be added to an entry without touching its text.)
+
+### shallows: the lake itself (B16)
+- **Held to be so:**
+  - [GK s1] The lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
+  - [the map, O191; GK s1] Academy Gate Town lies half under water at the foot of the academy's rock.
+  - [GK s1] From the cliffs behind Stormveil Castle a path winds down to the lake's south shore.
+- **Who would know it, and from when:** anyone of the lake country, and whoever has come down to it.
+- **Versions:** none.
+- **Leaves out:** why the land sank (the game leaves it open); what waits in the gate town; the lake's islets.
+- **Test questions:** why the towns drowned; what is in the gate town.
+- **Lexicon:** Academy, Gate, Town; Castle (in "Stormveil Castle").
+
+### highways: the lake's roads (B16)
+- **Held to be so:**
+  - [GK s1] A highway follows the lake's east shore north from the cliffs behind Stormveil Castle.
+  - [the map, O191; GK s1] The Bellum Highway climbs from the north-east of the lake to the Grand Lift of Dectus.
+  - [GK s1] West of the lake the land rises to high ground, and the road to Caria Manor climbs from the lake's
+    north-west shore.
+- **Who would know it, and from when:** anyone of the lake country; road traders.
+- **Versions:** none.
+- **Leaves out:** what bars the manor's road and who warns travellers off it (a character's own); the belfries and
+  towers of the west; the ravine and the mad village of the north-east (level 2).
+- **Test questions:** what lies off the highway to the north-east; who keeps the manor's road.
+- **Lexicon:** Castle; Bellum, Highway; Grand, Lift, Dectus; Caria, Manor.
+
+### church_of_vows: the church on the east heights (B16)
+- **Held to be so:**
+  - [the map, O191; F ER04§2.2 s1] The Church of Vows stands on the heights east of the lake, and its pastor gives
+    absolution to one who has wronged another.
+  - [F ER04§2.2 s1, with the primer's `history.age_of_the_tree`] The queen of the lake country and a champion of
+    the Golden Order were wed there.
+- **Who would know it, and from when:** the lake country; the faithful anywhere, as hearsay.
+- **Versions:** none.
+- **Leaves out:** what the pastor is (his own profile's, when he has one); the champion's name (held back,
+  WHY§945); what absolution asks for (not called by the game's name for it); what became of the marriage (level 2).
+- **Test questions:** who the champion was; where he went.
+- **Lexicon:** Church, Vows.
+
+### albinauric_village: the village under the cliffs (B16)
+- **Held to be so:**
+  - [the map, O191; GK s1] The Village of the Albinaurics lies under the cliffs at the south-west end of the lake.
+- **Who would know it, and from when:** the lake country.
+- **Versions:** none.
+- **Leaves out:** what befell it, who hides there and what he holds (level 2: `questlines.albus`, `latenna`).
+- **Test questions:** whether anyone still lives there; who raided it.
+- **Lexicon:** Village, Albinaurics.
+
+### jarburg: the village of jars (B16)
+- **Held to be so:**
+  - [the map, O191; GK s1] Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
+- **Who would know it, and from when:** the lake country, and living jars anywhere.
+- **Versions:** none.
+- **Leaves out:** how it is reached; its keeper and what comes to it (level 2 and 3: `questlines.diallos`).
+- **Test questions:** who looks after the village; who threatens it.
+- **Lexicon:** Jarburg.

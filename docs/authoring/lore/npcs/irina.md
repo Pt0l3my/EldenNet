@@ -89,3 +89,7 @@ link      = ["lore.places.weeping_peninsula.headland#bridge", "lore.places.weepi
 
 19 library units by these links (13 as fact, 6 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/irina.toml`, reviewed on
+`docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
+for the stage track.
