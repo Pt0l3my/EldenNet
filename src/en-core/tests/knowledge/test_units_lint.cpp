@@ -329,7 +329,7 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
   for (const UnitFinding& f : lint_units(*k, states)) {
     CHECK_MESSAGE(f.level == LintLevel::Report, describe(f));  // KN9: the profiles still without a file
   }
-  // One golden file per character, listed by an index, so that no one file grows with the roster (G1).
+  // One golden file per character, listed by an index, so that no one file grows with the roster (WHY§981).
   CHECK(unlock_index(*k, "unlock") == test_file("tests/knowledge/golden/unlock.txt"));
   std::string golden = unlock_golden(*k, states, std::vector<std::string>{"no_such_npc"});  // the header alone
   const std::size_t header = golden.size();
