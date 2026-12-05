@@ -185,7 +185,7 @@ TEST_CASE("graceui.toml: what it must hold, each refusal in fixed words") {
 }
 
 // graceui-manifest.toml (beside this file, compiled in by CMakeLists.txt) is what GraceUI's own writer,
-// tools/release/manifest.py at GraceUI aff589f (D165), wrote for an invented GraceUI folder of these three files:
+// tools/release/manifest.py at GraceUI 31c74ab (D165), wrote for an invented GraceUI folder of these three files:
 //   python3 -I tools/release/manifest.py write FOLDER --released 2026-11-25
 // Its form is the one every GraceUI build now lays out (`GraceUI/` beside `bin/`): a comment, `graceui`, `abi`,
 // `protocol`, `caps` (empty), `released`, a blank line, then `[files]` in the order of their names.
@@ -211,9 +211,9 @@ TEST_CASE("GraceUI's pre-flight: a graceui.toml written by GraceUI's own manifes
   REQUIRE(text.find("released = \"") != std::string::npos);
   auto m = read_graceui_toml(text);
   REQUIRE(m);
-  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 111});  // GraceUI aff589f's manifest.py, above EldenNet's floor
+  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 126});  // GraceUI 31c74ab's manifest.py, above EldenNet's floor
   CHECK(m->abi_major == 1);
-  CHECK(m->abi_minor == 14);  // the GraceUI's own minor; EldenNet connects at its headers' 1.11
+  CHECK(m->abi_minor == 15);  // the GraceUI's own minor, and the one EldenNet's headers connect at
   REQUIRE(m->files.size() == 3);
   CHECK(m->files[0].name == "LICENSE.txt");
   CHECK(m->files[1].name == "NOTICE.txt");

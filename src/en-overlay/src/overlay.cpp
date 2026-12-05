@@ -19,9 +19,6 @@ ImVec4 colour(const std::array<std::uint8_t, 3>& c) {
                 static_cast<float>(c[2]) / 255.0f, 1.0f);
 }
 
-// GraceUI's log's cap (D323, ABI 1.14, GraceUI 0.2.100): the vendored 157cbf2 graceui.h declares the slot but names
-// no cap for it, so the name is written here.
-constexpr std::string_view kCapLog = "log";
 // After the first line about GraceUI's refusals, at most one a minute: well within the log's 8 a second.
 constexpr std::uint64_t kRefusedLogEveryMs = 60000;
 
@@ -152,7 +149,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
                                       settings_description(), kIncrement);
     o->pages_ = report.pages == GRACEUI_OK;
   }
-  o->caps_log_ = api.has_cap(kCapLog) && GRACEUI_API1_COVERS(api.table(), log);
+  o->caps_log_ = api.has_cap(GRACEUI_CAP_LOG) && GRACEUI_API1_COVERS(api.table(), log);  // D323, ABI 1.14
   o->log_connect(options, report);
   return o;
 }
