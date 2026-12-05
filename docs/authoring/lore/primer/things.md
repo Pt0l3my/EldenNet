@@ -28,6 +28,8 @@ game's name for an item.
 
 - [GK s0] Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is
   spent in the opening.
+- [F ER04§2.2 s0; GK s1] The greatest of the fallen leave behind a memory of themselves, and the Roundtable's
+  finger reader can draw its power out (B15). Level 1 as a line: it waits for the first Great Rune.
 
 ## crafts
 

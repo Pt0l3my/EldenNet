@@ -108,6 +108,8 @@ What common folk say of a power is nearly always s0 or s1; what it truly is, and
 - [GK s1] The academy's houses each follow a master and wear the masks of their house.
 - [GK s2] Its oldest masters sought the first source of glintstone and became something more stone than flesh.
 - [GK s1] Incantations are the faiths' art: the Erdtree's, the dragons', the giants' flame, and darker ones.
+- [F ER04§2.2 s0; GK s0] Both arts are taught for runes by those who know them (B15); an old scroll or prayer
+  book brought to a teacher adds to what they can teach.
 
 ## spirits
 

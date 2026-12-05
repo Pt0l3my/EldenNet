@@ -75,6 +75,19 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Test questions:** where the shore cave comes out; who was robbed there.
 - **Lexicon:** none.
 
+### summonwater: the drowned village in the north-east (B15)
+- **Held to be so:**
+  - [GK s0; F ER04§2.2: a hunter of the dead is met beside it and warns of what haunts it] Summonwater Village,
+    in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
+  - [GK s0] A boatman of bones is said to row among the ruins, sounding a horn that calls up the dead. (Told as
+    hearsay: the line says "is said to", as the dragon's and the warden's do.)
+- **Who would know it, and from when:** folk of the grassland and whoever has passed the village, from the start.
+- **Versions:** none. (Whether the boatman still rows is a `boss()` state, a version for later if it is wanted.)
+- **Leaves out:** what the boatman is and whom such boatmen serve (level 2, powers: death); what he leaves when
+  he falls; the hunter met there (questlines: d).
+- **Test questions:** what raises the dead there; who the hunter by the village is; what the boatman guards.
+- **Lexicon:** Summonwater, Village (a map name: O191).
+
 ### N1 (2026-12-04): the map's names
 
 - Since O191 the shipped texts name places as the map names them; the drafts above keep their first wording, as the

@@ -931,3 +931,33 @@ persona only if the game gives it a row of its own.
 
 **Next:** the nine drafts as their profiles arrive; the segments of these notes when S14.1.c brings the stages; a
 golden per character once the Engine session answers.
+
+## 38. Nine more drafts: the road's other meetings and the hold; B15 (2026-12-05)
+
+While the first nine wait for their profiles, the next nine are drafted the same way under
+`docs/authoring/lore/npcs/`: Melina, the witch at the church (Ranni's file, under the name she gives), D, Sellen,
+and the hold's people (Fia, Hewg, Enia, Gideon Ofnir, Corhyn). Each holds only what is true of the character at
+every stage: 11 to 50 units, all links, no line of their own yet. They lint clean as real files against stand-in
+profiles. What each is and whom each serves (O193) is drafted in the note, for the Engine session to take verbatim.
+
+What the drafts raise, for the Engine session and S6:
+
+- **A first meeting under another name.** The witch's persona fields are the stranger's; her own name is held back
+  (WHY§945), her house's lines stay unlinked until her stage (tracks.md §1 rule 6), and she gets no race tag yet.
+- **New tag values:** `misbegotten` for Hewg, if S1's rows bear it out; factions `golden_order` (D, Corhyn),
+  `two_fingers` (Enia) and `roundtable` (Gideon Ofnir), names for the Engine session to settle.
+- **A first meeting above level 0.** Enia receives only a rune-bearer, and D's own calling is level 1 in the
+  library: by tracks.md §1 rule 4 the persona's own fields say at the first meeting what the library's lines open
+  later.
+- **Melina's words at the churches** are one stage segment to a place; whether they are lines of ours at all is
+  the Engine session's question.
+
+**B15, teachers and tokens.** The gap these drafts found, filled: that sorcery and prayers are taught for runes
+(`powers/sorcery`), the drowned village in the grassland's north-east and its boatman (`places/limgrave`), and what
+the greatest of the fallen leave for the hold's finger reader (`things/keys_and_tokens`, spoiler 1). Three entries,
+five units; eighty-eight entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B15-teachers-and-tokens.md`.
+No NPC file changes and no golden moves.
+
+**Next:** the first nine as their profiles arrive; the stage segments with S14.1.c; then the lake country's first
+characters, whose drafts need that region's own starting list (the kit's §4.1).
+
