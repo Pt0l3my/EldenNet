@@ -25,3 +25,16 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
   id      = "making"
   topics  = ["crafting", "recipe", "cookbook"]
   text    = "Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how."
+
+# B14: the arts of battle, as anyone who carries arms meets them. Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.things.crafts.battle_arts"
+when    = ["true"]
+spoiler = 0
+topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill"]
+see     = ["lore.things.crafts.smithing"]
+src     = ["lore-note:things.crafts.battle_arts"]
+content = "base"
+drafted = "assisted"
+review  = "B14-arts-and-signs"
+text    = "The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon."
