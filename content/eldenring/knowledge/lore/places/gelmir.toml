@@ -7,7 +7,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.places.gelmir.mountain"
-when    = ["runes >= 1"]
+when    = ["runes >= 1", "region('gelmir')"]
 spoiler = 1
 topics  = ["gelmir", "burnt mountain", "volcano"]
 see     = ["lore.places.altus.plateau"]

@@ -444,6 +444,8 @@ class Knowledge {
   // world stages it names itself.
   [[nodiscard]] std::vector<std::size_t> flags_read(const Criteria& c, std::size_t i) const;
   [[nodiscard]] std::vector<std::size_t> stages_read(const Criteria& c, std::size_t i) const;
+  // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
+  [[nodiscard]] bool reads_region(const Criteria& c, std::size_t i) const;
 
   // A flag state with no frame: every alias Unknown.
   [[nodiscard]] FlagState unread() const;

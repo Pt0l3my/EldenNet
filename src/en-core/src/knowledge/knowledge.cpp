@@ -178,9 +178,9 @@ std::vector<Token> lex(std::string_view s) {
 
 // Where a predicate is used: what it may name (W1: a world stage's `when` uses outcome flags and world() alone).
 // The knowledge files' criteria (proposal 0006 §4.4): the library's (flag, boss, stage, world, runes, journey; its
-// world() reads as knows() for the NPC that links it), a personal file's (flag, boss, stage, knows, region, runes,
-// journey, during, since), a `self` segment's (no region(): it is in the cached prefix) and a `news` segment's (no
-// knows(): it feeds known(P) itself).
+// world() reads as knows() for the NPC that links it; region() only in a `places.<key>` entry and only for that key,
+// O198), a personal file's (flag, boss, stage, knows, region, runes, journey, during, since), a `self` segment's (no
+// region(): it is in the cached prefix) and a `news` segment's (no knows(): it feeds known(P) itself).
 enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment };
 
 constexpr bool personal(Use u) { return u == Use::Segment || u == Use::SelfSegment || u == Use::NewsSegment; }
@@ -216,6 +216,8 @@ struct KnowledgeBuilder {
   std::vector<std::vector<std::size_t>> deps;                             // slot -> the slots it reads
   // The persona whose knowledge file is being compiled, for during() and since(); none for a character or the library.
   const KnowledgePersona* subject = nullptr;
+  // The region a library entry of `places` is filed under, while that entry is compiled (O198); empty otherwise.
+  std::string_view place = {};
 
   std::size_t new_slot() {
     k.programs_.emplace_back();
@@ -396,7 +398,9 @@ struct KnowledgeBuilder {
         if (!a) return;
         expect(Token::Kind::RParen, "a call is not closed");
         if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
-        if (use == Use::Library) fail(t.col, "the library reads no region()");
+        if (use == Use::Library && (place.empty() || *a != place)) {
+          fail(t.col, "the library reads region() only in a places entry, and only for that entry's own region");
+        }
         if (use == Use::SelfSegment) fail(t.col, "a self segment is in the cached prefix, and reads no region()");
         const auto i = region_index(*a);
         if (!i) {
@@ -1116,9 +1120,11 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     }
   };
   for (LoreEntry& e : k.files_.entries) {
+    b.place = e.category == "places" ? std::string_view(e.subcategory) : std::string_view();
     criteria(e.when, Use::Library, e.file, e.at);
     parts(e.parts, Use::Library, e.file);
   }
+  b.place = {};
   for (NpcKnowledge& n : k.files_.npcs) {
     const auto own = std::find_if(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == n.npc; });
     b.subject = own != k.personas_.end() ? &*own : nullptr;
@@ -1309,7 +1315,8 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   const toml::table& t = parsed.table();
   for (auto&& [key, v] : t) {
     const std::string_view kk = key.str();
-    if (kk != "schema" && kk != "state" && kk != "journey" && kk != "flags" && kk != "blocks" && kk != "tracks") {
+    if (kk != "schema" && kk != "state" && kk != "journey" && kk != "region" && kk != "flags" && kk != "blocks" &&
+        kk != "tracks") {
       return proto::Unexpected{"an unknown key " + std::string(kk)};
     }
   }
@@ -1319,6 +1326,13 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   std::fill(fs.valid.begin(), fs.valid.end(), std::uint8_t{1});
   std::fill(fs.verified.begin(), fs.verified.end(), std::uint8_t{1});
   fs.journey = static_cast<std::uint8_t>(std::clamp<std::int64_t>(t["journey"].value_or(std::int64_t{1}), 1, 8));
+  // Where the Tarnished stands (O198): a region key of regions.toml. A state without one reads region() as Unknown.
+  if (t.contains("region")) {
+    const auto key = t["region"].value<std::string>();
+    const bool known = key && std::any_of(regions_.begin(), regions_.end(), [&](const Region& r) { return r.key == *key; });
+    if (!known) return proto::Unexpected{std::string("region: names no region of regions.toml")};
+    fs.region = *key;
+  }
   if (const toml::table* flags = t["flags"].as_table()) {
     for (auto&& [alias, v] : *flags) {
       const auto i = catalogue_.find(alias.str());
@@ -1730,6 +1744,12 @@ std::vector<std::size_t> Knowledge::stages_read(const Criteria& c, std::size_t i
     }
   }
   return std::vector<std::size_t>(out.begin(), out.end());
+}
+
+bool Knowledge::reads_region(const Criteria& c, std::size_t i) const {
+  if (i >= c.programs.size() || c.programs[i] >= programs_.size()) return false;
+  const auto& prog = programs_[c.programs[i]];
+  return std::any_of(prog.begin(), prog.end(), [](const KnowledgeOp& op) { return op.code == KnowledgeOp::Code::Region; });
 }
 
 const KnowledgePersona* Knowledge::subject_at(std::size_t subject) const noexcept {
