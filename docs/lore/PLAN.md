@@ -1037,3 +1037,22 @@ real files against stand-in profiles.
 
 **Next:** as part 41's. Further regions from within (the plateau, the mountain's road) can follow the same
 pattern when a stage or a drafted character needs them.
+
+## 43. O198 decided; Boc read field by field (2026-12-05)
+
+**O198** (part 41's question, numbered by the Engine session): the owner chose (b), in the words "go with b". A
+`places.<key>` entry in the library may name its own region as one more criterion, and only that key. The Engine
+session builds the parse rule; Lore then adds the criterion to the level-1 `places` entries whose key is a region
+(the academy and the castle are regions of their own, so a lake-country line does not open inside them). Entries
+outside `places` keep their progress criterion alone.
+
+**P4** (`docs/lore/reviews/P4-boc-field-by-field.md`): Boc's persona file read as a whole at the Engine session's
+request, so that it can leave `pending`. Seven small rewordings are proposed: three fields carried the seed of his
+level-2 longing, three offered mending while his things are still taken, and Lore's own `what_they_are` gave him a
+needle he does not have when first met.
+
+The Engine session merged P3 with its eleven rewordings, B16 and B17, accepted the faction words `academy` and
+`carian`, and settled that a race tag says what a stranger sees (Gowry's stays `human`; Miriel has none).
+
+**Next:** the criterion on the region entries when the parse rule lands; the second nine's profiles; O197 with the
+owner.
