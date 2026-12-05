@@ -168,7 +168,9 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
     if (a.priority != b.priority) return a.priority > b.priority;
     return a.line.id < b.line.id;
   });
-  const std::size_t slots = std::min(talk.topic_slots, kTopicLinesMax);
+  // The setting `knowledge.lines` holds the whole turn, the standing lines within it (proposal 0010 §2.2 point 3).
+  const std::size_t room = talk.lines > out.size() ? talk.lines - out.size() : 0;
+  const std::size_t slots = std::min({talk.topic_slots, kTopicLinesMax, room});
   for (std::size_t i = 0; i < topic.size() && i < slots; ++i) out.push_back(std::move(topic[i].line));
   return out;
 }

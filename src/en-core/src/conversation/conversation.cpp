@@ -552,6 +552,7 @@ struct Conversation::Impl {
         cast() != nullptr ? situation_of(snap(), *cast(), conv->persona, in->world.recent, now) : TurnSituation{};
     TurnTalk talk;
     talk.situation = &situation;
+    talk.lines = in->world.knowledge_lines;
     talk.player = player;
     talk.npc_last = npc_last;
     talk.shown_last = conv->knowledge_last;

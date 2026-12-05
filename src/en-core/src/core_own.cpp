@@ -184,6 +184,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   const TurnSituation situation = situation_of(last_.get(), directory_, persona, &recent_, last_ ? last_->mono_ms : 0);
   TurnTalk talk;
   talk.situation = &situation;
+  talk.lines = behaviour_.knowledge.lines;
   const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, talk, seen,
                                                                             recall);
   std::vector<KnowledgeText> known_texts;

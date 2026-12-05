@@ -841,6 +841,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.flags = &flags_;
   }
   w.recent = &recent_;
+  w.knowledge_lines = behaviour_.knowledge.lines;
   // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
   if (const auto& a = barks_.own().answer(); a && at < a->until) {
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};

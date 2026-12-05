@@ -163,6 +163,17 @@ struct Pools {
   friend constexpr bool operator==(const Pools&, const Pools&) = default;
 };
 
+// `knowledge` (proposal 0010 §2.2 point 3): the knowledge lines a turn shows at most, the standing lines within them.
+// Until the pick scores by the situation, a turn shows at most seven (four standing, three by topic): a lower value
+// narrows them, the topic lines first.
+struct KnowledgeLimits {
+  std::uint32_t lines = 10;
+
+  static constexpr WholeBounds kLines{4, 16};
+
+  friend constexpr bool operator==(const KnowledgeLimits&, const KnowledgeLimits&) = default;
+};
+
 // The allowance keys (NPC §1.4's table), in its order. `actions` and `gestures` are seams: shown as "later version",
 // never on (O41).
 enum class Allow : std::uint8_t {
@@ -227,6 +238,7 @@ struct Behaviour {
   Reactions reactions;
   Autonomy autonomy;
   Pools pools;
+  KnowledgeLimits knowledge;
   AllowTable allow;
 
   friend bool operator==(const Behaviour&, const Behaviour&) = default;

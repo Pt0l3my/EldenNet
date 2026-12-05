@@ -499,6 +499,7 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(d.autonomy.enabled);
   CHECK(d.autonomy.period_s == 120);
   CHECK(d.pools.max_jobs_per_session == 60);
+  CHECK(d.knowledge.lines == 10);  // proposal 0010 §2.2 point 3
   CHECK(d.allow.empty());
   // NPC §9.1's catalogue: every id but autonomy, on, with its cooldown.
   CHECK(kReactionIds.size() == 20);
@@ -525,6 +526,9 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::Idle).cooldown_s = 21601; }) == "reactions.idle.cooldown_s");
   CHECK(out([](Behaviour& b) { b.autonomy.period_s = 29; }) == "autonomy.period_s");
   CHECK(out([](Behaviour& b) { b.pools.max_jobs_per_session = 601; }) == "pools.max_jobs_per_session");
+  CHECK(out([](Behaviour& b) { b.knowledge.lines = 3; }) == "knowledge.lines");
+  CHECK(out([](Behaviour& b) { b.knowledge.lines = 17; }) == "knowledge.lines");
+  CHECK(out([](Behaviour& b) { b.knowledge.lines = 4; }).empty());
   CHECK(out([](Behaviour& b) { b.allow["kind:unknown"] = AllowSet{}; }) == "allow.(a key of the wrong form)");
   CHECK(out([](Behaviour& b) { b.pacing.idle_max = 0; b.pools.max_jobs_per_session = 0; }).empty());
   // The forms an allow table's key takes.

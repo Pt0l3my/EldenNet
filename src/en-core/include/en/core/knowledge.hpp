@@ -368,6 +368,7 @@ struct KnowledgeLine {
 
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
+inline constexpr std::size_t kKnowledgeLinesDefault = 10;  // the setting `knowledge.lines` (behaviour.hpp)
 
 // The turn's situation (proposal 0010 §2.2 points 1 and 4, §2.3), in the game's own ids: the knowledge model maps them
 // to subject keys with tables of its own. The engine builds it (situation.hpp); no text of the game's or of the talk's
@@ -401,6 +402,7 @@ struct TurnTalk {
   std::string_view cued;                    // the item whose own line the cue shows: never offered beside it
   std::size_t topic_slots = kTopicLinesMax; // one fewer when the cue's own line takes the first (MEM §12.13)
   const TurnSituation* situation = nullptr;  // proposal 0010: for the pick's scoring, which reads it once it lands
+  std::size_t lines = kKnowledgeLinesDefault;  // the setting `knowledge.lines`: all of the turn's lines, standing within
 };
 
 // knowledge/aliases.toml (MEM §5.4): words of the Tarnished's that stand for a topic word. For matching only, never

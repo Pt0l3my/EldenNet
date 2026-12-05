@@ -180,6 +180,8 @@ struct ConversationWorld {
   // What each persona perceived lately (situation.hpp): with the snapshot, the turn's situation for the knowledge pick
   // (proposal 0010 §2.3). Null: no recent events.
   const RecentEvents* recent = nullptr;
+  // The setting `knowledge.lines` (behaviour.hpp): block 7's knowledge lines a turn, at most.
+  std::uint32_t knowledge_lines = 10;
 };
 
 struct ConversationInput {
