@@ -265,6 +265,11 @@
 #   also stood in another place, so they may tell the place. The ride state read 0xFFFFFFFF in the Roundtable
 #   Hold: a third value beside nothing and one. The camera kept its shape in 429 looks of 429; the ten looks in
 #   which the position or the axis disagreed lie in the three spans with a loading screen or the quit.
+#   The tester's words afterwards: in the talk with the subtitles off the voice played and the controls were
+#   held as in any talk; the event's line before the first talk showed its subtitle (so a subtitle can stand
+#   without the open kinds' 0x20, and 0x93 is then the sign); the ashes call two spirits (the two characters at
+#   0x140 and 0x150); and the second NPC sat a few units from the first, so the fields that told the two talks'
+#   partners apart are less likely the place's.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a

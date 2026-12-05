@@ -1131,9 +1131,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (const Belonging& m : be.ties) members.push_back({Audience::Who::Tie, m.to, m.as, gate(m)});
       const auto has = [](const std::vector<std::string>& list, std::string_view w) { return std::find(list.begin(), list.end(), w) != list.end(); };
       const std::vector<std::string>& ground = be.ground_given ? be.ground : home;  // the regions it knows as its own
-      const bool far = has(be.kinds, "far");
+      const bool wanders_far = has(be.kinds, "far");
       const auto beside = [&](std::string_view region) {
-        for (const auto& [key, to] : k.files_.near) {
+        for (const auto& [key, to] : k.files_.neighbours) {
           if (key == region && std::any_of(to.begin(), to.end(), [&](const std::string& r) { return has(ground, r); })) return true;
           if (has(ground, key) && has(to, region)) return true;
         }
@@ -1195,7 +1195,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           }
           const auto always = [&] { return std::find_if(got.begin(), got.end(), [](const Got& x) { return x.opens == nullptr; }); };
           const bool level0 = std::max(e.spoiler, part.spoiler) == 0;
-          if (always() == got.end() && far && level0 && (place || !audience.empty())) offer(Certainty::Rumour, kFar, nullptr, "far");
+          if (always() == got.end() && wanders_far && level0 && (place || !audience.empty())) offer(Certainty::Rumour, kFar, nullptr, "far");
           // The always-open path gives the unit; a membership's path gives it once more only where it is surer, so a
           // rumour of the road becomes a fact when the bond that tells it opens (the surer open copy is the one shown).
           const auto open = always();

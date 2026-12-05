@@ -227,7 +227,7 @@ struct KnowledgeFiles {
   std::vector<LoreEntry> entries;  // in the files' order, the files by path
   std::vector<NpcKnowledge> npcs;  // by path
   std::vector<std::string> kinds;  // knowledge/audience.toml: the closed list of kinds
-  std::vector<std::pair<std::string, std::vector<std::string>>> near;  // and each region's neighbours
+  std::vector<std::pair<std::string, std::vector<std::string>>> neighbours;  // [[near]]: each region's neighbours
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;
   [[nodiscard]] const NpcKnowledge* npc(std::string_view id) const noexcept;
