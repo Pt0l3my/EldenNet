@@ -54,9 +54,11 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 5);
-  REQUIRE(files.npcs.size() == 4);  // the two fixtures', and the two shipped (the pilot's, the Lantern-Keeper's), by path
-  CHECK(files.npcs[0].npc == "kale");
-  CHECK(files.npcs[1].npc == "lantern_keeper");
+  // The two fixtures', and the three shipped (Boc's, the pilot's, the Lantern-Keeper's), by path.
+  REQUIRE(files.npcs.size() == 5);
+  CHECK(files.npcs[0].npc == "boc");
+  CHECK(files.npcs[1].npc == "kale");
+  CHECK(files.npcs[2].npc == "lantern_keeper");
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -233,9 +235,17 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
                    "lore.powers.sorcery.glintstone", "lore.powers.spirits.ashes", "lore.things.crafts.smithing"});
-  REQUIRE(k->knowledge_files().npcs.size() == 2);  // the pilot's and the Lantern-Keeper's (M2)
-  CHECK(k->knowledge_files().npcs[1].npc == "lantern_keeper");
-  const NpcKnowledge& kale = k->knowledge_files().npcs[0];
+  REQUIRE(k->knowledge_files().npcs.size() == 3);  // Boc's (P1), the pilot's and the Lantern-Keeper's (M2), by path
+  CHECK(k->knowledge_files().npcs[2].npc == "lantern_keeper");
+  // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
+  const NpcKnowledge& boc = k->knowledge_files().npcs[0];
+  CHECK(boc.npc == "boc");
+  CHECK(boc.review == "P1-boc");
+  REQUIRE(boc.segments.size() == 4);
+  CHECK(boc.segments[0].id == "craft");
+  CHECK(boc.segments[1].id == "kin");
+  for (const Segment& s : boc.segments) CHECK(s.block != UnitBlock::News);
+  const NpcKnowledge& kale = k->knowledge_files().npcs[1];
   CHECK(kale.npc == "kale");
   REQUIRE(kale.segments.size() >= 2);
   CHECK(kale.segments[0].id == "star");
