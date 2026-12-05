@@ -145,14 +145,14 @@ TEST_CASE("C4: with the gate closed nothing is ever sent, whatever the player do
 TEST_CASE("the built-in content loads in the game's realm: the pilot's lead row binds, the test persona's none") {
   Core core;
   CHECK(core.load_content(builtin_content(), Realm::Game).empty());
-  CHECK(core.directory().size() == 16);  // Kalé, fourteen unbound drafts (S14.1.b, no row) and the test persona
+  CHECK(core.directory().size() == 25);  // Kalé, twenty-three unbound drafts (S14.1.b, no row) and the test persona
   CHECK(core.directory().index().rows() == 1);
   std::vector<ContentFile> broken = builtin_content();
   for (ContentFile& f : broken) {
     if (f.path == "identity/personas.toml") f.text += "\nunknown_key = 1\n";  // the index: always read
   }
   CHECK_FALSE(core.load_content(broken, Realm::Game).empty());
-  CHECK(core.directory().size() == 16);  // the old content stays
+  CHECK(core.directory().size() == 25);  // the old content stays
 }
 
 TEST_CASE("content loaded anew while a conversation is open ends it, its request cancelled") {
