@@ -104,8 +104,10 @@ struct UnitLint {
   }
 
   // KN8, for one text. `kind`: 'l' the library's, 'k' a known segment's, 's' a self segment's, 'n' a news line.
+  // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
-               const std::string& at) {
+               const std::string& where) {
+    const std::string at = kind == 'i' ? where + ".inside" : where + ".text";
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
     for (const std::string& w : proper_words(text)) {
@@ -116,36 +118,40 @@ struct UnitLint {
                              options.public_lexicon.end() ||
                          std::find(names.begin(), names.end(), w) != names.end();
       if (!known) {
-        add("KN8", LintLevel::Error, file, line, at + ".text: a capitalised word is in neither its lexicon nor the public one (W6)");
+        add("KN8", LintLevel::Error, file, line, at + ": a capitalised word is in neither its lexicon nor the public one (W6)");
         break;
       }
     }
     if (kind == 'l' || kind == 'k') {
       for (const std::string_view w : kSecondPerson) {
         if (has_word(words, w)) {
-          add("KN8", LintLevel::Error, file, line, at + ".text: is impersonal, with no second person");
+          add("KN8", LintLevel::Error, file, line, at + ": is impersonal, with no second person");
           break;
         }
       }
     }
+    if (kind == 'i') {
+      const bool second = std::any_of(kSecondPerson.begin(), kSecondPerson.end(), [&](std::string_view w) { return has_word(words, w); });
+      if (!second) add("KN8", LintLevel::Error, file, line, at + ": speaks to the one inside, in the second person");
+    }
     if (kind == 'n') {
       for (const std::string_view w : kWitness) {
-        if (has_word(words, w)) add("KN8", LintLevel::Error, file, line, at + ".text: a news line holds no witness verb (W7)");
+        if (has_word(words, w)) add("KN8", LintLevel::Error, file, line, at + ": a news line holds no witness verb (W7)");
       }
       if (low.find("the tarnished") != std::string::npos || low.find("by your hand") != std::string::npos) {
-        add("KN8", LintLevel::Error, file, line, at + ".text: a news line names no doer (W7)");
+        add("KN8", LintLevel::Error, file, line, at + ": a news line names no doer (W7)");
       }
       if (std::any_of(text.begin(), text.end(), [](char c) { return c >= '0' && c <= '9'; })) {
-        add("KN8", LintLevel::Error, file, line, at + ".text: a news line holds no number (W7)");
+        add("KN8", LintLevel::Error, file, line, at + ": a news line holds no number (W7)");
       }
     }
     for (const std::string_view phrase : kStale) {
       if (low.find(phrase) != std::string::npos) {
-        add("KN8", LintLevel::Error, file, line, at + ".text: says a later event has not happened (the stale-safe list, W7)");
+        add("KN8", LintLevel::Error, file, line, at + ": says a later event has not happened (the stale-safe list, W7)");
         break;
       }
     }
-    if (has_word(words, "quest") || has_word(words, "quests")) add("KN8", LintLevel::Error, file, line, at + ".text: holds a banned word (W7)");
+    if (has_word(words, "quest") || has_word(words, "quests")) add("KN8", LintLevel::Error, file, line, at + ": holds a banned word (W7)");
   }
 
   // KN5 for the library's region() (O198): a place entry may open on its own region, and only ground of spoiler 1 at
@@ -173,6 +179,7 @@ struct UnitLint {
         std::vector<std::string> lx = part_lexicon;
         lx.insert(lx.end(), v.lexicon.begin(), v.lexicon.end());
         wording(v.text, kind, lx, file, v.line, v.at);
+        if (!v.inside.empty()) wording(v.inside, 'i', lx, file, v.line, v.at);
       }
       // The world stages the versions name: each is also turned off (as W10 turns an awaited one off).
       std::set<std::size_t> named;

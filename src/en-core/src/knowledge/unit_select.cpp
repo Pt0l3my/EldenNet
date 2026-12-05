@@ -250,7 +250,9 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
     const int beyond = s.met.moment + s.met.around + (related(s) ? kPickRelated : 0);
     if (s.talk <= 0 && beyond < kPickFloor) continue;
     const int sum = s.talk + beyond + (shown(u.id) ? kPickShown : 0);
-    topic.push_back(Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library, u.priority});
+    // The NPC's own text, and a library text told from inside, go before the library's and the land's.
+    topic.push_back(
+        Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library || u.inside, u.priority});
   }
   // The world topic offers (MEM §12.6): known items block 5b does not show, each with its own line; by the talk alone.
   if (!talk.offered.empty()) {
@@ -300,11 +302,22 @@ std::string Knowledge::unit_text(std::string_view npc, std::string_view id, int 
   const std::size_t hash = id.find('#');
   const std::string_view head = id.substr(0, hash);
   const std::string_view part = hash == std::string_view::npos ? std::string_view("base") : id.substr(hash + 1);
+  const NpcKnowledge* file = files_.npc(npc);
   if (head.rfind("lore.", 0) == 0) {
     const LoreEntry* e = files_.entry(head);
-    return e != nullptr ? text_of(e->part(part)) : std::string();
+    const KnPart* p = e != nullptr ? e->part(part) : nullptr;
+    if (p == nullptr || p->versions.empty()) return {};
+    // One who holds it by an involvement from inside is given its `inside` text, as open_units gives it.
+    const std::size_t v = p->versioned ? static_cast<std::size_t>(std::max(version, 0)) : 0;
+    if (file != nullptr && v < p->versions.size() && !p->versions[v].inside.empty()) {
+      for (const LinkedUnit& l : file->linked) {
+        if (file->segments[l.segment].inside && &files_.entries[l.entry] == e && &e->parts[l.lore_part] == p) {
+          return p->versions[v].inside;
+        }
+      }
+    }
+    return text_of(p);
   }
-  const NpcKnowledge* file = files_.npc(npc);
   if (file == nullptr) return {};
   for (const Segment& s : file->segments) {
     if (s.id != head) continue;

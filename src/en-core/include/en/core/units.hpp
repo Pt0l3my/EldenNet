@@ -92,6 +92,8 @@ struct KnVersion {
   Criteria when;
   std::uint8_t spoiler = 0;  // at least its part's
   std::string text;
+  std::string inside;        // a library text only: the same told to one who is in it (proposal 0009 §2.3), in the
+                             // second person; given in the text's place where an involvement from inside opens it
   std::vector<std::string> lexicon;
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
@@ -166,6 +168,7 @@ struct Segment {
   std::optional<NewsRef> news;     // news only
   std::string over;                // known only: the library unit it stands in for while it is open (O180)
   bool derived = false;            // made by the deriver (proposal 0009), not read from the file
+  bool inside = false;             // derived by an involvement from inside: its lines give their `inside` texts
   std::vector<std::pair<std::size_t, std::size_t>> hides;  // `over`, resolved by Knowledge: (entry, part) pairs
   std::size_t line = 0;
   std::string at;                  // "segment[i]", its key in its file

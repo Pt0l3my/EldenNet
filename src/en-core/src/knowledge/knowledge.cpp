@@ -1270,8 +1270,8 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           }
           // An involvement from inside (a hidden loyalty, tracks rule 6; or a thing that tells of the character's own
           // kind): the thing reaches the character by that involvement alone, so the account others give of it, even
-          // the road's rumour, is never theirs. What it gives when it opens is the entry's text until entries carry an
-          // `inside` text of their own (proposal 0009 §2.3).
+          // the road's rumour, is never theirs. What it gives when it opens is the text's `inside` where it has one
+          // (proposal 0009 §2.3; open_units), else the text as it stands.
           const bool held_back = std::any_of(members.begin(), members.end(), [&](const Member& m) { return in_it(m) && m.tie->inside; });
           if (held_back) {
             std::erase_if(got, [&](const Got& g) {
@@ -1301,6 +1301,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         Segment seg;
         seg.id = "derived." + std::to_string(gi);
         seg.derived = true;
+        seg.inside = g.opens != nullptr && g.opens->inside;
         seg.certainty = g.certainty;
         seg.line = be.line;
         seg.at = g.opens != nullptr ? g.opens->at : std::string("belongs");
@@ -2209,6 +2210,11 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       OpenUnit o = unit(*p, part);
       o.id = part.id == "base" ? entry.id : entry.id + "#" + part.id;
       o.library = true;
+      // By an involvement from inside, the text as it is told to one who is in the thing (proposal 0009 §2.3).
+      if (seg.inside && !part.versions[p->version].inside.empty()) {
+        o.text = part.versions[p->version].inside;
+        o.inside = true;
+      }
       o.subjects.push_back(entry.id);
       if (entry.category == "places") o.subjects.push_back("region:" + entry.subcategory);
       if (!entry.about.empty()) o.subjects.push_back("npc:" + entry.about);
