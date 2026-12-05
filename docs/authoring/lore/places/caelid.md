@@ -18,3 +18,62 @@ level 1; told from afar, naming no one and no cause, it is level 0 (PLAN part 14
   soldiers serve, his state and the festival (level 2); the sealed town and the swamp's heart.
 - **Test questions:** what caused the rot; whom the red soldiers serve; whether the rot can be cured.
 - **Lexicon:** Caelid (public); Mistwood (the entry's own).
+
+## B17: the rot country from within
+
+What its own people stand on: level 1 by the levels' own definition, so each waits on `runes >= 1` (the open
+question of a region's own ground is in `places/liurnia.md`, B16).
+
+### swamp: the great swamp (B17)
+- **Held to be so:**
+  - [the map, O191; GK s1] The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness
+    is at its worst.
+- **Who would know it, and from when:** anyone of Caelid; road traders.
+- **Versions:** none.
+- **Leaves out:** what flowered there, and who waits in it (level 2 and 3).
+- **Test questions:** what is at the swamp's centre; why the rot is worst there.
+- **Lexicon:** Swamp, Aeonia.
+
+### sellia: the sealed town (B17)
+- **Held to be so:**
+  - [the map, O191; GK s1] Sellia, Town of Sorcery, stands on the east side of the swamp. Its inner ways are sealed,
+    and the seal is said to answer to a riddle.
+  - [the map, O191; F ER04§2.2 s1 (a sick girl lies in a church above the sealed town)] The Church of the Plague
+    stands on the heights behind Sellia.
+- **Who would know it, and from when:** Caelid's people; sorcerers anywhere, by name.
+- **Versions:** none.
+- **Leaves out:** the riddle's answer; who walks its streets and whose town it was; who lies in the church (her own
+  profile's).
+- **Test questions:** how the seal is broken; who lives in the church.
+- **Lexicon:** Sellia, Town, Sorcery; Church, Plague.
+
+### highway: the south road (B17)
+- **Held to be so:**
+  - [the map, O191; GK s1] A highway runs east through the south of Caelid, along the southern edge of the great
+    swamp, to the Impassable Greatbridge.
+- **Who would know it, and from when:** Caelid's people; road traders.
+- **Versions:** none.
+- **Leaves out:** the fort on the road and the fires kept on it (B5's `rot_country#fire` says the soldiers burn the
+  rot back); the northern ways.
+- **Test questions:** whether the bridge can be crossed.
+- **Lexicon:** Impassable, Greatbridge.
+
+### redmane_castle: the castle on the coast (B17)
+- **Held to be so:**
+  - [the map, O191; GK s1; F ER04§2.2 for the castle and who holds it] Redmane Castle stands at the south-east end
+    of Caelid, beyond the Impassable Greatbridge, and the soldiers in red hold it.
+- **Who would know it, and from when:** Caelid's people, the soldiers, and far travellers by name.
+- **Versions:** none in B17. (The festival held there is a world stage's news and level 2.)
+- **Leaves out:** its castellan (his own profile's, first met at level 2); the festival; the dunes beyond it and
+  who wanders them (level 2).
+- **Test questions:** who commands the castle; what is held there; where the general is.
+- **Lexicon:** Redmane, Castle; Impassable, Greatbridge.
+
+### cathedral: the dragon cathedral (B17)
+- **Held to be so:**
+  - [the map, O191; GK s1] The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
+- **Who would know it, and from when:** Caelid's people; those who seek dragon communion (`powers/dragons`).
+- **Versions:** none.
+- **Leaves out:** what the rite costs in the end (`beasts.dragons.dragons#hearts` has the hearsay).
+- **Test questions:** none that spoil.
+- **Lexicon:** Cathedral, Dragon, Communion.

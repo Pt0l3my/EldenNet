@@ -194,3 +194,20 @@ end there (level 3). His tie to `w:blood_lord_fallen` is NPC §3.6's and stays i
   these stays shut until S6 verifies its flag.
 - **S6 (Lodestar's reading of the blocks):** every alias here; whether Boc speaks while collapsed; a flag for the
   chest opened and for the kick done; the offsets of the later steps no label holds.
+
+## 8. The lake's ground, since B16
+
+B16 (2026-12-05) wrote the lake country as its own people hold it, so the stages that stand in it have more to
+take than "the lake country as fact". Each line below is level 1 and waits on its own criterion as well as the
+stage's; nothing here changes a rule above. The links land with the stages (S14.1.c), in the same change.
+
+| Persona | Stage | As fact, `since` the stage | As rumour |
+|---|---|---|---|
+| Boc | `attendant` | `lore.places.liurnia.shallows#base`, `#descent` (he waits where the Tarnished comes down to the lake) | none |
+| Patches | `lake` | `lore.places.liurnia.shallows#base`, `#gate_town`, `lore.places.liurnia.highways#base`, `lore.peoples.soldiery.lake_garrisons`, `lore.beasts.shore_and_marsh.lobsters` | `lore.things.keys_and_tokens.academy_key#where`, `lore.places.liurnia.jarburg` |
+| Varré | `rose_church` | `lore.places.liurnia.lake_country#base`, `#academy`, `lore.places.liurnia.shallows#base`, `lore.peoples.soldiery.lake_garrisons` | none |
+| Blaidd | `sworn` | `lore.places.liurnia.highways#west`, `lore.history.age_of_the_tree.lake_wars`, `lore.peoples.sorcerers.academy_folk#shut` (the house's side of it) | none |
+
+Varré's and Blaidd's stages are level 2, so their rows stay in words until S6 (rule 7), though the lines themselves
+are level 1. Alexander is stuck a second time in the lake country, and general knowledge has the jars' village as
+his home; no note of ours holds either, so nothing is drafted for him until one does.

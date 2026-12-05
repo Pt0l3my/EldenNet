@@ -1022,3 +1022,18 @@ entry name its own region as one more criterion; the texts do not change either 
 
 **Next:** the Engine session's answer and number for that question; the second nine and these six when their
 profiles come; the stage segments with S14.1.c, which now have the lake's ground for the stages that stand in it.
+
+## 42. B17 and two of the rot country (2026-12-05)
+
+**B17, the rot country from within** (`docs/lore/reviews/B17-the-rot-country-from-within.md`): six entries, seven
+units, all level 1: the swamp at the region's heart, the sealed town and the church behind it, the south road to
+the great bridge, the castle beyond it, the dragon cathedral on the south coast, and whose the soldiers in red
+are. A hundred and four entries in sixty-four files. The kit's §4.1 gains the rot country's starting list.
+
+**Two drafted files** with their O193 values: Gowry (20 units) and Millicent (13). Gowry's values say only what he
+shows; Millicent's file leaves out the line of who brought the rot, since her tie to that one is her road's
+reveal. Seventeen drafts now wait for profiles (the second nine, the lake's six, these two); all lint clean as
+real files against stand-in profiles.
+
+**Next:** as part 41's. Further regions from within (the plateau, the mountain's road) can follow the same
+pattern when a stage or a drafted character needs them.
