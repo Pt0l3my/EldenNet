@@ -1,7 +1,8 @@
 # An overrides folder for the pilot's tests and eval (DESIGN §11.4; WHY§364 (1)): this index replaces the shipped one
 # whole. It binds the pilot to an invented character of the fake game, NpcParam row 81200, and keeps the test persona at
 # its row 81100, test_only. The pilot's flag block agrees with this folder's test catalogue (flags/catalog.toml). Every
-# number here is invented; the shipped index keeps the pilot's research leads (NPC §2.1).
+# number here is invented; the shipped index keeps the pilot's research leads (NPC §2.1). The shipped personas that
+# are still unbound drafts are listed as shipped, with no row, so that their knowledge files load in the test world.
 schema = 1
 
 [[persona]]
@@ -10,12 +11,11 @@ file = "personas/kale.toml"
 flag_block = { alias = "kale", base = 990700, verified = true }
 npc_params = [ { param = 81200, form = "default", expect_name_id = 0, verified = true } ]
 
-# Boc as the shipped index has him: an unbound draft (S14.1.b), so no row resolves him here either. He is listed so
-# that this world reads his knowledge file as the shipped one does (knowledge/npcs/boc.toml).
 [[persona]]
 id = "boc"
 file = "personas/boc.toml"
-npc_params = []
+npc_params = []                           # an unbound draft, as shipped (S14.1.b)
+enabled = true
 
 [[persona]]
 id = "lantern_keeper"
