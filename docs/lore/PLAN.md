@@ -1278,7 +1278,8 @@ The lake's six and the rot country's two have notes and draft files written for 
 tables are now written and tried against the shipped library in a scratch layer (sheet P7): none of the eight
 loses a line its draft file linked, nothing a note left out is held but one line read again, and thirty lines
 differ in certainty by P6's rules. The trial showed four audiences wrong in their own right (the lake's queen
-unknown to her own country among them); they are corrected when the profiles land.
+unknown to her own country among them); they were corrected the same day, and move five shipped characters
+without loss.
 
 **For the owner, with a recommendation:** a third list in `[belongs]` for countries known only as told, for the
 blind girl and the sick one, whose notes have their countries as hearsay.

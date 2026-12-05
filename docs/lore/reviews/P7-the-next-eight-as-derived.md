@@ -53,12 +53,12 @@ Each lives in Liurnia but the last two, who live in Caelid; `ground` is the pers
 - **Rya**'s house and its country, and **Hyetta**'s road, are held by no path: they come with a membership or a
   tie behind their stages.
 
-## Audiences to correct with them
+## Audiences corrected
 
-The trial showed four audiences wrong in their own right; the same corrections move five shipped characters, as
-listed, and lose none of them a line they held by hand.
+The trial showed four audiences wrong in their own right. They were corrected on `feat/lore` the same day; the
+corrections move five shipped characters, as listed, and lose none of them a line they held by hand.
 
-| Entry or part | Now | To be | Why |
+| Entry or part | Was | Is now | Why |
 | --- | --- | --- | --- |
 | `figures.carian.rennala` | sorcerers, the learned and the far, as rumour | also the lake country and the academy, as fact | the lake's own queen was unknown to those who live under her |
 | `beasts.shore_and_marsh.shallows` | the lowly and the wild; folk as rumour | also the lake country, as fact | those who live on the lake know what lives in it |
@@ -92,7 +92,7 @@ longer hold those two at all (the place rule had given them to the castle next d
 
 - The Engine session's persona files carry these tables, written by Lore as before (only the table and its
   comments).
-- The four audiences are corrected in the same commit, and the goldens read against this sheet.
+- The goldens of the eight are read against this sheet.
 - The notes' draft files stay as the record of the hand's intent; no knowledge file is made for a character
   with no words of its own.
 
