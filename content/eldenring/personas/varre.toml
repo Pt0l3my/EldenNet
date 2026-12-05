@@ -8,7 +8,7 @@
 id = "varre"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P2-four-on-the-grassland" # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Varré"
 title = "White Mask"                # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "human" }           # O193, F1: no faction, for good (a hidden loyalty)
@@ -62,7 +62,7 @@ home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
 
 [[stages]]
-id = "at_the_first_step"
+id = "first_step"
 when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)

@@ -1,0 +1,33 @@
+# Varré's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, at the one stage his persona has so far
+# (where the Tarnished first arrive). Our own words throughout, from the note docs/authoring/lore/npcs/varre.md.
+# Reviewed by Lore, as the owner delegated (O194), on docs/lore/reviews/P2-four-on-the-grassland.md. Links alone: whom
+# he serves is a hidden loyalty and is in no line here; it waits, with the church in the lake country and what he asks
+# there, for his stage track (S14.1.c) and the check of flags in game (S14.1.d). He does not link the library's lines of
+# the bloody fingers, his later business.
+schema = 1
+npc    = "varre"
+drafted = "assisted"
+review  = "P2-four-on-the-grassland"
+
+# What one who greets the newly come holds as fact: the Tarnished and their grace, the Fingers and their maidens, the
+# Ring and its shards, the tree and its order, the war, the hold, the road to the castle and its lord; the queen's name
+# and her children's.
+[[segment]]
+id        = "known"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.fingers.two_fingers",
+             "lore.powers.ring_and_runes.ring#base", "lore.powers.ring_and_runes.ring#great_runes",
+             "lore.powers.erdtree.tree#base", "lore.powers.golden_order.order#base", "lore.history.shattering.war",
+             "lore.places.roundtable.hold", "lore.places.limgrave.roads#base", "lore.places.limgrave.castle#base",
+             "lore.places.limgrave.castle#lord", "lore.figures.golden_lineage.godrick#lord",
+             "lore.figures.golden_lineage.marika#base", "lore.figures.golden_lineage.marika#children"]
+
+# What he has heard and not troubled to see: the dragon, the lake country, the ashes Tarnished call on.
+[[segment]]
+id        = "heard"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.limgrave.roads#dragon", "lore.places.liurnia.lake_country#base",
+             "lore.powers.spirits.ashes#base"]

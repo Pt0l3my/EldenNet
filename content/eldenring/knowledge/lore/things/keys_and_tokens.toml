@@ -14,3 +14,39 @@ content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
 text    = "Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the opening."
+
+# B15 (teachers and tokens): what the greatest of the fallen leave, and who can make use of it. Not called by the game's
+# name for it, which stands among the search words only. It waits for one Great Rune held, when a Tarnished first has
+# one to bring. Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.things.keys_and_tokens.remembrances"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["remembrance", "memory of the fallen", "what a demigod leaves", "finger reader's trade"]
+see     = ["lore.powers.fingers.two_fingers"]
+src     = ["lore-note:things.keys_and_tokens.remembrances"]
+lexicon = ["Roundtable", "Hold"]
+content = "base"
+drafted = "assisted"
+review  = "B15-teachers-and-tokens"
+text    = "The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can draw its power out."
+
+# B16 (the lake country from within): the academy's key, not called by the game's name for it, which stands among the
+# search words only. It waits until the journey is under way (one Great Rune held). A second key, and where it lies,
+# are not here. Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.things.keys_and_tokens.academy_key"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["academy key", "glintstone key", "key to the academy", "seal on the gates"]
+see     = ["lore.places.raya_lucaria.academy", "lore.places.raya_lucaria.approaches"]
+src     = ["lore-note:things.keys_and_tokens.academy_key"]
+content = "base"
+drafted = "assisted"
+review  = "B16-the-lake-country-from-within"
+text    = "The academy's key is a piece of glintstone that answers to the seal on its gates."
+
+  [[entry.part]]
+  id      = "where"
+  topics  = ["where a key lies", "islet", "sleeping dragon"]
+  text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."

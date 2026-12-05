@@ -1,0 +1,401 @@
+# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
+# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
+# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# shut for a stranger, and shown here as it stands when every memory term reads in its favour.
+
+== boc @ after_godrick
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+
+== boc @ after_mohg
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+
+== boc @ after_morgott
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+
+== boc @ after_radahn
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+
+== boc @ after_rykard
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+
+== boc @ ashen
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+
+== boc @ erdtree_burned
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+
+== boc @ fresh
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+
+== boc @ two_runes
+known always fact s0 text craft
+    A seamster mends and alters clothes with needle and thread.
+known topic fact s0 text kin
+    The demi-humans of the shore den in its caves and follow the biggest among them. One who talks and sews is no
+    favourite there.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic fact s0 text lore.beasts.vermin.vermin
+    Rats as big as dogs run in packs in caves, cellars and catacombs.
+known topic fact s0 text lore.beasts.vermin.vermin#bats
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
+    voice.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
+    Wolves hunt in packs across the open country, and will run down a lone traveller.
+known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
+    Stray hounds, lean and half mad, are as dangerous as wolves and less wary of people.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic rumour s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.

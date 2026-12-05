@@ -21,3 +21,21 @@ text    = "Sorcery is the study of glintstone, a blue stone said to come from th
   id      = "incantations"
   topics  = ["incantation", "sacred seal", "miracle"]
   text    = "Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff."
+
+# B15 (teachers and tokens): how the two arts are come by. Reviewed by Lore, as the owner delegated (O194).
+[[entry]]
+id      = "lore.powers.sorcery.teachers"
+when    = ["true"]
+spoiler = 0
+topics  = ["learn sorcery", "learn sorceries", "learn incantations", "teach me", "teacher", "new spell", "scroll", "prayerbook"]
+see     = ["lore.things.crafts.battle_arts"]
+src     = ["lore-note:powers.sorcery.teachers"]
+content = "base"
+drafted = "assisted"
+review  = "B15-teachers-and-tokens"
+text    = "Sorceries and incantations are learned from those who teach them, for a price in runes."
+
+  [[entry.part]]
+  id      = "scrolls"
+  topics  = ["scroll", "prayerbook", "prayer book", "old writings"]
+  text    = "A teacher who is brought an old scroll or prayer book can teach what is written in it."

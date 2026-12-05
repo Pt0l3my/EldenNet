@@ -371,6 +371,30 @@ std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintStat
   return std::move(lint.out);
 }
 
+std::vector<std::string> unlock_npcs(const Knowledge& k, std::span<const std::string> only) {
+  std::vector<std::string> out;
+  for (const NpcKnowledge& n : k.knowledge_files().npcs) {
+    if (!k.subject(n.npc)) continue;
+    if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
+    out.push_back(n.npc);
+  }
+  std::sort(out.begin(), out.end());  // by id, so that the index never changes by order alone
+  return out;
+}
+
+std::string unlock_index(const Knowledge& k, std::string_view folder, std::span<const std::string> only) {
+  std::string out =
+      "# The unlock golden (proposal 0006 9.4), one file per character: each line below names a file beside this one,\n"
+      "# which lists the units open for that character at each fixture state. Made by\n"
+      "# `eldennet-engine golden update --unlock`; read them, never edit them.\n";
+  for (const std::string& npc : unlock_npcs(k, only)) {
+    out += "@ ";
+    out += folder;
+    out += "/" + npc + ".txt\n";
+  }
+  return out;
+}
+
 std::string unlock_golden(const Knowledge& k, std::span<const LintState> states, std::span<const std::string> only) {
   std::string out =
       "# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as\n"

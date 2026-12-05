@@ -1,13 +1,14 @@
 # Alexander, a v0.5 persona (S14.1.b): original text, written from our own spec and research notes (ER04 §2.2), never
 # from the game's text. A great living jar who calls himself a warrior, met first on the grassland. An unbound draft:
 # the persona index gives him no NpcParam row yet, so nothing resolves him in game until S1 captures his rows (S14.1.c
-# brings his stage track). Only what a stranger meets at the first meeting is here: no field holds a later truth, which
-# goes in his knowledge file behind its stage (O46, O86). His name and title are kept apart (O196); what he is and whom
-# he serves, and his tags, are Lore's F1 values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# brings his stage track; his base stage is NPC §3.6's `stuck`, WHY§976). Only what a stranger meets at the first
+# meeting is here: no field holds a later truth, which goes in his knowledge file behind its stage (O46, O86). His name
+# and title are kept apart (O196); what he is and whom he serves, and his tags, are Lore's F1 values, verbatim (O193).
+# Every field waits for review (O43, O45, O46, O194).
 id = "alexander"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # no review yet (PL11, PL12)
+review = "P2-four-on-the-grassland" # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Alexander"
 title = "Iron Fist"                 # O196: a title, not his name; the speaker may use it or leave it out
 tags = { race = "living_jar" }      # O193, F1: no faction
@@ -29,8 +30,8 @@ stirs = ["word of a great battle or a strong foe",
          "being stuck fast, or getting free"]
 
 [public]
-summary = "A great living jar who calls himself a warrior, met on the grassland's roads, cheerful and eager to test himself against strong foes."
-appearance = "A huge clay jar on short sturdy legs, its sides scuffed and dented by many fights."
+summary = "A great living jar who calls himself a warrior, met on the grassland, cheerful and eager to test himself against strong foes."
+appearance = "A huge clay jar on short sturdy legs, its sides scuffed and chipped by many fights."
 role = "a wandering warrior"
 what_they_are = "A great living jar, taller than a man, who claims the name of warrior and travels to be tested against the strong."
 
@@ -61,11 +62,11 @@ home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
 
 [[stages]]
-id = "on_the_road"
+id = "stuck"
 when = "true"
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You travel the land as a warrior, seeking strong foes to grow stronger against, and you are glad of company on the way."
-where = "on the grassland's roads"
-mood = "cheerful, eager for a worthy fight"
+road = "You are stuck fast in the ground on the grassland, and can only wait for someone strong enough to free you."
+where = "stuck fast in the ground on the grassland"
+mood = "cheerful, though stuck fast"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

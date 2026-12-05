@@ -349,7 +349,8 @@ the Tarnished at the given place, its play time rising.
 
 ```
 eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
-eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]... [layers]
+eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
+                                         [--per-npc] [layers]
 ```
 
 Both load the content folder as the engine does (the lore library under `knowledge/lore/`, one file per NPC under
@@ -370,7 +371,13 @@ and `home`) until the content has its index of characters.
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
   or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with
   the shipped content it is laid over. The shipped content's own is `tests/knowledge/golden/unlock.txt`. A
-  difference is printed as the lines one side lacks, under their NPC, state and unit. Each state lists a stranger's
+  difference is printed as the lines one side lacks, under their NPC, state and unit. The golden has two forms, and
+  the command is the same for both. One file holds every NPC's sections (the fixtures'). Or, so that no one file
+  grows with the roster, `--golden` names an index of `@ unlock/<npc>.txt` lines and each NPC's sections stand in
+  a file of its own in the folder beside it that bears the index's name (the shipped content's); `update --per-npc`
+  writes this form, and an update keeps the form it finds. Then a check compares the index first (a file no NPC
+  has, an NPC with no file), then each file; an update removes a file the old index names and the new one does
+  not, and touches nothing else in the folder. Each state lists a stranger's
   reading first; a line that starts with `~` is a unit only what the NPC remembers of the Tarnished opens (a memory
   term of proposal 0008: `met`, `attacked`, `beside`, `saw_fall`), shown as it stands with every such term read in
   its favour, so a reviewer sees the most familiarity can add at each state.
