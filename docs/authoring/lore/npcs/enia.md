@@ -15,8 +15,8 @@ Rune, so her first meeting stands at the library's level 1 already.
 The first meeting only, as F1's rules have it (`docs/lore/reviews/F1-what-they-are.md`): what a stranger sees and is
 told, no pronoun, nothing a later stage reveals.
 
-- `what_they_are` (28 words): An old finger reader of the Roundtable Hold, cryptic in speech, who speaks for the Two
-  Fingers and trades for what the greatest of the fallen leave behind.
+- `what_they_are` (30 words): An old finger reader of the Roundtable Hold, who speaks for the Two Fingers in sayings
+  hard to read, and trades for what the greatest of the fallen leave behind.
 - `allegiance` (18 words): the Two Fingers of the hold, whose words are read out to the Tarnished who may hear them
 - `tags`: `race = "human"`, `faction = "two_fingers"` (a name for the Engine session to settle)
 - What holds them: ER04 §2.2: the calling, the trade, the manner. "Old" is the library's line of finger readers.

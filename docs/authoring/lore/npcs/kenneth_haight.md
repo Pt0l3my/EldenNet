@@ -112,3 +112,7 @@ link      = ["lore.places.weeping_peninsula.headland#base", "lore.places.weeping
 
 30 library units by these links (26 as fact, 4 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/kenneth_haight.toml`, reviewed on
+`docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
+for the stage track.

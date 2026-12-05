@@ -17,7 +17,7 @@ The first meeting only, as F1's rules have it (`docs/lore/reviews/F1-what-they-a
 told, no pronoun, nothing a later stage reveals.
 
 - `what_they_are` (21 words): A veteran knight who keeps a shack on the storm-hill and teaches the arts of battle for
-  runes; blunt in speech.
+  runes; plain in speech.
 - `allegiance` (14 words): none named: a knight with no lord, who teaches war to whoever can pay
 - `tags`: `race = "human"`; no faction, now or later (F1's rule for a hidden loyalty)
 - What holds them: ER04 §2.2: the shack, the trade, the manner.
@@ -102,3 +102,7 @@ link      = ["lore.places.limgrave.castle#lord", "lore.figures.golden_lineage.go
 
 35 library units by these links (30 as fact, 5 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Landed (2026-12-05, P3).** The file is `content/eldenring/knowledge/npcs/bernahl.toml`, reviewed on
+`docs/lore/reviews/P3-castle-and-headland.md`, as drafted here: links alone. This note stays as the record of what waits
+for the stage track.

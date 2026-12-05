@@ -15,8 +15,8 @@ reveal of his later steps.
 The first meeting only, as F1's rules have it (`docs/lore/reviews/F1-what-they-are.md`): what a stranger sees and is
 told, no pronoun, nothing a later stage reveals.
 
-- `what_they_are` (20 words): The Roundtable Hold's smith, chained to the forge: gruff, terse and tireless, with no talk
-  for anything but the work.
+- `what_they_are` (22 words): The Roundtable Hold's smith, chained to the forge: rough-spoken, short with words and
+  tireless, with no talk for anything but the work.
 - `allegiance` (16 words): the forge: a prisoner of the hold, who smiths for whichever Tarnished brings arms and stone
 - `tags`: `race = "misbegotten"` if S1's rows bear it out (what a stranger sees; a new value); no faction (who bound him
   is a reveal)
