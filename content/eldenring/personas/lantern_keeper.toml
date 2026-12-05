@@ -36,7 +36,8 @@ deflection = "Meets an unwelcome question with a remark about the lamp or the ro
 openers = ["Hm."]
 tics = [ { text = "Mind the dark between lamps.", max_per_conversation = 1 } ]
 
-# What he knows beyond this file is in knowledge/npcs/ (proposal 0006): block 7's lines and his own news lines.
+# The lore he holds is derived from [belongs] below (proposal 0009); his own words are in
+# knowledge/npcs/lantern_keeper.toml (proposal 0006), written by the Lore session.
 
 [seed]                                    # shown directly, never prompted (NPC §9.5)
 greet  = ["Hm. Another traveller.", "The lamp is lit; come and rest your eyes.", "Mind the road beyond."]

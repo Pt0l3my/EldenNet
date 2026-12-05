@@ -51,7 +51,8 @@ deflection = "Lets the question pass and turns back to the road ahead."
 openers = ["Tarnished"]
 tics = [ { text = "Very well", max_per_conversation = 1 } ]
 
-# What she knows beyond this file goes in knowledge/npcs/melina.toml (proposal 0006), written by the Lore session.
+# The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
+# knowledge/npcs/melina.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Tarnished.", "So, you have stopped to rest.", "I am here, Tarnished."]

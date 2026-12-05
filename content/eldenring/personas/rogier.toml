@@ -50,7 +50,8 @@ deflection = "Smiles the question away and says he will tell it another time."
 openers = ["Ah", "Well"]
 tics = [ { text = "my friend", max_per_conversation = 2 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/rogier.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/rogier.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ah, a fellow Tarnished. Welcome.", "Well met, my friend.", "Come, rest a while. The chapel is quiet."]

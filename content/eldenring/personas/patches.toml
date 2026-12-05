@@ -49,7 +49,8 @@ deflection = "Laughs off a hard question and turns the talk to a deal."
 openers = ["Well", "Oh"]
 tics = [ { text = "A bargain's a bargain", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/patches.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/patches.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Oh, hello there! No need for weapons, friend.", "Well, look who it is. Care to see my wares?", "Welcome, welcome! Mind your step in here."]

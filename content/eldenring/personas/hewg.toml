@@ -51,7 +51,8 @@ deflection = "Grunts and turns back to the anvil."
 openers = ["Hm", "Well"]
 tics = [ { text = "No time for idle talk", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/hewg.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/hewg.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["What d'you want?", "Hm. Another Tarnished.", "Got arms for the anvil?"]
