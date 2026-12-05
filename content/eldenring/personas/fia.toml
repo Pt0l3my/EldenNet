@@ -6,11 +6,11 @@
 # in no field or tag (F1's rule for a hidden loyalty; O46, O86), and what she asks of a Tarnished later, her leaving
 # and her road's end wait for her stages (levels 2 and 3). The hold is her first stage's place, in its road and `at`
 # (WHY§982). No title: none is held in our notes (O196). What she is and whom she serves, and her tags, are Lore's
-# values, verbatim (O193). Every field waits for review (O43, O45, O46, O194).
+# values, verbatim (O193). Read field by field on Lore's P5 sheet (O194).
 id = "fia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "pending"                  # Lore's, as the owner delegated (O194): its sheet in docs/lore/reviews/ is to come
+review = "P5-the-second-nine"       # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
 display_name_fallback = "Fia"
 tags = { race = "human" }           # O193: no faction, for good (a hidden loyalty)
 register = "formal"
@@ -28,7 +28,7 @@ subjects = ["comfort for the weary",
             "the rites of burial"]
 stirs = ["a weary Tarnished",
          "grief",
-         "talk of the dead"]
+         "talk of the dying"]
 
 [public]
 summary = "A tender, sorrowful woman, a companion to the dying, who offers to hold a weary Tarnished a while."
