@@ -98,6 +98,21 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-sixth round** (package 0.1.0-lodestar.36, plan 8, engine bf99dd3 on Engine's 6f2c947; the
+   record's "What was changed for the twenty-sixth round"; O195): the camera through the layout, the characters
+   manager's whole object in eight phases against a spirit (without, with, without at one grace) and an NPC
+   invader, the set of players once a second, the ride state's values, two talks with an NPC for the `talking`
+   pattern; the layout's table of the open kinds' bits. Built and verified 2026-12-04/05; README read by Engine
+   on 2026-12-05; with the owner for the run. The subtitle's place and length wait for the twenty-seventh round.
+   **The twenty-fifth round, reviewed** (2026-12-04; the record's "The twenty-fifth round in game"): confirmed
+   (WHY§614): `menus.open_kinds`, `player_character.ride_state` (42 fields). Leads: the camera's transform
+   (`camera.view` 0x8, `view.matrix` 0x10 by rows, `view.fov` 0x50): WHY§812's first reading held every
+   statement. Not found: a spirit's and an invader's type (none among the 48 nearest read another type), and
+   where the summoned are listed (the search read 4 KiB of a manager whose fields lie beyond 0x10000).
+   `feat/lodestar` stands on Engine's head 8bd0948 since the merge of 2026-12-04. Owed for the next round: the
+   camera through the layout; the ride state's values, for its table; the set of players and the summoned set
+   by a scan of the characters manager's whole object against a spirit and an invader at one place; the native
+   talk's signals (Engine, WHY§846 on); a names table for the open kinds' bits.
    **The twenty-fifth round** (package 0.1.0-lodestar.35, plan 7, engine 5caeff6; the record's "What was changed
    for the twenty-fifth round"; O182 and the owner's second yes on the list search): the open kinds and the ride
    state through the layout, the camera's matrix searched for and tested against WHY§812, a spirit's and an NPC
