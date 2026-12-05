@@ -7,6 +7,7 @@ schema = 1
 [[entry]]
 id      = "lore.things.crafts.smithing"
 audience = ["kind:folk", "kind:crafter", "kind:warrior", "kind:tarnished"]
+subjects = ["npc:hewg"]
 when    = ["true"]
 spoiler = 0
 topics  = ["smithing", "forge", "strengthen weapon", "whetstone"]
@@ -31,6 +32,7 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
 [[entry]]
 id      = "lore.things.crafts.battle_arts"
 audience = ["kind:teacher", "kind:warrior", "kind:crafter", "kind:tarnished", "kind:trader"]
+subjects = ["npc:bernahl"]
 when    = ["true"]
 spoiler = 0
 topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill"]

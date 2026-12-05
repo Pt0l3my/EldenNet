@@ -73,6 +73,8 @@ struct Audience {
   friend bool operator==(const Audience&, const Audience&) = default;
 };
 [[nodiscard]] std::optional<Audience> parse_audience(std::string_view selector);
+// A subject key's head, or empty: "npc", "region", "boss", "w" or "q", before a slug.
+[[nodiscard]] std::string_view subject_head(std::string_view key);
 [[nodiscard]] std::string to_string(const Audience& a);  // the selector as written, without its certainty
 
 // One level's `when`: a list of predicates (MEM §6.5), any one of which opens the level in Unlock mode.
@@ -108,6 +110,7 @@ struct KnPart {
   bool silent = false;       // `silent = true`: a state with no version holding is meant (KN4)
   std::vector<std::string> link;  // a segment's part only: library references
   std::vector<Audience> known_to;  // an entry's part only: its `audience`, narrower than its entry's
+  std::vector<std::string> subjects;  // an entry's part only: what it is about beyond its entry's subjects
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
 };
@@ -125,6 +128,10 @@ struct LoreEntry {
   std::vector<std::int64_t> ids;  // numbers from the census or the devkit, for coverage (KN9)
   std::string about;              // figures only: the profile it tells of, which never links it
   std::vector<Audience> known_to;  // its `audience` (proposal 0009): who takes it by rule ("audience" in code is Augur's word)
+  // What it is about (proposal 0010 §2.1), for the pick: "npc:<profile>", "region:<key>", "boss:<alias>",
+  // "w:<world stage>", "q:<track>". Its own id, a place's region and a figure's profile need no word; other entries
+  // it bears on are its `see`.
+  std::vector<std::string> subjects;
   bool dlc = false;               // content = "dlc"
   std::string drafted, review;    // provenance (PL12)
   std::vector<KnPart> parts;      // never empty

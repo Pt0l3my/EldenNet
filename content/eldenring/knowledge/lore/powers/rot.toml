@@ -8,6 +8,7 @@ schema = 1
 [[entry]]
 id      = "lore.powers.rot.scarlet_rot"
 audience = ["home:caelid", "kind:learned~rumour", "kind:folk~rumour"]
+subjects = ["region:caelid"]
 when    = ["true"]
 spoiler = 0
 topics  = ["scarlet rot", "rot", "blight"]

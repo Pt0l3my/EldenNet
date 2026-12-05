@@ -8,6 +8,7 @@ schema = 1
 [[entry]]
 id      = "lore.places.liurnia.lake_country"
 audience = ["home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+subjects = ["region:raya_lucaria"]
 when    = ["true"]
 spoiler = 0
 topics  = ["liurnia", "lake country", "beyond the castle"]

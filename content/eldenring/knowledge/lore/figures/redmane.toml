@@ -9,6 +9,7 @@ schema = 1
 [[entry]]
 id      = "lore.figures.redmane.radahn"
 audience = ["home:caelid", "kind:warrior~rumour", "kind:far~rumour", "kind:learned~rumour"]
+subjects = ["boss:radahn", "w:general_fallen", "w:star_fallen", "region:caelid"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["radahn", "red general", "great general", "the general"]

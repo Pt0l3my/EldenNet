@@ -20,6 +20,7 @@ text    = "The Elden Ring is the order of the world, and the queen was its beare
 
   [[entry.part]]
   id      = "great_runes"
+  subjects = ["npc:enia"]
   topics  = ["great rune", "shard", "shardbearer"]
   text    = "The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children."
 

@@ -23,6 +23,7 @@ text    = "Monks in red cowls wield flame, and keep to camps and forts of their 
 [[entry]]
 id      = "lore.peoples.clergy.perfumers"
 audience = ["kind:learned~rumour", "home:leyndell"]
+subjects = ["region:leyndell"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["perfumer", "perfume", "case of bottles"]
