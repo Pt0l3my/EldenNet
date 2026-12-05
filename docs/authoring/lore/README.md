@@ -15,6 +15,9 @@ written from. Notes are never shipped and never reach a prompt.
   may name Kalé, Boc, Blaidd, Alexander, Patches and Varré. A character's data holds the name and the title apart,
   the prompt says which is which, and the speaker chooses; our own lines use the plain name, each at the spoiler
   level where it is learnt. A name or a title is a name only: nothing else the game says of the character is used.
+  **The land's great figures follow the same rule** (B10): a figure's plain name stands in its entry's `lexicon`, at
+  the level where the game gives it. A name that is itself part of a reveal, or has nothing to say below level 2, is
+  held back until its stage; the sheet tells the owner of any name set lower than an earlier note had it.
 - **Places are named as the game's map names them** (owner, 2026-12-04: "I see no issues naming places, that's not
   a secret and player can see them on map and hear from NPCs", and a large region's subareas may be named to be
   specific). A region's name joins the public lexicon; a site's name goes in its entry's own `lexicon`. A name is a
@@ -82,8 +85,11 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    **When linking in an NPC's file, mind the ranks.** A part answers to its entry's topics as well as its own, and
    at an equal score the higher `priority` wins. So a segment of general ground ranks at or below the segment that
    holds the local line or the entry's first line, or a side line takes the place of the line the talk asked for
-   (K2: the lesser trees answered "the great tree" until their segment ranked below the Erdtree's). A file links
-   at most 128 units (O192). Compare the C11 and C14 job packs before and after, and explain every item that moves.
+   (K2: the lesser trees answered "the great tree" until their segment ranked below the Erdtree's). A figure found
+   by a word said of others ranks lower still (B10: the queen's lines at 30, since "the queen" is also the
+   academy's). A file links at most 128 units (O192). Compare the C11 and C14 job packs before and after, and
+   explain every item that moves. Write the packs from a tool rebuilt after the content changed: the tool carries
+   the content it was built with.
 6. The review (0006 §9.2): could this person, at this state and in this place, know and say it? A second reader
    reads every unit of spoiler 2 or more. `drafted` and `review` record it; until then `review = "pending"`, which
    `lint --knowledge --release` refuses (KN10), so nothing unreviewed ships.

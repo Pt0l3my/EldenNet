@@ -32,3 +32,14 @@ the model's.
 - [F ER04§6 s1] The shardbearers, each by name and seat (with `figures` and each region's batch).
 - [GK s1] The siege of the capital; the duel in the east and the rot it loosed (with `places/caelid`).
 - [GK s1] That grace was given again to the Tarnished when the demigods failed (with `powers/grace`).
+
+### caelid_battle: the battle in the east (B10)
+- **Held to be so:**
+  - [F ER04§6 s1] In the Shattering, Radahn and Malenia fought in Caelid. Neither won.
+  - [F ER04§6 s1, the rot stated in game] The scarlet rot came on that land from her, in that battle.
+- **Who would know it, and from when:** the whole land by rumour, once the journey is under way (one Great Rune
+  held). `powers/rot`'s `coming` tells the same without the names.
+- **Versions:** none.
+- **Leaves out:** both titles; whose blade she was and where she went (level 2); what became of him (level 2).
+- **Test questions:** who fought in Caelid; where the rot came from.
+- **Lexicon:** Radahn, Malenia.
