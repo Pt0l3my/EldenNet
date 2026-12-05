@@ -250,11 +250,13 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   p["role"] = r.text("public.role", true);
   p["summary"] = r.text("public.summary");
   p["appearance"] = r.text("public.appearance");
+  p["what_they_are"] = r.text("public.what_they_are", true);  // O193: block 2, as a stranger sees it
   p["personality"] = r.text("private.personality");
   p["honesty"] = r.text("private.honesty", true);
   p["claims"] = r.text("private.claims");
   p["seeks"] = r.texts("private.seeks");
   p["ties"] = r.texts("private.ties");
+  p["allegiance"] = r.text("private.allegiance", true);  // O193: block 3, as it would say it to a stranger
   p["cadence"] = r.text("voice.cadence");
   p["diction"] = r.text("voice.diction");
   p["deflection"] = r.text("voice.deflection");

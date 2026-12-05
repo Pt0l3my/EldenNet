@@ -141,6 +141,7 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
     if (!value.empty()) items.push_back(json{{"label", label}, {"value", value}});
   };
   item("Title", r->title);  // O196: shown apart from the name, as the prompt keeps it
+  item("What they are", r->what_they_are);  // O193: as a stranger sees it; whom they serve is private, never here
   item("Who they appear to be", r->summary);
   item("What they do", r->role);
   std::string subjects;

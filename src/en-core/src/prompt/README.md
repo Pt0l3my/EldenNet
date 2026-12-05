@@ -20,15 +20,15 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 |---|---|
 | `register` (default `formal`), `pronouns` (default `they`), `reply_words_max` (default 40, clamped to 10–60) | `register`, `pronoun`, `possessive`, `words_max` |
 | `title` (optional: a title kept apart from the name, O196; block 2 says so only when it is set) | `persona.title` |
-| `public.role`, `public.summary`, `public.appearance` | `persona.role`, `.summary`, `.appearance` |
-| `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list) | `persona.…` |
+| `public.role`, `public.summary`, `public.appearance`, `public.what_they_are` (O193: block 2's "What you are") | `persona.role`, `.summary`, `.appearance`, `.what_they_are` |
+| `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list), `.allegiance` (O193: block 3's "Whom you serve") | `persona.…` |
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
 | `stage.identity` | `persona.identity` |
 | `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist` |
 
-Phrases (`title`, `public.role`, `private.honesty`, `stage.where`, `stage.mood`) lose a final full stop, since the
-templates end their clauses.
+Phrases (`title`, `public.role`, `public.what_they_are`, `private.honesty`, `private.allegiance`, `stage.where`,
+`stage.mood`) lose a final full stop, since the templates end their clauses.
 
 ## The template data
 
