@@ -1111,3 +1111,29 @@ of 128 linked units. Until they are decided the hand method stands, as the nine 
 
 **Next:** the owner's answers on 0009, then its two slices; the lake's six and the rot country's two when their
 profiles are drafted.
+
+## 46. The owner's answers on 0009; the deriver's first slice; proposal 0010 (2026-12-05)
+
+**The owner's answers.** O199: at load, in the engine. O200: neither option, "the logic should be able to build the
+whole knowledge of each important NPC by itself, "what rules don't give" shouldn't be a thing". O201: neither
+option, but a picker in SkyrimNet's manner: the full set held for each character, up to ten lines a turn (a
+setting) chosen by the subject and the situation, on references that every entry carries. The Engine session
+recorded all three and agreed the split.
+
+**Proposal 0009, revised:** one mechanism and no hand link. What is shared from inside (an oath, a people) is an
+entry with an `inside` text; what is one character's alone (`self`, news ties, memory lines) stays in its own file,
+which links nothing. `[belongs]` is to live in the persona file.
+
+**Proposal 0010, new** (`docs/proposals/0010-the-pick.md`): references on every entry, the situation as keys,
+scoring by overlap, up to ten lines. One question for the owner: keys and rules (recommended) or embeddings. The
+engine hands the selection the game's ids, and the knowledge model maps them to keys.
+
+**Built (feat/lore):** the deriver's first slice. A knowledge file with `[belongs]` (been, kinds, also, tie) is
+given every unit whose `audience` it meets, at load, as segments made there; `knowledge/audience.toml` holds the
+kinds and the neighbours; a derived file refuses hand links. Shipped content is unchanged. On a scratch copy with
+a first rough set of audiences the lint is clean and the fifteen characters lose 25 open lines of some 520 and
+gain two to three times as many; the comparison of goldens is the migration's acceptance check.
+
+**Next:** the migration's data, to no loss (an audience on each entry, a `[belongs]` for each of the twenty-five,
+parts' own audiences where a part is narrower); `inside`; `explain`; then 0010's references and scoring once its
+question is answered and the engine hands over the situation.
