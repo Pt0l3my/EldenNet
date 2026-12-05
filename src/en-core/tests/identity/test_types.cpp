@@ -185,13 +185,14 @@ TEST_CASE("O193: the catalogue's [tags] words; a type's tags and a persona's amo
   // A type's tag must be a word of [tags].
   CHECK(has_problem(bad("tags = { race = \"troll\" }", "tags = { race = \"giant\" }"),
                     "type \"creature:troll\".tags.race: is no word of [tags].race"));
-  CHECK(has_problem(bad("race = [\"human\", \"demi_human\", \"troll\"]", "race = [\"human\", \"Human\"]"),
+  CHECK(has_problem(bad("race = [\"human\", \"demi_human\", \"troll\", \"living_jar\", \"half_wolf\"]",
+                        "race = [\"human\", \"Human\"]"),
                     "tags.race: must be a list of distinct words"));
   CHECK(has_problem(bad("[tags]\n", "[tags]\ncreed = [\"none\"]\n"), "tags: has an unknown key \"creed\""));
   // A persona's tags: words of the catalogue, or refused, naming the key.
   const std::string boc = shipped_text("personas/boc.toml");
-  const auto boc_with = [&](std::string_view tags) {
-    return with_replaced(boc, "title = \"the Seamster\"", "title = \"the Seamster\"\ntags = " + std::string(tags));
+  const auto boc_with = [&](std::string_view tags) {  // in place of his own tags (F1)
+    return with_replaced(boc, "tags = { race = \"demi_human\" }", "tags = " + std::string(tags));
   };
   auto fine = identity_of(shipped_with({over("personas/boc.toml", boc_with("{ race = \"demi_human\" }"))}));
   REQUIRE_MESSAGE(fine.has_value(), (fine.has_value() ? std::string() : describe(fine.error().front())));

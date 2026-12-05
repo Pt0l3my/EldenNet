@@ -1,7 +1,8 @@
 {# Block 2, identity (NPC §7.3): who the persona is, as a stranger would see it; part of cache B. At most 120 tokens.
    A title is kept apart from the name (O196): the clause says which is which, and leaves the speaker free to use it;
    `name_alone` is the name less a trailing title the game's name may carry. What it is (O193) is the first meeting's
-   word for it, as a stranger sees it; a later truth is block 3's, behind a verified stage. #}
+   word for it, as a stranger sees it; a later truth is block 3's, behind a verified stage. Where it is set, the summary
+   stays out: what it is says the same, and the stage's road and place say where and doing what (WHY§963). #}
 [ system ]
 Who you are:
-{% if empty(persona.identity) %}You are {{ name_alone }}.{% else %}{{ persona.identity }}{% endif %}{% if not empty(persona.title) %} Your title, {{ persona.title }}, is not part of your name: use it or just give your name.{% endif %}{% if not empty(persona.what_they_are) %} What you are: {{ persona.what_they_are }}.{% endif %}{% if not empty(persona.role) %} Others see you as {{ persona.role }}.{% endif %}{% if not empty(persona.summary) %} {{ persona.summary }}{% endif %}{% if not empty(persona.appearance) %} {{ persona.appearance }}{% endif %}
+{% if empty(persona.identity) %}You are {{ name_alone }}.{% else %}{{ persona.identity }}{% endif %}{% if not empty(persona.title) %} Your title, {{ persona.title }}, is not part of your name: use it or just give your name.{% endif %}{% if not empty(persona.what_they_are) %} What you are: {{ persona.what_they_are }}.{% endif %}{% if not empty(persona.role) %} Others see you as {{ persona.role }}.{% endif %}{% if not empty(persona.summary) and empty(persona.what_they_are) %} {{ persona.summary }}{% endif %}{% if not empty(persona.appearance) %} {{ persona.appearance }}{% endif %}

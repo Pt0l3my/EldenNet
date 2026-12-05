@@ -666,10 +666,12 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     faulted_ = false;
     out.push_back(close_event(proto::CloseReason::Fault, editor_.text()));
   }
-  // The toasts: each id posted once, let go when no longer listed (NPC §10.5's policy is the core's).
+  // The toasts: each id posted once, let go when no longer listed (NPC §10.5's policy is the core's). A toast that
+  // GraceUI answered full was not taken: it is posted again on the next show while it is listed (WHY§900).
   for (const surfaces::ToastBook::Call& c : toasts_.update(model.toasts)) {
     const GraceUiStatus st = api_.notice(me_, c.text, c.tone, c.key, 0);
     if (!c.text.empty() && st == GRACEUI_OK) ++counts_.toasts;
+    if (!c.text.empty() && st == GRACEUI_FULL) toasts_.not_taken(c.key);
   }
   const proto::ChatBox& box = model.chat;
   if (!panels(now) || !faces()) {

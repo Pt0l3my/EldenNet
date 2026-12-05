@@ -4,6 +4,7 @@
 // registered unbound (D164).
 #include <doctest.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <memory>
 #include <string>
@@ -49,7 +50,7 @@ TEST_CASE("overlay: connect as eldennet, with EldenNet's floor and the caps it u
   CHECK(g.name == "EldenNet");
   CHECK(g.floor == GRACEUI_VERSION_PACK(0, 2, 70));  // GraceUI 0.2.70: the rail's icons (D277)
   CHECK(g.mod_version == GRACEUI_VERSION_PACK(0, 1, 0));
-  CHECK(g.mod_caps == "notices world-state hotkeys");
+  CHECK(g.mod_caps == "notices world-state hotkeys log");
   CHECK(std::string(r.view) == "off");
   CHECK(r.world);
   CHECK(r.hotkeys);
@@ -116,6 +117,118 @@ TEST_CASE("overlay: the banner is one notice under EldenNet's key, replaced in p
   CHECK(g.notices.at(kBannerKey).size() == GRACEUI_NOTICE_TEXT_MAX);
 }
 
+TEST_CASE("overlay: a banner or badge GraceUI answers full is not kept, so the same text again calls GraceUI") {
+  // WHY§900: GraceUI's four notices a mod (D329), here the badge's, the toasts' and the content's. A full answer was
+  // not shown, so the text is not kept and the DLL's next tick posts it again; once a key is free it shows.
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, options(false), r);
+  REQUIRE(o != nullptr);
+  CHECK(o->badge("EldenNet paused (multiplayer)") == GRACEUI_OK);
+  g.notices[3] = "a toast";
+  g.notices[4] = "another toast";
+  g.notices[5] = "the content's problem";
+  CHECK(o->banner("EldenNet inactive: the game did not finish starting") == GRACEUI_FULL);
+  CHECK(g.notices.count(kBannerKey) == 0);
+  const std::size_t calls = g.notice_calls.size();
+  CHECK(o->banner("EldenNet inactive: the game did not finish starting") == GRACEUI_FULL);  // called again
+  CHECK(g.notice_calls.size() == calls + 1);
+  g.notices.erase(5);  // the content's notice ran out
+  CHECK(o->banner("EldenNet inactive: the game did not finish starting") == GRACEUI_OK);
+  CHECK(g.notices.at(kBannerKey) == "EldenNet inactive: the game did not finish starting");
+  CHECK(o->banner("EldenNet inactive: the game did not finish starting") == GRACEUI_OK);  // shown now: no call
+  CHECK(g.notice_calls.size() == calls + 2);
+  // The badge likewise.
+  CHECK(o->badge("") == GRACEUI_OK);
+  g.notices[5] = "the content's problem";
+  CHECK(o->badge("EldenNet paused (multiplayer)") == GRACEUI_FULL);
+  CHECK(o->badge("EldenNet paused (multiplayer)") == GRACEUI_FULL);
+  CHECK(g.notice_calls.size() == calls + 5);
+  g.notices.erase(4);
+  CHECK(o->badge("EldenNet paused (multiplayer)") == GRACEUI_OK);
+  CHECK(g.notices.at(kBadgeKey) == "EldenNet paused (multiplayer)");
+}
+
+TEST_CASE("overlay: EldenNet's own lines in GraceUI's log at connect, behind the cap, each one line of GraceUI's") {
+  // S13.2.l (D323): the outcome of each part asked for, the view's hotkey left unbound, in fixed words.
+  const auto fits = [](const std::pair<std::uint32_t, std::string>& line) {
+    return std::string("eldennet warning: ").size() + line.second.size() <= 160;  // GraceUI's line, uncut
+  };
+  SUBCASE("connected, nothing amiss: one line") {
+    fake::Grace g;
+    Report r;
+    auto o = connect(g, options(true), r);
+    REQUIRE(o != nullptr);
+    CHECK(o->grace_logs());
+    REQUIRE(g.log_lines.size() == 1);
+    CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
+    CHECK(g.log_lines[0].second == "connected: debug view ready");
+  }
+  SUBCASE("F11 taken first: the view is made, and a warning says what its unbound hotkey means") {
+    fake::Grace g;
+    g.taken_keys = {kKeyF11};
+    Report r;
+    auto o = connect(g, options(true), r);
+    REQUIRE(o != nullptr);
+    REQUIRE(g.log_lines.size() == 2);
+    CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
+    CHECK(g.log_lines[0].second == "connected: debug view made");
+    CHECK(g.log_lines[1].first == GRACEUI_LOG_WARNING);
+    CHECK(g.log_lines[1].second.find("(F11) is unbound") != std::string::npos);
+    for (const auto& line : g.log_lines) CHECK(fits(line));
+  }
+  SUBCASE("a GraceUI before 0.2.100: no cap, no line, and grace_log answers not yet") {
+    fake::Grace g;
+    g.caps.erase(std::find(g.caps.begin(), g.caps.end(), "log"));
+    Report r;
+    auto o = connect(g, options(true), r);
+    REQUIRE(o != nullptr);
+    CHECK_FALSE(o->grace_logs());
+    CHECK(g.log_lines.empty());
+    CHECK(o->grace_log(GRACEUI_LOG_INFO, "a line") == GRACEUI_NOT_YET);
+  }
+  SUBCASE("the notice-only mode: GraceUI's log is inactive, so nothing is written") {
+    fake::Grace g;
+    g.connect_status = GRACEUI_INACTIVE;
+    g.connect_reason = GRACEUI_INACTIVE_ANTI_CHEAT;
+    Report r;
+    auto o = connect(g, options(true), r);
+    REQUIRE(o != nullptr);
+    CHECK(o->grace_log(GRACEUI_LOG_INFO, "a line") == GRACEUI_NOT_YET);
+    CHECK(g.log_lines.empty());
+  }
+}
+
+TEST_CASE("overlay: GraceUI's refusals in its log, at the first and at most once a minute after it") {
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, options(true), r);
+  REQUIRE(o != nullptr);
+  g.log_lines.clear();
+  g.panels.clear();  // the view's panel gone: its submit and its show refused
+  g.press("debug-view");
+  Overlay::Step s = o->step(status(), nullptr, nullptr, 1000);
+  CHECK(s.refused == GRACEUI_REFUSED);
+  CHECK(g.log_lines.empty());  // written at the next step
+  (void)o->step(status(), nullptr, nullptr, 1100);
+  REQUIRE(g.log_lines.size() == 1);
+  CHECK(g.log_lines[0].first == GRACEUI_LOG_WARNING);
+  CHECK(g.log_lines[0].second == "GraceUI refused 2 of EldenNet's draw lists and panel calls this session");
+  g.press("debug-view");
+  (void)o->step(status(), nullptr, nullptr, 2000);
+  (void)o->step(status(), nullptr, nullptr, 30000);
+  CHECK(g.log_lines.size() == 1);  // within the minute: nothing more
+  g.log_full = true;               // past GraceUI's budget: dropped, tried again
+  (void)o->step(status(), nullptr, nullptr, 61100);
+  CHECK(g.log_lines.size() == 1);
+  g.log_full = false;
+  (void)o->step(status(), nullptr, nullptr, 61200);
+  REQUIRE(g.log_lines.size() == 2);
+  CHECK(g.log_lines[1].second == "GraceUI refused 4 of EldenNet's draw lists and panel calls this session");
+  (void)o->step(status(), nullptr, nullptr, 200000);
+  CHECK(g.log_lines.size() == 2);  // nothing new refused: nothing written
+}
+
 TEST_CASE("overlay: the anti-cheat's notice-only mode shows the banner and nothing else") {
   fake::Grace g;
   g.connect_status = GRACEUI_INACTIVE;
@@ -168,7 +281,7 @@ TEST_CASE("overlay: the F11 view: its atlas before any submit, a hidden panel, F
   auto o = connect(g, options(true), r);
   REQUIRE(o != nullptr);
   CHECK(std::string(r.view) == "ready");
-  CHECK(g.mod_caps == "notices world-state hotkeys panels textures");
+  CHECK(g.mod_caps == "notices world-state hotkeys log panels textures");
   REQUIRE(g.textures.size() == 1);  // Dear ImGui's atlas, in the registration window
   CHECK_FALSE(g.window_closed);
   REQUIRE(g.panels.size() == 1);
@@ -408,7 +521,7 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  CHECK(g.mod_caps == "notices world-state hotkeys panels textures pages");
+  CHECK(g.mod_caps == "notices world-state hotkeys log panels textures pages");
   CHECK(r.pages == GRACEUI_OK);
   CHECK(o->pages());
   CHECK(g.register_calls == 1);

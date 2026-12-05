@@ -794,6 +794,12 @@ std::vector<ToastBook::Call> ToastBook::update(std::span<const proto::Toast> toa
   return calls;
 }
 
+void ToastBook::not_taken(std::uint32_t key) noexcept {
+  for (std::size_t k = 0; k < on_.size(); ++k) {
+    if (kToastKeys[k] == key) on_[k] = 0;  // not into done_: it was never shown
+  }
+}
+
 std::size_t ToastBook::showing() const noexcept {
   return static_cast<std::size_t>(std::count_if(on_.begin(), on_.end(), [](std::uint32_t id) { return id != 0; }));
 }

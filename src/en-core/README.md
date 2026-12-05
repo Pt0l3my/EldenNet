@@ -178,7 +178,8 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
   never rendered (the stages' `forbid`, `when`, gate fields and `beckon*`, the id, `seed` and `deflections`, knowledge
   and awareness) never reaches it. Files outside `identity/` and `personas/` are kept as they are, the overrides
   applied (`ContentPack::others`), for part A's prompts and lexicons (`speech_content.hpp`, below). The shipped index and records are built in (`builtin_content()`, as the rule files are); v0.2
-  ships the pilot, Kalé (NPC §3.4; below), and the test persona `lantern_keeper` (NPC §3.5, `test_only`); a shipped
+  ships the pilot, Kalé (NPC §3.4; below), and the test persona `lantern_keeper` (NPC §3.5, `test_only`), and v0.5
+  five unbound drafts with no row yet (Boc, Alexander, Blaidd, Patches and Varré; S14.1.b); a shipped
   persona that is no test persona records its provenance, `drafted` and `review` (PL12). The overrides folder's
   `disable.toml` (ARCH §11.6, DESIGN §11.4; S11.3.g) turns personas of the index off by id: their rows read as not
   enabled, so no record is read for them and the index, the directory and the knowledge are built without them

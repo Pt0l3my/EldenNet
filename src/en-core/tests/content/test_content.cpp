@@ -4,7 +4,10 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <functional>
+#include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "en/core/content.hpp"
@@ -79,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 3);  // Kalé, Boc (S14.1.b) and the test persona
+  REQUIRE(pack->rows.size() == 7);  // Kalé, five unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -137,6 +140,50 @@ TEST_CASE("Boc, an unbound draft (S14.1.b): his persona loads with the shipped c
   const nlohmann::json r = boc->resolved(0);
   CHECK(r["title"] == "the Seamster");
   CHECK_FALSE(r.contains("display_name_fallback"));
+}
+
+TEST_CASE("Alexander, Blaidd, Patches and Varré, unbound drafts (S14.1.b): F1's fields and tags on every persona") {
+  const auto files = builtin_content();
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  for (const char* id : {"alexander", "blaidd", "patches", "varre"}) {
+    CAPTURE(id);
+    const PersonaRow* row = pack->row(id);
+    REQUIRE(row != nullptr);
+    CHECK(row->enabled);
+    CHECK_FALSE(row->test_only);
+    CHECK(row->npc_params.empty());  // their rows bind after S1's capture
+    CHECK_FALSE(row->flag_block.has_value());
+    const Persona* p = pack->persona(id);
+    REQUIRE(p != nullptr);
+    REQUIRE(p->stages.size() == 1);
+    CHECK(p->stages[0].when == "true");
+  }
+  CHECK(pack->persona("alexander")->title == "Iron Fist");
+  CHECK(pack->persona("varre")->title == "White Mask");
+  CHECK(pack->persona("blaidd")->title.empty());
+  CHECK(pack->persona("patches")->title.empty());
+  // O193: every shipped persona has what it is and whom it serves (Lore's F1, verbatim), and its tags; a hidden
+  // loyalty's tag stays empty for good.
+  using Tags = std::map<std::string, std::string, std::less<>>;
+  const std::vector<std::pair<std::string, Tags>> tags = {
+      {"kale", {{"race", "human"}, {"faction", "merchants"}}},
+      {"boc", {{"race", "demi_human"}}},
+      {"lantern_keeper", {{"race", "human"}}},
+      {"alexander", {{"race", "living_jar"}}},
+      {"blaidd", {{"race", "half_wolf"}}},
+      {"patches", {{"race", "human"}}},
+      {"varre", {{"race", "human"}}},
+  };
+  for (const auto& [id, want] : tags) {
+    CAPTURE(id);
+    const Persona* p = pack->persona(id);
+    REQUIRE(p != nullptr);
+    CHECK(p->tags == want);
+    const nlohmann::json r = p->resolved(0);
+    CHECK_FALSE(r["public"].value("what_they_are", std::string()).empty());
+    CHECK_FALSE(r["private"].value("allegiance", std::string()).empty());
+  }
 }
 
 TEST_CASE("O196: a title is optional, text of 48 characters at most, and held apart from the name") {
