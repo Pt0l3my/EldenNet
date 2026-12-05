@@ -1035,6 +1035,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1010 | 2026-12-05 | All twenty-four hand-linked characters tried as derived: 19 of about 780 open lines lost, 37 to 177 units held | FACT | #lore #knowledge #0009 |
 | 1011 | 2026-12-05 | A persona's home is not always the ground it knows at first hand: [belongs] needs its own word for that | LIKELY | #lore #knowledge #0009 |
 | 1012 | 2026-12-05 | A reason once written for leaving a link out is read again under derivation | METHOD | #lore #knowledge #0009 |
+| 1013 | 2026-12-05 | A generated guard compiles every public header with `near` and `far` erased, so the GCC build catches what only the DLL did | METHOD | #build #engine |
 
 ## Entries
 
@@ -14354,3 +14355,16 @@ WHY§883, WHY§885, S11.2.de
 - (Lore's, as written.) A reason once written for leaving a link out ("a link here would point at it") is read again
   under derivation: a hidden loyalty is kept by its involvement's stage; a hand's caution that the unit's own criteria
   already serve is dropped.
+
+### 1013. A generated guard compiles every public header with `near` and `far` erased, so the GCC build catches what only the DLL did
+
+`2026-12-05` · METHOD · `#build` `#engine` · refs: WHY§478, WHY§858, WHY§990, feat/engine 5b7c8ea, ffe4272
+
+- The third member named `near` in a public header (the deriver's KnowledgeFiles::near, merged at 6a01448) passed
+  GCC, MinGW's core and clang-cl's core and failed only in the clang-cl DLL, which includes windows.h before ours. It
+  was renamed `neighbours` (5b7c8ea). A rule in the notes had not stopped it twice, so a check does now.
+- ffe4272: windows_names_guard.cpp, generated at configure, defines `near` and `far` as nothing and includes every
+  public header of en-proto, en-prompt, en-llm, en-augur, en-core, en-store, en-gal and en-overlay (four overlay
+  headers that reach GraceUI's or Dear ImGui's left out), built with -Werror: GCC only warns "declaration does not
+  declare anything". Shown to fail with the old member and to pass without it. A parameter so named is not caught,
+  and needs not be: it only loses its name.

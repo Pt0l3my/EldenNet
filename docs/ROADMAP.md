@@ -3450,7 +3450,7 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
 - j Proposal 0009: each important NPC's whole knowledge derived from its profile, and a picker of the turn's lines
   - needs: e, g
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
-    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012
+    WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3473,7 +3473,9 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     defaulting to the home; O202 put to the owner with the arrangement both sessions propose (0010 §5). Next: the
     deriver's second slice (a unit in both groups, the derived groups' bound, tag words checked against types.toml's
     [tags], whose reader the Engine session builds, `inside`, `explain`, `ground`), then the characters switched
-    group by group.
+    group by group. 7386ce9 merged at d4b7354, and the reader built (ffe4272): TagWords, one reading of types.toml's
+    [tags] for TypeTable and the knowledge model, with a guard that compiles every public header with `near` and
+    `far` erased (WHY§1013).
 
 ### S14.2 The roster's first batch
 
