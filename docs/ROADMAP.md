@@ -1370,6 +1370,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     recommended (WHY§966): three places in about 18 minutes, the spoken line's place and length and the set of
     players' neighbours read, three new kinds of number, one talk with subtitles off; plan 9, report schema 28,
     package 0.1.0-lodestar.37. Next: its README, in WHY§962's order.
+    Round 27 built and verified on 2026-12-05 (package 0.1.0-lodestar.37, plan 9, the talk; engine feat/lodestar
+    6411bca; WHY§987 to §990): three talks with two NPCs (one with the subtitles off) for who is spoken to and the
+    spoken line's place and length; a spirit and an NPC invader each against a stand at its own spot; the characters
+    manager's words after the set of players. The line's text is known by its shape and never kept; a place's lengths
+    are told only where they changed, and text as long as the character's name is passed over. Two things differ
+    from the owner's yes (a leave of 10 s and a stand of 10 s after each of the first two talks): told in the README,
+    not asked again. README read by the Engine session the same day: three changes asked, one sentence of the
+    README and two guards, so that no search begins before the name's length is known and a run cut by a copy's
+    end gives no length. Next: the rebuild, then the owner's run.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates

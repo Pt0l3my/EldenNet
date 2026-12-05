@@ -1009,6 +1009,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 984 | 2026-12-05 | A region's own ground stays shut for a Tarnished who stands there without its progress: safe, and thin (O198) | METHOD | #lore #spoilers #criteria |
 | 985 | 2026-12-05 | Six drafts for the lake: no theft or hidden errand in first-meeting values; a blind character's file is hearsay | METHOD | #lore #personas #drafts |
 | 986 | 2026-12-05 | B17: the rot country from within, six entries at spoiler 1; 104 entries in 64 files | FACT | #lore #library #caelid |
+| 987 | 2026-12-05 | Text sought in the game's memory is known by its shape and never kept; only a changing length is told | METHOD | #lodestar #privacy |
+| 988 | 2026-12-05 | "Which one" of two of a kind is sought as a whole field, never bit by bit: an id is a number, not a flag | METHOD | #lodestar |
+| 989 | 2026-12-05 | A state tied to a place is compared with a stand at that place without it; the stand first where it cannot be undone | METHOD | #lodestar |
+| 990 | 2026-12-05 | `near` and `far` are macros in the Windows headers: a member so named fails under clang-cl alone | FACT | #build |
 
 ## Entries
 
@@ -14037,3 +14041,34 @@ WHY§883, WHY§885, S11.2.de
   tie to that one is her road's reveal: a link would point at it.
 - No NPC file links the six, so the unlock golden and the job packs do not move (feat/lore fbeb633, merged at
   3c26bae).
+
+### 987. Text sought in the game's memory is known by its shape and never kept; only a changing length is told
+
+`2026-12-05` · METHOD · `#lodestar` `#privacy` · refs: WHY§924, O111, docs/ops/probes/2026-11-22-l5.md (round 27)
+
+- (Lodestar's, as written.) Text sought in the game's memory is known by its shape and never kept. What is told of
+  a place is where it lies and, only if its length changed during the run, its lengths; and text as long as the
+  player character's name is passed over. A length that never changes is a label's or a name's and is not written.
+
+### 988. "Which one" of two of a kind is sought as a whole field, never bit by bit: an id is a number, not a flag
+
+`2026-12-05` · METHOD · `#lodestar` · refs: docs/ops/probes/2026-11-22-l5.md (round 27), WHY§962
+
+- (Lodestar's, as written.) "Which one" among two of a kind is sought as a whole field with one value in both phases
+  with the first and another in the phase with the second (talking_to_first), never bit by bit: an id is a number,
+  not a flag.
+
+### 989. A state tied to a place is compared with a stand at that place without it; the stand first where it cannot be undone
+
+`2026-12-05` · METHOD · `#lodestar` · refs: WHY§965, docs/ops/probes/2026-11-22-l5.md (round 27)
+
+- (Lodestar's, as written.) A state tied to a place (a spirit's area, an invader's church) is compared with a stand
+  at that place without it; where the tester cannot undo it on the spot, the stand comes first (outside the door)
+  and the copies are told apart by what also changed between the two stands of the other state.
+
+### 990. `near` and `far` are macros in the Windows headers: a member so named fails under clang-cl alone
+
+`2026-12-05` · FACT · `#build` · refs: docs/ops/probes/2026-11-22-l5.md (round 27)
+
+- (Lodestar's, as written.) `near` and `far` are macros in the Windows headers; a member so named compiles under GCC
+  and Clang on Linux and fails under clang-cl. Found by the Release build, before any package.
