@@ -2475,6 +2475,15 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     frame reads 0.28 to 0.86 ms under Wine (WHY§935). For EldenNet: nothing to change; a request_input made on
     EldenNet's own thread makes the two calls there. The next spikes repack carries 0.2.122's test build and
     grace-spike.dll in place of dk's, with the README unchanged.
+- dn The idle server sleeps, and two notes in the modders' guide (GraceUI 0.2.123) [done]
+  - refs: GraceUI:D345
+  - gives: GraceUI's D345 (eldennet-changes §150): grace-serve's I/O thread woke every second, its wait capped at
+    1000 ms; it now waits for the earliest of a connection's timers, a live upload ticket's expiry or the home
+    network's 10 s address check, else for a socket or its wake alone (ServerStats gains `wakes`; an idle server stays
+    asleep 1.5 s in the suite). The guide says request_input with the mouse reads the cursor on the calling thread,
+    and that every word is drawn in GraceUI's faces in both views. No protocol or ABI change (1.26, 1.14). For
+    EldenNet: nothing to change; the launcher's grace-serve (G29) gets the quiet server, and the spikes repack keeps
+    0.2.122's test build, since 0.2.123 changes nothing the runs measure.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
