@@ -539,18 +539,24 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       // A test run's banner is a plain note; every other is a warning (boot.cpp's show_banner).
       const bool test_run = cs.banner && *cs.banner == en::core::BannerReason::SpikeRun;
       const GraceUiStatus st = o.banner(text, test_run ? GRACEUI_TONE_NORMAL : GRACEUI_TONE_WARNING);
-      if (cs.banner || link->banner_known) {
-        log(Line("notice").word("what", "banner").word("reason", cs.banner ? en::core::to_string(*cs.banner) : "none")
-                .num("status", st),
-            st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+      // Recorded only once GraceUI took it: a full answer is not shown, so the next tick posts it again (WHY§900), as
+      // the content notice below is. Overlay::banner keeps its text only on GRACEUI_OK, so the retry calls GraceUI.
+      if (st != GRACEUI_FULL) {
+        if (cs.banner || link->banner_known) {
+          log(Line("notice").word("what", "banner").word("reason", cs.banner ? en::core::to_string(*cs.banner) : "none")
+                  .num("status", st),
+              st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+        }
+        link->banner_known = true;
+        link->banner = cs.banner;
       }
-      link->banner_known = true;
-      link->banner = cs.banner;
     }
     if (cs.badge != link->badge) {
       const GraceUiStatus st = o.badge(cs.badge ? en::core::kBadgeMultiplayer : std::string_view());
-      log(Line("notice").word("what", "badge").flag("up", cs.badge).num("status", st));
-      link->badge = cs.badge;
+      if (st != GRACEUI_FULL) {  // likewise
+        log(Line("notice").word("what", "badge").flag("up", cs.badge).num("status", st));
+        link->badge = cs.badge;
+      }
     }
     // The content's first problem, once, for 15 s (NPC §4.7: the file, the key and the line, never the text).
     if (!s.content_notice.empty()) {

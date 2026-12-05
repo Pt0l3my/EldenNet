@@ -413,7 +413,17 @@ GraceUiStatus set_world_state(GraceUiConsumer me, const GraceUiWorldState* state
   return GRACEUI_OK;
 }
 
-GraceUiStatus log_line(GraceUiConsumer, uint32_t, const char*, uint64_t) { return GRACEUI_NOT_YET; }
+// A line in GraceUI's log (D323, ABI 1.14): not yet before the cap, inactive in the notice-only mode, refused past its
+// checks (a level of GRACEUI_LOG_*, a text of 1 to 4096 bytes), full past the budget; every line kept, as the mock's.
+GraceUiStatus log_line(GraceUiConsumer me, uint32_t level, const char* text, uint64_t length) {
+  Grace& g = *g_fake;
+  if (has_cap("log", 3) == 0) return GRACEUI_NOT_YET;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (level > GRACEUI_LOG_ERROR || text == nullptr || length == 0 || length > 4096) return GRACEUI_REFUSED;
+  if (g.log_full) return GRACEUI_FULL;
+  g.log_lines.emplace_back(level, text_of(text, length));
+  return GRACEUI_OK;
+}
 GraceUiStatus register_pages(GraceUiConsumer me, const GraceUiSpaceDesc* space) {
   Grace& g = *g_fake;
   if (me != kMe) return GRACEUI_NOT_CONNECTED;

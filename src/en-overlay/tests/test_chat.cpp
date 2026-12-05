@@ -116,7 +116,7 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   auto o = connect(g, options(), r);
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
-  CHECK(g.mod_caps == "notices world-state hotkeys panels textures faces input holder-events display pad-chords "
+  CHECK(g.mod_caps == "notices world-state hotkeys log panels textures faces input holder-events display pad-chords "
                       "hotkey-bindings wake hotkey-by plain-text");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
@@ -130,6 +130,12 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   CHECK(r.surfaces.type == surfaces::Type::Serif);
   CHECK(r.surfaces.plain_cap);
   CHECK(r.surfaces.files == 3);
+  // GraceUI's log (S13.2.l): the connect's outcome and the faces, in fixed words.
+  REQUIRE(g.log_lines.size() == 2);
+  CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
+  CHECK(g.log_lines[0].second == "connected: conversation ready");
+  CHECK(g.log_lines[1].first == GRACEUI_LOG_INFO);
+  CHECK(g.log_lines[1].second == "faces: 3 of EldenNet's registered (serif, with the italic)");
   CHECK(r.surfaces.text == "EBGaramond-Regular");
   CHECK(r.surfaces.name == "EBGaramond-Regular");
   CHECK(r.surfaces.tarnished == "EBGaramond-Italic");
@@ -256,7 +262,7 @@ TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold
 TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else the answer holds") {
   SUBCASE("an older GraceUI (no plain-text cap): its answer's plain_text as graceui-sys zeroed it") {
     fake::Grace g;
-    g.caps.pop_back();  // "plain-text", 0.2.61's
+    g.caps.erase(std::find(g.caps.begin(), g.caps.end(), "plain-text"));  // 0.2.61's
     REQUIRE(std::find(g.caps.begin(), g.caps.end(), "plain-text") == g.caps.end());
     g.plain_text = 1;  // the fake writes it only with the cap, as GraceUI does
     Report r;
@@ -669,6 +675,32 @@ TEST_CASE("chat: toasts as notices under EldenNet's keys, withdrawn when no long
   m.toasts.clear();
   (void)s.show(m);
   CHECK(s.g.notices.empty());
+}
+
+TEST_CASE("chat: a toast GraceUI answers full is posted again on the next show, once it is taken (WHY§900)") {
+  Session s;
+  // The banner, the badge and the content's notice showing: the first toast takes the mod's fourth notice (D329).
+  s.g.notices[1] = "the banner";
+  s.g.notices[2] = "the badge";
+  s.g.notices[5] = "the content's problem";
+  proto::UiModel m;
+  m.toasts = {{4, proto::ToastLevel::Info, "They have nothing to say to you."},
+              {5, proto::ToastLevel::Error, "No answer: the provider failed"}};
+  (void)s.show(m);
+  CHECK(s.g.notices.at(3) == "They have nothing to say to you.");
+  CHECK(s.g.notices.count(4) == 0);  // answered full
+  CHECK(s.g.notice_calls.size() == 2);
+  (void)s.show(m);
+  CHECK(s.g.notice_calls.size() == 3);  // posted again, full again
+  s.g.notices.erase(5);                 // the content's notice ran out
+  (void)s.show(m);
+  CHECK(s.g.notices.at(4) == "No answer: the provider failed");
+  (void)s.show(m);
+  CHECK(s.g.notice_calls.size() == 4);  // shown now: never posted again
+  m.toasts.clear();
+  (void)s.show(m);
+  CHECK(s.g.notices.count(3) == 0);
+  CHECK(s.g.notices.count(4) == 0);
 }
 
 TEST_CASE("chat: what pressed the talk hotkey (ABI 1.7): the chord alone opens by the chord, with no swallow") {

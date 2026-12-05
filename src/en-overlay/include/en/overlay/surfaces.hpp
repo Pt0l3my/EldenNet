@@ -301,6 +301,9 @@ class ToastBook {
   // The notices to post and withdraw for the toasts the model lists now, withdrawals first. A listed toast that finds
   // no key free waits for one (the core lists two at most).
   [[nodiscard]] std::vector<Call> update(std::span<const proto::Toast> toasts);
+  // GraceUI answered a post under `key` full (D329): the toast was not taken, so its key is free again and the next
+  // update posts it again while the model still lists it (WHY§900). A withdrawal is never answered full.
+  void not_taken(std::uint32_t key) noexcept;
   [[nodiscard]] std::size_t showing() const noexcept;
 
  private:

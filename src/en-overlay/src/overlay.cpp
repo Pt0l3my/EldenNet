@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <string>
 
 #include "en/proto/graceui_pin.hpp"
 #include "imgui.h"
@@ -16,6 +17,30 @@ namespace pin = en::proto::graceui_pin;
 ImVec4 colour(const std::array<std::uint8_t, 3>& c) {
   return ImVec4(static_cast<float>(c[0]) / 255.0f, static_cast<float>(c[1]) / 255.0f,
                 static_cast<float>(c[2]) / 255.0f, 1.0f);
+}
+
+// GraceUI's log's cap (D323, ABI 1.14, GraceUI 0.2.100): the vendored 157cbf2 graceui.h declares the slot but names
+// no cap for it, so the name is written here.
+constexpr std::string_view kCapLog = "log";
+// After the first line about GraceUI's refusals, at most one a minute: well within the log's 8 a second.
+constexpr std::uint64_t kRefusedLogEveryMs = 60000;
+
+// A status as GraceUI's log line names it: graceui.h's names, lower case.
+const char* status_word(GraceUiStatus s) noexcept {
+  switch (s) {
+    case GRACEUI_OK: return "ok";
+    case GRACEUI_TOO_OLD: return "too_old";
+    case GRACEUI_DUPLICATE_ID: return "duplicate_id";
+    case GRACEUI_INACTIVE: return "inactive";
+    case GRACEUI_REFUSED: return "refused";
+    case GRACEUI_NOT_CONNECTED: return "not_connected";
+    case GRACEUI_NOT_YET: return "not_yet";
+    case GRACEUI_FULL: return "full";
+    case GRACEUI_FAULT: return "fault";
+    case GRACEUI_TOO_LATE: return "too_late";
+    case GRACEUI_UNBOUND: return "unbound";
+    default: return "other";
+  }
 }
 
 std::uint32_t packed(const std::array<std::uint16_t, 3>& v) noexcept {
@@ -69,8 +94,9 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // The caps EldenNet uses (D138): notices for the banner and the badge, world-state as a provider, hotkeys for F11 and
   // the Mark, for the view panels and textures (its atlas), pages for its space (D169), and for the conversation's
   // surfaces their faces, the input with its holder's events, the display, the pad chord, the hotkeys' bindings, the
-  // wait handle, what pressed a hotkey and Plain text (D176, D180, D204, D210, D212, D243, D268).
-  std::string caps = "notices world-state hotkeys";
+  // wait handle, what pressed a hotkey and Plain text (D176, D180, D204, D210, D212, D243, D268); GraceUI's log for a
+  // few lines of its own (D323).
+  std::string caps = "notices world-state hotkeys log";
   if (options.view || options.surfaces) caps += " panels textures";
   if (options.space_views != 0) caps += " pages";
   if (options.surfaces) {
@@ -126,7 +152,87 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
                                       settings_description(), kIncrement);
     o->pages_ = report.pages == GRACEUI_OK;
   }
+  o->caps_log_ = api.has_cap(kCapLog) && GRACEUI_API1_COVERS(api.table(), log);
+  o->log_connect(options, report);
   return o;
+}
+
+// The lines that belong beside GraceUI's own about EldenNet (S13.2.l), in fixed words: what connect made of each part
+// asked for, a hotkey another mod took first, and the faces. Four lines at most, well within GraceUI's 32 at once.
+void Overlay::log_connect(const Options& options, const Report& report) {
+  if (!caps_log_) return;
+  std::string line = "connected";
+  const char* sep = ": ";
+  bool warn = false;
+  const auto part = [&](std::string_view p, bool fine) {
+    line += sep;
+    line += p;
+    sep = ", ";
+    warn = warn || !fine;
+  };
+  if (options.space_views != 0) {
+    part(report.pages == GRACEUI_OK ? std::string("pages registered")
+                                    : std::string("pages not registered (") + status_word(report.pages) + ")",
+         report.pages == GRACEUI_OK);
+  }
+  const SurfacesReport& sr = report.surfaces;
+  const bool surfaces_ready = std::string_view(sr.state) == "ready";
+  if (options.surfaces) {
+    part(surfaces_ready ? std::string("conversation ready") : std::string("conversation not made (") + sr.state + ")",
+         surfaces_ready);
+  }
+  const std::string_view view = report.view;
+  if (options.view) {
+    part(view == "ready"     ? std::string("debug view ready")
+         : view == "unbound" ? std::string("debug view made")
+                             : std::string("debug view not made (") + report.view + ")",
+         view == "ready" || view == "unbound");
+  }
+  (void)grace_log(warn ? GRACEUI_LOG_WARNING : GRACEUI_LOG_INFO, line);
+  if (options.view && view == "unbound") {
+    (void)grace_log(GRACEUI_LOG_WARNING,
+                    "the debug view's hotkey (F11) is unbound: another mod or the menu took it first, so nothing opens "
+                    "the view until it is bound");
+  }
+  if (!options.surfaces || !surfaces_ready) return;
+  if (std::string_view(sr.talk) == "unbound") {
+    (void)grace_log(GRACEUI_LOG_WARNING, std::string_view(sr.chord) == "asked"
+                                             ? "the talk hotkey is unbound: another mod took its key first; the pad "
+                                               "chord still opens the conversation"
+                                             : "the talk hotkey is unbound: another mod took its key first, so nothing "
+                                               "opens the conversation until it is bound");
+  }
+  std::string faces = "faces: " + std::to_string(sr.faces) + " of EldenNet's registered (" +
+                      surfaces::to_string(sr.type) + (sr.italic ? ", with the italic)" : ")");
+  if (sr.faces == 0) {
+    faces = std::string("faces: none of EldenNet's registered (") + status_word(sr.face_status) +
+            "), so GraceUI's own face draws the conversation";
+  } else if (sr.face_status != GRACEUI_OK) {
+    faces += std::string(", the last refused (") + status_word(sr.face_status) + "): GraceUI's own face stands in";
+  }
+  (void)grace_log(sr.faces != 0 && sr.face_status == GRACEUI_OK ? GRACEUI_LOG_INFO : GRACEUI_LOG_WARNING, faces);
+}
+
+void Overlay::log_refused(std::uint64_t now_ms) {
+  if (!caps_log_) return;
+  const std::uint64_t n = view_refused_ + (surfaces_ ? surfaces_->counts().refused : 0);
+  if (n == refused_logged_) return;
+  if (refused_logged_once_ && now_ms < refused_logged_at_ + kRefusedLogEveryMs) return;
+  const std::string line = "GraceUI refused " + std::to_string(n) +
+                           (n == 1 ? " of EldenNet's draw lists or panel calls this session"
+                                   : " of EldenNet's draw lists and panel calls this session");
+  if (grace_log(GRACEUI_LOG_WARNING, line) == GRACEUI_FULL) return;  // dropped: tried again at the next step
+  refused_logged_ = n;
+  refused_logged_at_ = now_ms;
+  refused_logged_once_ = true;
+}
+
+GraceUiStatus Overlay::grace_log(std::uint32_t level, std::string_view text) noexcept {
+  if (lost_) return GRACEUI_NOT_CONNECTED;
+  if (!caps_log_ || notices_only_) return GRACEUI_NOT_YET;
+  const GraceUiStatus status = api_.table()->log(me_, level, text.data(), text.size());
+  if (status == GRACEUI_NOT_CONNECTED) lost_ = true;
+  return status;
 }
 
 // The view (D156): its own Dear ImGui, headless, its atlas registered as a texture before any submit, a hidden panel,
@@ -285,6 +391,7 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
     out.lost = true;
     return out;
   }
+  log_refused(now_ms);  // the last step's and show's refusals, in GraceUI's log
   if (notices_only_ || !caps_hotkeys_) return out;  // nothing to poll: no hotkey was registered
   GraceUiEvent event{};
   GraceUiStatus polled = GRACEUI_OK;
@@ -358,24 +465,24 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
       // To open: one list submitted first, then the panel shown, so it never shows empty (§18 item 3).
       if (build(status)) {
         const GraceUiStatus s = api_.submit(me_, panel_, list_.view());
-        if (s != GRACEUI_OK) out.refused = s;
+        if (s != GRACEUI_OK) refused(out, s);
       }
       const GraceUiStatus shown = api_.show_panel(me_, panel_);
       if (shown == GRACEUI_OK) {
         open_ = true;
       } else {
-        out.refused = shown;
+        refused(out, shown);
       }
     } else {
       const GraceUiStatus hidden = api_.hide_panel(me_, panel_);
-      if (hidden != GRACEUI_OK) out.refused = hidden;
+      if (hidden != GRACEUI_OK) refused(out, hidden);
       open_ = false;
     }
     return out;
   }
   if (open_ && build(status) && !list_.empty()) {
     const GraceUiStatus s = api_.submit(me_, panel_, list_.view());
-    if (s != GRACEUI_OK) out.refused = s;
+    if (s != GRACEUI_OK) refused(out, s);
   }
   return out;
 }

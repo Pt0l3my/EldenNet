@@ -577,6 +577,26 @@ TEST_CASE("surfaces: toasts as notices, each id posted once and let go when no l
   CHECK(book.showing() == 0);
 }
 
+TEST_CASE("surfaces: a toast GraceUI answered full frees its key and is posted again, not let go (WHY§900)") {
+  ToastBook book;
+  std::vector<proto::Toast> toasts = {{7, proto::ToastLevel::Info, "They have nothing to say to you."}};
+  auto calls = book.update(toasts);
+  REQUIRE(calls.size() == 1);
+  book.not_taken(calls[0].key);
+  CHECK(book.showing() == 0);
+  calls = book.update(toasts);  // posted again, under the same key
+  REQUIRE(calls.size() == 1);
+  CHECK(calls[0].key == kToastKeys[0]);
+  CHECK(calls[0].text == "They have nothing to say to you.");
+  CHECK(book.update(toasts).empty());  // taken this time
+  book.not_taken(99);                  // a key not the toasts': nothing
+  CHECK(book.showing() == 1);
+  // A toast not taken and no longer listed is neither withdrawn nor kept: nothing to call.
+  book.not_taken(kToastKeys[0]);
+  CHECK(book.update({}).empty());
+  CHECK(book.showing() == 0);
+}
+
 TEST_CASE("surfaces: the box's input: Enter, Esc, Tab, the pad, the holder's end and the swallowed character") {
   using A = InputMap::Action;
   InputMap m;
