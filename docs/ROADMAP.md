@@ -1393,7 +1393,13 @@ development Mark in the launcher), and only S0-E's present-hook half waits on it
     is either menus' byte at 3; the two spirits are the two characters behind 0x10FA8; the two NPCs sat a few units
     apart, so round 27's 20 fields are leads for who is spoken to. Next: round 28, a sign of speech with the
     subtitles off and who is spoken to from one spot first, then the spirits through the layout, the line's place,
-    the invader last.
+    the invader last. The owner agreed round 28 the same day, as recommended (Lodestar's record, its message 134):
+    five talks from one spot (smith, the second NPC, smith; then both with the subtitles off), the spirits stood
+    without, with and after a summon, no invader; reading A (the main objects' first 4 KiB twice a second, only
+    where and how often something changed at a line's or a talk's start and end), reading B (the text search also
+    in the talks without subtitles, and a read of up to 2 KiB where a copy's end cut a run, lengths only) and
+    reading C (the spirits' list and its two counts through EldenNet's reader, their kind numbers and looks within
+    30 m, no position). Built as plan 10 and report schema 29, package 0.1.0-lodestar.38; the README comes first.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates
