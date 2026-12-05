@@ -811,3 +811,17 @@ the east for Alexander, the academy by name for Blaidd, the castle's gate for Pa
 country's and the peninsula's own customs. From here the library grows with the roster and its stages: spoiler 2 and
 above waits for the check of flags in game (S14.1.d).
 
+## 32. B13: things by the wayside (2026-12-05)
+
+What a traveller meets on the road and what a Tarnished carries, told as it is seen: the map pillars, the pointing
+figures, the gates of light, the snare chests, the walking tombs (a new subcategory, `things/wayside`), the flasks
+of tears, the imp-sealed doors and the scarabs, all at spoiler 0; dragon communion and the Crucible knights at
+spoiler 1. Ten entries, eleven units; eighty-two entries in all. Reviewed by Lore (O194) on
+`docs/lore/reviews/B13-things-by-the-wayside.md`. Kalé takes three (125 of 128); nothing moves in the job packs.
+
+- **A seventh primer note, `primer/things.md`.** Our research documents hold none of this ground. The claims went
+  into the primer first, labelled general knowledge and kept to what any traveller plainly sees or meets, so that
+  the library's lines rest on our own notes as before.
+- **Kalé is nearly full.** With three places left, what he takes from here is chosen one line at a time; the shared
+  set of common lines (O192 (c)) comes up with the roster's first batch.
+

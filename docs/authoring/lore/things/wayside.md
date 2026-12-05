@@ -1,0 +1,52 @@
+# Research note: things / wayside
+
+For `knowledge/lore/things/wayside.toml` (B13, things by the wayside). Rests on the primer's `things.wayside`, added
+with this batch, whose claims are general knowledge: every line is what any traveller sees and meets on the road, told
+as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory of `things`.
+
+### map_pillars: the map pillars
+- **Held to be so:**
+  - [seen] Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
+- **Who would know it, and from when:** everyone who uses the roads, from the start.
+- **Versions:** none.
+- **Leaves out:** who set them up; what is carved on them.
+- **Test questions:** where to find a map; what the pillars are.
+- **Lexicon:** none.
+
+### pointing_statues: the pointing figures
+- **Held to be so:**
+  - [seen] By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb.
+- **Who would know it, and from when:** folk of the roads, from the start.
+- **Versions:** none.
+- **Leaves out:** whom the figure shows; the light that runs from it.
+- **Test questions:** what the statues point at.
+- **Lexicon:** none.
+
+### waygates: the gates of light
+- **Held to be so:**
+  - [seen] Here and there a gate of pale light stands between old stones, and whoever steps through it comes out
+    somewhere far away.
+- **Who would know it, and from when:** travellers, from the start; most by hearsay.
+- **Versions:** none.
+- **Leaves out:** who made them and where each leads.
+- **Test questions:** what the glowing gates are; whether they are safe.
+- **Lexicon:** none.
+
+### trap_chests: the snare chests
+- **Held to be so:**
+  - [seen] Some chests are snares: a mist comes out, and whoever lifted the lid wakes somewhere far off.
+- **Who would know it, and from when:** travellers, from the start, by hearsay or to their cost.
+- **Versions:** none.
+- **Leaves out:** where any one of them sends its opener; who sets them.
+- **Test questions:** whether a chest can be trusted.
+- **Lexicon:** none.
+
+### walking_tombs: the walking tombs
+- **Held to be so:**
+  - [seen] Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+- **Who would know it, and from when:** anyone who has seen or heard one, from the start; the first walks the southern
+  peninsula.
+- **Versions:** none.
+- **Leaves out:** whose tombs they are and what they hold (level 2); how one is brought down.
+- **Test questions:** what the walking buildings are; why the bell tolls.
+- **Lexicon:** none.
