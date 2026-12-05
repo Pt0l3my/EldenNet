@@ -109,3 +109,8 @@ questions when the file lands.
 **Later (2026-12-05, B10).** The draft's `heard` gains the castle's lord by name, the general of the east and the
 battle in the east: a warrior who goes where the strong are has heard of the strongest. The last two are level 1 by
 their own entries and open with the first Great Rune.
+
+**Landed (2026-12-05, P2).** The file is `content/eldenring/knowledge/npcs/alexander.toml`, reviewed on
+`docs/lore/reviews/P2-four-on-the-grassland.md`. The always-line `calling` was cut: his persona file says the same in
+its claims and its stage. `within` stays, with two more search words. This note stays as the record of what waits for
+his stage track.

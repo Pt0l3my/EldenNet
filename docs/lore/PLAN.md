@@ -892,3 +892,21 @@ three units; eighty-five entries in all. Reviewed by Lore (O194) on `docs/lore/r
 takes two (127 of 128); nothing moves in the job packs. Four of the nine drafts link the new lines.
 
 From here the library grows by what the drafted files show to be missing, a few lines at a time, as these did.
+
+## 36. P2: four on the grassland (2026-12-05)
+
+The Engine session drafted the four remaining personas of v0.5 (Alexander, Blaidd, Patches, Varré) with F1's values
+in them, and asked for two things, both on `docs/lore/reviews/P2-four-on-the-grassland.md`:
+
+- **A review of every field of the four persona files.** They pass; seven small rewordings are proposed for the
+  Engine session to apply (the files are its own), each for want of something in our notes that holds the wording.
+- **Their knowledge files**, landed from the drafts. Two drafted always-lines were cut once the persona files said
+  the same; Alexander keeps one line of his own at spoiler 1; the rest is links, 24 to 32 units each. Seven NPC
+  files now; the release lint reports nothing.
+
+Nothing of Kalé's, Boc's or the Lantern-Keeper's moves. The unlock golden grew past what the test build could take
+as one literal, which a small fix to the build's embedding helper cured; **a golden per character** is the shape
+the roster needs, and is the next thing Lore proposes to the Engine session.
+
+**Next:** the stage tracks of the five v0.5 personas as notes (S14.1.c), with placeholder flag aliases until S6
+verifies them; the nine drafts of part 34 as their profiles arrive.
