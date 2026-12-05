@@ -21,18 +21,21 @@ by itself gets the standing lines alone. The wider the set, the more the choice 
 
 ### 2.1 References: what each entry is about
 
-So that a line can be chosen reliably, every entry names what it is **about**: a closed list of subject keys,
-each checked at load.
+So that a line can be chosen reliably, every entry names what it is about, in closed keys checked at load. The
+field is `subjects`, on an entry or on one part of it (`about` is already a figures entry's own profile):
 
 ```toml
-about = ["figures.carian.ranni", "npc:blaidd", "region:liurnia", "q:ranni"]
+[[entry]]
+id       = "lore.figures.golden_lineage.godrick"
+subjects = ["boss:godrick", "w:castle_fallen", "region:stormveil", "region:stormhill"]
+see      = ["lore.places.limgrave.castle"]
 ```
 
-A subject key is a library entry (a figure, a people, a power, a place, a thing), a character (`npc:`), a region
-(`region:`), a boss (`boss:`), a quest's road or step (`q:`) or a world stage (`w:`). An unknown key is a load
-error. The words by which a subject is spoken of stay where they are (the lexicon and `aliases.toml`); they now
-lead to a subject key and not only to a loose topic word. References also tie entries to one another: an entry
-about a figure and an entry about her house share a key.
+A subject key is a character (`npc:`), a region (`region:`), a boss of the flag catalogue (`boss:`), a world stage
+(`w:`) or a quest's road (`q:`). Three need no word: an entry is about itself, a `places.<key>` entry about
+`region:<key>`, and a figures entry with `about` about that profile. The other entries it bears on are its `see`,
+which the library already carries. The words by which a subject is spoken of stay where they are (the entry's
+topics, the lexicon and `aliases.toml`).
 
 ### 2.2 The pick: up to ten lines, by the talk and by the situation
 
@@ -79,8 +82,11 @@ lives where the lints can see it.
 1. **The pick opens nothing.** It chooses among units that are open at the player's state (0006 §4; O86, O173). A
    word of the Tarnished's, a place or an event never opens a unit.
 2. **No model.** The pick is rules over content and context: the same inputs give the same lines on every PC.
-3. **Closed keys.** A subject key that names nothing is a load error.
-4. **Pinned.** A golden holds the pick for a set of fixture talks and situations, so a changed weight or reference
+3. **Closed keys.** A subject key that names nothing is a load error (a profile not yet in the content is a note).
+4. **A reference is no deeper than its entry.** A key names only what the entry's own text, at its own level,
+   already bears on. A hidden tie is never a reference: a line picked because someone stands near would point at
+   what the playthrough has not shown.
+5. **Pinned.** A golden holds the pick for a set of fixture talks and situations, so a changed weight or reference
    shows as a diff.
 
 ## 4. What it costs

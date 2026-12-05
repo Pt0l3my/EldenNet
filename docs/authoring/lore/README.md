@@ -180,6 +180,21 @@ holds a line, or the audience it does not meet. The golden per character is the 
 `[belongs]` must lose no line it holds today unless its sheet says why, every "leaves out" of its note is read
 again, and a changed certainty is settled by a rule, never by a list.
 
+### 4.4 An entry's `subjects` (proposal 0010)
+
+The pick chooses a turn's lines by what each is about, so an entry that is about someone, somewhere or some fall
+says so: `subjects = ["npc:<profile>", "region:<key>", "boss:<alias>", "w:<world stage>", "q:<track>"]`, on the
+entry or on the one part it is true of.
+
+- Write none for what needs no word: the entry itself, a place's own region, a figures entry's own profile. Other
+  entries it bears on go in `see`.
+- Name a character only where the entry tells of that character's trade, people or post as a stranger meets it
+  (the merchant for the road's traders, the smith for smithing). **Never name a hidden tie**: a line picked
+  because that character stands near would point at it. A relation deeper than the entry's own level is not a
+  subject of the entry.
+- Name a boss and its world stage on the figure and on the place that fall changes, so that the fall brings their
+  lines.
+
 ## 5. Subcategories
 
 The eight categories are closed (O174). Subcategories are ours to add; these are the first plan, to be cut or split
