@@ -24,6 +24,7 @@
 using namespace en;
 using namespace en::core;
 using namespace en::core::test;
+using nlohmann::json;
 namespace db = proto::db;
 namespace fs = std::filesystem;
 
@@ -385,6 +386,61 @@ TEST_CASE("store path: other writes are coalesced and go out within 250 ms; spee
   CHECK(std::holds_alternative<db::ConvOpen>(out[1].op));
   CHECK(std::get<db::ConvOpen>(out[1].op).row.id == 1);
   CHECK(std::holds_alternative<db::Bundle>(out[2].op));  // MEM §4.1: the persona's bundle, for the first turn
+}
+
+TEST_CASE("store path: a reply's NpcSaid carries its turn's keys (O202; MEM §2.3), and none when the turn had none") {
+  StorePath p;
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::Opened{}});
+  out.clear();
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  auto pack = load_content(content_with_overrides());
+  REQUIRE(pack.has_value());
+  Predicates predicates;
+  const Directory cast = Directory::build(std::move(*pack), Realm::Eval, predicates);
+  const auto keeper = cast.find("lantern_keeper");
+  REQUIRE(keeper.has_value());
+  const augur::ActorRef partner{augur::ActorRef::Kind::Persona, proto::ChrHandle{}, static_cast<std::uint32_t>(*keeper),
+                                0};
+  const auto said = [&](std::vector<std::string> keys, proto::ReplyId reply) {
+    Commit c;
+    c.kind = Commit::Kind::NpcSaid;
+    c.conv = 1;
+    c.reply = reply;
+    c.persona = "lantern_keeper";
+    c.text = "Hm.";
+    c.keys = std::move(keys);
+    augur::NpcSaid e;
+    e.speaker = partner;
+    e.to = augur::ActorRef::player();
+    e.text = std::make_shared<const std::string>(c.text);
+    e.conv = 1;
+    e.pages = 1;
+    augur::Event ev;
+    ev.kind = std::move(e);
+    ev.event_class = augur::Class::P;
+    ev.subject = partner;
+    ev.object = augur::ActorRef::player();
+    ev.t_play_ms = 611000;
+    out.clear();
+    p.commit(c, &ev, cast, nullptr, 611000);
+    p.pump(300, out);
+    for (const proto::DbRequest& r : out) {
+      if (const auto* a = std::get_if<db::Append>(&r.op)) return json::parse(a->event.payload);
+    }
+    return json();
+  };
+  const json with = said({"q:lamp", "npc:wren"}, 1);
+  REQUIRE(with.is_object());
+  CHECK(with["keys"] == json::array({"q:lamp", "npc:wren"}));
+  const json without = said({}, 2);
+  REQUIRE(without.is_object());
+  CHECK_FALSE(without.contains("keys"));
 }
 
 TEST_CASE("store path: a lock at open is retried three times, then the world goes on with memory off and a toast") {

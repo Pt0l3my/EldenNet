@@ -22,6 +22,36 @@ std::string lower(std::string_view s) {
   return out;
 }
 
+// A ref in a job's own numbering (L1, N2, C3), as journals stored before 2026-12-05.
+bool job_local(std::string_view r) {
+  if (r.size() < 2 || r.size() > 4 || (r[0] != 'L' && r[0] != 'N' && r[0] != 'C')) return false;
+  return std::all_of(r.begin() + 1, r.end(), [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; });
+}
+
+// The event refs among a keepsake's, sorted: what makes two keepsakes one memory.
+std::vector<std::string> event_refs(const std::vector<std::string>& refs) {
+  std::vector<std::string> out;
+  for (const std::string& r : refs) {
+    if (r.rfind("e:", 0) == 0) out.push_back(r);
+  }
+  std::sort(out.begin(), out.end());
+  return out;
+}
+
+template <std::size_t N>
+bool listed(const std::array<std::string_view, N>& list, std::string_view s) {
+  return std::find(list.begin(), list.end(), s) != list.end();
+}
+
+std::size_t type_rank(std::string_view t) {
+  const auto it = std::find(kKeepsakeTypes.begin(), kKeepsakeTypes.end(), t);
+  return it == kKeepsakeTypes.end() ? 0 : static_cast<std::size_t>(it - kKeepsakeTypes.begin());
+}
+
+std::string string_at(const nlohmann::json& o, const char* key) {
+  return o.contains(key) && o[key].is_string() ? o[key].get<std::string>() : std::string();
+}
+
 std::size_t words(std::string_view s) {
   std::size_t n = 0;
   bool in = false;
@@ -252,6 +282,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
   }
   std::uint32_t fresh = 0;
   bool name_claimed = false;
+  std::vector<std::vector<std::string>> moments;  // the event refs of each new keepsake taken (MEM §2.3)
   for (const json& item : o["keepsakes"]) {
     if (!item.is_object() || !item.contains("text") || !item["text"].is_string()) continue;
     Keepsake k;
@@ -298,12 +329,15 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
         const auto it = refs.find(r.get<std::string>());
         if (it != refs.end()) {
           cited.push_back(it->second);
-          k.refs.push_back(it->first);
+          // Stored by the id that holds across jobs (MEM §2.3), never the job's own L, N or C number.
+          const std::string& ref = it->second->ref.empty() ? it->first : it->second->ref;
+          if (std::find(k.refs.begin(), k.refs.end(), ref) == k.refs.end()) k.refs.push_back(ref);
         }
       }
     }
     if (before != nullptr) {
       for (const std::string& r : before->refs) {
+        if (job_local(r)) continue;  // a journal from before 2026-12-05: that job's numbering, which names nothing now
         if (std::find(k.refs.begin(), k.refs.end(), r) == k.refs.end()) k.refs.push_back(r);
       }
     }
@@ -341,6 +375,58 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
       }
       if (offered.contains(key)) k.check_key = key;
     }
+    // The model's two fields, from their closed lists (MEM §2.3, §3.6 step 6): a feeling off the list becomes calm, a
+    // tag off it or past the second is removed, each counted; a rewrite that gives none keeps the ones it had.
+    if (const std::string e = string_at(item, "emotion"); listed(kKeepsakeEmotions, e)) {
+      k.emotion = e;
+    } else if (!item.contains("emotion") && before != nullptr && !before->emotion.empty()) {
+      k.emotion = before->emotion;
+    } else {
+      k.emotion = "calm";
+      ++v.off_list;
+    }
+    if (item.contains("tags") && item["tags"].is_array()) {
+      for (const json& t : item["tags"]) {
+        const std::string tag = t.is_string() ? t.get<std::string>() : std::string();
+        if (std::find(k.tags.begin(), k.tags.end(), tag) != k.tags.end()) continue;  // the same tag twice
+        if (listed(kKeepsakeTags, tag) && k.tags.size() < kKeepsakeTagsMax) {
+          k.tags.push_back(tag);
+        } else {
+          ++v.off_list;
+        }
+      }
+    } else if (before != nullptr) {
+      k.tags = before->tags;
+    }
+    // Code's four, from the lines it cites (MEM §2.3; O202): the strongest kind, every actor, the newest event's place
+    // and every subject key; a rewritten keepsake keeps what it had, since its earlier evidence is not in this job.
+    if (before != nullptr) {
+      k.type = before->type;
+      k.actors = before->actors;
+      k.place = before->place;
+      k.keys = before->keys;
+    }
+    proto::EventId newest = 0;
+    for (const JobLine* l : cited) {
+      if (type_rank(l->type) > type_rank(k.type)) k.type = l->type;
+      for (const std::string& a : l->actors) {
+        if (std::find(k.actors.begin(), k.actors.end(), a) == k.actors.end()) k.actors.push_back(a);
+      }
+      for (const std::string& key : l->keys) {
+        if (std::find(k.keys.begin(), k.keys.end(), key) == k.keys.end()) k.keys.push_back(key);
+      }
+      if (l->place && l->event >= newest) {
+        k.place = l->place;
+        newest = l->event;
+      }
+    }
+    // One memory per witness and moment (MEM §2.3, §3.6 step 6): a new keepsake citing the very events another new
+    // one of this answer cites is the same memory.
+    std::vector<std::string> mine = before == nullptr ? event_refs(k.refs) : std::vector<std::string>();
+    if (!mine.empty() && std::find(moments.begin(), moments.end(), mine) != moments.end()) {
+      ++v.same_moment;
+      continue;
+    }
     const double w = item.contains("weight") && item["weight"].is_number() ? item["weight"].get<double>() : 0.5;
     if (before != nullptr) {
       k.id = before->id;
@@ -351,6 +437,7 @@ proto::Expected<Validated, JobFailure> validate_reply(std::string_view text, std
     } else {
       if (fresh >= 3) continue;  // at most 3 new per job
       ++fresh;
+      if (!mine.empty()) moments.push_back(std::move(mine));
       k.id = "k" + std::to_string(next++);
       k.weight = round05(std::min(w, 0.9));
       k.since_pt = j.as_of_pt;

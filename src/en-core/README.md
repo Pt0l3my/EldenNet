@@ -483,6 +483,18 @@ the conversation part B's (above); the core holds both.
     most), claims promoted, the told name taken only from the Tarnished's own lines (verified when it is the save's),
     the character's name kept out of a journal with no told name, and the feeling moved by one step at most. Then one
     CommitJournal (the version, the watermark, the job done, the verified facts) and the persona's bundle again;
+  - MEM §2.3's schema-bound fields (O202; since 2026-12-05): the model gives each keepsake an `emotion` and at most two
+    `tags`, each from its closed list (`kKeepsakeEmotions`, `kKeepsakeTags`): a feeling off the list becomes calm and a
+    tag off it or past two is removed, each counted (`Validated::off_list`), and a rewrite that gives none keeps its
+    earlier ones; code sets `type` (the strongest kind cited: death, fight, deed, talk), `actors` (the cited
+    events' subjects and objects, the keeper and `mute` left out), `place` (the newest cited event's) and `keys` (the
+    cited lines' subject keys), and a rewrite keeps what its earlier evidence gave. `refs` are stored by ids that hold
+    across jobs (`e:<event>`, `u:<unit>`, `i:<item>`, `c:<conversation>`), a journal's older job-local refs dropped at
+    its next rewrite; a new keepsake citing the very events another new one cites is the same moment, dropped
+    (`Validated::same_moment`). A turn's keys are its reply's: the conversation stores what `ConversationWorld::turn_keys`
+    resolved in the NpcSaid's payload (`keys`), and the job gives the Tarnished's line those of the reply that answered
+    it. Notes and context lines take theirs from `InputCtx::event_keys` and `context_keys`. The three functions are the
+    knowledge model's (proposal 0010 §2.3), unset until it builds them, so no keys are stored yet;
   - a failed reply is retried twice, at +5 s and +30 s, with its reminder line; then deferred, parked after 6 attempts;
   - claims are also promoted at render (`BlockNow::proved`), so a claim proved since the last job shows as proved.
   The Great Runes are not read in v0.3, so `great_runes>=n` never holds yet; the lexicon's locked terms (MEM §3.6
