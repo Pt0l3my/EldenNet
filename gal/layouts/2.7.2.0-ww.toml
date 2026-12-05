@@ -496,7 +496,7 @@ distance = { off = 0x8, ty = "f32", group = "world", status = "confirmed" }
 copy_size = 0x100
 status = "lead"
 [class.menus.fields]
-open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed" }
+open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed", bits = "open_kinds" }
 
 [class.camera]
 copy_size = 0x18
