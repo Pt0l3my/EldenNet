@@ -1232,3 +1232,37 @@ sworn service), and none shows until its stage track opens its tie.
 
 **Next:** the switch to derived knowledge (P6), group by group, once the persona schema carries `[belongs]` and
 `misbegotten` is a race.
+
+## 50. The switch: every shipped character's lore is derived (2026-12-05)
+
+**Done in three groups,** each read against sheet P6 before the next: the second nine, the fourteen of the
+grassland, the castle and the headland, and Kalé alone. Each character's `[belongs]` is in its persona file (agreed
+with the Engine session: Lore writes that table and nothing else there); twenty-one knowledge files held links
+alone and are gone, and Alexander's, Boc's and Kalé's keep their own words. No line a hand link gave is lost at
+any fixture state. The twenty-four hold 3,382 lines at the last state where they held 754.
+
+**What the trial's check missed.** It matched the notes' "Leaves out" by full reference only; read again by
+group, eight things a note had left out on purpose were held, and each is now kept back by a tie from inside in
+the persona's own table (sheet P6 lists them). The rule that follows for every later profile: a people's account
+as strangers tell it reaches one of that people only by a tie from inside, until the entry has `inside` texts.
+
+**Kalé.** Nothing of the library stands in his prompts any longer: the two lines that did (what a Tarnished is,
+the old road) are picked like any other, and only his own line of his trade stands. Every C11 and C14 prompt moves
+by that; the packs were read and sent to the Engine session with the comparison. The cliff path is still his to
+tell a customer who has come back, by a tie from inside behind `met >= 2`; for it a tie that names one part now
+gives that part whatever audience the part has.
+
+**Tests.** The pick's golden has thirteen fixture turns (the turn of one near whom the speaker held nothing is now
+two: those near by the floor, and one near of whom the library tells nothing). The command-line test's one golden
+file of every character's lines had outgrown the reader's four megabytes and now covers its two fixture
+characters. The unlock goldens are five megabytes in all, ten states for each of twenty-five characters: a leaner
+form (a line by id where its text does not turn on the state) is worth making before the roster grows.
+
+**The first `inside` texts, the same day (sheet I1).** The living jars, the demi-humans, the road traders and the
+misbegotten are each told to their own: fourteen `inside` texts, saying no more than their texts. The ties kept
+back for Alexander, Boc and Kalé open, Hewg gains one, and the poachers stay kept from Alexander until his stage.
+Alexander's `within` and Boc's `kin` said the same and are retired. The pick's golden has fourteen turns. No eval
+prompt moves.
+
+**Next:** the lake's six and the rot country's two when their profiles are drafted; a fight's bosses in the pick
+once the engine's ids are bound; the stage segments with S14.1.c; a leaner unlock golden.

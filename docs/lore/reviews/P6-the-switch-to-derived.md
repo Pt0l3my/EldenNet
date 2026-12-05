@@ -107,3 +107,61 @@ hunters or of the first dead; the first-step guide holds nothing of the bloody f
   nothing of the table of hidden loyalties.
 - The C11 and C14 job packs are compared, and the Engine session measures block 7 again: the selection now picks
   among more lines, and a pack that moves is read, not waved through.
+
+## The switch as done (2026-12-05)
+
+All twenty-five shipped characters now hold their lore by `[belongs]`, in their persona files: nine (group A),
+fourteen (group B) and Kalé (group C), each group read against this sheet before the next. No line a hand link
+gave is lost at any fixture state; nothing of spoiler 2 or more is open; the hidden loyalties hold. At the last
+state the twenty-four hold 3,382 lines (the trial's 3,403 less what is kept back below), and 74 differ in
+certainty, as above.
+
+### What the trial's check missed
+
+The trial matched a note's "Leaves out" only by full reference (`powers.spirits.ashes#tuner`), and most notes
+write the short form (`jars#filled`) or prose ("the stilled stars"). Reading each group's notes again, by loose
+match and by eye, found these held, and each is settled by a rule in the persona's own table, a tie from inside
+behind `false`, until its stage or until the entry has texts from inside:
+
+| Character | Kept back | The note's reason |
+| --- | --- | --- |
+| `alexander` | the living jars, the whole entry | his people as strangers tell it; his own `within` is his account |
+| `boc` | the demi-human packs, the whole entry | his people as strangers tell it; his own `kin` is his account |
+| `kale` | the road traders, the whole entry | his people as strangers tell it; his own lines are his account |
+| `blaidd` | the wood's howling, the wood's well | his own howl as a stranger hears it; his second step's ground |
+| `blaidd` | the moon's sorcery, the academy's shut gates | his service, hidden until its stage (rule 6) |
+| `boc` | the faith's scorn of the misshapen | true to his life, and leaning on his later steps |
+| `patches` | the cave where travellers are waylaid | him, as his marks tell it |
+| `ranni` | the stilled stars | her errand's ground, hidden until its stage (rule 6) |
+
+So a rule for every later profile: **a people's account as strangers tell it reaches one of that people only by a
+tie from inside**, held back until the entry has `inside` texts (proposal 0009 §2.3), when the tie opens.
+
+Read again and held, with the reason:
+
+- **`irina`, the Erdtree's first line** ("can be seen from nearly every road"). Left out as a line of what can be
+  seen. It is what everyone tells of the tree, she among them, and her profile says she cannot see.
+- **`roderika`, what the spirit ashes are, as fact.** Her note held the hold and the ashes back because no one
+  certainty was true of her at every stage. Her certainty now follows from what she is at every stage (one who
+  hears spirits), the hold is hearsay to her until her track says otherwise, and the tuner's part stays kept back.
+- **`nepheli_loux`, where the made folk's village lies, as rumour.** A place on the lake, behind the Tarnished's
+  having been to the lake country; the made folk themselves, her second stage's ground, she does not hold.
+- **`boc`, hearsay of the hold, the ashes, sorcery and the far lands.** His note had nothing bring them to a
+  cave on the shore; the road's word now does, as rumour and no more (O200: the rules build the whole of it).
+
+### Kalé
+
+- 130 lines at the last state become 172; 24 differ in certainty, by the rules above.
+- **Nothing of the library stands.** The two lines that stood in every prompt of his (what a Tarnished is, the old
+  road) are picked like any other line: a derived line never stands, only a character's own text does (his
+  trade). Every C11 and C14 prompt moves by that, and the packs were read: the lines chosen follow the talk and
+  the news, and block 7 is smaller in the three pilot goldens (247, 267 and 226 of 280).
+- **The cliff path** stays his to tell a customer who has come back: a tie from inside behind `met >= 2`, the
+  hand segment's own criterion. For it the deriver lets an involvement in one part give that part whatever
+  audience the part has.
+
+### Later the same day: the first `inside` texts (sheet I1)
+
+The three peoples' entries kept back above now have `inside` texts, and their ties are open: Alexander, Boc and
+Kalé hold their own people's account from inside, and Hewg his. The poachers of jars stay kept from Alexander
+until the stage that meets them.
