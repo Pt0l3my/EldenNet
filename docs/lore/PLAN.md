@@ -1168,3 +1168,32 @@ answers.
 
 **Next:** `[belongs]` in the persona schema (the Engine session's) with its word for known ground; `inside`
 texts; `explain`; then the characters switched group by group, each on a review sheet with its golden's diff.
+
+## 48. The deriver finished but for `inside` texts; the audiences rewritten; the trial loses nothing (2026-12-05)
+
+**O202 decided (the owner).** Knowledge is picked by keys and rules: "Script based recall engine should be fine for
+knowledge." Memories keep the tags and references they already get from the memory job, gain subject keys set by
+code, and an embedding search is "Later, optional". Proposal 0010 §6 holds both; the Engine session builds the
+turn's situation (0010 §2.3) as agreed, with the world affair's id on an event.
+
+**Built on `feat/lore`, in three slices:**
+
+- *A surer copy behind a bond.* A unit the road gives as rumour and a tie gives as fact is held twice; the surer
+  open copy shows.
+- *`ground`.* The regions a character knows as its own, where that is not its home.
+- *`explain`.* Why a character holds a line, or the audience it does not meet.
+- *An audience replaces the place rule*; *a tie gives the thing it is a tie to*; *races and factions are checked*
+  against `identity/types.toml` through the Engine session's one reader.
+- *A tie from `inside`* (a hidden loyalty, or a part that tells of one's own kind): the thing reaches the
+  character by that tie alone. This is how tracks rule 6 holds under rules with no exception list.
+
+**The audiences, rewritten** from one question (who in the land knows this without being told, and how surely):
+`all` for what no one lacks, the new kind `folk` for the everyday world and for what folk say, callings and
+countries for the rest. Still inert in the shipped content.
+
+**The trial (review sheet P6):** all twenty-four keep every line they hold today; 74 certainties differ, each by a
+rule; seven hidden loyalties are ties from inside; four left-outs are read again and held. Sets grow three to
+sixfold; no prompt does.
+
+**Next:** the switch, group by group, once the persona schema carries `[belongs]` and `misbegotten` is a race; the
+entries' `inside` texts with the first group that needs one; then proposal 0010's references and the pick.
