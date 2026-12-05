@@ -82,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 7);  // Kalé, five unbound drafts (S14.1.b) and the test persona
+  REQUIRE(pack->rows.size() == 16);  // Kalé, fourteen unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -142,11 +142,12 @@ TEST_CASE("Boc, an unbound draft (S14.1.b): his persona loads with the shipped c
   CHECK_FALSE(r.contains("display_name_fallback"));
 }
 
-TEST_CASE("Alexander, Blaidd, Patches and Varré, unbound drafts (S14.1.b): F1's fields and tags on every persona") {
+TEST_CASE("Thirteen unbound drafts after Boc (S14.1.b): F1's fields and tags on every persona") {
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  for (const char* id : {"alexander", "blaidd", "patches", "varre"}) {
+  for (const char* id : {"alexander", "blaidd", "patches", "varre", "yura", "roderika", "gostoc", "rogier",
+                         "nepheli_loux", "kenneth_haight", "bernahl", "irina", "edgar"}) {
     CAPTURE(id);
     const PersonaRow* row = pack->row(id);
     REQUIRE(row != nullptr);
@@ -163,6 +164,13 @@ TEST_CASE("Alexander, Blaidd, Patches and Varré, unbound drafts (S14.1.b): F1's
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());
   CHECK(pack->persona("patches")->title.empty());
+  // Part 34's nine: a title only where our notes hold one (O196; WHY§975).
+  CHECK(pack->persona("gostoc")->title == "Gatekeeper");
+  CHECK(pack->persona("edgar")->title == "Castellan");
+  for (const char* id : {"yura", "roderika", "rogier", "nepheli_loux", "kenneth_haight", "bernahl", "irina"}) {
+    CAPTURE(id);
+    CHECK(pack->persona(id)->title.empty());
+  }
   // O193: every shipped persona has what it is and whom it serves (Lore's F1, verbatim), and its tags; a hidden
   // loyalty's tag stays empty for good.
   using Tags = std::map<std::string, std::string, std::less<>>;
@@ -174,6 +182,15 @@ TEST_CASE("Alexander, Blaidd, Patches and Varré, unbound drafts (S14.1.b): F1's
       {"blaidd", {{"race", "half_wolf"}}},
       {"patches", {{"race", "human"}}},
       {"varre", {{"race", "human"}}},
+      {"yura", {{"race", "human"}}},
+      {"roderika", {{"race", "human"}}},
+      {"gostoc", {{"race", "human"}, {"faction", "castle_garrison"}}},  // what he claims to be (WHY§975)
+      {"rogier", {{"race", "human"}}},
+      {"nepheli_loux", {{"race", "human"}}},
+      {"kenneth_haight", {{"race", "human"}}},
+      {"bernahl", {{"race", "human"}}},
+      {"irina", {{"race", "human"}}},
+      {"edgar", {{"race", "human"}}},
   };
   for (const auto& [id, want] : tags) {
     CAPTURE(id);

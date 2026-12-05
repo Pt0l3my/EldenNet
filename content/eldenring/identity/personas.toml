@@ -1,8 +1,8 @@
 # The persona index (NPC §2.1): each persona's id, its record, and the NpcParam rows and entity ids it binds by
 # (O45: the speaker is matched by id, never by name). Our own file. v0.2 ships the pilot, Kalé (NPC §3.4), and the test
-# persona; v0.5 adds Boc, Alexander, Blaidd, Patches and Varré as unbound drafts (S14.1.b: no row, so nothing resolves
-# them). Kalé's row, block and name id are research leads, each unverified until S1 (the row) or S6 (the block) checks
-# it in game (NPC §2.1). Release mode (lint --strict, NPC §0) refuses an unverified row; a dev build resolves it.
+# persona; v0.5 adds Boc, Alexander, Blaidd, Patches, Varré and nine more, Yura to Edgar, as unbound drafts (S14.1.b:
+# no row, so nothing resolves them). Kalé's row, block and name id are research leads, each unverified until S1 (the
+# row) or S6 (the block) checks it in game (NPC §2.1). Release mode (lint --strict, NPC §0) refuses an unverified row; a dev build resolves it.
 schema = 1
 
 [[persona]]
@@ -52,6 +52,72 @@ enabled = true
 id = "varre"
 file = "personas/varre.toml"
 talk_code = 301                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+# Nine more unbound drafts (S14.1.b, 2026-12-05), Lore's part 34 in the roster's order, as Boc: no row, so nothing
+# resolves them until S1's capture binds their rows (ER04 §1, WHY§22) and S14.1.c brings their flag blocks with their
+# stage tracks. Two talk codes are shared with a later character: each mind is bound by its own rows (WHY§975).
+[[persona]]
+id = "yura"
+file = "personas/yura.toml"
+talk_code = 318                           # metadata only, and shared with a later character (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "roderika"
+file = "personas/roderika.toml"
+talk_code = 320                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "gostoc"
+file = "personas/gostoc.toml"
+talk_code = 302                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "rogier"
+file = "personas/rogier.toml"
+talk_code = 325                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "nepheli_loux"
+file = "personas/nepheli_loux.toml"
+talk_code = 334                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "kenneth_haight"
+file = "personas/kenneth_haight.toml"
+talk_code = 321                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "bernahl"
+file = "personas/bernahl.toml"
+talk_code = 326                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "irina"
+file = "personas/irina.toml"
+talk_code = 310                           # metadata only, and shared with a later character (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "edgar"
+file = "personas/edgar.toml"
+talk_code = 311                           # metadata only; never used to resolve (ER04 §1)
 npc_params = []
 enabled = true
 
