@@ -1,16 +1,27 @@
 # Kalé's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio. Our own words throughout. The owner
 # reviewed it on 2026-12-04, first on the grassland sheet and then, with the links B3 added (the hill road, the river,
-# the shore, the tower, the demi-humans), on docs/lore/reviews/B3-first-meetings.md. First his own lines for two
-# pieces of news (moved from his persona file's ties, word for word); then what block 7 gives him: three things always
-# (his trade, what a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona
-# file named map so: kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`,
-# kb.limgrave.east_woods_howl a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`,
-# kb.kale.road_trade `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's
-# account is his own.
+# the shore, the tower, the demi-humans), on docs/lore/reviews/B3-first-meetings.md. The links B4 added since (soldiers,
+# common folk and nobles as he sees them on the road; the Weeping Peninsula and the misbegotten as rumour; the
+# Shattering as everyone tells it), and B5's (the lands beyond as rumour; the cliff path for a customer who has come
+# back) were reviewed with the whole file on docs/lore/reviews/B5-beyond.md, the same day. The four links B6 added since
+# (`old_order`: the tree, the Ring and its shards, the faith) were reviewed with the whole file on
+# docs/lore/reviews/B6-basics.md, the same day. Once a file could link 128 units (O192) he took the general ground he
+# had left for want of room (K2: the church he camps in, the beasts of the road, the dead and their rites, grace as
+# others see it, what his Tarnished customers tell, the far wonders); Lore reviewed the whole file on
+# docs/lore/reviews/K2-kale-general.md, as the owner delegated (O194), and again with B8's fifteen (the ways of the
+# road, the herds, the trolls, the churches, smithing and making; the stone gaols and the rot as rumour) on
+# docs/lore/reviews/B8-ways-and-works.md, and again with B10's seven (the queen's name, her children's and her
+# churches'; the castle's lord, the queen of the lake and the general of the east by name, and where the Tarnished come
+# from, all four as rumour) on docs/lore/reviews/B10-the-queens-house.md. First his own lines for two pieces of news
+# (moved from his persona file's ties, word for word); then what block 7 gives him: three things always (his trade, what
+# a Tarnished is, the roads) and the rest only when the talk touches it. The six keys his persona file named map so:
+# kb.kale.self is `trade`, kb.world.tarnished_basic `tarnished`, kb.limgrave.roads `roads`, kb.limgrave.east_woods_howl
+# a link of `road_talk`, kb.limgrave.castle_on_the_cliffs `castle_road` and `road_talk`, kb.kale.road_trade
+# `road_trade`. He links nothing that tells of the road traders as a stranger would: his people's account is his own.
 schema = 1
 npc    = "kale"
 drafted = "assisted"
-review  = "B3-first-meetings"
+review  = "B10-the-queens-house"
 
 # His own line for the falling star; the certainty comes from the sky.
 [[segment]]
@@ -71,7 +82,33 @@ when      = ["true"]
 certainty = "fact"
 link      = ["lore.places.limgrave.roads#lie", "lore.places.limgrave.roads#soldiers",
              "lore.places.limgrave.castle#base", "lore.powers.grace.tarnished#claim",
-             "lore.powers.grace.tarnished#returning", "lore.places.stormhill.hill"]
+             "lore.powers.grace.tarnished#returning", "lore.places.stormhill.hill",
+             "lore.peoples.soldiery.hosts", "lore.peoples.commoners.folk", "lore.peoples.nobles.wandering",
+             "lore.history.shattering.war#base", "lore.history.shattering.war#wake",
+             "lore.places.limgrave.church#base", "lore.places.limgrave.church#anvil"]
+
+# The beasts a man of the road learns to keep clear of, and the dead that walk (K2). Nothing of those who tend the
+# dead or hunt them. A part answers to its entry's topics too, so a segment of general ground never ranks above the
+# segment that holds the local line or the entry's first line: 40 here beside `road_talk`, 30 for far rumour.
+[[segment]]
+id        = "road_beasts"
+when      = ["true"]
+certainty = "fact"
+priority  = 40
+link      = ["lore.beasts.wolves_and_hounds.wolves", "lore.beasts.bears.bears", "lore.beasts.birds.birds",
+             "lore.beasts.shore_and_marsh.shallows", "lore.beasts.vermin.vermin", "lore.beasts.the_dead.risen#base",
+             "lore.beasts.the_dead.risen#shades", "lore.beasts.grazers.herds", "lore.peoples.giants.trolls#base",
+             "lore.peoples.giants.trolls#wild"]
+
+# The ways of the road and the works of those who walk it (B8): travel by night, the roadside churches, smithing and
+# what travellers make for themselves. The church he camps in and its anvil rank above these (`castle_road`).
+[[segment]]
+id        = "road_ways"
+when      = ["true"]
+certainty = "fact"
+priority  = 40
+link      = ["lore.customs.roads.night_roads", "lore.customs.faith.churches", "lore.things.crafts.smithing#base",
+             "lore.things.crafts.smithing#making"]
 
 # What the road says: held as rumour, and the castle's later versions only once the news of its fall has reached him.
 [[segment]]
@@ -80,9 +117,83 @@ when      = ["true"]
 certainty = "rumour"
 priority  = 40
 link      = ["lore.places.limgrave.east_woods", "lore.places.limgrave.castle#lord",
+             "lore.figures.golden_lineage.godrick#lord",
              "lore.places.limgrave.castle#warden", "lore.places.limgrave.roads#dragon",
              "lore.powers.grace.tarnished#hunters", "lore.places.limgrave.river", "lore.places.limgrave.shore",
-             "lore.places.stormhill.tower", "lore.peoples.demi_humans.packs"]
+             "lore.places.stormhill.tower", "lore.peoples.demi_humans.packs",
+             "lore.places.weeping_peninsula.headland", "lore.peoples.misbegotten.servants",
+             "lore.history.shattering.war#linger", "lore.history.shattering.war#queen"]
+
+# What the road says of the lands beyond, where he has not been: the first lines of each, and Caelid's beasts and its
+# fires since K2, and the rot as a sickness since B8 (not how it came). A file links at most 128 units of the library
+# (proposal 0006 §5, O192).
+[[segment]]
+id        = "far_talk"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
+             "lore.places.liurnia.lake_country#road", "lore.places.caelid.rot_country",
+             "lore.powers.rot.scarlet_rot#base", "lore.powers.rot.scarlet_rot#sick",
+             "lore.figures.carian.rennala#queen", "lore.figures.redmane.radahn#general"]
+
+# What his Tarnished customers tell him of their own business (K2): he is not one of them, so all of it is rumour.
+# Nothing of the Fingers' errand, and of the recusants only that they are.
+[[segment]]
+id        = "tarnished_talk"
+when      = ["true"]
+certainty = "rumour"
+priority  = 30
+link      = ["lore.places.roundtable.hold#base", "lore.places.roundtable.hold#peace",
+             "lore.places.roundtable.hold#folk", "lore.powers.fingers.two_fingers#base",
+             "lore.powers.fingers.two_fingers#readers", "lore.powers.fingers.two_fingers#maidens",
+             "lore.powers.grace.guidance#base", "lore.powers.grace.guidance#rest",
+             "lore.powers.spirits.ashes#base",
+             "lore.peoples.recusants.hunters_of_kin#base", "lore.figures.golden_lineage.godfrey"]
+
+# The wonders travellers speak of (K2): sorcery and the faiths' art, the lesser trees, dragons, the living jars; and
+# the stone gaols (B8).
+[[segment]]
+id        = "wonders"
+when      = ["true"]
+certainty = "rumour"
+priority  = 30
+link      = ["lore.powers.sorcery.glintstone", "lore.powers.erdtree.tree#minor", "lore.beasts.dragons.dragons",
+             "lore.peoples.jars.living_jars#base", "lore.peoples.jars.living_jars#warriors",
+             "lore.customs.law.gaols"]
+
+# What everyone knows of the order the land lived under (B6): the tree, the Ring and its shards, the faith. Nothing
+# of the faith's scorn or its hunters: he is no preacher. Since K2 also how folk pray, how the faith's dead are laid
+# and what has come of that, and grace as those who are not Tarnished know it (the gold light itself he has only
+# heard of, so that line is in `tarnished_talk`, and ranks after this one).
+[[segment]]
+id        = "old_order"
+when      = ["true"]
+certainty = "fact"
+priority  = 40
+link      = ["lore.powers.erdtree.tree#base", "lore.powers.ring_and_runes.ring#base",
+             "lore.powers.ring_and_runes.ring#great_runes", "lore.powers.golden_order.order#base",
+             "lore.powers.erdtree.tree#faith", "lore.customs.burial.rites#base", "lore.customs.burial.rites#catacombs",
+             "lore.customs.burial.rites#unrest", "lore.powers.grace.guidance#blessing"]
+
+# The queen by name (B10; O196), and what her children and her churches are called. She is "the queen" in any talk of
+# queens, so these rank below every line of 40: her name comes third, after the lines the talk is about, and never
+# in their place.
+[[segment]]
+id        = "names"
+when      = ["true"]
+certainty = "fact"
+priority  = 30
+link      = ["lore.figures.golden_lineage.marika#base", "lore.figures.golden_lineage.marika#children",
+             "lore.figures.golden_lineage.marika#churches"]
+
+# What he tells a customer who has come back (a memory criterion, proposal 0008): to a stranger he says only that the
+# road runs through the castle. Read once when a conversation opens; with no memory he meets a stranger.
+[[segment]]
+id        = "back_way"
+when      = ["met >= 2"]
+certainty = "fact"
+link      = ["lore.places.liurnia.lake_country#cliff_path"]
 
 # How he trades, and what the land pays in.
 [[segment]]

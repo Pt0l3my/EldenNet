@@ -54,9 +54,11 @@ TEST_CASE("K1: the knowledge fixtures load: entries, parts and versions; segment
     if (e.review == "fixture") fixtures.push_back(&e);
   }
   REQUIRE(fixtures.size() == 5);
-  REQUIRE(files.npcs.size() == 4);  // the two fixtures', and the two shipped (the pilot's, the Lantern-Keeper's), by path
-  CHECK(files.npcs[0].npc == "kale");
-  CHECK(files.npcs[1].npc == "lantern_keeper");
+  // The two fixtures', and the three shipped (Boc's, the pilot's, the Lantern-Keeper's), by path.
+  REQUIRE(files.npcs.size() == 5);
+  CHECK(files.npcs[0].npc == "boc");
+  CHECK(files.npcs[1].npc == "kale");
+  CHECK(files.npcs[2].npc == "lantern_keeper");
 
   // Files by path, entries in file order.
   CHECK(fixtures[0]->id == "lore.figures.strangers.waiting_stranger");
@@ -172,16 +174,47 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   auto k = Knowledge::build(*pack);
   REQUIRE(k.has_value());
   CHECK(k->notes().empty());
-  // B2 and B3: sixteen entries in eight files, by path; each drafted with help, none above spoiler 1, and none of
-  // them a fixture's. Each carries the owner's review by its sheet's name (PL12): B2's nine, then B3's seven.
+  // B2 to B11: sixty-seven entries in fifty-three files, by path; each drafted with help, none above spoiler 1, and
+  // none of them a fixture's. B2's to B5's carry the owner's review by their sheets' names (PL12): B4's six and B5's
+  // five by their own, the seven whose texts N1 reworded with the map's names (O191) by N1's, and of B2's nine and
+  // B3's seven the nine N1 left alone by their first sheets; B6's six by B6's. B7's six, B8's seven, B9's six and
+  // B10's seven (the figures, and the battle in the east beside B4's war) and B11's eight (the lands further on, two
+  // of them beside B5's lake country) carry Lore's, as the owner delegated the review of descriptions on 2026-12-04
+  // (O194), by their sheets' names.
   std::vector<std::string> ids;
   for (const LoreEntry& e : k->knowledge_files().entries) {
     ids.push_back(e.id);
     CHECK_MESSAGE(e.drafted == "assisted", e.id);
-    const bool b3 = e.id.find(".stormhill.") != std::string::npos || e.id.find(".demi_humans.") != std::string::npos ||
-                    e.id.find(".jars.") != std::string::npos || e.id.find(".fingers.") != std::string::npos ||
-                    e.id == "lore.places.limgrave.river" || e.id == "lore.places.limgrave.shore";
-    CHECK_MESSAGE(e.review == (b3 ? "B3-first-meetings" : "B2-grassland"), e.id);
+    const auto in = [&e](const char* part) { return e.id.find(part) != std::string::npos; };
+    const bool b6 = in(".the_dead.") || in(".burial.") || in(".erdtree.") || in(".golden_order.") ||
+                    in(".ring_and_runes.") || in(".sorcery.");
+    const bool b7 = in(".roundtable.") || in(".recusants.") || in(".spirits.") || in(".shore_and_marsh.") ||
+                    in(".vermin.") || in(".birds.");
+    const bool b8 = in(".giants.") || in(".powers.rot.") || in(".law.") || in(".crafts.") || in(".customs.roads.") ||
+                    in(".customs.faith.") || in(".grazers.");
+    const bool b9 = in(".sorcerers.") || in(".omens.") || in(".albinaurics.") || in(".customs.war.") ||
+                    in(".spirit_beasts.") || in(".moon_and_stars.");
+    const bool b10 = in(".figures.") || e.id == "lore.history.shattering.caelid_battle";
+    const bool b11 = in(".raya_lucaria.") || in(".altus.") || in(".leyndell.") || in(".gelmir.") ||
+                     in(".dragonbarrow.") || in(".underground.") || e.id == "lore.places.liurnia.manor" ||
+                     e.id == "lore.places.liurnia.lift";
+    const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
+    const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
+    const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
+                    in(".misbegotten.") || in(".shattering.");
+    const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
+    const char* sheet = b11  ? "B11-the-lands-further-on"
+                        : b10 ? "B10-the-queens-house"
+                        : b9 ? "B9-peoples-apart"
+                        : b8 ? "B8-ways-and-works"
+                        : b7 ? "B7-tarnished-ground"
+                        : b6 ? "B6-basics"
+                        : n1 ? "N1-names"
+                        : b3 ? "B3-first-meetings"
+                        : b4 ? "B4-neighbours"
+                        : b5 ? "B5-beyond"
+                             : "B2-grassland";
+    CHECK_MESSAGE(e.review == sheet, e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     CHECK_MESSAGE(e.spoiler <= 1, e.id);
     for (const KnPart& p : e.parts) {
@@ -190,15 +223,45 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     }
   }
   CHECK(ids == std::vector<std::string>{
-                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.peoples.demi_humans.packs",
-                   "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders", "lore.places.limgrave.roads",
-                   "lore.places.limgrave.east_woods", "lore.places.limgrave.castle", "lore.places.limgrave.church",
-                   "lore.places.limgrave.river", "lore.places.limgrave.shore", "lore.places.stormhill.hill",
-                   "lore.places.stormhill.tower", "lore.powers.fingers.two_fingers", "lore.powers.grace.tarnished",
-                   "lore.powers.grace.guidance"});
-  REQUIRE(k->knowledge_files().npcs.size() == 2);  // the pilot's and the Lantern-Keeper's (M2)
-  CHECK(k->knowledge_files().npcs[1].npc == "lantern_keeper");
-  const NpcKnowledge& kale = k->knowledge_files().npcs[0];
+                   "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
+                   "lore.beasts.grazers.herds", "lore.beasts.shore_and_marsh.shallows",
+                   "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
+                   "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites",
+                   "lore.customs.faith.churches", "lore.customs.law.gaols", "lore.customs.roads.night_roads",
+                   "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
+                   "lore.figures.carian.rennala", "lore.figures.golden_lineage.marika",
+                   "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
+                   "lore.figures.golden_lineage.godwyn", "lore.figures.redmane.radahn",
+                   "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
+                   "lore.peoples.albinaurics.made_folk",
+                   "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
+                   "lore.peoples.jars.living_jars", "lore.peoples.merchants.road_traders",
+                   "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering", "lore.peoples.omens.horned",
+                   "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
+                   "lore.peoples.sorcerers.academy_folk", "lore.places.altus.plateau",
+                   "lore.places.caelid.rot_country", "lore.places.dragonbarrow.heights",
+                   "lore.places.gelmir.mountain", "lore.places.leyndell.capital",
+                   "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
+                   "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
+                   "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
+                   "lore.places.raya_lucaria.academy", "lore.places.roundtable.hold", "lore.places.stormhill.hill",
+                   "lore.places.stormhill.tower", "lore.places.underground.rivers",
+                   "lore.places.weeping_peninsula.headland",
+                   "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.golden_order.order",
+                   "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
+                   "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",
+                   "lore.powers.sorcery.glintstone", "lore.powers.spirits.ashes", "lore.things.crafts.smithing"});
+  REQUIRE(k->knowledge_files().npcs.size() == 3);  // Boc's (P1), the pilot's and the Lantern-Keeper's (M2), by path
+  CHECK(k->knowledge_files().npcs[2].npc == "lantern_keeper");
+  // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
+  const NpcKnowledge& boc = k->knowledge_files().npcs[0];
+  CHECK(boc.npc == "boc");
+  CHECK(boc.review == "P1-boc");
+  REQUIRE(boc.segments.size() == 4);
+  CHECK(boc.segments[0].id == "craft");
+  CHECK(boc.segments[1].id == "kin");
+  for (const Segment& s : boc.segments) CHECK(s.block != UnitBlock::News);
+  const NpcKnowledge& kale = k->knowledge_files().npcs[1];
   CHECK(kale.npc == "kale");
   REQUIRE(kale.segments.size() >= 2);
   CHECK(kale.segments[0].id == "star");

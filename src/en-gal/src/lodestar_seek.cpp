@@ -85,6 +85,85 @@ bool shaped(const Frame& f) {
          square(f.up, f.forward);
 }
 
+
+// What is kept of one candidate for the camera's transform from look to look.
+struct CameraKept {
+  static constexpr std::uint32_t kSpans = CameraSeek::kSpans;
+  static constexpr std::size_t kStill = CameraSeek::kStill;
+  CameraTold told;
+  bool has_prev = false;
+  std::uint32_t prev_span = 0;
+  float prev_heading = 0, prev_height = 0;
+  V3 prev_at, prev_player;
+  std::array<float, kSpans> turned{};
+  std::array<float, kSpans> lowest{}, highest{};
+  std::array<bool, kSpans> height_seen{};
+  std::array<float, kStill> still{};
+  std::array<bool, kStill> still_ok{};
+  bool still_seen = false;
+};
+void size_told(CameraTold& t) {
+  for (auto* by : {&t.looks_by, &t.turn_plus_by, &t.turn_minus_by, &t.round_plus_by, &t.round_minus_by, &t.rose_by,
+                   &t.fell_by, &t.swung_by, &t.moved_by, &t.follows_by}) {
+    by->assign(CameraSeek::kSpans, 0);
+  }
+}
+// One look at a frame: what it is against the main player, and against the look before within the same span.
+void judge(CameraKept& k, const Frame& f, V3 player, std::uint32_t span) {
+  if (!shaped(f)) {
+    k.has_prev = false;
+    return;
+  }
+  ++k.told.shaped;
+  const V3 to_player = (V3{player.x, player.y + 1.0f, player.z}) - f.at;
+  const float distance = length(to_player);
+  if (distance >= 2.0f && distance <= 20.0f) ++k.told.nearby;
+  if (distance > 0.1f) {
+    const float along = dot(f.forward, to_player) / distance;
+    if (along > 0.7f) ++k.told.towards;
+    if (along < -0.7f) ++k.told.away;
+  }
+  if (f.up.y > 0.7f) ++k.told.up_level;
+  const float handed = dot(cross(f.right, f.up), f.forward);
+  if (handed > 0.9f) ++k.told.cross_plus;
+  if (handed < -0.9f) ++k.told.cross_minus;
+  // Against the look before, within one span: the heading, the height, and the position against the player's.
+  const float heading = std::atan2(f.forward.x, f.forward.z);
+  const float height = f.forward.y;
+  if (!k.height_seen[span]) {
+    k.height_seen[span] = true;
+    k.lowest[span] = k.highest[span] = height;
+  } else {
+    k.lowest[span] = std::min(k.lowest[span], height);
+    k.highest[span] = std::max(k.highest[span], height);
+  }
+  k.told.swung_by[span] = k.highest[span] - k.lowest[span] >= 0.5f ? 1 : 0;
+  if (k.has_prev && k.prev_span == span) {
+    float turn = heading - k.prev_heading;
+    const float pi = 3.14159265f;
+    if (turn > pi) turn -= 2 * pi;
+    if (turn < -pi) turn += 2 * pi;
+    if (turn > 0.01f) ++k.told.turn_plus_by[span];
+    if (turn < -0.01f) ++k.told.turn_minus_by[span];
+    k.turned[span] += turn;
+    k.told.round_plus_by[span] = k.turned[span] > 5.5f ? 1 : 0;
+    k.told.round_minus_by[span] = k.turned[span] < -5.5f ? 1 : 0;
+    if (height - k.prev_height > 0.005f) ++k.told.rose_by[span];
+    if (height - k.prev_height < -0.005f) ++k.told.fell_by[span];
+    const V3 walked = player - k.prev_player;
+    const float steps = length(walked);
+    if (steps > 0.3f) {
+      ++k.told.moved_by[span];
+      if (length((f.at - k.prev_at) - walked) < 0.5f + 0.3f * steps) ++k.told.follows_by[span];
+    }
+  }
+  k.has_prev = true;
+  k.prev_span = span;
+  k.prev_heading = heading;
+  k.prev_height = height;
+  k.prev_at = f.at;
+  k.prev_player = player;
+}
 }  // namespace
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -93,19 +172,7 @@ bool shaped(const Frame& f) {
 struct CameraSeek::Impl {
   enum class Phase : std::uint8_t { Idle, SearchOwn, SearchInner, LookOwn, LookInner };
 
-  struct Kept {
-    CameraTold told;
-    bool has_prev = false;
-    std::uint32_t prev_span = 0;
-    float prev_heading = 0, prev_height = 0;
-    V3 prev_at, prev_player;
-    std::array<float, kSpans> turned{};
-    std::array<float, kSpans> lowest{}, highest{};
-    std::array<bool, kSpans> height_seen{};
-    std::array<float, kStill> still{};
-    std::array<bool, kStill> still_ok{};
-    bool still_seen = false;
-  };
+  using Kept = CameraKept;
 
   Options o;
   std::vector<std::byte> own, inner;   // the camera's object, and one it points to
@@ -163,11 +230,7 @@ struct CameraSeek::Impl {
         k.told.offset = static_cast<std::uint32_t>(at);
         k.told.columns = columns;
         k.told.inverse = inverse;
-        for (auto* by : {&k.told.looks_by, &k.told.turn_plus_by, &k.told.turn_minus_by, &k.told.round_plus_by,
-                         &k.told.round_minus_by, &k.told.rose_by, &k.told.fell_by, &k.told.swung_by, &k.told.moved_by,
-                         &k.told.follows_by}) {
-          by->assign(kSpans, 0);
-        }
+        size_told(k.told);
         k.told.still_fractions.reserve(kStill);
         k.told.still_classes.reserve(kStill);
         kept.push_back(std::move(k));
@@ -206,59 +269,7 @@ struct CameraSeek::Impl {
       k.told.still_fractions.push_back(static_cast<std::uint32_t>(k.told.offset + 64 + i * 4));
       k.told.still_classes.push_back(k.still[i] < 0.6f ? 1u : k.still[i] <= 1.2f ? 2u : 3u);
     }
-    if (!shaped(f)) {
-      k.has_prev = false;
-      return;
-    }
-    ++k.told.shaped;
-    const V3 to_player = (V3{player.x, player.y + 1.0f, player.z}) - f.at;
-    const float distance = length(to_player);
-    if (distance >= 2.0f && distance <= 20.0f) ++k.told.nearby;
-    if (distance > 0.1f) {
-      const float along = dot(f.forward, to_player) / distance;
-      if (along > 0.7f) ++k.told.towards;
-      if (along < -0.7f) ++k.told.away;
-    }
-    if (f.up.y > 0.7f) ++k.told.up_level;
-    const float handed = dot(cross(f.right, f.up), f.forward);
-    if (handed > 0.9f) ++k.told.cross_plus;
-    if (handed < -0.9f) ++k.told.cross_minus;
-    // Against the look before, within one span: the heading, the height, and the position against the player's.
-    const float heading = std::atan2(f.forward.x, f.forward.z);
-    const float height = f.forward.y;
-    if (!k.height_seen[span]) {
-      k.height_seen[span] = true;
-      k.lowest[span] = k.highest[span] = height;
-    } else {
-      k.lowest[span] = std::min(k.lowest[span], height);
-      k.highest[span] = std::max(k.highest[span], height);
-    }
-    k.told.swung_by[span] = k.highest[span] - k.lowest[span] >= 0.5f ? 1 : 0;
-    if (k.has_prev && k.prev_span == span) {
-      float turn = heading - k.prev_heading;
-      const float pi = 3.14159265f;
-      if (turn > pi) turn -= 2 * pi;
-      if (turn < -pi) turn += 2 * pi;
-      if (turn > 0.01f) ++k.told.turn_plus_by[span];
-      if (turn < -0.01f) ++k.told.turn_minus_by[span];
-      k.turned[span] += turn;
-      k.told.round_plus_by[span] = k.turned[span] > 5.5f ? 1 : 0;
-      k.told.round_minus_by[span] = k.turned[span] < -5.5f ? 1 : 0;
-      if (height - k.prev_height > 0.005f) ++k.told.rose_by[span];
-      if (height - k.prev_height < -0.005f) ++k.told.fell_by[span];
-      const V3 walked = player - k.prev_player;
-      const float steps = length(walked);
-      if (steps > 0.3f) {
-        ++k.told.moved_by[span];
-        if (length((f.at - k.prev_at) - walked) < 0.5f + 0.3f * steps) ++k.told.follows_by[span];
-      }
-    }
-    k.has_prev = true;
-    k.prev_span = span;
-    k.prev_heading = heading;
-    k.prev_height = height;
-    k.prev_at = f.at;
-    k.prev_player = player;
+    judge(k, f, player, span);
   }
 };
 
@@ -398,6 +409,244 @@ CameraFound CameraSeek::found() const {
   out.candidates.reserve(m.kept.size());
   for (const Impl::Kept& k : m.kept) out.candidates.push_back(k.told);
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The camera as the reader read it.
+
+struct CameraWatch::Impl {
+  CameraKept kept;
+  std::atomic<std::uint32_t> marks{0};
+  mutable std::mutex mutex;
+  bool has_fov = false;
+  float fov = 0, aspect = 0;
+  std::uint32_t fov_in_range = 0, fov_changes = 0, aspect_in_range = 0, aspect_changes = 0;
+};
+
+CameraWatch::CameraWatch() : impl_(std::make_unique<Impl>()) { size_told(impl_->kept.told); }
+CameraWatch::~CameraWatch() = default;
+
+void CameraWatch::mark() noexcept { impl_->marks.fetch_add(1, std::memory_order_release); }
+
+void CameraWatch::look(const std::array<float, 16>& matrix, float fov, float aspect,
+                       const std::array<float, 3>& player) {
+  Impl& m = *impl_;
+  const std::uint32_t span = std::min(m.marks.load(std::memory_order_acquire), CameraSeek::kSpans - 1);
+  const std::span<const std::byte> bytes = std::as_bytes(std::span<const float>(matrix));
+  const Frame f = frame_at(bytes, 0, false, false);
+  const std::lock_guard lock(m.mutex);
+  ++m.kept.told.looks;
+  ++m.kept.told.looks_by[span];
+  if (std::isfinite(fov) && fov > 0.2f && fov < 2.5f) ++m.fov_in_range;
+  if (std::isfinite(aspect) && aspect >= 1.0f && aspect <= 4.0f) ++m.aspect_in_range;
+  if (m.has_fov && fov != m.fov) ++m.fov_changes;
+  if (m.has_fov && aspect != m.aspect) ++m.aspect_changes;
+  m.has_fov = true;
+  m.fov = fov;
+  m.aspect = aspect;
+  judge(m.kept, f, V3{player[0], player[1], player[2]}, span);
+}
+
+CameraReadFound CameraWatch::found() const {
+  const Impl& m = *impl_;
+  const std::lock_guard lock(m.mutex);
+  CameraReadFound out;
+  out.told = m.kept.told;
+  out.fov_in_range = m.fov_in_range;
+  out.fov_changes = m.fov_changes;
+  out.aspect_in_range = m.aspect_in_range;
+  out.aspect_changes = m.aspect_changes;
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The set of players.
+
+struct SetSeek::Impl {
+  enum class Phase : std::uint8_t { Idle, Words, Set, Entries };
+
+  Options o;
+  std::vector<std::byte> set, one;
+  std::atomic<std::uint32_t> marks{0};
+  Phase phase = Phase::Idle;
+  std::uint64_t due_us = 0;
+  std::uint64_t set_at = 0, main_at = 0, main_class = 0;
+  std::array<std::uint64_t, kMaxEntries> entry{};
+  std::array<std::uint32_t, kMaxEntries> entry_place{};
+  std::size_t entry_n = 0, entry_now = 0;
+  // This look's count so far.
+  std::uint32_t found_now = 0, same_now = 0;
+  bool self_now = false, others_now = false;
+  struct Seen {
+    std::uint64_t first = 0;
+    std::uint32_t type = 0, place = 0;
+    bool self = false;
+  };
+  std::array<Seen, kMaxEntries> seen{};
+  std::size_t seen_n = 0;
+  mutable std::mutex mutex;
+  SetFound told;
+
+  explicit Impl(Options options) : o(options) {
+    set.resize(kSetSpan);
+    one.resize(kLookSpan);
+    for (auto* by : {&told.looks_by, &told.entries_by, &told.most_by, &told.self_by, &told.others_by,
+                     &told.same_class_by}) {
+      by->assign(kSpans, 0);
+    }
+    told.kinds.reserve(kMaxKinds);
+    told.places.reserve(kMaxPlaces);
+  }
+
+  [[nodiscard]] std::uint32_t span_now() const {
+    return std::min(marks.load(std::memory_order_acquire), kSpans - 1);
+  }
+
+  void finish(bool there) {
+    const std::uint32_t span = span_now();
+    const std::lock_guard lock(mutex);
+    ++told.looks;
+    ++told.looks_by[span];
+    if (!there) {
+      ++told.absent;
+      return;
+    }
+    told.entries_by[span] += static_cast<std::uint32_t>(seen_n);
+    told.most_by[span] = std::max(told.most_by[span], static_cast<std::uint32_t>(seen_n));
+    bool self = false, others = false;
+    std::uint32_t same = 0;
+    for (std::size_t i = 0; i < seen_n; ++i) {
+      const Seen& e = seen[i];
+      if (std::find(told.places.begin(), told.places.end(), e.place) == told.places.end() &&
+          told.places.size() < kMaxPlaces) {
+        told.places.push_back(e.place);
+      }
+      if (e.self) {
+        self = true;
+        continue;
+      }
+      others = true;
+      same += main_class != 0 && e.first == main_class ? 1 : 0;
+      KindTold* kind = nullptr;
+      for (KindTold& k : told.kinds) {
+        if (k.value == e.type) kind = &k;
+      }
+      if (kind == nullptr) {
+        if (told.kinds.size() >= kMaxKinds) continue;
+        KindTold k;
+        k.value = e.type;
+        k.sightings_by.assign(kSpans, 0);
+        told.kinds.push_back(std::move(k));
+        kind = &told.kinds.back();
+      }
+      ++kind->sightings;
+      ++kind->sightings_by[span];
+    }
+    told.self_by[span] += self ? 1 : 0;
+    told.others_by[span] += others ? 1 : 0;
+    told.same_class_by[span] += same;
+  }
+};
+
+SetSeek::SetSeek(Options options) : impl_(std::make_unique<Impl>(options)) {}
+SetSeek::~SetSeek() = default;
+
+void SetSeek::mark() noexcept { impl_->marks.fetch_add(1, std::memory_order_release); }
+
+bool SetSeek::due(std::uint64_t now_us) const noexcept {
+  const Impl& m = *impl_;
+  return m.phase != Impl::Phase::Idle || now_us >= m.due_us;
+}
+
+void SetSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us) {
+  Impl& m = *impl_;
+  using Phase = Impl::Phase;
+  for (int copies = 0; copies < 3; ++copies) {
+    switch (m.phase) {
+      case Phase::Idle: {
+        if (now_us < m.due_us) return;
+        m.due_us = now_us + kEveryUs;
+        m.phase = Phase::Words;
+        break;
+      }
+      case Phase::Words: {
+        // The manager's two words, and the main player's class by its object's first word.
+        const std::uint64_t manager = slot_value(m.o.image, m.o.manager_slot);
+        std::array<std::byte, 8> word{};
+        bool spent = false;
+        m.set_at = m.main_at = m.main_class = 0;
+        if (copy(gt, reader, manager + (m.o.set_word & ~7u), word, 8, 8, spent) == 8) m.set_at = word_at(word, 0);
+        if (spent) return;
+        if (copy(gt, reader, manager + (m.o.main_player_word & ~7u), word, 8, 8, spent) == 8) {
+          m.main_at = word_at(word, 0);
+        }
+        if (spent) return;
+        if (copy(gt, reader, m.main_at, word, 8, 8, spent) == 8) m.main_class = word_at(word, 0);
+        if (spent) return;
+        if (manager == 0 || !plausible(m.set_at)) {
+          m.finish(false);
+          m.phase = Phase::Idle;
+          return;
+        }
+        m.phase = Phase::Set;
+        break;
+      }
+      case Phase::Set: {
+        bool spent = false;
+        const std::uint32_t got = copy(gt, reader, m.set_at, m.set, kSetSpan, 0x20, spent);
+        if (spent) return;
+        m.entry_n = 0;
+        m.seen_n = 0;
+        const std::span<const std::byte> bytes(m.set.data(), got);
+        for (std::uint32_t at = 0; at + 8 <= got && m.entry_n < kMaxEntries; at += 8) {
+          const std::uint64_t v = word_at(bytes, at);
+          if (!plausible(v) || v == m.set_at) continue;
+          if (std::find(m.entry.begin(), m.entry.begin() + m.entry_n, v) != m.entry.begin() + m.entry_n) continue;
+          m.entry_place[m.entry_n] = at;
+          m.entry[m.entry_n++] = v;
+        }
+        m.entry_now = 0;
+        if (got == 0) {
+          m.finish(false);
+          m.phase = Phase::Idle;
+          return;
+        }
+        m.phase = Phase::Entries;
+        break;
+      }
+      case Phase::Entries: {
+        if (m.entry_now >= m.entry_n) {
+          m.finish(true);
+          m.phase = Phase::Idle;
+          return;
+        }
+        bool spent = false;
+        const std::uint32_t got = copy(gt, reader, m.entry[m.entry_now], m.one, kLookSpan, kLookSpan, spent);
+        if (spent) return;
+        const std::size_t now = m.entry_now++;
+        if (got != kLookSpan || m.o.handle_at + 8 > kLookSpan || m.o.type_at + 4 > kLookSpan) break;
+        const std::span<const std::byte> bytes(m.one.data(), got);
+        const std::uint64_t first = word_at(bytes, 0);
+        const std::uint64_t handle = word_at(bytes, m.o.handle_at);
+        const bool in_image = first >= m.o.image_base && first < m.o.image_base + m.o.image_size;
+        if (!in_image || handle == 0 || handle == ~std::uint64_t{0}) break;
+        Impl::Seen& e = m.seen[m.seen_n++];
+        e.first = first;
+        std::uint32_t type = 0;
+        std::memcpy(&type, bytes.data() + m.o.type_at, 4);
+        e.type = type;
+        e.place = m.entry_place[now];
+        e.self = m.entry[now] == m.main_at;
+        break;
+      }
+    }
+  }
+}
+
+SetFound SetSeek::found() const {
+  const Impl& m = *impl_;
+  const std::lock_guard lock(m.mutex);
+  return m.told;
 }
 
 // ---------------------------------------------------------------------------------------------------------------

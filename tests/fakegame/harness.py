@@ -1721,7 +1721,7 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# four pages, Characters › Playthrough and Named NPCs (S7.2.b, S12.2.a) and History's two pages (S12.2.b, greyed at the
+# five pages, Characters › Playthrough and Named NPCs (S7.2.b, S12.2.a) and History's two pages (S12.2.b, greyed at the
 # title: "Load a character to see this.") to System › Status, then Performance and Traces (PAGES §4.6.7), and
 # once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar),
 # where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes before its rows,
@@ -1735,7 +1735,8 @@ def check_graceui_events(r):
 # commands, and gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no
 # file. The overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past
 # the four levels the DLL reads, which it leaves out.
-PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,990:next,"
+PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,925:next,"
+              "990:next,"
               "1050:next,1140:next,1160:down,"
               "1180:down,1200:down,1260:return,1380:right,1500:prior,1620:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
@@ -2013,15 +2014,15 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down ten times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
+# Page Down 14 times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
 # whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the menu has closed, the
 # browser turns Developer views off: each watched Workshop state topic is published empty, the events stream cleared
 # by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is off. The page and its
 # topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor case's paired device
 # checks that the device sees none of it. The gate drawn before the page and the ribbon at
 # its top are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Thirteen Page Downs from Home to Tools › Bug report: AI's four, Characters' two, History's two and System's four.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 35 * i) for i in range(13)) + ",1200:next,1320:f5"
+# Fourteen Page Downs from Home to Tools › Bug report: AI's five, Characters' two, History's two and System's four.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(14)) + ",1200:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -3046,7 +3047,7 @@ def check_graceui_pause(r):
                                  "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}],
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
-         ["home", "system.performance", "system.traces", "ai.requests", "characters.playthrough",
+         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.playthrough",
           "history.conversations", "history.memories", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
@@ -3979,7 +3980,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",),
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_ai_shows}"), timeout=300,
      prepare=install_eldennet(AI_SETTINGS, then=install_ai), during=browse_ai, check=check_graceui_ai,
-     what="EldenNet's AI pages through GraceUI 0.2.93 against a fake model server on loopback: AI › Models as one "
+     what="EldenNet's AI pages through GraceUI 0.2.111 against a fake model server on loopback: AI › Models as one "
           "card per job with its chip and live status, a provider added from its preset (No key yet), a wrong key on "
           "its row refused (Refused; the cards Failing) and the right one set (Ready), a server of the case's own "
           "on this PC from the form (Not needed, no key), the self-test and the model lists, a job given that server "
@@ -3988,7 +3989,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
           "the self-test; then the picks reset (a fallback by its picker's Default), no row changed, a new preset, and "
           "the unused providers removed; either key in no topic, log line, recording, report or file, and drawn "
           "nowhere in the menu")
-# The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.93 with its listener at home on
+# The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.111 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
 # own settings). A browser of the tests' own on this PC reads Characters › Named NPCs (the shipped pilot's row, its
 # general profile and the editor's document at revision 0), checks notes holding a banned word (a warning), saves them
@@ -4001,7 +4002,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # commands and settings ("Only on the PC the game runs on.") but may read the pages and check a profile; Tools › Workshop
 # is not in its page data and its watch of a Workshop topic is refused (pc_only, GraceUI 0.2.57's D264), while this PC's
 # page data holds the page. No player's text, notes or draft in the log.
-# The menu's presses, by the stops GraceUI 0.2.93 gives: F5 on Home; Page Down past AI's four pages and Playthrough to
+# The menu's presses, by the stops GraceUI 0.2.111 gives: F5 on Home; Page Down past AI's five pages and Playthrough to
 # Named NPCs, its
 # list's row (the pilot's) chosen; → into the detail, on the Profile tab; nine ↓ past the General profile and Your notes
 # sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing
@@ -4011,7 +4012,8 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
 # code.
-EDITOR_KEYS = ("600:f5,700:next,740:next,780:next,820:next,860:next,900:next,1020:right,1080:down,1110:down,1140:down,"
+EDITOR_KEYS = ("600:f5,700:next,740:next,780:next,820:next,860:next,900:next,940:next,1020:right,1080:down,1110:down,"
+               "1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,2340:next,2370:next,2400:next,"
                "2460:left,2520:down,2550:down,2580:down,"
@@ -4237,7 +4239,7 @@ case("launcher-eldennet-graceui-editor", LGAME + ["--also", "{gracedll}", "--dll
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",),
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_editor_shows}"), timeout=300,
      prepare=install_eldennet(EDITOR_SETTINGS, then=install_editor), during=browse_editor, check=check_graceui_editor,
-     what="EldenNet's profile editor through GraceUI 0.2.93: Characters › Named NPCs read and the pilot's notes "
+     what="EldenNet's profile editor through GraceUI 0.2.111: Characters › Named NPCs read and the pilot's notes "
           "checked, saved as a layer of the player's own, a stale save and an out-of-range length refused, and a draft "
           "from a local model server; in game, the notes typed and saved from F5's menu; a device paired at home "
           "refused EldenNet's sensitive commands and settings")
@@ -4904,7 +4906,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 26, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 27, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -5468,7 +5470,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 27,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -5595,7 +5597,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 27,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -5733,7 +5735,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 27,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -5867,7 +5869,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 27,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6018,7 +6020,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 27,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6157,7 +6159,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 27,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -6341,7 +6343,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 27,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -6473,6 +6475,153 @@ case("launcher-eldennet-read-camera", LBASE + ["--no-steam-check", "--game", "{g
           "forty characters near. The reader tells the open kinds and the ride state through the layout; the search "
           "finds the camera's matrix and counts its turn, its look and its walk; the near characters' types are "
           "counted by value, and the spirit's handle is found in the roster's list")
+
+
+def check_read_sets(result):
+    """The sets (--read-plan 8; the twenty-sixth read-only round): twenty-four tasks and fifteen marks, with forty
+    characters near. The camera's four steps, read through the layout; a summon for a while, counted in the
+    roster; the player mounted once; two talks; an invader that stands in the roster's set of players. The reader
+    tells the camera's frame and the ride state's values; the look at the set of players counts its characters
+    and their types; the scan by phases copies the roster's whole object as windows and tells what the summon,
+    the talks and the invader change."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=24, plan=8)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=8, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="phase_scan", made=1, player=1, statics=0)
+    failures += any_line(result, "ELDENNET", "read", stage="field_watch", made=1, fields=8)
+    failures += any_line(result, "ELDENNET", "read", stage="sets", camera=1, players=1)
+    failures += any_line(result, "ELDENNET", "read", stage="gathered", word=0x15555555, mark=15)
+    failures += any_line(result, "LAUNCHER", "gathered", word=0x15555555)
+    failures += any_line(result, "LAUNCHER", "gathered", line=1, usable=1, report_failed=0)
+    said = {}
+    for e in result.events("ELDENNET", "read"):
+        if e.get("stage") != "gathered":
+            continue
+        word = int(e.get("word", "0"))
+        for mark in range(1, 16):
+            verdict = (word >> (2 * (mark - 1))) & 3
+            if verdict != 0:
+                need(said.setdefault(mark, verdict) == verdict,
+                     "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures + ["no lodestar-found.json in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 27,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
+    # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
+    cam = d.get("camera_read") or {}
+    by = {k: cam.get(k) or [0] * 16 for k in ("seek_looks_by", "turn_plus_by", "turn_minus_by", "round_plus_by",
+                                               "rose_by", "fell_by", "swung_by", "moved_by", "follows_by")}
+    looks = cam.get("seek_looks", 0)
+    need(looks >= 140 and cam.get("shaped") == looks and cam.get("near_player") == looks and
+         cam.get("towards") == looks and cam.get("away") == 0 and cam.get("cross_plus") == looks and
+         cam.get("fov_in_range") == looks and cam.get("fov_changes") == 0 and cam.get("aspect_in_range") == looks and
+         cam.get("aspect_changes") == 0,
+         "the camera through the layout: %s" % {k: cam.get(k) for k in (
+             "seek_looks", "shaped", "near_player", "towards", "away", "cross_plus", "fov_in_range", "fov_changes",
+             "aspect_in_range", "aspect_changes")}, failures)
+    need(by["turn_plus_by"][3] >= 3 and by["turn_minus_by"][3] == 0 and by["round_plus_by"][3] == 1 and
+         sum(by["round_plus_by"]) == 1 and by["turn_plus_by"][2] == 0 and by["rose_by"][4] >= 1 and
+         by["fell_by"][4] >= 1 and by["swung_by"][4] == 1 and sum(by["swung_by"]) == 1 and by["moved_by"][5] >= 3 and
+         by["follows_by"][5] == by["moved_by"][5] and by["moved_by"][2] == 0 and by["moved_by"][4] == 0,
+         "the camera's steps: turn %s round %s rose %s fell %s swung %s moved %s follows %s" % (
+             by["turn_plus_by"], by["round_plus_by"], by["rose_by"], by["fell_by"], by["swung_by"], by["moved_by"],
+             by["follows_by"]), failures)
+    # The set of players: the main player alone, and the invader with it over its span; a type of its own.
+    players = d.get("player_set") or {}
+    pby = {k: players.get(k) or [0] * 16 for k in ("listed_looks_by", "entries_by", "most_by", "self_by", "others_by",
+                                                   "same_class_by")}
+    kinds = {k["kind_value"]: k for k in players.get("set_kinds") or []}
+    need(players.get("listed_looks", 0) >= 140 and all(pby["most_by"][k] == 1 for k in range(1, 13)) and
+         pby["most_by"][14] == 2 and pby["others_by"][14] >= 5 and sum(pby["others_by"][:13]) == 0 and
+         pby["self_by"][14] == pby["listed_looks_by"][14] and sum(pby["same_class_by"]) == 0 and
+         sorted(kinds) == [8] and kinds[8]["sightings_by"][14] >= 5 and players.get("set_places") == [0, 16],
+         "the set of players: looks %s most %s others %s self %s kinds %s places %s" % (
+             players.get("listed_looks"), pby["most_by"], pby["others_by"], pby["self_by"],
+             {v: k["sightings_by"] for v, k in kinds.items()}, players.get("set_places")), failures)
+    # The reader: the ride state's two values, the mounted one in the mount's spans alone; the open kinds something
+    # in the talks' spans.
+    world = d.get("world") or {}
+    rides = {k["kind_value"]: k for k in d.get("ride_states") or []}
+    need(sorted(rides) == [0, 3] and sum(rides[3]["sightings_by"][:10]) == 0 and rides[3]["sightings_by"][11] >= 5 and
+         sum(rides[3]["sightings_by"][12:]) == 0 and (world.get("ride_set_by") or [0] * 16)[11] >= 5,
+         "the ride state's values: %s" % {v: k["sightings_by"] for v, k in rides.items()}, failures)
+    opened = world.get("open_set_by") or [0] * 16
+    need(opened[12] >= 8 and opened[13] >= 8 and sum(opened[:11]) == 0,
+         "the reader on the open kinds through the talks: %s" % opened, failures)
+    # The scan by phases: the roster's whole object as windows, copied once in each of eight phases; the summon's
+    # count, the players' count with the invader, and the talk's number and id in the menu desk.
+    scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": [], "phase_once": []}
+    targets = scan["phase_targets"]
+    patterns = {p["phase_pattern"]: p for p in scan["patterns"]}
+
+    def fits(word, **want):
+        out = []
+        for r in (patterns.get(word) or {}).get("fit_rows", []):
+            t = targets[r >> 26] if (r >> 26) < len(targets) else {}
+            row = {"target_is": t.get("target_is"), "id": t.get("id"), "window_at": t.get("window_at"),
+                   "group": t.get("group"), "offset": (r >> 9) & 0x1FFFF, "whole_field": bool(r & 1),
+                   "off_zero": bool(r & 4)}
+            if all(row.get(k) == v for k, v in want.items()):
+                out.append(row)
+        return out
+    copies = scan.get("phase_copies") or [0] * 16
+    once = scan.get("phase_once") or [0] * 16
+    far = [0, 1, 6, 8, 10, 11, 12, 13]
+    need(all(c >= 30 for c in copies[:14]) and all(once[k] >= 1 for k in far) and
+         all(once[k] == 0 for k in range(15) if k not in far) and scan.get("phase_late") == [0] * 16,
+         "the scan's copies by phase: %s once %s late %s" % (copies, once, scan.get("phase_late")), failures)
+    # (The fake game's roster is a small object: its later windows hold whatever lies after it, and are not asked
+    # about. In the roster's own bytes one field fits each.)
+    need(fits("summoned", id=1006, group=4, window_at=0, offset=0x50, whole_field=True, off_zero=True) and
+         len([r for r in fits("summoned", window_at=0, whole_field=True) if r["offset"] < 0x58]) == 1,
+         "the summon in the roster: %s" % fits("summoned", window_at=0)[:6], failures)
+    need(fits("invaded", id=1006, group=4, window_at=0, offset=0x38, whole_field=True) and
+         len([r for r in fits("invaded", window_at=0, whole_field=True) if r["offset"] < 0x58]) == 1,
+         "the invader in the roster: %s" % fits("invaded", window_at=0)[:6], failures)
+    need(fits("talking", id=1010, offset=0x1C, whole_field=True, off_zero=True) and
+         fits("talking", id=1010, offset=0x30, whole_field=True, off_zero=True) and
+         patterns["talking"]["whole_fits"] <= 4,
+         "the talk in the menu desk: %s" % fits("talking")[:6], failures)
+    need(fits("mounted", target_is="player", offset=0x68, whole_field=True, off_zero=True),
+         "the mount's state: %s" % fits("mounted")[:6], failures)
+    text = open(report).read()
+    need("4242" not in text, "the talk's id is written in the report", failures)
+    size = os.path.getsize(report)
+    need(size < 1024 * 1024, "the report: %d bytes" % size, failures)
+    failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
+         "the round could not write its report at some time", failures)
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-sets", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                             "--read", "--read-plan", "8", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--wide-leads", "--camera-follow", "--cam-turn", "32,37", "--cam-look", "41,45",
+          "--walk-from-s", "49", "--walk-to-s", "53", "--summon-span", "58,75", "--mount-spans", "91,106",
+          "--talk-spans", "115,131,139,155", "--invader-span", "164,182",
+          "--retitle-at-s", "196", "--retitle-for-s", "100", frames=13000),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
+     # A task of eight seconds takes the launcher some 8.1, so the fifteen marks come, in the fake game's seconds
+     # of the world, at about 5.6, 21.8, 29.9, 38.0, 46.2, 54.3, 62.4, 70.5, 78.6, 86.7, 94.8, 119.1, 143.5, 167.8
+     # and 175.9, and up to a second and a half later. The camera turns from 32 to 37, looks up and down from 41
+     # to 45, and the player walks from 49 to 53: each well inside its span. The sixth character is a summon from
+     # 58 to 75 (through the seventh phase's copies, gone before the ninth's); the player is mounted from 91 to
+     # 106; the talks run from 115 to 131 and from 139 to 155; the seventh character is an invader, and stands in
+     # the set of players, from 164 to 182.
+     prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
+     check=check_read_sets,
+     what="the twenty-sixth round: the camera read through the layout over its four steps, a summon and an invader "
+          "told by the roster's whole object copied as windows, the set of players looked at, two talks, with "
+          "forty characters near")
 
 
 def report_in_the_way(paths):

@@ -221,6 +221,7 @@ TEST_CASE("the data: every name present, the record's types checked, defaults, n
   auto d = dialogue_data(c);
   REQUIRE(d);
   CHECK((*d)["persona"]["identity"].is_null());
+  CHECK((*d)["persona"]["title"].is_null());  // no title: none (O196)
   CHECK((*d)["persona"]["seeks"] == json::array({"dry boots", "a quiet ferry"}));
   CHECK((*d)["stage"]["mood"] == "watchful");  // a phrase loses its full stop
   CHECK((*d)["possessive"] == "her");
@@ -245,6 +246,33 @@ TEST_CASE("the data: every name present, the record's types checked, defaults, n
   d = dialogue_data(c);
   REQUIRE(!d);
   CHECK(d.error().why == PromptRefusal::NoRecord);
+}
+
+TEST_CASE("O196: block 2's name_alone drops a trailing title the name carries; `name` stays whole") {
+  json rec = record();
+  DialogueContext c;
+  c.persona = "ci_reedcutter";
+  c.record = &rec;
+  const auto alone = [&](std::string_view name) {
+    c.name = name;
+    const auto d = dialogue_data(c);
+    REQUIRE(d);
+    CHECK((*d)["name"] == std::string(name));  // every other use of the name is untouched
+    return (*d)["name_alone"].get<std::string>();
+  };
+  // No title: the name as given, whatever it ends with.
+  CHECK(alone("Ysolde the Weir-Warden") == "Ysolde the Weir-Warden");
+  rec["title"] = "the Weir-Warden";
+  CHECK(alone("Ysolde the Weir-Warden") == "Ysolde");
+  CHECK(alone("Ysolde, the Weir-Warden") == "Ysolde");      // a comma before it
+  CHECK(alone(" Ysolde THE weir-warden  ") == "Ysolde");    // case and spaces aside
+  CHECK(alone("Ysolde") == "Ysolde");                       // the fallback, with no title in it
+  CHECK(alone("The Weir-Warden") == "The Weir-Warden");     // only the title: kept whole
+  CHECK(alone(", the Weir-Warden") == ", the Weir-Warden"); // nothing left after the strip: kept whole
+  CHECK(alone("Ysoldethe Weir-Warden") == "Ysoldethe Weir-Warden");  // no separator: part of a word
+  CHECK(alone("Ysolde of the Weir") == "Ysolde of the Weir");        // another ending
+  rec["title"] = "the Weir-Warden.";  // read as a phrase: its full stop goes
+  CHECK(alone("Ysolde the Weir-Warden") == "Ysolde");
 }
 
 TEST_CASE("the trim: block 6's oldest first, keeping the last two exchanges, then the nearby others; then OverCap") {

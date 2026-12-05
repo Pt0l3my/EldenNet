@@ -19,6 +19,8 @@
 // §4.8 and MEM §12.10 beyond these schemas.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -190,6 +192,10 @@ struct Persona {
   std::string file;
   ContentOrigin origin = ContentOrigin::Shipped;  // its file's: the shipped pack's, or the player's overrides'
   std::string display_name_fallback;  // the runtime NpcName wins once text is read (§2.7)
+  std::string title;  // O196: a title kept apart from the name ("the Seamster"); empty: none (block 2)
+  // O193: `race` and `faction`, each a word of identity/types.toml's [tags] (checked when the identity is built); code
+  // only, never in `resolved()`, so no prompt reads them. Either may be absent.
+  std::map<std::string, std::string, std::less<>> tags;
   Register reg = Register::Formal;
   std::uint8_t reply_words_max = 40;
   std::vector<std::string> address_forms;

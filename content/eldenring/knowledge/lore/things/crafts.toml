@@ -1,0 +1,27 @@
+# The library: things / crafts (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the
+# research note docs/authoring/lore/things/crafts.md and never from the game's text. Everything here is spoiler 0. The
+# anvil of the Church of Elleh is places/limgrave's; the smith of the Roundtable Hold is no part of the library.
+# Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.things.crafts.smithing"
+when    = ["true"]
+spoiler = 0
+topics  = ["smithing", "forge", "strengthen weapon", "whetstone"]
+see     = ["lore.places.limgrave.church", "lore.places.roundtable.hold"]
+src     = ["lore-note:things.crafts.smithing"]
+content = "base"
+drafted = "assisted"
+review  = "B8-ways-and-works"
+text    = "Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil."
+
+  [[entry.part]]
+  id      = "miners"
+  topics  = ["miner", "digger", "tunnel", "mine tunnel"]
+  text    = "Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers."
+
+  [[entry.part]]
+  id      = "making"
+  topics  = ["crafting", "recipe", "cookbook"]
+  text    = "Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how."

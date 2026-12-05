@@ -112,6 +112,20 @@ struct EnumTable {
   [[nodiscard]] std::optional<std::string_view> name_of(std::int64_t raw) const noexcept;
 };
 
+// The names of a field's bits (the twenty-sixth round; Engine's ruling, WHY§833): a field that is a set of bits, a
+// kind a bit, has no enum table (those cover a field's whole range) but one of these: a bit to our own name for
+// it. A bit with no name is told by its number, never refused.
+struct BitsTable {
+  std::string name;
+  std::vector<std::pair<std::uint32_t, std::string>> values;  // one bit (a power of two) to its name, by bit
+
+  struct Told {
+    std::vector<std::string_view> names;  // of the bits set that have a name, lowest bit first
+    std::uint32_t unnamed = 0;            // the bits set that have none
+  };
+  [[nodiscard]] Told tell(std::uint32_t raw) const;
+};
+
 struct ParamLayout {
   std::string name;
   std::uint32_t slot = 0;
@@ -275,6 +289,8 @@ class Layout {
 
   [[nodiscard]] const ClassLayout* find_class(std::string_view name) const noexcept;
   [[nodiscard]] const EnumTable* find_enum(std::string_view name) const noexcept;
+  [[nodiscard]] const std::vector<BitsTable>& bits() const noexcept { return bits_; }
+  [[nodiscard]] const BitsTable* find_bits(std::string_view name) const noexcept;
   [[nodiscard]] const ParamLayout* find_param(std::string_view name) const noexcept;
   // Whether any entry is still a lead (a dev build shows a banner then).
   [[nodiscard]] bool has_leads() const noexcept;
@@ -301,6 +317,7 @@ class Layout {
   std::optional<TaskLayout> task_;
   std::vector<ClassLayout> classes_;
   std::vector<EnumTable> enums_;
+  std::vector<BitsTable> bits_;
   std::vector<ParamLayout> params_;
   std::optional<FmgLayout> fmg_;
   std::optional<DlrfLayout> dlrf_;

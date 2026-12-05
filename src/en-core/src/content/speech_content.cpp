@@ -55,11 +55,12 @@ std::vector<std::string> texts_at(const nlohmann::json& record, std::string_view
 void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::vector<ContentError>& errors,
                           std::vector<ContentError>& warnings) {
   // PL5's prompt-facing fields, and the stages' texts that render (NPC §3.1, §7.3).
-  constexpr std::array<std::string_view, 16> kFacing = {
+  constexpr std::array<std::string_view, 19> kFacing = {
       "public.summary",   "public.appearance", "public.role",      "private.personality", "private.honesty",
       "private.claims",   "private.seeks",     "private.ties",     "voice.cadence",       "voice.diction",
       "voice.deflection", "voice.tics",        "subjects",         "stirs",               "instructions",
-      "address_forms"};
+      "address_forms",    "title",  // the title renders in block 2 (O196)
+      "public.what_they_are", "private.allegiance"};  // blocks 2 and 3 (O193)
   constexpr std::array<std::string_view, 5> kStageFacing = {"identity", "where", "mood", "gist", "road"};
   constexpr std::array<std::string_view, 5> kNoQuotes = {"voice.cadence", "voice.diction", "voice.deflection",
                                                          "private.claims", "instructions"};
@@ -145,8 +146,8 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
       }
       if (*tokens > cap) {
         ContentError e{p.file, p.stages[i].line,
-                       at + ": block 2 (the stage's identity, the role, summary and appearance) comes to about " +
-                           std::to_string(*tokens) + " tokens, past its cap of " + std::to_string(cap)};
+                       at + ": block 2 (the stage's identity, the title, the role, summary and appearance) comes to " +
+                           "about " + std::to_string(*tokens) + " tokens, past its cap of " + std::to_string(cap)};
         (strict ? errors : warnings).push_back(std::move(e));
       }
       // Block 4, the voice, is never trimmed either (NPC §7.3): held to its cap as block 2 is, once (it has no stage).

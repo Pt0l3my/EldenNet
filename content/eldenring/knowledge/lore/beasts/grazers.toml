@@ -1,0 +1,21 @@
+# The library: beasts / grazers (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the
+# research note docs/authoring/lore/beasts/grazers.md and never from the game's text. Everything here is spoiler 0.
+# Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.beasts.grazers.herds"
+when    = ["true"]
+spoiler = 0
+topics  = ["sheep", "deer", "boar", "herd"]
+see     = ["lore.things.crafts.smithing"]
+src     = ["lore-note:beasts.grazers.herds"]
+content = "base"
+drafted = "assisted"
+review  = "B8-ways-and-works"
+text    = "Sheep, deer and boar run wild over the open country, and no one herds them."
+
+  [[entry.part]]
+  id      = "wary"
+  topics  = ["hunting", "hunt", "charging boar"]
+  text    = "The herds scatter at the sound of a rider, but a boar will turn and charge."

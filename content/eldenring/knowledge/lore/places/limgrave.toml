@@ -1,8 +1,9 @@
 # The library: places / limgrave (proposal 0006 §3; B2, the grassland). Our own words, written from the research note
-# docs/authoring/lore/places/limgrave.md and never from the game's text. Nothing here is above spoiler 1, and what
-# is open at every state is spoiler 0, as the lint asks (KN5): what a local would tell a newcomer in the first hour.
-# Each unit is one short sentence or two, since block 7 holds 280 tokens for everything an NPC knows at a turn.
-# Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12).
+# docs/authoring/lore/places/limgrave.md and never from the game's text. Nothing here is above spoiler 1, and what is
+# open at every state is spoiler 0, as the lint asks (KN5): what a local would tell a newcomer in the first hour. Each
+# unit is one short sentence or two, since block 7 holds 280 tokens for everything an NPC knows at a turn. Reviewed by
+# the owner on 2026-12-04 (docs/lore/reviews/B2-grassland.md; PL12). N1 then put the map's names into the texts (O191),
+# and the owner reviewed the five entries it reworded again on 2026-12-04 (docs/lore/reviews/N1-names.md).
 schema = 1
 
 [[entry]]
@@ -12,25 +13,26 @@ spoiler = 0
 topics  = ["road", "grassland", "gate", "coast"]
 see     = ["lore.places.limgrave.castle", "lore.places.limgrave.church", "lore.places.limgrave.east_woods"]
 src     = ["lore-note:places.limgrave.roads"]
+lexicon = ["Stormgate", "Castle", "Agheel", "Lake", "Mistwood", "Bridge", "Sacrifice"]
 content = "base"
 drafted = "assisted"
-review  = "B2-grassland"
-text    = "One old road runs north from the coast, through the grassland and a gate in the hills, to the castle on the cliffs."
+review  = "N1-names"
+text    = "One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs."
 
   [[entry.part]]
   id      = "lie"
   topics  = ["east", "south", "lake", "bridge", "headland"]
-  text    = "East of the road lie a lake and misty woods; to the south a long bridge leads to a rain-soaked headland."
+  text    = "East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula."
 
   [[entry.part]]
   id      = "soldiers"
   topics  = ["soldiers", "camp", "ruins", "gate"]
-  text    = "Soldiers of the castle hold the gate and camp in the ruins along the road. They are no friends to strangers."
+  text    = "Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers."
 
   [[entry.part]]
   id      = "dragon"
   topics  = ["dragon", "lake"]
-  text    = "A dragon is said to hunt over the lake."
+  text    = "A dragon is said to hunt over Agheel Lake."
 
 [[entry]]
 id      = "lore.places.limgrave.east_woods"
@@ -38,15 +40,16 @@ when    = ["true"]
 spoiler = 0
 topics  = ["woods", "mist", "howl", "howling", "wolf"]
 src     = ["lore-note:places.limgrave.east_woods"]
+lexicon = ["Mistwood"]
 content = "base"
 drafted = "assisted"
-review  = "B2-grassland"
-text    = "A howling is heard by night from the misty woods east of the road. Folk keep out of them after dark."
+review  = "N1-names"
+text    = "A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark."
 
   [[entry.part]]
   id      = "beasts"
   topics  = ["bear", "beast", "beasts"]
-  text    = "Bears live in the misty woods, and worse."
+  text    = "Bears live in the Mistwood, and worse."
 
   # Hints at what lies under the woods, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
@@ -54,7 +57,7 @@ text    = "A howling is heard by night from the misty woods east of the road. Fo
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["the well", "a well", "old well"]
-  text    = "An old well in the woods goes down further than a well should."
+  text    = "An old well in the Mistwood goes down further than a well should."
 
 [[entry]]
 id      = "lore.places.limgrave.castle"
@@ -62,10 +65,11 @@ when    = ["true"]
 spoiler = 0
 topics  = ["castle", "cliffs", "storm"]
 src     = ["lore-note:places.limgrave.castle"]
+lexicon = ["Castle", "Stormgate"]
 content = "base"
 drafted = "assisted"
-review  = "B2-grassland"
-text    = "A great castle stands on the storm-beaten cliffs north of the gate, and the road ends at it."
+review  = "N1-names"
+text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it."
 
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
   [[entry.part]]
@@ -73,22 +77,22 @@ text    = "A great castle stands on the storm-beaten cliffs north of the gate, a
   topics  = ["lord", "ruler"]
     [[entry.part.version]]
     when    = ["true"]
-    text    = "The lord of the castle is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
+    text    = "The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve him do not come down whole."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
-    text    = "The castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open."
+    text    = "Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open."
 
   [[entry.part]]
   id      = "warden"
   topics  = ["warden", "bridge", "horned"]
     [[entry.part.version]]
     when    = ["true"]
-    text    = "A horned warden bars the castle's bridge against all comers."
+    text    = "A horned warden bars the bridge to Stormveil Castle against all comers."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
-    text    = "The horned warden who barred the castle's bridge is gone from it."
+    text    = "The horned warden who barred the bridge to Stormveil Castle is gone from it."
 
 [[entry]]
 id      = "lore.places.limgrave.church"
@@ -96,20 +100,21 @@ when    = ["true"]
 spoiler = 0
 topics  = ["church", "ruin", "shelter"]
 src     = ["lore-note:places.limgrave.church"]
+lexicon = ["Church", "Elleh"]
 content = "base"
 drafted = "assisted"
-review  = "B2-grassland"
-text    = "A ruined church stands beside the coast road, the first shelter north of the shore."
+review  = "N1-names"
+text    = "The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore."
 
   [[entry.part]]
   id      = "anvil"
   topics  = ["anvil", "smith"]
-  text    = "Travellers rest at the ruined church, and its anvil still serves."
+  text    = "Travellers rest at the Church of Elleh, and its anvil still serves."
 
   [[entry.part]]
   id      = "fire"
   topics  = ["merchant", "trader"]
-  text    = "A road trader has kept a fire in the ruined church of late."
+  text    = "A road trader has kept a fire in the Church of Elleh of late."
 
 # ---- B3: the river and the shore, reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md). ----
 
@@ -119,10 +124,11 @@ when    = ["true"]
 spoiler = 0
 topics  = ["river", "gorge"]
 src     = ["lore-note:places.limgrave.river"]
+lexicon = ["Agheel", "Lake"]
 content = "base"
 drafted = "assisted"
-review  = "B3-first-meetings"
-text    = "A shallow river runs out of the lake in a gorge, between rock walls with caves in them."
+review  = "N1-names"
+text    = "A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them."
 
   [[entry.part]]
   id      = "waylaid"

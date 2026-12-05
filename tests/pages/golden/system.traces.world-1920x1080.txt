@@ -239,7 +239,7 @@ stroke  rule          340,1029 1540x230  r5 w1 clip1
 text    gold          365,1049   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1079 1490x1    clip1
 text    ink.hi        380,1093   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862,1094  692x25   clip1 glyphs 69 "Every model call this session and what it cost, without the prompts EldenNet sent."
+text    ink.mute      862,1094  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
 text    gold         1820,1093    9x28   clip1 glyphs 1 "→"
 line    rule          365,1134 1490x1    clip1
 text    ink.hi        380,1148   84x28   clip1 glyphs 9 "Self-test"

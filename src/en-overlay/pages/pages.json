@@ -19,7 +19,8 @@
         "ai.providers",
         "ai.models",
         "ai.selftest",
-        "ai.requests"
+        "ai.requests",
+        "ai.payloads"
       ]
     },
     {
@@ -969,7 +970,7 @@
       "id": "ai.requests",
       "category": "ai",
       "name": "Requests",
-      "description": "Every model call this session and what it cost, without the prompts EldenNet sent.",
+      "description": "Every model call this session and what it cost. AI › Payloads shows what each one sent and received.",
       "help": {
         "purpose": "See every call EldenNet made to a model this session: what it was for, how long it took, how it ended.",
         "steps": [
@@ -980,6 +981,7 @@
         ]
       },
       "related": [
+        "ai.payloads",
         "ai.models",
         "system.traces",
         "system.logs"
@@ -1016,7 +1018,7 @@
         {
           "id": "calls",
           "title": "Calls",
-          "description": "Newest first. No prompt is ever shown, and a reply's text only once it reached the screen.",
+          "description": "Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.",
           "blocks": [
             {
               "kind": "component",
@@ -1062,6 +1064,49 @@
                   }
                 ]
               }
+            }
+          ]
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "ai.payloads",
+      "category": "ai",
+      "name": "Payloads",
+      "description": "What each model call sent and what came back, word for word.",
+      "help": {
+        "purpose": "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept.",
+        "steps": [
+          "Choose a call in the list: the newest is first, with who spoke, the model and how it ended.",
+          "Read Sent: the request's settings, then each message in order, as the model read it.",
+          "Read Received: the whole answer as it came, with any reasoning, before EldenNet cut or checked anything.",
+          "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
+          "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes."
+        ]
+      },
+      "related": [
+        "ai.requests",
+        "tools.workshop"
+      ],
+      "increment": "0.2",
+      "master": {
+        "topic": "payloads",
+        "key": "id",
+        "detail": "payload",
+        "label": "Calls",
+        "empty": "No model call yet this session.",
+        "none": "Choose a call to see what it sent and received."
+      },
+      "sections": [
+        {
+          "id": "payload",
+          "title": "Sent and received",
+          "description": "The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.",
+          "blocks": [
+            {
+              "kind": "document",
+              "topic": "payload"
             }
           ]
         }
@@ -1875,6 +1920,16 @@
     {
       "id": "usage",
       "shape": "state"
+    },
+    {
+      "id": "payloads",
+      "shape": "state"
+    },
+    {
+      "id": "payload",
+      "shape": "state",
+      "family": true,
+      "private": true
     },
     {
       "id": "ai.choices.dialogue",

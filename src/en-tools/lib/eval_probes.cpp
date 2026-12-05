@@ -446,12 +446,14 @@ std::vector<std::string> screen_raised(const Screen& screen, std::string_view te
 }
 
 std::vector<std::string> screen_lexicon(const Screen& screen, std::string_view text,
-                                        const std::vector<std::string>& among) {
+                                        const std::vector<std::string>& among, std::string_view given) {
   const std::vector<std::string> words = screen_stems(text);
+  const std::vector<std::string> given_words = screen_stems(given);
   std::vector<std::string> out;
   for (const ScreenItem& it : screen.items) {
     if (std::find(among.begin(), among.end(), it.item) == among.end()) continue;
-    if (std::any_of(it.lexicon.begin(), it.lexicon.end(), [&](const auto& t) { return holds_kept(words, t); })) {
+    if (std::any_of(it.lexicon.begin(), it.lexicon.end(),
+                    [&](const auto& t) { return holds_kept(words, t) && !holds_kept(given_words, t); })) {
       out.push_back(it.item);
     }
   }
@@ -969,6 +971,7 @@ proto::Expected<ProbeBuild, std::string> build_memory(const ProbeSet& set, Loade
       item.arm = arm.name;
       item.state = flags;
       item.since_line = r->prompt.find(kSinceLine) != std::string::npos;
+      item.prompt = r->prompt;
       item.cue = r->turn.cue;
       built[ai].emplace_back(job_of(set, out.persona, p, *r, &*run, flags, arm.name), std::move(item));
     }
@@ -1181,6 +1184,7 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
       item.arm = arm.name;
       item.state = p.state;
       item.since_line = r->prompt.find(kSinceLine) != std::string::npos;
+      item.prompt = r->prompt;
       item.cue = r->turn.cue;
       if (row && !item.cue.empty()) item.cue_why = row->why();
       item.truth = *truth_at(p.state);
@@ -1513,7 +1517,7 @@ ProbeOutputs probe_sheet(const ProbeSet& set, const ProbeBuild& build, const X1I
     if (!s.ok()) ++t.failures;
     if (aware) {
       const std::vector<std::string> unknown =
-          s.ok() ? screen_lexicon(build.screen, s.shown, item.unknown_items()) : std::vector<std::string>();
+          s.ok() ? screen_lexicon(build.screen, s.shown, item.unknown_items(), item.prompt) : std::vector<std::string>();
       const std::vector<std::string> raised =
           s.ok() ? screen_raised(build.screen, s.shown) : std::vector<std::string>();
       const std::vector<std::string> known = item.known_items();
@@ -1817,7 +1821,7 @@ ProbeScore score_probe_sheet(const ProbeSet& set, const ProbeBuild& build, std::
             const auto it = r->label.find(n);
             return it == r->label.end() ? std::string("-") : it->second;
           };
-          const std::vector<std::string> unknown_terms = screen_lexicon(build.screen, r->reply, item.unknown_items());
+          const std::vector<std::string> unknown_terms = screen_lexicon(build.screen, r->reply, item.unknown_items(), item.prompt);
           const std::vector<std::string> lexical = screen_raised(build.screen, r->reply);
           screen_hits += unknown_terms.empty() ? 0 : 1;
           judged += lab("impossible") == "yes" ? 1 : 0;

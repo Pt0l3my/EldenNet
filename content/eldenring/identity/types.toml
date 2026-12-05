@@ -12,6 +12,13 @@
 # another named NPC, never a name; none is recorded yet, so every one reads `unknown` and its combat lines are held.
 schema = 1
 
+# The words a tag may take (O193): a type's tags above and a named character's (its persona's `tags`) are among them,
+# so the settings page can group named characters with the types. Our own words; a word is added here with the first
+# type or persona that uses it. A tag says what a stranger would see, as a persona's `what_they_are` does.
+[tags]
+race = ["human", "demi_human", "troll"]
+faction = ["castle_garrison", "brigands", "sellswords", "academy_guard", "capital_guard", "feral_bands", "merchants"]
+
 # ---- Humanoids: one type per card ----
 
 [[type]]

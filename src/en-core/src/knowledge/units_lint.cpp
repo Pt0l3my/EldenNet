@@ -28,10 +28,11 @@ bool has_word(const std::vector<std::string>& words, std::string_view w) {
   return std::find(words.begin(), words.end(), w) != words.end();
 }
 
-// The capitalised words of a text that do not begin a sentence, without their punctuation and possessive.
-std::vector<std::string> proper_words(std::string_view text) {
+// The capitalised words of a text that do not begin a sentence, without their punctuation and possessive. With
+// `from_start`, the first word counts too (a name's words).
+std::vector<std::string> proper_words(std::string_view text, bool from_start = false) {
   std::vector<std::string> out;
-  bool initial = true;
+  bool initial = !from_start;
   std::size_t i = 0;
   while (i < text.size()) {
     while (i < text.size() && text[i] == ' ') ++i;
@@ -62,6 +63,7 @@ struct UnitLint {
   const UnitLintOptions& options;
   std::vector<UnitFinding> out;
   std::vector<WorldView> views;
+  std::vector<std::string> names;  // the words of the personas' names (O196), each known to KN8
 
   void add(const char* rule, LintLevel level, const std::string& file, std::size_t line, std::string words) {
     UnitFinding f{rule, level, file, line, std::move(words)};
@@ -110,7 +112,9 @@ struct UnitLint {
       const std::span<const std::string> pub = k.public_lexicon();
       const bool known = std::find(lexicon.begin(), lexicon.end(), w) != lexicon.end() ||
                          std::find(pub.begin(), pub.end(), w) != pub.end() ||
-                         std::find(options.public_lexicon.begin(), options.public_lexicon.end(), w) != options.public_lexicon.end();
+                         std::find(options.public_lexicon.begin(), options.public_lexicon.end(), w) !=
+                             options.public_lexicon.end() ||
+                         std::find(names.begin(), names.end(), w) != names.end();
       if (!known) {
         add("KN8", LintLevel::Error, file, line, at + ".text: a capitalised word is in neither its lexicon nor the public one (W6)");
         break;
@@ -314,6 +318,27 @@ struct UnitLint {
         add("KN9", LintLevel::Report, std::string(kNpcKnowledgeDir) + id + ".toml", 0, "a profile has no knowledge file");
       }
     }
+    // KN11: one word of the Tarnished's under two alias tables, compared as the matcher compares it (a plural's ending
+    // aside). Where the tables name different topics the word would find both, which no one meant: an error. Where
+    // they name the same topic, or a table says it twice, it is only said twice: a warning.
+    const std::span<const TopicAlias> aliases = k.aliases();
+    for (std::size_t j = 0; j < aliases.size(); ++j) {
+      for (std::size_t n = 0; n < aliases[j].says.size(); ++n) {
+        bool found = false;
+        for (std::size_t i = 0; i <= j && !found; ++i) {
+          const std::size_t until = i == j ? n : aliases[i].says.size();
+          for (std::size_t m = 0; m < until && !found; ++m) {
+            if (!same_topic(aliases[i].says[m], aliases[j].says[n])) continue;
+            found = true;
+            const bool same = same_topic(aliases[i].topic, aliases[j].topic);
+            const std::string at = "alias[" + std::to_string(j) + "].says[" + std::to_string(n) + "]: ";
+            add("KN11", same ? LintLevel::Warn : LintLevel::Error, std::string(kAliasesPath), aliases[j].line,
+                at + (same ? "is said already for this topic, in alias[" : "stands for another topic in alias[") +
+                    std::to_string(i) + "]");
+          }
+        }
+      }
+    }
     // KN10 (release): a review still to come is no review record (PL12): nothing ships on a draft's word.
     if (options.release) {
       const auto pending = [](const std::string& review) { return review.empty() || review == "pending"; };
@@ -338,7 +363,10 @@ std::string describe(const UnitFinding& f) {
 }
 
 std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states, const UnitLintOptions& options) {
-  UnitLint lint{k, states, options, {}, {}};
+  UnitLint lint{k, states, options, {}, {}, {}};
+  for (const std::string& name : k.persona_names()) {
+    for (std::string& w : proper_words(name, true)) lint.names.push_back(std::move(w));
+  }
   lint.run();
   return std::move(lint.out);
 }

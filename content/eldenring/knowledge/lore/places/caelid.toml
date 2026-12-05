@@ -1,0 +1,28 @@
+# The library: places / caelid (proposal 0006 §3; B5). Our own words, written from the research note
+# docs/authoring/lore/places/caelid.md and never from the game's text: the rotted east as it is spoken of in the
+# grassland, which looks out on its red sky. It names no one and gives no cause. Places are named as the map names them
+# (O191). Everything here is spoiler 0. Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B5-beyond.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.places.caelid.rot_country"
+when    = ["true"]
+spoiler = 0
+topics  = ["caelid", "red sky", "rot"]
+see     = ["lore.places.limgrave.east_woods"]
+src     = ["lore-note:places.caelid.rot_country"]
+lexicon = ["Mistwood"]
+content = "base"
+drafted = "assisted"
+review  = "B5-beyond"
+text    = "East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted."
+
+  [[entry.part]]
+  id      = "beasts"
+  topics  = ["swollen", "crows", "swamp"]
+  text    = "What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp."
+
+  [[entry.part]]
+  id      = "fire"
+  topics  = ["red soldiers", "soldiers in red", "burn"]
+  text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."

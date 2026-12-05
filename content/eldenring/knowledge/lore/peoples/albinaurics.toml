@@ -1,0 +1,23 @@
+# The library: peoples / albinaurics (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written
+# from the research note docs/authoring/lore/peoples/albinaurics.md and never from the game's text. Everything here is
+# spoiler 1 and waits until the journey is under way (one Great Rune held). What they seek, and what was done to their
+# village, are spoiler 2 and are not here. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.albinaurics.made_folk"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["albinauric", "made by hand", "made folk"]
+see     = ["lore.powers.golden_order.order"]
+src     = ["lore-note:peoples.albinaurics.made_folk"]
+lexicon = ["Albinaurics", "Albinauric"]
+content = "base"
+drafted = "assisted"
+review  = "B9-peoples-apart"
+text    = "Albinaurics are people made by hand, not born. The older kind lose the use of their legs."
+
+  [[entry.part]]
+  id      = "scorned"
+  topics  = ["living rightly", "lifeless", "not truly alive"]
+  text    = "The Golden Order counts no albinauric as living rightly."

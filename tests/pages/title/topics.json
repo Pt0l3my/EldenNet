@@ -736,7 +736,7 @@
         "title": "Troubleshooting"
       },
       {
-        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · By hand · Turning content off · Writing well · Not in this version · See also",
+        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
         "id": "writing-content",
         "title": "Writing content"
       },
@@ -1362,6 +1362,134 @@
       }
     ],
     "rows": []
+  },
+  "payload/2": {
+    "blocks": [
+      {
+        "heading": "Sent",
+        "level": 2
+      },
+      {
+        "heading": "Settings",
+        "level": 3
+      },
+      {
+        "paragraph": "Provider: openrouter."
+      },
+      {
+        "code": "max_tokens: 60\nmodel: talker-small\nreasoning: {\"enabled\":false}\nstream: true\nstream_options: {\"include_usage\":true}\ntemperature: 0.2"
+      },
+      {
+        "heading": "1. System",
+        "level": 3
+      },
+      {
+        "code": "You are a voice check. Answer in one short sentence."
+      },
+      {
+        "heading": "2. User",
+        "level": 3
+      },
+      {
+        "code": "Say that the lamps are lit."
+      },
+      {
+        "heading": "Received",
+        "level": 2
+      },
+      {
+        "heading": "Answer",
+        "level": 3
+      },
+      {
+        "code": "The lamps are lit."
+      },
+      {
+        "list": [
+          "Finish reason: stop",
+          "Tokens: 88 in, 18 out",
+          "Time: first words after 0.42 s; 0.59 s in all",
+          "Ended: Answered."
+        ]
+      }
+    ],
+    "title": "0:11:30 · self-test"
+  },
+  "payload/3": {
+    "blocks": [
+      {
+        "heading": "Sent",
+        "level": 2
+      },
+      {
+        "heading": "Settings",
+        "level": 3
+      },
+      {
+        "paragraph": "Provider: openrouter."
+      },
+      {
+        "code": "max_tokens: 120\nmodel: talker-small\nreasoning: {\"enabled\":false}\nresponse_format: {\"json_schema\":{\"name\":\"lamp\",\"schema\":{\"properties\":{\"bright\":{\"type\":\"integer\"},\"colour\":{\"type\":\"string\"}},\"type\":\"object\"}},\"type\":\"json_schema\"}\nstream: true\nstream_options: {\"include_usage\":true}\ntemperature: 0.2"
+      },
+      {
+        "heading": "1. System",
+        "level": 3
+      },
+      {
+        "code": "Answer with JSON alone, as the schema asks."
+      },
+      {
+        "heading": "2. User",
+        "level": 3
+      },
+      {
+        "code": "Give the colour of a lamp's flame and how bright it burns, from 1 to 5."
+      },
+      {
+        "heading": "Received",
+        "level": 2
+      },
+      {
+        "heading": "Answer",
+        "level": 3
+      },
+      {
+        "code": "{\"colour\": \"amber\", \"bright\": 3}"
+      },
+      {
+        "list": [
+          "Finish reason: stop",
+          "Tokens: 96 in, 24 out",
+          "Time: first words after 0.38 s; 1.02 s in all",
+          "Ended: Answered."
+        ]
+      }
+    ],
+    "title": "0:11:30 · self-test"
+  },
+  "payloads": {
+    "columns": [
+      {
+        "id": "call",
+        "label": "Call"
+      },
+      {
+        "id": "detail",
+        "label": "Speaker, model and outcome"
+      }
+    ],
+    "rows": [
+      {
+        "call": "0:11:30 · self-test",
+        "detail": "talker-small · answered",
+        "id": "3"
+      },
+      {
+        "call": "0:11:30 · self-test",
+        "detail": "talker-small · answered",
+        "id": "2"
+      }
+    ]
   },
   "profiles/persona.ferryman": {
     "draft_help": "Sends your rough notes, and your notes here when you revise, to cloud-one. Nothing of the game goes with them.",

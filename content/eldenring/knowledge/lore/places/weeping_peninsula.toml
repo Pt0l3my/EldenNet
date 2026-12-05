@@ -1,0 +1,40 @@
+# The library: places / weeping_peninsula (proposal 0006 §3; B4, the grassland's neighbours). Our own words, written
+# from the research note docs/authoring/lore/places/weeping_peninsula.md and never from the game's text: the rainy
+# peninsula south of the long bridge. Places are named as the map names them (owner, 2026-12-04). Everything here is
+# spoiler 0: the castle's rising is under way before the Tarnished arrives, so it is open from the start (owner,
+# 2026-12-04). Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B4-neighbours.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.places.weeping_peninsula.headland"
+when    = ["true"]
+spoiler = 0
+topics  = ["weeping peninsula", "peninsula", "headland", "rain"]
+see     = ["lore.places.limgrave.roads", "lore.peoples.misbegotten.servants"]
+src     = ["lore-note:places.weeping_peninsula.headland"]
+lexicon = ["Castle", "Morne"]
+content = "base"
+drafted = "assisted"
+review  = "B4-neighbours"
+text    = "South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small villages."
+
+  [[entry.part]]
+  id      = "bridge"
+  topics  = ["long bridge", "road south"]
+  text    = "The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it."
+
+  [[entry.part]]
+  id      = "tomb"
+  topics  = ["walking tomb", "tomb", "bell", "headless"]
+  text    = "A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it."
+
+  [[entry.part]]
+  id      = "castle"
+  topics  = ["castle morne", "morne", "southern castle"]
+  text    = "Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends."
+
+  # Under way before the Tarnished arrives, and told on the road at once, so it is open from the start.
+  [[entry.part]]
+  id      = "rising"
+  topics  = ["risen", "uprising", "servants"]
+  text    = "The misbegotten servants of Castle Morne have risen against their masters, and hold it."

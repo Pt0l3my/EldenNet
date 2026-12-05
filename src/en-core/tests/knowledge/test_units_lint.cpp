@@ -207,6 +207,30 @@ TEST_CASE("KN10: a release refuses a review that is still to come, in the librar
               {"KN10 error knowledge/npcs/test_stake.toml:0: review: is still to come (PL12)"}));
 }
 
+TEST_CASE("KN11: one word under two alias tables is an error for two topics, and a warning for one") {
+  const std::string path(kAliasesPath);
+  const auto lint = [&](const std::string& tables) { return lint_with({{path, "schema = 1", "schema = 1\n" + tables}}); };
+  // Compared as the matcher compares it: `spans` is `span`. Two topics: the word would find both.
+  const auto two = lint("[[alias]]\nsays = [\"span\"]\ntopic = \"bridge\"\n[[alias]]\nsays = [\"old ford\", \"spans\"]\n"
+                        "topic = \"ford\"\n");
+  CHECK_MESSAGE(finds(two, {"KN11 error knowledge/aliases.toml:", "alias[1].says[1]: stands for another topic in alias[0]"}),
+                joined(two));
+  CHECK_FALSE(finds(two, {"KN11 warn"}));
+  // One topic, written `bridge` and `bridges`: only said twice.
+  const auto one = lint("[[alias]]\nsays = [\"span\"]\ntopic = \"bridge\"\n[[alias]]\nsays = [\"spans\"]\n"
+                        "topic = \"bridges\"\n");
+  CHECK_MESSAGE(finds(one, {"KN11 warn knowledge/aliases.toml:", "alias[1].says[0]: is said already for this topic, in alias[0]"}),
+                joined(one));
+  CHECK_FALSE(finds(one, {"KN11 error"}));
+  // Twice in one table.
+  const auto twice = lint("[[alias]]\nsays = [\"span\", \"stone arch\", \"spans\"]\ntopic = \"bridge\"\n");
+  CHECK_MESSAGE(finds(twice, {"KN11 warn", "alias[0].says[2]: is said already for this topic, in alias[0]"}), joined(twice));
+  // A finding holds no word of the file, and tables that share no word are left alone.
+  CHECK_FALSE(finds(two, {"KN11", "span"}));
+  const auto apart = lint("[[alias]]\nsays = [\"span\"]\ntopic = \"bridge\"\n[[alias]]\nsays = [\"old ford\"]\ntopic = \"ford\"\n");
+  CHECK_FALSE(finds(apart, {"KN11"}));
+}
+
 TEST_CASE("KN7: at most four always units open at a state, and the open self units within 80 words") {
   SUBCASE("always") {
     const std::vector<std::string> found =
@@ -236,6 +260,23 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
     with_public.public_lexicon = {"Harrow"};
     const std::vector<std::string> pub = lint_with({{kBridge, ford, "where Harrow's bank fell in"}}, with_public);
     CHECK_FALSE_MESSAGE(finds(pub, {"KN8"}), joined(pub));
+  }
+  SUBCASE("a persona's name is known, word by word, from the pack's persona files (O196)") {
+    // The CI persona test_stake's display_name_fallback is "Waiting Stranger"; neither word is in any lexicon.
+    const std::vector<std::string> named = lint_with({{kBridge, ford, "where the Waiting Stranger's bank fell in"}});
+    CHECK_FALSE_MESSAGE(finds(named, {"KN8"}), joined(named));
+    // An unknown capitalised word beside a name is refused as before, and so is a name no persona of the pack has.
+    const std::vector<std::string> beside =
+        lint_with({{kBridge, ford, "where the Waiting Stranger's Harrow bank fell in"}});
+    CHECK_MESSAGE(finds(beside, {"KN8 error", "entry[1].text: a capitalised word is in neither"}), joined(beside));
+    const std::vector<std::string> stranger = lint_with({{kBridge, ford, "where Wenna's bank fell in"}});
+    CHECK_MESSAGE(finds(stranger, {"KN8 error", "entry[1].text: a capitalised word is in neither"}), joined(stranger));
+    // A title is no name: KN8 is not told of it.
+    const std::vector<std::string> titled =
+        lint_with({{"personas/test_stake.toml", "display_name_fallback = \"Waiting Stranger\"",
+                    "display_name_fallback = \"Waiting Stranger\"\ntitle = \"the Patient Guest\""},
+                   {kBridge, ford, "where the Patient bank fell in"}});
+    CHECK_MESSAGE(finds(titled, {"KN8 error", "entry[1].text: a capitalised word is in neither"}), joined(titled));
   }
   SUBCASE("the library speaks to no one") {
     const std::vector<std::string> found = lint_with({{kBridge, "a toll is asked at its gate", "a toll is asked of you at its gate"}});

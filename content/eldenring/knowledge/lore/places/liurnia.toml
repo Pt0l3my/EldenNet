@@ -1,0 +1,64 @@
+# The library: places / liurnia (proposal 0006 §3; B5, what the grassland says of the lands beyond). Our own words,
+# written from the research note docs/authoring/lore/places/liurnia.md and never from the game's text: the lake country
+# as it is spoken of south of the castle, by people who have not been there. What is found inside it waits for its own
+# batch. Places are named as the map names them (O191). Everything of B5 is spoiler 0. Reviewed by the owner on
+# 2026-12-04 (docs/lore/reviews/B5-beyond.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.places.liurnia.lake_country"
+when    = ["true"]
+spoiler = 0
+topics  = ["liurnia", "lake country", "beyond the castle"]
+see     = ["lore.places.limgrave.castle"]
+src     = ["lore-note:places.liurnia.lake_country"]
+lexicon = ["Castle"]
+content = "base"
+drafted = "assisted"
+review  = "B5-beyond"
+text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers."
+
+  [[entry.part]]
+  id      = "academy"
+  topics  = ["academy", "sorcerer", "sorcery"]
+  text    = "An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut."
+
+  [[entry.part]]
+  id      = "road"
+  topics  = ["road north", "into liurnia", "through the castle"]
+  text    = "The only road into Liurnia runs through Stormveil Castle."
+
+  # A road and no more: it tells nothing of the castle or of what lies beyond. An NPC's own file may keep it for
+  # someone it has met before (a memory criterion, proposal 0008), as Kalé's does.
+  [[entry.part]]
+  id      = "cliff_path"
+  topics  = ["cliff path", "pass the castle", "around the castle", "another way"]
+  text    = "A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by."
+
+# B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both wait until the journey is
+# under way: one Great Rune held. Whose the manor is, and the towers beyond it, are not here.
+[[entry]]
+id      = "lore.places.liurnia.manor"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["caria manor", "carian manor", "manor in the north"]
+see     = ["lore.places.liurnia.lake_country"]
+src     = ["lore-note:places.liurnia.manor"]
+lexicon = ["Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "Caria Manor stands on the heights in the north-west of Liurnia."
+
+[[entry]]
+id      = "lore.places.liurnia.lift"
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["grand lift", "great lift", "dectus", "medallion"]
+see     = ["lore.places.liurnia.lake_country", "lore.places.altus.plateau"]
+src     = ["lore-note:places.liurnia.lift"]
+lexicon = ["Grand", "Lift", "Dectus", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who brings both halves of its medallion."

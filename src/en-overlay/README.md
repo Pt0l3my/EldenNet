@@ -11,8 +11,9 @@ box, the hint and the toasts. Later increments add the call-out box (v0.6) and t
 
 It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 157cbf2, GraceUI
 0.2.82, ABI 1.11, protocol 1.23, whose uploads, on_present, pad_keyboard, set_hotkey_enabled and flows it does not
-use; built and tested against GraceUI 0.2.93, f172c13, whose ABI 1.12 adds a map's tiles, D298, and 1.13 page keys,
-D306, which it does not take until it declares a map and registers its map key; its floor, 0.2.70, for
+use; built and tested against GraceUI 0.2.111, aff589f, whose ABI 1.12 adds a map's tiles, D298, 1.13 page keys,
+D306, and 1.14 a mod's lines in GraceUI's log, D323, each of which it takes only when it declares a map, registers its
+map key or writes to that log; its floor, 0.2.70, for
 the rail's icons (D277), with 0.2.67's memory pages' Forget that waits 1 s and their private topics (D274), with
 0.2.57's pc_only marks for Workshop (D264), which an older GraceUI does not read, 0.2.56's Copy (D263), 0.2.55's Logs'
 Level filter with its own
@@ -427,6 +428,45 @@ en-proto's `CallsView`, `ai_calls()`) and Pause AI as the core holds it (`SpaceF
   `models.list` are refused `not_now` in en-proto's words (kAiPausedSelfTest, kAiPausedModelList), the AI pages lead
   with the pause, and Requests is greyed at L1 with the other AI pages.
 
+## AI › Payloads (`ai.payloads`; PAGES §4.6.2; O183 to O187; proposal 0007 §9; S13.2.k)
+
+On GraceUI's master and detail (D215, as History › Conversations) and its document block (D251), from the payloads the
+DLL keeps beside the calls' record (`SpaceFacts::payloads`, en-proto's `PayloadsView`, en-shell's `Payloads`,
+`ai_payloads()`), in both views, with no gate, no ribbon and no Developer views needed (O185 b, O186 a):
+
+- **The list** (`payloads`, the page's master): a row per call the record keeps that has a payload (a model list has
+  none), newest first, keyed by the record's row id: Call ("1:00:55 · reply") and Speaker, model and outcome ("Old Bram
+  · talker-small · shown"), the record's own words; published at most twice a second.
+- **A call** (`payload/<row>`, a family, private, GraceUI D274): published only while watched, when its call changes,
+  at most four times a second while a reply streams; a member's last body is dropped when it is unwatched. One section,
+  Sent and received, holding one `document` block on the member, a document `{title, blocks}`:
+  - **Sent** (a level-2 heading; "Sent · First request" and "Sent · Regeneration" for a call of two requests): for each
+    attempt a "Settings" heading, the provider and how it went out in a line, and each field of the body as it carried
+    it in a code block, one a line ("name: value", a string as itself and anything else as compact JSON); then each
+    message under its place and role ("1. System"), its text in code blocks, line breaks kept.
+  - **Received** (the same headings): "Answer", the whole answer as it came (its <think> sections, Recall line and all
+    the speech pipeline removed) in code blocks; "Reasoning", what the provider sent beside it; then a list: the finish
+    reason, the model that answered, the tokens, the times, how it ended (en-proto's error words and the HTTP status)
+    and each attempt's end.
+  - A call the record no longer keeps, or a key that names none: a document of one line, "This call is no longer
+    kept." (`payload_gone()`; a document block has no empty words of its own), published once.
+- **What is never in it** (PV2, PV5): a configured key's value (the DLL's `ai_mask_keys`, `[key]`), a base URL, a
+  server's message or a header (none is in the facts), a model id shaped like a path (`[path]`, the keeper's), and, as
+  it is published (`payload_scrubbed`), a word shaped like a path (`[path]`), a URL or a local address (`[address]`) and
+  a SteamID64's shape (`[SteamID]`) in a message or an answer; a body field's value is masked of a SteamID's shape alone
+  (a compact JSON's `\n` is no path). The Tarnished's name is never masked: a payload is seen whole (O183).
+- **The size**: the keeper's bounds (64 KiB of a request's messages, 64 KiB of an answer and its reasoning, 8 KiB of an
+  attempt's fields, four attempts, two requests a call), then GraceUI's caps on a document (its document.h, which the
+  browser view's document.ts matches): 64 KiB of the member's published JSON, past which nothing of it is drawn; 400
+  blocks; 16 KiB a code block, 2000 characters a paragraph, a note or a list item, 120 a heading, a block past its cap
+  left out silently. So each text is split into code blocks of at most 15 KiB, at a line break in a block's second
+  half where there is one, and the member is kept within 60 KiB: what was sent is cut first (a message or an
+  attempt's settings, the longest first, down to 1 KiB), then the reasoning, then the answer, then the same again down
+  to nothing, each at a character's start and each cut said in a note of its own ("N bytes of this message left out,
+  to fit the page."). Only the page's view is cut: the keeper holds the whole of each.
+- **AI › Requests** loses slice 13's Recall line drawer column with Developer views: the line is the payload's, in the
+  whole answer. Related: AI › Requests, Tools › Workshop. Greyed at L1 with the other AI pages.
+
 ## System › Performance and System › Traces (`system.performance`, `system.traces`; PAGES §4.6.7; S11.4.a)
 
 Both live (D252), in System after Status (Status, Performance, Traces, Logs, as PAGES §4.2.1 has them), each on one
@@ -555,7 +595,7 @@ table in PAGES' columns, a time not known left out; nothing published without fa
 path or SteamID in any frame of either), and in the Linux builds the five fixture states'
 `tests/pages/<state>/topics.json` (EN_UPDATE_FIXTURES=1 writes them anew). In the
 Windows builds, under Wine, the connection against a fake GraceUI of our own (`tests/fake_grace.hpp`; graceui-sys has no
-C mock): ABI 1.11's table, answering as GraceUI 0.2.93 answers and checking as it checks (connect's answers, notices
+C mock): ABI 1.11's table, answering as GraceUI 0.2.111 answers and checking as it checks (connect's answers, notices
 under keys, the registration window, hidden panels, hotkeys, poll's events by the event's size, the space's slots, and
 submit's draw-list checks: counts, bounds, ranges, indices, clip rectangles inside the panel, known textures, the
 stride). The cases: the space registered once for its views, or not without the cap or beside anti-cheat; watched

@@ -244,7 +244,7 @@ text    ink.mute      862,1614  599x25   clip1 glyphs 58 "Whether EldenNet is he
 text    gold         1820,1613    9x28   clip1 glyphs 1 "→"
 line    rule          365,1654 1490x1    clip1
 text    ink.hi        380,1668   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862,1669  692x25   clip1 glyphs 69 "Every model call this session and what it cost, without the prompts EldenNet sent."
+text    ink.mute      862,1669  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
 text    gold         1820,1668    9x28   clip1 glyphs 1 "→"
 line    rule          365,1709 1490x1    clip1
 text    ink.hi        380,1723   38x28   clip1 glyphs 4 "Logs"

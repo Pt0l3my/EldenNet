@@ -91,6 +91,11 @@ struct Options {
   // type 8 over the second.
   bool camera_follow = false;
   std::vector<std::uint32_t> cam_turn, cam_look, summon_span, invader_span;
+  // The sets (the twenty-sixth round). Over invader_span the seventh character also stands in the roster's set of
+  // players, second after the player, and the set's count is two. talk_spans (from, to, from, to, ...): a talk
+  // with an NPC is on: the menu desk's number of open menus (0x1C, with wide_leads) has 0x40 set, and the number
+  // at 0x30 of the desk reads the talk's id.
+  std::vector<std::uint32_t> talk_spans;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game

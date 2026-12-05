@@ -851,7 +851,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {
             const toml::table& at = *as->get(i)->as_table();
-            TopicAlias a{strings_at(at, "says"), at["topic"].value_or(std::string())};
+            TopicAlias a{strings_at(at, "says"), at["topic"].value_or(std::string()), line_of(*as->get(i))};
             const bool worded = !topic_words(a.topic).empty() &&
                                 std::none_of(a.says.begin(), a.says.end(),
                                              [](const std::string& w) { return topic_words(w).empty(); });
@@ -878,6 +878,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   // Ids are unique across world stages, tracks and personas (MEM §12.2), so world() and stage() never collide.
   std::set<std::string> ids;
   for (const Persona& p : pack.personas) ids.insert(p.id);
+  // Each persona's name (its display_name_fallback; O196): a word KN8 knows, as lexicon/public.toml's are.
+  for (const Persona& p : pack.personas) {
+    if (!p.display_name_fallback.empty()) k.persona_names_.push_back(p.display_name_fallback);
+  }
 
   // world/stages.toml: read first, compiled once every slot exists.
   struct Pending {
@@ -1166,7 +1170,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
       seg.hides = resolve(seg.over);
     }
-    if (n.linked.size() > kLinkedUnitsMax) errors.add(n.file, 0, "links more than 64 units of the library");
+    if (n.linked.size() > kLinkedUnitsMax) {
+      errors.add(n.file, 0, "links more than " + std::to_string(kLinkedUnitsMax) + " units of the library");
+    }
   }
   if (errors.count() == 0) b.check_cycles(where);
   // What each criterion reads: the highest spoiler of the flags that stand positively in it (never under `!`) and of

@@ -2,6 +2,7 @@
 // The model client (ARCH §11): one OpenAI-compatible chat-completions client over the configured providers, with
 // each slot's budgets and failure actions, health, the requests-per-hour budget, backup requests, preemption of
 // background jobs, and decision calls (decision.hpp).
+#include <cstddef>
 #include <functional>
 #include <memory>
 #include <optional>
@@ -44,6 +45,9 @@ class StreamSink {
   virtual void on_reset() {}
   // An attempt (the request, a retry, the fallback or a backup) has just been sent; its outcome is not known yet.
   virtual void on_attempt(const AttemptInfo&) {}
+  // The same attempt's request body exactly as it went out, told just before on_attempt, with the attempt's place in
+  // the result's attempts: AI › Payloads' (O183). A body holds no key (a key goes in a header); never log it.
+  virtual void on_body(std::size_t /*attempt*/, const AttemptInfo& /*info*/, std::string_view /*body*/) {}
 };
 
 enum class LogLevel { Debug, Info, Warn };

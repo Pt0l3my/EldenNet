@@ -424,6 +424,7 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
   if (!flags_read_ && !journey_frame_ && s.player) {
     const auto pt = static_cast<proto::Pt>(s.player->play_time_ms);
     journey_frame_ = JourneyFrame{pt, pt < kJourneyStartMs};
+    store_.note_first_frame(journey, proto::FirstFrame{pt, pt < kJourneyStartMs}, false);  // the file's own stands
   }
   flags_read_ = true;
   known_ = std::move(view);

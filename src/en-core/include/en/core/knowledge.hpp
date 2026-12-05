@@ -385,6 +385,7 @@ struct TurnTalk {
 struct TopicAlias {
   std::vector<std::string> says;  // the words or phrases that stand for it
   std::string topic;
+  std::size_t line = 0;           // its table's line in the file, for the lint (KN11)
 };
 inline constexpr std::string_view kAliasesPath = "knowledge/aliases.toml";
 inline constexpr std::string_view kPublicLexiconPath = "lexicon/public.toml";
@@ -504,6 +505,9 @@ class Knowledge {
   [[nodiscard]] std::span<const TopicAlias> aliases() const noexcept { return aliases_; }
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
+  // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
+  // knows the public lexicon's, so a line may name a persona without the name entering lexicon/public.toml.
+  [[nodiscard]] std::span<const std::string> persona_names() const noexcept { return persona_names_; }
   // An item's topics: a world stage's; a track step has none.
   [[nodiscard]] std::span<const std::string> topics_of(std::string_view item) const;
 
@@ -546,6 +550,7 @@ class Knowledge {
   std::vector<Note> notes_;
   std::vector<TopicAlias> aliases_;
   std::vector<std::string> public_lexicon_;
+  std::vector<std::string> persona_names_;
 };
 
 // MEM §5.4's matching, for the selection and its tests: a text's words (accents folded, lower case, punctuation as
@@ -554,6 +559,8 @@ class Knowledge {
 [[nodiscard]] std::vector<std::string> topic_words(std::string_view text);
 [[nodiscard]] bool topic_in(std::string_view term, std::span<const std::string> words,
                             std::span<const TopicAlias> aliases = {});
+// Whether two words or phrases are one to that matching (`mage` and `mages` are): KN11 reads the aliases by it.
+[[nodiscard]] bool same_topic(std::string_view a, std::string_view b);
 
 // The "you, now" line of block 9 (NPC §7.3; O35): the words after "You, now:", or empty when the persona is unhurt,
 // not fighting and not afflicted, so a calm prompt pays nothing. The wounds from its HP by DESIGN §5.5's bands (at 75,

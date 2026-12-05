@@ -265,9 +265,8 @@ SpaceFacts banner() {
   return f;
 }
 
-#if !defined(_WIN32)
 // The log lines a state's session wrote, invented in the log's own vocabulary, each at the level the DLL writes it
-// (the fixtures', compared in the Linux builds alone).
+// (the fixtures': their topics.json, compared in the Linux builds alone, and invariant 1's check, in every build).
 void feed(Space& s, std::string_view state) {
   constexpr LogLevel info = LogLevel::Info;
   constexpr LogLevel warning = LogLevel::Warning;
@@ -289,7 +288,6 @@ void feed(Space& s, std::string_view state) {
   }
   if (state == "multiplayer") s.log_line("change what=badge to=up", 1300800, info);
 }
-#endif
 
 const char* const kStates[] = {"starting", "title", "world", "multiplayer", "banner"};
 
@@ -303,6 +301,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.characters = en::overlay::test::characters_fixture(state);  // Characters › Named NPCs (characters_fixture.hpp)
   f.content = en::overlay::test::content_fixture(state);        // Content packs (content_fixture.hpp)
   f.calls = en::overlay::test::calls_fixture(state);            // AI › Requests, Home's Model calls (calls_fixture.hpp)
+  f.payloads = en::overlay::test::payloads_fixture(state);      // AI › Payloads (calls_fixture.hpp)
   f.perf = en::overlay::test::perf_fixture(state);              // System › Performance (system_fixture.hpp)
   f.traces = en::overlay::test::traces_fixture(state);          // System › Traces (system_fixture.hpp)
   f.workshop = en::overlay::test::workshop_fixture(state);      // Tools › Workshop (workshop_fixture.hpp)
@@ -381,7 +380,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
                                         "settings.developer", "ai.providers", "ai.models", "ai.selftest",
-                                        "ai.requests", "characters.playthrough", "characters.named",
+                                        "ai.requests", "ai.payloads", "characters.playthrough", "characters.named",
                                         "history.conversations", "history.memories", "content", "tools.report",
                                         "tools.workshop", "docs"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
@@ -427,13 +426,13 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}}));
   CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), "ai.pause") ==
         pages["sensitive_commands"].end());
-  // Home, Performance, Traces, Requests, Workshop and the memory pages are live (D252): their topics move by
+  // Home, Performance, Traces, Requests, Payloads, Workshop and the memory pages are live (D252): their topics move by
   // themselves; no other page is.
   std::vector<std::string> live;
   for (const json& p : pages["pages"]) {
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
   }
-  CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests",
+  CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
                                          "characters.playthrough", "history.conversations", "history.memories",
                                          "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
@@ -886,11 +885,12 @@ TEST_CASE("space: the AI pages' topics: projections only, the address on Provide
   CHECK(s.body("space.state", facts_of("world")) == json{{"greyed", json::object()}});
   CHECK(s.body("space.state", f)["greyed"].size() == 3);  // the title: the memory pages alone
   const json greyed = s.body("space.state", facts_of("banner"))["greyed"];
-  CHECK(greyed.size() == 8);  // Home and AI (PAGES §4.4), and the memory pages: System and Settings stay usable
+  CHECK(greyed.size() == 9);  // Home and AI (PAGES §4.4), and the memory pages: System and Settings stay usable
   CHECK(greyed["ai.selftest"] == "EldenNet inactive: game build 3.14.15.0 not supported yet");
   CHECK(greyed["home"] == greyed["ai.selftest"]);
   CHECK(greyed.contains("ai.providers"));
   CHECK(greyed["ai.requests"] == greyed["ai.selftest"]);
+  CHECK(greyed["ai.payloads"] == greyed["ai.selftest"]);
   CHECK_FALSE(greyed.contains("system.status"));
   CHECK_FALSE(greyed.contains("settings.developer"));
   SpaceFacts long_banner = facts_of("banner");
@@ -2420,31 +2420,19 @@ TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and wor
   }
 }
 
-TEST_CASE("space: a reply's Recall line is in Requests' drawer with Developer views alone (O181)") {
+TEST_CASE("space: Requests' rows hold no Recall line and no prompt, with Developer views or not (O183)") {
+  // The Recall line, with the rest of the model's whole answer, is AI › Payloads' alone (payloads.hpp).
   Space s;
-  en::proto::CallsView v;
-  en::proto::CallRow r;
-  r.id = 5;
-  r.at_ms = 1000;
-  r.slot = en::proto::kDialogue;
-  r.outcome = en::proto::CallOutcome::Shown;
-  r.text = "The weir holds.";
-  r.recall_line = "An invented check of what the line takes for granted.";
-  v.rows.push_back(r);
   SpaceFacts f = facts_of("world");
-  f.calls = &v;
-  const std::string off = s.body("calls", f).dump();
-  CHECK(off.find("recall_line") == std::string::npos);
-  CHECK(off.find("invented check") == std::string::npos);
-  s.set_value("debug.panel", true);
-  const json on = s.body("calls", f);
-  CHECK(on["requests"]["rows"][0]["recall_line"] == r.recall_line);
-  CHECK(on["requests"]["columns"].back() == json{{"id", "recall_line"}, {"label", "Recall line"}, {"drawer", true}});
-  CHECK_FALSE(on["home"]["rows"][0].contains("recall_line"));  // Home's card: the text shown alone
-  CHECK(on["home"].dump().find("invented check") == std::string::npos);
-  // No row with one: no column (absence is silent).
-  v.rows[0].recall_line.clear();
-  CHECK(s.body("calls", f)["requests"]["columns"].size() == 11);
+  for (const bool developer : {false, true}) {
+    s.set_value("debug.panel", developer);
+    const json b = s.body("calls", f);
+    CHECK(b["requests"]["columns"].size() == 11);  // no Recall line column
+    const std::string text = b.dump();
+    CHECK(text.find("recall") == std::string::npos);
+    CHECK(text.find("Recall") == std::string::npos);
+    CHECK(text.find("The Tarnished:") == std::string::npos);  // the fixture's prompts never reach a row
+  }
 }
 
 TEST_CASE("space: Requests' body stays within GraceUI's frame to a page; the oldest rows give up their text first") {
@@ -2803,6 +2791,79 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   }
 }
 
+namespace {
+
+// Every topic a fixture state publishes, by name, as the space builds it: what tests/pages/<state>/topics.json holds.
+json fixture_topics(const char* state) {
+  Space s;
+  feed(s, state);
+  const SpaceFacts f = facts_of(state);
+  json topics = json::object();
+  for (const char* topic : {"status", "errors", "system.status", "system.performance", "traces"}) {
+    topics[topic] = s.body(topic, f);
+  }
+  for (const char* topic : kAiTopics) topics[topic] = s.body(topic, f);  // calls and usage among them
+  for (const std::string& topic : en::overlay::test::characters_topics(f.characters)) topics[topic] = s.body(topic, f);
+  topics["content"] = s.body("content", f);
+  // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
+  topics["payloads"] = s.body("payloads", f);
+  for (const en::proto::PayloadCall& c : f.payloads->calls) {
+    const std::string member = "payload/" + std::to_string(c.row);
+    topics[member] = s.body(member, f);
+  }
+  // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title.
+  for (const char* topic : {"journeys", "nearby", "memory.state", "playthrough/1", "playthrough/2",
+                            "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper", "conversations/1",
+                            "conversations/2", "conversation/12", "memories/1", "memories/2",
+                            "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper"}) {
+    const json b = s.body(topic, f);
+    if (!b.empty()) topics[topic] = b;
+  }
+  // Docs (bundled): the list, the first document, which a page's dump shows, and About, its slots filled.
+  topics["docs.list"] = s.body("docs.list", f);
+  topics["docs/getting-started"] = s.body("docs/getting-started", f);
+  topics["docs/about"] = s.body("docs/about", f);
+  // Bug report: in the world, words of the player's own (invented) and the content left out.
+  if (std::string_view(state) == "world") {
+    (void)s.command(cmd({{"what", "The lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc "
+                                  "closed it."}},
+                        "report.build"),
+                    f);
+    (void)s.command(cmd({{"id", "content"}, {"on", false}}, "report.part"), f);
+  }
+  topics["report"] = s.body("report", f);
+  topics["logs"] = s.log_rows();
+  // Tools › Workshop: in the world, with Developer views on, its topics from the fixture's facts and three events.
+  if (std::string_view(state) == "world") {
+    s.set_value("debug.panel", true);
+    for (const char* topic : {"workshop.exchange", "workshop.world", "workshop.known", "workshop.unknown",
+                              "workshop.status", "workshop.kinds"}) {
+      topics[topic] = s.body(topic, f);
+    }
+    s.workshop_event(en::overlay::test::workshop_event_of(
+        61'250, "LoadingEnded", "T", "lifecycle",
+        R"({"seq":[402,0],"t":61250,"t_play":0,"kind":"LoadingEnded","class":"T","rule":null,"source":"lifecycle",)"
+        R"("subject":null,"object":null,"key":null,"conf":1.0,"audience":[],"count":1,"merged":false,)"
+        R"("interrupts":[],"payload":{}})"));
+    s.workshop_event(en::overlay::test::workshop_event_of(
+        1'200'400, "GroupTripped", "T", "lifecycle",
+        R"({"seq":[9811,0],"t":1200400,"t_play":1140000,"kind":"GroupTripped","class":"T","rule":null,)"
+        R"("source":"lifecycle","subject":null,"object":null,"key":null,"conf":1.0,"audience":[],"count":1,)"
+        R"("merged":false,"interrupts":[],"payload":{"group":"camera"}})"));
+    s.workshop_event(en::overlay::test::workshop_event_of(
+        1'203'900, "Struck", "K", "snapshot_diff",
+        R"({"seq":[9840,1],"t":1203900,"t_play":1143500,"kind":"Struck","class":"K","rule":"struck.player",)"
+        R"("source":"snapshot_diff","subject":"mute#h1","object":null,"key":"struck:h1","conf":1.0,)"
+        R"("audience":[[0,"witnessed"]],"count":1,"merged":false,"interrupts":["ambient"],)"
+        R"("payload":{"att":"mute#h1","vic":"player","hard":false,"unseen":false,"count":1,"frac_total":0.12,)"
+        R"("dmg_type":0}})"));
+    topics["workshop.events"] = s.workshop_rows();
+  }
+  return topics;
+}
+
+}  // namespace
+
 TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tests/pages)") {
 #if defined(_WIN32)
   // The Windows builds run under Wine, outside the source tree's drive: the Linux builds compare the files.
@@ -2810,64 +2871,7 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
 #else
   const bool update = std::getenv("EN_UPDATE_FIXTURES") != nullptr;
   for (const char* state : kStates) {
-    Space s;
-    feed(s, state);
-    const SpaceFacts f = facts_of(state);
-    json topics = json::object();
-    for (const char* topic : {"status", "errors", "system.status", "system.performance", "traces"}) {
-      topics[topic] = s.body(topic, f);
-    }
-    for (const char* topic : kAiTopics) topics[topic] = s.body(topic, f);  // calls and usage among them
-    for (const std::string& topic : en::overlay::test::characters_topics(f.characters)) topics[topic] = s.body(topic, f);
-    topics["content"] = s.body("content", f);
-    // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title.
-    for (const char* topic : {"journeys", "nearby", "memory.state", "playthrough/1", "playthrough/2",
-                              "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper", "conversations/1",
-                              "conversations/2", "conversation/12", "memories/1", "memories/2",
-                              "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper"}) {
-      const json b = s.body(topic, f);
-      if (!b.empty()) topics[topic] = b;
-    }
-    // Docs (bundled): the list, the first document, which a page's dump shows, and About, its slots filled.
-    topics["docs.list"] = s.body("docs.list", f);
-    topics["docs/getting-started"] = s.body("docs/getting-started", f);
-    topics["docs/about"] = s.body("docs/about", f);
-    // Bug report: in the world, words of the player's own (invented) and the content left out.
-    if (std::string_view(state) == "world") {
-      (void)s.command(cmd({{"what", "The lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc "
-                                    "closed it."}},
-                          "report.build"),
-                      f);
-      (void)s.command(cmd({{"id", "content"}, {"on", false}}, "report.part"), f);
-    }
-    topics["report"] = s.body("report", f);
-    topics["logs"] = s.log_rows();
-    // Tools › Workshop: in the world, with Developer views on, its topics from the fixture's facts and three events.
-    if (std::string_view(state) == "world") {
-      s.set_value("debug.panel", true);
-      for (const char* topic : {"workshop.exchange", "workshop.world", "workshop.known", "workshop.unknown",
-                                "workshop.status", "workshop.kinds"}) {
-        topics[topic] = s.body(topic, f);
-      }
-      s.workshop_event(en::overlay::test::workshop_event_of(
-          61'250, "LoadingEnded", "T", "lifecycle",
-          R"({"seq":[402,0],"t":61250,"t_play":0,"kind":"LoadingEnded","class":"T","rule":null,"source":"lifecycle",)"
-          R"("subject":null,"object":null,"key":null,"conf":1.0,"audience":[],"count":1,"merged":false,)"
-          R"("interrupts":[],"payload":{}})"));
-      s.workshop_event(en::overlay::test::workshop_event_of(
-          1'200'400, "GroupTripped", "T", "lifecycle",
-          R"({"seq":[9811,0],"t":1200400,"t_play":1140000,"kind":"GroupTripped","class":"T","rule":null,)"
-          R"("source":"lifecycle","subject":null,"object":null,"key":null,"conf":1.0,"audience":[],"count":1,)"
-          R"("merged":false,"interrupts":[],"payload":{"group":"camera"}})"));
-      s.workshop_event(en::overlay::test::workshop_event_of(
-          1'203'900, "Struck", "K", "snapshot_diff",
-          R"({"seq":[9840,1],"t":1203900,"t_play":1143500,"kind":"Struck","class":"K","rule":"struck.player",)"
-          R"("source":"snapshot_diff","subject":"mute#h1","object":null,"key":"struck:h1","conf":1.0,)"
-          R"("audience":[[0,"witnessed"]],"count":1,"merged":false,"interrupts":["ambient"],)"
-          R"("payload":{"att":"mute#h1","vic":"player","hard":false,"unseen":false,"count":1,"frac_total":0.12,)"
-          R"("dmg_type":0}})"));
-      topics["workshop.events"] = s.workshop_rows();
-    }
+    const json topics = fixture_topics(state);
     const std::string text = topics.dump(2) + "\n";
     const std::string path = std::string(EN_PAGES_FIXTURES) + "/" + state + "/topics.json";
     if (update) {
@@ -2880,4 +2884,47 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
     CHECK(have.str() == text);
   }
 #endif
+}
+
+// Invariant 1 (PAGES §3) and its one exception (O183): a prompt as sent, a reasoning and a Recall line, which no view
+// shows anywhere else, reach a view in AI › Payloads' members alone, payload/<row>; not even its master list holds
+// them. Each needle is a line of the payloads fixture's own (calls_fixture.hpp). A reply's text that reached the screen
+// is no needle: AI › Requests and History show it by right.
+TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no other topic (invariant 1, O183)") {
+  for (const char* state : kStates) {
+    INFO(state);
+    const json topics = fixture_topics(state);
+    std::vector<std::string> needles;
+    const auto add = [&](std::string_view text, bool recall_only) {
+      std::size_t at = 0;
+      while (at <= text.size()) {
+        const std::size_t end = std::min(text.find('\n', at), text.size());
+        const std::string_view line = text.substr(at, end - at);
+        if (line.size() >= 12 && (!recall_only || line.rfind("Recall:", 0) == 0)) needles.emplace_back(line);
+        at = end + 1;
+      }
+    };
+    const en::proto::PayloadsView* view = facts_of(state).payloads;
+    for (const en::proto::PayloadCall& c : view == nullptr ? std::vector<en::proto::PayloadCall>{} : view->calls) {
+      for (const en::proto::PayloadRequest& r : c.requests) {
+        for (const en::proto::PayloadMessage& m : r.messages) add(m.text, false);
+        add(r.reasoning, false);
+        add(r.content, true);
+      }
+    }
+    if (std::string_view(state) == "title" || std::string_view(state) == "world") CHECK_FALSE(needles.empty());
+    for (const std::string& needle : needles) {
+      INFO(needle);
+      bool shown = false;
+      for (auto it = topics.begin(); it != topics.end(); ++it) {
+        INFO(it.key());
+        if (it.key().rfind("payload/", 0) == 0) {
+          shown = shown || holds(it.value(), needle);
+          continue;
+        }
+        CHECK_FALSE(holds(it.value(), needle));  // the master list "payloads" among them
+      }
+      CHECK(shown);  // and the exception is used: the call's member shows it
+    }
+  }
 }

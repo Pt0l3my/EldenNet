@@ -1,0 +1,31 @@
+# The library: powers / ring_and_runes (proposal 0006 §3; B6, what everyone knows). Our own words, written from the
+# research note docs/authoring/lore/powers/ring_and_runes.md and never from the game's text. The Ring and its shards as
+# anyone tells them, with no holder named; the capital's rule is spoiler 1 and waits until the journey is under way (one
+# Great Rune held). The small runes as coin are customs/trade's. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B6-basics.md; PL12).
+schema = 1
+
+[[entry]]
+id      = "lore.powers.ring_and_runes.ring"
+when    = ["true"]
+spoiler = 0
+topics  = ["elden ring", "world's order", "broken ring"]
+see     = ["lore.history.shattering.war", "lore.customs.trade.runes_as_coin"]
+src     = ["lore-note:powers.ring_and_runes.ring"]
+content = "base"
+drafted = "assisted"
+review  = "B6-basics"
+text    = "The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered."
+
+  [[entry.part]]
+  id      = "great_runes"
+  topics  = ["great rune", "shard", "shardbearer"]
+  text    = "The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children."
+
+  # Tells what the road to the capital asks, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "capital"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["capital", "two runes", "capital's gate"]
+  text    = "The capital's gates are sealed against anyone who does not hold two Great Runes."
