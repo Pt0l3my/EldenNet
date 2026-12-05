@@ -28,3 +28,14 @@ its region's batch.
   line needs them yet).
 - **Test questions:** whom the soldiers answer to now; who guards the manor.
 - **Lexicon:** none.
+
+### redmanes: the general's host (B17)
+- **Held to be so:**
+  - [GK s1; F ER04§2.2 names the castle and its castellan; the primer's `regions.caelid`] The soldiers in red are
+    the Redmanes, the host of the general Radahn, and they have held Caelid against the rot since his battle there.
+- **Who would know it, and from when:** Caelid's people and soldiers anywhere, once the journey is under way (the
+  general's name is level 1: `figures/redmane`).
+- **Versions:** none in B17: what the host does after `general_fallen` is news and a stage's.
+- **Leaves out:** the general's state and why the host keeps the festival (level 2).
+- **Test questions:** where the general is now; why the soldiers stay.
+- **Lexicon:** Redmanes, Radahn.

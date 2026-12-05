@@ -128,6 +128,15 @@ files land). Its own ground is level 1, so every line of it waits on the library
 | by the character | `places.liurnia.church_of_vows`, `places.liurnia.albinauric_village`, `places.liurnia.jarburg`, `things.keys_and_tokens.academy_key`, `places.raya_lucaria.approaches`, `history.age_of_the_tree.lake_wars`, `powers.moon_and_stars.stars#moon`, `peoples.sorcerers.academy_folk#shut` |
 | the countries next to it, as rumour | south: `places.limgrave.castle` (`#base`, `#lord`), `figures.golden_lineage.godrick#lord`; north: `places.liurnia.lift`, `places.altus.plateau` |
 
+**The rot country** (planned from B17's entries, 2026-12-05, in the same way).
+
+| Held by | Links |
+|---|---|
+| nearly all, as fact | `places.caelid.rot_country`, `powers.rot.scarlet_rot` (`#base`, `#sick`), `places.caelid.swamp`, `places.caelid.highway`, `peoples.soldiery.redmanes`, `powers.grace.tarnished#base` |
+| most | `powers.rot.scarlet_rot#coming`, `history.shattering.caelid_battle`, `places.caelid.sellia#base`, `places.caelid.redmane_castle`, `figures.redmane.radahn#general` |
+| by the character | `places.caelid.sellia#church`, `places.caelid.cathedral`, `powers.dragons.communion`, `places.dragonbarrow.heights` |
+| the countries next to it, as rumour | west: `places.limgrave.roads#base`, `places.limgrave.castle` (`#base`, `#lord`); north: `places.dragonbarrow.heights` |
+
 ### 4.2 A file along its character's stage track
 
 Once a persona has a stage track, its knowledge file follows it with `during('s')` and `since('s')`. The rules are

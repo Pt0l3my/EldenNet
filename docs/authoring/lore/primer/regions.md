@@ -67,6 +67,10 @@ opening state; what changes later is the playthrough note's and the world stages
 - [GK s1] A sorcerers' town sealed by a riddle, a rot swamp at its heart, a great fire-wall on the south road,
   and the red-maned soldiers' castle on the coast.
 - [F ER04§2.2 s1] Gowry's shack and Millicent's church are here; Jerren holds the castle.
+- [GK s1] (B17) The swamp is at the region's heart, with the sorcerers' town on its east side and Millicent's
+  church on the heights behind the town. A highway runs east along the swamp's southern edge to a great bridge, and
+  the castle stands beyond the bridge at the south-east end. A ruined cathedral of dragon communion stands on the
+  south coast. The soldiers in red are the general's own host.
 - [GK s2] Radahn wanders the dunes beyond the castle. A festival of war is held to give him an honourable death.
 - World stages: `general_fallen`, then `star_fallen`.
 
