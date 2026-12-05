@@ -1255,8 +1255,13 @@ gives that part whatever audience the part has.
 **Tests.** The pick's golden has thirteen fixture turns (the turn of one near whom the speaker held nothing is now
 two: those near by the floor, and one near of whom the library tells nothing). The command-line test's one golden
 file of every character's lines had outgrown the reader's four megabytes and now covers its two fixture
-characters. The unlock goldens are five megabytes in all, ten states for each of twenty-five characters: a leaner
-form (a line by id where its text does not turn on the state) is worth making before the roster grows.
+characters. The unlock goldens were five megabytes in all, ten states for each of twenty-five characters, most of
+it the same lines ten times over.
+
+**The leaner golden, the same day.** A character's golden now holds the state at which the fewest units are open
+in full, and each other state as what differs from it (`+` open here and not there, with its text; `-` open
+there and not here). The shipped goldens are 1.5 MB, and a state's section reads as what that state opens, which
+is the question a review asks of it. `golden check` and its diff are as before.
 
 **The first `inside` texts, the same day (sheet I1).** The living jars, the demi-humans, the road traders and the
 misbegotten are each told to their own: fourteen `inside` texts, saying no more than their texts. The ties kept
@@ -1265,4 +1270,4 @@ Alexander's `within` and Boc's `kin` said the same and are retired. The pick's g
 prompt moves.
 
 **Next:** the lake's six and the rot country's two when their profiles are drafted; a fight's bosses in the pick
-once the engine's ids are bound; the stage segments with S14.1.c; a leaner unlock golden.
+once the engine's ids are bound; the stage segments with S14.1.c.

@@ -83,7 +83,8 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    phrase (`to rest`, `site of grace`).
 5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state: the
    character's own file, `tests/knowledge/golden/unlock/<npc>.txt` (`golden update --unlock` writes it, and lists
-   it in the index beside the folder).
+   it in the index beside the folder). Its first section is the state at which the character holds the fewest
+   lines, in full; each other state lists what it opens (`+`) and shuts (`-`) against that one.
    **A new entry reaches every character of its audience** (§4.3), so read each golden that moves, not one file's.
    A part answers to its entry's topics as well as its own, so give a side line topics of its own, or a line the
    talk did not ask for comes beside the one it did (K2: the lesser trees answered "the great tree"). Run
