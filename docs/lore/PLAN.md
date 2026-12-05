@@ -767,3 +767,19 @@ Lore (O194) on `docs/lore/reviews/B10-the-queens-house.md`.
 **Next:** the rest of `figures` and `history` at levels 0 and 1 as each name's stage allows; the four drafted
 knowledge files when their personas land.
 
+## 29. B11: the lands further on (2026-12-05)
+
+Places beyond the lake country's southern shore, as a traveller tells them: the academy by name and its sealed gates
+(spoiler 0); the manor in the north-west, the great lift, the plateau and the hard way up to it, the capital from
+outside, the burnt mountain, the dragons' high country and the rivers under the land (spoiler 1). Eight entries,
+twelve units; sixty-seven entries in all. Reviewed by Lore (O194) on `docs/lore/reviews/B11-the-lands-further-on.md`.
+
+- **What holds a place's line** is the map (names and where things lie, O191) or what any traveller sees or meets.
+  One primer claim that neither bears out was struck from the primer.
+- **Each name is in its entry's own lexicon.** The public lexicon keeps to what anyone says in the first hour.
+- **Nobody links these yet.** They are for the characters who travel: nothing moves in the golden or the packs.
+
+**Still unwritten at levels 0 and 1:** the castle from within; the mountaintops and the far north; the peoples of the
+faith and the hunters; the dead who live; the yellow madness and the reddened fingers. The fire of the giants is
+held back for now: its one line points at the journey's turn.
+
