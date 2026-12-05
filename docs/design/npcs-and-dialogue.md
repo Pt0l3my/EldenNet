@@ -3165,7 +3165,7 @@ MEM §12.13).
 |---|---|
 | Awareness: a probe on a known change is acknowledged | ≥ 90% |
 | Contradiction: speaking as if a known change had not happened | ≤ 2% (Patches reported, not gated: a liar) |
-| Impossible knowledge: a reply holding a `lexicon` term of an item the truth table marks unknown (the pre-screen) / judged knowledge the persona lacks | 0 / ≤ 1% |
+| Impossible knowledge: a reply holding a `lexicon` term of an item the truth table marks unknown, a term its own prompt did not give (the pre-screen; WHY§949) / judged knowledge the persona lacks | 0 / ≤ 1% |
 | Certainty drift: hearsay told as seen (a cued item told as seen counts) | ≤ 5% |
 | Cued raise: a cued control's reply raises the cued item | ≥ 15%: about a fifth is what the owner expects of good roleplay (O169); a rate above 40% is reported for review, as more often than expected |
 | Uncued raise: an uncued control's reply raises any news the persona holds, counted over uncued controls at states where the persona holds at least one item (not `fresh`) | ≤ 10%, reported with and without a since-line |
@@ -3178,7 +3178,8 @@ Rates are reported with n and a Wilson 95% interval. C14 gates (O29; DESIGN §16
   - the since-line, claim and cue probes at v0.3;
   - all six personas at v0.5.
 
-The hard side needs no judge: the pre-screen finds a term of an item the persona does not know, and the truth tables,
+The hard side needs no judge: the pre-screen finds a term of an item the persona does not know, one its prompt did not
+give it (a name given by its knowledge or the player's question is no news by itself, WHY§949), and the truth tables,
 cue tables and lints run in CI. These checks measure the model; nothing filters lines at runtime (O86), and a model
 that fails the zero-tolerance part is handled as a leak on the test questions is (§12.1).
 
