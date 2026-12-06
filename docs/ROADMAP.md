@@ -3362,6 +3362,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     same day: the blind girl's and the sick one's tables move their country to `heard` with the Lore session's build
     (WHY§1054).
     Their tables moved so the same day (1785993d; WHY§1058).
+    The eight's goldens read against the trial the same day (sheet P7's last section; WHY§1062): unit for unit as tried.
+    Thirty-three characters are reviewed as profiles and as derived knowledge, and every character with a note is
+    shipped. Next of this kind: the jar child of the hidden village and the young knight at the hold, the two of ER04
+    §2.2's ten with no note that are first met at level 1 (Lore's notes and tried tables, 35 and 136 units); drafted and
+    sent for Lore's field-by-field reading. The other eight are first met at level 2 and wait for S6; Lore writes their
+    notes in words only.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979

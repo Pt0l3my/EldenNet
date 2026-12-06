@@ -1084,6 +1084,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1059 | 2026-12-06 | Block 7 at 1,000 tokens for now; the target and the hard cap rose by the same 720 | DECIDED | `#lore` `#prompt` `#0010` |
 | 1060 | 2026-12-06 | With room, the pick's lines cost little: block 7 at most 503 tokens over 86 pilot prompts | FACT | `#lore` `#prompt` `#measure` |
 | 1061 | 2026-12-06 | A test tuned to a cap's boundary moves with the cap by the same number of tokens | METHOD | `#lore` `#tests` |
+| 1062 | 2026-12-06 | A table tried in a scratch layer before its profile exists predicts the landed golden unit for unit | FACT | `#lore` `#tests` `#0009` |
 
 ## Entries
 
@@ -14925,3 +14926,14 @@ WHY§883, WHY§885, S11.2.de
   target and hard cap where they crossed the old ones (their sizes 4,600 to 5,725, 6,000 to 7,200 and 4,050 to 5,175),
   so each still tests the same boundary; block 7's own case holds two lines of about 352 tokens under 1,000. A test
   is moved with its cap, not rewritten.
+
+### 1062. A table tried in a scratch layer before its profile exists predicts the landed golden unit for unit
+`2026-12-06` · FACT · `#lore` `#tests` `#0009` · refs: S14.1.b, sheet P7, WHY§1052, WHY§1058
+- Lore's draft 22. The eight's unlock goldens hold exactly the units their trial tables gave, at the same certainty,
+  counted as distinct units (an entry's part, a version once) over the ten states: iji 162, thops 161, miriel 112,
+  hyetta 140, rya 138, boggart 135, gowry 168, millicent 115 after O203. The only certainty that differs is where a
+  news version has its own (fact, then the news as rumour), as in the shipped twenty-five. No table fault.
+- The Engine's lower counts (156 for the smith, and so on) came from a rougher count of its own. Lore's measure
+  stands: every row of every state's section, `+` rows included, with `#base` added where an id has no part.
+- So the trial method holds: a table tried before its profile is drafted is what lands. The jar child's and the
+  knight's tables were tried the same way (35 and 136 units), and their drafts' explain counts agree.
