@@ -297,7 +297,9 @@
 #   twelfth round the event flags' nine fields (the reader went through all of them to five flags, four of which the
 #   owner had just set, and the round's own walk of the tree agreed on all five); from the seventeenth the fields
 #   named above; from the nineteenth a character's handle, npc_param_id, model, entity_id, team and on_screen; from
-#   the twentieth the position and its part, chr_type and block_id. Waiting: dead (confirmed in all but name for the
+#   the twentieth the position and its part, chr_type and block_id; from the twenty-eighth menus.subtitle_talk
+#   (Engine's ruling of 2026-12-06; the summons stay leads until a round carries a second reading of them in
+#   the same run as the reader's). Waiting: dead (confirmed in all but name for the
 #   world's characters; it does not mark the main player's death, which is to be read otherwise), player_set, the
 #   clock's fields and the play time (the reader read them in the twentieth round: a minute stepping on in 71 frames
 #   and standing in 110 with no jump, the time risen in 180 of 186 and never fallen; the watch's own word on them was
@@ -571,7 +573,7 @@ open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed", bits 
 # LEADS (the twenty-seventh round; Engine's names, WHY§1005): the state of the subtitle of a talk's line, and of
 # an event's line outside a talk. Each read nothing before its first use, 3 while its subtitle was shown, and 1
 # after.
-subtitle_talk = { off = 0x92, ty = "u8", group = "ui" }
+subtitle_talk = { off = 0x92, ty = "u8", group = "ui", status = "confirmed" }
 subtitle_event = { off = 0x93, ty = "u8", group = "ui" }
 
 [class.camera]
