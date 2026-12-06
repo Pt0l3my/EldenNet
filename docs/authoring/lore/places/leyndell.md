@@ -49,3 +49,16 @@ map names them (O191).
 - **Leaves out:** why (what was loosed); who stands in the ash.
 - **Test questions:** what happened to the capital; whether its people live.
 - **Lexicon:** none new.
+
+### walls: the capital in the Shattering (B19)
+- **Held to be so:**
+  - [W s2, wiki/D §1 Morgott and Mohg] The demigods came against the capital twice (the wiki's first and second
+    defences); its inner wall has never been breached.
+- **Who would know it, and from when:** The capital as fact; the plateau, soldiers, warriors, nobles, the learned and
+  the guided as hearsay; once the journey is well on. Narrower than the capital's own entry: a siege's history is
+  not every wayfarer's. The part is `capital#walls`.
+- **Versions:** none; told as past and of the Shattering, so that it holds when the city lies in ash.
+- **Leaves out:** who came against it by name, and who threw them back (the unseen king's deeds under his other name,
+  level 3).
+- **Test questions:** who besieged it; whether it ever fell.
+- **Lexicon:** none new.

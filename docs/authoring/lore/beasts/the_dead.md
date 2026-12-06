@@ -17,3 +17,15 @@ For `knowledge/lore/beasts/the_dead.toml` (B6). Rests on the primer's `powers.de
   whom they revere; the riders of the night roads, who are not of the dead (a later entry).
 - **Test questions:** why the dead rise; who leads those who live in death; what deathroot is.
 - **Lexicon:** none.
+
+### boatmen: the boatmen of bone (B20)
+- **Held to be so:**
+  - [W? s1, wiki/E, those who live in death: one result] Skeletal boatmen carry Deathroot, the mark of their sway over
+    the dead, and call up skeletons. "Always" rests on one result, so the line has it as what is said.
+  - [GK s1] They are met adrift on shallow water.
+- **Who would know it, and from when:** Those who know the dead as fact, travellers as hearsay, once the journey is
+  under way. The part is `risen#boatmen`.
+- **Versions:** none; told as what has been seen, since each boatman can be put down for good.
+- **Leaves out:** their name in the game; where each is met.
+- **Test questions:** what they want; how to be rid of one.
+- **Lexicon:** Deathroot.

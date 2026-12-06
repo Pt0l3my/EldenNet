@@ -14,3 +14,28 @@ wiki check of 2026-12-06 (`primer/wiki/`).
   of it.
 - **Test questions:** what Deathroot is from; what to do with it.
 - **Lexicon:** Deathroot.
+
+### spread: how Deathroot travels (B20)
+- **Held to be so:**
+  - [W s2, wiki/D §2; wiki/E, those who live in death: two agree] It spread across the land through the great tree's
+    roots, and where it came the dead followed.
+- **Who would know it, and from when:** The entry's audience, once the journey is well on. The part is
+  `deathroot#spread`.
+- **Versions:** none; told as what has happened. The line says "great roots" and names no tree: which tree is the
+  step towards the level-3 source.
+- **Leaves out:** what it spreads from (level 3: the dead prince's body).
+- **Test questions:** where it comes from; how to stop it.
+- **Lexicon:** none new (Erdtree is public).
+
+### sealed: Death taken out of the Ring, and a piece stolen (B20)
+- **Held to be so:**
+  - [W s2, wiki/D §2 steps 1, 3 to 5 and "common knowledge"] The queen took Death out of the Ring and gave it to be
+    guarded. A piece was stolen, and the assassins' knives carried it on the Night.
+- **Who would know it, and from when:** The sealing: those who know the dead as fact, the learned as hearsay. The
+  theft: hearsay to both, since what the knives carried is still being dug out by one who studies it. Once the
+  journey is well on. The entry is `powers.death.sealed`, its part `#stolen`.
+- **Versions:** none; both are told as past.
+- **Leaves out:** who guarded it and what he is to her (level 3, a held-back name); who stole it (level 3); why the
+  queen sealed it; what the sealing did to another people's flame; that loosing it is what the end needs.
+- **Test questions:** who guards Death; who stole it.
+- **Lexicon:** Marika; Death (the sealed thing, as a name); Godwyn.

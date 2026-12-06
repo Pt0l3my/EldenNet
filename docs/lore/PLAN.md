@@ -1422,3 +1422,51 @@ texts for the made folk and the Manor's guests; the stage tracks' knowledge at l
 **Waiting on other parts:** the Engine session, for the eight profiles (then Lore writes the tables in and reads
 the goldens), for aliases of places reached and quest steps, and for the stage tracks (S14.1.c). At alpha testing:
 the flags (S6), the bosses' rows and the site within a region (S2).
+
+## 59. The leftover searches, and B19: the queen's children (2026-12-06)
+
+**The leftover searches.** A second message from the owner the same day allowed the searches the first run could
+not make: sixty, in `primer/wiki/E-leftovers.md`. It closes the wiki check's seventh lore subject (the peoples told
+late) and seventeen single points. Carried into the primer as dated lines: eight characters' roads in
+`questlines.md`, and a second "Wiki check" section in `peoples.md`. Three things a writer must know:
+
+- which class cuts an Omen child's horns is **not settled** (the wiki's page and our older claim disagree, and the
+  item that would settle it could not be read): no class word is written until the game shows it. The shipped line
+  names no class and stands;
+- the made folk's village fell to the Hold's master's people (level 3): the shipped line on its fate names no one,
+  and stands;
+- the capital turns to ash at the black blade's fall, and stays as it was between the forge and then (two results
+  agree): B18's lines already read it so.
+
+Still unsure after both runs, and listed in the file: what demi-humans and living jars are held to be; whether the
+misbegotten were promised the far tree; the festival's lesser triggers; whether two of the Hold's people can be
+killed.
+
+**B19.** One entry and eleven parts on the queen's children and their wars (sheet `B19-the-queens-children`), a
+hundred and five entries now. Reviewed by Lore and read by a second reader, who returned points on ten of twelve
+units; all weighed, the texts changed. Two things of method beyond B18's:
+
+- a line can be safe alone and unsafe beside another: the royal omens' line, read with the line on a king no one
+  sees, would let a level-3 reveal be guessed, so it waits for that king's fall;
+- a new entry can reach a character whose own road it would spoil: the sick girl of the rot country is kept from
+  the swordswoman's entry by ties behind `false` in her table, as she already is from the battle's. Each new
+  figure's entry is read against the characters tied to that figure before it lands.
+
+**Next, with nothing to wait for:** B20, the Night and what came of it (the stolen death, those who live in death,
+the walking tombs); then the outer powers, the late regions and the peoples told late, now that E holds them; the
+stage tracks' knowledge at level 2 and more in `tracks.md`.
+
+## 60. B20: the Night and what came of it (2026-12-06)
+
+One entry and five parts (sheet `B20-the-night-and-after`): who killed the first of the dead, the boatmen of bone,
+how Deathroot travels, Death sealed and a piece stolen, what the walking tombs carry. A hundred and six entries.
+Reviewed by Lore and read by a second reader (points on five of six, all weighed, the texts changed).
+
+- The first entry whose own level is 2: it has nothing to say below it. The test that held entries to level 1 names
+  the exception.
+- Two claims rest on one search result each and are marked `W?`; their lines are worded as what is said or seen.
+
+Three batches at levels 2 and 3 are now in (B18 to B20): six entries and thirty-two parts.
+
+**Next, with nothing to wait for:** the outer powers and their followers (wiki/D §4); the late regions as places
+(wiki/D §6); the peoples told late (wiki/E); then the stage tracks' knowledge at level 2 and more in `tracks.md`.

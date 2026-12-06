@@ -147,3 +147,32 @@ write from.
 - [W?] Not checked, and owed to a further run: the made folk's two kinds and their village's fall; why the older
   people were cast down; the Omen's horns and their hunters; the giants' war and the trolls' part; the misbegotten;
   the demi-humans; the living jars and their poachers; the old heroes of the snows.
+
+## Wiki check, the leftovers (2026-12-06, later the same day)
+
+The searches the first run could not make (`wiki/E-leftovers.md`). Where this differs from the section above or the
+claims above it, this is the one to write from.
+
+- **Omens.** [W s1] The cutting of the horns kills most of the children, and small memorial dolls are made for the
+  dead. [W? s1] Which class cuts and which hides: the wiki's page has commoners cutting and nobles hiding their
+  horned children; our claim above had it the other way, and the item that would settle it could not be read. Write
+  no class word until it is seen in the game. "Cast out by commoners" was not found. [W s3] The royal-born are
+  neither cut nor shown, but kept under the capital. [W s2] The first of the masked hunters was a perfumer who
+  deadened his own feelings to do the work.
+- **The made folk.** [W s1] Made by people, not born; held to live impure lives, since grace never touched them (the
+  wiki does not put the view in the Order's mouth by name). [W s2] Two kinds: the older look human and lose their
+  legs, and their life with them; the younger are short, grey and frog-headed, and walk. [W s2] They hold the far
+  tree to be their promised land. [W s3] Their village by the lake was wiped out by the Hold's master's people,
+  after the token's half; a masked hunter holds it now. Who made them was not found.
+- **The older people under the earth.** [W s2] Cast below for angering the Greater Will; they made a false night
+  sky and the silver shapes, and wait for a lord of their own, a lord of night. [W s3] The blade that can harm the
+  Fingers is called their treason. [W?] That they bred the pale dragon-soldiers on purpose, and that they are of
+  the queen's own stock, are not stated by the wiki.
+- **The giants' war.** [W s2] The first lord led the queen's host against the fire giants; the trolls turned on
+  their kin and fought for the Erdtree; the knights of the snows were hailed as its heroes. [W s3] One giant was
+  left alive, and when the flame could not be put out the queen herself cursed him to keep it for ever.
+- **Those who live in death.** [W s2] Mostly woken dead who rise again when struck down; the strictest of the Order
+  hunt them. [W s3] They wait for a prince; the skeletal boatmen carry Deathroot; the walking tombs hold demigods
+  who died without a soul's death and were given no burial in the Erdtree.
+- **Not settled:** what demi-humans are held to be; what living jars are for; whether the misbegotten were promised
+  the far tree and who led their revolt; who commands the masked hunters.

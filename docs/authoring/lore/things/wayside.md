@@ -59,3 +59,14 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Leaves out:** what raises the wind; that only one kind of steed rides it; the stones that stop some of them.
 - **Test questions:** how a rider gets up the cliff.
 - **Lexicon:** none.
+
+### within: what the walking tombs carry (B20)
+- **Held to be so:**
+  - [W? s2, wiki/E, those who live in death: one result; GK] They hold demigods who have no soul, given no burial in
+    the Erdtree. Their guards made themselves headless to follow their lords into death.
+- **Who would know it, and from when:** Those who know the dead as fact, the learned as hearsay, once the journey is
+  well on. The part is `walking_tombs#within`.
+- **Versions:** none.
+- **Leaves out:** which demigods; what a Tarnished may do at one (a game mechanic).
+- **Test questions:** who lies inside; why the knights have no heads.
+- **Lexicon:** none new.
