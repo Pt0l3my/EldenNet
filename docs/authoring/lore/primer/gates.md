@@ -43,3 +43,12 @@ of the castle's commander on the mountaintops, which no research of ours holds y
 - Whether the castle's gatekeeper can be passed into the castle itself by any other way: one result says he must
   fall to go on into it; none says otherwise.
 - Whether flag 104 is set at the offer or at the first arrival (105 is labelled as reached). Either serves as a gate.
+
+## Later (2026-12-06): the plateau's gate stays open
+
+Put to the owner as a choice, since the plateau is the place a level-2 line about no one place asks: (a) its gate
+open, as above; (b) an event on one of its avoidable ways, which a player who rode the lift would never see; (c) the
+capital in place of the plateau for such lines. The owner chose (a): "Choice a is fine, let engine know". Relayed to
+the Engine session the same hour, for a dated note under O207.
+
+The same day the owner added the wiki's host to the environment, and its pages can be read directly.
