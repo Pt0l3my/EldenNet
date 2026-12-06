@@ -300,6 +300,27 @@ MemoryFacts moments_at(const std::vector<std::uint64_t>& times, std::string name
   return f;
 }
 
+TEST_CASE("memory pages: a person whose card key would not fit a member of the step family opens no details") {
+  // "journey.step/" and the key within a topic's 64 bytes: journey 1's key "1.p.<persona>" fits for 47 characters.
+  for (const std::size_t size : {std::size_t{47}, std::size_t{48}}) {
+    MemoryFacts f = moments_at({1000});
+    const std::string persona(size, 'k');
+    f.journeys[0].members[0].persona = persona;
+    f.journeys[0].moments[0].persona = persona;
+    const json g = MemoryPages::body("journey.graph/1", &f);
+    REQUIRE(g["chains"].size() == 1);
+    const json* person = nullptr;
+    for (const json& n : g["nodes"]) {
+      if (n["id"] == "p/" + persona) person = &n;
+    }
+    REQUIRE(person != nullptr);
+    CHECK((*person)["chain"] == "c/" + persona);  // still drawn on its chain
+    CHECK(person->contains("detail") == (size == 47));
+    CHECK(g["chains"][0].contains("detail") == (size == 47));
+    if (size == 47) CHECK(("journey.step/" + (*person)["detail"].get<std::string>()).size() == 64);
+  }
+}
+
 std::vector<std::string> ids_of(const json& body) {
   std::vector<std::string> out;
   for (const json& n : body["nodes"]) out.push_back(n["id"].get<std::string>());

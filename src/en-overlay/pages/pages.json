@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 29,
+  "minor": 30,
   "categories": [
     {
       "id": "home",
@@ -1118,13 +1118,14 @@
       "id": "characters.journey",
       "category": "characters",
       "name": "Journey",
-      "description": "The people you have met on this journey and what happened with them, drawn along your play time.",
+      "description": "The people you have met on this journey and what happened with them, each a chain along your play time.",
       "help": {
         "purpose": "See your journey as one picture: the people you met and what happened with them, in the order of play.",
         "steps": [
           "Choose a journey at the top: the current one shows first; an earlier one is read only.",
           "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
-          "Choose a person to see their Status below; a talk, a fight or a fall shows who it was with.",
+          "Each person you met has a row beneath the picture, and so do the great foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
+          "Choose a step to see its details below: who and when, the talks and what was said in them, and what the NPC kept of it.",
           "Open Playthrough for the same people as a list."
         ]
       },
@@ -1150,13 +1151,61 @@
           ]
         },
         {
-          "id": "status",
-          "title": "Status",
+          "id": "step",
+          "title": "The step chosen",
           "blocks": [
             {
               "kind": "component",
               "component": "key_value_list",
-              "topic": "met"
+              "topic": "journey.step",
+              "props": {
+                "field": "card"
+              }
+            }
+          ]
+        },
+        {
+          "id": "talks",
+          "title": "Talks",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "journey.step",
+              "props": {
+                "field": "talks",
+                "empty": "No talk at this step."
+              }
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "title": "What was said",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "journey.step",
+              "props": {
+                "field": "transcript",
+                "empty": "No words at this step."
+              }
+            }
+          ]
+        },
+        {
+          "id": "memories",
+          "title": "What they kept",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "journey.step",
+              "props": {
+                "field": "memories",
+                "empty": "No memory kept from this step."
+              }
             }
           ]
         }
@@ -2069,6 +2118,12 @@
       "family": true
     },
     {
+      "id": "journey.step",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
       "id": "conversations",
       "shape": "state",
       "family": true,
@@ -2238,15 +2293,10 @@
         {
           "id": "with",
           "name": "With"
-        },
-        {
-          "id": "thread",
-          "name": "In order of play",
-          "style": "thread"
         }
       ],
       "time": "Play time",
-      "detail_family": "met",
+      "detail_family": "journey.step",
       "family": "journey.graph_part"
     }
   ]

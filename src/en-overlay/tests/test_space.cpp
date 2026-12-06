@@ -414,13 +414,14 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "ai.pause", "recording.set",
                                           "memory.forget_npc", "memory.forget_journey"}));
-  // The floor's minor, GraceUI 0.2.133's (D264: register_pages refuses a newer one): 1.22's category icons (D277), on
+  // The floor's minor, GraceUI 0.2.135's (D264: register_pages refuses a newer one): 1.30's chains and private detail
+  // family (D368), on 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
   // (D263), 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257),
   // 1.15's header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and
   // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the
   // journey graph (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 29);
+  CHECK(pages["minor"] == 30);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -2813,12 +2814,14 @@ json fixture_topics(const char* state) {
     const std::string member = "payload/" + std::to_string(c.row);
     topics[member] = s.body(member, f);
   }
-  // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title.
+  // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title. The
+  // Journey's step family has a member of each shape: a person's card, a talk, and a step that is no talk.
   for (const char* topic : {"journeys", "nearby", "memory.state", "playthrough/1", "playthrough/2",
                             "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper", "conversations/1",
                             "conversations/2", "conversation/12", "memories/1", "memories/2",
                             "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",
-                            "journey.graph/1", "journey.graph/2"}) {
+                            "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
+                            "journey.step/1.e.105", "journey.step/1.e.103"}) {
     const json b = s.body(topic, f);
     if (!b.empty()) topics[topic] = b;
   }

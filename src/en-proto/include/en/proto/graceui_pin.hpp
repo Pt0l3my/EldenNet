@@ -11,9 +11,10 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.133 (D361 to D365, protocol 1.29), since the journey graph on Characters › Journey (S14.3.b): its
-// parts, its icons and a family topic drawn on a scoped page, which an older registration refuses; its register_pages
-// refuses page data of a newer minor (EldenNet's is its floor's, 29). It holds what the floor held before: 0.2.70's
+// GraceUI 0.2.135 (D368, protocol 1.30), since the Journey's chains (S14.3.c): a graph's chains and their rows, and
+// the steps' details in a private detail family, which an older registration refuses; its register_pages refuses page
+// data of a newer minor (EldenNet's is its floor's, 30). It holds what the floor held before: 0.2.133's journey graph
+// (D361 to D365, protocol 1.29), its parts, its icons and a family topic drawn on a scoped page; 0.2.70's
 // rail icons (D277, protocol 1.22; the owner's O149), which an older registration refuses; 0.2.67's memory pages
 // (D274, protocol 1.21): History › Memories' Forget, whose second press counts only after 1 s (`confirm_after_ms`,
 // PAGES §4.6.5), and the conversations' and journals' topics marked
@@ -69,13 +70,18 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // 1.29), for Characters › Journey (S14.3.b), the floor moving to it; at 0.2.134 (main 6516e16) for a long journey's
 // parts reaching a tab without a burst past its send queue, the game's graph drawn to its end within its share of
 // vertices, links faint at rest and the focus kept by a node's id (D366, D367, no protocol change), which needs nothing
-// of EldenNet's, so the floor does not move for it; GraceUI's desktop of windows (0.2.129, G46, ABI
-// 1.16) EldenNet does not take, so the headers stay 0.2.126's and it connects at ABI 1.15. What came after 0.2.22
+// of EldenNet's, so the floor does not move for it; at 0.2.135 (main 3627b83) for a graph's chains, their rows and a
+// private detail family (D368, protocol 1.30), the Journey as one chain a person met and one of the foes felled, each
+// step opening its details in the private step family (S14.3.c, WHY§1126), which an older GraceUI refuses as page
+// data of a newer minor (D264), the floor moving to it; and at 0.2.136 (main 1d1c1be) for the pictures' capture (ABI
+// 1.17), which EldenNet takes with its headers in a later step, behind has_cap("pictures"), so the floor does not move
+// for it; GraceUI's desktop of windows (0.2.129, G46, ABI 1.16) EldenNet does not take, so the headers stay 0.2.126's
+// and it connects at ABI 1.15. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 133};
-inline constexpr std::string_view kCommit = "6516e16";  // GraceUI's main (D169 to D367), GraceUI 0.2.134
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 135};
+inline constexpr std::string_view kCommit = "1d1c1be";  // GraceUI's main (D169 to D369), GraceUI 0.2.136
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

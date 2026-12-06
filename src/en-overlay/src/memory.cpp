@@ -80,6 +80,9 @@ std::string person_step(std::uint16_t journey, const std::string& persona) {
 std::string moment_step(std::uint16_t journey, std::uint64_t id) {
   return std::to_string(journey) + ".e." + std::to_string(id);
 }
+// Whether a key names a member of the step family a view can ask for: "journey.step/<key>" within a topic's 64 bytes.
+// A persona's id may be 62 long, so a person's card key may not fit; that person then opens no details.
+bool step_fits(const std::string& key) { return kJourneyStepFamily.size() + 1 + key.size() <= 64; }
 
 std::string chain_of(const MomentFacts& m) {
   return m.kind == MomentFacts::Kind::Felled ? std::string("c/foes") : "c/" + m.persona;
@@ -94,11 +97,15 @@ std::optional<GraphPlan> plan_of(const JourneyFacts& j) {
     g.met.emplace(m.persona, &m);
     const std::string name = cut(m.name.empty() ? "Someone you know" : m.name, 64);
     const std::uint64_t t = m.first_met_pt.value_or(0) / 1000;
-    g.people.push_back(json{{"id", "p/" + m.persona}, {"kind", "person"}, {"label", name}, {"t", t},
-                            {"chain", "c/" + m.persona}, {"detail", person_step(j.journey, m.persona)},
-                            {"tip", "Met " + times(m.met)}});
-    chains.emplace_back(t, json{{"id", "c/" + m.persona}, {"kind", "person"}, {"title", name},
-                                {"detail", person_step(j.journey, m.persona)}});
+    json person{{"id", "p/" + m.persona}, {"kind", "person"}, {"label", name}, {"t", t},
+                {"chain", "c/" + m.persona}, {"tip", "Met " + times(m.met)}};
+    json chain{{"id", "c/" + m.persona}, {"kind", "person"}, {"title", name}};
+    if (const std::string card = person_step(j.journey, m.persona); step_fits(card)) {
+      person["detail"] = card;
+      chain["detail"] = card;
+    }
+    g.people.push_back(std::move(person));
+    chains.emplace_back(t, std::move(chain));
   }
   if (g.met.empty()) return std::nullopt;  // nobody met: nothing drawn (absence is silent)
   for (const MomentFacts& m : j.moments) {

@@ -147,7 +147,7 @@ fill    ground.well  1471,  10  140x35   r3
 text    ink.body     1486,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  139x45   clip1 glyphs 7 "Journey"
-text    ink.mute      340, 136  810x25   clip1 glyphs 79 "The people you have met on this journey and what happened with them, drawn along your play time."
+text    ink.mute      340, 136  869x25   clip1 glyphs 84 "The people you have met on this journey and what happened with them, each a chain along your play time."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x70   r5 clip1
@@ -179,4 +179,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
-# 180 items, 5892 vertices, 18678 indices, 4 commands; check_draw_list: passes
+# 180 items, 5912 vertices, 18708 indices, 4 commands; check_draw_list: passes

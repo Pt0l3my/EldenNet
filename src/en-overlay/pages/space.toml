@@ -256,6 +256,16 @@ id = "journey.graph_part"
 shape = "state"
 family = true
 
+# A step's details (S14.3.c; WHY§1126; GraceUI D368, protocol 1.30), the graph's detail family: a person's card, keyed
+# "<journey>.p.<persona>", and a step's card, its talks, the words said in them and the memories kept from them, keyed
+# "<journey>.e.<moment>" (private: the Tarnished's and the NPCs' words and the memory job's, PV4, GraceUI D274). A
+# member holds only the fields it has; a block with no field to draw stays silent or says its neutral `empty` (SP5).
+[[topic]]
+id = "journey.step"
+shape = "state"
+family = true
+private = true
+
 [[topic]]
 id = "conversations"
 shape = "state"
@@ -353,11 +363,14 @@ id = "workshop.kinds"
 shape = "state"
 pc_only = true
 
-# ---- The journey graph (S14.3.b; O210; PAGES §4.6.4; WHY§1117, §1118; GraceUI D361 to D365, protocol 1.29), drawn
-# in 3D in both views on Characters › Journey: the people met and the moments with them, along play time. Its kinds,
-# the first nearest the axis: the moments, then the people. Places, stories and the foes' names wait for the game's
-# text and the authored story lines (S14.3.a), and a kind with nothing behind it is not declared. A person opens their
-# Status card (`met`); a long journey's closed stretches come as parts (`journey.graph_part`).
+# ---- The journey graph (S14.3.b, S14.3.c; O210, O212; PAGES §4.6.4; WHY§1117, §1118, §1126; GraceUI D361 to D365,
+# D368, protocol 1.30), drawn in 3D in both views on Characters › Journey: one chain for each person met, their steps
+# along play time, and one of the great foes felled, each with its row below the view (the chains are in the body,
+# D368). Its kinds, the first nearest the axis: the moments, then the people. Places, stories and the foes' names wait
+# for the game's text and the authored story lines (S14.3.a), and a kind with nothing behind it is not declared. A
+# chain's order is its strand, so no thread link is sent; `with` joins a fight beside someone to the foe it felled. A
+# step or a person opens its details from the private step family (`journey.step`); a long journey's closed stretches
+# come as parts (`journey.graph_part`).
 [[graph]]
 id = "journey"
 name = "Your journey"
@@ -370,10 +383,9 @@ kinds = [
 ]
 links = [
   { id = "with", name = "With" },
-  { id = "thread", name = "In order of play", style = "thread" },
 ]
 time = "Play time"
-detail_family = "met"
+detail_family = "journey.step"
 family = "journey.graph_part"
 
 # ---- The rail (PAGES §4.2.1), in its order. Settings, Docs and Content packs are its foot (protocol 1.10, GraceUI
@@ -1263,14 +1275,16 @@ blocks = [{ kind = "document", topic = "payload" }]
 # ships in 0.2 here, with the editor, at the owner's wish to edit profiles now. The Allowances and Reactions tabs wait
 # for the allowances (NPC §1.4), and Met and Nearby for the sightings store (MEM §8.7): absent until then (SP5).
 
-# ---- Characters › Journey (PAGES §4.6.4; S14.3.b; O210; WHY§1117, §1118), scoped by the Journey: the journey graph,
-# and below it the chosen person's Status card, unshown until a person is chosen (GraceUI D361). A page of its own
-# because Playthrough's sections are its chosen row's detail (D215); Playthrough is the list, one switch away.
+# ---- Characters › Journey (PAGES §4.6.4; S14.3.b, S14.3.c; O210, O212, O213; WHY§1117, §1118, §1126), scoped by the
+# Journey: the journey graph with its chains' rows, and below it the chosen step's details from the private step family,
+# unshown until a step is chosen (GraceUI D361, D368): its card (who, when, what of note, or a person's Status), its
+# talks, the words said in them and the memories kept from them. A page of its own because Playthrough's sections are
+# its chosen row's detail (D215); Playthrough is the list, one switch away.
 [[page]]
 id = "characters.journey"
 category = "characters"
 name = "Journey"
-description = "The people you have met on this journey and what happened with them, drawn along your play time."
+description = "The people you have met on this journey and what happened with them, each a chain along your play time."
 increment = "0.3"
 scoped = true
 live = true
@@ -1279,7 +1293,8 @@ help.purpose = "See your journey as one picture: the people you met and what hap
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
   "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
-  "Choose a person to see their Status below; a talk, a fight or a fall shows who it was with.",
+  "Each person you met has a row beneath the picture, and so do the great foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
+  "Choose a step to see its details below: who and when, the talks and what was said in them, and what the NPC kept of it.",
   "Open Playthrough for the same people as a list.",
 ]
 
@@ -1289,9 +1304,24 @@ title = "Your journey"
 blocks = [{ kind = "component", component = "graph", topic = "journey.graph", props = { graph = "journey" } }]
 
 [[page.sections]]
-id = "status"
-title = "Status"
-blocks = [{ kind = "component", component = "key_value_list", topic = "met" }]
+id = "step"
+title = "The step chosen"
+blocks = [{ kind = "component", component = "key_value_list", topic = "journey.step", props = { field = "card" } }]
+
+[[page.sections]]
+id = "talks"
+title = "Talks"
+blocks = [{ kind = "component", component = "table", topic = "journey.step", props = { field = "talks", empty = "No talk at this step." } }]
+
+[[page.sections]]
+id = "words"
+title = "What was said"
+blocks = [{ kind = "component", component = "table", topic = "journey.step", props = { field = "transcript", empty = "No words at this step." } }]
+
+[[page.sections]]
+id = "memories"
+title = "What they kept"
+blocks = [{ kind = "component", component = "table", topic = "journey.step", props = { field = "memories", empty = "No memory kept from this step." } }]
 
 # ---- Characters › Playthrough (PAGES §4.6.4; S12.2.a), scoped by the Journey: the people met on the journey in view,
 # each by the name the game shows, their status from what the Tarnished perceived alone (SP7), and when last met; the
