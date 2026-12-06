@@ -98,6 +98,25 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-ninth round** (package 0.1.0-lodestar.39, plan 11 "the tape", report schema 30, engine
+   3530a98 on Engine's 06dc8145; the record's "What was changed for the twenty-ninth round"; O211, WHY§1105,
+   WHY§1106): the owner's words of 2026-12-06 set the level ("read or write without limits", "5x higher",
+   "values too"); read-only towards the game stands, and the values stay in the report and the tape, between
+   the owner's PC and the scratch folder. Plan 10's whole round again with the tasks' words mended, and beside
+   it the tape (`TapeSeek`, `probe\lodestar-tape.bin`, 512 MiB at most): capture only, every comparison made
+   offline afterwards. From the save's loading: the menus' object, four leads found offline in the executable
+   (`talk_world`, `sound_world`, `sound`, `lips`; statics 1016 to 1019, status lead), the summon stretch, the
+   player and its parts and every static the round saw, pointers followed. The reader asks first (WHY§370), so
+   the tape paces itself by the measured cost of a reading: the core roots at every look, the rest in turn in
+   two rings, and each look lists what it read. Every copy is cleaned of text, the character's name and the
+   account id before it is compared or written; the first 30 seconds are held in memory and begun again if the
+   account id is met. **When the upload comes**: run `python3 -I tools/tape/tape.py check` on the tape before
+   anything else reads it; look at `account_look` and `accounts_late` in the report; then the offline work, in
+   scratch only: which fields move with a talk and with its subtitle off, who is spoken to (the near ids are
+   on the tape), where a line lies (the runs' places and lengths), and the spirits' second reading by a
+   decoder written apart from the reader that finds them by the near characters' handles and addresses and
+   not by the layout's offsets (Engine's K27: agreement at every look with a spirit, a summon and a dismissal
+   seen). Nothing of the tape goes into a file of ours or a message: places, counts and our labels only.
    **The twenty-eighth round, reviewed** (2026-12-06; the record's "The twenty-eighth round in game"): fifteen
    marks of fifteen, 404 s, no fault. The spirits are read by the reader through the layout (251 looks of 252,
    none refused): two of type 5 in the first two slots and `summon_count` 3 in exactly the looks with them
