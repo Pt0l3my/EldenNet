@@ -208,6 +208,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
@@ -253,6 +255,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
@@ -293,6 +297,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
@@ -331,6 +337,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
@@ -376,6 +384,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
@@ -416,6 +426,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
@@ -463,6 +475,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters

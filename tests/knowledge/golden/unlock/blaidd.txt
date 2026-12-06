@@ -419,6 +419,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -502,6 +504,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -562,6 +566,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -645,6 +651,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -705,6 +713,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -788,6 +798,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -846,6 +858,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -924,6 +938,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -978,6 +994,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -1063,6 +1081,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1123,6 +1143,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -1201,6 +1223,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1257,6 +1281,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -1342,6 +1368,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1402,6 +1430,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -1573,6 +1603,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner

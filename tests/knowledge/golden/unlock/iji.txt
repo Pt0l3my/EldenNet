@@ -304,6 +304,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic fact s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
@@ -379,6 +382,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -459,6 +464,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic fact s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -549,6 +557,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power the blood-sworn have over blood comes of the Formless Mother, a god who favours those who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -564,6 +574,16 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Long before the Shattering an ancient dragon fell on Leyndell, and it is told that only then were its walls ever
+    broken.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give each a shadow to serve them.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -571,6 +591,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a blind swordsman sealed it away long ago.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -647,6 +669,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic fact s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -737,6 +762,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power the blood-sworn have over blood comes of the Formless Mother, a god who favours those who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -752,6 +779,16 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Long before the Shattering an ancient dragon fell on Leyndell, and it is told that only then were its walls ever
+    broken.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give each a shadow to serve them.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -759,6 +796,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a blind swordsman sealed it away long ago.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -832,6 +871,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic fact s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -911,6 +953,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power the blood-sworn have over blood comes of the Formless Mother, a god who favours those who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -926,6 +970,10 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give each a shadow to serve them.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -933,6 +981,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a blind swordsman sealed it away long ago.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1006,6 +1056,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic fact s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
@@ -1083,6 +1136,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power the blood-sworn have over blood comes of the Formless Mother, a god who favours those who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -1098,6 +1153,10 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give each a shadow to serve them.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1105,6 +1164,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a blind swordsman sealed it away long ago.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1183,6 +1244,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -1273,6 +1337,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power the blood-sworn have over blood comes of the Formless Mother, a god who favours those who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -1288,6 +1354,18 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Long before the Shattering an ancient dragon fell on Leyndell, and it is told that only then were its walls ever
+    broken.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s3 text lore.powers.dragons.ancient#lord
+    Before the Erdtree the ancient dragons had a lord of their own, who was Elden Lord in his age.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give each a shadow to serve them.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1295,6 +1373,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a blind swordsman sealed it away long ago.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1371,6 +1451,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic fact s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
@@ -1451,6 +1534,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power the blood-sworn have over blood comes of the Formless Mother, a god who favours those who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -1466,6 +1551,16 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Long before the Shattering an ancient dragon fell on Leyndell, and it is told that only then were its walls ever
+    broken.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give each a shadow to serve them.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1473,6 +1568,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a blind swordsman sealed it away long ago.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1551,6 +1648,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -1641,6 +1741,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power the blood-sworn have over blood comes of the Formless Mother, a god who favours those who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -1656,6 +1758,16 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Long before the Shattering an ancient dragon fell on Leyndell, and it is told that only then were its walls ever
+    broken.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give each a shadow to serve them.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1663,6 +1775,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a blind swordsman sealed it away long ago.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1779,6 +1893,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic fact s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and
+    that each thing follows from another.
 + known topic fact s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
@@ -1856,6 +1973,8 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and wielded red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.

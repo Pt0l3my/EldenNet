@@ -32,3 +32,13 @@ text    = "The Golden Order is the faith and law of the Erdtree, and ruled the w
   spoiler = 1
   topics  = ["hunter of the dead", "order's hunters", "stain"]
   text    = "Hunters of the Golden Order go after those who live in death, whom it holds to be a stain."
+
+  # B21: the strict school, as the learned know it and the faithful have heard, once the journey is under way. Level 1:
+  # who founded it and what its purest thinker concluded are not here.
+  [[entry.part]]
+  id      = "school"
+  audience = ["kind:learned", "kind:faithful~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["strict school", "fundamentalism", "two laws of the order"]
+  text    = "A strict school of the Golden Order reasons the faith out from two laws: that all things draw back towards one, and that each thing follows from another."

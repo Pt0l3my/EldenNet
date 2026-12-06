@@ -18,3 +18,49 @@ content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
 text    = "At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of its power."
+
+# B21: the ancient dragons, as the learned and those who fight have heard of them, once the journey is under way.
+# Level 1; what the capital took from them is level 2 and opens with the capital reached, and their lord is level 3.
+[[entry]]
+id      = "lore.powers.dragons.ancient"
+audience = ["kind:learned~rumour", "kind:warrior~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["ancient dragon", "red lightning", "stone scales"]
+see     = ["lore.beasts.dragons.dragons", "lore.figures.golden_lineage.godwyn"]
+src     = ["lore-note:powers.dragons.ancient"]
+content = "base"
+drafted = "assisted"
+review  = "B21-the-outer-powers"
+text    = "The ancient dragons were scaled in stone and wielded red lightning."
+
+  # The capital's own history (O207: two Great Runes and the capital reached). Level 2.
+  [[entry.part]]
+  id      = "war"
+  audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
+  when    = ["runes >= 2 && reached('leyndell')"]
+  spoiler = 2
+  topics  = ["war with the dragons", "dragon fell on the capital", "walls broken"]
+  lexicon = ["Leyndell"]
+  text    = "Long before the Shattering an ancient dragon fell on Leyndell, and it is told that only then were its walls ever broken."
+
+  # The capital's own history (O207: two Great Runes and the capital reached). Level 2: it names no dragon and no
+  # knight.
+  [[entry.part]]
+  id      = "cult"
+  audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
+  when    = ["runes >= 2 && reached('leyndell')"]
+  spoiler = 2
+  topics  = ["dragon cult", "knights' lightning", "dragon priestess"]
+  text    = "After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human shape taught them as a priestess."
+
+  # Level 3 (O207: the capital's king fallen and the dragons' city reached). Where he is and what he waits for are not
+  # here.
+  [[entry.part]]
+  id      = "lord"
+  audience = ["kind:learned~rumour"]
+  when    = ["flag('boss.morgott') && reached('farum_azula')"]
+  spoiler = 3
+  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons"]
+  lexicon = ["Lord"]
+  text    = "Before the Erdtree the ancient dragons had a lord of their own, who was Elden Lord in his age."
