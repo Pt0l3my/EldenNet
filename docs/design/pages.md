@@ -576,6 +576,13 @@ named boss (EldenNet O43, as updated; D67).
     when opened. A quest step quotes the NPC's own subtitles for it, read at run time from the player's install, once
     each, only after the player met the NPC while that step was active; the text is never stored, logged, searched
     or reported.
+  - **Steps** (2026-12-06, O213, WHY§1122; amends Chains above): a step shows its picture and its title, in the view
+    and in its row; a click opens its details (a talk's conversation and the memories the NPC kept from it, a folded
+    run's talks, a quest step's line for the player and its quoted subtitles). A picture is captured in game when
+    its step or event happens, on by default with a setting and a size limit per journey; in game the page's
+    thumbnails upload in one batch when it opens. Captures, conversations and memories stay on this PC, private as
+    the conversations' topics, never in a log, report or bug report, and are deleted with the journey. A quest
+    step's text is its line for the player, written as seen; the stage's `self` line is never shown.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole

@@ -1144,6 +1144,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1119 | 2026-12-06 | The journey graph is read from the store only once a view watches it, then with the five-second refresh | METHOD | `#pages` `#store` `#perf` |
 | 1120 | 2026-12-06 | A long journey's graph comes in parts by ten-hour stretch and run of 500 moments, the newest run in the topic | METHOD | `#pages` `#graceui` `#perf` |
 | 1121 | 2026-12-06 | The journey graph becomes detached chains with rows of steps (O212): what the data and GraceUI each change | DECIDED | `#pages` `#graceui` `#spoilers` |
+| 1122 | 2026-12-06 | The journey's steps: a captured picture and a title, details on a click, the quoted subtitles bounded (O213) | DECIDED | `#pages` `#graceui` `#privacy` `#spoilers` |
 
 ## Entries
 
@@ -15709,3 +15710,30 @@ PAGES§4.6.4
 - The quoted subtitles wait for two things: our authored stage lines in the chains (S14.1), and a map of each step's
   lines by id, read at run time from the player's install (S14.3.a's seam). They show only after the player met the NPC
   while that step was active, which is the stage-seen rule of SP1 applied to every meeting, not only the last.
+
+### 1122. The journey's steps: a captured picture and a title, details on a click, the quoted subtitles bounded (O213)
+`2026-12-06` · DECIDED · `#pages` `#graceui` `#privacy` `#spoilers` · refs: O213, O212, O211, WHY§1121, PAGES§4.6.4
+- O213 narrows O212's rows: a step shows only its picture and its title, in the view and in its row. Its details open
+  on a click: a talk's conversation and the memories the NPC kept from it, a folded run's talks, and a quest step's line
+  for the player and its quoted subtitles.
+- The details are fetched on the click, not carried in the graph's body. The conversation and the memories already
+  have private topics (History › Conversations, History › Memories). Whether a step names one of those topics or its
+  own is to settle with the Grace session. Either way the graph's body stays small.
+- Pictures are captured in game. Only grace-host holds Present, so the capture is GraceUI's service. EldenNet asks for
+  one when a moment is recorded or a stage is seen, and stores it in its own folder for the journey.
+  - The copy is taken before GraceUI's overlay draws. The present thread never waits on it.
+  - The files live under a size limit per journey, the oldest giving way.
+  - They are left out of every log, report and bug report, and deleted with the journey's forget.
+  - Whether the Steam overlay's toasts can reach a capture is asked of Grace (K47).
+- The model renders wait until after alpha (S17.3.i). They would need the devkit to read models and textures from the
+  player's install and to keep their images on the PC, which its limits (O74, O75) do not allow today. That will be a
+  decision of its own then.
+- The quoted subtitles: Lore's e102 cut the map's work three ways:
+  - DataPiler holds each NPC's talk ids by talk state with their guard flags, on the owner's PC;
+  - Lore holds the table, stage by stage;
+  - the engine holds the format, the reader and the lint.
+  Lore's two rules: a group whose guards do not settle its stage is never quoted; a line guarded by another road's flag
+  is quoted only if that guard held at the meeting. If Lodestar's tape shows the id of a subtitle as the game shows it,
+  a step quotes exactly the lines seen, with the table as the bound. That is safer, and it is preferred.
+- A quest step's description is Lore's new line for the player (as seen, third person, past tense). The `self` line,
+  written to the NPC, may hold what the NPC keeps back, so it is never shown (SP2).

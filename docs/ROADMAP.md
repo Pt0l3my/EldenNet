@@ -3903,6 +3903,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     framing its chain; quoted text in a step. EldenNet's: one chain per person met and one of the great foes felled,
     each step with its chain and order, runs of talks folded into one step with each talk listed, the thread and the
     person-to-moment links dropped, a fight beside someone linked to the foe felled in it.
+    Narrowed the same day (O213, WHY§1122): a step is its picture and its title, in the view and in its row; a click
+    opens its details (a talk's conversation and the memories the NPC kept from it, a folded run's talks), fetched on
+    the click from private topics, not carried in the graph's body. Memories are not steps.
 - S14.3.d Quest steps in their person's chain, each quoting the NPC's own subtitles for it
   - needs: c, a, S14.1
   - refs: O212, O209, WHY§1121
@@ -3911,6 +3914,22 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     player's install (S14.3.a's seam for the game's text), once each and never stacked, only after the player met the
     NPC while that step was active. Which lines belong to which step is research, kept as ids only; the text is never
     stored, logged, searched or reported (PV3, WHY§924).
+    Settled the same day (O213, WHY§1122): a step's text is Lore's line for the player, as seen (third person, past
+    tense, one sentence), written with the stage lines; the `self` line stays the prompt's. The quotes sit in the
+    step's details. The map's work is cut three ways (Lore's e102): DataPiler's talk ids by talk state with their
+    guard flags, on the owner's PC; Lore's table by stage; the engine's format, reader and lint. A group its guards do
+    not settle is never quoted, and a line guarded by another road's flag only if that guard held at the meeting. If
+    Lodestar's tape shows a subtitle's id as it is shown, a step quotes exactly the lines seen, the table as the bound.
+- S14.3.e Pictures for the journey's steps, captured in game when a step or event happens
+  - needs: c
+  - refs: O213, WHY§1122
+  - gives: GraceUI's half (asked of the Grace session, K47): a capture service in grace-host, taken before GraceUI's
+    overlay draws, the present thread never waiting, encoded off it (an HDR frame mapped to SDR), written into the
+    asking mod's folder and named by an id; a picture node in both views; in game, the Journey page's thumbnails
+    uploaded in one batch when it opens, within a budget (an exception to GraceUI's invariant 11 beside G26, GraceUI's
+    to record). EldenNet's half: a capture asked when a moment is recorded or a stage is seen, kept per journey under a
+    size limit (the oldest giving way), on by default with a setting to turn it off, out of every log, report and bug
+    report, and deleted with the journey's forget.
 
 ### S14.4 v0.5's exit checks
 
@@ -4070,3 +4089,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O85, O46
 - h The recall gate: candidate memories gathered in code, one picked by a decision call, behind the Recall seam [idea]
   - refs: MEM§4.5, DESIGN§13, WHY§99
+- i 3D renders of an NPC's, a place's or an object's model for the journey's steps, after alpha [idea]
+  - refs: O213, O73, O74, O75, WHY§1122
+  - gives: the owner's priority for a step's picture, put after alpha (O213): a render of the model where one applies,
+    the in-game capture otherwise (S14.3.e). It needs the devkit to read models and textures from the player's install,
+    a renderer of our own, and a decision on keeping the images on the PC, which the devkit's limits do not allow today.

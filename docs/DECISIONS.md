@@ -4663,6 +4663,53 @@ related to that step/task in the quest chain." Asked which lines, "The game's su
 **Follows from.** O210, O209, PAGES §4.6.4 and §4.8 (SP1 to SP7); Skyrizz's d205 and d217 (its Workflow page); WHY§1117
 to §1121.
 
+## O213
+
+**The journey's steps as pictures with a title, their details on a click, and the quest steps' line for the player** ·
+*2026-12-06 · Decided by the owner*
+
+**Question.** After O212 the owner added: "And also we could add memories." and "And tell Grace to make small bubbles be
+rather be renders of an image taken (could be automatic each time a quest step is updated or an event happens, then
+render the image, and instead of small sphere, we could use the smaller version of picture on the network, or a 3D
+model render of NPC/landscape (this could be priority, if can't be done or not applicable (not an NPC or place or
+object) then use image taken at the time." The Lore session then noted (its e102) that a stage's line is written to
+the NPC, in the second person, for its prompt, and that several hold what the NPC has not told the Tarnished. Four
+points were put:
+- **Memories.** (a) Listed under the step they came from, in the NPC's words as on History › Memories (recommended);
+  (b) steps of their own; (c) a chain of their own.
+- **Pictures.** (a) Captures in game first, on by default with a setting and a size limit per journey, kept only on
+  the player's PC; model renders after, as an experiment (recommended); (b) model renders first; (c) captures only.
+- **In game.** (a) The Journey page's thumbnails uploaded in one batch when it opens, within a budget, as an exception
+  to GraceUI's invariant 11 like the map's (G26) (recommended); (b) pictures in the browser only.
+- **A quest step's text.** (a) A second short line per stage written for the player, as seen: third person, past
+  tense, one sentence, only what the player was shown at that step, written by Lore with the stage lines
+  (recommended); (b) the prompt's lines shown after a re-read.
+
+**Decision.**
+- **Steps stay minimal:** in the view and in the rows, a step is its picture and its title. A click on a step opens its
+  details: for a talk, the conversation and the memories the NPC kept from it; for a quest step, its line for the
+  player and the NPC's quoted subtitles (O212); for a folded run of talks, each talk. Memories are not steps.
+- **Pictures:** images now. A step's picture is captured in game at the moment its step or event happens. 3D renders
+  of an NPC's, a place's or an object's model are a project for after alpha (roadmap S17.3.i). Captures are on by
+  default, with a setting to turn them off and a size limit per journey, as the question put it; the owner answered
+  in their own words, so that default stands as recommended and is the owner's to change.
+- **In game:** (a). The thumbnails upload in one batch when the Journey page opens, within a budget: an exception to
+  GraceUI's invariant 11 beside the map's, to be recorded by GraceUI as its own decision.
+- **A quest step's text:** (a). Lore writes each stage's line for the player; the stage's `self` line stays the
+  prompt's and is never shown.
+- **What stands:** O212's chains, links, rows and focus; what the graph never shows (SP1 to SP7). Captures,
+  conversations and memories stay on the player's PC: never uploaded, logged, searched or put in a report or a bug
+  report, kept as private as the conversations' topics, and deleted with the journey when it is forgotten (PV1 to PV8).
+
+**Owner's words.** The two messages above; then, in the question dialog: for memories, written in place of an option,
+"The steps can stay minimal, a picture/render with a title of the step, it is enough to show the conversations and
+memories once the user clicks on a step which then shows tooltips with details."; for pictures, written in place of
+an option, "I suppose we just  do images for now, and keep 3D renders as a post alpha project."; "Batch when page
+opens (Recommended)"; "A line for the player (Recommended)".
+
+**Follows from.** O212, O210, O209, O73 to O75 (the devkit, for the later renders), PAGES §4.6.4, §4.8 and §4.9;
+GraceUI's invariants 10, 11 and 16 and its G26; WHY§1122.
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in
