@@ -17,9 +17,9 @@ using namespace en::core::test;
 namespace {
 
 // The fixture states in the order the tool reads them: by file name.
-constexpr std::array<const char*, 10> kByName = {"after_godrick", "after_mohg",     "after_morgott", "after_radahn",
-                                                 "after_rykard",  "ashen",          "erdtree_burned", "fresh",
-                                                 "lake_no_rune",  "two_runes"};
+constexpr std::array<const char*, 11> kByName = {"after_godrick",   "after_mohg",     "after_morgott", "after_radahn",
+                                                 "after_rykard",    "ashen",          "capital_reached", "erdtree_burned",
+                                                 "fresh",           "lake_no_rune",   "two_runes"};
 
 const std::string kBridge = "knowledge/lore/things/test_bridge.toml";
 const std::string kAge = "knowledge/lore/history/test_age.toml";
@@ -63,6 +63,13 @@ bool finds(const std::vector<std::string>& findings, std::initializer_list<std::
   });
 }
 
+// KN12 (O207): a shipped unit's reached() whose region has no gate in knowledge/floors.toml yet, reported until the
+// Lore session's gates research lands; a fixture's never.
+bool ungated(const std::string& f) {
+  return f.rfind("KN12 report ", 0) == 0 && f.find("test_") == std::string::npos &&
+         f.find("waits for its gate in knowledge/floors.toml") != std::string::npos;
+}
+
 std::string repeated(std::string_view word, std::size_t n) {
   std::string out;
   for (std::size_t i = 0; i < n; ++i) out += (i == 0 ? "" : " ") + std::string(word);
@@ -74,9 +81,7 @@ std::string repeated(std::string_view word, std::size_t n) {
 TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles with no file are reported") {
   const std::vector<std::string> found = lint_with({});
   for (const std::string& f : found) {
-    // KN12: the shipped B18 units still open on two Great Runes alone, until their criteria move to O207's rule.
-    const bool floor = f.rfind("KN12 report ", 0) == 0 && f.find("test_") == std::string::npos;
-    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || floor), f);
+    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || ungated(f)), f);
   }
   CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
   CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
@@ -211,9 +216,7 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
     // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
-    // KN12: the shipped B18 units, until their criteria move to O207's rule.
-    const bool floor = f.rfind("KN12 report ", 0) == 0 && f.find("test_") == std::string::npos;
-    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits || floor), f);
+    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits || ungated(f)), f);
   }
   CHECK_FALSE(finds(lint_with({}), {"KN6"}));
   CHECK_FALSE(finds(lint_with({}), {"KN10"}));
@@ -232,7 +235,7 @@ TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached o
   const auto age = [&](const std::string& to, const std::string& spoiler = "spoiler = 2") {
     return lint_with({{kAge, when, to}, {kAge, "spoiler = 2", spoiler}, {std::string(kFloorsFile), kFloorsTail, kTestGates}});
   };
-  const std::string_view at = "KN12 report knowledge/lore/history/test_age.toml";
+  const std::string_view at = "KN12 error knowledge/lore/history/test_age.toml";
   CHECK_FALSE(finds(lint_with({}), {at}));  // its event seen opens it alone at level 2
   CHECK(finds(age("when = [\"runes >= 2\"]"), {at, "its chain lacks a place reached or an event seen"}));
   CHECK(finds(age("when = [\"reached('altus')\"]"), {at, "its chain lacks runes >= 2"}));
@@ -246,9 +249,11 @@ TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached o
               {at, "spoiler 3", "lacks flag('boss.morgott')"}));
   CHECK_FALSE(finds(age("when = [\"world('capital_king_fallen') && reached('mountaintops')\"]", "spoiler = 3"), {at}));
   CHECK_FALSE(finds(age("when = [\"flag('story.erdtree_burned')\"]", "spoiler = 3"), {at}));
-  // A region with no gate set yet is reported (region(), standing there now, asks no gate and is no place reached).
+  // A region with no gate set yet is reported, not refused, while the gates are researched (region(), standing there
+  // now, asks no gate and is no place reached).
   CHECK(finds(age("when = [\"runes >= 2 && reached('liurnia')\"]"),
-              {at, "when[0]: reached('liurnia') waits for its gate in knowledge/floors.toml (O207)"}));
+              {"KN12 report knowledge/lore/history/test_age.toml",
+               "when[0]: reached('liurnia') waits for its gate in knowledge/floors.toml (O207)"}));
   CHECK_FALSE(finds(lint_with({{kAge, when, "when = [\"runes >= 2 && reached('liurnia')\"]"}}), {at, "its chain lacks"}));
 }
 

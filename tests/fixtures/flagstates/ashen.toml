@@ -4,6 +4,10 @@
 schema = 1
 state = "ashen"
 journey = 1
+# The regions stood in so far (O207).
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "caelid",
+           "dragonbarrow", "altus", "gelmir", "volcano_manor", "leyndell", "underground", "mountaintops",
+           "farum_azula"]
 
 [flags]
 "boss.godrick" = true

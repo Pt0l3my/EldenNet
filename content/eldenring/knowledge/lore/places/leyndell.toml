@@ -26,15 +26,15 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   topics  = ["stone dragon", "dead dragon"]
   text    = "A great dead dragon, grey as stone, lies across Leyndell's roofs."
 
-  # B18: the unseen king, told once the journey is well on (two Great Runes held); his name comes with the news of his
-  # fall. Level 2. What he was is level 3 and is not here.
+  # B18: the unseen king, told once the journey is well on (O207: two Great Runes held and the capital reached); his
+  # name comes with the news of his fall, which opens it alone. Level 2. What he was is level 3 and is not here.
   [[entry.part]]
   id      = "king"
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('leyndell')", "world('capital_king_fallen')"]
   spoiler = 2
   topics  = ["king of leyndell", "king of the capital", "unseen king", "who rules leyndell"]
     [[entry.part.version]]
-    when    = ["true"]
+    when    = ["runes >= 2 && reached('leyndell')"]
     text    = "Leyndell has long been kept by a king no one sees, who held it through the Shattering."
     [[entry.part.version]]
     when    = ["world('capital_king_fallen')"]
@@ -45,7 +45,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   [[entry.part]]
   id      = "walls"
   audience = ["home:leyndell", "home:altus~rumour", "kind:soldier~rumour", "kind:noble~rumour", "kind:learned~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('leyndell')"]
   spoiler = 2
   topics  = ["siege of the capital", "inner wall", "wall held"]
   text    = "The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time."
@@ -54,7 +54,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   [[entry.part]]
   id      = "feared"
   audience = ["home:leyndell", "kind:learned~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('leyndell')"]
   spoiler = 2
   topics  = ["prisoner under the capital", "feared prisoner", "whom the capital feared"]
   text    = "Leyndell once shut away beneath it a man the whole city feared."

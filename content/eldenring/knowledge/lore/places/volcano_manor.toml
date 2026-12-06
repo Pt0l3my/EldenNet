@@ -19,16 +19,16 @@ drafted = "assisted"
 review  = "B18-the-middle-of-the-journey"
 text    = "Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests."
 
-  # Its lord by name, told once the journey is well on (two Great Runes held); the later version on the news of his
-  # fall. Level 2: what he became is not here.
+  # Its lord by name, told once the journey is well on (O207: two Great Runes held and the Manor reached); the later
+  # version on the news of his fall, which opens it alone. Level 2: what he became is not here.
   [[entry.part]]
   id      = "lord"
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('volcano_manor')", "world('manor_lord_fallen')"]
   spoiler = 2
   topics  = ["lord of the manor", "rykard", "who rules the manor"]
   lexicon = ["Rykard"]
     [[entry.part.version]]
-    when    = ["true"]
+    when    = ["runes >= 2 && reached('volcano_manor')"]
     text    = "The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree."
     [[entry.part.version]]
     when    = ["world('manor_lord_fallen')"]

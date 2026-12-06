@@ -160,7 +160,7 @@ struct UnitLint {
       std::string words;
       for (const std::string& l : lacks) words += (words.empty() ? "" : ", ") + l;
       const bool raised = v.spoiler > p.spoiler;
-      add("KN12", LintLevel::Report, file, raised ? v.line : p.line,
+      add("KN12", LintLevel::Error, file, raised ? v.line : p.line,
           (raised ? v.at : p.at) + ": spoiler " + std::to_string(v.spoiler) +
               (floor->event_opens ? " opens on its floor with its place reached, or on its event seen"
                                   : " opens on its floor with its place reached or its event seen") +

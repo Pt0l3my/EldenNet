@@ -118,6 +118,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
     You carry the remains of fallen warriors within you, and are the stronger for each.
 
+== jar_bairn @ capital_reached
+= as @ fresh
++ known topic fact s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic fact s1 text lore.peoples.jars.living_jars#filled
+    You carry the remains of fallen warriors within you, and are the stronger for each.
+
 == jar_bairn @ erdtree_burned
 = as @ fresh
 + known topic fact s1 text lore.places.liurnia.jarburg

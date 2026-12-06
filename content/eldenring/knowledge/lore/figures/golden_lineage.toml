@@ -118,7 +118,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   [[entry.part]]
   id      = "soul"
   audience = ["kind:death_wise", "kind:learned~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
   topics  = ["godwyn's body", "only his soul", "body lived on"]
   text    = "Only Godwyn's soul died on the night he was killed; his body lived on, and was buried."
@@ -128,7 +128,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   [[entry.part]]
   id      = "dragons"
   audience = ["kind:learned", "home:leyndell~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('leyndell')"]
   spoiler = 2
   topics  = ["godwyn and the dragons", "war with the dragons", "dragon cult"]
   text    = "In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to honour dragons after it."
@@ -155,7 +155,7 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   [[entry.part]]
   id      = "born"
   audience = ["kind:learned~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
   topics  = ["malenia's rot", "born with the rot"]
   text    = "Malenia was born with the scarlet rot in her."
@@ -164,7 +164,7 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   [[entry.part]]
   id      = "carried"
   audience = ["home:caelid~rumour", "kind:warrior~rumour", "kind:learned~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
   topics  = ["after the battle", "carried away", "where malenia went"]
   text    = "Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven."

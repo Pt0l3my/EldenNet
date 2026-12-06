@@ -26,7 +26,7 @@ text    = "Deathroot is a growth found where the dead will not lie still."
   # B20: how it travels, once the journey is well on. Level 2: where it began is level 3 and is not here.
   [[entry.part]]
   id      = "spread"
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
   topics  = ["where deathroot grows", "great roots", "deathroot spreads"]
   text    = "Deathroot has crept through the land underground, along great roots, and comes up far from where it began."
@@ -36,7 +36,7 @@ text    = "Deathroot is a growth found where the dead will not lie still."
 [[entry]]
 id      = "lore.powers.death.sealed"
 audience = ["kind:death_wise", "kind:learned~rumour"]
-when    = ["runes >= 2"]
+when    = ["runes >= 2 && reached('altus')"]
 spoiler = 2
 topics  = ["death sealed", "death taken from the ring", "rune of death"]
 see     = ["lore.figures.golden_lineage.godwyn", "lore.powers.ring_and_runes.ring"]

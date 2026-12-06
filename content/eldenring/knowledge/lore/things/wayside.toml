@@ -71,7 +71,7 @@ text    = "Great stone tombs walk the land on legs of their own, tolling a bell 
   [[entry.part]]
   id      = "within"
   audience = ["kind:death_wise", "kind:learned~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
   topics  = ["what the tombs carry", "soulless demigod", "headless knights"]
   text    = "The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice, to go with their lords into death."
