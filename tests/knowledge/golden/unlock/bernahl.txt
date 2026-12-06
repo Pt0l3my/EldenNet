@@ -366,6 +366,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -424,6 +426,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -442,6 +447,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -505,6 +512,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -523,6 +533,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -586,6 +598,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -596,14 +611,14 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -657,6 +672,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -667,12 +685,12 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -733,6 +751,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -753,11 +774,87 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic rumour s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
++ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+
+== bernahl @ capital_reached
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v0 lore.places.limgrave.castle#lord
+- known topic fact s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.peoples.giants.trolls#side
+    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
+    its hosts since.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
+    rest.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
+    The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
++ known topic rumour s1 text lore.beasts.dragons.dragons#hearts
+    Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
++ known topic rumour s1 v0 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
++ known topic rumour s1 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
++ known topic rumour s1 text lore.peoples.jars.living_jars#filled
+    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
++ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
+    Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.leyndell.capital
+    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
++ known topic rumour s1 text lore.places.leyndell.capital#dragon
+    A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.powers.crucible.knights
+    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -818,6 +915,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -838,6 +938,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -886,8 +988,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -909,11 +1009,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.

@@ -68,6 +68,11 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 kinds = ["folk", "crafter", "soldier", "settled", "learned"]
 
+[[belongs.tie]]                     # whom the Fingers choose: his own lady's secret and her road's reveal, kept back (B21)
+to     = "lore.powers.fingers.two_fingers#chosen"
+when   = ["false"]
+inside = true
+
 [[belongs.tie]]                     # the lake's queen: openly the royal house's smith, a plain tie, open at once (P7)
 to = "lore.figures.carian.rennala"
 

@@ -172,6 +172,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
+== ranni @ capital_reached
+= as @ fresh
++ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
++ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
+
 == ranni @ erdtree_burned
 = as @ fresh
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars

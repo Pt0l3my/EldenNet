@@ -276,11 +276,16 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -432,6 +437,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -447,15 +455,31 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -606,6 +630,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -621,15 +648,31 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -655,9 +698,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
-+ known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -747,19 +787,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
-+ known topic rumour s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s2 text lore.places.leyndell.capital#feared
-    Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -778,6 +809,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -793,15 +827,25 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -827,9 +871,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
-+ known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -923,12 +964,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s2 text lore.places.leyndell.capital#feared
-    Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -945,6 +980,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -960,15 +998,25 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -1121,6 +1169,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -1136,15 +1187,216 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s3 text lore.powers.dragons.ancient#lord
+    It is said that before the Erdtree stood the Elden Lord was a dragon, the lord of the ancient dragons.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
+
+== miriel @ capital_reached
+= as @ fresh
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.customs.burial.rites#old_rites
+    Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey
+    Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
+    of them.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn
+    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
++ known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
+    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
+    honour dragons after it.
++ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
++ known topic fact s1 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic fact s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic fact s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic fact s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic fact s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic fact s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic fact s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic fact s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic fact s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic fact s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic fact s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic fact s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic fact s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic fact s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
+    It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
+    The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
+    The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
+    Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#born
+    Malenia was born with the scarlet rot in her.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
++ known topic rumour s1 v0 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks
+    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.perfumers
+    Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
+    Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.omens.horned
+    Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
++ known topic rumour s1 text lore.peoples.omens.horned#hunters
+    Hunters in grim masks make a trade of killing omens.
++ known topic rumour s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic rumour s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
+    lake.
++ known topic rumour s1 text lore.places.leyndell.capital
+    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
++ known topic rumour s1 text lore.places.leyndell.capital#dragon
+    A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
++ known topic rumour s2 text lore.places.leyndell.capital#feared
+    Leyndell once shut away beneath it a man the whole city feared.
++ known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
++ known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.places.underground.rivers
+    Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
++ known topic rumour s1 text lore.places.underground.rivers#sky
+    By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
++ known topic rumour s1 text lore.powers.crucible.knights
+    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.death.deathroot
+    Deathroot is a growth found where the dead will not lie still.
++ known topic rumour s1 text lore.powers.death.deathroot#hunters
+    Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic rumour s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic rumour s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
++ known topic rumour s1 text lore.powers.dragons.communion
+    At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
+    its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
++ known topic rumour s1 text lore.powers.frenzy.yellow_madness
+    In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
+    on.
++ known topic rumour s1 text lore.powers.golden_order.order#hunters
+    Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
++ known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
+    The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
+    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -1297,6 +1549,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -1312,15 +1567,31 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -1389,9 +1660,6 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
-+ known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1446,14 +1714,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
-    Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#born
-    Malenia was born with the scarlet rot in her.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1478,19 +1740,10 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
-+ known topic rumour s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s2 text lore.places.leyndell.capital#walls
-    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
-+ known topic rumour s2 text lore.places.leyndell.capital#feared
-    Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -1513,24 +1766,20 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
-+ known topic rumour s2 text lore.powers.death.deathroot#spread
-    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
-+ known topic rumour s2 text lore.powers.death.sealed
-    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
-+ known topic rumour s2 text lore.powers.death.sealed#stolen
-    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
-+ known topic rumour s2 text lore.things.wayside.walking_tombs#within
-    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
-    to go with their lords into death.

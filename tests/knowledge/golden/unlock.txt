@@ -8,6 +8,7 @@
 @ unlock/boggart.txt
 @ unlock/corhyn.txt
 @ unlock/d.txt
+@ unlock/diallos.txt
 @ unlock/edgar.txt
 @ unlock/enia.txt
 @ unlock/fia.txt
@@ -18,6 +19,7 @@
 @ unlock/hyetta.txt
 @ unlock/iji.txt
 @ unlock/irina.txt
+@ unlock/jar_bairn.txt
 @ unlock/kale.txt
 @ unlock/kenneth_haight.txt
 @ unlock/lantern_keeper.txt

@@ -164,7 +164,7 @@ text    = "The Village of the Albinaurics lies under the cliffs at the south-wes
   [[entry.part]]
   id      = "fate"
   audience = ["home:liurnia~rumour", "kind:learned~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('liurnia')"]
   spoiler = 2
   topics  = ["village put to the sword", "slaughter", "what happened to the village"]
   text    = "The Village of the Albinaurics has been put to the sword, and almost none of its people are left."

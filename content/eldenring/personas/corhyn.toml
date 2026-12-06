@@ -68,6 +68,9 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["faithful", "learned", "teacher", "tarnished", "guided"]
 
+[[belongs.tie]]                     # the strict school's two principles: his own study, a plain tie (B21)
+to = "lore.powers.golden_order.order#school"
+
 [[stages]]
 id = "at_the_hold"
 when = "true"

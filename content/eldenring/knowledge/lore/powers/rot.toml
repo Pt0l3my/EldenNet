@@ -31,3 +31,13 @@ text    = "The scarlet rot is a sickness that takes land, beast and people alike
   spoiler = 1
   topics  = ["rot began", "battle in caelid", "how caelid fell"]
   text    = "The rot came on Caelid in one battle between two of the queen's children, and has spread ever since."
+
+  # B21: the god of the rot, as the learned have heard it, once the journey is well on (O207: a line about no one
+  # place, so the plateau). Level 2: where the seal lies and who serves the god are not here.
+  [[entry.part]]
+  id      = "sealed"
+  audience = ["kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["god of rot", "blind swordsman", "rot bound"]
+  text    = "It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago."

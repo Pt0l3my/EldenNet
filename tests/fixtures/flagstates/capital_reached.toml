@@ -1,0 +1,15 @@
+# A fixture flag state (MEM §7.8): the capital reached and its king not yet fallen (O207): two Great Runes held, the
+# plateau and the capital stood in. Invented test data, our own, as the other states are.
+schema = 1
+state = "capital_reached"
+journey = 1
+# The regions stood in so far (O207).
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "altus", "leyndell"]
+
+[flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.godrick" = true
+"boss.rennala" = true
+"runes.ge1" = true
+"runes.ge2" = true

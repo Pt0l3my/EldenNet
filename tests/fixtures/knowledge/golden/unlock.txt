@@ -110,6 +110,21 @@ self - - s0 text hope
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
+== test_stake @ capital_reached
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
+
 == test_stake @ erdtree_burned
 = as @ fresh
 - known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
@@ -259,6 +274,21 @@ self - - s0 text keeper
     With the castle masterless, you no longer know whom the toll is for.
 + news - fact s1 text star
     A star came down beyond the hills, and no cart crossed the bridge that day.
++ news - rumour s1 text stranger_road
+
+== test_tollwarden @ capital_reached
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
+    Masons from the lake country have begun to mend the bridge's far arch.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
 + news - rumour s1 text stranger_road
 
 == test_tollwarden @ erdtree_burned

@@ -249,3 +249,17 @@ id = "lantern_keeper"
 file = "personas/lantern_keeper.toml"
 npc_params = []
 test_only = true                          # never resolved in game; the self-test, the eval and tests only
+
+[[persona]]
+id = "jar_bairn"
+file = "personas/jar_bairn.toml"
+talk_code = 226                           # metadata only; never used to resolve
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "diallos"
+file = "personas/diallos.toml"
+talk_code = 314                           # metadata only; never used to resolve
+npc_params = []
+enabled = true
