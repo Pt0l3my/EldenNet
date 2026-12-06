@@ -2635,7 +2635,10 @@ owner's words and what each amends or supersedes. This section is its index; eac
 here and an entry there. O47–O53 were not questions of §19: they were first recorded in CLAUDE.md, and are indexed
 here like the rest. A question that comes up later is added to DECISIONS.md as a new entry marked **Open**, with a
 recommended default, and as a row here, until the owner decides it; the answer is recorded in the entry with its date,
-and a later decision amends an earlier one by a note, never by rewriting it.
+and a later decision amends an earlier one by a note, never by rewriting it. GraceUI's decisions that change EldenNet
+keep their G-numbers and are listed in DECISIONS.md's last section
+([GraceUI's decisions that change EldenNet](../DECISIONS.md#graceuis-decisions-that-change-eldennet)), not in this
+table.
 
 | # | Question | Decision, in brief | Status |
 |---|---|---|---|

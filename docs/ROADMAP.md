@@ -38,7 +38,7 @@ slug 024a612a-24db-41f3-b91d-c0b13685df61).
 
 # EldenNet's roadmap
 
-- updated: 2026-12-05
+- updated: 2026-12-06
 - refs: DESIGN§0, DESIGN§16, DESIGN§19, GraceUI:DESIGN§0, GraceUI:DESIGN§10, CLAUDE
 
 EldenNet is an LLM-driven NPC framework for Elden Ring, based on SkyrimNet with its author's
@@ -405,7 +405,7 @@ O46 on 2026-11-16), and the research into the game's data that went ahead before
 
 Work beside the engine and the increments, and the owner's housekeeping.
 
-### S7.1 GraceUI's changes to EldenNet's design [active]
+### S7.1 GraceUI's changes to EldenNet's design [done]
 
 - refs: GraceUI:docs/eldennet-changes.md
 - S7.1.a The main menu on F5 through GraceUI, and the bridge (a UiPort in the core) [done]
@@ -432,12 +432,12 @@ Work beside the engine and the increments, and the owner's housekeeping.
     Deck's scale are GraceUI's since G15, G17 and D84 (EldenNet's text now says whose); the toasts take GraceUI's
     notice tones (NPC §10.1); ARCH §12.4 gains the other overlays, GraceUI missing or half-copied, a Setup axis and
     the menu's keys in the input-leak runs, and no longer claims one hook library in the process.
-- d GraceUI as its own mod in EldenNet's release, and the small fixes found on the way [active]
-  - refs: G2, WHY§1086
+- d GraceUI as its own mod in EldenNet's release, and the small fixes found on the way [done]
+  - refs: G2, WHY§1086, WHY§1088
   - gives: folded on 2026-12-06 (WHY§1086): the GraceUI folder's row in DESIGN §11.4, the release carrying GraceUI's
     release byte for byte and checking it (ARCH §2.5), the bug report's versions (PAGES §4.6.8) and the NPC types
-    page's order, each kind's own row first (DESIGN §7.6, NPC §4.7). Left: GraceUI's decisions that change EldenNet,
-    recorded in DECISIONS.md as its header promises.
+    page's order, each kind's own row first (DESIGN §7.6, NPC §4.7). GraceUI's decisions that change EldenNet are
+    recorded in DECISIONS.md's last section, as its header promises, and DESIGN §19 points to it (WHY§1088).
 - e The roster list and the Playthrough projection [done]
   - refs: G5, G8, DESIGN§7.8, WHY§1086
   - gives: the roster's first-meeting field came with O46's fold on 2026-11-16 (S6.2.b: `public.summary`, `public.role`

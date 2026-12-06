@@ -1110,6 +1110,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1085 | 2026-12-06 | A lore file under the test fixtures shadows a shipped file of the same path | FACT | `#tests` `#fixtures` `#lore` |
 | 1086 | 2026-12-06 | GraceUI's requests S7.1.b to e audited: 7 held, 5 GraceUI's since G15 to G17, 2 stale, 8 folded | FACT | `#design` `#graceui` `#pages` `#roadmap` |
 | 1087 | 2026-12-06 | The interactive showcase is drawn by GraceUI's real view, not a small renderer of EldenNet's | DECIDED | `#showcase` `#graceui` `#pages` |
+| 1088 | 2026-12-06 | GraceUI's decisions that change EldenNet recorded as one table in DECISIONS.md, by their G-numbers | METHOD | `#decisions` `#graceui` |
 
 ## Entries
 
@@ -15260,3 +15261,19 @@ WHY§883, WHY§885, S11.2.de
   privately, stands; only the drawing moves, which removes what (a) gave up. O87 carries a dated note.
 - EldenNet still owns the page data and the samples (G20); the build reads them from `src/en-overlay/pages` and
   `tests/pages/world`. GraceUI carries nothing of EldenNet's (G19, G20).
+
+### 1088. GraceUI's decisions that change EldenNet recorded as one table in DECISIONS.md, by their G-numbers
+
+*2026-12-06 · METHOD · `#decisions` `#graceui` · refs DESIGN§19, GraceUI:docs/DECISIONS.md, WHY§1086*
+
+- DECISIONS.md's header promised that GraceUI's decisions which change EldenNet are recorded here when EldenNet takes
+  them up, and none was. They now sit in its last section: one row per G-number (40 rows), with the date, the decision
+  in brief, the owner's words as GraceUI's entry records them (checked word for word by a script) and where EldenNet
+  took each up. They take no O-number, and DESIGN §19 points to the section instead of indexing them.
+- In: G1, G2, G4 to G11, G13 to G29, G31 to G39 and G43 to G46; G10 marked superseded by G15. Out, as GraceUI's own:
+  G3, G12 (GraceUI's copy of O53), G30 and G40 to G42.
+- Judgement calls kept: G7 is in because PAGES uses the WIP tag since G20 moved the pages; G11, G14 and G31 because
+  EldenNet's design took them up; G46 because it decides that EldenNet's chat box stays on the game screen.
+- Three rows say the design holds little: G18 (only the pin by tag), G19 (O53 and O84, no design cite) and G46 (not
+  in the design, nothing required). Method for later G-numbers: a row here when EldenNet takes one up, in the same
+  commit as its fold.
