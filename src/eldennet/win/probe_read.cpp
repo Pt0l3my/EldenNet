@@ -208,6 +208,14 @@ constexpr std::array<lodestar::FollowSeek::Talk, 5> kVoiceTalks = {{{2, 0}, {4, 
 constexpr std::uint32_t kVoiceQuiet = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 7) | (1u << 9) | (1u << 11);
 constexpr std::uint32_t kVoiceMuted = (1u << 8) | (1u << 10);  // the talks held with the subtitles off
 constexpr std::uint32_t kVoiceLearnSpan = 8, kVoiceLastSpan = 11;
+// The tape's plan has the voice's fifteen marks; the tape runs from the first to a little after the last.
+constexpr std::uint32_t kTapeLastSpan = 15;
+// The span that begins with the stand where a spirit can be called: from it on, what stands behind the characters
+// manager's stretch (the list and the summoned) is read at every look, not in its turn.
+constexpr std::uint32_t kTapeHotSpan = 12;
+// Nothing of the tape goes to its file before this long after its first look, nor before the main player's object
+// was read: an account id met by then begins the tape again, so that its lower half is on no byte written.
+constexpr std::uint64_t kTapeHoldUs = 30'000'000;
 // Our own number (2.7.2.0, the twenty-seventh round's lead): what a subtitle's state byte reads while it is shown.
 constexpr std::uint32_t kSubtitleShown = 3;
 constexpr std::uint32_t kListsValueA = 0xD0, kListsValueB = 0xE8;
@@ -337,8 +345,8 @@ class QuietSys final : public en::gal::SysLayer {
 // publishes it here; T2 only steps it.
 class Body final : public en::gal::TaskBody {
  public:
-  Body(en::gal::NativeSys& sys, lodestar::Trial& trial)
-      : trial_(trial), quiet_(sys), reader_(quiet_, en::gal::ReadBudget{2048, 1u << 20}) {}
+  Body(en::gal::NativeSys& sys, lodestar::Trial& trial, en::gal::ReadBudget budget = {2048, 1u << 20})
+      : trial_(trial), quiet_(sys), reader_(quiet_, budget) {}
   void run(const en::proto::GameThread& gt, const en::gal::FrameCtx& frame) override {
     if (!named_) {
       named_ = true;
@@ -348,6 +356,13 @@ class Body final : public en::gal::TaskBody {
     const std::uint64_t step_began = quiet_.now_us();
     trial_.run(gt, frame);
     reader_.begin_tick();
+    // The twenty-ninth round's tape, first of all: one look about ten times a second, every copy guarded, and how
+    // long the look took told to the tape.
+    if (auto* tape = tape_.load(std::memory_order_acquire); tape != nullptr && tape->due(quiet_.now_us())) {
+      const std::uint64_t began = quiet_.now_us();
+      tape->step(gt, reader_, began);
+      tape->took(quiet_.now_us() - began);
+    }
     // The watch of listed fields (plan 6) looks first, a few small reads ten times a second: no pass of the
     // longer parts below keeps it waiting, and it takes no part's turn.
     if (auto* fields = fields_.load(std::memory_order_acquire); fields != nullptr && fields->due(quiet_.now_us())) {
@@ -621,6 +636,7 @@ class Body final : public en::gal::TaskBody {
   void set_lists(lodestar::ListsSeek* lists) noexcept { lists_.store(lists, std::memory_order_release); }
   void set_talk(lodestar::TalkSeek* talk) noexcept { talk_.store(talk, std::memory_order_release); }
   void set_follow(lodestar::FollowSeek* follow) noexcept { follow_.store(follow, std::memory_order_release); }
+  void set_tape(lodestar::TapeSeek* tape) noexcept { tape_.store(tape, std::memory_order_release); }
   // The summoned spirits through the layout and the subtitles' two states so far, for T1 (copies, under the lock
   // T2 only ever tries): kinds never seen are left out.
   [[nodiscard]] lodestar::SummonsFound summons_read() const {
@@ -717,6 +733,7 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::ListsSeek*> lists_{nullptr};
   std::atomic<lodestar::TalkSeek*> talk_{nullptr};
   std::atomic<lodestar::FollowSeek*> follow_{nullptr};
+  std::atomic<lodestar::TapeSeek*> tape_{nullptr};
   std::atomic<std::uint64_t> busy_ms_{0};
   std::uint64_t busy_us_ = 0;
   std::atomic<en::gal::ErBackend*> backend_{nullptr};
@@ -856,6 +873,19 @@ class Body final : public en::gal::TaskBody {
       f.head_by[span] += head ? 1 : 0;
       f.slots_by[span] += in_slots != 0 ? 1 : 0;
       f.most_by[span] = std::max(f.most_by[span], in_slots);
+      // The same reading for the tape (the twenty-ninth round), with the listed characters' handles: the second,
+      // plain reading is the tape's own copy of the manager's bytes, compared with this one afterwards.
+      if (auto* tape = tape_.load(std::memory_order_acquire)) {
+        lodestar::TapeSeek::Summons now;
+        now.list = s.list;
+        now.head = head;
+        now.groups = s.groups.value_or(0);
+        now.count = s.count.value_or(0);
+        for (std::uint32_t i = 0; i < s.n && now.listed < now.handles.size(); ++i) {
+          if (!s.ones[i].head) now.handles[now.listed++] = s.ones[i].handle;
+        }
+        tape->summons(now);
+      }
     }
     // The near characters' types, in a frame that read their fields: each value's sightings by span; and the ones
     // whose type is not the commonest so far handed to the search for where the game lists them.
@@ -868,6 +898,14 @@ class Body final : public en::gal::TaskBody {
           nears[near_n++] = {a.near_ones[i].handle, a.near_ones[i].at, a.near_ones[i].entity, a.near_ones[i].param};
         }
         follow->nearby(std::span<const lodestar::FollowSeek::Near>(nears.data(), near_n));
+      }
+      if (auto* tape = tape_.load(std::memory_order_acquire)) {
+        std::array<lodestar::TapeSeek::Near, lodestar::TapeSeek::kMaxNear> nears{};
+        std::size_t near_n = 0;
+        for (std::uint32_t i = 0; i < a.near_one_n && near_n < nears.size(); ++i) {
+          nears[near_n++] = {a.near_ones[i].handle, a.near_ones[i].at, a.near_ones[i].entity, a.near_ones[i].param};
+        }
+        tape->nearby(std::span<const lodestar::TapeSeek::Near>(nears.data(), near_n));
       }
       // The near characters' ids for the talk's comparison (the twenty-seventh round): they stay in the round.
       if (auto* talk = talk_.load(std::memory_order_acquire)) {
@@ -1328,9 +1366,11 @@ class Round {
     // The characters' manager exists only with a save loaded: its instance tells the trial's readings' stage.
     trial_->set_stage(en::gal::roles::info(en::gal::roles::Item::Characters).id);
     add_named();
-    body_ = new Body(*s_.sys, *trial_);
+    // The tape's plan copies far more a step than any other (the owner's words of 2026-12-06, O211): its own budget.
+    body_ = plan_ == w::kPlanTape ? new Body(*s_.sys, *trial_, en::gal::ReadBudget{131072, 96u << 20})
+                                  : new Body(*s_.sys, *trial_);
     body_->set_world_fields(plan_ != w::kPlanRounds);
-    body_->set_world_summons(plan_ == w::kPlanVoice);
+    body_->set_world_summons(voice_plan());
     body_->set_fair(watch_like());
     began_us_ = s_.sys->now_us();
     own_start_ = own_bytes();
@@ -1742,7 +1782,7 @@ class Round {
                             values, true});
       }
     };
-    const bool voice = plan_ == w::kPlanVoice;
+    const bool voice = voice_plan();
     const bool camera_plan = plan_ == w::kPlanCamera || plan_ == w::kPlanSets || plan_ == w::kPlanTalk || voice;
     if (voice) {
       // The twenty-eighth round: the open kinds and the four bytes of state beside them (the subtitles' two among
@@ -1859,6 +1899,156 @@ class Round {
     }
     log(Line("read").word("stage", "voice").flag("talk", true).flag("subtitle_bit", subtitle_bit != 0)
             .flag("held_bit", held_bit != 0).flag("follow", follow_ != nullptr).num("targets", targets));
+  }
+
+  // The twenty-ninth round's tape (plan 11; the owner's words of 2026-12-06, O211): beside the voice's whole round,
+  // a tape of what changed, with its values. Its targets: the menus' object and the four leads found offline (16 KiB
+  // each, their pointers followed, two steps behind the menus' and the talk's), the stretch of the characters manager
+  // around the layout's summon fields (the plain bytes for the spirits' second reading), the main player's object
+  // and its parts, and every other static the round saw, whatever it held then (4 KiB, one step).
+  // The tape is made when the save is loaded, so that its first passes are over before the first press; it reads
+  // the roots of 512 or more and the stretch at every look and the rest in turn, as many at a look as the measured
+  // cost of a reading allows (TapeSeek). Each root's share is for what its pointers lead to at its first reading,
+  // and as much again for what comes later; the roots of 512 or more, and the stretch, are the ones followed to the
+  // tape's end.
+  // No tape where the layout has no way to the character's name: the name is taken out of every copy, or no copy
+  // is made (fail closed).
+  void make_tape() {
+    if (tape_ != nullptr || tape_tried_ || body_ == nullptr || discovery_ == nullptr) return;
+    tape_tried_ = true;
+    namespace roles = en::gal::roles;
+    using Tape = lodestar::TapeSeek;
+    const std::uint64_t base = s_.sys->module_base();
+    const std::uint64_t size = s_.sys->image().size();
+    const auto save = discovery_->address(roles::Item::SaveData);
+    const en::gal::FieldLayout* sheet = discovery_->bound().field(roles::Fld::SavePlayerData);
+    const en::gal::FieldLayout* name = discovery_->bound().field(roles::Fld::Name);
+    if (!save || *save < base || sheet == nullptr || name == nullptr || name->size < 4) {
+      log(Line("read").word("stage", "tape").flag("made", false).word("why", "name"), LogLevel::Warn);
+      return;
+    }
+    Tape::Options o;
+    o.image = &s_.sys->image();
+    o.image_base = base;
+    o.image_size = size;
+    o.save_slot = static_cast<std::uint32_t>(*save - base);
+    o.sheet_word = sheet->off;
+    o.name_at = name->off;
+    o.name_units = name->size / 2;
+    const auto chars = discovery_->address(roles::Item::Characters);
+    const en::gal::FieldLayout* main = discovery_->bound().field(roles::Fld::MainPlayer);
+    const en::gal::FieldLayout* parts = discovery_->bound().field(roles::Fld::ChrParts);
+    const bool player = chars && *chars >= base && main != nullptr;
+    if (player) {
+      o.manager_slot = static_cast<std::uint32_t>(*chars - base);
+      o.main_player_word = main->off;
+      o.parts_at = parts != nullptr ? parts->off : 0;
+    }
+    std::vector<std::uint32_t> taken;
+    const auto root = [&](std::uint32_t id, std::uint64_t rva, std::uint32_t span, std::uint32_t depth,
+                          std::uint32_t share) {
+      if (rva == 0 || rva + 8 > size || o.roots.size() >= Tape::kMaxRoots) return false;
+      const auto r = static_cast<std::uint32_t>(rva);
+      if (std::find(taken.begin(), taken.end(), r) != taken.end()) return false;
+      taken.push_back(r);
+      o.roots.push_back({Tape::kStatic, id, r, 0, 0, span, depth, share});
+      return true;
+    };
+    if (const auto menus = discovery_->address(roles::Item::Menus); menus && *menus >= base) {
+      (void)root(roles::info(roles::Item::Menus).id, *menus - base, 0x4000, 2, 4096);
+    }
+    // The four leads by the catalogue's labels, from the layout's items. One that the layout lacks, or whose place
+    // does not lie in the image, is a line in the log and nothing more (Engine's condition, 2026-12-06).
+    struct Lead {
+      std::string_view label;
+      std::uint32_t depth, share;
+    };
+    std::uint32_t leads = 0;
+    for (const Lead& lead : {Lead{"talk_world", 2, 4096}, Lead{"sound_world", 1, 1024}, Lead{"sound", 1, 1024},
+                             Lead{"lips", 1, 1024}}) {
+      const en::gal::ItemEntry* item = discovery_->layout().find_item(lead.label);
+      const bool ok = item != nullptr && item->kind == en::gal::IdKind::Static && item->rva % 8 == 0 &&
+                      root(item->id, item->rva, 0x4000, lead.depth, lead.share);
+      leads += ok ? 1 : 0;
+      if (!ok) log(Line("read").word("stage", "tape_lead").word("label", lead.label).flag("placed", false));
+    }
+    // The characters manager's stretch around the summon fields: 0x100 bytes before the lowest of them to 0x100
+    // after, the list behind it and the characters the list holds.
+    if (player) {
+      std::uint32_t low = 0xFFFF'FFFFu;
+      for (const roles::Fld f : {roles::Fld::SummonList, roles::Fld::SummonGroups, roles::Fld::SummonCount}) {
+        if (const en::gal::FieldLayout* at = discovery_->bound().field(f)) low = std::min(low, at->off);
+      }
+      if (low != 0xFFFF'FFFFu && o.roots.size() < Tape::kMaxRoots) {
+        const std::uint32_t from = (low & ~0xFFu) >= 0x100 ? (low & ~0xFFu) - 0x100 : 0;
+        o.roots.push_back({Tape::kStretch, roles::info(roles::Item::Characters).id, o.manager_slot, 0, from, 0x300, 2, 64});
+      }
+      o.roots.push_back({Tape::kPlayer, 0, 0, 0, 0, 0x2000, 1, 1024});
+      for (std::uint32_t i = 0; parts != nullptr && i < Tape::kMaxParts && o.roots.size() < Tape::kMaxRoots; ++i) {
+        o.roots.push_back({Tape::kPart, 0, 0, i, 0, 0x1000, 1, i == 0 ? 512u : 128u});
+      }
+    }
+    // The named managers, then the other items, then every other static that holds an object of a known class.
+    for (const lodestar::ManagerFound& m : held_.managers) {
+      if (m.status == en::gal::derive::Status::Derived) (void)root(m.id, m.rva, 0x1000, 1, 64);
+    }
+    for (const roles::Item item : {roles::Item::WorldClock, roles::Item::SaveData, roles::Item::GameState}) {
+      if (const auto at = discovery_->address(item); at && *at >= base) {
+        (void)root(roles::info(item).id, *at - base, 0x1000, 1, 64);
+      }
+    }
+    // Every other static the round saw, whatever it held when the round named: a slot that is empty at the title
+    // may hold the talk's object in the world, and the tape reads the slot again at each of its turns.
+    std::uint32_t others = 0;
+    for (const lodestar::NewStatic& n : held_.held) {
+      if (root(0, n.rva, 0x1000, 1, n.holds == lodestar::Holds::Classed ? 32u : 16u)) ++others;
+    }
+    // From its making, which is when the save is loaded: the first passes over every target, and the beginning
+    // again where they meet the account id, are over before the tester's first press. From the spirits' task on
+    // (kTapeHotSpan), what stands behind the manager's stretch is read at every look.
+    o.first_span = 0;
+    o.last_span = kTapeLastSpan;
+    o.hot_span = kTapeHotSpan;
+    o.hold_us = kTapeHoldUs;
+    const std::size_t roots = o.roots.size();
+    tape_ = new Tape(std::move(o));  // lives for the process
+    body_->set_tape(tape_);
+    log(Line("read").word("stage", "tape").flag("made", true).num("roots", roots).num("leads", leads)
+            .num("others", others));
+  }
+
+  // The marks the tape has not had yet, each with its time, each once: the tape is made at the save's loading or
+  // at the first mark, whichever the round reaches first.
+  void tape_marks() {
+    for (; tape_ != nullptr && tape_marks_ < marks_seen_; ++tape_marks_) tape_->mark(marks_kept_[tape_marks_]);
+  }
+
+  // The tape's file: what the tape gained goes to probe\lodestar-tape.bin, made anew with the round's first bytes
+  // and appended to after. Bytes the file refused are kept and tried again with the next.
+  void write_tape() {
+    if (tape_ == nullptr) return;
+    std::vector<std::byte> more = tape_->drain();
+    if (more.empty() && tape_unwritten_.empty()) return;
+    tape_unwritten_.insert(tape_unwritten_.end(), more.begin(), more.end());
+    const std::wstring path = folder_ + L"\\lodestar-tape.bin";
+    HANDLE f = CreateFileW(path.c_str(), tape_file_ ? FILE_APPEND_DATA : GENERIC_WRITE, FILE_SHARE_READ, nullptr,
+                           tape_file_ ? OPEN_EXISTING : CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    std::size_t done = 0;
+    if (f != INVALID_HANDLE_VALUE) {
+      tape_file_ = true;
+      while (done < tape_unwritten_.size()) {
+        const DWORD want = static_cast<DWORD>(std::min<std::size_t>(tape_unwritten_.size() - done, std::size_t{1} << 20));
+        DWORD wrote = 0;
+        if (!WriteFile(f, tape_unwritten_.data() + done, want, &wrote, nullptr) || wrote == 0) break;
+        done += wrote;
+      }
+      CloseHandle(f);
+    }
+    tape_unwritten_.erase(tape_unwritten_.begin(), tape_unwritten_.begin() + static_cast<std::ptrdiff_t>(done));
+    if (!tape_unwritten_.empty() && tape_failures_++ % 30 == 0) {
+      log(Line("read").word("tape", "lost").num("failures", tape_failures_).num("waiting", tape_unwritten_.size()),
+          LogLevel::Error);
+    }
   }
 
   // The twenty-fifth round's two searches (plan 7), made at the first mark: for the camera's matrix, in the
@@ -2360,7 +2550,7 @@ class Round {
       // The stay near the invader, told at its end: the manager's other lists were looked at in its span.
       if (m >= kTalkMarks) say(kTalkMarks, by(lists.passes_by, kTalkMarks - 1) != 0);
     }
-    if (plan_ == w::kPlanVoice && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
+    if (voice_plan() && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
       // The voice (the twenty-eighth round): fifteen marks. Each verdict is on its own span, given once the next
       // mark has come. A talk (the span between its two marks): the follow took looks in it and the talk's watch
       // looked. The stand after a talk: a look of the follow's was folded in as a stand. The spirit's spot, three
@@ -3249,7 +3439,7 @@ class Round {
       }
       found_.parts = std::move(f);
     }
-    if (plan_ != w::kPlanRounds && plan_ != w::kPlanVoice && survey_ == nullptr && marks_seen_ >= kSurveyMark) {
+    if (plan_ != w::kPlanRounds && !voice_plan() && survey_ == nullptr && marks_seen_ >= kSurveyMark) {
       make_survey();
     }
     if (scan_like() && phase_ == nullptr && marks_seen_ >= kSurveyMark) {
@@ -3264,18 +3454,20 @@ class Round {
     }
     // The camera's plan: the watch from the title screen on, as soon as discovery is through (what the menus'
     // number reads at the title, Engine's question); the two searches from the first mark.
-    if ((plan_ == w::kPlanCamera || plan_ == w::kPlanSets || plan_ == w::kPlanTalk || plan_ == w::kPlanVoice) &&
+    if ((plan_ == w::kPlanCamera || plan_ == w::kPlanSets || plan_ == w::kPlanTalk || voice_plan()) &&
         fields_ == nullptr) {
       make_fields();
       for (std::uint32_t m = 0; fields_ != nullptr && m < marks_seen_; ++m) fields_->mark(marks_kept_[m]);
     }
-    if (plan_ == w::kPlanVoice && !seeks_tried_ && marks_seen_ >= kSurveyMark) {
+    if (voice_plan() && !seeks_tried_ && marks_seen_ >= kSurveyMark) {
       // Discovery was not through at the first mark: the marks gone by are handed on with their times.
       make_voice();
+      if (plan_ == w::kPlanTape) make_tape();
       for (std::uint32_t m = 0; m < marks_seen_; ++m) {
         if (talk_ != nullptr) talk_->mark();
         if (follow_ != nullptr) follow_->mark(marks_kept_[m]);
       }
+      tape_marks();
     }
     if (plan_ == w::kPlanCamera && !seeks_tried_ && marks_seen_ >= kSurveyMark) {
       make_seeks();
@@ -3298,7 +3490,8 @@ class Round {
     if (lists_ != nullptr) found_.lists = lists_->found();
     if (talk_ != nullptr) found_.talk = talk_->found();
     if (follow_ != nullptr) found_.follow = follow_->found();
-    if (plan_ == w::kPlanVoice && body_ != nullptr) {
+    if (tape_ != nullptr) found_.tape = tape_->found();
+    if (voice_plan() && body_ != nullptr) {
       // The summoned spirits and the subtitles' two states, as the reader read them through the layout.
       lodestar::SummonsFound summons = body_->summons_read();
       if (summons.frames != 0) found_.summons = std::move(summons);
@@ -3312,7 +3505,7 @@ class Round {
         if (k.sightings != 0) found_.ride_states.push_back(std::move(k));
       }
     }
-    if ((plan_ == w::kPlanTalk || plan_ == w::kPlanVoice) && body_ != nullptr) {
+    if ((plan_ == w::kPlanTalk || voice_plan()) && body_ != nullptr) {
       // The near characters' types by value again (the twenty-sixth round's report left them out).
       found_.kinds.clear();
       for (lodestar::KindTold& k : body_->kinds_read()) {
@@ -3406,7 +3599,7 @@ class Round {
         }
       }
     }
-    if ((scan_like() || plan_ == w::kPlanVoice) && body_ != nullptr) {
+    if ((scan_like() || voice_plan()) && body_ != nullptr) {
       // What the round itself costs (the engine's question, with the owner's word of 2026-11-28, O151): nothing of
       // it is read from the game's memory. (GraceUI's question of the game's window is the launcher's to answer,
       // from outside the game: its log has the line.)
@@ -3562,6 +3755,7 @@ class Round {
     std::uint64_t wrote = since_ms();
     for (;;) {
       Sleep(500);
+      write_tape();  // the tape's new bytes, twice a second
       // The searches' hand-overs twice a second; the naming, the files and the lines at their own paces.
       if (trial_ != nullptr && body_ != nullptr) {
         if (!searching_ && (trial_->found().world_readings != 0 || since_ms() - trial_at_ms_ >= kSearchAfterMs)) {
@@ -3569,6 +3763,13 @@ class Round {
         }
         if (searching_ && !backend_tried_) prepare_backend();
         if (searching_) slot_searches();
+        // The tape's plan: the tape from the moment the save is loaded and the round has named once (the statics
+        // it follows), with the marks gone by; at the first mark at the latest (below).
+        if (plan_ == w::kPlanTape && tape_ == nullptr && !tape_tried_ && trial_->found().world_readings != 0 &&
+            held_.passes != 0) {
+          make_tape();
+          tape_marks();
+        }
       }
       // The tester's marks (the launcher's panel: a task confirmed as done): the sweep keeps what flipped around
       // each, and starts its next pass at once.
@@ -3594,7 +3795,7 @@ class Round {
           // phase; each mark after it moves the survey on. The sheet's plan has the survey too, and beside it the
           // sheet scan and the parts watch, from the same mark.
           if (survey_ != nullptr) survey_->mark(marks_kept_.back());
-          if (marks_seen_ == kSurveyMark && plan_ != w::kPlanVoice) make_survey();
+          if (marks_seen_ == kSurveyMark && !voice_plan()) make_survey();
           if (sheet_like()) {
             if (sheet_ != nullptr) sheet_->mark(marks_kept_.back());
             if (marks_seen_ == kSurveyMark) make_sheet();
@@ -3604,14 +3805,18 @@ class Round {
             if (phase_ != nullptr) phase_->mark(marks_kept_.back());
           }
           if (plan_ == w::kPlanMenus || plan_ == w::kPlanCamera || plan_ == w::kPlanSets || plan_ == w::kPlanTalk ||
-              plan_ == w::kPlanVoice) {
+              voice_plan()) {
             if (marks_seen_ == kSurveyMark) make_fields();
             if (fields_ != nullptr) fields_->mark(marks_kept_.back());
           }
-          if (plan_ == w::kPlanVoice) {
-            if (marks_seen_ == kSurveyMark) make_voice();
+          if (voice_plan()) {
+            if (marks_seen_ == kSurveyMark) {
+              make_voice();
+              if (plan_ == w::kPlanTape) make_tape();
+            }
             if (talk_ != nullptr) talk_->mark();
             if (follow_ != nullptr) follow_->mark(marks_kept_.back());
+            tape_marks();
           }
           if (plan_ == w::kPlanSets || plan_ == w::kPlanTalk) {
             if (marks_seen_ == kSurveyMark) make_sets();
@@ -3742,6 +3947,8 @@ class Round {
   // The plans in which the watch has its share and its ways to the clock and the save data (the stay, the tour).
   [[nodiscard]] bool watch_like() const noexcept { return plan_ == w::kPlanStay || scan_like(); }
   // The plans with the scan by phases (the tour, the states twice).
+  // The voice's round, or the tape's, which is the voice's again with the tape beside it.
+  [[nodiscard]] bool voice_plan() const noexcept { return plan_ == w::kPlanVoice || plan_ == w::kPlanTape; }
   [[nodiscard]] bool scan_like() const noexcept {
     return plan_ == w::kPlanTour || plan_ == w::kPlanTwice || plan_ == w::kPlanMenus || plan_ == w::kPlanCamera ||
            plan_ == w::kPlanSets || plan_ == w::kPlanTalk;
@@ -3751,6 +3958,12 @@ class Round {
   lodestar::ListsSeek* lists_ = nullptr;            // the talk's plan: the manager's other lists
   lodestar::TalkSeek* talk_ = nullptr;              //   and the talk's number and the line's text
   lodestar::FollowSeek* follow_ = nullptr;          // the voice's plan: the follow
+  lodestar::TapeSeek* tape_ = nullptr;              // the tape's plan: the tape, its bytes not yet in the file,
+  std::vector<std::byte> tape_unwritten_;           //   whether the file was made, and the writes it refused
+  bool tape_file_ = false;
+  bool tape_tried_ = false;                         //   and whether its making was tried (once)
+  std::uint32_t tape_marks_ = 0;                    //   and how many of the marks it has had
+  std::uint64_t tape_failures_ = 0;
   lodestar::CameraSeek* camera_ = nullptr;          // the camera's plan's two searches
   lodestar::HandleSeek* handles_ = nullptr;
   bool seeks_tried_ = false;

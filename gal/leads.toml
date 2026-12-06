@@ -63,3 +63,7 @@ game_data_man = { rtti = "CS::GameDataMan" }  # ARCH §6.3, gal/patterns.toml's 
 # search finds the fields that read two saves' slots, and the one in an object of this class names the slot. The label
 # is the catalogue's (game_state, 1003). A lead until a round's report shows it.
 game_state = { rtti = "GameMan" }
+# Four more leads (2026-12-06, for the twenty-ninth read-only round) are places only, with no class to look for: the
+# catalogue's talk_world, sound_world, sound and lips (gal/ids.toml, 1016 to 1019). Each was found offline in
+# 2.7.2.0's type information by a keyword of our own, and its place is in that build's layout. They are not listed
+# here as keys: this file's statics are found by a class, and no class name is taken from the game for them.

@@ -198,10 +198,11 @@ TEST_CASE("options: --read brings the console, and keeps the backup, EldenNet's 
   CHECK(parse_ok({"--read", "--read-plan", "8"}).read_plan == 8);
   CHECK(parse_ok({"--read", "--read-plan", "9"}).read_plan == 9);
   CHECK(parse_ok({"--read", "--read-plan", "10"}).read_plan == 10);
+  CHECK(parse_ok({"--read", "--read-plan", "11"}).read_plan == 11);
   const std::string plans = "--read-plan is 0 (the rounds up to the seventeenth), 1 (the survey), 2 (the sheet), 3 (the "
                             "stay), 4 (the tour), 5 (the states twice), 6 (the menus), 7 (the camera), 8 (the sets), "
-                            "9 (the talk) or 10 (the voice)";
-  CHECK(parse_error({"--read", "--read-plan", "11"}) == plans);
+                            "9 (the talk), 10 (the voice) or 11 (the tape)";
+  CHECK(parse_error({"--read", "--read-plan", "12"}) == plans);
   CHECK(parse_error({"--read", "--read-plan", "x"}) == plans);
   CHECK(parse_error({"--read-plan", "1"}) == "--read-plan goes with --read");
   CHECK(usage_text().find("--read-plan") != std::string::npos);

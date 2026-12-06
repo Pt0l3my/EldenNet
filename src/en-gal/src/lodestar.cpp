@@ -1054,12 +1054,22 @@ constexpr auto kKeys = std::to_array<Key>({
     AU("near_by"), AU("far_by"), AU("head_near_by"), AU("head_far_by"),
     AO("summon_groups"), AO("summon_counts"), AO("head_kinds"), AO("slot_kinds"),
     AO("subtitle_talk_states"), AO("subtitle_event_states"),
+    // The twenty-ninth round (in game). The tape's own counts; the tape is a file of its own beside the report
+    // (lodestar_trial.hpp's TapeSeek gives its format): the fields that changed, with their values, text taken out.
+    O("tape"), U("tape_looks"), U("tape_held"), AU("tape_looks_by"), U("roots"), U("tape_targets"),
+    U("targets_more"), U("tape_copies"), U("bytes_read"), U("tape_refused"), U("tape_changes"), U("changes_noise"),
+    U("noisy_fields"), U("noise_turns"), U("noise_turns_more"), U("targets_late"), U("tape_skipped"),
+    U("tape_cut"), U("lean_look"), B("first_again"), U("tape_passes"), U("passes_rest"), U("accounts_late"),
+    U("tape_readings"), U("read_us"),
+    U("tape_restless"), U("wide_runs"), U("narrow_runs"),
+    U("name_hits"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
+    B("tape_full"), B("tape_done"), U("look_us_most"), U("look_ms_total"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 29, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 30, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2544,6 +2554,48 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
   }
   if (!found.subtitle_talk.empty()) kinds("subtitle_talk_states", found.subtitle_talk);
   if (!found.subtitle_event.empty()) kinds("subtitle_event_states", found.subtitle_event);
+  if (found.tape) {
+    const TapeFound& f = *found.tape;
+    w.begin_object("tape");
+    w.number("tape_looks", f.looks);
+    w.number("tape_held", f.held);
+    numbers(w, "tape_looks_by", f.looks_by);
+    w.number("roots", f.roots);
+    w.number("tape_targets", f.targets);
+    w.number("targets_more", f.targets_more);
+    w.number("tape_copies", f.copies);
+    w.number("bytes_read", f.bytes_read);
+    w.number("tape_refused", f.refused);
+    w.number("tape_changes", f.changes);
+    w.number("changes_noise", f.changes_noise);
+    w.number("noisy_fields", f.noisy_fields);
+    w.number("noise_turns", f.noise_turns);
+    w.number("noise_turns_more", f.noise_turns_more);
+    w.number("targets_late", f.targets_late);
+    w.number("tape_skipped", f.skipped);
+    w.number("tape_cut", f.cut);
+    w.number("lean_look", f.lean_look);
+    w.boolean("first_again", f.first_again);
+    w.number("tape_passes", f.passes);
+    w.number("passes_rest", f.passes_rest);
+    w.number("accounts_late", f.accounts_late);
+    w.number("tape_readings", f.readings);
+    w.number("read_us", f.read_us);
+    w.number("tape_restless", f.restless);
+    w.number("wide_runs", f.wide_runs);
+    w.number("narrow_runs", f.narrow_runs);
+    w.number("name_hits", f.name_hits);
+    w.number("account_hits", f.account_hits);
+    w.number("account_low_hits", f.account_low_hits);
+    w.number("accounts", f.accounts);
+    w.number("account_look", f.account_look);
+    w.number("tape_bytes", f.tape_bytes);
+    w.boolean("tape_full", f.full);
+    w.boolean("tape_done", f.done);
+    w.number("look_us_most", f.look_us_most);
+    w.number("look_ms_total", f.look_us_total / 1000);
+    w.end_object();
+  }
 
   if (found.cost) {
     w.begin_object("cost");
