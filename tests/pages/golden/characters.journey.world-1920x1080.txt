@@ -165,7 +165,7 @@ polyline graph.floor   513, 617 1177x666  w1 a139 clip2 points 41
 polyline graph.floor   321, 597 1549x956  w1 a47 clip2 points 41
 polyline graph.floor   339, 692 1269x212  w2 a230 clip2 points 2
 polyline graph.floor  1126, 759   20x27   w1 a230 clip2 points 2
-polyline graph.link   1061, 255   98x185  w2 clip2 points 2
+polyline graph.link   1061, 255   98x185  w2 a89 clip2 points 2
 circle  graph.plate  1054, 430   17x17   clip2
 stroke  graph.tone.2 1054, 430   17x17   r8 w2 clip2
 circle  graph.plate  1148, 247   19x19   clip2
