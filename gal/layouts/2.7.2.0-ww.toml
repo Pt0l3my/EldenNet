@@ -270,6 +270,26 @@
 #   without the open kinds' 0x20, and 0x93 is then the sign); the ashes call two spirits (the two characters at
 #   0x140 and 0x150); and the second NPC sat a few units from the first, so the fields that told the two talks'
 #   partners apart are less likely the place's.
+# - the twenty-eighth read-only round (2026-12-06; one run of the voice's plan, fifteen marks of fifteen). The
+#   reader read the summoned through this file in 251 looks of 252, with no read refused and nothing listed
+#   that was no character: a character of type 5 at the list's start in 247 looks, two more of type 5 in the
+#   first two slots in exactly the 38 looks with the tester's two spirits out, all within 30 m of the main
+#   player; summon_count read 1, and 3 in those 38; summon_groups 1, and 2 in those 38. The one at the list's
+#   start stood further than 30 m from the main player in every look in the Roundtable Hold and within 30 m in
+#   every look in the open world: not the main player, and by the look of it the mount.
+#   menus.subtitle_talk read nothing until the session's first subtitle, 3 while a talk's subtitle was on screen
+#   and 1 from then on, two talks without subtitles included; two other paths of the round read the same bytes
+#   the same way. menus.subtitle_event read nothing: no line of an event was spoken.
+#   Not found: a sign of a talk that does not hang on the subtitles (in the first 4 KiB of twelve named objects,
+#   the first 2 KiB of the main player and the first 1 KiB of thirty of its parts, nothing but the subtitle's own
+#   two bits went with the subtitle; the round's two wider comparisons were spoiled by its own design). A talk
+#   without subtitles showed in the open kinds only as the NPC's list (0x80004) after its lines, again.
+#   Leads for who is spoken to: twelve whole fields of the main player's vitals part (0x10, 0x60, 0x68, 0x70,
+#   0xB0, 0xD0, 0x110, 0x238, 0x24C, 0x250, 0x3B0, 0x3B8) held one value in both talks with one NPC and another
+#   with the second; none is a near character's handle, entity id, NPC param id or address, and the tester
+#   walked between the two, so they may tell the place. The twenty-seventh round's twenty fields did not come
+#   back. Lead for a line's text: behind the menus' 0x8 and then 0x10, runs of text laid end to end, seen in
+#   one search each of two talks with subtitles and in none without.
 # - when a field is confirmed (WHY§614, Engine's ruling of 2026-11-24 applying the design's O4): for this build,
 #   once three things hold in one run: EldenNet's own reader read it through this file in the game; a second,
 #   independent reading agrees; and the behaviour that gives the field its meaning was seen at least once. Such a
@@ -277,7 +297,9 @@
 #   twelfth round the event flags' nine fields (the reader went through all of them to five flags, four of which the
 #   owner had just set, and the round's own walk of the tree agreed on all five); from the seventeenth the fields
 #   named above; from the nineteenth a character's handle, npc_param_id, model, entity_id, team and on_screen; from
-#   the twentieth the position and its part, chr_type and block_id. Waiting: dead (confirmed in all but name for the
+#   the twentieth the position and its part, chr_type and block_id; from the twenty-eighth menus.subtitle_talk
+#   (Engine's ruling of 2026-12-06; the summons stay leads until a round carries a second reading of them in
+#   the same run as the reader's). Waiting: dead (confirmed in all but name for the
 #   world's characters; it does not mark the main player's death, which is to be read otherwise), player_set, the
 #   clock's fields and the play time (the reader read them in the twentieth round: a minute stepping on in 71 frames
 #   and standing in 110 with no jump, the time risen in 180 of 186 and never fallen; the watch's own word on them was
@@ -551,7 +573,7 @@ open_kinds = { off = 0x1C, ty = "u32", group = "ui", status = "confirmed", bits 
 # LEADS (the twenty-seventh round; Engine's names, WHY§1005): the state of the subtitle of a talk's line, and of
 # an event's line outside a talk. Each read nothing before its first use, 3 while its subtitle was shown, and 1
 # after.
-subtitle_talk = { off = 0x92, ty = "u8", group = "ui" }
+subtitle_talk = { off = 0x92, ty = "u8", group = "ui", status = "confirmed" }
 subtitle_event = { off = 0x93, ty = "u8", group = "ui" }
 
 [class.camera]
