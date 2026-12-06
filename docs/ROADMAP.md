@@ -2625,7 +2625,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     faces, the refused count; S13.2.l); the recorder's key=value lines go to its own Log page, not the slot (checked
     2026-12-05). Pinned with the next GraceUI change EldenNet needs.
 - dt The menu as a desktop: windows that mods open, which the player moves, sizes and closes (GraceUI 0.2.129) [done]
-  - refs: GraceUI:G46
+  - refs: G46
   - gives: GraceUI's G46, the owner's desktop request (eldennet-changes §157; ABI 1.16, protocol 1.26 unchanged):
     create_window and open_window, answered at once as request_input is; each window's place remembered, and the
     menu in a movable frame with the game visible around it. For EldenNet: nothing required. The chat box, choices
