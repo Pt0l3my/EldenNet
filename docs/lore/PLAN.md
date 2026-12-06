@@ -1550,3 +1550,25 @@ drafts to read field by field; the stage tracks (S14.1.c).
 **Next, with nothing to wait for:** the stage lines for the remaining roads (the academy's people, the Manor's, the
 rot's, the royal house's, the Hold's smith and the Fingers' reader, the hunters). **Waiting on the Engine
 session:** its merge of B22 to B25 (then B26 lands); the six mid-game drafts; the stage tracks (S14.1.c).
+
+## 66. B26 landed; the stage lines are drafted for every shipped character (2026-12-06)
+
+- **B26 landed** (feat/lore ecb86ea): the flame of frenzy's teaching and first sufferer, the Three Fingers under
+  the capital, and the great caravan's burial and curse; 117 entries now. Green on Linux and on both Windows
+  builds; released to the Engine session, which merges it with its own slice.
+- **Pull requests.** The owner's word, relayed by the Engine session: pull requests and merges into main no longer
+  wait for the owner, at verified milestones. For EldenNet only the Engine's two branches go into main, opened and
+  merged by the Engine session; Lore opens none.
+- **Stage lines** (`tracks.md` §13 to §18), each second-read: the academy's two, the Manor's three, the thief and
+  the two of the rot's road, the smith, the Fingers' reader and the jars' child; then the royal house's smith and
+  the hunter (§17), and the witch and the guide (§18). Every shipped character that needs stage lines now has
+  them drafted: 32 of 35, and Miriel, Kalé and the lantern keeper need none beyond what their files hold.
+- **What the last two sections settled.** A character never knows untold what the Tarnished did out of its sight
+  (Iji waits to be told of the gaol opened; Ranni's line on her first body says nothing of the climb). A line that
+  holds a fact and a task is two segments, the fact `since` and the task `during`. The voice in the hunter's body
+  wants a file of its own, which is the Engine's call. The guide's lines keep clear of her own words in the game,
+  which are the most quoted there are.
+
+**Next, with nothing to wait for:** `inside` texts for the made folk and the recusants (sheet I2); library lines
+on demand. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c), with which all
+the stage lines land.

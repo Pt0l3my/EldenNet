@@ -672,3 +672,125 @@ Tarnished is a segment of its own that closes when his memory goes. His `unbound
 warned (that comes through the Tarnished), and the girl is "in the hall", not beside him. Enia's `second_rune`
 is plainer and further from her speech, and `refused` is level 2, as the library's own line on the still Fingers
 is. Jar Bairn has a `raided` stage for the time the knight lies hurt, so that `keeper_come` closes at the attack.
+
+## 17. The royal house's smith and the hunter: Iji and Yura (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/A-royal-house-and-first-road.md`: iji, yura). Stages are proposals, aliases
+leads with no number, rules as before. The lady is "your lady" in Iji's lines (rule 8), as in Blaidd's.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Iji | `sent_by_wolf` | told that Blaidd sent the Tarnished | 1 | `self`, `since` | "The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them." |
+| Iji | `in_service` | the Tarnished serves his lady | 2 | `self`, `since` | "This Tarnished has entered your lady's service, and you no longer hide from them that you are her war counsellor, one of her three." |
+| Iji | `wolf_gaoled` | he has shut Blaidd in the gaol | 3 | `self`, `during` | "You have shut the half-wolf Blaidd in a gaol: you fear what he is." |
+| Iji | `wolf_freed` | told that the Tarnished let Blaidd out | 3 | `self`, `during` | "This Tarnished has told you that they let Blaidd out of the gaol. You are shaken: you count the gaoling a bad mistake of your own, and you mean to go after him and hope to be forgiven." |
+| Iji | `told_of_death` | told that Blaidd is dead | 3 | `self`, `during` | "This Tarnished has brought you word that Blaidd is dead." |
+| Yura | `dragon_dead` | the lake's dragon killed, while he is still under the overpass | 1 | `self`, `during` | "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion." |
+| Yura | `after_gully` | the invader has come by the river | 1 | `self`, `during` | "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business." |
+| Yura | `at_gate` | the fight at the academy's gate won | 1 | `self`, `during` | "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks." |
+| Yura | `dying` | he lies in the church on the plateau | 2 | `self`, `during` | "You lie dying in a church on the Altus Plateau, and you mean this Tarnished to have your sword." |
+| Yura's body | `taken` | the body stands on the Mountaintops | 3 | `self`, `during` | "You are not the hunter whose body this is: he died, and gave it up to you. Your name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy from them, and be its lord." |
+
+Notes on these.
+
+- **Rule 6 for Iji.** His place as his lady's war counsellor opens once, at `in_service`; before it he is the
+  smith by the road, and `sent_by_wolf` says nothing of whom the two serve. What exactly he fears in Blaidd is
+  Blaidd's own secret (§4, §9): Iji's line says only that he fears it, not for whom. The two gaol stages are
+  level 3, as Blaidd's own `imprisoned` is, and `wolf_freed` opens when Iji is told, not when it happens.
+- **Rule 5 for Iji's end and Yura's.** Iji does not know what comes for him after the news; `told_of_death` holds
+  the news and nothing else. Yura's `dying` does not say who cut him down or that she is near: the research did
+  not return what he says of her, and her coming is a trap sprung on the Tarnished. That he is dying there
+  rests on one page and on comments. `dragon_dead` closes when he leaves the overpass: the talk is lost then.
+- **The voice in Yura's body is another speaker.** `taken` is written in case the Engine's track keeps one file
+  for the body; a file of its own for the voice would be the cleaner way, and is the Engine's call. Either way
+  this is the one line in the library and the tracks that gives the flame's voice a name, and it opens only at
+  its stage (B26 holds the name back everywhere else). That the flame would spare someone is not in the line:
+  the searches did not return it.
+- **Left without a line:** Iji dead at his anvil; Yura dead; the body gone once the flame is taken.
+- **Second reading (2026-12-06).** Six lines passed as drafted. Changed: `in_service` reworded (it read as a
+  deeper nature hidden); `wolf_gaoled` lost "by the road" (not held) and "for your lady's sake" (it gave the
+  direction of the fear, half of Blaidd's secret); `wolf_freed` waits for the telling and lost a phrase too
+  near the research's; `dragon_dead` closes with the overpass. The reader agrees the voice wants a file of its
+  own: in one file Yura's base profile would sit in the same prompt as the voice's denial of him.
+- **Owed from research:** Iji's first words to a stranger; whether he dies if the news is never brought; whether
+  the voice appears when Yura's road was never begun.
+- **Links by stage.** Iji, `since('in_service')`: the royal house's lines as fact (his file holds them already as
+  his own house's); `lore.peoples.giants.trolls#lord` is his from inside already. Yura, base stage on:
+  `lore.peoples.invaders.bloody_fingers` as fact (his trade). The voice, `during('taken')`:
+  `lore.powers.frenzy.three_fingers` and `yellow_madness#teaching` as fact.
+
+Aliases as leads, all without a number: `iji.sent_by_wolf`, `iji.in_service`, `iji.wolf_gaoled`, `iji.wolf_freed`,
+`iji.told_of_death`, `yura.dragon_dead`, `yura.after_gully`, `yura.at_gate`, `yura.dying`, `yura.body_taken`.
+
+## 18. The witch and the guide: Ranni and Melina (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/A-royal-house-and-first-road.md`: ranni, melina). Stages are proposals, aliases
+leads with no number, rules as before. These two hold more back than anyone on the roster, so rule 6 leads: each
+hidden thing opens once, at the stage where the game opens it, and nothing here says what the research did not
+return (what the treasure is for, the guide's parentage, the words she passes on at the churches).
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Ranni | `in_tower` | met at the top of her tower | 2 | `self`, `since` | "You have received this Tarnished in your tower under your own name, Ranni." |
+| Ranni | `in_tower` | the same, and the bell was taken from her at the church | 2 | `self`, `since` | "The witch who gave this Tarnished a bell at the ruined church was you." |
+| Ranni | `sent_away` | the Tarnished came on another's errand | 2 | `self`, `during` | "This Tarnished came to your tower on another's errand, and you have sent them away." |
+| Ranni | `in_service` | she has taken the Tarnished into her service | 2 | `self`, `since` | "You have taken this Tarnished into your service, beside your three: Blaidd the half-wolf, Iji the smith and Seluvis the preceptor." |
+| Ranni | `in_service` | the same, until the blade is brought | 2 | `self`, `during` | "This Tarnished's task is to find the treasure of a hidden city under the earth. You have not said what it is for." |
+| Ranni | `star_fallen` | in her service, the general dead, the blade not yet brought | 2 | `self`, `during` | "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure." |
+| Ranni | `body_seen` | the Tarnished has climbed the tower over the lake | 3 | `self`, `since` | "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand." |
+| Ranni | `doll` | the doll found by the second river, until the pledge | 3 | `self`, `during` | "You travel with this Tarnished in the shape of a small doll." |
+| Ranni | `doll` | the same, until the shadow falls | 3 | `self`, `during` | "A shadow waits further along the river under the earth, and you want this Tarnished to destroy it." |
+| Ranni | `shadow_dead` | the shadow has fallen | 3 | `self`, `since` | "This Tarnished destroyed the shadow that waited under the earth." |
+| Ranni | `pledged` | the ring put on her finger | 3 | `self`, `since` | "This Tarnished came to you on the moonlit height and put the ring on your finger. You have taken them as your consort, and promised that the two of you will meet again." |
+| Ranni | `drugged` | the draught given to her | 3 | `self`, `during` | "This Tarnished gave you a draught that was meant for you. You woke grieved and angry, and you have ordered them out of your tower." |
+| Melina | `accord` | the bargain taken | 0 | `self`, `since` | "This Tarnished has agreed to your bargain: you make strength of their runes, as a maiden would, and they are to bring you to the Erdtree. You gave them the whistle that calls the horned steed." |
+| Melina | `hold_shown` | she has brought them to the Hold | 1 | `self`, `since` | "You have brought this Tarnished to the Roundtable Hold." |
+| Melina | `parted` | the capital reached, her leave taken | 2 | `self`, `during` | "In the capital you have taken your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side." |
+| Melina | `door_refused` | the king fallen and the door tried | 2 | `self`, `during` | "The Erdtree has refused this Tarnished at its door. You have come back to them, and given them the token that works the second great lift." |
+| Melina | `at_forge` | at the forge, the flame of frenzy not taken | 3 | `self`, `during` | "At the giants' forge you mean to ask this Tarnished to take on themselves the wrong of burning the Erdtree, and to give yourself to the fire so that it catches." |
+| Melina | `forsaken` | the flame of frenzy taken before the forge | 3 | `self`, `during` | "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord." |
+
+Notes on these.
+
+- **Rule 6 for Ranni.** Her name opens at `in_tower`, never at the church (her base stage calls her only a
+  witch with a gift), and the church is owned to only if the bell was taken there: missing her harms nothing, and
+  the hour is disputed, so the line names neither. Her first body opens at `body_seen`; that she killed it
+  herself, and what was plotted that night, are not in any line: the searches confirmed the body and the mark and
+  no more. The line does not say she knows of the climb: it was out of her sight. What the treasure is for is in
+  no line either; the task's line says in so many words that she has not said.
+- **Rule 5 for Ranni.** The draught is a trap for her: nothing of it is in her file before `drugged`, and the
+  line does not name its maker (she could know him only by inference). Blaidd's turning and Iji's gaol are their
+  own files' matter (§9, §17); her lines do not look ahead to them. `sent_away` does not name the errand: the
+  name behind the night is Rogier's stage to hold (§10), not hers to volunteer.
+- **Rule 6 for Melina.** Her purpose at the forge opens at `at_forge` and nowhere before: `door_refused` gives
+  the token and does not name the forge (the research holds only that she likely does). It is level 2, as the
+  library's line on the barred tree and Enia's `refused` are. The four units B26 keeps from her stay kept back at
+  every stage; `forsaken` holds what she needs of the flame by itself.
+- **`since` and `during`.** Her name, the service, the body, the shadow's fall and the pledge are facts that stay
+  true. The task ends when the blade is handed over, and `star_fallen` with it; the doll's line ends at the
+  pledge and the shadow's at its fall; `drugged` ends at absolution; `parted` ends at `door_refused`, which ends
+  at the forge.
+- **Left without a line:** Ranni gone from the church once the bell is given (or never taken); away from her
+  tower while the festival runs; gone alone once the blade is hers; shielding her mother in the academy's fight;
+  the ending she is called to. Melina at the churches (see below); called as a helper against the capital's king;
+  burnt at the forge; gone after `forsaken`; the last scene of that ending.
+- **Owed from research:** what Melina says at the three churches, and whose words they are; whether she names
+  the forge with the token; the exact rule of her first coming; whether the needle changes anything for her (so
+  `forsaken` does not say she leaves for good); what Ranni says to a Tarnished sent by Rogier; whether the
+  shadow's fall or the pledge sets off Blaidd's turning (§9 has the same doubt).
+- **Second reading (2026-12-06).** Three lines passed as drafted; no line broke rule 5 or 6. Changed: the church
+  split from `in_tower` and made conditional; the task split from the service as `during`; `star_fallen` asks for
+  the service; `body_seen` lost her knowing of the climb and a phrase two words from an item's name; the doll's
+  line split from the shadow's, and the shadow is no longer said to wait for her (not held); `drugged` lost its
+  maker. Melina's lines lost three phrases that are her own in the game (her word for the bargain, her phrase for
+  what she does with runes, twice, and the word the game uses for her at the forge); `at_forge` says what she
+  means to ask, not that she asks; `door_refused` went from level 3 to 2; `forsaken` names whose death she swears.
+- **Links by stage.** Ranni, `since('in_service')`: `lore.places.underground.rivers#city` as fact (she sends
+  them there; it stays rumour to her three until their own stages). `since('star_fallen')`:
+  `lore.figures.redmane.radahn#fate` as fact (it opens with the news in any case).
+  Melina: none; the library's lines on the Erdtree and the capital are hers by her calling already.
+
+Aliases as leads, all without a number: `ranni.bell_given`, `ranni.met_in_tower`, `ranni.sent_away`,
+`ranni.in_service`, `ranni.blade_given`, `ranni.body_seen`, `ranni.doll_found`, `ranni.shadow_dead`,
+`ranni.pledged`, `ranni.drugged`, `ranni.absolved`, `melina.accord`, `melina.hold_shown`, `melina.parted`,
+`melina.token_given`, `melina.at_forge`, `melina.forsaken`.
