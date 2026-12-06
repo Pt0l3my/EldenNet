@@ -197,6 +197,34 @@ TEST_CASE("O207: reached() reads the playthrough's latch of the regions stood in
   CHECK_FALSE(w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = \"caelid\"\n").has_value());
 }
 
+TEST_CASE("O207: reached() asks its region's gate, the event that opens that part of the game, verified") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    replace_file(files, "knowledge/npcs/test_stake.toml",
+                 probe_file("test_stake", {"[\"reached('altus')\"]", "[\"reached('caelid')\"]", "[\"reached('liurnia')\"]"}));
+    for (ContentFile& f : files) {
+      if (f.path == std::string(kFloorsFile)) {
+        f.text += "\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n\n[[gate]]\nregion = \"caelid\"\nopen   = true\n";
+      }
+    }
+  });
+  const auto at = [&](const std::string& name, const std::vector<std::string>& stood) {
+    FlagState fs = units_state(w, name);
+    auto latch = w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = [\"" + stood.front() + "\"" +
+                                     (stood.size() > 1 ? ", \"" + stood[1] + "\"" : std::string()) + "]\n");
+    REQUIRE(latch.has_value());
+    fs.reached = latch->reached;
+    return fs;
+  };
+  // Stood on the plateau: its gate's event seen opens it, not yet seen shuts it, and unverified it holds nothing.
+  CHECK(value(w, "test_stake", 0, at("after_godrick", {"altus"})) == T);
+  CHECK(value(w, "test_stake", 0, at("fresh", {"altus"})) == F);
+  CHECK(value(w, "test_stake", 0, unverified(w, at("after_godrick", {"altus"}), "boss.godrick")) == U);
+  CHECK(value(w, "test_stake", 0, at("after_godrick", {"limgrave"})) == F);  // not stood there: no gate makes it so
+  // An open part asks the latch alone; so does a region whose gate is not set yet (the lint reports it).
+  CHECK(value(w, "test_stake", 1, at("fresh", {"caelid"})) == T);
+  CHECK(value(w, "test_stake", 2, at("fresh", {"liurnia"})) == T);
+}
+
 TEST_CASE("K2: knows() holds only for the NPC that has the news, and no more surely than it holds it") {
   const std::vector<std::string> whens = {
       "[\"knows('castle_fallen')\"]",                                  // 0

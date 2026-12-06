@@ -14,6 +14,15 @@
 #   runes       = <Great Runes held, at least>
 #   flags       = ["<catalogue alias>", ...]
 #   event_opens = <true: its event seen opens it alone>
+#
+# A region's gate (the owner's addition of 2026-12-06): the event that opens its part of the game, a boss fallen or a
+# way opened. reached('<region>') holds only once the Tarnished has stood there and the gate has held, its flags
+# verified. A gate's when is a world stage's kind (W1: outcome flags, runes and world() only); `open` marks a part
+# open from the start. KN12 reports a reached() whose region has no gate here yet. The Lore session researches them.
+#
+#   [[gate]]
+#   region = "<key of regions.toml>"
+#   when   = "<criterion>"   # or: open = true
 schema = 1
 
 [[floor]]

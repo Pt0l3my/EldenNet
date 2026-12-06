@@ -94,6 +94,11 @@ struct Catalogue {
 struct Region {
   std::string key;
   bool sky = false;
+  // O207's gate (knowledge/floors.toml): the program of the event that opens this part of the game, which reached()
+  // asks beside the latch. None when the gate is `open` (the part is open from the start) or not set; `gated` tells
+  // the two apart, for the lint.
+  std::optional<std::size_t> gate;
+  bool gated = false;
 };
 
 enum class Reach : std::uint8_t { Everywhere, Region, Linked };
@@ -502,8 +507,8 @@ class Knowledge {
   // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
   [[nodiscard]] bool reads_region(const Criteria& c, std::size_t i) const;
   // What one criterion asks for certain, whatever else holds (O207's floors): the most Great Runes, the flags that
-  // must be set, whether a place reached (reached() or region()) and whether an event seen (an outcome flag, a boss, a
-  // stage, a world stage's news). An `||` keeps what both sides ask; a `!` asks nothing.
+  // must be set, whether a place reached (reached(), which asks its region's gate) and whether an event seen (an
+  // outcome flag, a boss, a stage, a world stage's news). An `||` keeps what both sides ask; a `!` asks nothing.
   struct Asks {
     std::uint32_t runes = 0;
     std::vector<std::size_t> flags;  // catalogue flags, sorted
@@ -511,6 +516,8 @@ class Knowledge {
     bool event = false;
   };
   [[nodiscard]] Asks asks(const Criteria& c, std::size_t i) const;
+  // The regions one criterion names in reached() whose gate knowledge/floors.toml does not set yet (O207).
+  [[nodiscard]] std::vector<std::string> ungated(const Criteria& c, std::size_t i) const;
 
   // A flag state with no frame: every alias Unknown.
   [[nodiscard]] FlagState unread() const;

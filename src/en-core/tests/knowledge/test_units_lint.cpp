@@ -206,10 +206,18 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on an unverified flag
   CHECK_FALSE(finds(lint_with({}), {"KN10"}));
 }
 
+// Gates for the places the KN12 cases name (O207): the plateau's and the mountaintops' on an event, the burnt land's
+// open from the start; the lake country's is left unset.
+const std::string kFloorsTail = "flags       = [\"boss.morgott\"]\nevent_opens = true";
+const std::string kTestGates = kFloorsTail +
+                               "\n\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n"
+                               "\n[[gate]]\nregion = \"caelid\"\nopen   = true\n"
+                               "\n[[gate]]\nregion = \"mountaintops\"\nwhen   = \"boss('morgott')\"\n";
+
 TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached or its event seen (O207)") {
   const std::string when = "when    = [\"flag('story.erdtree_burned')\", \"boss('morgott')\"]";
   const auto age = [&](const std::string& to, const std::string& spoiler = "spoiler = 2") {
-    return lint_with({{kAge, when, to}, {kAge, "spoiler = 2", spoiler}});
+    return lint_with({{kAge, when, to}, {kAge, "spoiler = 2", spoiler}, {std::string(kFloorsFile), kFloorsTail, kTestGates}});
   };
   const std::string_view at = "KN12 report knowledge/lore/history/test_age.toml";
   CHECK_FALSE(finds(lint_with({}), {at}));  // its event seen opens it alone at level 2
@@ -225,6 +233,10 @@ TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached o
               {at, "spoiler 3", "lacks flag('boss.morgott')"}));
   CHECK_FALSE(finds(age("when = [\"world('capital_king_fallen') && reached('mountaintops')\"]", "spoiler = 3"), {at}));
   CHECK_FALSE(finds(age("when = [\"flag('story.erdtree_burned')\"]", "spoiler = 3"), {at}));
+  // A region with no gate set yet is reported (region(), standing there now, asks no gate and is no place reached).
+  CHECK(finds(age("when = [\"runes >= 2 && reached('liurnia')\"]"),
+              {at, "when[0]: reached('liurnia') waits for its gate in knowledge/floors.toml (O207)"}));
+  CHECK_FALSE(finds(lint_with({{kAge, when, "when = [\"runes >= 2 && reached('liurnia')\"]"}}), {at, "its chain lacks"}));
 }
 
 TEST_CASE("KN12: knowledge/floors.toml names a level once, and only aliases of the catalogue") {
@@ -235,6 +247,19 @@ TEST_CASE("KN12: knowledge/floors.toml names a level once, and only aliases of t
   errors = units_errors_with(floors, "= 3", "= 2");
   REQUIRE(errors.size() == 1);
   CHECK(errors[0].find("floor[1].spoiler: is named twice") != std::string::npos);
+  // A gate (O207): a region of regions.toml once, a when or open = true, and its when of a world stage's kind (W1).
+  const auto gate = [&](const std::string& rows) { return units_errors_with(floors, kFloorsTail, kFloorsTail + "\n\n" + rows); };
+  CHECK(gate("[[gate]]\nregion = \"altus\"\nwhen = \"boss('godrick')\"\n").empty());
+  CHECK(gate("[[gate]]\nregion = \"caelid\"\nopen = true\n").empty());
+  CHECK(any_has(gate("[[gate]]\nregion = \"nowhere\"\nopen = true\n"), "gate[0].region: names no region of regions.toml"));
+  CHECK(any_has(gate("[[gate]]\nregion = \"caelid\"\nopen = true\n\n[[gate]]\nregion = \"caelid\"\nopen = true\n"),
+                "gate[1].region: is named twice"));
+  CHECK(any_has(gate("[[gate]]\nregion = \"caelid\"\n"), "gate[0]: gives a when or open = true, one of the two"));
+  CHECK(any_has(gate("[[gate]]\nregion = \"caelid\"\nopen = true\nwhen = \"boss('godrick')\"\n"),
+                "gate[0]: gives a when or open = true, one of the two"));
+  CHECK(any_has(gate("[[gate]]\nregion = \"altus\"\nwhen = \"region('altus')\"\n"),
+                "a gate's when uses outcome flags, runes and world() only (W1)"));
+  CHECK(gate("[[gate]]\nregion = \"altus\"\nwhen = \"runes >= 2 && world('capital_king_fallen')\"\n").empty());
 }
 
 TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {

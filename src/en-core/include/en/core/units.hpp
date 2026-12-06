@@ -223,6 +223,15 @@ struct KnowledgeFiles {
     std::size_t line = 0;
   };
   std::vector<Floor> floors;
+  // [[gate]] (O207, the owner's addition of 2026-12-06): the event that opens a part of the game, which reached() of
+  // its region asks beside the latch; `open` for a part open from the start. A region at most once.
+  struct Gate {
+    std::string region;
+    std::string when;   // a world stage's kind of criterion (W1): outcome flags, runes and world() only
+    bool open = false;
+    std::size_t line = 0;
+  };
+  std::vector<Gate> gates;
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;
   [[nodiscard]] const NpcKnowledge* npc(std::string_view id) const noexcept;

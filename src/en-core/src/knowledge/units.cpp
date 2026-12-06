@@ -120,7 +120,11 @@ constexpr Spec kBossBarsSpec{kBossBarsFields};
 constexpr std::array<Field, 4> kFloor = {required(integer("spoiler", 2, 3)), integer("runes", 0, 7), list("flags", 0, 4, 0, 48),
                                          boolean("event_opens")};
 constexpr Spec kFloorSpec{kFloor};
-constexpr std::array<Field, 2> kFloorsFields = {required(integer("schema", 1, 1)), tables("floor", 0, 2, &kFloorSpec)};
+// [[gate]]: the event that opens a region's part of the game (O207), or `open` for a part open from the start.
+constexpr std::array<Field, 3> kGate = {required(text("region", 1, 32)), text("when", 0, 400), boolean("open")};
+constexpr Spec kGateSpec{kGate};
+constexpr std::array<Field, 3> kFloorsFields = {required(integer("schema", 1, 1)), tables("floor", 0, 2, &kFloorSpec),
+                                                tables("gate", 0, 64, &kGateSpec)};
 constexpr Spec kFloorsSpec{kFloorsFields};
 
 std::string at_index(const std::string& table, std::size_t i) { return table + "[" + std::to_string(i) + "]"; }
@@ -533,7 +537,8 @@ void read_bars_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out) {
   }
 }
 
-// knowledge/floors.toml: a level at most once; that its flags are the catalogue's is Knowledge's to check.
+// knowledge/floors.toml: a level at most once, a region's gate at most once and either a when or open; that the
+// flags are the catalogue's and the regions regions.toml's is Knowledge's to check.
 void read_floors_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out) {
   const std::size_t before = errors.count();
   const auto t = parse(f, kContentFileMaxBytes, errors);
@@ -541,8 +546,7 @@ void read_floors_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out)
   Checker(f.path, errors).check(*t, kFloorsSpec, "");
   if (errors.count() != before) return;
   const toml::array* rows = (*t)["floor"].as_array();
-  if (rows == nullptr) return;
-  for (std::size_t i = 0; i < rows->size(); ++i) {
+  for (std::size_t i = 0; rows != nullptr && i < rows->size(); ++i) {
     const toml::table& row = *rows->get(i)->as_table();
     KnowledgeFiles::Floor floor;
     floor.spoiler = static_cast<std::uint8_t>(row["spoiler"].value_or(std::int64_t{2}));
@@ -555,6 +559,22 @@ void read_floors_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out)
     const bool twice = std::any_of(out.floors.begin(), out.floors.end(), [&](const auto& g) { return g.spoiler == floor.spoiler; });
     if (twice) errors.add(f.path, floor.line, at_index("floor", i) + ".spoiler: is named twice");
     out.floors.push_back(std::move(floor));
+  }
+  if (const toml::array* gates = (*t)["gate"].as_array()) {
+    for (std::size_t i = 0; i < gates->size(); ++i) {
+      const toml::table& row = *gates->get(i)->as_table();
+      KnowledgeFiles::Gate gate;
+      gate.region = row["region"].value_or(std::string());
+      gate.when = row["when"].value_or(std::string());
+      gate.open = row["open"].value_or(false);
+      gate.line = line_of(row);
+      if (gate.open == !gate.when.empty()) {
+        errors.add(f.path, gate.line, at_index("gate", i) + ": gives a when or open = true, one of the two");
+      }
+      const bool twice = std::any_of(out.gates.begin(), out.gates.end(), [&](const auto& g) { return g.region == gate.region; });
+      if (twice) errors.add(f.path, gate.line, at_index("gate", i) + ".region: is named twice");
+      out.gates.push_back(std::move(gate));
+    }
   }
 }
 

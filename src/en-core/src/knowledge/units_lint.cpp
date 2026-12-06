@@ -106,6 +106,13 @@ struct UnitLint {
   // KN5 (its own criteria) and KN6, for one level.
   void level(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at) {
     if (spoiler < most(c)) add("KN5", LintLevel::Error, file, line, at + ".spoiler: lower than the flags and world stages its criteria read");
+    // KN12 (O207): a place reached asks the event that opens its part of the game, from knowledge/floors.toml.
+    for (std::size_t i = 0; i < c.programs.size(); ++i) {
+      for (const std::string& region : k.ungated(c, i)) {
+        add("KN12", LintLevel::Report, file, line,
+            at + ".when[" + std::to_string(i) + "]: reached('" + region + "') waits for its gate in knowledge/floors.toml (O207)");
+      }
+    }
     if (!options.release || spoiler < 2) return;
     for (std::size_t i = 0; i < c.programs.size(); ++i) {
       for (const std::size_t f : k.flags_read(c, i)) {
