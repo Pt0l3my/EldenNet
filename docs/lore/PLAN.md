@@ -1346,3 +1346,19 @@ private to the owner, and restates Lore's share of the roadmap in plain words wi
 assumes (the hard cap and a reply now pass 4,096 tokens), and to land the eight with the two changed tables.
 
 **Later:** trim block 7 back once the model-scored runs show what each line is worth.
+
+## 56. The eight landed; their goldens read against the trial (2026-12-06)
+
+The Engine session landed the lake's six and the rot country's two with P9's wordings and P7's tables; thirty-three
+characters ship. Lore changed Hyetta's and Millicent's tables to the `heard` list in their persona files, and read
+all eight unlock goldens against the trial (sheet P7's last section): each golden opens exactly the trial's units,
+at the trial's certainty, over the ten fixture states.
+
+Every character with a research note is now shipped, reviewed as a profile and read as derived knowledge.
+
+**Next, with nothing to wait for:** the notes, the library entries and the trial tables of the next batch of
+characters, ahead of their profiles, as the eight were done.
+
+**Waiting on other parts:** the stage tracks (S14.1.c) and the game (S6, S2), as before. By the owner's word to the
+Engine session, measuring and trimming block 7 waits until there is an alpha.
+
