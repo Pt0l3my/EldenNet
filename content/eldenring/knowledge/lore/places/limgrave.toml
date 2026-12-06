@@ -88,8 +88,8 @@ src     = ["lore-note:places.limgrave.castle"]
 lexicon = ["Castle", "Stormgate"]
 content = "base"
 drafted = "assisted"
-review  = "N1-names"
-text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it."
+review  = "A1-the-late-state-audit"
+text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate."
 
   # The lord, before and after the news of his fall: a reader gets the later version only when it has that news.
   [[entry.part]]
@@ -101,14 +101,14 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1
-    text    = "Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open."
+    text    = "Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open."
 
   [[entry.part]]
   id      = "warden"
   topics  = ["warden", "bridge", "horned"]
     [[entry.part.version]]
     when    = ["true"]
-    text    = "A horned warden bars the bridge to Stormveil Castle against all comers."
+    text    = "A horned warden has long barred the bridge to Stormveil Castle against all comers."
     [[entry.part.version]]
     when    = ["world('castle_fallen')"]
     spoiler = 1

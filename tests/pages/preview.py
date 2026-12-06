@@ -66,7 +66,8 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("home", "world"), ("system.performance", "title"), ("system.performance", "world"),
          ("system.traces", "title"), ("system.traces", "world"), ("characters.playthrough", "title"),
          ("characters.playthrough", "world"), ("history.conversations", "title"), ("history.conversations", "world"),
-         ("history.memories", "title"), ("history.memories", "world"))
+         ("history.memories", "title"), ("history.memories", "world"), ("characters.journey", "title"),
+         ("characters.journey", "world"))
 SIZE = "1920x1080"
 INCREMENT = "0.3"  # en-overlay's kIncrement: the memory pages'
 

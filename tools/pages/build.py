@@ -33,9 +33,10 @@ PAGES_JSON = ROOT / "src" / "en-overlay" / "pages" / "pages.json"
 SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 22  # the floor's (GraceUI 0.2.70 refuses page data of a newer minor, D264): 1.22's category icons
-#                     (D277), 1.21's confirm_after_ms and private topics (D274), 1.20's pages and topics
-#                     on this PC alone (pc_only, D264), on 1.19's report preview's share (D263), 1.18's filter's own
+PROTOCOL_MINOR = 29  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.29's graph in parts, scoped
+#                     graph and six icons (D363 to D365) and 1.28's graphs (D361), the journey graph's (S14.3.b; GraceUI
+#                     0.2.133, the floor since); 1.22's category icons (D277), 1.21's confirm_after_ms and private
+#                     topics (D274), 1.20's pages and topics on this PC alone (pc_only, D264), on 1.19's report preview's share (D263), 1.18's filter's own
 #                     choices on a bar GraceUI filters itself (D262), 1.17's page in the browser alone, shown with a
 #                     setting, gated and ribboned (D258), 1.16's
 #                     stream's filter bar (D257), 1.15's header switch (D256), 1.13's
@@ -64,7 +65,7 @@ def only(where, table, fields):
 
 def documents(text):
     source = tomllib.loads(text)
-    only("the source", source, ("space", "topic", "category", "setting", "page"))
+    only("the source", source, ("space", "topic", "category", "setting", "page", "graph"))
     space = source.get("space")
     if not isinstance(space, dict) or space.get("id") != "eldennet":
         raise SourceError("the source has no [space] with the id eldennet")
@@ -85,6 +86,8 @@ def documents(text):
     for optional in ("slow_commands", "sensitive_commands", "quick", "scope"):
         if optional in space:
             space_pages[optional] = space[optional]
+    if "graph" in source:
+        space_pages["graphs"] = source["graph"]  # each [[graph]] of the space's (GraceUI D361)
     settings = []
     for entry in source.get("setting", []):
         only(f"setting {entry.get('key')}", entry, SETTING_FIELDS)

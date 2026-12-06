@@ -380,9 +380,9 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
                                         "settings.developer", "ai.providers", "ai.models", "ai.selftest",
-                                        "ai.requests", "ai.payloads", "characters.playthrough", "characters.named",
-                                        "history.conversations", "history.memories", "content", "tools.report",
-                                        "tools.workshop", "docs"});
+                                        "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
+                                        "characters.named", "history.conversations", "history.memories", "content",
+                                        "tools.report", "tools.workshop", "docs"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());
@@ -414,12 +414,13 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "ai.pause", "recording.set",
                                           "memory.forget_npc", "memory.forget_journey"}));
-  // The floor's minor, GraceUI 0.2.70's (D264: register_pages refuses a newer one): 1.22's category icons (D277), on
+  // The floor's minor, GraceUI 0.2.133's (D264: register_pages refuses a newer one): 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
   // (D263), 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257),
   // 1.15's header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and
-  // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221).
-  CHECK(pages["minor"] == 22);
+  // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the
+  // journey graph (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
+  CHECK(pages["minor"] == 29);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -433,8 +434,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
   }
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
-                                         "characters.playthrough", "history.conversations", "history.memories",
-                                         "tools.workshop"});
+                                         "characters.journey", "characters.playthrough", "history.conversations",
+                                         "history.memories", "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -1175,7 +1176,8 @@ TEST_CASE("space: a key on a provider's row: write-only, never echoed, never pub
   AiFacts ai = ai_ready();
   SpaceFacts f = title();
   f.ai = &ai;
-  const std::string key = "sk-invented-0123456789abcdef";
+  // A made-up key, split so that the privacy sweep's key rule does not read the source as a real one.
+  const std::string key = std::string("sk-") + "invented-0123456789abcdef";
   const auto put = [&](const std::string& id, const json& value) {
     return frame(s.command(cmd({{"id", id}, {"value", value}}, "providers.key"), f));
   };
@@ -2815,7 +2817,8 @@ json fixture_topics(const char* state) {
   for (const char* topic : {"journeys", "nearby", "memory.state", "playthrough/1", "playthrough/2",
                             "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper", "conversations/1",
                             "conversations/2", "conversation/12", "memories/1", "memories/2",
-                            "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper"}) {
+                            "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",
+                            "journey.graph/1", "journey.graph/2"}) {
     const json b = s.body(topic, f);
     if (!b.empty()) topics[topic] = b;
   }

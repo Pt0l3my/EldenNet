@@ -137,8 +137,13 @@ json Characters::list_body(const CharacterFacts* facts) {
       rows.push_back(std::move(row));
     }
   }
-  json columns = json::array({json{{"id", "name"}, {"label", "Name"}}, json{{"id", "role"}, {"label", "What they do"}}});
-  if (tagged) columns.push_back(json{{"id", "tag"}, {"label", "Tag"}});  // absent with no boss row: absence is silent
+  // The tag shows as a chip after the name (GraceUI 0.2.130, D360; eldennet-changes §160), and stays a column in the
+  // row's drawer so that a filter can name it. Neither is there with no boss row: absence is silent. A GraceUI older
+  // than 0.2.130 leaves the chip out without a word, and still shows the drawer's column.
+  json name{{"id", "name"}, {"label", "Name"}};
+  if (tagged) name["tag"] = "tag";
+  json columns = json::array({std::move(name), json{{"id", "role"}, {"label", "What they do"}}});
+  if (tagged) columns.push_back(json{{"id", "tag"}, {"label", "Tag"}, {"drawer", true}});
   return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}};
 }
 

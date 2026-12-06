@@ -74,7 +74,7 @@ known topic fact s0 text lore.customs.trade.wayside#no_markets
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    Marika's children are called demigods.
+    The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -138,9 +138,9 @@ known topic fact s0 text lore.places.limgrave.summonwater
 known topic fact s0 text lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
 known topic fact s0 text lore.places.roundtable.hold
-    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
-    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+    No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic fact s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
 known topic fact s0 text lore.powers.erdtree.tree
@@ -150,7 +150,7 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
 known topic fact s0 text lore.powers.fingers.two_fingers
-    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
     Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
 known topic fact s0 text lore.powers.fingers.two_fingers#maidens
@@ -179,7 +179,8 @@ known topic fact s0 text lore.powers.grace.guidance#blessing
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
-    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
+    Ring was broken.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
 known topic fact s0 text lore.powers.sorcery.teachers
@@ -259,12 +260,12 @@ known topic rumour s0 text lore.places.caelid.rot_country#fire
 known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.places.limgrave.castle
-    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
     him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden bars the bridge to Stormveil Castle against all comers.
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -283,9 +284,9 @@ known topic rumour s0 text lore.places.stormhill.hill#shack
 known topic rumour s0 text lore.places.stormhill.hill#wolves
     Wolves come down on the Stormhill road in packs when the wind is up.
 known topic rumour s0 text lore.places.stormhill.hill#giant
-    A giant keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
+    A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
 known topic rumour s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the Stormhill road by chained giants, under guard.
+    Great carriages are hauled along the Stormhill road by chained trolls, under guard.
 known topic rumour s0 text lore.places.stormhill.tower
     The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
     in the middle.
@@ -353,8 +354,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -407,8 +408,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -420,9 +421,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -443,8 +446,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
@@ -452,7 +455,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -479,7 +482,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == d @ after_mohg
 = as @ fresh
@@ -524,14 +527,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead tell of a great beast in a churchman's robes at the Bestial Sanctum, hungry for Deathroot.
+    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
+    Deathroot.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -544,7 +548,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s1 text lore.powers.golden_order.order#school
@@ -561,7 +565,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -572,7 +576,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -612,8 +616,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
@@ -639,9 +643,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -662,8 +668,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
@@ -693,7 +699,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -758,7 +764,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
@@ -805,14 +811,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead tell of a great beast in a churchman's robes at the Bestial Sanctum, hungry for Deathroot.
+    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
+    Deathroot.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -825,7 +832,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s1 text lore.powers.golden_order.order#school
@@ -842,7 +849,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -853,7 +860,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -893,8 +900,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
@@ -915,9 +922,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -938,8 +947,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
@@ -962,7 +971,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -1015,7 +1024,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
@@ -1059,14 +1068,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead tell of a great beast in a churchman's robes at the Bestial Sanctum, hungry for Deathroot.
+    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
+    Deathroot.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -1102,7 +1112,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1142,8 +1152,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
@@ -1162,9 +1172,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -1185,8 +1197,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
@@ -1198,7 +1210,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -1243,7 +1255,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
@@ -1289,8 +1301,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -1315,7 +1327,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -1326,7 +1338,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1363,8 +1375,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
@@ -1383,9 +1395,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -1406,8 +1420,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -1418,7 +1432,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -1463,7 +1477,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
@@ -1510,14 +1524,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead tell of a great beast in a churchman's robes at the Bestial Sanctum, hungry for Deathroot.
+    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
+    Deathroot.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -1534,7 +1549,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s1 text lore.powers.golden_order.order#school
@@ -1551,7 +1566,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -1562,7 +1577,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1605,8 +1620,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s2 text lore.peoples.giants.trolls#snow_knights
@@ -1614,7 +1629,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s3 text lore.peoples.giants.trolls#bound
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
-    The giants are said to have had their fire from a dark god, thought to dwell in the last of them.
+    The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
 + known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
     The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
     in it.
@@ -1638,9 +1653,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -1661,8 +1678,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
@@ -1704,7 +1721,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -1782,7 +1799,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
@@ -1831,8 +1848,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -1857,7 +1874,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -1868,7 +1885,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1905,8 +1922,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
@@ -1925,9 +1942,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -1948,8 +1967,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
@@ -1965,7 +1984,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -2018,7 +2037,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
@@ -2065,14 +2084,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s2 text lore.places.dragonbarrow.sanctum#beast
-    Those who hunt the dead tell of a great beast in a churchman's robes at the Bestial Sanctum, hungry for Deathroot.
+    Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for
+    Deathroot.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -2089,7 +2109,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s1 text lore.powers.golden_order.order#school
@@ -2106,7 +2126,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -2117,7 +2137,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -2160,8 +2180,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s2 text lore.peoples.giants.trolls#snow_knights
@@ -2169,7 +2189,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s3 text lore.peoples.giants.trolls#bound
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
-    The giants are said to have had their fire from a dark god, thought to dwell in the last of them.
+    The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
 + known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
     The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
     in it.
@@ -2193,9 +2213,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -2216,8 +2238,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s2 text lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
@@ -2247,7 +2269,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -2323,7 +2345,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
@@ -2373,8 +2395,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -2392,7 +2414,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -2427,8 +2449,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -2440,9 +2462,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
-    Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor.
+    Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
+    Manor.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin#letters
-    A recusant is sent after a quarry by letter, and is rewarded when it is done.
+    It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
+    done.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -2463,8 +2487,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
-    since his battle there.
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
@@ -2472,7 +2496,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.lift
@@ -2501,4 +2525,4 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.

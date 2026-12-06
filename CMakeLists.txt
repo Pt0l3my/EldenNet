@@ -83,10 +83,12 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 31c74ab (0.2.126;
-# graceui_pin.hpp's kCommit). graceui.h and graceui_sys.hpp are 31c74ab's (both last changed at 4040b19, 0.2.126, ABI
-# 1.15, D350), for set_panel_bounds (cap "panel-bounds"), which EldenNet calls behind has_cap: an older GraceUI answers
-# not-yet and EldenNet keeps its earlier path, so the floor does not move; they also declare ABI 1.12's map tiles
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at dfda08d (0.2.133;
+# graceui_pin.hpp's kCommit); the five files are 31c74ab's (0.2.126), since what changed in them after is 0.2.129's
+# desktop of windows (ABI 1.16, G46), which EldenNet does not take. graceui.h and graceui_sys.hpp are 31c74ab's
+# (both last changed at 4040b19, 0.2.126, ABI 1.15, D350), for set_panel_bounds (cap "panel-bounds"), which EldenNet
+# calls behind has_cap: an older GraceUI answers not-yet and EldenNet keeps its earlier path, so the floor does not
+# move; they also declare ABI 1.12's map tiles
 # (D298), 1.13's page keys (D306) and 1.14's log (D323, already called behind has_cap), so EldenNet connects at ABI
 # 1.15, and a space with no maps registers as before. graceui_sys.h and graceui_imgui.hpp are unchanged since beca859.
 # graceui_test.h is 31c74ab's (last changed at ab91f0b, 0.2.121, D342), taken with each pin: since 0.2.91 (D315) the

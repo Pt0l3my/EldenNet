@@ -25,7 +25,7 @@ self - - s0 text hope
 + known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
@@ -42,7 +42,7 @@ self - - s0 text hope
 + known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
@@ -59,7 +59,7 @@ self - - s0 text hope
 + known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
@@ -74,7 +74,7 @@ self - - s0 text hope
 + known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
@@ -89,7 +89,7 @@ self - - s0 text hope
 + known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
@@ -106,7 +106,7 @@ self - - s0 text hope
 + known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
@@ -121,7 +121,7 @@ self - - s0 text hope
 + known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
@@ -138,7 +138,7 @@ self - - s0 text hope
 + known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
@@ -156,7 +156,7 @@ self - - s0 text hope
 + known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
 + news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
+    The one who ruled the castle on the cliffs is dead, and the road north through it lies open.
 + ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 

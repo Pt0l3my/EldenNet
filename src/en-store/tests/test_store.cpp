@@ -780,6 +780,59 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   CHECK(std::holds_alternative<db::Failed>(rig.send(db::PageQuery{db::PageQuery::What::Journeys}).result));
 }
 
+TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived where they must be, oldest first") {
+  Rig rig;
+  rig.open_at(kHour);
+  const auto put = [&](std::string kind, proto::Pt t, std::string subject, std::string payload, bool seen,
+                       std::optional<std::string> text = std::nullopt) {
+    db::Append a;
+    a.event = event(rig.next, std::move(kind), t);
+    a.event.subject = std::move(subject);
+    a.event.text = std::move(text);
+    a.event.payload = std::move(payload);
+    a.event.seen = seen;
+    const proto::EventId id = rig.next++;
+    rig.ok(rig.send(a));
+    return id;
+  };
+  const proto::EventId ended =
+      put("ConversationEnded", kHour + 5 * kMin, "persona:kale", R"({"reason":"walked_away","committed":4})", false,
+          "An invented text, never read by the graph.");
+  const proto::EventId fell = put("PersonaDied", kHour + 6 * kMin, "persona:boc", R"({"by_player":false})", true);
+  const proto::EventId beside = put("FoughtBeside", kHour + 7 * kMin, "persona:kale", R"({"boss":123})", false);
+  const proto::EventId won = put("BossFightEnded", kHour + 8 * kMin, "", R"({"bars":[123],"outcome":"Victory"})", true);
+  put("BossFightEnded", kHour + 9 * kMin, "", R"({"bars":[456],"outcome":"Death"})", true);        // lost
+  put("BossFightEnded", kHour + 9 * kMin + 1, "", R"({"bars":[789],"outcome":"Victory"})", false);  // not perceived
+  put("PersonaDied", kHour + 10 * kMin, "persona:edgar", R"({"by_player":false})", false);         // not perceived
+  put("PersonaSeen", kHour + 11 * kMin, "persona:kale", "{}", false);                              // not drawn
+  const proto::RowId c = rig.conversation("kale", kHour + 12 * kMin);
+  rig.line(c, "NpcSaid", kHour + 12 * kMin + 1000, "An invented line.", "kale");                      // not drawn
+  const auto moments = [&](std::uint16_t journey) {
+    const proto::DbResult r = rig.send(db::PageQuery{db::PageQuery::What::Graph, journey});
+    const auto* rows = std::get_if<db::PageRows>(&r.result);
+    REQUIRE(rows != nullptr);
+    return rows->moments;
+  };
+  const std::vector<proto::StoredEvent> m = moments(1);
+  std::vector<proto::EventId> ids;
+  for (const proto::StoredEvent& e : m) ids.push_back(e.id);
+  CHECK(ids == std::vector<proto::EventId>{ended, fell, beside, won});  // oldest first
+  REQUIRE(m.size() == 4);
+  CHECK(m[0].payload == R"({"reason":"walked_away","committed":4})");
+  CHECK(m[1].subject == "persona:boc");
+  for (const proto::StoredEvent& e : m) {
+    CHECK_FALSE(e.text.has_value());  // no chat or model text (PV4)
+    CHECK(e.audience.empty());
+  }
+  CHECK(moments(2).empty());  // another journey's: none
+  // The newest n, oldest first.
+  const auto newest = events::moments_of(rig.store.playthrough()->db, 1, 2);
+  REQUIRE(newest.has_value());
+  REQUIRE(newest->size() == 2);
+  CHECK((*newest)[0].id == beside);
+  CHECK((*newest)[1].id == won);
+}
+
 // MEM §9.6's oracle, at the store: a file trimmed at a cut holds exactly what a replay of the same requests up to the
 // cut holds, row for row, in `events` (every column) and `event_audience`, by both paths: the silent trim (a gap of at
 // most 5 min) and Forget after the choice (an older save); and in `conversations`, every one started before the cut,

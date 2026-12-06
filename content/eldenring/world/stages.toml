@@ -20,9 +20,9 @@ regions = ["stormveil", "stormhill", "limgrave"]
 near    = "rumour"
 rank    = 40
 spoiler = 1
-short   = "the castle on the cliffs left masterless"
-line    = "The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head."
-topics  = ["castle", "lord", "garrison", "cliffs", "godrick", "stormveil"]
+short   = "the fall of the castle on the cliffs"
+line    = "The one who ruled the castle on the cliffs is dead, and the road north through it lies open."
+topics  = ["castle", "lord", "master", "garrison", "cliffs", "godrick", "stormveil"]
 lexicon = ["Godrick", "Stormveil"]
 places  = ["castle", "cliffs", "stormveil"]
 fallen  = "the one who ruled the castle on the cliffs"
@@ -38,11 +38,11 @@ near    = "rumour"
 rank    = 45
 spoiler = 1
 short   = "the queen of the academy brought low"
-line    = "The queen who kept to the great library by the lake has been brought low in her own hall."
+line    = "The queen who keeps to the great library by the lake has been brought low in her own hall."
 topics  = ["queen", "academy", "library", "lake", "rennala"]
 lexicon = ["Rennala"]
 places  = ["academy", "library", "lake"]
-fallen  = "the queen who kept to the great library by the lake"
+fallen  = "the queen who keeps to the great library by the lake"
 note    = "The academy queen's kill flag. Our words."
 
 [[world_stage]]

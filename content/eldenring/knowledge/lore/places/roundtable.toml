@@ -17,13 +17,13 @@ src     = ["lore-note:places.roundtable.hold"]
 lexicon = ["Roundtable", "Hold", "Two", "Fingers"]
 content = "base"
 drafted = "assisted"
-review  = "B7-tarnished-ground"
-text    = "Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them."
+review  = "A1-the-late-state-audit"
+text    = "The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them."
 
   [[entry.part]]
   id      = "peace"
   topics  = ["no fighting", "truce", "bloodshed"]
-  text    = "No blood may be shed in the Roundtable Hold, and rivals sit at one table there."
+  text    = "No blood may be shed in the Roundtable Hold: rivals have long sat at one table there."
 
   [[entry.part]]
   id      = "folk"
@@ -36,7 +36,7 @@ text    = "Tarnished still on the road gather at the Roundtable Hold. No road le
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["audience", "fingers' errand", "hunt the shardbearers"]
-  text    = "The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the rest."
+  text    = "The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one after the rest."
 
   # B18: from the burning of the tree, by the flag and not the news: the Hold has no sky over it, and news of this
   # level reaches no one there, while the fire is the Hold's own matter. Hearsay to the guided. Level 2.

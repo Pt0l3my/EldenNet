@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 22,
+  "minor": 29,
   "categories": [
     {
       "id": "home",
@@ -34,6 +34,7 @@
       "name": "Characters",
       "icon": "people",
       "pages": [
+        "characters.journey",
         "characters.playthrough",
         "characters.named"
       ]
@@ -1114,6 +1115,56 @@
       "live": true
     },
     {
+      "id": "characters.journey",
+      "category": "characters",
+      "name": "Journey",
+      "description": "The people you have met on this journey and what happened with them, drawn along your play time.",
+      "help": {
+        "purpose": "See your journey as one picture: the people you met and what happened with them, in the order of play.",
+        "steps": [
+          "Choose a journey at the top: the current one shows first; an earlier one is read only.",
+          "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
+          "Choose a person to see their Status below; a talk, a fight or a fall shows who it was with.",
+          "Open Playthrough for the same people as a list."
+        ]
+      },
+      "related": [
+        "characters.playthrough",
+        "characters.named",
+        "history.conversations"
+      ],
+      "increment": "0.3",
+      "sections": [
+        {
+          "id": "graph",
+          "title": "Your journey",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "graph",
+              "topic": "journey.graph",
+              "props": {
+                "graph": "journey"
+              }
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "title": "Status",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "met"
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
       "id": "characters.playthrough",
       "category": "characters",
       "name": "Playthrough",
@@ -2008,6 +2059,16 @@
       "family": true
     },
     {
+      "id": "journey.graph",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "journey.graph_part",
+      "shape": "state",
+      "family": true
+    },
+    {
       "id": "conversations",
       "shape": "state",
       "family": true,
@@ -2141,5 +2202,52 @@
   "scope": {
     "label": "Journey",
     "topic": "journeys"
-  }
+  },
+  "graphs": [
+    {
+      "id": "journey",
+      "name": "Your journey",
+      "kinds": [
+        {
+          "id": "boss",
+          "name": "Great foes felled",
+          "icon": "swords"
+        },
+        {
+          "id": "beside",
+          "name": "Fought beside",
+          "icon": "shield"
+        },
+        {
+          "id": "death",
+          "name": "Deaths seen",
+          "icon": "candle"
+        },
+        {
+          "id": "talk",
+          "name": "Talks",
+          "icon": "chat"
+        },
+        {
+          "id": "person",
+          "name": "People met",
+          "icon": "person"
+        }
+      ],
+      "links": [
+        {
+          "id": "with",
+          "name": "With"
+        },
+        {
+          "id": "thread",
+          "name": "In order of play",
+          "style": "thread"
+        }
+      ],
+      "time": "Play time",
+      "detail_family": "met",
+      "family": "journey.graph_part"
+    }
+  ]
 }
