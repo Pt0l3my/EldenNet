@@ -313,6 +313,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -360,6 +362,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -394,6 +398,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
@@ -402,6 +408,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -449,6 +457,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -483,6 +493,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
@@ -491,6 +503,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -538,6 +552,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -572,6 +588,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
@@ -580,6 +598,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -627,6 +647,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -661,6 +683,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
@@ -669,6 +693,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -684,6 +710,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -716,6 +744,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -750,6 +780,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
@@ -758,6 +790,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -773,6 +807,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -805,6 +841,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -839,6 +877,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
@@ -847,6 +887,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -897,6 +939,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 
 == hyetta @ two_runes
 = as @ fresh
@@ -935,6 +979,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -969,6 +1015,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
 + known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways
@@ -977,6 +1025,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.

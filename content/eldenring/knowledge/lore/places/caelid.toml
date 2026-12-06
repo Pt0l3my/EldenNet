@@ -96,6 +96,15 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
   lexicon = ["Redmanes", "Radahn"]
   text    = "The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot since his battle there."
 
+  # B18: the festival, told as past once the general's fall is news. Level 2: it tells what was done to a demigod.
+  [[entry.part]]
+  id      = "festival"
+  when    = ["world('general_fallen')"]
+  spoiler = 2
+  topics  = ["festival", "festival of arms", "radahn festival", "champions gathered"]
+  lexicon = ["Radahn"]
+  text    = "A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death."
+
 [[entry]]
 id      = "lore.places.caelid.cathedral"
 when    = ["runes >= 1", "region('caelid')"]

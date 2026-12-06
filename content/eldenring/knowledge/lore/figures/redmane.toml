@@ -29,3 +29,11 @@ review  = "B10-the-queens-house"
     [[entry.part.version]]
     when    = ["world('general_fallen')"]
     text    = "Radahn, the general who was said to hold the stars still, is dead."
+
+  # B18: what became of him between his battle and his death, told once his fall is news. Level 2.
+  [[entry.part]]
+  id      = "fate"
+  when    = ["world('general_fallen')"]
+  spoiler = 2
+  topics  = ["radahn's mind", "what became of radahn", "dunes", "mad general"]
+  text    = "The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that ended him."
