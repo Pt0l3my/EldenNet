@@ -97,6 +97,7 @@ J payload_json(const EventKind& kind, const HandleNamer& name) {
           [&](const PersonaAttacked& e) { return J{{"persona", e.persona.index}, {"via", to_string(e.via)}}; },
           [&](const PersonaDied& e) { return J{{"persona", e.persona.index}, {"by_player", e.by_player}}; },
           [&](const FoughtBeside& e) { return J{{"persona", e.persona.index}, {"boss", e.boss}}; },
+          [&](const PersonaAway& e) { return J{{"persona", e.persona.index}}; },
           [&](const KilledNear& e) {
             J w = J::array();
             for (const PersonaId p : e.witnesses) w.push_back(p.index);
@@ -246,6 +247,7 @@ constexpr KindFields kKindFields[] = {
     {"JourneyChanged", kJourney}, {"GateChanged", kGate},           {"GroupTripped", kGroup},
     {"LadderChanged", kLadder},   {"PersonaSeen", kPersona},        {"PersonaApproached", kPersona},
     {"PersonaAttacked", kPersonaAttacked}, {"PersonaDied", kPersonaDied}, {"FoughtBeside", kFoughtBeside},
+    {"PersonaAway", kPersona},
     {"KilledNear", kKilledNear},  {"IdleNear", kIdleNear},          {"NpcSaid", kNpcSaid},
     {"CameNear", kCameNear},      {"AutonomyTick", kIdleNear},
 };

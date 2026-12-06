@@ -53,6 +53,7 @@ class TestCtx final : public AugurCtx {
   bool eval(PredicateId id, const EvalScope&) const override { return id != 2; }
   bool persona_may_perceive(PersonaId id) const override { return perceivers.count(id.index) != 0; }
   std::uint64_t rng(EventId ev, std::uint32_t salt) const override { return ev.step * 31 + ev.index * 7 + salt; }
+  std::span<const AwayPoint> away_points() const override { return away; }
 
   void persona(std::uint64_t handle, std::uint32_t id, bool perceives = true) {
     Subject s;
@@ -64,6 +65,7 @@ class TestCtx final : public AugurCtx {
 
   std::map<std::uint64_t, Subject> classes;
   std::set<std::uint32_t> perceivers;
+  std::vector<AwayPoint> away;  // the last-seen points en-core would give (none by default)
 };
 
 inline WorldFacts facts() {

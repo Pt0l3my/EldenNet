@@ -82,6 +82,31 @@ TEST_CASE("the shipped rule files load, and hold v0.1's catalogue, v0.3's person
   CHECK(hash_text((*set)->hash()).rfind("fnv1a64:", 0) == 0);
 }
 
+TEST_CASE("PersonaAway's rule takes the world's away_due and its own builder (DESIGN §6.5)") {
+  const std::string away = R"([[rule]]
+id = "persona_away"
+emits = "PersonaAway"
+subjects = { kinds = ["world"] }
+signal = "away_due"
+detect = { kind = "count_increment" }
+class = "P"
+confidence = 1.0
+audience = { radius = "none" }
+priority = 40
+)";
+  const auto e = errors_of(away);
+  for (const RuleError& x : e) MESSAGE(describe(x));
+  REQUIRE(e.empty());
+  const auto set = test::rules_of(away);
+  REQUIRE(set != nullptr);
+  const Rule& r = set->rules()[0];
+  CHECK(kind_name(r.kind) == "PersonaAway");
+  CHECK(r.signal == SignalId::AwayDue);
+  CHECK(r.payload == PayloadId::PersonaAway);
+  CHECK(r.radius == Radius::None);
+  CHECK(r.confidence == doctest::Approx(1.0));
+}
+
 TEST_CASE("a good rule loads with every field read") {
   const auto e = errors_of(kGood);
   for (const RuleError& x : e) MESSAGE(describe(x));
