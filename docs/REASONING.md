@@ -1139,6 +1139,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1114 | 2026-12-06 | An id taken out by a half learned from its whole can be met after the half was already read elsewhere | FACT | `#lodestar` `#privacy` |
 | 1115 | 2026-12-06 | Round 29 sorts nothing while it runs; every comparison is made offline from the tape | DECIDED | `#lodestar` `#probe` |
 | 1116 | 2026-12-06 | Round 29's README read: its nine points pass, with two additions before the owner's run | DECIDED | `#lodestar` `#probe` `#privacy` |
+| 1117 | 2026-12-06 | The journey graph's first body: people met and the moments with them; places, stories and foes' names wait | DECIDED | `#pages` `#spoilers` `#graceui` |
+| 1118 | 2026-12-06 | The journey graph gets a page of its own, Characters › Journey, because a master page's sections are its row's detail | DECIDED | `#pages` `#graceui` |
+| 1119 | 2026-12-06 | The journey graph is read from the store only once a view watches it, then with the five-second refresh | METHOD | `#pages` `#store` `#perf` |
 
 ## Entries
 
@@ -15621,3 +15624,49 @@ WHY§883, WHY§885, S11.2.de
   - The text rule fails closed on other scripts: a run once found is zeroed on to its terminating zero character and
     back to the one before, so a path or name in a script the rule does not know cannot survive beside it; and
     Arabic, Hebrew, Thai and Devanagari join the scripts a run may start in.
+
+### 1117. The journey graph's first body: people met and the moments with them; places, stories and foes' names wait
+`2026-12-06` · DECIDED · `#pages` `#spoilers` `#graceui` · refs: O210, PAGES§4.6.4, S14.3.a, S14.3.b
+- What the store and the core hold today:
+  - places are FieldArea's place-name text ids, and no runtime name is read (DATA §3.1 gap 1);
+  - regions are empty until S2's place-to-region map;
+  - the bosses' name table is empty until S6 verifies its rows;
+  - persona stages carry prompt fields, never the authored, reviewed story lines PAGES §4.6.4 requires.
+- So the first body draws:
+  - the people met on the journey (SP4, SP5), each opening its `met` card;
+  - their talks with the Tarnished (ConversationEnded);
+  - the fights beside them (FoughtBeside);
+  - the deaths of theirs the Tarnished perceived (PersonaDied, `seen`, SP7);
+  - the great foes felled that the Tarnished saw fall (BossFightEnded won, `seen`), labelled without a name.
+- Each moment links to its people, and a fight beside someone links to the foe felled in it by the bar's name id.
+  A thread runs through the moments in play time. A moment with someone not met is left out.
+- Wait, and come with S14.3.a's seam: place nodes (by runtime name, grouped by region), story nodes (from authored
+  story lines), the foes' names, and the kinds rest and fell, which no event feeds yet (GraceRested is never emitted).
+  A kind with nothing behind it is not declared, so the legend names nothing absent.
+- No group is sent while regions are empty: nodes take their kind's direction (GraceUI's layout).
+
+### 1118. The journey graph gets a page of its own, Characters › Journey, because a master page's sections are its row's detail
+`2026-12-06` · DECIDED · `#pages` `#graceui` · refs: O210, PAGES§4.6.4, GraceUI:D215, GraceUI:D254, GraceUI:D361
+- Playthrough is a master page: its sections draw the chosen row's detail (GraceUI D215), so a graph block there
+  would show only after a row is chosen.
+- So the graph takes a page of its own, Characters › Journey, as GraceUI's demo page The year does:
+  - scoped and live;
+  - its first section the graph, its second the `met` Status card, which waits unshown until a person is chosen;
+  - Playthrough's table and detail stay beside it, one switch away, as the accessible view.
+- The graph's topic is a family keyed by journey (`journey.graph/<n>`), as the page's other topics are. GraceUI's lint
+  refused a family for a graph block. Asked of the Grace session (K39) and accepted for GraceUI 0.2.133 (GR18), with
+  the camera and focus reset when the scope changes.
+
+### 1119. The journey graph is read from the store only once a view watches it, then with the five-second refresh
+`2026-12-06` · METHOD · `#pages` `#store` `#perf` · refs: WHY§1117, MEM§8.7
+- A long journey's moments run to thousands of rows. Reading them every five seconds for every journey would cost
+  T9 and T6 for a page nobody opened.
+- So the store answers a new page query, `Graph`, for one journey only: the newest 3,000 moments, oldest first,
+  without text or audience. The SQL keeps a death or a foe felled only when `seen`, and en-overlay's moment_of checks
+  `seen` again.
+- The overlay asks once per journey, when a view first watches its graph. The DLL then reads it with each refresh
+  until the file closes.
+- The overlay checks a memory topic's 500 ms rate before building its body, not after, since the graph's body is large
+  to build.
+- The body keeps within GraceUI's node and byte limits by keeping the newest moments; GraceUI 0.2.133's body in parts
+  (GR18) replaces the cut once EldenNet pins it.

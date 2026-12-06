@@ -539,6 +539,13 @@ named boss (EldenNet O43, as updated; D67).
 - **Journey graph** (O210, 2026-12-06; the browser first, then in game from the same page data). The page's main view
   becomes a 3D graph of the journey. The table and its detail above stay as the graph's details and as the accessible
   view, one switch away.
+  - **Page** (2026-12-06, WHY§1118): a page of its own, Characters › Journey (`characters.journey`), scoped and live,
+    before Playthrough in the category. Its first section is the graph; its second is the chosen person's Status card,
+    unshown until a person is chosen. Playthrough's table and detail are the switch away, since a master page's
+    sections are its row's detail (GraceUI D215). Its topic is `journey.graph/<journey>`.
+  - **First body** (2026-12-06, WHY§1117): the people met; their talks, the fights beside them and their deaths seen;
+    and the great foes felled and seen, without a name. Places, stories and the foes' names come with the game's text
+    and the authored story lines (S14.3.a).
   - **Nodes:** the people met; the places reached, each by its runtime name; the stories seen, one node for each
     story with a stage seen, carrying our own label and that stage's line; and the notable events seen. Notable means
     a death the Tarnished saw, a fight beside someone, a talk, a gift or a story moment. A filter adds the other seen

@@ -3868,6 +3868,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     a play-time range. A long journey may pass the 384 KiB limit, and GraceUI chooses between a drawn thread and a
     body in parts. EldenNet pinned 0.2.132 in feat/engine ccb183c; its page data comes next (the `[[graph]]`
     declaration at minor 28, the block on the Playthrough page, the nodes and links from the store).
+    The data's engine half was built the same day (WHY§1117, §1119): the store's `Graph` page query (a journey's
+    talks, fights beside, seen deaths and foes felled and seen), en-overlay's moments and builder (people met, each
+    opening its `met` card; moments linked to their people and threaded in play time), and the DLL's read once a view
+    watches the graph. Places, stories and the foes' names wait for S14.3.a's seam. The page is Characters › Journey,
+    scoped (WHY§1118). GraceUI's 0.2.133 sends a long journey's body in parts and draws a scoped graph (GR18, protocol
+    1.29); EldenNet declares the page and pins it once that version merges.
 
 ### S14.4 v0.5's exit checks
 
