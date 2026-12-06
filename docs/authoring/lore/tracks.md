@@ -570,3 +570,55 @@ Second reading of §14 (2026-12-06), five points taken. Rya only hints at the hi
 wiki's direction, not hers. Diallos's `learned` no longer glosses what the recusants are (the house's business,
 before the plateau). Rya's waking line does not tell her there was a grief. Bernahl's hunt line holds before and
 after his letter is handed over. "Your mistress" stands: her profile has the word.
+
+## 15. The thief and the rot's road: Boggart, Gowry and Millicent (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`: boggart, gowry, millicent). Stages are
+proposals, aliases leads with no number, rules as before.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Boggart | `prawn_seller` | the necklace's business done | 1 | `self`, `during` | "The business of the necklace is settled, and you sell boiled prawn from your shack to anyone who pays." |
+| Boggart | `at_moat` | he has moved to the capital's moat | 2 | `self`, `during` | "You have set up in the capital's outer moat, and trade there. You knew a man in gaol whom you dread, the one called the Dung Eater, and you are ready to warn this Tarnished of him." |
+| Gowry | `needle_mended` | the broken needle handed to him | 1 | `self`, `during` | "This Tarnished brought you the broken needle. You have told them the sealed town's secret in return, and the needle, mended, is for the sick girl in the church above the town." |
+| Gowry | `back_trading` | the girl has gone north | 1 | `self`, `during` | "The girl is well enough to walk, and has gone north. You are back in your shack, and you teach sorcery to this Tarnished for a price." |
+| Gowry | `weeping` | the choice at the tree is open | 3 | `self`, `during` | "You weep in your shack. You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom." |
+| Gowry | `bereft` | the girl dead, by any road | 1 | `self`, `since` | "You weep in your shack. The girl you tended is dead." |
+| Millicent | `healed` | the needle given to her | 1 | `self`, `during` | "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church." |
+| Millicent | `at_the_shack` | she stands in the sage's place | 1 | `self`, `during` | "You are at the old sage's shack, and he is away. You are going north." |
+| Millicent | `on_plateau` | she is met on the plateau | 2 | `self`, `during` | "You have come north as far as the Altus Plateau." |
+| Millicent | `armed` | the made arm given to her | 2 | `self`, `since` | "This Tarnished brought you a made limb in place of the one you lack, and you can fight again." |
+| Millicent | `windmill` | she is at the windmill village | 2 | `self`, `during` | "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead." |
+| Millicent | `snows` | she is met on the Mountaintops | 3 | `self`, `during` | "You have come as far as the Mountaintops of the Giants, and you are bound further north still: there is one there to whom you mean to give something back." |
+| Millicent | `at_the_tree` | she waits in the tree's city | 3 | `self`, `during` | "You have reached the Haligtree, and wait in a prayer room in the city about its trunk." |
+| Millicent | `after_sisters` | the Tarnished fought for her | 3 | `self`, `during` | "Your four sisters came to kill you, and this Tarnished stood with you against them. You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed." |
+
+Notes on these.
+
+- **Rule 6 and rule 5 for Gowry.** What he is to the girl, and what he wants done to her, open once, at `weeping`:
+  it is the notes' own stage for it, and until then he is the kindly sage of his base stage. That he is one of the
+  rot's own kindred is not in the line even then: the notes say it shows when he is struck down, not that he says
+  it. His wish is a trap laid for her, not for the Tarnished, and by `weeping` he says it outright, so the line
+  holds it.
+- **Millicent hides nothing and knows less.** No line of hers says what the sage is or intends, nor names the one
+  she goes north for: the notes say she works that out as she goes.
+- **Rule 5 for Boggart.** His death is another's trap, and no line of his knows it is coming; `at_moat` holds only
+  the warning he gives.
+- **`after_sisters`** is hard matter said plainly and briefly, as the game has it.
+- **Left without a line:** Boggart dying (a stage of its own all the same, so that `at_moat` closes when the man
+  he fears is let out); Gowry away while the girl stands in his shack; Millicent dead, or
+  fought against; what becomes of her needle afterwards (a thing of the Tarnished's road, and of the flame's).
+- **Owed from research:** when Gowry first admits his part (the searches give the weeping stage; earlier hints
+  were not checked); whether Millicent's stop at the windmill village is needed before the snows.
+- **Links by stage.** Millicent, `since('on_plateau')` and after: the places she stands in, by their own criteria.
+  Gowry, `since('weeping')`: `lore.powers.rot.scarlet_rot`'s deeper lines as fact (now rumour in his file, if held).
+
+Aliases as leads, all without a number: `boggart.prawn_seller`, `boggart.at_moat`, `gowry.needle_in`,
+`gowry.back`, `gowry.weeping`, `gowry.bereft`, `boggart.dying`, `millicent.healed`, `millicent.at_shack`, `millicent.on_plateau`, `millicent.armed`,
+`millicent.at_windmill`, `millicent.in_snows`, `millicent.at_tree`, `millicent.sisters_beaten`.
+
+Second reading of §15 (2026-12-06), six points taken. Gowry's `weeping` is `during` and shorter, and names the one
+the girls were raised to follow; a stage `bereft` follows her death by any road, and says no more than that she
+is dead, because she may die early, before anything of his part has come out. His needle line holds after the
+needle is handed back. Boggart's `at_moat` closes when the man he fears is let out. Millicent's needle "holds the
+rot in check", and her made limb is not said to be an arm: the research does not say which.
