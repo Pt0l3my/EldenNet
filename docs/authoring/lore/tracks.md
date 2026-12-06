@@ -514,3 +514,59 @@ Second reading of §13 (2026-12-06), four points taken. `first_master` keeps onl
 master is sent for and found. `true_body` opens at her asking, in the Limgrave cellar, so her prompt holds what
 she has just said. `new_body` no longer says she teaches there (that ends with the academy's queen's fall, which
 may come first). Thops goes back to his studies: his discovery is known only from what he is found with.
+
+## 14. The Manor's people: Rya, Diallos and Bernahl (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`, the Manor's road, rya, diallos;
+`B-castle-headland-dead.md`, bernahl). Patches is in §5 and §9; the Manor's lady is one of the six mid-game
+profiles still to be drafted. Stages are proposals, aliases leads with no number, rules as before.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Rya | `invited` | the necklace returned | 1 | `self`, `during` | "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house. You are going on ahead of them." |
+| Rya | `on_plateau` | she waits on the plateau | 2 | `self`, `during` | "You wait on the Altus Plateau, ready to carry this Tarnished to the Volcano Manor if they will come." |
+| Rya | `at_home` | the house joined | 2 | `self`, `during` | "You are at home in your room at the Volcano Manor, and this Tarnished is of the house now." |
+| Rya | `hidden_way` | she is ready to hint at it | 2 | `self`, `during` | "You are ready to hint to this Tarnished that the house has a hidden way." |
+| Rya | `true_shape` | she has shown what she is | 2 | `self`, `since` | "You have shown this Tarnished what you are: a serpent in a girl's shape, whose true name is Zorayas. Only your mistress and this Tarnished know it." |
+| Rya | `asks_death` | the thing from the altar given to her | 2 | `self`, `during` | "This Tarnished brought you what lay on the temple's altar, and from it you have learnt how you were born. You cannot bear it, and you want this Tarnished to end your life." |
+| Rya | `forgotten` | she wakes after the draught | 2 | `self`, `during` | "You drank what this Tarnished gave you, and slept. You have woken in the drawing room of a house that has emptied, and your mind is at rest." |
+| Diallos | `found_her` | he stands by his servant's body | 1 | `self`, `during` | "You have found your servant dead, here in the lake country. Someone killed her, and you have sworn to make them answer for it." |
+| Diallos | `learned` | back at the Hold | 1 | `self`, `during` | "You have learnt who killed your servant: the recusants. You are set on revenge." |
+| Diallos | `joined` | he sits in the Manor | 2 | `self`, `during` | "You came after the house that killed your servant, and it has talked you round: you are of the Volcano Manor now, and sit in its drawing room." |
+| Diallos | `jar_keeper` | he is in the jars' village | 2 | `self`, `during` | "You have left the Volcano Manor. You live in Jarburg now, among the living jars, and look after them." |
+| Diallos | `dying` | the village raided | 2 | `self`, `during` | "Poachers have raided Jarburg. You stood against them for the jars, and you are dying of your wounds." |
+| Bernahl | `at_manor` | the Tarnished has joined the house | 2 | `self`, `during` | "This Tarnished has joined the Volcano Manor and finds you there: you are one of its recusants, and no newcomer among them. You still trade in battle arts." |
+| Bernahl | `hunt_offered` | two of the house's requests done | 2 | `self`, `during` | "You have a hunt of your own for this Tarnished: two Tarnished in the capital, to be taken together, you and they against the pair." |
+| Bernahl | `hunt_done` | the hunt in the capital done | 2 | `self`, `during` | "You and this Tarnished have hunted two Tarnished in the capital, side by side." |
+| Bernahl | `lord_fallen` | the Manor's lord fallen | 2 | `self`, `during` | "The lord of the Volcano Manor is dead by this Tarnished's hand. You hold no grudge for it: the house is finished, and you mean to carry on its war against the Erdtree alone." |
+
+Notes on these.
+
+- **Rule 6 for Rya, twice over.** Her shape and her name open once, at `true_shape`; before it she is the girl the
+  Tarnished met, and the Manor is "your mistress's house" until the plateau, where the game names it. What the
+  thing from the altar told her is not in her line even at `asks_death`: it says only that she has learnt how she
+  was born, which is all she says of it.
+- **Rule 6 for Bernahl; rule 5 for his end.** His place among the recusants opens once, at `at_manor`; the shack
+  stage says nothing of the house (his tags keep no faction, for good). That he comes for the Tarnished in the
+  dragons' city is in no line: it is a trap until it is sprung, and then he is past talk.
+- **Diallos hides nothing**, so each line is what he says at that stage. `found_her` does not name the killers:
+  the notes have him learn of the recusants only back at the Hold. Whether the third request's target is his kin
+  is not told by the research (the same house name only), and is in no line.
+- **`asks_death` and `dying`** are hard matter said plainly and briefly, as the game has it; neither line dwells.
+- **Left without a line:** Rya killed, or spared and gone; Rya asleep (no talk); Diallos dead; Bernahl as the
+  invader; the Manor's requests themselves (the lady's, with her profile).
+- **Owed from research:** which request brings Rya's hint (one answer: the second); where she is found at the
+  last choice; when exactly Diallos leaves the Manor (the second letter accepted, or the lord's fall).
+- **Links by stage.** Bernahl, `since('at_manor')`: `lore.places.volcano_manor.house` and its parts as fact, by
+  their own criteria (now a stranger's account in his file). Rya, `since('at_home')`: the same. Diallos,
+  `since('joined')`: the house's line as fact; `since('jar_keeper')`: the jars' village lines as fact.
+
+Aliases as leads, all without a number: `rya.invited`, `rya.on_plateau`, `rya.at_home`, `rya.hint_ready`,
+`rya.true_shape`, `rya.asks_death`, `rya.forgotten`, `diallos.at_body`, `diallos.learned`, `diallos.joined`,
+`diallos.in_jarburg`, `diallos.dying`, `bernahl.at_manor`, `bernahl.hunt_offered`, `bernahl.hunt_done`. The Manor's
+lord's own flag serves for `lord_fallen`.
+
+Second reading of §14 (2026-12-06), five points taken. Rya only hints at the hidden way: where it is was the
+wiki's direction, not hers. Diallos's `learned` no longer glosses what the recusants are (the house's business,
+before the plateau). Rya's waking line does not tell her there was a grief. Bernahl's hunt line holds before and
+after his letter is handed over. "Your mistress" stands: her profile has the word.
