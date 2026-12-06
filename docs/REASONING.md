@@ -1085,6 +1085,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1060 | 2026-12-06 | With room, the pick's lines cost little: block 7 at most 503 tokens over 86 pilot prompts | FACT | `#lore` `#prompt` `#measure` |
 | 1061 | 2026-12-06 | A test tuned to a cap's boundary moves with the cap by the same number of tokens | METHOD | `#lore` `#tests` |
 | 1062 | 2026-12-06 | A table tried in a scratch layer before its profile exists predicts the landed golden unit for unit | FACT | `#lore` `#tests` `#0009` |
+| 1063 | 2026-12-06 | Spoiler levels 2 and 3 are written from wiki research now; their flags are checked in game at alpha testing | DECIDED | `#lore` `#spoilers` `#research` |
 
 ## Entries
 
@@ -14937,3 +14938,11 @@ WHY§883, WHY§885, S11.2.de
   stands: every row of every state's section, `+` rows included, with `#base` added where an id has no part.
 - So the trial method holds: a table tried before its profile is drafted is what lands. The jar child's and the
   knight's tables were tried the same way (35 and 136 units), and their drafts' explain counts agree.
+
+### 1063. Spoiler levels 2 and 3 are written from wiki research now; their flags are checked in game at alpha testing
+`2026-12-06` · DECIDED · `#lore` `#spoilers` `#research` · refs: O206, O173, O86, O48, MEM§6.3, proposal 0006
+- Lore's draft 23. The owner rules that the Fextralife wiki is reliable enough to build spoiler content on until
+  alpha testing (O206). Levels 2 and 3 are therefore written now from wiki research in our own words, and S6's
+  in-game check moves to alpha testing instead of blocking the writing.
+- The flag catalogue's `verified` keeps its meaning: the wiki gives a quest's steps, never a flag id, so a unit on an
+  unverified alias is written, tested against fixture states and inert in the game until its flag is seen there.

@@ -3580,6 +3580,10 @@ and another in the list still may; each is a route the author wrote and the revi
 
 **Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
 
+*Note (2026-12-06, O206).* The rule stands: at spoiler 2 or more, a criterion with an unverified flag never opens.
+O206 changes only when the content behind it is written (now, from wiki research) and when its flags are checked in
+game (in alpha testing).
+
 ## O174
 
 **The library's categories** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
@@ -4366,3 +4370,28 @@ server's context length, then the user needs to set it higher. It's up to the us
 limit and if EldenNet's workflow fits thay standard. The user can always choose not to use EldenNet."
 
 **Follows from.** O204; WHY§1055, WHY§1056; ARCH §11.3, §11.4.
+
+## O206
+
+**Wiki research as the source of spoiler levels 2 and 3 until alpha testing** · *2026-12-06 · Decided by the owner
+(relayed by the Lore session)*
+
+**Question.** At spoiler 2 or more a unit opens only on a flag verified in game (O173; MEM §6.3), and the content
+behind it (library entries, the eight characters first met at level 2, the stage tracks' knowledge, what a quest's
+steps reveal) waited for S6's run in game before it was written (roadmap S14.1.b, c, d). The Lore session explained
+this to the owner; no options were put, and the owner ruled.
+
+**Decision.** The Fextralife wiki is reliable enough to build spoiler content on until alpha testing. Levels 2 and 3
+are written now from wiki research, in our own words and researched to the depth the owner asks, and no longer wait
+for S6; the check in game moves to alpha testing. What `verified` means in the flag catalogue does not change: the
+wiki gives a quest's steps and their order, never a flag id, so ids stay leads (ER07; O48) until seen in game. An
+alias not yet verified still evaluates Unknown at run time, and KN6 still reports its units inert, so such content
+is built and tested against the fixture states now and opens in the game as alpha testing verifies each flag.
+Opening leads in a development build before then would be a switch in the engine and a question for the owner; none
+is asked.
+
+**Owner's words.** "Fextralife wiki database is pretty reliable, should be okay to build upon for our spoilers until
+alpha testing. Just make sure you investigate and research all lore, characters, quests, etc. to required depth." (to
+the Lore session, 2026-12-06, relayed to the Engine session the same day)
+
+**Follows from.** O173, O86, O48, O111; MEM §6.3; proposal 0006; WHY§1063.

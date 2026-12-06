@@ -3368,6 +3368,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     §2.2's ten with no note that are first met at level 1 (Lore's notes and tried tables, 35 and 136 units); drafted and
     sent for Lore's field-by-field reading. The other eight are first met at level 2 and wait for S6; Lore writes their
     notes in words only.
+    Since O206 (2026-12-06) they no longer wait: Lore writes their notes with fields and tables from wiki research, and
+    the Engine session drafts their profiles from them, in road order; each stays inert in game until alpha testing
+    verifies its flags (WHY§1063). The silent scholar among them keeps the seen fields only (DESIGN §7.8).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3376,13 +3379,18 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     flags no label holds: Patches's chest opened and his kick given. The first five's base stages already carry NPC
     §3.6's ids, so each track only adds stages (01205be; WHY§976). In several of the eight drafted on 2026-12-06 the
     seeks, subjects and stirs of the first meeting move to their stage's road when the tracks come (WHY§1052).
+    Since O206 (2026-12-06) the tracks' knowledge at level 2 and above is written now from wiki research, each stage
+    on an alias not yet verified (or `id = 0`), tested against the fixture states and inert in game until alpha
+    testing verifies its flag (WHY§1063).
 - d All of spike S6, in game
-  - refs: O173, WHY§905
+  - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
     conditions as of 2026-12-04, and S6's run list covers them: the castle fallen (`world('castle_fallen')`), the
     star fallen, and a Great Rune held (`runes >= 1`). Every unit of spoiler 2 or more, and the v0.5 personas'
     stage tracks, wait for it (O173).
     Planned, not waiting (audit of 2026-12-05): no S6 package exists for the owner to run; S6 waits on S10.1.c and m.
+    O206 (2026-12-06): that content no longer waits for S6 to be written, only to open in game; S6's check runs in
+    alpha testing, with MEM §6.3's workflow, and until a flag is verified its units stay inert (WHY§1063).
 - e Proposal 0006 step 1: the knowledge files' formats, criteria, units, news segments, lints and unlock golden [done]
   - refs: O171, O172, O173, O180, WHY§834, WHY§835, WHY§836, WHY§837
   - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
@@ -3675,6 +3683,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore's half built the same day (c5c76d1, merged at bb624146; WHY§1047): a turn's keys computed by the pick itself,
     an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
     reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
+- l Spoiler levels 2 and 3 written from wiki research [active]
+  - refs: O206, O173, WHY§1063, docs/authoring/lore
+  - gives: the owner's ruling of 2026-12-06 (O206): the Lore session checks and deepens the primer's quest roads and
+    the middle and late game's lore against the wiki, its claims labelled as wiki-sourced with their date, then writes
+    the library entries at levels 2 and 3, the notes and tables of the eight first met at level 2 (b) and the stage
+    tracks' knowledge at level 2 and above (c), in our own words. It sends the catalogue aliases its quest steps need
+    (ER07's lead, or `id = 0`) and fixture states that set them, so the unlock goldens show the units opening. Each
+    opens in game as alpha testing verifies its flag (d).
 
 ### S14.2 The roster's first batch
 
