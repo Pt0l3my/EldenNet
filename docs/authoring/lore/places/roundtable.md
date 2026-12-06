@@ -31,3 +31,7 @@ Tarnished speak of it before its later changes; who sits there by name is each c
 - **Leaves out:** who stays and who leaves; that it empties by stages after.
 - **Test questions:** whether the Hold can be saved; who is left there.
 - **Lexicon:** none new.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** the Hold's first line, `#peace` and `#errand` are worded to
+  stay true once the Hold has burned and the Fingers are still ("have long gathered", "have long sat", "have never
+  received a Tarnished without a Great Rune"); a level-0 line cannot carry a version on a late stage.

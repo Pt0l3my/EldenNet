@@ -138,3 +138,7 @@ names its profile and that profile never links it (proposal 0006 §3.1).
   whose plan it was (level 3).
 - **Test questions:** who sent them; who they were.
 - **Lexicon:** none new.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `marika#children` says the children of her house and their
+  line are called demigods (the least of them is no child of hers); `malenia#carried` no longer says where the knight
+  carried her: with the albinaurics' haven line it told where she lies, which is level 3.

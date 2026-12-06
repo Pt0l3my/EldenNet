@@ -45,3 +45,6 @@ seen on the hill road itself.
   record of the wording now.
 - **Lexicon:** the sites' names used, in each entry's own `lexicon`; a region's name in the public lexicon.
 - A name is a name only: nothing the map or a caption says about a place is used.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `hill#giant` and `#carriages` say troll, as the trolls' own
+  entry does.

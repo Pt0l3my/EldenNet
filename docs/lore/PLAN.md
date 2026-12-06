@@ -1589,3 +1589,23 @@ the stage lines land.
 
 **Next, with nothing to wait for:** library lines as the drafts ask for them; the primer's `questlines.md` to
 carry F's corrections. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c).
+
+## 68. The late-state audit (2026-12-06)
+
+- **Why.** Each batch was read for "true at every later state" when written, but never the library as a whole,
+  and the first ten batches had no second reader. All 319 lines went to an independent reader with that one
+  question, for every world stage, and for lines at odds with each other.
+- **Found:** 14 firm findings of late truth and 14 unsure, one of level, two pairs at odds and three unsure.
+  Weighed one by one, with three facts checked on the wiki's pages (one finding was wrong by them: the red
+  castle is manned again once the festival is over).
+- **Changed (sheet A1):** 21 lines reworded, levels and conditions as they were: the Roundtable's lines and the
+  Fingers' (true once the Hold has burned and the Fingers are still), who holds the Great Runes and who is
+  called a demigod, the recusants after the Manor's fall, the giants broken and not destroyed, "troll" on the
+  Stormhill road, the storm castle's road, lord and warden, and where the sleeping demigod was carried (cut:
+  it told a level-3 thing at level 2). Each rewording was read again by the second reader, who changed eleven.
+- **The method kept from it:** a low line that a late stage would make false is cured by wording (the perfect
+  with "long"), not by a version, because a line cannot read a stage above its own level.
+- **For the Engine session:** two of the world's own stage lines have the same faults (sheet A1's last note).
+
+**Next, with nothing to wait for:** library lines as the drafts ask for them. **Waiting on the Engine session:**
+the six mid-game drafts; the stage tracks (S14.1.c).

@@ -108,3 +108,7 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   road it serves.
 - **Test questions:** what is at the bottom; who lived there.
 - **Lexicon:** none new.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `castle`: the road runs up to its gate (it does not end
+  there: the road north goes through). `castle#lord` at the castle's fall no longer calls it masterless (it can gain a
+  new lord late). `castle#warden`: "has long barred", since the warden can fall and the lord live on.
