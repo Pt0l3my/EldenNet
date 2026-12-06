@@ -1,7 +1,8 @@
 # The library: powers / frenzy (proposal 0006 §3; B12, the feared, and the castle within). Our own words, written from
 # the research note docs/authoring/lore/powers/frenzy.md and never from the game's text. Only what a traveller sees of
-# the madness: where it comes from and what it wants are spoiler 2 and above and are not here. Everything is spoiler 1
-# and waits until the journey is under way (one Great Rune held). Reviewed by Lore, as the owner delegated (O194).
+# the madness is spoiler 1 and waits until the journey is under way (one Great Rune held). What the flame promises and
+# where it began are parts of level 2, and whose it is an entry of level 3 (B26, sheet B26-the-flame-and-the-caravan).
+# Reviewed by Lore, as the owner delegated (O194).
 schema = 1
 
 # Told once the journey is under way: one Great Rune held.
@@ -17,3 +18,38 @@ content = "base"
 drafted = "assisted"
 review  = "B12-the-feared"
 text    = "In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness on."
+
+  # B26: what the flame promises (O207: two Great Runes and the plateau reached; the madness has no one place).
+  [[entry.part]]
+  id      = "teaching"
+  audience = ["kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["what the yellow flame promises", "what the mad want", "end of every difference"]
+  text    = "The yellow flame is said to promise an end to every difference, with nothing left apart from anything else."
+
+  # B26: where the madness began (the same criterion). The first sufferer's name is held back.
+  [[entry.part]]
+  id      = "first_man"
+  audience = ["kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["where the madness began", "first sufferer", "the slanderer"]
+  text    = "It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom no one has forgiven."
+
+# B26: whose the flame is (O207: the capital's king fallen and the depths reached; the way past the sewers opens on
+# his fall). The learned only, as rumour: those the Fingers guide do not speak of it. The door's condition, and what
+# taking the flame does, are not here.
+[[entry]]
+id      = "lore.powers.frenzy.three_fingers"
+audience = ["kind:learned~rumour"]
+when    = ["flag('boss.morgott') && reached('depths')"]
+spoiler = 3
+topics  = ["three fingers", "whose the yellow flame is", "what lies below the sewers"]
+see     = ["lore.powers.frenzy.yellow_madness", "lore.places.leyndell.capital"]
+src     = ["lore-note:powers.frenzy.three_fingers"]
+content = "base"
+drafted = "assisted"
+review  = "B26-the-flame-and-the-caravan"
+lexicon = ["Three", "Fingers"]
+text    = "The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of frenzy is theirs to give."

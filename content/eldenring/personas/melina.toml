@@ -67,6 +67,26 @@ ground = []                         # met where it stands, it knows no country a
 been   = ["roundtable"]
 kinds  = ["guide", "guided", "learned", "faithful", "tarnished"]
 
+[[belongs.tie]]                     # the flame she fears is her own road's, never hearsay in her mouth (B26)
+to     = "lore.powers.frenzy.three_fingers"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # the same (B26)
+to     = "lore.powers.frenzy.yellow_madness#teaching"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # the same (B26)
+to     = "lore.powers.frenzy.yellow_madness#first_man"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # the same (B26)
+to     = "lore.peoples.merchants.road_traders#curse"
+when   = ["false"]
+inside = true
+
 [[belongs.tie]]                     # too near her own purpose: why the giants' flame is watched comes with her stage
 to     = "lore.peoples.clergy.fire_monks#watch"
 when   = ["false"]
