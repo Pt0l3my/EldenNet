@@ -87,6 +87,11 @@ to     = "lore.peoples.giants.trolls"
 when   = ["true"]
 inside = true
 
+[[belongs.tie]]                     # his own people's war, from inside, when its own line opens
+to     = "lore.peoples.giants.trolls#lord"
+when   = ["runes >= 2 && reached('altus')"]
+inside = true
+
 [[stages]]
 id = "at_the_anvil"
 when = "true"

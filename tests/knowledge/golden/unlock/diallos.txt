@@ -366,6 +366,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -395,6 +397,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -447,6 +451,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -476,6 +482,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -523,6 +531,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -592,6 +602,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -671,6 +683,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -700,6 +714,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -744,6 +760,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -773,6 +791,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -827,6 +847,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -856,6 +878,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient

@@ -297,6 +297,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -338,11 +340,21 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -354,6 +366,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -377,6 +391,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -384,6 +400,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot
@@ -445,6 +463,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -494,30 +514,71 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk
+    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
+    had angered the Greater Will and were driven below for it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
+    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
+    that takes shapes.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
+    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
+    things than true dragons.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
+    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
+    that no one might use it.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
+    Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
++ known topic rumour s2 text lore.peoples.clergy.godskins
+    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.depths.roots
+    The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
++ known topic rumour s2 text lore.places.depths.roots#city
+    A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s3 text lore.places.depths.roots#prince
+    Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
+    prince.
 + known topic rumour s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
@@ -535,6 +596,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
++ known topic rumour s2 text lore.places.leyndell.capital#below
+    Beneath Leyndell run old sewers, and omens are met in them.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -550,6 +613,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     brings both halves of its medallion.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -557,11 +624,22 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s2 text lore.places.underground.rivers#city
+    Nokron, an old city, stands on the heights above the Siofra, under the stars of the underground.
++ known topic rumour s2 text lore.places.underground.rivers#lake
+    Far down the Ainsel lies a red lake that rots whatever stands in it.
++ known topic rumour s2 text lore.places.underground.rivers#second_city
+    A second old city stands on the main reach of the Ainsel, above the red lake.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.crucible.knights#source
+    The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
+    to come of it, and the Golden Order came to count them a taint.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -641,6 +719,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -690,24 +770,49 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
+    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
+    that no one might use it.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
+    Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
++ known topic rumour s2 text lore.peoples.clergy.godskins
+    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -731,6 +836,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
++ known topic rumour s2 text lore.places.leyndell.capital#below
+    Beneath Leyndell run old sewers, and omens are met in them.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -746,6 +853,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     brings both halves of its medallion.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -753,11 +864,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.crucible.knights#source
+    The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
+    to come of it, and the Golden Order came to count them a taint.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -834,6 +950,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -883,22 +1001,47 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
+    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
+    that no one might use it.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
+    Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
++ known topic rumour s2 text lore.peoples.clergy.godskins
+    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -928,6 +1071,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     brings both halves of its medallion.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -935,11 +1080,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.crucible.knights#source
+    The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
+    to come of it, and the Golden Order came to count them a taint.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1007,6 +1157,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -1054,22 +1206,47 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
+    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
+    that no one might use it.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
+    Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
++ known topic rumour s2 text lore.peoples.clergy.godskins
+    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -1098,6 +1275,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     brings both halves of its medallion.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1105,11 +1284,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.crucible.knights#source
+    The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
+    to come of it, and the Golden Order came to count them a taint.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1183,6 +1367,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -1234,37 +1420,96 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk
+    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
+    had angered the Greater Will and were driven below for it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
+    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
+    that takes shapes.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
+    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
+    things than true dragons.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
+    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
+    that no one might use it.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
+    Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
++ known topic rumour s2 text lore.peoples.clergy.godskins
+    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s2 text lore.peoples.giants.trolls#snow_knights
+    The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
++ known topic rumour s3 text lore.peoples.giants.trolls#bound
+    No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
++ known topic rumour s3 text lore.peoples.giants.trolls#god
+    The giants are said to have had their fire from a dark god, thought to dwell in the last of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.depths.roots
+    The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
++ known topic rumour s2 text lore.places.depths.roots#city
+    A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s3 text lore.places.depths.roots#prince
+    Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
+    prince.
 + known topic rumour s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
++ known topic rumour s3 text lore.places.farum_azula.city
+    Crumbling Farum Azula is the ancient dragons' tomb-city, adrift in the sky and breaking apart in a storm.
++ known topic rumour s3 text lore.places.farum_azula.city#beastmen
+    Beastmen keep Farum Azula and revere its dragons; it is told that their kind did not always have the wit they have
+    now.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s3 text lore.places.haligtree.tree
+    The demigod Miquella raised the Haligtree in the far north as a refuge for those the Erdtree's grace passed over; a
+    fortress-city is built about its trunk.
++ known topic rumour s3 text lore.places.haligtree.tree#state
+    The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still.
++ known topic rumour s3 text lore.places.haligtree.tree#knights
+    The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1275,6 +1520,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
++ known topic rumour s2 text lore.places.leyndell.capital#below
+    Beneath Leyndell run old sewers, and omens are met in them.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1290,6 +1537,21 @@ known topic rumour s0 text lore.powers.spirits.ashes
     brings both halves of its medallion.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
++ known topic rumour s2 text lore.places.mountaintops.snows#forge
+    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
++ known topic rumour s2 text lore.places.mountaintops.snows#lake
+    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
++ known topic rumour s2 text lore.places.mountaintops.snows#castle
+    A castle stands in the far north of the Mountaintops; great chains serve that country as bridges.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field
+    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the
+    Mountaintops reaches it only for one who shows a second, secret token.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#town
+    In the north of the Consecrated Snowfield stands an empty town, set there to bar the way beyond it.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1297,11 +1559,22 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s2 text lore.places.underground.rivers#city
+    Nokron, an old city, stands on the heights above the Siofra, under the stars of the underground.
++ known topic rumour s2 text lore.places.underground.rivers#lake
+    Far down the Ainsel lies a red lake that rots whatever stands in it.
++ known topic rumour s2 text lore.places.underground.rivers#second_city
+    A second old city stands on the main reach of the Ainsel, above the red lake.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.crucible.knights#source
+    The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
+    to come of it, and the Golden Order came to count them a taint.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1380,6 +1653,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -1427,22 +1702,47 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
+    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
+    that no one might use it.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
+    Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
++ known topic rumour s2 text lore.peoples.clergy.godskins
+    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -1463,6 +1763,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
++ known topic rumour s2 text lore.places.leyndell.capital#below
+    Beneath Leyndell run old sewers, and omens are met in them.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -1474,6 +1776,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     brings both halves of its medallion.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1481,11 +1787,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.crucible.knights#source
+    The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
+    to come of it, and the Golden Order came to count them a taint.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1565,6 +1876,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -1616,30 +1929,77 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
+    Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk
+    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
+    had angered the Greater Will and were driven below for it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
+    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
+    that takes shapes.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
+    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
+    things than true dragons.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
+    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
+    that no one might use it.
++ known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
+    Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
++ known topic rumour s2 text lore.peoples.clergy.godskins
+    Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s2 text lore.peoples.giants.trolls#snow_knights
+    The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
++ known topic rumour s3 text lore.peoples.giants.trolls#bound
+    No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
++ known topic rumour s3 text lore.peoples.giants.trolls#god
+    The giants are said to have had their fire from a dark god, thought to dwell in the last of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
 + known topic rumour s2 text lore.peoples.omens.horned#royal
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s2 text lore.places.depths.roots
+    The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
++ known topic rumour s2 text lore.places.depths.roots#city
+    A third old city, nameless, stands among the Erdtree's roots.
++ known topic rumour s3 text lore.places.depths.roots#prince
+    Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
+    prince.
 + known topic rumour s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
@@ -1657,6 +2017,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
++ known topic rumour s2 text lore.places.leyndell.capital#below
+    Beneath Leyndell run old sewers, and omens are met in them.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -1672,6 +2034,21 @@ known topic rumour s0 text lore.powers.spirits.ashes
     brings both halves of its medallion.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
++ known topic rumour s2 text lore.places.mountaintops.snows#forge
+    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
++ known topic rumour s2 text lore.places.mountaintops.snows#lake
+    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
++ known topic rumour s2 text lore.places.mountaintops.snows#castle
+    A castle stands in the far north of the Mountaintops; great chains serve that country as bridges.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field
+    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the
+    Mountaintops reaches it only for one who shows a second, secret token.
++ known topic rumour s3 text lore.places.mountaintops.hidden_field#town
+    In the north of the Consecrated Snowfield stands an empty town, set there to bar the way beyond it.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1679,11 +2056,22 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s2 text lore.places.underground.rivers#city
+    Nokron, an old city, stands on the heights above the Siofra, under the stars of the underground.
++ known topic rumour s2 text lore.places.underground.rivers#lake
+    Far down the Ainsel lies a red lake that rots whatever stands in it.
++ known topic rumour s2 text lore.places.underground.rivers#second_city
+    A second old city stands on the main reach of the Ainsel, above the red lake.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.crucible.knights#source
+    The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
+    to come of it, and the Golden Order came to count them a taint.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1763,6 +2151,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     queen.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.caelid.swamp
@@ -1804,11 +2194,21 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
     Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#healers
+    Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them.
++ known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
+    Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
+    their own.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -1820,6 +2220,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
++ known topic rumour s1 text lore.peoples.omens.horned#first_hunter
+    The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -1845,6 +2247,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     brings both halves of its medallion.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -1852,6 +2256,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s1 text lore.places.underground.rivers#ancestors
+    By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.death.deathroot

@@ -78,6 +78,11 @@ to     = "lore.places.liurnia.albinauric_village"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # the hidden deed's aim, the second token: with its stage
+to     = "lore.places.mountaintops.hidden_field"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "at_the_hold"
 when = "true"

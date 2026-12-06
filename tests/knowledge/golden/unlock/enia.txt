@@ -174,6 +174,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 
 == enia @ after_morgott
 = as @ fresh
@@ -209,6 +211,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 
 == enia @ after_radahn
 = as @ fresh
@@ -302,6 +306,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 
 == enia @ capital_reached
 = as @ fresh
@@ -332,6 +338,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 
 == enia @ erdtree_burned
 = as @ fresh
@@ -369,6 +377,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
 
 == enia @ lake_no_rune
 = as @ fresh

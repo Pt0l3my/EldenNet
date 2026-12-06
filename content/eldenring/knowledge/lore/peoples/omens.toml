@@ -35,3 +35,9 @@ text    = "Children born with horns are called omens. The horns are cut away soo
   topics  = ["royal omens", "omens of the royal house", "shut away below"]
   lexicon = ["Leyndell"]
   text    = "Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight."
+
+  # B24: the first of the hunters. Level 1, with the entry.
+  [[entry.part]]
+  id      = "first_hunter"
+  topics  = ["first omen hunter", "first omenkiller", "perfumer who hunted omens"]
+  text    = "The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver."

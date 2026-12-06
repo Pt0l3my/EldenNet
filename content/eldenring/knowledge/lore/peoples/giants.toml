@@ -1,7 +1,8 @@
 # The library: peoples / giants (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the
 # research note docs/authoring/lore/peoples/giants.md and never from the game's text. The trolls as the roads see them
 # are spoiler 0; whose side they took in the giants' war is spoiler 1 and waits until the journey is under way (one
-# Great Rune held). The road's own lines of them are places/stormhill's. Each text has its `inside`, as it is told to
+# Great Rune held). Who led that war and who else fought in it are spoiler 2, and what became of the last giant
+# is spoiler 3: both open on O207's rule (B23); of these only the war's leader is told from inside. The road's own lines of them are places/stormhill's. Each text has its `inside`, as it is told to
 # a troll (sheet I1). Reviewed by Lore, as the owner delegated (O194).
 schema = 1
 
@@ -33,3 +34,43 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   topics  = ["giants' war", "war of the giants", "mountain giants"]
   text    = "The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served its hosts since."
   inside  = "The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served its hosts since."
+
+  # B23: who led the giants' war (O207: about no one place, so two Great Runes and the plateau reached). Level 2.
+  [[entry.part]]
+  id      = "lord"
+  audience = ["kind:learned~rumour", "kind:warrior~rumour", "kind:soldier~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["who beat the giants", "godfrey's war", "who led the giants' war"]
+  lexicon = ["Godfrey"]
+  text    = "The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader."
+  inside  = "The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people fought in it on his side."
+
+  # B23: the giants' older foes (O207: two Great Runes and the mountaintops reached). Level 2.
+  [[entry.part]]
+  id      = "snow_knights"
+  audience = ["home:mountaintops", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('mountaintops')"]
+  spoiler = 2
+  topics  = ["knights of the snows", "giants' old foes", "heroes of the giants' war"]
+  text    = "The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war."
+
+  # B23: the last giant (O207: the capital's king fallen and the mountaintops reached). Level 3: told as what was
+  # done, so it holds once the giant has fallen; what the flame can do is not here.
+  [[entry.part]]
+  id      = "bound"
+  audience = ["kind:learned~rumour"]
+  when    = ["flag('boss.morgott') && reached('mountaintops')"]
+  spoiler = 3
+  topics  = ["last giant", "bound to the flame", "who bound the giant"]
+  lexicon = ["Marika"]
+  text    = "No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good."
+
+  # B23: the giants' god (O207: the capital's king fallen and the mountaintops reached). Level 3.
+  [[entry.part]]
+  id      = "god"
+  audience = ["kind:learned~rumour"]
+  when    = ["flag('boss.morgott') && reached('mountaintops')"]
+  spoiler = 3
+  topics  = ["giants' god", "god of fire", "god in the giant"]
+  text    = "The giants are said to have had their fire from a dark god, thought to dwell in the last of them."

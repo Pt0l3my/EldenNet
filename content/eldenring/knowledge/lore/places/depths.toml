@@ -1,0 +1,36 @@
+# The library: places / depths (proposal 0006 §3; B25, the far places). Our own words, written from the research note
+# docs/authoring/lore/places/depths.md and never from the game's text. Places are named as the map names them (O191).
+# The hollow among the roots and its city are spoiler 2; who lies there is spoiler 3. The capital's sewers count as this
+# region too, so each line asks the star fallen besides O207's place: the usual way down to the roots opens with it.
+# No flag yet says the roots themselves were stood in. Who tends the body there is not here. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# O207: two Great Runes and the depths reached, and the star fallen.
+[[entry]]
+id      = "lore.places.depths.roots"
+audience = ["kind:learned~rumour", "kind:death_wise~rumour"]
+when    = ["runes >= 2 && reached('depths') && flag('story.star_fell')"]
+spoiler = 2
+topics  = ["deeproot depths", "roots of the erdtree", "under the capital"]
+see     = ["lore.powers.death.deathroot"]
+src     = ["lore-note:places.depths.roots"]
+lexicon = ["Deeproot", "Depths"]
+content = "base"
+drafted = "assisted"
+review  = "B25-the-far-places"
+text    = "The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital."
+
+  [[entry.part]]
+  id      = "city"
+  topics  = ["city among the roots", "nameless city", "third city"]
+  text    = "A third old city, nameless, stands among the Erdtree's roots."
+
+  # Level 3 (O207: the capital's king fallen and the depths reached, and the star fallen). It names no one who tends
+  # him.
+  [[entry.part]]
+  id      = "prince"
+  when    = ["flag('boss.morgott') && reached('depths') && flag('story.star_fell')"]
+  spoiler = 3
+  topics  = ["prince of death", "godwyn's body", "who lies among the roots"]
+  lexicon = ["Godwyn"]
+  text    = "Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their prince."
