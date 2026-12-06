@@ -479,16 +479,17 @@ be drafted; his own lines wait for it.
 
 | Persona | Proposed stage | What sets it | Level | Segment | Text |
 |---|---|---|---|---|---|
-| Sellen | `first_master` | told that the first master is found | 2 | `self`, `during` | "This Tarnished has found the first of your old masters, on the volcano. You are ready to send them after the second, who is sealed in a hiding place in Caelid, and you have the means to break the seal." |
-| Sellen | `true_body` | the Tarnished stands before her chained body | 2 | `self`, `during` | "The teacher this Tarnished knew in the cellar was a sending of yours. This is your body: chained to a cellar wall on the Weeping Peninsula, and not to be freed. You want this Tarnished to carry your glintstone, which holds what you are, to a new body." |
-| Sellen | `new_body` | the stone set in the puppet | 2 | `self`, `during` | "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country, and you teach from there." |
+| Sellen | `first_master` | told that the first master is found | 2 | `self`, `during` | "This Tarnished has found the first of your old masters, on the volcano. The second was sealed away in Caelid." |
+| Sellen | `true_body` | she asks the Tarnished to come to her body | 2 | `self`, `during` | "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall on the Weeping Peninsula, and cannot be freed. You want this Tarnished to carry your glintstone, which holds what you are, to a new body." |
+| Sellen | `new_body` | the stone set in the puppet | 2 | `self`, `during` | "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country." |
 | Sellen | `took_academy` | the Tarnished fought for her | 2 | `self`, `during` | "You have come back to the academy to take it. The hunter who came to stop you is dead, and you stand in its great library, where its queen sat." |
 | Sellen | `ruined` | after it, she is changed | 3 | `self`, `since` | "Your reaching went wrong. You are no longer a woman but a mass of sorcerers' heads grown together, at the side of the library. You can still teach." |
-| Thops | `key_given` | the second key given to him | 1 | `self`, `during` | "This Tarnished has given you a key to the academy of your own. You are going back to it, and to the sorcery you have been working out." |
+| Thops | `key_given` | the second key given to him | 1 | `self`, `during` | "This Tarnished has given you a key to the academy of your own. You are going back to it, and to your studies." |
 
 Notes on these.
 
-- **Rule 6 for Sellen, twice.** That the teacher is a sending opens once, at `true_body`; her base stage and
+- **Rule 6 for Sellen, twice.** That the teacher is a sending opens once, at `true_body`, which begins with her
+  own telling in the Limgrave cellar and holds at the body too; her base stage and
   `first_master` say nothing of where her body is. That she means to take the academy opens once, at
   `took_academy`: the notes say it comes out only at the library's door, so no earlier line holds it.
 - **Whose cellar the new body is in** is not in her line: the puppets are their maker's secret, and his profile is
@@ -508,3 +509,8 @@ Notes on these.
 
 Aliases as leads, all without a number: `sellen.first_master_told`, `sellen.at_body`, `sellen.in_puppet`,
 `sellen.took_academy`, `sellen.changed`, `thops.key_given`.
+
+Second reading of §13 (2026-12-06), four points taken. `first_master` keeps only what stays true once the second
+master is sent for and found. `true_body` opens at her asking, in the Limgrave cellar, so her prompt holds what
+she has just said. `new_body` no longer says she teaches there (that ends with the academy's queen's fall, which
+may come first). Thops goes back to his studies: his discovery is known only from what he is found with.
