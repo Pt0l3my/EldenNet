@@ -1255,8 +1255,13 @@ gives that part whatever audience the part has.
 **Tests.** The pick's golden has thirteen fixture turns (the turn of one near whom the speaker held nothing is now
 two: those near by the floor, and one near of whom the library tells nothing). The command-line test's one golden
 file of every character's lines had outgrown the reader's four megabytes and now covers its two fixture
-characters. The unlock goldens are five megabytes in all, ten states for each of twenty-five characters: a leaner
-form (a line by id where its text does not turn on the state) is worth making before the roster grows.
+characters. The unlock goldens were five megabytes in all, ten states for each of twenty-five characters, most of
+it the same lines ten times over.
+
+**The leaner golden, the same day.** A character's golden now holds the state at which the fewest units are open
+in full, and each other state as what differs from it (`+` open here and not there, with its text; `-` open
+there and not here). The shipped goldens are 1.5 MB, and a state's section reads as what that state opens, which
+is the question a review asks of it. `golden check` and its diff are as before.
 
 **The first `inside` texts, the same day (sheet I1).** The living jars, the demi-humans, the road traders and the
 misbegotten are each told to their own: fourteen `inside` texts, saying no more than their texts. The ties kept
@@ -1265,4 +1270,56 @@ Alexander's `within` and Boc's `kin` said the same and are retired. The pick's g
 prompt moves.
 
 **Next:** the lake's six and the rot country's two when their profiles are drafted; a fight's bosses in the pick
-once the engine's ids are bound; the stage segments with S14.1.c; a leaner unlock golden.
+once the engine's ids are bound; the stage segments with S14.1.c.
+
+## 51. The next eight tried as derived, before their profiles (2026-12-05)
+
+The lake's six and the rot country's two have notes and draft files written for hand links. Their `[belongs]`
+tables are now written and tried against the shipped library in a scratch layer (sheet P7): none of the eight
+loses a line its draft file linked, nothing a note left out is held but one line read again, and thirty lines
+differ in certainty by P6's rules. The trial showed four audiences wrong in their own right (the lake's queen
+unknown to her own country among them); they were corrected the same day, and move five shipped characters
+without loss.
+
+**For the owner, with a recommendation:** a third list in `[belongs]` for countries known only as told, for the
+blind girl and the sick one, whose notes have their countries as hearsay.
+
+**Waiting on other parts:** the Engine session's persona files for the eight.
+
+## 52. The same keys for memories; a fight's bosses in the pick (2026-12-05)
+
+The owner chose keys and references for memories as for knowledge (O202), with an embedding search as a later
+option. The Engine session built the journal's side (each memory stores keys set by code); this part gives the
+keys, from the tables the pick already reads (0010 §2.5): a turn's, an event's and a shown line's. They are wired
+into the core, and a reply's stored event now carries its turn's keys.
+
+With it, what waited on the Engine's answer about the bosses' names: identity binds none, so the one list is the
+knowledge model's, `knowledge/bosses.toml`, from the name a boss bar shows to the boss of the flag catalogue. The
+pick scores a fight's boss as it scores anyone in an event. The table ships empty until S6 verifies the ids (O48).
+A text that stands in for a library line now takes that line's subjects, in the pick and in a memory's keys.
+
+No shipped prompt moves (C11 0 of 40, C14 0 of 46); the unlock and pick goldens agree.
+
+**Waiting on other parts:** S6 for the bosses' rows; v1.x for the recall that reads the keys.
+
+## 53. The pilot's profile reviewed, field by field (2026-12-05)
+
+Kalé's profile was the first written and the last unreviewed: it waited for the owner's review by hand, which is
+Lore's since O194's restatement. Sheet P8 reads every field. The owner's three earlier answers on it (O109) stand;
+three small wordings change, each for a detail our notes do not hold (his stock, his dress, his pack). The Engine
+session applies them, and with that all twenty-five shipped profiles are reviewed.
+
+**Waiting on other parts:** the Engine session, to apply the three wordings and name the sheet in the file.
+
+## 54. The next eight read field by field; the trolls from inside (2026-12-06)
+
+The Engine session drafted the lake's six and the rot country's two from the notes, with P7's tables. Sheet P9
+reads every field: four pass as written, and four take one small rewording each (a deflection that pointed at a
+secret, three seed lines that ask a first stage's favour at every stage). No hidden loyalty or deed is in any
+field. With the troll smith's profile the trolls' entry gains its `inside` texts (sheet I1's addition), so he holds
+his own people's lines from inside, and his table loses a row his race tag makes needless.
+
+O203 (a country known only as told) is with the owner; the two tables it touches stand until it is answered.
+
+**Waiting on other parts:** the Engine session, to apply the wordings and land the eight with their goldens; then
+Lore reads the goldens against P7.

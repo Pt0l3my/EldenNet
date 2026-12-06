@@ -83,7 +83,8 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    phrase (`to rest`, `site of grace`).
 5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state: the
    character's own file, `tests/knowledge/golden/unlock/<npc>.txt` (`golden update --unlock` writes it, and lists
-   it in the index beside the folder).
+   it in the index beside the folder). Its first section is the state at which the character holds the fewest
+   lines, in full; each other state lists what it opens (`+`) and shuts (`-`) against that one.
    **A new entry reaches every character of its audience** (§4.3), so read each golden that moves, not one file's.
    A part answers to its entry's topics as well as its own, so give a side line topics of its own, or a line the
    talk did not ask for comes beside the one it did (K2: the lesser trees answered "the great tree"). Run
@@ -214,6 +215,11 @@ entry or on the one part it is true of.
   subject of the entry.
 - Name a boss and its world stage on the figure and on the place that fall changes, so that the fall brings their
   lines.
+- A fight with a boss brings the lines that name it once `knowledge/bosses.toml` holds the name its bar shows
+  (the game's id, the catalogue's alias). **Write a row only for an id verified in game** (S6; O48): a guessed id
+  is never written, and until its row exists the boss is simply no key.
+- The same keys are stamped on memories (0010 §2.5), so a memory and a library line about one thing share a key:
+  a subject written here is also how a later version recalls what an NPC lived through with it.
 - `see` now chooses lines too: when the talk is on an entry, the entries its `see` names come beside it, and so do
   the entries whose `see` names it (0010 §2.4). Name in `see` what one would speak of in the same breath, and no
   more.

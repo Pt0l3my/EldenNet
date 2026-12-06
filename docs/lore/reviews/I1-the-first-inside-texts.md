@@ -66,3 +66,12 @@ Boc's `kin`. Alexander's knowledge file held nothing else and is gone; Boc's kee
 - The pick's golden gains a turn of one asked of his own people (`kale_asked_of_his_people`): the four lines come
   as fact, from inside.
 - No C11 or C14 prompt moves; the pilot's three prompt goldens are unchanged.
+
+## Added 2026-12-06: the trolls, with the smith's profile
+
+The troll smith's note kept his own people's lines back until they could be told from inside. With his profile
+drafted (sheet P9), the three texts of `lore.peoples.giants.trolls` have their `inside`: that he is a troll, of the
+lesser kin of the giants, whose people the hosts keep in chains and yoke to their carriages; that those who serve
+no one wander the hills; and, behind one Great Rune held as for anyone, whose side his people took in the old war.
+The same facts and levels as the texts beside them; no name; the second person throughout. The entry names this
+sheet. No shipped character is a troll, so no golden and no prompt moves until his profile lands.

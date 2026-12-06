@@ -100,3 +100,6 @@ link      = ["lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lo
 
 30 library units by these links (24 as fact, 6 as rumour). Every own line and every link is read again by the review's
 questions when the file lands.
+
+**Later (2026-12-06).** His own people's lines are told from inside by the library's entry itself (sheet I1's
+addition), and his `[belongs]` ties him to it from inside, open at once (P9). No own line is needed.
