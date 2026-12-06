@@ -4432,6 +4432,16 @@ region reading, with no game flag (O198's (c)). The Engine session builds the la
 and a lint for the two floors; the Lore session moves B18's criteria to the rule. A legacy dungeon's first-visit
 flag (WHY§1068) may stand beside its region as a second witness once verified. (WHY§1069; roadmap S14.1.m.)
 
+*Note (2026-12-06, later).* **Amended: a third condition, the event that opens the part of the game.**
+**Owner's words:** "And I would also add boss to O207, or rather the event that unlocks that part of the game."
+**Outcome.** Each region has a gate in `knowledge/floors.toml`: the event that opens its part of the game, a boss
+fallen or a way opened, saved in the game's own flags; a part open from the start is marked open. A place counts as
+reached only once the Tarnished has stood there and its gate's event has been seen, its flags verified, so level 2
+asks two Great Runes, the place reached and its gate, and level 3 the capital's king fallen, the place reached and
+its gate; the event the line tells of still opens it alone. Standing there now (`region()`) no longer counts as a
+place reached for the floors. The Engine session builds the gates' machinery; the Lore session researches each
+region's gate. (WHY§1070.)
+
 ## O208
 
 **How far may a hateful character go in free conversation (the capital's prisoner)?** · *Open since 2026-12-06

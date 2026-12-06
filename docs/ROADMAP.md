@@ -3701,7 +3701,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     O207 decided the same day: each level opens on several conditions together (S14.1.m); B18's units move to it.
 - m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
   - needs: l
-  - refs: O207, O198, MEM§6.5, WHY§1069
+  - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070
   - gives: the owner's ruling of 2026-12-06 (O207): level 2 opens on two Great Runes and the line's own place reached,
     level 3 on the capital's king fallen and its own place reached, and either on its event seen. Built by the Engine
     session the same day (engine 327d2575; WHY§1069): a latch of the regions the Tarnished has stood in, kept per
@@ -3710,6 +3710,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     session moves B18's five reported units to the rule, and KN12 becomes an error with that move. Later, the
     Workshop may show the regions reached, and the catalogue's first-visit flags may stand beside the latch once
     verified.
+    Amended the same day (O207's later note): a place counts as reached only with its gate, the event that opens that
+    part of the game. The gates' machinery is built (engine 38224ced; WHY§1070): a `[[gate]]` per region in
+    `knowledge/floors.toml`, asked by `reached()`, and KN12 reports a region with no gate yet. Left: the Lore session
+    researches each region's gate, with the aliases it needs.
 
 ### S14.2 The roster's first batch
 

@@ -942,7 +942,9 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   `self` segments: level 2 asks two Great Runes held and its place reached, or its event seen (an outcome flag, a boss,
   a stage, a world stage); level 3 asks the capital's king fallen and its place reached, or its event seen. A line
   about no one place asks the plateau reached at level 2 and the mountaintops at level 3. KN12 reports for now, and
-  becomes an error once sheet B18's units have moved to the rule.
+  becomes an error once sheet B18's units have moved to the rule. Since O207's later note, only `reached()` is a
+  place reached (it brings its gate; `region()` does not), and KN12 also reports a `reached()` whose region has no
+  gate in `knowledge/floors.toml` yet.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);
@@ -1118,6 +1120,10 @@ ws        = { " " | "\t" } ;
   rollback takes back the later ones (§9). It is no flag, so it may stand in a `self` segment: it only grows, and a
   new region is rare. A world stage's `when` refuses it (W1). The catalogue's `reached.<place>` flags, the game's
   first visits (§6.1), are a second witness once verified; nothing reads them yet.
+  *Amended the same day (O207's later note; WHY§1070):* `reached('r')` also asks r's gate, the event that opens its
+  part of the game, from `knowledge/floors.toml`'s `[[gate]]` (a when of W1's kind, or `open`): `T` once stood there
+  with the gate `T` and its flags verified, `F` when either is `F`, else `U`. A region whose gate is not set yet asks
+  the latch alone, and KN12 reports it.
 - **`during('s')` and `since('s')`** read a persona's own track: `during` while s is the stage whose content the prompt shows (the active stage, or the one a stage that only restricts inherits from), `since` while that stage is s or one after it in file order. Both read what NPC §3.2's strict rule has settled, so an unverified stage is never during or since. Naming a stage here makes it a stage that shows something of its own (§6.4), so a stage may exist only to open knowledge.
 - **Memory terms** (proposal 0008; O188 to O190): `met >= n`, `attacked >= n`, `beside >= n` and `saw_fall >= n` read four facts the engine folds from what the NPC perceived (§2.2: `met_count`, `times_attacked`, `fought_beside`, `seen_player_die`), never anything a model wrote. They stand only in a `known` or `self` segment of an NPC's own file. They are read once, when a conversation opens, and held to its last line; an own line reads them as they stand. With no memory to read (memory off, the save's choice unanswered, after Forget, a new journey) every count is 0: the NPC meets a stranger. **A memory term only narrows and never answers for a spoiler:** every lint reads it in the unit's favour (plainly it holds; under `!` it fails), so KN5 takes a chain of memory terms alone for no criterion, and the unlock golden lists a stranger's reading and then, under `~`, what only a memory opens. The set is closed: a new term needs a decision and a fact already in §2.2.
 

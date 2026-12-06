@@ -1092,6 +1092,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1067 | 2026-12-06 | A line read at every later state is told so that it stays true when the world moves on | METHOD | `#lore` `#review` |
 | 1068 | 2026-12-06 | Levels 2 and 3's leads catalogued as asked, two renamed and two bosses without match words | DECIDED | `#lore` `#flags` `#spoilers` |
 | 1069 | 2026-12-06 | O207 built: a latch of the regions stood in, `reached()`, and the floor each level asks | DECIDED | `#knowledge` `#spoilers` `#store` |
+| 1070 | 2026-12-06 | O207's gates: a place reached asks the event that opens its part of the game | DECIDED | `#knowledge` `#spoilers` |
 
 ## Entries
 
@@ -15015,3 +15016,18 @@ WHY§883, WHY§885, S11.2.de
   unit that lacks. It reports 5 on B18's shipped units for now, and becomes an error once Lore moves them.
 - The lint cannot tell a line's own place from another: the reviewers check that the place in `reached()` is the
   line's own. Not yet: Tools › Workshop does not show the regions reached, and no one reads the first-visit flags.
+
+### 1070. O207's gates: a place reached asks the event that opens its part of the game
+`2026-12-06` · DECIDED · `#knowledge` `#spoilers` · refs: O207, MEM§6.5, S14.1.m, WHY§1069
+- The owner added a third condition the same day (O207's later note), read as all three together: the runes or the
+  king, the place reached, and the event that opens that part of the game. The line's own event still opens it alone.
+- Built as one gate per region in `knowledge/floors.toml`, asked by `reached()` itself (engine 38224ced). A gate
+  is fixed in one place, and the rule for lines about no one place (the plateau, the mountaintops) takes its gate too.
+  Two other shapes were rejected. A gate term repeated in every criterion and linted is more to write, and it drifts.
+  A gate as a world stage would mix in news, since stages carry news lines and a gate tells nothing.
+- A gate's `when` is W1's kind, kept in the game's own flags, so it is a second witness beside our own region reading:
+  a misread region opens nothing without it. An unverified gate reads `U`, as an unverified world stage does, and KN6
+  walks into its flags. A part open from the start says `open = true`; a region with no gate yet asks the latch alone,
+  and KN12 reports it.
+- `region()`, standing there now, no longer counts as a place reached for KN12, since it asks no gate.
+- Left: the Lore session researches each region's gate and asks for the aliases it needs, unverified until tested.
