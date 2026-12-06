@@ -60,3 +60,7 @@ mood and gist. No held-back name (WHY§945) and no effect word (PL5) is in the f
 
 **No doubt for the owner.** No format, cap or method changes; the wordings are the Engine session's to apply.
 With them the profile names this sheet as its review, and all twenty-five shipped profiles are reviewed.
+
+**Later, 2026-12-06.** Applied by the Engine session (f689d61 on feat/engine). The second subject lands as "the
+price of plain goods, and what bad roads add": the persona lint caps a subject at 50 characters and the wording
+above has 56. Same sense, and accepted. The other two wordings are in as written.
