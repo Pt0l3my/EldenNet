@@ -30,6 +30,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <variant>
 #include <vector>
 
@@ -234,6 +235,8 @@ class AugurView final : public augur::AugurCtx {
   // splitmix64's finaliser over the seed root, the event and the salt: deterministic, and the same in every build.
   // BLAKE3 (DESIGN's blake3(seed_root ‖ ev ‖ salt)) replaces it with the seed root; no v0.1 rule draws from it.
   [[nodiscard]] std::uint64_t rng(augur::EventId ev, std::uint32_t salt) const override;
+  // PersonaAway's points (DESIGN §6.5): the core's, from the open file's facts (facts.hpp's away_watch).
+  [[nodiscard]] std::span<const augur::AwayPoint> away_points() const override { return away; }
 
   std::optional<proto::ChrHandle> player;  // the Tarnished's handle at the last snapshot
   proto::Boss boss;                         // the boss bars at the last snapshot (built-in rule (a))
@@ -244,6 +247,7 @@ class AugurView final : public augur::AugurCtx {
   const Identity* identity = nullptr;    // who may speak (who.hpp); not loaded before a load
   IdCache* cache = nullptr;              // its cache, the core's
   std::string build;                     // the game build's key, for the checks record ("" before it is known)
+  std::span<const augur::AwayPoint> away;  // the core's away_, set before each step
 
  private:
   [[nodiscard]] std::size_t active_stage(std::size_t persona) const noexcept;
@@ -313,7 +317,7 @@ class Core {
   // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
-  // now"; and whether a perceived one lies dead (Playthrough's "Fallen").
+  // now"; and whether a perceived one lies dead (never "Here now"; Fell itself is the store's, a seen death, SP7).
   [[nodiscard]] std::vector<std::pair<std::string, bool>> present() const;
   // How many forgets the core has sent the store (the shell reads the pages' data again after each).
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
@@ -438,6 +442,11 @@ class Core {
   std::vector<ContentError> content_warnings_;
   MemoryLog log_;
   StorePath store_;
+  // PersonaAway's points for Augur (DESIGN §6.5; MEM §2.2), worked out again when the facts, the file's mode or the
+  // content change (refresh_away), never per step.
+  std::vector<augur::AwayPoint> away_;
+  std::optional<std::tuple<std::uint64_t, bool, std::uint64_t, std::size_t>> away_key_;
+  void refresh_away();
   // Personas whose active stage moved with the flag frame (persona, from, to): StageChanged at the next Augur run.
   std::vector<std::array<std::uint32_t, 3>> stage_moves_;
   bool flags_read_ = false;  // a frame of this playthrough has been read: a stage that moves after it moved in play

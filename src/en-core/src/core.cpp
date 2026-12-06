@@ -10,6 +10,7 @@
 
 #include "content/wording.hpp"  // the lexicon's banned words, for the memory job's hygiene
 #include "en/core/choice.hpp"
+#include "en/core/facts.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
@@ -515,6 +516,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
   }
   augur::EventBatch batch;
   augur_.set_tuning(augur::Tuning{behaviour_.range.talk_m, behaviour_.autonomy.period_s});
+  refresh_away();
   augur_.step(augur::AugurInput{s, facts}, now, view_, batch);
   for (const auto& [persona, from, to] : stage_moves_) {
     augur::Event ev;
@@ -882,6 +884,27 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     out.requests.clear();
     std::erase_if(out.calls, [](const CallNote& n) { return n.what == CallNote::What::Sent; });
   }
+}
+
+// PersonaAway's points (DESIGN §6.5): each met persona's last-seen point that has not fired yet, from the open file's
+// facts, by its index in the loaded content; none while the file is not open. Worked out again only when the facts,
+// the file's mode or the content changed.
+void Core::refresh_away() {
+  const bool open = store_.mode() == StorePath::Mode::Open;
+  const auto key = std::tuple{store_.facts_rev(), open, directory_.pack().hash, directory_.size()};
+  if (away_key_ && *away_key_ == key) return;
+  away_key_ = key;
+  away_.clear();
+  if (open) {
+    for (const auto& [id, f] : store_.facts()) {
+      const auto at = away_watch(f);
+      const auto index = at ? directory_.find(id) : std::nullopt;
+      if (!index) continue;
+      away_.push_back(augur::AwayPoint{augur::PersonaId{static_cast<std::uint32_t>(*index)},
+                                       augur::Spot{at->first, proto::BlockId{at->second}}});
+    }
+  }
+  view_.away = away_;
 }
 
 std::vector<std::pair<std::string, bool>> Core::present() const {

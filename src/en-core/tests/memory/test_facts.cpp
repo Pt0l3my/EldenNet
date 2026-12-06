@@ -1,10 +1,12 @@
 // MEM §2.2's fold (facts.hpp): each fact's rule, meetings merged within 10 min, world_seen keeping the higher
-// certainty, speaking up's record (spoke_pt, stage_pt, talk_ended_pt), and the property that the live fold and the
-// recomputation agree (seeded random events). Invented rows.
+// certainty, speaking up's record (spoke_pt, stage_pt, talk_ended_pt), the last-seen point and away_pt, and the
+// property that the live fold and the recomputation agree (seeded random events). Invented rows.
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <map>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>
@@ -144,13 +146,67 @@ TEST_CASE("facts: speaking up's record: spoke_pt by spoken key, stage_pt by stag
   CHECK(fact_number(f, fact::kTalkEndedPt) == 14 * kMin);
 }
 
+TEST_CASE("facts: the last-seen point at each meeting and direct PersonaSeen; away_pt set by PersonaAway, then cleared") {
+  proto::PersonaFacts f;
+  f.persona = "alder";
+  // Seen before any meeting: the point is kept, but nothing is watched until they have been met.
+  (void)fold_fact(f, event(1, "PersonaSeen", kMin, "persona:alder", R"({"at":[1.5,2.25,-3.0],"at_block":7})"),
+                  How::Direct);
+  CHECK(value(f, fact::kLastSeenPos) == "[1.5,2.25,-3.0]");
+  CHECK(value(f, fact::kLastSeenBlock) == "7");
+  CHECK_FALSE(away_watch(f).has_value());
+  // A meeting moves it, and the watch starts there; an overheard end moves nothing.
+  const auto met = [](std::int64_t id, proto::Pt t, const char* at) {
+    return event(id, "ConversationEnded", t, "persona:alder",
+                 std::string(R"({"reason":"closed","player_lines":1,"committed":2,"known":null,"stage":"base",)") +
+                     at + "}");
+  };
+  (void)fold_fact(f, met(2, 2 * kMin, R"("at":[4,0,0],"at_block":9)"), How::Direct);
+  CHECK(value(f, fact::kMetCount) == "1");
+  CHECK(value(f, fact::kLastSeenPos) == "[4,0,0]");
+  CHECK(fold_fact(f, met(3, 30 * kMin, R"("at":[8,0,0],"at_block":11)"), How::Overheard).empty());
+  const auto watch = away_watch(f);
+  REQUIRE(watch.has_value());
+  CHECK(watch->first == std::array<float, 3>{4, 0, 0});
+  CHECK(watch->second == 9u);
+  // PersonaAway names them without perceiving: set by the named fold alone, once; the watch stops at that point.
+  const proto::StoredEvent away = event(4, "PersonaAway", 40 * kMin, "persona:alder");
+  CHECK(named_persona(away) == std::optional<std::string>("alder"));
+  CHECK_FALSE(named_persona(event(5, "PersonaSeen", 40 * kMin, "persona:alder")).has_value());
+  CHECK(fold_fact(f, away, How::Direct).empty());
+  CHECK(fold_named(f, away) == std::vector<std::string>{std::string(fact::kAwayPt)});
+  CHECK(value(f, fact::kAwayPt) == std::to_string(40 * kMin));
+  CHECK_FALSE(away_watch(f).has_value());
+  proto::PersonaFacts other;
+  other.persona = "wren";
+  CHECK(fold_named(other, away).empty());  // it names one persona only
+  // Seen again, even with no point given: away_pt is cleared (a change with no row: the store deletes it).
+  const auto cleared = fold_fact(f, event(6, "PersonaSeen", 50 * kMin, "persona:alder"), How::Direct);
+  CHECK(std::find(cleared.begin(), cleared.end(), std::string(fact::kAwayPt)) != cleared.end());
+  CHECK(value(f, fact::kAwayPt) == "<none>");
+  CHECK(value(f, fact::kLastSeenPos) == "[4,0,0]");  // no point given: the last one stays
+  (void)fold_named(f, event(7, "PersonaAway", 60 * kMin, "persona:alder"));
+  (void)fold_fact(f, met(8, 70 * kMin, R"("at":[2,1,0],"at_block":9)"), How::Direct);  // a meeting clears it too
+  CHECK(value(f, fact::kAwayPt) == "<none>");
+  CHECK(away_watch(f)->first == std::array<float, 3>{2, 1, 0});
+  // The recomputation folds the named persona too; a rollback that trims the PersonaAway trims away_pt with it.
+  std::vector<proto::StoredEvent> log = {met(2, 2 * kMin, R"("at":[4,0,0],"at_block":9)"), away};
+  log[0].audience = {proto::AudienceRow{"alder", How::Direct}};
+  const auto all = fold_all(log);
+  REQUIRE(all.size() == 1);
+  CHECK(value(all[0], fact::kAwayPt) == std::to_string(40 * kMin));
+  log.pop_back();
+  CHECK(value(fold_all(log)[0], fact::kAwayPt) == "<none>");
+}
+
 TEST_CASE("facts: the live fold and the recomputation agree (seeded random events, every kind and how)") {
   for (std::uint32_t seed = 1; seed <= 20; ++seed) {
     std::mt19937 rng(seed);
     const std::vector<std::string> personas = {"kale", "wren", "lantern_keeper"};
     const std::vector<std::string> kinds = {"ConversationEnded", "NativeTalkEnded", "PersonaSeen",
                                             "PersonaAttacked",   "FoughtBeside",    "PlayerDied",
-                                            "NpcSaid",           "PlaceEntered",    "StageChanged"};
+                                            "NpcSaid",           "PlaceEntered",    "StageChanged",
+                                            "PersonaAway"};
     const std::vector<How> hows = {How::Direct, How::Overheard, How::Witnessed};
     std::vector<proto::StoredEvent> events;
     std::map<std::string, proto::PersonaFacts> live;
@@ -172,8 +228,20 @@ TEST_CASE("facts: the live fold and the recomputation agree (seeded random event
       } else if (kind == "StageChanged") {
         payload = R"({"from":"s0","to":"s)" + std::to_string(rng() % 3) + "\"}";
       }
+      if ((kind == "ConversationEnded" || kind == "NativeTalkEnded" || kind == "PersonaSeen") && rng() % 4 != 0) {
+        payload.pop_back();  // where they stood: the last-seen point
+        payload += std::string(payload.size() > 1 ? "," : "") + R"("at":[)" + std::to_string(rng() % 50) + ",0," +
+                   std::to_string(rng() % 7) + R"(],"at_block":)" + std::to_string(rng() % 3) + "}";
+      }
       proto::StoredEvent e = event(id, kind, t, kind == "PlayerDied" ? "player" : "persona:" + who, payload);
       if (kind == "PersonaAttacked") e.object = "player";
+      if (const auto named = named_persona(e)) {  // no audience: the one it names is not there
+        proto::PersonaFacts& f = live[*named];
+        f.persona = *named;
+        (void)fold_named(f, e);
+        events.push_back(std::move(e));
+        continue;
+      }
       for (const std::string& p : personas) {
         if (rng() % 3 == 0) continue;
         const How how = hows[rng() % hows.size()];

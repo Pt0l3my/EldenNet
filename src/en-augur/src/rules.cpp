@@ -15,7 +15,7 @@ namespace en::augur {
 
 namespace {
 
-constexpr std::array<PayloadInfo, 32> kPayloads = {{
+constexpr std::array<PayloadInfo, 33> kPayloads = {{
     {PayloadId::Place, "place", "PlaceEntered", {"place_id", ""}},
     {PayloadId::BossStart, "boss_start", "BossFightStarted", {"fight_id", ""}},
     {PayloadId::BossOutcome, "boss_outcome", "BossFightEnded", {"fight_id", ""}},
@@ -44,6 +44,7 @@ constexpr std::array<PayloadInfo, 32> kPayloads = {{
     {PayloadId::PersonaAttacked, "persona_attacked", "PersonaAttacked", {"", ""}},
     {PayloadId::PersonaDied, "persona_died", "PersonaDied", {"", ""}},
     {PayloadId::FoughtBeside, "fought_beside", "FoughtBeside", {"fight_id", ""}},
+    {PayloadId::PersonaAway, "persona_away", "PersonaAway", {"", ""}},
     {PayloadId::KilledNear, "killed_near", "KilledNear", {"", ""}},
     {PayloadId::IdleNear, "idle_near", "IdleNear", {"", ""}},
     {PayloadId::CameNear, "came_near", "CameNear", {"", ""}},

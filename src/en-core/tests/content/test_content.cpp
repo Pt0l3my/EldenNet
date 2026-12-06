@@ -437,6 +437,24 @@ TEST_CASE("M3: the four keys proposal 0006 moved are refused, each with where it
   }
 }
 
+TEST_CASE("an index row's `boss` (D67) reads false unless set, and must be a boolean") {
+  {
+    const auto files = pack_of(kIndex, kWren);
+    auto pack = load_content(files);
+    REQUIRE(pack.has_value());
+    REQUIRE(pack->row("wren") != nullptr);
+    CHECK_FALSE(pack->row("wren")->boss);
+  }
+  const std::string boss = with(kIndex, "file = ", "boss = true\nfile = ");
+  const auto files = pack_of(boss.c_str(), kWren);
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  CHECK(pack->row("wren")->boss);
+  CHECK_FALSE(pack->row("wren")->test_only);  // a key of its own, beside test_only
+  const std::string word = with(kIndex, "file = ", "boss = \"yes\"\nfile = ");
+  CHECK(has(errors_of(word.c_str(), kWren), "boss"));
+}
+
 TEST_CASE("a stage inherits road, at and hears; chat and the rest never") {
   const auto files = pack_of(kIndex, kWren);
   auto pack = load_content(files);

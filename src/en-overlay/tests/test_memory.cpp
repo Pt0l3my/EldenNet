@@ -3,6 +3,8 @@
 // All data is invented (memory_fixture.hpp).
 #include <doctest.h>
 
+#include <algorithm>
+#include <iterator>
 #include <set>
 #include <string>
 
@@ -49,6 +51,52 @@ TEST_CASE("memory pages: Playthrough lists the people met on the journey in view
     CHECK(i["label"] != "Stage");
   }
   CHECK(fact);
+}
+
+TEST_CASE("memory pages: the status word's precedence: Here now, then Fell, then Away, then Alive when last met") {
+  MemoryFacts f;
+  f.loaded = true;
+  f.current = 1;
+  JourneyFacts j;
+  j.journey = 1;
+  j.current = true;
+  // Each invented member: (here, fell, away) and the word it must read.
+  const struct {
+    const char* id;
+    bool here, fell, away;
+    const char* word;
+  } cases[] = {{"a1", true, true, true, "Here now"},  {"a2", false, true, true, "Fell"},
+               {"a3", false, false, true, "Away"},     {"a4", false, false, false, "Alive when last met"},
+               {"a5", true, false, true, "Here now"},  {"a6", false, true, false, "Fell"}};
+  for (const auto& c : cases) {
+    MemberFacts m;
+    m.persona = c.id;
+    m.name = std::string("Member ") + c.id;
+    m.met = 1;
+    m.first_met_pt = 60000;
+    m.last_met_pt = 60000;
+    m.here = c.here;
+    m.fell = c.fell;
+    m.away = c.away;
+    j.members.push_back(m);
+  }
+  f.journeys = {j};
+  const json rows = MemoryPages::body("playthrough/1", &f)["rows"];
+  REQUIRE(rows.size() == std::size(cases));
+  for (const auto& c : cases) {
+    CAPTURE(c.id);
+    const auto it = std::find_if(rows.begin(), rows.end(),
+                                 [&](const json& r) { return r["id"] == std::string("1.") + c.id; });
+    REQUIRE(it != rows.end());
+    CHECK((*it)["status"] == c.word);
+    // The Status card says the same word.
+    bool said = false;
+    const json card = MemoryPages::body(std::string("met/1.") + c.id, &f);
+    for (const json& i : card["items"]) {
+      if (i["label"] == "Status") said = i["value"] == c.word;
+    }
+    CHECK(said);
+  }
 }
 
 TEST_CASE("memory pages: Conversations by journey, keys as strings of digits, and the transcript as it was shown") {

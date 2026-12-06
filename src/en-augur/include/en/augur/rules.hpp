@@ -70,6 +70,7 @@ enum class PayloadId : std::uint8_t {
   PersonaAttacked,
   PersonaDied,
   FoughtBeside,
+  PersonaAway,  // S14.3.a: the world's away_due; one event for each point come due (DESIGN §6.5)
   KilledNear,
   // cards (v0.4; NPC §9.1)
   IdleNear,

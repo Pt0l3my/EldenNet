@@ -44,6 +44,13 @@ inline constexpr std::string_view kWorldCued = "world_cued";
 inline constexpr std::string_view kSpokePt = "spoke_pt";
 inline constexpr std::string_view kStagePt = "stage_pt";
 inline constexpr std::string_view kTalkEndedPt = "talk_ended_pt";
+// The Playthrough page's Away (S14.3.a; DESIGN §6.5; PAGES §4.6.4), never rendered in a prompt: where the persona was
+// last seen, at each meeting and each direct PersonaSeen (`last_seen_pos` a JSON array of three numbers, the block's
+// own; `last_seen_block` its packed block id), and `away_pt`, the play time of a PersonaAway naming it, cleared by the
+// next meeting or PersonaSeen.
+inline constexpr std::string_view kLastSeenPos = "last_seen_pos";
+inline constexpr std::string_view kLastSeenBlock = "last_seen_block";
+inline constexpr std::string_view kAwayPt = "away_pt";
 }  // namespace fact
 
 inline constexpr proto::Pt kMeetingMergeMs = 600000;  // MEM §2.2: meetings within 10 min merge
@@ -61,11 +68,23 @@ inline constexpr proto::Pt kMeetingMergeMs = 600000;  // MEM §2.2: meetings wit
                                                                           std::string_view key);
 
 // Folds `ev`, as the persona perceived it (`how`), into its facts, and answers the keys it changed (none: the event
-// moves no fact of this persona's). `ev`'s audience is not read: the row is the caller's.
+// moves no fact of this persona's). `ev`'s audience is not read: the row is the caller's. A key it clears (away_pt) is
+// among those changed, with no row left: the store deletes it.
 std::vector<std::string> fold_fact(proto::PersonaFacts& facts, const proto::StoredEvent& ev, proto::How how);
 
-// The fold of a journey's events in id order, every audience row's persona: the recomputation, whose result replaces
-// the journey's facts (PutFacts). Personas in order of their ids; each one's facts in key order.
+// The persona an event moves a fact of without perceiving it: a PersonaAway names its NPC, who is not in its audience
+// (MEM §2.2's away_pt). None for every other event. The live fold and the recomputation both fold it (fold_named).
+[[nodiscard]] std::optional<std::string> named_persona(const proto::StoredEvent& ev);
+// Folds such an event into the named persona's facts: `away_pt` set to its play time. The keys it changed.
+std::vector<std::string> fold_named(proto::PersonaFacts& facts, const proto::StoredEvent& ev);
+
+// The point PersonaAway watches for one persona (DESIGN §6.5): its last-seen point, once it has been met (met_count ≥ 1)
+// and while no away_pt is set there (once per last-seen point). None otherwise, or when the point does not read.
+[[nodiscard]] std::optional<std::pair<std::array<float, 3>, std::uint32_t>> away_watch(const proto::PersonaFacts& facts);
+
+// The fold of a journey's events in id order, every audience row's persona and the persona each names (named_persona):
+// the recomputation, whose result replaces the journey's facts (PutFacts). Personas in order of their ids; each one's
+// facts in key order.
 [[nodiscard]] std::vector<proto::PersonaFacts> fold_all(const std::vector<proto::StoredEvent>& events);
 
 }  // namespace en::core
