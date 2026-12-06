@@ -10,12 +10,12 @@
 //   `journey >= n`, `true`, `false`, with `!`, `&&` and `||`, in three values (Kleene's). An alias the catalogue lacks,
 //   a raw number, `knows()` (the KB's, v0.3), a cycle of `stage()` or `world()`, or a world stage's `when` with `!`,
 //   `stage()`, `region()` or `journey` (W1) is a load error, named by file, line and key, never quoting the text.
-// - **The flag state** (`FlagState`): each catalogue alias's bit, whether its group exists and whether it is verified.
-//   An alias reads Unknown until the playthrough's first frame, when unverified, or when its id does not exist; so
-//   Unknown always hides (MEM §6.4). Built from the snapshot's FlagFrame against the core's watch list, or from a
-//   fixture state (tests/fixtures/flagstates/, MEM §7.8: alias values, every one verified).
+// - **The flag state** (`FlagState`): each catalogue alias's bit, whether its group exists and whether it is read.
+//   An alias reads Unknown until the playthrough's first frame, when unread (no id; O209), or when its id does not
+//   exist; so Unknown always hides (MEM §6.4). Built from the snapshot's FlagFrame against the core's watch list, or
+//   from a fixture state (tests/fixtures/flagstates/, MEM §7.8: alias values, every one read).
 // - **What holds** (`derive`, MEM §12.3): each world stage T, U or F (at spoiler ≥ 2 a T needs every flag atom, through
-//   `world()`, verified and valid, else it is U: MEM §7.4), each track's active step, each persona's active stage
+//   `world()`, read and valid, else it is U: MEM §7.4), each track's active step, each persona's active stage
 //   (NPC §3.2: the last whose `when` holds; an Unknown one is active only if it only restricts).
 // - **Who knows** (`known`, MEM §12.5): for one persona at its active stage, every item that holds and that it knows
 //   by a path (Own, Kept, Tie, Sky, Near, Word), at the best certainty. Absence is silence: an item that does not hold,
@@ -85,8 +85,12 @@ struct Catalogue {
 
   [[nodiscard]] std::optional<std::size_t> find(std::string_view alias) const noexcept;
   [[nodiscard]] const CatalogueBlock* block(std::string_view alias) const noexcept;
-  // The alias's verification in a realm: the file's `verified`, and a `ci:` evidence counts only in the eval's.
+  // The alias's verification in a realm: the file's `verified`, and a `ci:` evidence counts only in the eval's. Since
+  // O209 a record of a check in game, which gates nothing.
   [[nodiscard]] bool verified(std::size_t flag, Realm realm) const noexcept;
+  // Whether the realm reads the alias (O209): any alias with an id from research, verified in game or not; one with no
+  // id never; a test alias (`ci:` evidence) in the eval's realm alone.
+  [[nodiscard]] bool read(std::size_t flag, Realm realm) const noexcept;
 };
 
 // ---- regions.toml and the world files (MEM §12.2) ----
@@ -158,7 +162,7 @@ struct FlagState {
   bool have_frame = false;               // false until the playthrough's first frame: every alias is Unknown
   std::vector<std::uint8_t> bits;        // per catalogue flag, 0 or 1
   std::vector<std::uint8_t> valid;       // its id exists (the descriptor map, MEM §6.2)
-  std::vector<std::uint8_t> verified;    // in this realm
+  std::vector<std::uint8_t> verified;    // read in this realm (Catalogue::read; O209: an id from research is enough)
   std::uint8_t journey = 1;              // the journey (NG+ cycle), 1 to 8
   std::optional<std::string> region;     // the Tarnished's region key: the snapshot's place (O198); none until the
                                          // place group maps blocks to regions.toml's keys (S2)
@@ -170,8 +174,8 @@ struct FlagState {
   friend bool operator==(const FlagState&, const FlagState&) = default;
 };
 
-// The ids the core asks the game task to read (MEM §6.2): resolved and verified aliases only in v0.2, sorted by id, at
-// most kMaxWatchFlags. Bit i of a FlagFrame answers ids[i], alias flags[i].
+// The ids the core asks the game task to read (MEM §6.2): every alias the realm reads (Catalogue::read; O209), sorted
+// by id, at most kMaxWatchFlags. Bit i of a FlagFrame answers ids[i] and every alias of that id (flags[i]: the first).
 struct WatchList {
   std::uint32_t version = 0;
   std::vector<std::uint32_t> ids;

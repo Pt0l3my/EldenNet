@@ -188,12 +188,25 @@ TEST_CASE("KN5: a level's spoiler is at least what its criteria read, and a spoi
   }
 }
 
-TEST_CASE("KN6: at a release, a route at spoiler 2 or more on an unverified flag is reported inert") {
+TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id is reported inert (O209)") {
   UnitLintOptions release;
   release.release = true;
   const std::vector<std::string> found = lint_with({}, release);
-  CHECK_MESSAGE(finds(found, {"KN6 report knowledge/lore/history/test_age.toml", "entry[0].when[0]: inert until its flags are verified"}),
-                joined(found));
+  // The fixtures' flags are test aliases (`ci:` evidence), read in the eval's realm alone: both routes inert in game.
+  const auto inert = [](const std::vector<std::string>& f, const char* at) {
+    return finds(f, {"KN6 report knowledge/lore/history/test_age.toml", at, "inert in game"});
+  };
+  CHECK_MESSAGE(inert(found, "entry[0].when[0]: "), joined(found));
+  CHECK(inert(found, "entry[0].when[1]: "));
+  // O209: a lead with an id from research is read in game, verified or not, so its route is no longer inert.
+  const std::string test_alias = "id = 990009\nkind = \"outcome\"\nng = \"unknown\"\nverified = true\nevidence = [\"ci:pilot\"]";
+  const std::string lead = "id = 990009\nkind = \"outcome\"\nng = \"unknown\"\nverified = false\nevidence = []";
+  const std::vector<std::string> read = lint_with({{"flags/catalog.toml", test_alias, lead}}, release);
+  CHECK_FALSE(inert(read, "entry[0].when[0]: "));
+  CHECK(inert(read, "entry[0].when[1]: "));
+  // A lead with no id yet is never read: inert.
+  const std::string no_id = "id = 0\nkind = \"outcome\"\nng = \"unknown\"\nverified = false\nevidence = []";
+  CHECK(inert(lint_with({{"flags/catalog.toml", test_alias, no_id}}, release), "entry[0].when[0]: "));
   for (const std::string& f : found) {
     // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
