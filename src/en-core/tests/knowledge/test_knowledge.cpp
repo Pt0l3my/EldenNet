@@ -390,6 +390,16 @@ TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm
   CHECK(lake.region == std::optional<std::string>("liurnia"));
   CHECK(lake != fs);
   CHECK_FALSE(w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "no_such_land").region.has_value());
+  // Where the Tarnished has stood this journey (O207): the latch, and where they stand; any other key is left out.
+  CHECK(std::none_of(fs.reached.begin(), fs.reached.end(), [](std::uint8_t b) { return b != 0; }));
+  const std::vector<std::string> stood = {"caelid", "no_such_land"};
+  const FlagState far = w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia", stood);
+  const auto regions = w.knowledge.regions();
+  for (std::size_t r = 0; r < regions.size(); ++r) {
+    CAPTURE(regions[r].key);
+    CHECK((far.reached[r] != 0) == (regions[r].key == "caelid" || regions[r].key == "liurnia"));
+  }
+  CHECK(far != lake);
   // In the game's realm the same frame verifies nothing; a frame of an older list reads nothing.
   CHECK(w.knowledge.view(w.knowledge.from_frame(eval, frame, Realm::Game, 1)).personas[w.kale].known.empty());
   frame.watch_version = 2;

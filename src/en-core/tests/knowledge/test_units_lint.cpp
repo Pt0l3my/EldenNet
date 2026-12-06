@@ -74,7 +74,9 @@ std::string repeated(std::string_view word, std::size_t n) {
 TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles with no file are reported") {
   const std::vector<std::string> found = lint_with({});
   for (const std::string& f : found) {
-    CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);
+    // KN12: the shipped B18 units still open on two Great Runes alone, until their criteria move to O207's rule.
+    const bool floor = f.rfind("KN12 report ", 0) == 0 && f.find("test_") == std::string::npos;
+    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || floor), f);
   }
   CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
   CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
@@ -196,10 +198,43 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on an unverified flag
     // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
-    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
+    // KN12: the shipped B18 units, until their criteria move to O207's rule.
+    const bool floor = f.rfind("KN12 report ", 0) == 0 && f.find("test_") == std::string::npos;
+    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits || floor), f);
   }
   CHECK_FALSE(finds(lint_with({}), {"KN6"}));
   CHECK_FALSE(finds(lint_with({}), {"KN10"}));
+}
+
+TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached or its event seen (O207)") {
+  const std::string when = "when    = [\"flag('story.erdtree_burned')\", \"boss('morgott')\"]";
+  const auto age = [&](const std::string& to, const std::string& spoiler = "spoiler = 2") {
+    return lint_with({{kAge, when, to}, {kAge, "spoiler = 2", spoiler}});
+  };
+  const std::string_view at = "KN12 report knowledge/lore/history/test_age.toml";
+  CHECK_FALSE(finds(lint_with({}), {at}));  // its event seen opens it alone at level 2
+  CHECK(finds(age("when = [\"runes >= 2\"]"), {at, "its chain lacks a place reached or an event seen"}));
+  CHECK(finds(age("when = [\"reached('altus')\"]"), {at, "its chain lacks runes >= 2"}));
+  CHECK_FALSE(finds(age("when = [\"runes >= 2 && reached('altus')\"]"), {at}));
+  CHECK_FALSE(finds(age("when = [\"runes >= 3 && (reached('altus') || reached('caelid'))\"]"), {at}));
+  CHECK(finds(age("when = [\"runes >= 2 && !reached('altus')\"]"), {at, "lacks a place reached"}));
+  CHECK(finds(age("when = [\"runes >= 2 && reached('altus')\", \"runes >= 1 && reached('altus')\"]"),
+              {at, "lacks runes >= 2"}));  // each criterion of a level opens it alone
+  // Level 3: the capital's king fallen and the place reached, or the event seen; through a world stage's own when too.
+  CHECK(finds(age("when = [\"runes >= 2 && reached('mountaintops')\"]", "spoiler = 3"),
+              {at, "spoiler 3", "lacks flag('boss.morgott')"}));
+  CHECK_FALSE(finds(age("when = [\"world('capital_king_fallen') && reached('mountaintops')\"]", "spoiler = 3"), {at}));
+  CHECK_FALSE(finds(age("when = [\"flag('story.erdtree_burned')\"]", "spoiler = 3"), {at}));
+}
+
+TEST_CASE("KN12: knowledge/floors.toml names a level once, and only aliases of the catalogue") {
+  const std::string floors = std::string(kFloorsFile);
+  auto errors = units_errors_with(floors, "[\"boss.morgott\"]", "[\"boss.no_one\"]");
+  REQUIRE(errors.size() == 1);
+  CHECK(errors[0].find("floor[1].flags: names no alias of the catalogue") != std::string::npos);
+  errors = units_errors_with(floors, "= 3", "= 2");
+  REQUIRE(errors.size() == 1);
+  CHECK(errors[0].find("floor[1].spoiler: is named twice") != std::string::npos);
 }
 
 TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {

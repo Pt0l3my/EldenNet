@@ -116,6 +116,13 @@ constexpr Spec kBarSpec{kBar};
 constexpr std::array<Field, 2> kBossBarsFields = {required(integer("schema", 1, 1)), tables("bar", 0, 0, &kBarSpec)};
 constexpr Spec kBossBarsSpec{kBossBarsFields};
 
+// knowledge/floors.toml (O207): what a unit of spoiler 2 or 3 asks besides its place reached or its event seen.
+constexpr std::array<Field, 4> kFloor = {required(integer("spoiler", 2, 3)), integer("runes", 0, 7), list("flags", 0, 4, 0, 48),
+                                         boolean("event_opens")};
+constexpr Spec kFloorSpec{kFloor};
+constexpr std::array<Field, 2> kFloorsFields = {required(integer("schema", 1, 1)), tables("floor", 0, 2, &kFloorSpec)};
+constexpr Spec kFloorsSpec{kFloorsFields};
+
 std::string at_index(const std::string& table, std::size_t i) { return table + "[" + std::to_string(i) + "]"; }
 
 // `knowledge/lore/<category>/<subcategory>.toml`, split; none for any other shape under the directory.
@@ -526,6 +533,31 @@ void read_bars_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out) {
   }
 }
 
+// knowledge/floors.toml: a level at most once; that its flags are the catalogue's is Knowledge's to check.
+void read_floors_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out) {
+  const std::size_t before = errors.count();
+  const auto t = parse(f, kContentFileMaxBytes, errors);
+  if (!t) return;
+  Checker(f.path, errors).check(*t, kFloorsSpec, "");
+  if (errors.count() != before) return;
+  const toml::array* rows = (*t)["floor"].as_array();
+  if (rows == nullptr) return;
+  for (std::size_t i = 0; i < rows->size(); ++i) {
+    const toml::table& row = *rows->get(i)->as_table();
+    KnowledgeFiles::Floor floor;
+    floor.spoiler = static_cast<std::uint8_t>(row["spoiler"].value_or(std::int64_t{2}));
+    floor.runes = static_cast<std::uint32_t>(row["runes"].value_or(std::int64_t{0}));
+    if (const toml::array* flags = row["flags"].as_array()) {
+      for (const toml::node& n : *flags) floor.flags.push_back(n.value_or(std::string()));
+    }
+    floor.event_opens = row["event_opens"].value_or(false);
+    floor.line = line_of(row);
+    const bool twice = std::any_of(out.floors.begin(), out.floors.end(), [&](const auto& g) { return g.spoiler == floor.spoiler; });
+    if (twice) errors.add(f.path, floor.line, at_index("floor", i) + ".spoiler: is named twice");
+    out.floors.push_back(std::move(floor));
+  }
+}
+
 // A reference resolves to an entry, or to one of its parts.
 bool resolves(const KnowledgeFiles& files, std::string_view ref) {
   const auto r = parse_lore_ref(ref);
@@ -668,6 +700,7 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   for (const ContentFile& f : pack.others) {
     if (f.path == kAudienceFile) read_audience_file(f, regions, errors, out);
     if (f.path == kBossBarsFile) read_bars_file(f, errors, out);
+    if (f.path == kFloorsFile) read_floors_file(f, errors, out);
     if (f.path.rfind(kLoreDir, 0) == 0) lore.push_back(&f);
     if (f.path.rfind(kNpcKnowledgeDir, 0) == 0) npcs.push_back(&f);
   }

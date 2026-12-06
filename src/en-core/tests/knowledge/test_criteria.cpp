@@ -165,6 +165,38 @@ TEST_CASE("O198: a place entry of the library opens where the Tarnished stands i
   CHECK(nowhere.error() == "region: names no region of regions.toml");
 }
 
+TEST_CASE("O207: reached() reads the playthrough's latch of the regions stood in, a self segment's too") {
+  const UnitsWorld w = probe_world("test_stake", {
+      "[\"reached('caelid')\"]",                   // 0
+      "[\"runes >= 2 && reached('altus')\"]",      // 1
+  });
+  const auto state = [&](const std::string& toml) {
+    auto fs = w.knowledge.fixture("schema = 1\nstate = \"x\"\n" + toml);
+    REQUIRE_MESSAGE(fs.has_value(), toml);
+    return *fs;
+  };
+  CHECK(value(w, "test_stake", 0, state("")) == U);  // nothing read of where the Tarnished went
+  CHECK(value(w, "test_stake", 0, state("reached = [\"limgrave\"]\n")) == F);
+  CHECK(value(w, "test_stake", 0, state("reached = [\"limgrave\", \"caelid\"]\n")) == T);
+  CHECK(value(w, "test_stake", 0, state("region = \"caelid\"\n")) == T);  // standing there is reaching it
+  const FlagState two = units_state(w, "two_runes");
+  CHECK(value(w, "test_stake", 1, two) == U);
+  FlagState far = two;
+  far.reached = state("reached = [\"altus\"]\n").reached;
+  CHECK(value(w, "test_stake", 1, far) == T);
+  far.reached = state("reached = [\"liurnia\"]\n").reached;
+  CHECK(value(w, "test_stake", 1, far) == F);
+  // It only grows, so a self segment in the cached prefix may read it; a key regions.toml lacks is refused.
+  CHECK(probe_errors("test_stake", {"[\"reached('caelid')\"]"}, "self").empty());
+  const auto bad = probe_errors("test_stake", {"[\"reached('nowhere')\"]"});
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("reached() names no region of regions.toml") != std::string::npos);
+  const auto listed = w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = [\"nowhere\"]\n");
+  REQUIRE_FALSE(listed.has_value());
+  CHECK(listed.error() == "reached: names no region of regions.toml");
+  CHECK_FALSE(w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = \"caelid\"\n").has_value());
+}
+
 TEST_CASE("K2: knows() holds only for the NPC that has the news, and no more surely than it holds it") {
   const std::vector<std::string> whens = {
       "[\"knows('castle_fallen')\"]",                                  // 0
