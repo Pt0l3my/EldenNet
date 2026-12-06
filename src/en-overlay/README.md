@@ -13,7 +13,8 @@ It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendo
 0.2.126, ABI 1.15, protocol 1.26, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 and page keys, D306, it does not use; its log, D323, and its set_panel_bounds, D350 (one set of panels for the
 session, moved in place at each display), it calls behind their has_cap;
-built and tested against GraceUI 0.2.133, dfda08d (the roster's Boss chip after the name, D360); its floor, 0.2.133,
+built and tested against GraceUI 0.2.134, 6516e16 (a long journey's parts paced to a tab and drawn to their end in game,
+D366, D367); its floor, 0.2.133,
 for the journey graph on Characters › Journey (D361 to D365, protocol 1.29: its parts, its icons and a family topic on
 a scoped page, which an older registration refuses), with 0.2.70's rail icons (D277), with 0.2.67's memory pages'
 Forget that waits 1 s and their private topics (D274), with
