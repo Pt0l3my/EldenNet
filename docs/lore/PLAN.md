@@ -1527,3 +1527,26 @@ Reviewed by Lore and read by a second reader (eleven points, ten acted on).
 wiki check; `inside` texts for the made folk and the Manor's guests; the flame of frenzy's own powers and the
 merchants' fate, with the one character whose road they are. **Waiting on the Engine session:** the six mid-game
 drafts to read field by field; the stage tracks (S14.1.c).
+
+## 65. Into main; nine more characters' stage lines; B26 drafted (2026-12-06)
+
+- **Into main.** The owner could not merge the branches from GitHub's page. The cause was the branches' history,
+  not their content: feat/lore and feat/engine (and the two document branches) had each been merged into main
+  while neither held the other, and then merged each other, so each had two merge bases with main; git resolves
+  that, and GitHub's merge check calls it a conflict. On the owner's word ("Open and merge them") the merge was
+  made outside GitHub and merged as pull requests 269 to 273. Rule from now on, the Engine session's: only
+  feat/engine and design/v1-proposal go into main, and Lore's branches reach it through them. Lore merged its own
+  two branches before reading that rule (said to the Engine session at once); it does not do so again.
+- **B22 to B25 are pushed** (feat/lore c6624c7), green on Linux and on both Windows builds under Wine, and the
+  claim on the shared test files is released.
+- **Stage lines** (`tracks.md` §11 and §12), each second-read: Roderika, Nepheli, Gideon and Corhyn; Gostoc,
+  Kenneth Haight, Irina, Edgar and Hyetta. Twenty points taken between them; the lasting ones are that a line says
+  what a character is ready to do, never that it has already said it, and that a segment true only for a while is
+  `during`. Seventeen shipped characters now have drafted stage lines.
+- **B26 drafted** (sheet `B26-the-flame-and-the-caravan`): the flame of frenzy's teaching and beginning, the
+  Three Fingers under the capital, and the great caravan's fate, five units. It lands once the Engine session has
+  merged B22 to B25.
+
+**Next, with nothing to wait for:** the stage lines for the remaining roads (the academy's people, the Manor's, the
+rot's, the royal house's, the Hold's smith and the Fingers' reader, the hunters). **Waiting on the Engine
+session:** its merge of B22 to B25 (then B26 lands); the six mid-game drafts; the stage tracks (S14.1.c).
