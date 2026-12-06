@@ -1,0 +1,78 @@
+# The library: places / mountaintops (proposal 0006 §3; B22, the late regions as places). Our own words, written from
+# the research note docs/authoring/lore/places/mountaintops.md and never from the game's text. Places are named as the
+# map names them (O191). The country itself is spoiler 1; the way to it and the forge are spoiler 2 and open on O207's
+# rule (two Great Runes held and the place reached). The hidden snowfield beside it is spoiler 3 (B25). What the forge's flame is for is spoiler 3 and is not here.
+# Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way (one Great Rune held), or standing there.
+[[entry]]
+id      = "lore.places.mountaintops.snows"
+audience = ["home:mountaintops", "kind:learned~rumour"]
+when    = ["runes >= 1", "region('mountaintops')"]
+spoiler = 1
+topics  = ["mountaintops", "mountaintops of the giants", "giants' country", "far north-east"]
+see     = ["lore.peoples.giants.trolls", "lore.places.leyndell.capital"]
+src     = ["lore-note:places.mountaintops.snows"]
+lexicon = ["Mountaintops", "Giants"]
+content = "base"
+drafted = "assisted"
+review  = "B22-the-late-regions"
+text    = "The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country."
+
+  # The road leaves the capital (O207: two Great Runes and the capital reached). Level 2: what bars it is not here.
+  [[entry.part]]
+  id      = "way"
+  audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
+  when    = ["runes >= 2 && reached('leyndell')"]
+  spoiler = 2
+  topics  = ["way to the mountaintops", "road east", "second lift"]
+  lexicon = ["Leyndell"]
+  text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own."
+
+  # The mountaintops' own (O207: two Great Runes and the mountaintops reached). Level 2: the place only, told as past
+  # so that it holds once the giant has fallen; who set him there and what the flame can do are level 3.
+  [[entry.part]]
+  id      = "forge"
+  when    = ["runes >= 2 && reached('mountaintops')"]
+  spoiler = 2
+  topics  = ["giants' forge", "forge on the peak", "last giant"]
+  text    = "On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame."
+
+  # B25: the north of the country (O207: two Great Runes and the mountaintops reached). Level 2.
+  [[entry.part]]
+  id      = "lake"
+  when    = ["runes >= 2 && reached('mountaintops')"]
+  spoiler = 2
+  topics  = ["frozen lake", "lake on the mountaintops"]
+  lexicon = ["Mountaintops", "Marika"]
+  text    = "A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge."
+
+  [[entry.part]]
+  id      = "castle"
+  when    = ["runes >= 2 && reached('mountaintops')"]
+  spoiler = 2
+  topics  = ["castle in the north", "chain bridges", "northern castle"]
+  text    = "A castle stands in the far north of the Mountaintops; great chains serve that country as bridges."
+
+# B25: the hidden snowfield beside the Mountaintops (O207: the capital's king fallen and the snowfield reached). Level 3.
+# Where the second token's halves lie, and what lies past its town, are not here. It stands in this file because the
+# same lift reaches it; a test fixture holds the file name the region's own key would give.
+[[entry]]
+id      = "lore.places.mountaintops.hidden_field"
+audience = ["home:snowfield", "kind:learned~rumour"]
+when    = ["flag('boss.morgott') && reached('snowfield')"]
+spoiler = 3
+topics  = ["consecrated snowfield", "hidden snowfield", "snowfield"]
+see     = ["lore.places.mountaintops.snows"]
+src     = ["lore-note:places.mountaintops.hidden_field"]
+lexicon = ["Consecrated", "Snowfield", "Mountaintops"]
+content = "base"
+drafted = "assisted"
+review  = "B25-the-far-places"
+text    = "The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the Mountaintops reaches it only for one who shows a second, secret token."
+
+  [[entry.part]]
+  id      = "town"
+  topics  = ["empty town", "sealed town", "town in the snowfield"]
+  text    = "In the north of the Consecrated Snowfield stands an empty town, set there to bar the way beyond it."

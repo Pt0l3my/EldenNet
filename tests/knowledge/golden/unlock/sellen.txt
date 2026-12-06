@@ -293,6 +293,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -343,6 +345,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -407,6 +414,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -459,6 +468,20 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.ancients.night_folk
+    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
+    had angered the Greater Will and were driven below for it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
+    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
+    that takes shapes.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
+    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
+    things than true dragons.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -531,6 +554,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -583,6 +608,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -655,6 +685,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -707,6 +739,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -777,6 +814,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -827,6 +866,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -893,6 +937,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -947,6 +993,20 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.ancients.night_folk
+    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
+    had angered the Greater Will and were driven below for it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
+    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
+    that takes shapes.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
+    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
+    things than true dragons.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -1019,6 +1079,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -1069,6 +1131,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -1137,6 +1204,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -1191,6 +1260,20 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s2 text lore.peoples.ancients.night_folk
+    A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
+    had angered the Greater Will and were driven below for it.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#lord
+    The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver
+    that takes shapes.
++ known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
+    Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
+    things than true dragons.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -1306,6 +1389,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
++ known topic fact s1 text lore.peoples.demi_humans.packs#staff
+    The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
@@ -1356,6 +1441,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.

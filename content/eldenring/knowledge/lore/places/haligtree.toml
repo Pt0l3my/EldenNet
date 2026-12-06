@@ -1,0 +1,32 @@
+# The library: places / haligtree (proposal 0006 §3; B25, the far places). Our own words, written from the research
+# note docs/authoring/lore/places/haligtree.md and never from the game's text. Places are named as the map names them
+# (O191): the tree bears its raiser's name there, so the name is used, at spoiler 3 and with the place reached.
+# Everything is spoiler 3 and opens on O207's rule (the capital's king fallen and the Haligtree reached). Where the
+# tree's lord is, whose kin he is, and who waits at its roots are not here: no line names his sister. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# O207: the capital's king fallen and the Haligtree reached. Level 3.
+[[entry]]
+id      = "lore.places.haligtree.tree"
+audience = ["home:haligtree", "kind:learned~rumour"]
+when    = ["flag('boss.morgott') && reached('haligtree')"]
+spoiler = 3
+topics  = ["haligtree", "miquella's haligtree", "tree in the north", "haven"]
+see     = ["lore.peoples.albinaurics.made_folk"]
+src     = ["lore-note:places.haligtree.tree"]
+lexicon = ["Miquella", "Haligtree"]
+content = "base"
+drafted = "assisted"
+review  = "B25-the-far-places"
+text    = "The demigod Miquella raised the Haligtree in the far north as a refuge for those the Erdtree's grace passed over; a fortress-city is built about its trunk."
+
+  [[entry.part]]
+  id      = "state"
+  topics  = ["rotting tree", "lord gone", "haligtree's soldiers"]
+  text    = "The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still."
+
+  [[entry.part]]
+  id      = "knights"
+  topics  = ["knights of the haligtree", "rotting knights", "city under the tree"]
+  lexicon = ["Haligtree", "Caelid"]
+  text    = "The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on."

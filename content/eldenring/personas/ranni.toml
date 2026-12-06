@@ -93,6 +93,11 @@ to     = "lore.powers.moon_and_stars.stars#stilled"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # her errand's ground: the people of the cities below, hidden until its stage
+to     = "lore.peoples.ancients.night_folk"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "church_by_night"
 when = "true"

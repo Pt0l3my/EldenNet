@@ -351,6 +351,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -377,6 +379,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.caelid.swamp
@@ -431,6 +435,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -457,6 +463,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.caelid.swamp
@@ -511,6 +519,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -537,6 +547,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.caelid.swamp
@@ -589,6 +601,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -610,6 +624,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.caelid.swamp
@@ -658,6 +674,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -686,6 +704,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.caelid.swamp
@@ -740,6 +760,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -761,6 +783,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.caelid.swamp
@@ -811,6 +835,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic fact s2 text lore.peoples.jars.living_jars#handed_on
+    What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -839,6 +865,8 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.caelid.swamp
