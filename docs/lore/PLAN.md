@@ -1310,3 +1310,16 @@ three small wordings change, each for a detail our notes do not hold (his stock,
 session applies them, and with that all twenty-five shipped profiles are reviewed.
 
 **Waiting on other parts:** the Engine session, to apply the three wordings and name the sheet in the file.
+
+## 54. The next eight read field by field; the trolls from inside (2026-12-06)
+
+The Engine session drafted the lake's six and the rot country's two from the notes, with P7's tables. Sheet P9
+reads every field: four pass as written, and four take one small rewording each (a deflection that pointed at a
+secret, three seed lines that ask a first stage's favour at every stage). No hidden loyalty or deed is in any
+field. With the troll smith's profile the trolls' entry gains its `inside` texts (sheet I1's addition), so he holds
+his own people's lines from inside, and his table loses a row his race tag makes needless.
+
+O203 (a country known only as told) is with the owner; the two tables it touches stand until it is answered.
+
+**Waiting on other parts:** the Engine session, to apply the wordings and land the eight with their goldens; then
+Lore reads the goldens against P7.
