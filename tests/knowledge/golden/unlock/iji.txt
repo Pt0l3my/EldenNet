@@ -258,6 +258,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -407,6 +410,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -549,6 +555,12 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic rumour s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic rumour s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -561,6 +573,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served
     its hosts since.
@@ -583,6 +598,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -725,6 +743,12 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic rumour s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic rumour s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -737,6 +761,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served
     its hosts since.
@@ -759,6 +786,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -899,6 +929,12 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic rumour s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic rumour s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -911,6 +947,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served
     its hosts since.
@@ -933,6 +972,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -1068,6 +1110,12 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic rumour s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic rumour s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1080,6 +1128,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served
     its hosts since.
@@ -1102,6 +1153,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -1246,6 +1300,12 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic rumour s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic rumour s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1258,6 +1318,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served
     its hosts since.
@@ -1280,6 +1343,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -1424,6 +1490,12 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic rumour s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic rumour s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1436,6 +1508,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served
     its hosts since.
@@ -1501,6 +1576,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -1636,6 +1714,12 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic rumour s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic rumour s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1648,6 +1732,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served
     its hosts since.

@@ -332,6 +332,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -396,6 +399,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -474,6 +480,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -552,6 +561,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -623,6 +635,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -693,6 +708,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -775,6 +793,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -856,6 +877,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting

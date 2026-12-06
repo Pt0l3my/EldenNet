@@ -107,6 +107,12 @@ drafted = "assisted"
 review  = "B10-the-queens-house"
 text    = "Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives."
 
+  # B20: who killed him, as far as the land tells it: no name and no hand behind them. Level 1, as the entry.
+  [[entry.part]]
+  id      = "knives"
+  topics  = ["assassins", "who killed godwyn", "black knives"]
+  text    = "Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives they bore."
+
   # B19: how he died, as those who know the dead hold it and the learned have heard, once the journey is well on.
   # Level 2: where his body lies, what it became and what spreads from it are level 3 and are not here.
   [[entry.part]]

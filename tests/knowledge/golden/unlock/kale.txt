@@ -350,6 +350,9 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -426,6 +429,9 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -511,6 +517,9 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -596,6 +605,9 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -677,6 +689,9 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -757,6 +772,9 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -844,6 +862,9 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -928,6 +949,9 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting

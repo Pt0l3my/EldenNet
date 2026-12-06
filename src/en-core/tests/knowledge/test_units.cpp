@@ -228,6 +228,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      in(".volcano_manor.") || in(".powers.death.");
     // B19, the queen's children as the middle of the journey tells them: one new entry, and parts on older ones.
     const bool b19 = e.id == "lore.figures.golden_lineage.malenia";
+    // B20, the Night and what came of it: one new entry, and parts on older ones.
+    const bool b20 = e.id == "lore.powers.death.sealed";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
     const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
@@ -236,7 +238,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.places.roundtable.hold" || e.id == "lore.places.volcano_manor.house" ||
                       e.id == "lore.powers.erdtree.tree" || e.id == "lore.powers.fingers.two_fingers" ||
                       e.id == "lore.figures.golden_lineage.godwyn" || e.id == "lore.figures.golden_lineage.malenia" ||
-                      e.id == "lore.places.gelmir.mountain" || e.id == "lore.peoples.omens.horned";
+                      e.id == "lore.places.gelmir.mountain" || e.id == "lore.peoples.omens.horned" ||
+                      e.id == "lore.powers.death.deathroot" || e.id == "lore.powers.death.sealed" ||
+                      e.id == "lore.things.wayside.walking_tombs";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
@@ -246,6 +250,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
                     e.id == "lore.peoples.giants.trolls";
     const char* sheet = i1    ? "I1-the-first-inside-texts"
+                        : b20 ? "B20-the-night-and-after"
                         : b19 ? "B19-the-queens-children"
                         : b18 ? "B18-the-middle-of-the-journey"
                         : b17 ? "B17-the-rot-country-from-within"
@@ -267,7 +272,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                              : "B2-grassland";
     CHECK_MESSAGE(e.review == sheet, e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
-    CHECK_MESSAGE(e.spoiler <= 1, e.id);
+    // An entry is level 1 at most, but for the ones named here, which have nothing to say below level 2.
+    const bool deep_entry = e.id == "lore.powers.death.sealed";
+    CHECK_MESSAGE(e.spoiler <= (deep_entry ? 2 : 1), e.id);
     for (const KnPart& p : e.parts) {
       CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
       for (const KnVersion& v : p.versions) CHECK_MESSAGE(v.text.size() <= 300, e.id);
@@ -314,7 +321,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.volcano_manor.house",
                    "lore.places.weeping_peninsula.headland", "lore.powers.crucible.knights",
-                   "lore.powers.death.deathroot",
+                   "lore.powers.death.deathroot", "lore.powers.death.sealed",
                    "lore.powers.dragons.communion",
                    "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.frenzy.yellow_madness",
                    "lore.powers.golden_order.order",

@@ -322,6 +322,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic fact s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -333,6 +336,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -461,6 +467,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic fact s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -472,6 +481,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
@@ -501,6 +513,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic fact s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic fact s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -515,6 +531,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -618,6 +637,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -638,6 +659,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic fact s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -649,6 +673,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
@@ -678,6 +705,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic fact s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic fact s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -692,6 +723,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -795,6 +829,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -815,6 +851,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic fact s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -826,6 +865,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
@@ -855,6 +897,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic fact s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic fact s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
@@ -864,6 +910,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -965,6 +1014,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -985,6 +1036,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic fact s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -996,6 +1050,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
@@ -1023,6 +1080,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic fact s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic fact s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
@@ -1032,6 +1093,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1126,6 +1190,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1146,6 +1212,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic fact s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1157,6 +1226,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
@@ -1188,6 +1260,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic fact s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic fact s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1204,6 +1280,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1307,6 +1386,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1327,6 +1408,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic fact s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1338,6 +1422,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
@@ -1369,6 +1456,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic fact s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic fact s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1385,6 +1476,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1488,6 +1582,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1514,6 +1610,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic fact s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1525,6 +1624,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     of them.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
@@ -1552,6 +1654,10 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
     Those who hunt the dead seek out Deathroot wherever it is found.
++ known topic fact s2 text lore.powers.death.deathroot#spread
+    Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
++ known topic fact s2 text lore.powers.death.sealed
+    Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
@@ -1561,6 +1667,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s2 text lore.things.wayside.walking_tombs#within
+    The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
+    to go with their lords into death.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1655,6 +1764,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s2 text lore.powers.death.sealed#stolen
+    A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
