@@ -1126,6 +1126,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1101 | 2026-12-06 | A lasting fact and a passing task under one stage are two segments, `since` and `during` | METHOD | `#lore` `#tracks` |
 | 1102 | 2026-12-06 | An offline look finds objects of talk, sound and lips among the statics that round 28 did not copy | LIKELY | `#lodestar` `#probe` `#gal` |
 | 1103 | 2026-12-06 | Round 29's shape: the new targets, four lead names and a guard on the reader's cost | DECIDED | `#lodestar` `#probe` |
+| 1104 | 2026-12-06 | Playthrough becomes a 3D graph of the journey; the list stays as its details | DECIDED | `#pages` `#playthrough` `#graceui` |
 
 ## Entries
 
@@ -15460,3 +15461,19 @@ WHY§883, WHY§885, S11.2.de
   - Each new reading and each new kind of number goes to the owner as its own question.
 - Cost: the new follow is measured on the fake game at the game's lengths, and the figure goes in the README. If the
   added work passes about half again round 28's, the four unnamed objects are dropped first.
+
+### 1104. Playthrough becomes a 3D graph of the journey; the list stays as its details
+`2026-12-06` · DECIDED · `#pages` `#playthrough` `#graceui` · refs: O210, PAGES§4.6.4, O87, S14.3.b
+- The owner saw the Playthrough page in the private showcase (one invented person met, as a list with a detail pane)
+  and asked for a more visual, interactive page: "a 3D cluster where elements (containing NPCs, quests, places,
+  events, etc.) are interlinked by order of completion, appearance/interaction and events". Three points were put,
+  and the owner took the recommended option on each (O210): both views, the browser first; stories as nodes only
+  once a stage is seen; the notable events as nodes, with a filter for the rest.
+- What keeps the spoiler rules whole: a graph shows only what the page already may. Every node is a reached thing
+  (a met person, a place entered, a story's seen stage, a seen event), so there is nothing to grey out or count.
+  Positions mean only time and links, so a node's place discloses nothing more.
+- Why the list stays: it is the details a click opens, the accessible view, and what the in-game view shows until its
+  graph lands.
+- Why the graph is GraceUI's component and not EldenNet's: both views draw it, and GraceUI's invariants decide how
+  (no looping animation, 14; the present thread's budget, 10; absence is silent, 2). EldenNet supplies the nodes and
+  links as page data.

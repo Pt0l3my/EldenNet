@@ -4518,6 +4518,42 @@ wiki, and that's about it." (question dialog, 2026-12-06; the options' first, a 
 
 **Follows from.** O206, O173, O48, O111; MEM §6.3, §7.4; ER07; WHY§1071.
 
+## O210
+
+**Should the Playthrough page be a 3D graph of the journey rather than a list?** · *Open and decided by the owner on
+2026-12-06, after seeing the page in the private showcase*
+
+**Question.** The Playthrough page (PAGES §4.6.4) shows the people met as a list with a detail pane. The owner: "it
+looks okay but I imagined that playthough page a lot more visual/graphical and interactive solution. More like a 3D
+cluster where elements (containing NPCs, quests, places, events, etc.) are interlinked by order of completion,
+appearance/interaction and events." Three points were open:
+- **Where.** (a) Both views, the browser first, then the in-game F5 view from the same page data (recommended);
+  (b) the browser only; (c) both in the same release.
+- **Quests.** (a) A story appears as a node only once one of its stages is seen, with our own label and that stage's
+  line (recommended); (b) no quest nodes; (c) every quest once started, with its steps so far.
+- **Events.** (a) The notable kinds as nodes (deaths seen, fights beside someone, talks, gifts, story moments), with
+  a filter for the rest (recommended); (b) every seen event; (c) the notable kinds only, with no filter.
+
+**Decision.** (a) on all three. Playthrough becomes a 3D graph of the journey:
+- **Nodes:** the people met, the places reached, the stories seen and the notable events seen.
+- **Links:** for when things happened, who met whom and where, and who took part in what.
+- **Time:** runs along one axis.
+- **Interaction:** the player rotates and zooms with the mouse and clicks a node for its details. The current list
+  stays as the details and as the accessible view.
+- **Views:** the browser view comes first; the in-game view follows from the same page data, and moves only while
+  the player drags it.
+- **What it never shows:**
+  - nothing not reached, as a node, a greyed shape or a count (SP4, SP5, GraceUI's invariant 2);
+  - a story only from its seen stage, never what is left or what comes next (SP1);
+  - names only as the game showed them (SP3).
+- **GraceUI's part:** the graph is a component of GraceUI's, for both views. Its form is Grace's to settle, under its
+  invariants: no looping animation (14) and the present thread's budget (10).
+
+**Owner's words.** The question above; then, in the question dialog, the recommended option on all three ("Both,
+browser first", "Stories as they are seen", "Notable ones, filter for more").
+
+**Follows from.** O87, PAGES §4.6.4 and §4.8 (SP1 to SP7); GraceUI's invariants 2, 10 and 14; WHY§1104.
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in

@@ -3830,6 +3830,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (merged at 38e09959, WHY§1093): the events' `seen` bit (migration 0002) and Fell from a seen death, the last-seen
     point, PersonaAway and Away, and the index's `boss` key with Named NPCs' Boss tag. Left: names at the title,
     which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
+- S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [next]
+  - refs: O210, WHY§1104, PAGES§4.6.4
+  - gives: the owner's ask of 2026-12-06 (O210, the recommended option on all three points). The people met, the
+    places reached, the stories seen and the notable events seen, as linked nodes. Play time runs along one axis.
+    The mouse rotates and zooms, and a click opens a node's detail. The list stays as the details. Nothing not
+    reached is drawn. Two halves: GraceUI's graph component for both views (asked of the Grace session on
+    2026-12-06), and EldenNet's page data (the nodes and links from `playthrough`, its events and their `seen` bit,
+    under SP1 to SP7).
 
 ### S14.4 v0.5's exit checks
 

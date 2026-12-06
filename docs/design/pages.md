@@ -536,6 +536,22 @@ named boss (EldenNet O43, as updated; D67).
   model text (PV4); lines and notes are never searched (GraceUI §4.3). At the title screen: "Load a character to see
   this".
 - **Keys and pad.** ↑↓ the table, → or A into the detail.
+- **Journey graph** (O210, 2026-12-06; the browser first, then in game from the same page data). The page's main view
+  becomes a 3D graph of the journey. The table and its detail above stay as the graph's details and as the accessible
+  view, one switch away.
+  - **Nodes:** the people met; the places reached, each by its runtime name; the stories seen, one node for each
+    story with a stage seen, carrying our own label and that stage's line; and the notable events seen. Notable means
+    a death the Tarnished saw, a fight beside someone, a talk, a gift or a story moment. A filter adds the other seen
+    kinds.
+  - **Links:** a person to the place where they were met and last met; an event to the people in it and its place;
+    a story to its person and to the met people its stage's line links; and a thread through the events in the order
+    they happened, with play time along one axis.
+  - **Interaction:** the mouse rotates, pans and zooms; a click on a node opens its detail (a person's is the detail
+    above); the filter bar's kinds and a play-time range narrow what is drawn. In game the graph moves only while the
+    player drags it.
+  - **Rules:** the rules above hold for every node and link. Nothing not reached is drawn, greyed or counted. A
+    story never shows what is left or comes next. Positions carry no meaning beyond time and links, so where a node
+    sits tells nothing the page does not show. The graph is GraceUI's component, under its invariants 2, 10 and 14.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole
