@@ -1143,6 +1143,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1118 | 2026-12-06 | The journey graph gets a page of its own, Characters › Journey, because a master page's sections are its row's detail | DECIDED | `#pages` `#graceui` |
 | 1119 | 2026-12-06 | The journey graph is read from the store only once a view watches it, then with the five-second refresh | METHOD | `#pages` `#store` `#perf` |
 | 1120 | 2026-12-06 | A long journey's graph comes in parts by ten-hour stretch and run of 500 moments, the newest run in the topic | METHOD | `#pages` `#graceui` `#perf` |
+| 1121 | 2026-12-06 | The journey graph becomes detached chains with rows of steps (O212): what the data and GraceUI each change | DECIDED | `#pages` `#graceui` `#spoilers` |
 
 ## Entries
 
@@ -15691,3 +15692,20 @@ PAGES§4.6.4
   the node limit leaves the oldest out (4,096 nodes in 24 bodies), though the store reads only the newest 3,000.
 - The page's family topic on a scoped page and its icons need 0.2.133, which an older registration refuses, so the
   floor moves to 0.2.133 with it and the page data's minor to 29 (engine 05a2ad5).
+
+### 1121. The journey graph becomes detached chains with rows of steps (O212): what the data and GraceUI each change
+`2026-12-06` · DECIDED · `#pages` `#graceui` `#spoilers` · refs: O212, O210, WHY§1117, WHY§1120, PAGES§4.6.4
+- The owner saw an invented 25-hour journey drawn and found it an unreadable cluster. The cause is in the data: every
+  moment linked to its person and threaded to the moment before it, so ten people and a hundred moments drew a web.
+- O212 keeps O210's nodes and time axis and changes the links. One chain per person met and one of the great foes
+  felled. A chain's steps are linked in order, and between chains only a fight beside someone to the foe felled in it
+  (and later a quest step to a person its line names). The thread and the person-to-moment links go.
+- EldenNet's half: each step carries its chain and its order; runs of talks in a chain fold into one step with each
+  talk listed; the parts by stretch stay, since links may cross bodies (GraceUI D364). What was built for S14.3.b (the
+  page, the parts, the store's read) stays the base.
+- GraceUI's half, asked of the Grace session: the chains' layout in 3D, the rows below (numbered steps with their
+  descriptions, fitting the width, one step lit at a time, as Skyrizz's Workflow page shows a workflow), a row's click
+  framing its chain, and quoted text in a step. Its protocol is Grace's to propose; EldenNet builds to it.
+- The quoted subtitles wait for two things: our authored stage lines in the chains (S14.1), and a map of each step's
+  lines by id, read at run time from the player's install (S14.3.a's seam). They show only after the player met the NPC
+  while that step was active, which is the stage-seen rule of SP1 applied to every meeting, not only the last.

@@ -4562,6 +4562,10 @@ and nothing moves on its own (14); every label keeps 4.5:1 (13); every texture, 
 (6); in game, textures are registered at load and within budget (10, 11). Nothing of the game's art is used. Its form
 is Grace's (relayed in K34).
 
+**Note (2026-12-06), detached chains.** After seeing an invented journey drawn, the owner asked for order instead of a
+cluster: detached chains, one per person, with rows of steps below the view (O212). O212 amends the links and the
+layout above; the nodes, the time axis, the views and what the graph never shows stand.
+
 ## O211
 
 **The twenty-ninth read round: every reading about five times as hard, and the values in the report** ·
@@ -4606,6 +4610,58 @@ may hold the values found, not only places and counts.
    a repository or a message; the record keeps to places, counts and our own labels."
 
 **Follows from.** O111, O195, WHY§614, WHY§1095 to §1099, §1102 and §1103; WHY§1105 and §1106.
+
+## O212
+
+**The journey graph as detached chains, with a row of steps for each below it** · *2026-12-06 · Decided by the owner*
+
+**Question.** The owner, after a screenshot of Characters › Journey drawing an invented 25-hour journey (O210, WHY§1117
+to §1120): "Okay that 3d network is getting there, but we can't have such unreadable cluster. We need an order, and not
+everything has to be linked. We could just have something like a polymer with its detached chains, and then below the
+3d network, user would have each of these quests and substories as rows showing each step with descriptions. Muck like
+what Skyrizz has done with workflow. So when the user clicks on one of those it brings up that network chain to screen
+to observe." Three points were put, and one more on the answer to the third:
+- **What one chain is.** (a) One per person met: their quest's stages as seen and the moments with them (talks, fights
+  beside them, their death if seen), and one more chain for the great foes felled, the journey's main road; a quest
+  joins its person's chain once its stage lines are written (recommended); (b) quests and people apart, two rows for
+  someone with a quest; (c) quests only.
+- **Links between chains.** (a) Only telling ones: a fight beside someone to the foe felled in it, and a quest step to a
+  person its line names, faint until a chain is chosen; the thread through every moment goes, and position along play
+  time keeps the order (recommended); (b) none.
+- **Repeated talks.** (a) Talks one after another, with nothing else between them in a chain, fold into one step ("3
+  talks"), each listed when the step is opened (recommended); (b) every talk a step.
+- **Which lines a quest step quotes** (on the owner's answer to the third): (a) the game's own subtitles for that step,
+  read at run time from the player's own install and never stored in our files, each quoted once, after the player met
+  the NPC while that step was active (recommended); (b) EldenNet's conversations bearing on the step; (c) both.
+
+**Decision.** (a) on all four. Characters › Journey becomes:
+- **The view:** detached chains, like a polymer's: one chain per person met, in the order of its steps along play
+  time, and one chain of the great foes felled. A chain's steps are linked in order; between chains only the telling
+  links, faint until a chain is chosen. No thread through every moment, and no link from a person to each moment.
+- **The rows:** below the view, one row for each chain, as Skyrizz's Workflow shows a workflow's steps (its d205,
+  d217): the chain's title and every step in order, numbered, with its description, in rows that fit the width and
+  never scroll sideways; a hovered or chosen step lights alone.
+- **Focus:** a click on a row brings its chain to the screen to observe: the view frames that chain and lets the
+  others fall back. A click on a chain in the view chooses its row.
+- **Steps:** a quest's stages as seen, with our own authored line as the description (SP2); a run of talks as one step
+  with its count, each talk listed when opened (when, and how many lines); a fight beside them; their death if seen; a
+  great foe felled.
+- **Quoted lines:** a quest step quotes the NPC's own subtitles for that step, read at run time from the player's own
+  install as the game shows them, once each and never stacked, only after the player met the NPC while that step was
+  active. Which lines belong to which step is research (ids only in our files); the text is never stored, logged,
+  searched or put in a report (PV3, WHY§924).
+- **What stands:** O210's nodes, the time axis, the views (browser first, then in game) and everything it never shows
+  (SP1 to SP7, GraceUI's invariant 2), and its look.
+- **GraceUI's part:** the chains' layout, the rows, the focus and the quoted text are GraceUI's component to settle
+  with the Grace session; EldenNet sends the chains, their steps and their links.
+
+**Owner's words.** The question above; then, in the question dialog: "One per person (Recommended)", "Only telling
+ones (Recommended)", and, written in place of an option for repeated talks: "Choice 1, but also show cpnversations
+with subtitles as quoted text. It's enough to show as unlocks, no need to keep stacking repeated lines. Just the lines
+related to that step/task in the quest chain." Asked which lines, "The game's subtitles (Recommended)".
+
+**Follows from.** O210, O209, PAGES §4.6.4 and §4.8 (SP1 to SP7); Skyrizz's d205 and d217 (its Workflow page); WHY§1117
+to §1121.
 
 ## GraceUI's decisions that change EldenNet
 

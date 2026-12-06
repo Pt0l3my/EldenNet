@@ -3891,6 +3891,26 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     graph of people and moments in the topic and in parts by ten-hour stretch, the floor at 0.2.133. An invented
     journey of 120 hours sends 2,090 nodes in 407 KB across the topic and 11 parts. The in-game check waits for the
     Windows toolchains and the owner's run.
+    On seeing an invented journey drawn the same day, the owner asked for order instead of one cluster (O212): the
+    links and the layout move to S14.3.c, and what was built here (the page, the parts, the store's read) is its base.
+- S14.3.c The journey as detached chains, with a row of numbered steps for each below the view [next]
+  - needs: b
+  - refs: O212, WHY§1121, PAGES§4.6.4
+  - gives: the owner's ask of 2026-12-06 (O212, the recommended option on all four points). Two halves. GraceUI's,
+    asked of the Grace session the same day: the graph's chains laid out in 3D as detached strands along play time,
+    the telling links between them faint until one is chosen; a row for each chain below the view, its steps numbered
+    with their descriptions, fitting the width, one step lit at a time, as Skyrizz's Workflow page; a row's click
+    framing its chain; quoted text in a step. EldenNet's: one chain per person met and one of the great foes felled,
+    each step with its chain and order, runs of talks folded into one step with each talk listed, the thread and the
+    person-to-moment links dropped, a fight beside someone linked to the foe felled in it.
+- S14.3.d Quest steps in their person's chain, each quoting the NPC's own subtitles for it
+  - needs: c, a, S14.1
+  - refs: O212, O209, WHY§1121
+  - gives: a quest's stages as seen join its person's chain, each with our authored line as its description (SP2),
+    once its stage lines are written. Each step quotes the NPC's own subtitles for it, read at run time from the
+    player's install (S14.3.a's seam for the game's text), once each and never stacked, only after the player met the
+    NPC while that step was active. Which lines belong to which step is research, kept as ids only; the text is never
+    stored, logged, searched or reported (PV3, WHY§924).
 
 ### S14.4 v0.5's exit checks
 

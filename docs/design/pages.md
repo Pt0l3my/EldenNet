@@ -567,6 +567,15 @@ named boss (EldenNet O43, as updated; D67).
     moments in each ten-hour stretch of play time. A closed stretch's parts never change, save the oldest's once its
     first moments are left out; the newest run rides in the topic with the people. Past the store's read or
     GraceUI's limits the oldest moments are left out, never the newest.
+  - **Chains** (2026-12-06, O212, WHY§1121; amends Links above and the view): the graph draws detached chains, like a
+    polymer's: one per person met (their quest's stages as seen and the moments with them) and one of the great foes
+    felled. A chain's steps are linked in order; between chains only a fight beside someone to the foe felled in it
+    and a quest step to a person its line names, faint until a chain is chosen. No thread through every moment.
+    Below the view, one row per chain shows its numbered steps with their descriptions, fitting the width, one step
+    lit at a time; a click on a row frames its chain. A run of talks is one step with its count, each talk listed
+    when opened. A quest step quotes the NPC's own subtitles for it, read at run time from the player's install, once
+    each, only after the player met the NPC while that step was active; the text is never stored, logged, searched
+    or reported.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole
