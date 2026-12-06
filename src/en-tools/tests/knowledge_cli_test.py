@@ -101,7 +101,7 @@ def main():
     # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
     with open(shipped_golden, encoding="utf-8") as f:
         index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
-    need("@ unlock/kale.txt" in index and len(index) == 25, "the shipped golden: an index of twenty-five files")
+    need("@ unlock/kale.txt" in index and len(index) == 33, "the shipped golden: an index of thirty-three files")
     need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
          "the shipped golden: a file the index names is missing")
     per = os.path.join(a.work, "per", "unlock.txt")
