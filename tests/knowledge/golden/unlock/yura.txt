@@ -449,6 +449,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
++ known topic rumour s3 text lore.places.underground.blood_palace
+    In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
+    dynasty to begin.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -761,6 +764,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
++ known topic rumour s3 text lore.places.underground.blood_palace
+    In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
+    dynasty to begin.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -917,6 +923,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
++ known topic rumour s3 text lore.places.underground.blood_palace
+    In a sealed cavern under the earth a palace stands by a lake of blood: the court where the lord of blood meant his
+    dynasty to begin.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.

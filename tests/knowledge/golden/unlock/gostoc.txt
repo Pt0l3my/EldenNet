@@ -364,6 +364,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -454,6 +456,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -544,6 +548,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -619,6 +625,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -699,6 +707,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -787,6 +797,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -874,6 +886,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s2 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers

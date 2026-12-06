@@ -66,3 +66,12 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   spoiler = 3
   topics  = ["ash", "capital in ash", "buried city", "ashen capital"]
   text    = "Leyndell lies buried in ash, and little of the royal capital can be walked as it was."
+
+  # B22: what lies under the city (O207: two Great Runes and the capital reached). Level 2: it names no one kept there.
+  [[entry.part]]
+  id      = "below"
+  audience = ["home:leyndell", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('leyndell')"]
+  spoiler = 2
+  topics  = ["sewers", "under the capital", "beneath leyndell"]
+  text    = "Beneath Leyndell run old sewers, and omens are met in them."

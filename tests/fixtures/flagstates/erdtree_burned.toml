@@ -6,7 +6,8 @@ state = "erdtree_burned"
 journey = 1
 # The regions stood in so far (O207).
 reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "caelid",
-           "dragonbarrow", "altus", "gelmir", "volcano_manor", "leyndell", "underground", "mountaintops"]
+           "dragonbarrow", "altus", "gelmir", "volcano_manor", "leyndell", "underground", "mountaintops",
+           "depths", "snowfield"]
 
 [flags]
 "boss.margit" = true                 # the castle's gate (O207)

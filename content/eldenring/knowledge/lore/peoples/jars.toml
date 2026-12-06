@@ -39,3 +39,14 @@ inside  = "You are a living jar: a great vessel of clay that walks and fights."
   topics  = ["poacher", "smash", "jar hunter"]
   text    = "Poachers break living jars for what is inside them."
   inside  = "Poachers break your kind open for what you carry within."
+
+  # B23: what passes from jar to jar (O207: about no one place, so two Great Runes and the plateau reached). Level 2:
+  # it looks ahead to the end of a jar's road. The jars' own, and the learned as hearsay.
+  [[entry.part]]
+  id      = "handed_on"
+  audience = ["race:living_jar", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["handed on", "jar to jar", "what a jar inherits"]
+  text    = "What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it."
+  inside  = "What a jar of your kind holds does not end with it: another jar may take it in, and the old fighters' ambition with it."
