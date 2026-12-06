@@ -96,9 +96,79 @@ std::span<const std::string> Knowledge::topics_of(std::string_view item) const {
   return {};
 }
 
+std::string_view Knowledge::boss_of(std::int32_t name_id) const noexcept {
+  for (const auto& [id, boss] : files_.bars) {
+    if (id == name_id) return boss;
+  }
+  return {};
+}
+
 std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                       const TurnTalk& talk, std::span<const Seen> seen,
                                                       const Recall& recall) const {
+  return pick_turn(subject, fs, view, talk, seen, recall, nullptr);
+}
+
+std::vector<std::string> Knowledge::turn_keys(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                              const TurnTalk& talk, std::span<const Seen> seen,
+                                              const Recall& recall) const {
+  std::vector<std::string> keys;
+  (void)pick_turn(subject, fs, view, talk, seen, recall, &keys);
+  return keys;
+}
+
+std::vector<std::string> Knowledge::event_keys(std::string_view self, std::string_view subject, std::string_view object,
+                                               std::string_view region, std::span<const std::int32_t> bars) const {
+  std::vector<std::string> out;
+  const auto add = [&](std::string k) {
+    if (std::find(out.begin(), out.end(), k) == out.end()) out.push_back(std::move(k));
+  };
+  constexpr std::string_view persona = "persona:";
+  for (const std::string_view actor : {subject, object}) {
+    if (actor.substr(0, persona.size()) != persona || actor.substr(persona.size()) == self) continue;
+    add("npc:" + std::string(actor.substr(persona.size())));
+  }
+  if (!region.empty()) add("region:" + std::string(region));
+  for (const std::int32_t id : bars) {
+    if (const std::string_view boss = boss_of(id); !boss.empty()) add("boss:" + std::string(boss));
+  }
+  return out;
+}
+
+std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::string_view ref) const {
+  const std::string_view id = ref.size() > 2 ? ref.substr(2) : std::string_view();
+  if (ref.substr(0, 2) == "i:") {
+    if (id.substr(0, 2) == "w:") return {std::string(id)};
+    if (id.substr(0, 2) == "q:") return {std::string(id.substr(0, id.find('.')))};
+    return {};
+  }
+  if (ref.substr(0, 2) != "u:") return {};
+  const std::size_t hash = id.find('#');
+  const std::string_view head = id.substr(0, hash);
+  const std::string_view part = hash == std::string_view::npos ? std::string_view("base") : id.substr(hash + 1);
+  if (head.rfind("lore.", 0) == 0) {
+    const LoreEntry* e = files_.entry(head);
+    const KnPart* p = e != nullptr ? e->part(part) : nullptr;
+    return p != nullptr ? unit_subjects(*e, *p) : std::vector<std::string>();
+  }
+  // The NPC's own text: about what it stands for, when it stands for something.
+  std::vector<std::string> out;
+  const NpcKnowledge* file = files_.npc(npc);
+  if (file == nullptr || part != "base") return out;
+  for (const Segment& s : file->segments) {
+    if (s.id != head) continue;
+    for (const auto& [entry, lore_part] : s.hides) {
+      for (std::string& key : unit_subjects(files_.entries[entry], files_.entries[entry].parts[lore_part])) {
+        if (std::find(out.begin(), out.end(), key) == out.end()) out.push_back(std::move(key));
+      }
+    }
+  }
+  return out;
+}
+
+std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                                const TurnTalk& talk, std::span<const Seen> seen, const Recall& recall,
+                                                std::vector<std::string>* turn_keys) const {
   std::vector<KnowledgeLine> out;
   const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
 
@@ -172,19 +242,29 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
     if (actor.substr(0, persona.size()) != persona || actor.substr(persona.size()) == own) return;
     key("npc:" + std::string(actor.substr(persona.size())), weight);
   };
-  const auto affair = [&](std::string_view item) {  // "w:<id>" as it stands; "q:<track>.<step>" as its track
-    if (item.substr(0, 2) == "q:") item = item.substr(0, item.find('.'));
-    if (!item.empty()) key(std::string(item), kPickLearned);
+  const auto affair_of = [](std::string_view item) {  // "w:<id>" as it stands; "q:<track>.<step>" as its track
+    return item.substr(0, 2) == "q:" ? item.substr(0, item.find('.')) : item;
+  };
+  const auto affair = [&](std::string_view item) {
+    if (!item.empty()) key(std::string(affair_of(item)), kPickLearned);
+  };
+  // A fight's bosses, by the bars' name ids (knowledge/bosses.toml): a bar no row names is no key.
+  const auto fought = [&](const SituationEvent& e, int weight) {
+    for (const std::int32_t id : e.bosses) {
+      if (const std::string_view boss = boss_of(id); !boss.empty()) key("boss:" + std::string(boss), weight);
+    }
   };
   if (talk.situation != nullptr) {
     const TurnSituation& now = *talk.situation;
     if (now.prompt) {
       someone(now.prompt->subject, kPickPrompt);
       someone(now.prompt->object, kPickPrompt);
+      fought(*now.prompt, kPickPrompt);
     }
     for (const SituationEvent& e : now.recent) {
       someone(e.subject, kPickRecent);
       someone(e.object, kPickRecent);
+      fought(e, kPickRecent);
     }
     for (const std::string& id : now.nearby) {
       if (id != own) key("npc:" + id, kPickNear);
@@ -193,6 +273,12 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
   }
   for (const std::string& item : talk.since) affair(item);
   affair(talk.cued);
+  // The turn's keys (turn_keys): the situation's, then what the talk touched is about.
+  const auto keep = [&](std::string_view k) {
+    if (turn_keys == nullptr || k.empty()) return;
+    if (std::find(turn_keys->begin(), turn_keys->end(), k) == turn_keys->end()) turn_keys->emplace_back(k);
+  };
+  for (const Key& k : keys) keep(k.key);
   struct Met {
     int moment = 0;  // by the event that prompted the line and by what was newly learned
     int around = 0;  // by those near, by what happened lately and by the place
@@ -223,6 +309,9 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
     if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
     const Scored s{&u, said(u.topics), meets(u)};
     scored.push_back(s);
+    if (s.talk > 0) {
+      for (const std::string& k : u.subjects) keep(k);
+    }
     if (!u.library || !s.strong()) continue;
     strong.push_back(entry_of(u.id));
     for (const std::string& r : u.related) beside.push_back(entry_of(r));
@@ -261,6 +350,7 @@ std::vector<KnowledgeLine> Knowledge::knowledge_lines(std::size_t subject, const
       if (std::find(talk.offered.begin(), talk.offered.end(), l.known.item) == talk.offered.end()) continue;
       const int s = said(topics_of(l.known.item));
       if (s <= 0) continue;
+      keep(affair_of(l.known.item));
       const int sum = s + (shown(l.known.item) ? kPickShown : 0);
       topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank});
     }

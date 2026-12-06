@@ -120,8 +120,15 @@ struct Session {
     }
   }
   Outputs feed_result(proto::DbResult r) { return feed(CoreInput{std::move(r)}); }
+  std::string region;  // where the two stand, as the core's own key; empty: no place read
   proto::WorldSnapshot snap() const {
-    return with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    proto::WorldSnapshot w = with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    if (!region.empty()) {
+      proto::Place place;
+      place.region = proto::RegionKey::from(region).value();
+      w.place = place;
+    }
+    return w;
   }
   void world(int snapshots) {
     for (int i = 0; i < snapshots; ++i) {
@@ -237,6 +244,8 @@ TEST_CASE("store path: the world waits for Opened; speech goes out in its step; 
   CHECK(one(*d, "SELECT text FROM events WHERE kind = 'PlayerSaid'") == "Is the lamp yours?");
   CHECK(one(*d, "SELECT text FROM events WHERE kind = 'NpcSaid'") == "Hm. It keeps me as I keep it.");
   CHECK(one(*d, "SELECT json_array_length(payload, '$.pages') FROM events WHERE kind = 'NpcSaid'") == "2");
+  // Nothing of the talk or of the place was a subject key, so the reply stores none.
+  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "");
   // The end carries the core's own word, its counts and the stage. The persona perceived it directly, so its meeting
   // is folded (the audience rows are en-store's own to read: MEM §1.3's grep).
   CHECK(one(*d, "SELECT json_extract(payload, '$.reason') FROM events WHERE kind = 'ConversationEnded'") == "travel");
@@ -249,6 +258,24 @@ TEST_CASE("store path: the world waits for Opened; speech goes out in its step; 
                 "WHERE json_extract(c.value, '$.unit') = 'crossroads' AND json_extract(c.value, '$.certainty') = 'fact'") ==
         "1");
   CHECK(one(*d, "SELECT instr(shown_context, 'Four roads') FROM conversations") == "0");
+}
+
+TEST_CASE("store path: a turn's keys reach its reply's NpcSaid through the core (O202; proposal 0010 §2.3)") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.region = "limgrave";
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.state().gate_open);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(4);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  // The knowledge model's keys for the turn's situation: here the region the two stand in. The speaker is no key.
+  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "[\"region:limgrave\"]");
 }
 
 TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarnished's line, and recorded as shown") {

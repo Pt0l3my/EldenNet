@@ -28,6 +28,10 @@ inline constexpr float kNearM = 20.0f;           // within the witness radius of
 // with no profile, or a persona index outside the directory).
 [[nodiscard]] std::string actor_key(const augur::ActorRef& a, const Directory& cast);
 
+// A stored fight's bars (the store path's payload, `bars`: the name id each boss bar showed), a bar whose name was not
+// read left out; empty for any other payload. For a memory's keys (O202; Knowledge::event_keys).
+[[nodiscard]] std::vector<std::int32_t> stored_bars(std::string_view payload);
+
 // Whether an event of this kind is something a speaker perceives of the world, and so may be among its recent
 // events: not the talk (the turn reads it already), not a stage (the speaker's own is given apart, another's is never
 // told), and not the engine's own bookkeeping.

@@ -110,6 +110,12 @@ constexpr std::array<Field, 3> kAudienceFileFields = {required(integer("schema",
                                                       tables("near", 0, 32, &kNearSpec)};
 constexpr Spec kAudienceFileSpec{kAudienceFileFields};
 
+// knowledge/bosses.toml (proposal 0010 §2.3): the name a boss bar shows, by the game's id, and the boss it names.
+constexpr std::array<Field, 2> kBar = {required(integer("name_id", 1, 2147483647)), required(text("boss", 0, 48))};
+constexpr Spec kBarSpec{kBar};
+constexpr std::array<Field, 2> kBossBarsFields = {required(integer("schema", 1, 1)), tables("bar", 0, 0, &kBarSpec)};
+constexpr Spec kBossBarsSpec{kBossBarsFields};
+
 std::string at_index(const std::string& table, std::size_t i) { return table + "[" + std::to_string(i) + "]"; }
 
 // `knowledge/lore/<category>/<subcategory>.toml`, split; none for any other shape under the directory.
@@ -170,7 +176,7 @@ struct Reader {
     return s;
   }
 
-  // An entry's or a part's `audience` (proposal 0009 §2.2), each selector parsed.
+  // An entry's or a part's `subjects` (proposal 0010 §2.1): each a key's head before an id.
   std::vector<std::string> subjects_at(const toml::table& t, const std::string& where) {
     const toml::node* n = t.get("subjects");
     if (n == nullptr) return {};
@@ -183,6 +189,7 @@ struct Reader {
     return list;
   }
 
+  // An entry's or a part's `audience` (proposal 0009 §2.2), each selector parsed.
   std::vector<Audience> audience_at(const toml::table& t, const std::string& where) {
     std::vector<Audience> out;
     const toml::node* n = t.get("audience");
@@ -501,6 +508,24 @@ void read_audience_file(const ContentFile& f, std::span<const std::string> regio
   }
 }
 
+// knowledge/bosses.toml: each bar's name id once; that its boss is one of the catalogue's is Knowledge's to check.
+void read_bars_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out) {
+  const std::size_t before = errors.count();
+  const auto t = parse(f, kContentFileMaxBytes, errors);
+  if (!t) return;
+  Checker(f.path, errors).check(*t, kBossBarsSpec, "");
+  if (errors.count() != before) return;
+  const toml::array* rows = (*t)["bar"].as_array();
+  if (rows == nullptr) return;
+  for (std::size_t i = 0; i < rows->size(); ++i) {
+    const toml::table& row = *rows->get(i)->as_table();
+    const auto id = static_cast<std::int32_t>(row["name_id"].value_or(std::int64_t{0}));
+    const bool twice = std::any_of(out.bars.begin(), out.bars.end(), [&](const auto& b) { return b.first == id; });
+    if (twice) errors.add(f.path, line_of(row), at_index("bar", i) + ".name_id: is named twice");
+    out.bars.emplace_back(id, row["boss"].value_or(std::string()));
+  }
+}
+
 // A reference resolves to an entry, or to one of its parts.
 bool resolves(const KnowledgeFiles& files, std::string_view ref) {
   const auto r = parse_lore_ref(ref);
@@ -510,6 +535,16 @@ bool resolves(const KnowledgeFiles& files, std::string_view ref) {
 }
 
 }  // namespace
+
+std::vector<std::string> unit_subjects(const LoreEntry& entry, const KnPart& part) {
+  std::vector<std::string> out;
+  out.push_back(entry.id);
+  if (entry.category == "places") out.push_back("region:" + entry.subcategory);
+  if (!entry.about.empty()) out.push_back("npc:" + entry.about);
+  out.insert(out.end(), entry.subjects.begin(), entry.subjects.end());
+  out.insert(out.end(), part.subjects.begin(), part.subjects.end());
+  return out;
+}
 
 const char* to_string(UnitBlock v) noexcept {
   const auto i = static_cast<std::size_t>(v);
@@ -632,6 +667,7 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   std::vector<const ContentFile*> lore, npcs;
   for (const ContentFile& f : pack.others) {
     if (f.path == kAudienceFile) read_audience_file(f, regions, errors, out);
+    if (f.path == kBossBarsFile) read_bars_file(f, errors, out);
     if (f.path.rfind(kLoreDir, 0) == 0) lore.push_back(&f);
     if (f.path.rfind(kNpcKnowledgeDir, 0) == 0) npcs.push_back(&f);
   }

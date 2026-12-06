@@ -35,6 +35,7 @@ namespace en::core {
 inline constexpr std::string_view kLoreDir = "knowledge/lore/";
 inline constexpr std::string_view kNpcKnowledgeDir = "knowledge/npcs/";
 inline constexpr std::string_view kAudienceFile = "knowledge/audience.toml";  // proposal 0009: kinds and neighbours
+inline constexpr std::string_view kBossBarsFile = "knowledge/bosses.toml";  // proposal 0010 §2.3: a bar to its boss
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
@@ -208,9 +209,14 @@ struct KnowledgeFiles {
   std::vector<NpcKnowledge> npcs;  // by path
   std::vector<std::string> kinds;  // knowledge/audience.toml: the closed list of kinds
   std::vector<std::pair<std::string, std::vector<std::string>>> neighbours;  // [[near]]: each region's neighbours
+  std::vector<std::pair<std::int32_t, std::string>> bars;  // knowledge/bosses.toml: a boss bar's name id, its boss
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;
   [[nodiscard]] const NpcKnowledge* npc(std::string_view id) const noexcept;
 };
+
+// What a library unit is about (proposal 0010 §2.1): its entry's id, a place's region, a figure's profile, and its
+// entry's and its part's keys.
+[[nodiscard]] std::vector<std::string> unit_subjects(const LoreEntry& entry, const KnPart& part);
 
 }  // namespace en::core

@@ -93,3 +93,19 @@ TEST_CASE("0010: subject keys are closed") {
   CHECK(subject_head("region:").empty());
   CHECK(subject_head("limgrave").empty());
 }
+
+TEST_CASE("0010: the boss bars' table names each bar once, and a boss of the catalogue") {
+  const std::string bars = "knowledge/bosses.toml";
+  const auto with = [&](const std::string& rows) {
+    return units_errors([&](std::vector<ContentFile>& files) { swap_text(files, bars, "schema = 1\n", "schema = 1\n" + rows); });
+  };
+  const std::string lord = "[[bar]]\nname_id = 904100\nboss    = \"godrick\"\n";
+  CHECK(with(lord).empty());
+  CHECK(with(lord + "[[bar]]\nname_id = 904101\nboss    = \"godrick\"\n").empty());  // two bars, one boss
+  CHECK(any_has(with(lord + lord), "bar[1].name_id: is named twice"));
+  CHECK(any_has(with("[[bar]]\nname_id = 904100\nboss    = \"nobody\"\n"), "bar[0].boss: names no boss alias of the catalogue"));
+  CHECK(any_has(with("[[bar]]\nname_id = 0\nboss    = \"godrick\"\n"), "bar[0].name_id: must be a whole number from 1 to 2147483647"));
+  CHECK(any_has(with("[[bar]]\nname_id = 904100\n"), "bar[0]"));
+  // The shipped table holds no row until the ids are verified in game (S6; O48).
+  CHECK(units_world().knowledge.knowledge_files().bars.empty());
+}
