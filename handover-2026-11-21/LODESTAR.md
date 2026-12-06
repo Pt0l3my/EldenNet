@@ -98,6 +98,21 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-eighth round, reviewed** (2026-12-06; the record's "The twenty-eighth round in game"): fifteen
+   marks of fifteen, 404 s, no fault. The spirits are read by the reader through the layout (251 looks of 252,
+   none refused): two of type 5 in the first two slots and `summon_count` 3 in exactly the looks with them
+   out; the one at the list's start is not the main player (far from it in the Hold, near in the open world;
+   by the look of it the mount). `subtitle_talk` reads 0, 3 and 1 through the layout as two other paths do.
+   No sign of a talk that does not hang on the subtitles was found, and the round could not have found one:
+   `talk_sign` had the talks without subtitles on its "without" side, and `marked` lost every fit to two
+   stands with a menu or a list in their window (strict fits do not bear a tester's timing). Who is spoken
+   to: twelve whole fields of the vitals part, none an id of a near character; the tester walked between the
+   NPCs, so they may be the place's. The line's text is not placed; lead: runs laid end to end behind the
+   menus' 0x8 then 0x10, seen for a moment in two talks with subtitles. Owed for the next round: sides from
+   the game's own signals and fits that bear a few disagreeing looks, with counts; the twelve fields followed
+   one step; that block read at every look of a talk; and first, offline (O111), a look in the executable for
+   the game's objects of talk and voice, which are not among the twelve named ones. Engine rules on what
+   the round confirms (`summon_list`, `summon_count`, the slots, `subtitle_talk` proposed).
    **The twenty-eighth round** (package 0.1.0-lodestar.38, plan 10 "the voice", report schema 29, engine
    4348854 on Engine's 6f2c947; the record's "What was changed for the twenty-eighth round"; WHY§1005): agreed
    by the owner on 2026-12-05, four answers. One spot in the Roundtable Hold, five talks with two marks each
@@ -110,7 +125,7 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    `summon_count`; read only where asked, guarded and bounded: Engine's two conditions), the subtitles' two
    states through the layout. The invader is dropped. Built and verified 2026-12-05. Engine read the README
    whole and ruled the four points where the build is not word for word the owner's yes as within it, told and
-   not asked again (WHY§1032 to §1034). With the owner for the run since 2026-12-05. When the run comes back: is there a place that reads "on" in the
+   not asked again (WHY§1032 to §1034). Run by the owner on 2026-12-06 (reviewed: above). What was asked of the run: is there a place that reads "on" in the
    two talks without subtitles and "off" in the stands (`follow_candidates`); does a `partner` fit carry a
    kind of id; do the summons' counts and kinds agree with the twenty-seventh round; did a longer read give
    a line's length. Ask the owner in the chat: one spot without walking? the NPC heard in both talks without
