@@ -3844,6 +3844,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     reached is drawn. Two halves: GraceUI's graph component for both views (asked of the Grace session on
     2026-12-06), and EldenNet's page data (the nodes and links from `playthrough`, its events and their `seen` bit,
     under SP1 to SP7).
+    The owner added the look the same day (O210's note): glow, and nodes, links and space with substance and body,
+    within GraceUI's invariants 6, 10, 11, 13 and 14 (PAGES§4.6.4).
 
 ### S14.4 v0.5's exit checks
 

@@ -549,6 +549,10 @@ named boss (EldenNet O43, as updated; D67).
   - **Interaction:** the mouse rotates, pans and zooms; a click on a node opens its detail (a person's is the detail
     above); the filter bar's kinds and a play-time range narrow what is drawn. In game the graph moves only while the
     player drags it.
+  - **Look** (the owner, 2026-12-06): glow and graphic elements, with the nodes, the links and the space given
+    substance and body: nodes lit and shaded as solids, links with thickness and light, a space with depth and
+    atmosphere. The glow is still light, and nothing moves on its own (GraceUI's invariant 14); every label keeps
+    4.5:1 (13); everything is ours and bundled, nothing of the game's art.
   - **Rules:** the rules above hold for every node and link. Nothing not reached is drawn, greyed or counted. A
     story never shows what is left or comes next. Positions carry no meaning beyond time and links, so where a node
     sits tells nothing the page does not show. The graph is GraceUI's component, under its invariants 2, 10 and 14.

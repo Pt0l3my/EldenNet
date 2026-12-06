@@ -4554,6 +4554,14 @@ browser first", "Stories as they are seen", "Notable ones, filter for more").
 
 **Follows from.** O87, PAGES §4.6.4 and §4.8 (SP1 to SP7); GraceUI's invariants 2, 10 and 14; WHY§1104.
 
+**Note (2026-12-06), the look.** After the decision the owner added: "also tell Grace to add glow and graphic
+elements to make it look neat, make the elements and link as well as the space look as if they had substance and body,
+not just plain elements". The look is part of the ask: nodes lit and shaded as solids with a soft glow, links with
+thickness and light, and a space with depth and atmosphere. GraceUI's invariants decide how: the glow is still light
+and nothing moves on its own (14); every label keeps 4.5:1 (13); every texture, shader and font is ours and bundled
+(6); in game, textures are registered at load and within budget (10, 11). Nothing of the game's art is used. Its form
+is Grace's (relayed in K34).
+
 ## O211
 
 **The twenty-ninth read round: every reading about five times as hard, and the values in the report** ·
