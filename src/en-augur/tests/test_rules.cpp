@@ -66,11 +66,11 @@ TEST_CASE("the shipped rule files load, and hold v0.1's catalogue, v0.3's person
                         "AllyDied", "CritLanded", "JourneyChanged", "DataReady", "PlaythroughReady", "LoadingStarted",
                         "LoadingEnded", "TitleReached", "GateChanged", "GroupTripped", "LadderChanged",
                         "PersonaSeen", "PersonaApproached", "PersonaAttacked", "PersonaDied", "FoughtBeside",
-                        "KilledNear", "IdleNear", "CameNear", "AutonomyTick"}) {
+                        "KilledNear", "IdleNear", "CameNear", "AutonomyTick", "PersonaAway"}) {
     CAPTURE(k);
     CHECK(kinds.count(k) == 1);
   }
-  CHECK(kinds.size() == 32);  // NativeTalkStarted and Ended are the world's and a persona's: one kind each
+  CHECK(kinds.size() == 33);  // NativeTalkStarted and Ended are the world's and a persona's: one kind each
   // CameNear's radius is the player's range.talk_m, re-armed 4 m beyond it, with 1 s inside (DESIGN §6.5).
   for (const Rule& r : (*set)->rules()) {
     if (kind_name(r.kind) != "CameNear") continue;
