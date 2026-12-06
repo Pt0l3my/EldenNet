@@ -28,7 +28,9 @@
 //   the Tarnished felled and saw fall. Each moment is linked to its people and threaded through the others in the
 //   order of play. Nothing is drawn for a person not met. Places, stories and the foes' names wait for the game's
 //   text and the authored story lines (S14.3.a). Nothing is published until the moments are read, and watching the
-//   topic asks the DLL for them. The newest moments are kept within GraceUI's 384 KiB.
+//   topic asks the DLL for them. A long journey comes in parts (GraceUI D364): `journey.graph_part/<journey>.<stretch>.
+//   <run>`, each closed stretch of play's runs of moments, which change no more; the topic's own body holds the people
+//   and the newest stretch's last run, and names the parts. Within GraceUI's limits, the newest moments are kept.
 // - **Home's Nearby** (`nearby`): the met NPCs perceived now (SP7), by name as the game shows it, "speaking" while in a
 //   conversation, and the disposition word once a journal holds one; no distance, no number.
 // - **Commands** (the space's one command path): `memory.forget_npc` {key, confirm} and `memory.forget_journey`
@@ -60,7 +62,14 @@ inline constexpr std::string_view kNearbyTopic = "nearby";
 inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
-inline constexpr std::size_t kGraphBytes = 384 * 1024;  // GraceUI's limit for a graph's body as JSON (D361)
+inline constexpr std::string_view kJourneyGraphPartFamily = "journey.graph_part";
+// GraceUI's limits (D361 as amended, D364): a body as JSON, the parts a topic names, the nodes across them all.
+inline constexpr std::size_t kGraphBytes = 256 * 1024;
+inline constexpr std::size_t kGraphParts = 64;
+inline constexpr std::size_t kGraphNodes = 4096;
+// EldenNet's pieces: a stretch of play (10 hours) and a run of moments (500), each run of a closed stretch a part.
+inline constexpr std::uint64_t kGraphStretchMs = 10ull * 3600 * 1000;
+inline constexpr std::size_t kGraphPartMoments = 500;
 
 struct KeepsakeFacts {
   std::string text;      // the memory job's words (PV4)

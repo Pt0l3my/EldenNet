@@ -83,7 +83,7 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 861679a (0.2.132;
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at dfda08d (0.2.133;
 # graceui_pin.hpp's kCommit); the five files are 31c74ab's (0.2.126), since what changed in them after is 0.2.129's
 # desktop of windows (ABI 1.16, G46), which EldenNet does not take. graceui.h and graceui_sys.hpp are 31c74ab's
 # (both last changed at 4040b19, 0.2.126, ABI 1.15, D350), for set_panel_bounds (cap "panel-bounds"), which EldenNet

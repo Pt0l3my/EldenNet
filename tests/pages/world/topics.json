@@ -1706,6 +1706,97 @@
       ]
     }
   },
+  "journey.graph/1": {
+    "links": [
+      {
+        "from": "e/102",
+        "kind": "with",
+        "to": "p/ferry_warden"
+      },
+      {
+        "from": "e/102",
+        "kind": "with",
+        "to": "e/103"
+      },
+      {
+        "from": "e/102",
+        "kind": "thread",
+        "to": "e/103"
+      },
+      {
+        "from": "e/105",
+        "kind": "with",
+        "to": "p/lantern_keeper"
+      },
+      {
+        "from": "e/103",
+        "kind": "thread",
+        "to": "e/105"
+      }
+    ],
+    "nodes": [
+      {
+        "detail": "1.ferry_warden",
+        "id": "p/ferry_warden",
+        "kind": "person",
+        "label": "Merrit of the Ferry",
+        "t": 3000,
+        "tip": "Met once"
+      },
+      {
+        "detail": "1.lantern_keeper",
+        "id": "p/lantern_keeper",
+        "kind": "person",
+        "label": "Oswin the Lamplighter",
+        "t": 600,
+        "tip": "Met 4 times"
+      },
+      {
+        "id": "e/102",
+        "kind": "beside",
+        "label": "Fought beside Merrit of the Ferry",
+        "t": 4000
+      },
+      {
+        "id": "e/103",
+        "kind": "boss",
+        "label": "A great foe felled",
+        "t": 4100
+      },
+      {
+        "id": "e/105",
+        "kind": "talk",
+        "label": "A talk with Oswin the Lamplighter",
+        "t": 8900,
+        "tip": "6 lines"
+      }
+    ]
+  },
+  "journey.graph/2": {
+    "links": [
+      {
+        "from": "e/201",
+        "kind": "with",
+        "to": "p/lantern_keeper"
+      }
+    ],
+    "nodes": [
+      {
+        "detail": "2.lantern_keeper",
+        "id": "p/lantern_keeper",
+        "kind": "person",
+        "label": "Oswin the Lamplighter",
+        "t": 720,
+        "tip": "Met once"
+      },
+      {
+        "id": "e/201",
+        "kind": "beside",
+        "label": "Fought beside Oswin the Lamplighter",
+        "t": 690
+      }
+    ]
+  },
   "journeys": {
     "choices": [
       {

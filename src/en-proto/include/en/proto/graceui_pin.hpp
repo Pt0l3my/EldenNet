@@ -11,10 +11,12 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.70 (D277, protocol 1.22), since the rail's icons (the owner's O149), which an older registration
-// refuses; its register_pages refuses page data of a newer minor (EldenNet's is its floor's, 22). It holds what the
-// floor held before: 0.2.67's memory pages (D274, protocol 1.21): History › Memories' Forget, whose second press
-// counts only after 1 s (`confirm_after_ms`, PAGES §4.6.5), and the conversations' and journals' topics marked
+// GraceUI 0.2.133 (D361 to D365, protocol 1.29), since the journey graph on Characters › Journey (S14.3.b): its
+// parts, its icons and a family topic drawn on a scoped page, which an older registration refuses; its register_pages
+// refuses page data of a newer minor (EldenNet's is its floor's, 29). It holds what the floor held before: 0.2.70's
+// rail icons (D277, protocol 1.22; the owner's O149), which an older registration refuses; 0.2.67's memory pages
+// (D274, protocol 1.21): History › Memories' Forget, whose second press counts only after 1 s (`confirm_after_ms`,
+// PAGES §4.6.5), and the conversations' and journals' topics marked
 // private, which an older registration refuses; 0.2.57's Tools › Workshop on this PC alone, its page and its
 // topics marked pc_only (D264, protocol 1.20; the owner's O132), which an older GraceUI does not read, so a paired
 // device would see the page and watch its topics; 0.2.56's Copy on the unknown characters' TOML (D263, protocol
@@ -63,13 +65,14 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // for it; the rest needs nothing of EldenNet's; and at 0.2.132 (main 861679a) for a table column's tag (D360,
 // protocol 1.27), the roster's Boss chip after the name, which an older GraceUI leaves out without a word, so the
 // floor does not move for it, and the journey graph in both views (D361, D362, protocol 1.28), which EldenNet takes
-// with the Playthrough's graph (S14.3.b), the floor moving then; GraceUI's desktop of windows (0.2.129, G46, ABI 1.16)
-// EldenNet does not take, so the headers stay 0.2.126's and it connects at ABI 1.15. What came after 0.2.22 but the
-// pages is used only behind its has_cap,
+// at 0.2.133 (main dfda08d), with its parts, its icons and a family topic on a scoped page (D363 to D365, protocol
+// 1.29), for Characters › Journey (S14.3.b), the floor moving to it; GraceUI's desktop of windows (0.2.129, G46, ABI
+// 1.16) EldenNet does not take, so the headers stay 0.2.126's and it connects at ABI 1.15. What came after 0.2.22
+// but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 70};
-inline constexpr std::string_view kCommit = "861679a";  // GraceUI's main (D169 to D362), GraceUI 0.2.132
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 133};
+inline constexpr std::string_view kCommit = "dfda08d";  // GraceUI's main (D169 to D365), GraceUI 0.2.133
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

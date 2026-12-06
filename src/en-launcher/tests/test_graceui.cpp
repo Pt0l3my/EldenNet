@@ -91,11 +91,11 @@ TEST_CASE("GraceUI's pre-flight: every listed file matches, the ABI and the floo
   f.put("graceui.dll", kDll);
   f.put("fonts/NotoSans-Regular.ttf", kFont);
   f.put("user/settings.toml", "not listed: GraceUI's own, at run time (D84)");
-  f.manifest("0.2.70", "[1, 10]",
+  f.manifest("0.2.133", "[1, 10]",
              Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
   const GraceReport r = check_graceui(f.grace);
   CHECK(r.result == GraceCheck::Ok);
-  CHECK(r.version == std::array<std::uint16_t, 3>{0, 2, 70});
+  CHECK(r.version == std::array<std::uint16_t, 3>{0, 2, 133});
   CHECK(r.abi_major == 1);
   CHECK(r.files == 2);
   CHECK(r.checked == 2);
@@ -121,7 +121,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
   SUBCASE("a file missing, of another size, or another hash") {
     Folder f;
     f.put("graceui.dll", kDll);
-    f.manifest("0.2.70", "[1, 10]",
+    f.manifest("0.2.133", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::FileMissing);
@@ -146,7 +146,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     f.put("user/settings.toml", "GraceUI's own, at run time (D84): never listed, never reported");
     f.put("web/user/extra.js", "not listed: only the top-level user/ is GraceUI's");
     f.put("fonts/Extra.ttf", "not listed either");
-    f.manifest("0.2.70", "[1, 10]",
+    f.manifest("0.2.133", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont) +
                    Folder::entry("NOTICE.txt", "a notice"));
     // Missing first, whatever else differs.
@@ -182,10 +182,10 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::AbiMajor);
     CHECK(graceui_problem(r) == "this GraceUI speaks ABI 2, and EldenNet needs ABI 1");
-    f.manifest("0.2.69", "[1, 10]", Folder::entry("graceui.dll", kDll));
+    f.manifest("0.2.132", "[1, 10]", Folder::entry("graceui.dll", kDll));
     r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::TooOld);
-    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.69, and EldenNet needs 0.2.70 or newer");
+    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.132, and EldenNet needs 0.2.133 or newer");
   }
 }
 
@@ -232,7 +232,7 @@ TEST_CASE("graceui.toml: what it must hold, each refusal in fixed words") {
 }
 
 // graceui-manifest.toml (beside this file, compiled in by CMakeLists.txt) is what GraceUI's own writer,
-// tools/release/manifest.py at GraceUI 31c74ab (D165), wrote for an invented GraceUI folder of these three files:
+// tools/release/manifest.py at GraceUI dfda08d (D165), wrote for an invented GraceUI folder of these three files:
 //   python3 -I tools/release/manifest.py write FOLDER --released 2026-11-25
 // Its form is the one every GraceUI build now lays out (`GraceUI/` beside `bin/`): a comment, `graceui`, `abi`,
 // `protocol`, `caps` (empty), `released`, a blank line, then `[files]` in the order of their names.
@@ -258,9 +258,9 @@ TEST_CASE("GraceUI's pre-flight: a graceui.toml written by GraceUI's own manifes
   REQUIRE(text.find("released = \"") != std::string::npos);
   auto m = read_graceui_toml(text);
   REQUIRE(m);
-  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 126});  // GraceUI 31c74ab's manifest.py, above EldenNet's floor
+  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 133});  // GraceUI dfda08d's manifest.py, EldenNet's floor
   CHECK(m->abi_major == 1);
-  CHECK(m->abi_minor == 15);  // the GraceUI's own minor, and the one EldenNet's headers connect at
+  CHECK(m->abi_minor == 16);  // the GraceUI's own minor; EldenNet's headers connect at 1.15, an older one (D74)
   REQUIRE(m->files.size() == 3);
   CHECK(m->files[0].name == "LICENSE.txt");
   CHECK(m->files[1].name == "NOTICE.txt");

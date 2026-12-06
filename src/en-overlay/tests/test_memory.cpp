@@ -251,14 +251,23 @@ TEST_CASE("memory pages: the journey graph draws the people met and the moments 
                                   json{{"from", "e/103"}, {"to", "e/105"}, {"kind", "thread"}}});
   CHECK(g["links"] == links);
   CHECK(g.dump().find("unmet_stranger") == std::string::npos);
-  // The second journey's moments are not read yet: nothing is published, as with a journey not held.
-  CHECK(MemoryPages::body("journey.graph/2", world()) == json::object());
+  // The second journey's: its one person met and the fight beside them.
+  const json second = MemoryPages::body("journey.graph/2", world());
+  CHECK(second["nodes"].size() == 2);
+  CHECK(second["links"] == json::array({json{{"from", "e/201"}, {"to", "p/lantern_keeper"}, {"kind", "with"}}}));
+  // Moments not read yet: nothing is published, as with a journey not held.
+  MemoryFacts unread = *world();
+  unread.journeys[1].moments_read = false;
+  CHECK(MemoryPages::body("journey.graph/2", &unread) == json::object());
   CHECK(MemoryPages::body("journey.graph/9", world()) == json::object());
   CHECK(MemoryPages::body("journey.graph/1", nullptr) == json::object());
   CHECK(MemoryPages::owns("journey.graph/1"));
 }
 
-TEST_CASE("memory pages: the journey graph keeps within GraceUI's limits, the newest moments kept") {
+namespace {
+
+// A journey of one person met, with talks at the given play times (ms), its moments read.
+MemoryFacts talks_at(const std::vector<std::uint64_t>& times, std::string name = "Oswin the Lamplighter") {
   MemoryFacts f;
   f.loaded = true;
   JourneyFacts j;
@@ -267,20 +276,90 @@ TEST_CASE("memory pages: the journey graph keeps within GraceUI's limits, the ne
   j.moments_read = true;
   MemberFacts m;
   m.persona = "lantern_keeper";
-  m.name = std::string(80, 'n');  // a label is cut to 64 characters, an ellipsis last
+  m.name = std::move(name);
   m.met = 3;
   j.members = {m};
-  for (std::uint64_t i = 1; i <= 6000; ++i) {
-    j.moments.push_back(MomentFacts{MomentFacts::Kind::Talk, i, i * 1000, "lantern_keeper", 12, 0, {}, false});
+  std::uint64_t id = 0;
+  for (const std::uint64_t t : times) {
+    j.moments.push_back(MomentFacts{MomentFacts::Kind::Talk, ++id, t, "lantern_keeper", 12, 0, {}, false});
   }
   f.journeys = {j};
+  return f;
+}
+
+std::vector<std::string> ids_of(const json& body) {
+  std::vector<std::string> out;
+  for (const json& n : body["nodes"]) out.push_back(n["id"].get<std::string>());
+  return out;
+}
+
+}  // namespace
+
+TEST_CASE("memory pages: a long journey's graph comes in parts, each closed stretch's runs, the newest in the topic") {
+  // Talks in three stretches of ten hours: 600 in the first, 3 in the second, 2 in the third, which is still open.
+  std::vector<std::uint64_t> times;
+  for (std::uint64_t i = 0; i < 600; ++i) times.push_back(1000 + i * 1000);
+  for (const std::uint64_t t : {kGraphStretchMs + 5000, kGraphStretchMs + 6000, kGraphStretchMs + 7000,
+                                2 * kGraphStretchMs + 1000, 2 * kGraphStretchMs + 2000}) {
+    times.push_back(t);
+  }
+  const MemoryFacts f = talks_at(times);
   const json g = MemoryPages::body("journey.graph/1", &f);
+  CHECK(g["parts"] == json::array({"1.0.0", "1.0.1", "1.1.0"}));
+  CHECK(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "e/604", "e/605"});  // the people and the newest
+  CHECK(g["links"][0] == json{{"from", "e/604"}, {"to", "p/lantern_keeper"}, {"kind", "with"}});
+  CHECK(g["links"][1] == json{{"from", "e/603"}, {"to", "e/604"}, {"kind", "thread"}});  // across pieces
+  const json first = MemoryPages::body("journey.graph_part/1.0.0", &f);
+  REQUIRE(first["nodes"].size() == kGraphPartMoments);
+  CHECK(first["nodes"][0]["id"] == "e/1");
+  CHECK(first["links"][0] == json{{"from", "e/1"}, {"to", "p/lantern_keeper"}, {"kind", "with"}});
+  CHECK(first["links"].size() == 2 * kGraphPartMoments - 1);  // the very first moment has no thread before it
+  CHECK_FALSE(first.contains("parts"));
+  const json second = MemoryPages::body("journey.graph_part/1.0.1", &f);
+  CHECK(second["nodes"].size() == 100);
+  CHECK(second["links"][1] == json{{"from", "e/500"}, {"to", "e/501"}, {"kind", "thread"}});
+  CHECK(MemoryPages::body("journey.graph_part/1.1.0", &f)["nodes"].size() == 3);
+  CHECK(MemoryPages::body("journey.graph_part/1.2.0", &f) == json::object());  // the open stretch is no part
+  CHECK(MemoryPages::body("journey.graph_part/2.0.0", &f) == json::object());  // a journey not held
+  CHECK(MemoryPages::owns("journey.graph_part/1.0.0"));
+  // A closed stretch's parts do not change when a moment is added.
+  std::vector<std::uint64_t> more = times;
+  more.push_back(2 * kGraphStretchMs + 3000);
+  const MemoryFacts after = talks_at(more);
+  CHECK(MemoryPages::body("journey.graph_part/1.0.0", &after) == first);
+  CHECK(MemoryPages::body("journey.graph_part/1.1.0", &after) == MemoryPages::body("journey.graph_part/1.1.0", &f));
+}
+
+TEST_CASE("memory pages: the journey graph keeps within GraceUI's limits, the newest moments kept") {
+  // 6,000 talks in one stretch, with a name longer than a label: 4,096 nodes across the bodies, each body within
+  // 256 KiB, the labels cut to 64 characters with an ellipsis last.
+  std::vector<std::uint64_t> times;
+  for (std::uint64_t i = 1; i <= 6000; ++i) times.push_back(i * 1000);
+  const MemoryFacts f = talks_at(times, std::string(80, 'n'));
+  const json g = MemoryPages::body("journey.graph/1", &f);
+  REQUIRE(g.contains("parts"));
+  std::size_t nodes = g["nodes"].size();
   CHECK(g.dump().size() <= kGraphBytes);
-  CHECK(g["nodes"].size() <= 4096);
-  CHECK(g["nodes"].size() > 1000);
+  for (const json& key : g["parts"]) {
+    const json part = MemoryPages::body("journey.graph_part/" + key.get<std::string>(), &f);
+    CHECK(part.dump().size() <= kGraphBytes);
+    nodes += part["nodes"].size();
+  }
+  CHECK(nodes == kGraphNodes);
+  CHECK(g["parts"].size() == 8);
   CHECK(g["nodes"][0]["label"] == std::string(63, 'n') + "…");
   CHECK(g["nodes"].back()["id"] == "e/6000");  // the newest kept
-  CHECK(g.dump().find("\"e/1\"") == std::string::npos);  // the oldest left out
+  CHECK(MemoryPages::body("journey.graph_part/1.0.0", &f)["nodes"][0]["id"] == "e/1906");  // the oldest left out
+  // At most 64 parts: one talk in each of 70 stretches leaves the oldest five out.
+  std::vector<std::uint64_t> sparse;
+  for (std::uint64_t s = 0; s < 70; ++s) sparse.push_back(s * kGraphStretchMs + 1000);
+  const MemoryFacts wide = talks_at(sparse);
+  const json w = MemoryPages::body("journey.graph/1", &wide);
+  CHECK(w["parts"].size() == kGraphParts);
+  CHECK(w["parts"][0] == "1.5.0");
+  CHECK(ids_of(w) == std::vector<std::string>{"p/lantern_keeper", "e/70"});
+  const json oldest = MemoryPages::body("journey.graph_part/1.5.0", &wide);
+  CHECK(oldest["links"] == json::array({json{{"from", "e/6"}, {"to", "p/lantern_keeper"}, {"kind", "with"}}}));
 }
 
 TEST_CASE("memory pages: watching a journey's graph asks the DLL for its moments, once while the file is open") {

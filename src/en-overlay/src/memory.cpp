@@ -50,19 +50,89 @@ bool graph_word(const std::string& s) {
                      [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
 }
 
-// The journey graph's body (S14.3.b; PAGES §4.6.4; GraceUI D361): the people met, then the moments with them in the
-// order of play, from `from` on. Each moment is linked to its person ("with") and to the moment before it (the
-// thread), and a fight beside someone to the great foe felled in it, by the foe's bar.
-json graph_from(const json& people, const std::vector<const MomentFacts*>& drawn,
-                const std::map<std::string, const MemberFacts*>& met, std::size_t from) {
-  json nodes = people;
-  json links = json::array();
-  std::string prev;
+// The journey graph's plan (S14.3.b; PAGES §4.6.4; GraceUI D361, D364): the people met, and the moments with them in
+// the order of play, cut into pieces. The topic's own body holds the people and the newest stretch's last run of
+// moments; every other run is a part, `journey.graph_part/<journey>.<stretch>.<run>`, which changes no more once its
+// stretch has closed, so that a new moment sends the topic alone. The one exception is the oldest stretch drawn once
+// the store's read (its newest kPageMoments) or GraceUI's limits leave its first moments out: its runs then start
+// later with each new moment, and its parts are sent again.
+struct GraphPlan {
+  struct Piece {
+    std::string key;
+    std::size_t begin = 0, end = 0;  // drawn[begin, end)
+  };
+  std::map<std::string, const MemberFacts*> met;
+  json people = json::array();
+  std::vector<const MomentFacts*> drawn;  // oldest first
+  std::size_t first = 0;                  // the first moment drawn: the thread and the fights beside start here
+  std::vector<Piece> parts;               // oldest first
+  std::size_t own = 0;                    // the topic's own moments: drawn[own, end)
+};
+
+std::optional<GraphPlan> plan_of(const JourneyFacts& j) {
+  GraphPlan g;
+  for (const MemberFacts& m : j.members) {
+    if (m.met == 0 || !graph_word(m.persona)) continue;  // only people met on this journey (SP4, SP5)
+    g.met.emplace(m.persona, &m);
+    g.people.push_back(json{{"id", "p/" + m.persona}, {"kind", "person"},
+                            {"label", cut(m.name.empty() ? "Someone you know" : m.name, 64)},
+                            {"t", m.first_met_pt.value_or(0) / 1000}, {"detail", key_of(j.journey, m.persona)},
+                            {"tip", "Met " + times(m.met)}});
+  }
+  if (g.met.empty()) return std::nullopt;  // nobody met: nothing drawn (absence is silent)
+  for (const MomentFacts& m : j.moments) {
+    if (m.kind == MomentFacts::Kind::Felled || g.met.count(m.persona) != 0) g.drawn.push_back(&m);
+  }
+  // GraceUI's 4,096 nodes across every body, the newest moments kept; links stay well under their 16,384, at most
+  // three a moment.
+  if (g.drawn.size() + g.people.size() > kGraphNodes) g.first = g.drawn.size() + g.people.size() - kGraphNodes;
+  g.own = g.drawn.size();
+  const std::uint64_t newest = g.drawn.empty() ? 0 : g.drawn.back()->pt / kGraphStretchMs;
+  for (std::size_t i = g.first; i < g.drawn.size();) {
+    const std::uint64_t stretch = g.drawn[i]->pt / kGraphStretchMs;
+    std::size_t end = i;
+    while (end < g.drawn.size() && g.drawn[end]->pt / kGraphStretchMs == stretch) ++end;
+    std::size_t run = 0;
+    for (std::size_t b = i; b < end; b += kGraphPartMoments, ++run) {
+      const std::size_t e = std::min(end, b + kGraphPartMoments);
+      if (stretch == newest && e - b < kGraphPartMoments) {
+        g.own = b;  // the newest stretch's last run, still growing
+      } else {
+        g.parts.push_back(GraphPlan::Piece{std::to_string(j.journey) + "." + std::to_string(stretch) + "." +
+                                               std::to_string(run),
+                                           b, e});
+      }
+    }
+    i = end;
+  }
+  // GraceUI's 64 parts at most: the oldest left out.
+  if (g.parts.size() > kGraphParts) {
+    const std::size_t drop = g.parts.size() - kGraphParts;
+    g.first = g.parts[drop].begin;
+    g.parts.erase(g.parts.begin(), g.parts.begin() + static_cast<std::ptrdiff_t>(drop));
+  }
+  return g;
+}
+
+// Moments drawn[begin, end) as nodes and links. Each is linked to its person ("with"), to the moment before it (the
+// thread, across pieces), and a fight beside someone to the great foe felled in it, by the foe's bar; the thread and
+// the fights beside are reckoned from the plan's first moment.
+void moments_into(const GraphPlan& g, std::size_t begin, std::size_t end, json& nodes, json& links) {
   std::vector<std::pair<std::string, std::int64_t>> beside;  // fights beside not yet tied to a foe felled
-  for (std::size_t i = from; i < drawn.size(); ++i) {
-    const MomentFacts& m = *drawn[i];
+  for (std::size_t i = g.first; i < end; ++i) {
+    const MomentFacts& m = *g.drawn[i];
     const std::string id = "e/" + std::to_string(m.id);
-    const MemberFacts* who = m.kind == MomentFacts::Kind::Felled ? nullptr : met.at(m.persona);
+    const bool here = i >= begin;
+    if (m.kind == MomentFacts::Kind::Beside && m.foe != 0) beside.emplace_back(id, m.foe);
+    if (m.kind == MomentFacts::Kind::Felled) {
+      std::erase_if(beside, [&](const std::pair<std::string, std::int64_t>& b) {
+        if (std::find(m.bars.begin(), m.bars.end(), b.second) == m.bars.end()) return false;
+        if (here) links.push_back(json{{"from", b.first}, {"to", id}, {"kind", "with"}});
+        return true;
+      });
+    }
+    if (!here) continue;
+    const MemberFacts* who = m.kind == MomentFacts::Kind::Felled ? nullptr : g.met.at(m.persona);
     const std::string name = who == nullptr ? std::string() : who->name.empty() ? "Someone you know" : who->name;
     json n = {{"id", id}, {"t", m.pt / 1000}};
     switch (m.kind) {
@@ -74,7 +144,6 @@ json graph_from(const json& people, const std::vector<const MomentFacts*>& drawn
       case MomentFacts::Kind::Beside:
         n["kind"] = "beside";
         n["label"] = cut("Fought beside " + name, 64);
-        if (m.foe != 0) beside.emplace_back(id, m.foe);
         break;
       case MomentFacts::Kind::Fell:
         n["kind"] = "death";
@@ -84,49 +153,45 @@ json graph_from(const json& people, const std::vector<const MomentFacts*>& drawn
       case MomentFacts::Kind::Felled:
         n["kind"] = "boss";
         n["label"] = "A great foe felled";
-        std::erase_if(beside, [&](const std::pair<std::string, std::int64_t>& b) {
-          if (std::find(m.bars.begin(), m.bars.end(), b.second) == m.bars.end()) return false;
-          links.push_back(json{{"from", b.first}, {"to", id}, {"kind", "with"}});
-          return true;
-        });
         break;
     }
     if (who != nullptr) links.push_back(json{{"from", id}, {"to", "p/" + m.persona}, {"kind", "with"}});
-    if (!prev.empty()) links.push_back(json{{"from", prev}, {"to", id}, {"kind", "thread"}});
-    prev = id;
+    if (i > g.first) {
+      links.push_back(json{{"from", "e/" + std::to_string(g.drawn[i - 1]->id)}, {"to", id}, {"kind", "thread"}});
+    }
     nodes.push_back(std::move(n));
   }
-  return json{{"nodes", std::move(nodes)}, {"links", std::move(links)}};
 }
 
+// A body within GraceUI's 256 KiB (D361 as amended), or nothing: a view keeps the graph it last drew whole (D364).
+json within(json body) { return body.dump().size() <= kGraphBytes ? body : json::object(); }
+
 json journey_graph(const JourneyFacts& j) {
-  std::map<std::string, const MemberFacts*> met;
-  json people = json::array();
-  for (const MemberFacts& m : j.members) {
-    if (m.met == 0 || !graph_word(m.persona)) continue;  // only people met on this journey (SP4, SP5)
-    met.emplace(m.persona, &m);
-    people.push_back(json{{"id", "p/" + m.persona}, {"kind", "person"},
-                          {"label", cut(m.name.empty() ? "Someone you know" : m.name, 64)},
-                          {"t", m.first_met_pt.value_or(0) / 1000}, {"detail", key_of(j.journey, m.persona)},
-                          {"tip", "Met " + times(m.met)}});
+  const std::optional<GraphPlan> g = plan_of(j);
+  if (!g) return json::object();
+  json nodes = g->people;
+  json links = json::array();
+  moments_into(*g, g->own, g->drawn.size(), nodes, links);
+  json body = {{"nodes", std::move(nodes)}, {"links", std::move(links)}};
+  if (!g->parts.empty()) {
+    json parts = json::array();
+    for (const GraphPlan::Piece& p : g->parts) parts.push_back(p.key);
+    body["parts"] = std::move(parts);
   }
-  if (met.empty()) return json::object();  // nobody met: nothing drawn (absence is silent)
-  std::vector<const MomentFacts*> drawn;
-  for (const MomentFacts& m : j.moments) {
-    if (m.kind == MomentFacts::Kind::Felled || met.count(m.persona) != 0) drawn.push_back(&m);
+  return within(std::move(body));
+}
+
+json journey_graph_part(const JourneyFacts& j, std::string_view key) {
+  const std::optional<GraphPlan> g = plan_of(j);
+  if (!g) return json::object();
+  for (const GraphPlan::Piece& p : g->parts) {
+    if (p.key != key) continue;
+    json nodes = json::array();
+    json links = json::array();
+    moments_into(*g, p.begin, p.end, nodes, links);
+    return within(json{{"nodes", std::move(nodes)}, {"links", std::move(links)}});
   }
-  // Within GraceUI's limits (D361): 4,096 nodes and 384 KiB as JSON, the newest moments kept. Links stay well under
-  // their 16,384: at most three a moment.
-  constexpr std::size_t kNodes = 4096;
-  std::size_t from = drawn.size() + people.size() > kNodes ? drawn.size() + people.size() - kNodes : 0;
-  json body = graph_from(people, drawn, met, from);
-  for (std::size_t size = body.dump().size(); size > kGraphBytes && from < drawn.size();
-       size = body.dump().size()) {
-    const std::size_t each = std::max<std::size_t>(1, size / (drawn.size() - from + people.size()));
-    from = std::min(drawn.size(), from + (size - kGraphBytes) / each + 1);
-    body = graph_from(people, drawn, met, from);
-  }
-  return body;
+  return json::object();  // no such part: absence is silent
 }
 
 
@@ -275,7 +340,8 @@ std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::st
 bool MemoryPages::owns(std::string_view topic) noexcept {
   if (topic == kJourneysTopic || topic == kMemoryStateTopic || topic == kNearbyTopic) return true;
   for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kConversationsFamily, kConversationFamily,
-                                   kMemoriesFamily, kJournalFamily, kJourneyGraphFamily}) {
+                                   kMemoriesFamily, kJournalFamily, kJourneyGraphFamily,
+                                   kJourneyGraphPartFamily}) {
     if (member_of(topic, f)) return true;
   }
   return false;
@@ -349,6 +415,12 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     const JourneyFacts* jf = loaded && n && *n <= 0xFFFF ? f->journey(static_cast<std::uint16_t>(*n)) : nullptr;
     if (jf == nullptr || !jf->moments_read) return json::object();  // not read yet: absence is silent
     return journey_graph(*jf);
+  }
+  if (const auto key = member_of(topic, kJourneyGraphPartFamily)) {
+    const auto n = digits(key->substr(0, key->find('.')));
+    const JourneyFacts* jf = loaded && n && *n <= 0xFFFF ? f->journey(static_cast<std::uint16_t>(*n)) : nullptr;
+    if (jf == nullptr || !jf->moments_read) return json::object();
+    return journey_graph_part(*jf, *key);
   }
   if (const auto key = member_of(topic, kMetFamily)) {
     const MemberFacts* m = loaded ? member(f, *key) : nullptr;

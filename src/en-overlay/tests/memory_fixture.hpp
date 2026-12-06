@@ -67,6 +67,9 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     second.members = {keeper2};
     second.conversations = {ConversationFacts{12, "lantern_keeper", "Oswin the Lamplighter", 700000, std::nullopt, "",
                                               2}};
+    // A fight beside the lamplighter on this journey, before the talk still open (S14.3.b).
+    second.moments = {MomentFacts{MomentFacts::Kind::Beside, 201, 690000, "lantern_keeper", 0, 0, {}, false}};
+    second.moments_read = true;
     m.journeys = {first, second};
     m.transcripts[12] = {LineFacts{true, "", "Is the lamp yours?", 701000},
                          LineFacts{false, "Oswin the Lamplighter", "It keeps me as I keep it.", 704000}};

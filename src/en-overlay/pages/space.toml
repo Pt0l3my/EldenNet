@@ -244,6 +244,18 @@ id = "met"
 shape = "state"
 family = true
 
+# The journey graph (S14.3.b; memory.hpp; GraceUI D361 to D365): a journey's body by its number, and the parts a long
+# journey's body names, keyed "<journey>.<stretch>.<run>" (a family's members are shared by every journey).
+[[topic]]
+id = "journey.graph"
+shape = "state"
+family = true
+
+[[topic]]
+id = "journey.graph_part"
+shape = "state"
+family = true
+
 [[topic]]
 id = "conversations"
 shape = "state"
@@ -341,6 +353,29 @@ id = "workshop.kinds"
 shape = "state"
 pc_only = true
 
+# ---- The journey graph (S14.3.b; O210; PAGES §4.6.4; WHY§1117, §1118; GraceUI D361 to D365, protocol 1.29), drawn
+# in 3D in both views on Characters › Journey: the people met and the moments with them, along play time. Its kinds,
+# the first nearest the axis: the moments, then the people. Places, stories and the foes' names wait for the game's
+# text and the authored story lines (S14.3.a), and a kind with nothing behind it is not declared. A person opens their
+# Status card (`met`); a long journey's closed stretches come as parts (`journey.graph_part`).
+[[graph]]
+id = "journey"
+name = "Your journey"
+kinds = [
+  { id = "boss", name = "Great foes felled", icon = "swords" },
+  { id = "beside", name = "Fought beside", icon = "shield" },
+  { id = "death", name = "Deaths seen", icon = "candle" },
+  { id = "talk", name = "Talks", icon = "chat" },
+  { id = "person", name = "People met", icon = "person" },
+]
+links = [
+  { id = "with", name = "With" },
+  { id = "thread", name = "In order of play", style = "thread" },
+]
+time = "Play time"
+detail_family = "met"
+family = "journey.graph_part"
+
 # ---- The rail (PAGES §4.2.1), in its order. Settings, Docs and Content packs are its foot (protocol 1.10, GraceUI
 # D248), pinned to the rail's bottom under a rule in both views, after every other category, as the lint requires.
 # Each of the ten categories has its line icon, the owner's choice of GraceUI's set (O149; protocol 1.22, GraceUI
@@ -369,7 +404,7 @@ pages = []
 id = "characters"
 name = "Characters"
 icon = "people"
-pages = ["characters.playthrough", "characters.named"]
+pages = ["characters.journey", "characters.playthrough", "characters.named"]
 
 [[category]]
 id = "map"
@@ -1227,6 +1262,36 @@ blocks = [{ kind = "document", topic = "payload" }]
 # general profile and the player's own notes on it in an editor (D217). PAGES ships the page in 0.3 for the pilot; it
 # ships in 0.2 here, with the editor, at the owner's wish to edit profiles now. The Allowances and Reactions tabs wait
 # for the allowances (NPC §1.4), and Met and Nearby for the sightings store (MEM §8.7): absent until then (SP5).
+
+# ---- Characters › Journey (PAGES §4.6.4; S14.3.b; O210; WHY§1117, §1118), scoped by the Journey: the journey graph,
+# and below it the chosen person's Status card, unshown until a person is chosen (GraceUI D361). A page of its own
+# because Playthrough's sections are its chosen row's detail (D215); Playthrough is the list, one switch away.
+[[page]]
+id = "characters.journey"
+category = "characters"
+name = "Journey"
+description = "The people you have met on this journey and what happened with them, drawn along your play time."
+increment = "0.3"
+scoped = true
+live = true
+related = ["characters.playthrough", "characters.named", "history.conversations"]
+help.purpose = "See your journey as one picture: the people you met and what happened with them, in the order of play."
+help.steps = [
+  "Choose a journey at the top: the current one shows first; an earlier one is read only.",
+  "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
+  "Choose a person to see their Status below; a talk, a fight or a fall shows who it was with.",
+  "Open Playthrough for the same people as a list.",
+]
+
+[[page.sections]]
+id = "graph"
+title = "Your journey"
+blocks = [{ kind = "component", component = "graph", topic = "journey.graph", props = { graph = "journey" } }]
+
+[[page.sections]]
+id = "status"
+title = "Status"
+blocks = [{ kind = "component", component = "key_value_list", topic = "met" }]
 
 # ---- Characters › Playthrough (PAGES §4.6.4; S12.2.a), scoped by the Journey: the people met on the journey in view,
 # each by the name the game shows, their status from what the Tarnished perceived alone (SP7), and when last met; the

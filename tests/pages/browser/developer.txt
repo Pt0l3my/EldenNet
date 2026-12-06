@@ -3,7 +3,7 @@
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
@@ -458,6 +458,7 @@ page ai.payloads:
   Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
   Workshop
   EldenNet's raw workings, for testers: the last prompt and reply, every event, the world view and more.
+page characters.journey: present
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -735,7 +736,7 @@ page content: present
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
@@ -1188,6 +1189,7 @@ page ai.payloads:
   RELATED
   Requests
   Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+page characters.journey: present
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -1304,7 +1306,7 @@ page content: present
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
 rail: Behaviour: absent
@@ -1757,6 +1759,7 @@ page ai.payloads:
   RELATED
   Requests
   Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+page characters.journey: present
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
