@@ -34,3 +34,15 @@ horned (`powers/golden_order`, `order#scorn`).
 - **Leaves out:** who they were, and what each became (level 3: the held-back names' rule keeps them apart).
 - **Test questions:** who the royal omens were; whether they are still there.
 - **Lexicon:** none new (Leyndell is public).
+
+### first_hunter: the first of the omens' hunters (B24)
+- **Held to be so:**
+  - [W s1, wiki/E "The Omen", one result; the Later re-read of 2026-12-06] The first of the hunters was a perfumer
+    of name, who took a draught to deaden his own feeling so that he could do the work; those after him wear his
+    apron in his memory.
+- **Who would know it, and from when:** As the entry: the capital as fact, the learned as hearsay, once the journey
+  is under way. The part is `horned#first_hunter`.
+- **Versions:** none.
+- **Leaves out:** his name; who sends the hunters (not told); what their cleavers are made of.
+- **Test questions:** who commands the hunters.
+- **Lexicon:** none.
