@@ -328,6 +328,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -348,6 +350,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     its hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -366,6 +370,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -397,6 +405,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -417,6 +427,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     its hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -435,6 +447,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -466,6 +482,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -486,6 +504,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     its hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -504,6 +524,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -535,6 +559,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -573,6 +599,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -604,6 +632,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -624,12 +654,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     its hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -642,6 +676,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -673,6 +711,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -693,12 +733,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     its hosts since.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -711,6 +755,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -742,6 +790,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.
@@ -783,6 +833,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 
 == gostoc @ two_runes
 = as @ fresh
@@ -814,6 +866,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.shallows
@@ -845,6 +899,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic rumour s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
     rest.

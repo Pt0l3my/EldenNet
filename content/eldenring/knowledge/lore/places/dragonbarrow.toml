@@ -17,3 +17,28 @@ content = "base"
 drafted = "assisted"
 review  = "B11-the-lands-further-on"
 text    = "Dragonbarrow is the high country in the north of Caelid, where dragons gather."
+
+# B18: the hall at the far end, as the map names it; told once the journey is under way or where the Tarnished stands.
+[[entry]]
+id      = "lore.places.dragonbarrow.sanctum"
+when    = ["runes >= 1", "region('dragonbarrow')"]
+spoiler = 1
+topics  = ["bestial sanctum", "sanctum"]
+see     = ["lore.places.dragonbarrow.heights"]
+src     = ["lore-note:places.dragonbarrow.sanctum"]
+lexicon = ["Bestial", "Sanctum", "Dragonbarrow"]
+content = "base"
+drafted = "assisted"
+review  = "B18-the-middle-of-the-journey"
+text    = "The Bestial Sanctum stands at the far end of Dragonbarrow."
+
+  # Its keeper, as the hunters of the dead tell of him, so that it holds after he has gone from it; told once the
+  # journey is well on. Level 2: who he is, is not here.
+  [[entry.part]]
+  id      = "beast"
+  audience = ["kind:death_wise", "home:dragonbarrow~rumour"]
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["beast in robes", "keeper of the sanctum", "beast clergyman"]
+  lexicon = ["Deathroot"]
+  text    = "Those who hunt the dead tell of a great beast in a churchman's robes at the Bestial Sanctum, hungry for Deathroot."

@@ -39,9 +39,9 @@ always  fact    trade
 
 == kale_since_the_star: kale at after_radahn
 always  fact    trade
+=6      rumour  lore.figures.redmane.radahn#fate
 =6      rumour  lore.figures.redmane.radahn#general
 =5      rumour  lore.places.caelid.redmane_castle
-=5      rumour  lore.places.caelid.redmane_castle#host
 
 == rogier_in_the_hold: rogier at after_godrick
 =9      fact    lore.places.roundtable.hold

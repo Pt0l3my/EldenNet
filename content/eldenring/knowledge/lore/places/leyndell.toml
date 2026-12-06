@@ -25,3 +25,35 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   id      = "dragon"
   topics  = ["stone dragon", "dead dragon"]
   text    = "A great dead dragon, grey as stone, lies across Leyndell's roofs."
+
+  # B18: the unseen king, told once the journey is well on (two Great Runes held); his name comes with the news of his
+  # fall. Level 2. What he was is level 3 and is not here.
+  [[entry.part]]
+  id      = "king"
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["king of leyndell", "king of the capital", "unseen king", "who rules leyndell"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "Leyndell has long been kept by a king no one sees, who held it through the Shattering."
+    [[entry.part.version]]
+    when    = ["world('capital_king_fallen')"]
+    lexicon = ["Morgott"]
+    text    = "Morgott, the king who held Leyndell unseen through the Shattering, is dead."
+
+  # B18: the one the city feared, told once the journey is well on. Level 2: it names no deed, as ER04 has it.
+  [[entry.part]]
+  id      = "feared"
+  audience = ["home:leyndell", "kind:learned~rumour"]
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["prisoner under the capital", "feared prisoner", "whom the capital feared"]
+  text    = "Leyndell once shut away beneath it a man the whole city feared."
+
+  # B18: the city in ash, told once that is news. Level 3: it follows the loosing of what the falling city kept.
+  [[entry.part]]
+  id      = "ash"
+  when    = ["world('capital_ashen')"]
+  spoiler = 3
+  topics  = ["ash", "capital in ash", "buried city", "ashen capital"]
+  text    = "Leyndell lies buried in ash, and little of the royal capital can be walked as it was."

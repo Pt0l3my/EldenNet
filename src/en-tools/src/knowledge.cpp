@@ -461,9 +461,9 @@ int run_explain(int argc, char** argv) {
   for (const core::Belonging& m : be.ties) {
     ties.push_back(m.to + (m.part.empty() ? "" : "#" + m.part) + (m.as.empty() ? "" : "/" + m.as) + (m.inside ? ", inside" : "") + " (" + m.at + ")");
   }
-  std::printf("explain: %s\n  ground: %s\n  been: %s\n  kinds: %s\n  also: %s\n  ties: %s\n", n->npc.c_str(),
-              be.ground_given ? joined(be.ground).c_str() : "its persona's home", joined(be.been).c_str(), joined(be.kinds).c_str(),
-              joined(also).c_str(), joined(ties).c_str());
+  std::printf("explain: %s\n  ground: %s\n  been: %s\n  heard: %s\n  kinds: %s\n  also: %s\n  ties: %s\n", n->npc.c_str(),
+              be.ground_given ? joined(be.ground).c_str() : "its persona's home", joined(be.been).c_str(),
+              joined(be.heard).c_str(), joined(be.kinds).c_str(), joined(also).c_str(), joined(ties).c_str());
   std::size_t shown = 0;
   for (const core::DerivedPath& p : n->paths) {
     if (!wanted(p.entry, p.lore_part)) continue;
@@ -490,7 +490,7 @@ int run_explain(int argc, char** argv) {
                                 : inside != be.ties.end() ? "held back by " + inside->at + ", an involvement from inside that has not opened it"
                                                           : "it meets none of the audience: " + joined(audience);
         std::printf("-       %s  not held: %s%s\n", name(ei, pi).c_str(), why.c_str(),
-                    e.category == "places" && audience.empty() ? " (nor is the region its ground, been or a neighbour)" : "");
+                    e.category == "places" && audience.empty() ? " (nor is the region its ground, been, heard or a neighbour)" : "");
       }
     }
   }

@@ -181,7 +181,9 @@ struct DerivedPath {
   std::size_t entry = 0;      // in KnowledgeFiles::entries
   std::size_t lore_part = 0;  // in that entry's parts
   Certainty certainty{};
-  std::string by;             // the selector met ("kind:warrior"), or "ground", "been", "near", "far"
+  // The selector met ("kind:warrior"; "heard, home:x" where only told of, O203), or "ground", "been", "heard",
+  // "near", "far".
+  std::string by;
   std::string gate;           // the membership whose criteria open it ("belongs.tie[0]"); empty: always
 
   friend bool operator==(const DerivedPath&, const DerivedPath&) = default;

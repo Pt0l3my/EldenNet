@@ -66,7 +66,7 @@ news = "close"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 ground = []
-been   = ["liurnia"]
+heard  = ["liurnia"]                # blind: the country she walks through is hers only as it was told (O203)
 kinds  = ["folk", "faithful", "traveller"]
 
 [[stages]]
