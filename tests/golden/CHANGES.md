@@ -11,6 +11,12 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-06 `camp-skirmish` fnv1a64:557031cb392f118c: the header's `rules_hash` alone, for the PersonaAway rule
+  (content/eldenring/augur/persona.toml, S14.3.a). No event changes: no persona is met, so no last-seen point.
+- 2026-12-06 `boss-attempts` fnv1a64:e1637c6252cc6c22: the header's `rules_hash` alone, for the same rule. No event
+  changes: no persona.
+- 2026-12-06 `road-and-gate` fnv1a64:6cc8be35c6e441e4: the header's `rules_hash` alone, for the same rule. No event
+  changes: no persona.
 - 2026-12-04 pages `ai.payloads-1920x1080.txt`, `ai.payloads.world-1920x1080.txt`: first goldens, AI › Payloads (O183
   to O187), the chosen call as one document (GraceUI D251). At the title the self-test's JSON check is chosen (its
   settings, a response format among them and no stop words, its two messages, its answer and how it ended); in the

@@ -43,6 +43,9 @@ class AugurCtx {
   [[nodiscard]] virtual bool persona_may_perceive(PersonaId id) const = 0;
   // Deterministic: the same event and salt give the same number for the same seed.
   [[nodiscard]] virtual std::uint64_t rng(EventId ev, std::uint32_t salt) const = 0;
+  // The last-seen points PersonaAway watches (DESIGN §6.5): each met persona's whose point has not fired yet, from the
+  // facts (MEM §2.2). None by default: no memory, no watch.
+  [[nodiscard]] virtual std::span<const AwayPoint> away_points() const { return {}; }
 
  protected:
   ~AugurCtx() = default;

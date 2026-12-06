@@ -16,7 +16,8 @@ using proto::StoredEvent;
 
 constexpr std::string_view kColumns =
     "e.id, e.journey, e.epoch, e.t_play_ms, e.t_play_end_ms, e.kind, e.rule, e.source, e.conf, e.subject, e.object, "
-    "e.conv_id, e.place_id, e.region, e.block, e.tod, e.dkey, e.text, e.payload";
+    "e.conv_id, e.place_id, e.region, e.block, e.tod, e.dkey, e.text, e.payload, e.seen";
+constexpr int kAfterColumns = 20;  // the index of a column a query selects after kColumns (an audience row's how)
 
 StoredEvent read_event(const Stmt& s) {
   StoredEvent e;
@@ -39,6 +40,7 @@ StoredEvent read_event(const Stmt& s) {
   e.dkey = s.text(16);
   e.text = s.opt_text(17);
   e.payload = s.text(18);
+  e.seen = s.i64(19) != 0;
   return e;
 }
 
@@ -56,8 +58,8 @@ Result<void> insert(Playthrough& pt, const StoredEvent& ev) {
   if (ev.kind.empty()) return Unexpected{Fault::Invalid};
   auto s = Stmt::prepare(pt.db,
                          "INSERT INTO events (id, journey, epoch, t_play_ms, t_play_end_ms, kind, rule, source, conf, "
-                         "subject, object, conv_id, place_id, region, block, tod, dkey, text, payload) VALUES "
-                         "(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19)");
+                         "subject, object, conv_id, place_id, region, block, tod, dkey, text, payload, seen) VALUES "
+                         "(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)");
   if (!s) return Unexpected{s.error()};
   s->bind(1, ev.id).bind(2, std::int64_t{ev.journey}).bind(3, pt.epoch).bind(4, ev.t_play_ms).bind(5, ev.t_play_end_ms);
   s->bind(6, std::string_view(ev.kind));
@@ -77,6 +79,7 @@ Result<void> insert(Playthrough& pt, const StoredEvent& ev) {
   bind_text_or_null(*s, 17, ev.dkey);
   s->bind(18, ev.text);
   s->bind(19, std::string_view(ev.payload.empty() ? std::string_view("{}") : std::string_view(ev.payload)));
+  s->bind(20, std::int64_t{ev.seen ? 1 : 0});
   if (auto r = s->run(); !r) return r;
   // An NpcSaid's first page: its end and pt, unless the core gave its pages already.
   if (ev.kind == "NpcSaid" && ev.text) {
@@ -145,7 +148,8 @@ Result<std::vector<StoredEvent>> seen_by(const Db& db, std::uint16_t journey, co
     if (!r) return Unexpected{r.error()};
     if (!*r) break;
     StoredEvent e = read_event(*s);
-    e.audience.push_back(proto::AudienceRow{persona, proto::how_from(s->text(19)).value_or(proto::How::Witnessed)});
+    const proto::How how = proto::how_from(s->text(kAfterColumns)).value_or(proto::How::Witnessed);
+    e.audience.push_back(proto::AudienceRow{persona, how});
     out.push_back(std::move(e));
   }
   return out;

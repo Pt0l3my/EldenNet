@@ -55,6 +55,9 @@ inline constexpr float kWitnessM = 20.0f;   // AllyDied's witnesses; an unseen a
 inline constexpr float kTalkWithM = 3.0f;   // a native talk's persona (DESIGN §6.5)
 inline constexpr float kFoughtBesideM = 40.0f;  // FoughtBeside: a persona within the combat radius at a Victory
 inline constexpr float kConfGate = 0.6f;     // gating and barks use only engagements of this confidence or more
+// PersonaAway's dwell (DESIGN §6.5): the Tarnished within range.talk_m of a last-seen point, in its block, without
+// perceiving its persona, this long.
+inline constexpr Mono kAwayDwellMs = 1000;
 // IdleNear's check (DESIGN §6.5; ARCH §8.2's Timer; v0.4): `idle_due` is true for a card in the whole second of its
 // phase, once every 30 s (the phase its handle's splitmix64 mod 30), while it is alive, unengaged (below the gate's
 // confidence), on screen and 8 to 30 m from the Tarnished: 30 m is range.hear_m's upper bound, and the scheduler holds
@@ -168,6 +171,16 @@ struct WorldTrack {
   std::vector<DetState> det;
 };
 
+// One last-seen point PersonaAway watches (DESIGN §6.5), as en-core gave it this step: once due (the Tarnished near it
+// for kAwayDwellMs without perceiving its persona) it is counted in `away_due`, and once its PersonaAway is emitted it
+// never fires again at that point. A point that moves (a new meeting or PersonaSeen) is watched afresh.
+struct AwayWatch {
+  AwayPoint point;
+  std::optional<Mono> near_since;
+  bool due = false;
+  bool fired = false;
+};
+
 struct Squad {
   SquadId id = 0;
   SideId side;  // the same card, or the same live team for a character that is no card (§8.7)
@@ -200,6 +213,9 @@ class WorldModel {
   void loading(std::span<const Rule> rules);
   // Records a PlayerDied emitted (the boss outcome's Death evidence).
   void note_player_died(Mono t);
+  // PersonaAway's points that are due and not yet emitted, each marked emitted (the builder's, once per point).
+  void take_away_due(std::vector<PersonaId>& out);
+  [[nodiscard]] std::span<const AwayWatch> away() const noexcept { return away_; }
 
   [[nodiscard]] std::span<Tracker> trackers() noexcept { return trackers_; }
   [[nodiscard]] std::span<const Tracker> trackers() const noexcept { return trackers_; }
@@ -247,6 +263,7 @@ class WorldModel {
   void update_player(const proto::WorldSnapshot& s, Mono t);
   void update_world(const proto::WorldSnapshot& s, Mono t);
   void update_trackers(const proto::WorldSnapshot& s, Mono t, const AugurCtx& ctx);
+  void update_away(Mono t, const AugurCtx& ctx);
   void update_engagement(Tracker& tr, Mono t);
   void end_engagement(Tracker& tr);
   SquadId join_squad(const Tracker& tr, Mono t);
@@ -264,6 +281,8 @@ class WorldModel {
   SquadId next_squad_ = 1;
   std::optional<Mono> last_combat_signal_;
   std::optional<ChrHandle> talk_with_;  // the persona a native talk is with (talking_with), at the last snapshot
+  std::vector<AwayWatch> away_;         // PersonaAway's watch, in en-core's order
+  std::uint64_t away_due_ = 0;          // how many points have come due (away_due: count_increment fires on it)
   Tuning tuning_;
   std::optional<BossFight> fight_;
   std::uint32_t fights_ = 0;

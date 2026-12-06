@@ -131,6 +131,27 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   CHECK(Characters::document_body(nullptr, "persona.ferryman").empty());
 }
 
+TEST_CASE("characters: a boss row is tagged \"Boss\" by its name as the rows give it; no tag column without one (D67)") {
+  CharacterFacts f;
+  f.rows.push_back(test::ferryman());
+  const json plain = Characters::list_body(&f);
+  CHECK(plain["columns"].size() == 2);  // absence is silent: no tag column, no tag
+  CHECK_FALSE(plain["rows"][0].contains("tag"));
+  ProfileRow reeve = test::ferryman();
+  reeve.key = "persona.millreeve";
+  reeve.name = "The Mill Reeve";  // the first-meeting name until the game shows another (SP3)
+  reeve.boss = true;
+  f.rows.push_back(reeve);
+  const json list = Characters::list_body(&f);
+  REQUIRE(list["columns"].size() == 3);
+  CHECK(list["columns"][2] == json{{"id", "tag"}, {"label", "Tag"}});
+  REQUIRE(list["rows"].size() == 2);
+  CHECK_FALSE(list["rows"][0].contains("tag"));
+  CHECK(list["rows"][1]["tag"] == "Boss");
+  CHECK(list["rows"][1]["name"] == "The Mill Reeve");
+  CHECK(Characters::general_body(&f, "persona.millreeve") == Characters::general_body(&f, "persona.ferryman"));
+}
+
 TEST_CASE("characters: the editor's document: the four fields, null where left to the shipped profile, its state") {
   const CharacterFacts* f = test::characters_fixture("title");
   const json none = Characters::document_body(f, "persona.ferryman");

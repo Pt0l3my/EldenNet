@@ -96,6 +96,7 @@ struct PersonaRow {
   std::vector<EntityRow> entity_ids;
   bool enabled = true;
   bool test_only = false;  // never put in the game's index (NPC §2.1): the self-test, the eval and tests only
+  bool boss = false;       // the game never shows them calm before their fight: Named NPCs tags them "Boss" (D67)
   std::size_t line = 0;
 
   friend bool operator==(const PersonaRow&, const PersonaRow&) = default;

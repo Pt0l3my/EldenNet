@@ -893,3 +893,70 @@ TEST_CASE("store: the trim oracle (MEM 9.6): a trimmed file equals a replay up t
     }
   }
 }
+
+TEST_CASE("store: Fell is a stored death the Tarnished perceived, in the journey; never an unseen one or a trimmed one") {
+  Rig rig;
+  rig.open_at(kHour);
+  const auto page = [&](std::uint16_t journey) {
+    const proto::DbResult r = rig.send(db::PageQuery{db::PageQuery::What::Memories, journey});
+    const auto* rows = std::get_if<db::PageRows>(&r.result);
+    REQUIRE(rows != nullptr);
+    std::map<std::string, db::MemoryCard> by;
+    for (const db::MemoryCard& c : rows->cards) by[c.persona] = c;
+    return by;
+  };
+  // Two met personas (invented), each with a fact, so each has a card.
+  for (const char* who : {"alder", "wren"}) {
+    db::Append met;
+    met.event = event(rig.next, "PersonaSeen", kHour + kMin, {{who, How::Direct}});
+    met.event.subject = std::string("persona:") + who;
+    met.facts = {proto::PersonaFacts{who, {proto::FactRow{"met_count", "1", rig.next, kHour + kMin}}}};
+    ++rig.next;
+    rig.ok(rig.send(met));
+  }
+  const auto died = [&](const char* who, bool seen, proto::Pt t) {
+    db::Append a;
+    a.event = event(rig.next++, "PersonaDied", t);
+    a.event.subject = std::string("persona:") + who;
+    a.event.seen = seen;
+    rig.ok(rig.send(a));
+  };
+  died("wren", false, kHour + 2 * kMin);  // died where the Tarnished did not perceive it
+  auto cards = page(1);
+  REQUIRE(cards.size() == 2);
+  CHECK_FALSE(cards["alder"].fell);
+  CHECK_FALSE(cards["wren"].fell);  // never from a flag alone: "Alive when last met"
+  died("alder", true, kHour + 3 * kMin);
+  CHECK(rig.value("SELECT seen FROM events WHERE subject = 'persona:alder' AND kind = 'PersonaDied'") == "1");
+  CHECK(rig.value("SELECT seen FROM events WHERE subject = 'persona:wren' AND kind = 'PersonaDied'") == "0");
+  cards = page(1);
+  CHECK(cards["alder"].fell);
+  CHECK_FALSE(cards["wren"].fell);
+  // The fold's read gives `seen` back as it was stored.
+  const proto::DbResult all = rig.send(db::EventsForFold{1});
+  const auto* fold = std::get_if<db::FoldEvents>(&all.result);
+  REQUIRE(fold != nullptr);
+  REQUIRE(fold->events.size() == 4);
+  CHECK(fold->events[3].seen);
+  CHECK_FALSE(fold->events[2].seen);
+  // A cleared fact (an empty value) is deleted, not stored empty.
+  db::Append away;
+  away.event = event(rig.next, "PersonaAway", kHour + 3 * kMin + 1);
+  away.event.subject = "persona:wren";
+  away.facts = {proto::PersonaFacts{"wren", {proto::FactRow{"away_pt", "180001", rig.next, kHour + 3 * kMin + 1}}}};
+  ++rig.next;
+  rig.ok(rig.send(away));
+  CHECK(rig.value("SELECT count(*) FROM npc_facts WHERE persona = 'wren' AND key = 'away_pt'") == "1");
+  db::Append back;
+  back.event = event(rig.next, "PersonaSeen", kHour + 3 * kMin + 2, {{"wren", How::Direct}});
+  back.event.subject = "persona:wren";
+  back.facts = {proto::PersonaFacts{"wren", {proto::FactRow{"away_pt", "", rig.next, kHour + 3 * kMin + 2}}}};
+  ++rig.next;
+  rig.ok(rig.send(back));
+  CHECK(rig.value("SELECT count(*) FROM npc_facts WHERE persona = 'wren' AND key = 'away_pt'") == "0");
+  // A rollback to before the death takes it with the trim, and Fell with it.
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened o = rig.open_at(kHour + 2 * kMin + 30000);
+  CHECK(o.rollback.kind == db::Rollback::Kind::Trimmed);
+  CHECK(page(1)["alder"].fell == false);
+}

@@ -58,6 +58,13 @@ class Facts {
     changed_.emplace_back(key);
   }
   void set(std::string_view key, std::int64_t v) { set(key, number(v)); }
+  // The key's row removed, if it has one (away_pt, cleared): a change with no row left.
+  void clear(std::string_view key) {
+    const auto it = std::find_if(f_.facts.begin(), f_.facts.end(), [&](const FactRow& r) { return r.key == key; });
+    if (it == f_.facts.end()) return;
+    f_.facts.erase(it);
+    changed_.emplace_back(key);
+  }
   void add(std::string_view key) { set(key, num(key).value_or(0) + 1); }
   std::vector<std::string> changed() && { return std::move(changed_); }
 
@@ -66,6 +73,18 @@ class Facts {
   const StoredEvent& ev_;
   std::vector<std::string> changed_;
 };
+
+// Where the persona stood (the payload's `at` and `at_block`, when it was present): its last-seen point, which the next
+// PersonaAway watches afresh, so a former away_pt is cleared (MEM §2.2). An event with no point still clears it.
+void seen_at(Facts& f, const json& p) {
+  f.clear(fact::kAwayPt);
+  const auto at = p.find("at");
+  const auto block = p.find("at_block");
+  if (at == p.end() || !at->is_array() || at->size() != 3 || block == p.end() || !block->is_number_unsigned()) return;
+  if (!std::all_of(at->begin(), at->end(), [](const json& v) { return v.is_number(); })) return;
+  f.set(fact::kLastSeenPos, at->dump());
+  f.set(fact::kLastSeenBlock, static_cast<std::int64_t>(block->get<std::uint32_t>()));
+}
 
 // A meeting: one visit, merged with the previous within 10 min of play.
 void meeting(Facts& f, const StoredEvent& ev, const json& p) {
@@ -79,6 +98,7 @@ void meeting(Facts& f, const StoredEvent& ev, const json& p) {
   f.set(fact::kLastMetPt, ev.t_play_ms);
   if (ev.place_id) f.set(fact::kLastMetPlace, *ev.place_id);
   if (const std::string stage = text_of(p, "stage"); !stage.empty()) f.set(fact::kStageSeen, stage);
+  seen_at(f, p);
 }
 
 // `world_seen`: the union of the meetings' `known`, keeping the higher certainty (MEM §12.7).
@@ -194,6 +214,7 @@ std::vector<std::string> fold_fact(PersonaFacts& facts, const StoredEvent& ev, H
       if (const std::string to = text_of(payload_of(ev), "to"); !to.empty()) timed(f, facts, fact::kStagePt, to, ev);
     } else if (ev.kind == "PersonaSeen" && ev.subject == self) {
       f.add(fact::kSeenCount);
+      seen_at(f, payload_of(ev));
     } else if (ev.kind == "PersonaAttacked" && ev.subject == self) {  // the victim; the Tarnished is the object
       f.add(fact::kTimesAttacked);
       f.set(fact::kLastAttackedPt, ev.t_play_ms);
@@ -217,6 +238,37 @@ std::vector<std::string> fold_fact(PersonaFacts& facts, const StoredEvent& ev, H
   return std::move(f).changed();
 }
 
+std::optional<std::string> named_persona(const StoredEvent& ev) {
+  constexpr std::string_view kPersona = "persona:";
+  if (ev.kind != "PersonaAway" || ev.subject.size() <= kPersona.size() || ev.subject.rfind(kPersona, 0) != 0) {
+    return std::nullopt;
+  }
+  return ev.subject.substr(kPersona.size());
+}
+
+std::vector<std::string> fold_named(PersonaFacts& facts, const StoredEvent& ev) {
+  Facts f(facts, ev);
+  if (ev.kind == "PersonaAway" && ev.subject == "persona:" + facts.persona) f.set(fact::kAwayPt, ev.t_play_ms);
+  return std::move(f).changed();
+}
+
+std::optional<std::pair<std::array<float, 3>, std::uint32_t>> away_watch(const PersonaFacts& facts) {
+  if (fact_number(facts, fact::kMetCount).value_or(0) < 1 || find_fact(facts, fact::kAwayPt) != nullptr) {
+    return std::nullopt;
+  }
+  const FactRow* pos = find_fact(facts, fact::kLastSeenPos);
+  const auto block = fact_number(facts, fact::kLastSeenBlock);
+  if (pos == nullptr || !block || *block < 0 || *block > 0xFFFFFFFF) return std::nullopt;
+  const json at = json::parse(pos->value, nullptr, false);
+  if (!at.is_array() || at.size() != 3) return std::nullopt;
+  std::array<float, 3> p{};
+  for (std::size_t i = 0; i < 3; ++i) {
+    if (!at[i].is_number()) return std::nullopt;
+    p[i] = at[i].get<float>();
+  }
+  return std::pair{p, static_cast<std::uint32_t>(*block)};
+}
+
 std::vector<PersonaFacts> fold_all(const std::vector<StoredEvent>& events) {
   std::map<std::string, PersonaFacts> by;
   std::vector<const StoredEvent*> order;
@@ -229,6 +281,11 @@ std::vector<PersonaFacts> fold_all(const std::vector<StoredEvent>& events) {
       PersonaFacts& f = by[persona];
       f.persona = persona;
       (void)fold_fact(f, *e, how);
+    }
+    if (const auto named = named_persona(*e)) {
+      PersonaFacts& f = by[*named];
+      f.persona = *named;
+      (void)fold_named(f, *e);
     }
   }
   std::vector<PersonaFacts> out;

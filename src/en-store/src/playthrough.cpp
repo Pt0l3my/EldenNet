@@ -190,8 +190,17 @@ Result<void> set_facts(const Db& db, std::uint16_t journey, const std::string& p
                          "VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT (journey, persona, key) DO UPDATE SET "
                          "value = excluded.value, src_event = excluded.src_event, updated_pt = excluded.updated_pt");
   if (!s) return Unexpected{s.error()};
+  // A row with no value is a fact the fold cleared (away_pt, MEM §2.2): it goes.
+  auto gone = Stmt::prepare(db, "DELETE FROM npc_facts WHERE journey = ?1 AND persona = ?2 AND key = ?3");
+  if (!gone) return Unexpected{gone.error()};
   for (const proto::FactRow& f : facts) {
     if (f.key.empty()) return Unexpected{Fault::Invalid};
+    if (f.value.empty()) {
+      gone->reset();
+      gone->bind(1, std::int64_t{journey}).bind(2, std::string_view(persona)).bind(3, std::string_view(f.key));
+      if (auto r = gone->run(); !r) return r;
+      continue;
+    }
     s->reset();
     s->bind(1, std::int64_t{journey}).bind(2, std::string_view(persona)).bind(3, std::string_view(f.key));
     s->bind(4, std::string_view(f.value)).bind(5, f.src_event).bind(6, f.updated_pt);
@@ -625,6 +634,12 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
                                 "(SELECT state FROM memory_jobs WHERE journey = ?1 AND persona = ?2 "
                                 "ORDER BY id DESC LIMIT 1) FROM memory_jobs WHERE journey = ?1 AND persona = ?2");
       if (!jobs) return Unexpected{jobs.error()};
+      // Fell (PAGES §4.6.4): a stored death of theirs in this journey that the Tarnished perceived, never a flag alone
+      // and never the session's own view; a rollback trims it with the event.
+      auto fell = Stmt::prepare(pt.db,
+                                "SELECT 1 FROM events WHERE journey = ?1 AND kind = 'PersonaDied' AND seen = 1 "
+                                "AND subject = ?2 LIMIT 1");
+      if (!fell) return Unexpected{fell.error()};
       for (const std::string& persona : personas) {
         proto::db::MemoryCard c;
         c.persona = persona;
@@ -643,6 +658,12 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
           c.running = static_cast<std::uint32_t>(jobs->opt_i64(1).value_or(0));
           if (const auto last = jobs->opt_text(2)) c.last = state_of(*last);
         }
+        fell->reset();
+        const std::string subject = "persona:" + persona;
+        fell->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(subject));
+        auto died = fell->step();
+        if (!died) return Unexpected{died.error()};
+        c.fell = *died;
         out.cards.push_back(std::move(c));
       }
       return out;

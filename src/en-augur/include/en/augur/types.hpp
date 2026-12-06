@@ -102,6 +102,21 @@ struct AudienceEntry {
 };
 inline constexpr std::size_t kMaxAudience = 16;  // ARCH §8.8 item 7 (impl)
 
+// A character's position and the block it is in: positions are the block's own, so the two always go together.
+struct Spot {
+  std::array<float, 3> pos{};
+  BlockId block;
+  friend constexpr bool operator==(const Spot&, const Spot&) = default;
+};
+
+// A met persona's last-seen point, as en-core's facts hold it (MEM §2.2's last_seen_pos and last_seen_block), that
+// PersonaAway watches until it fires there (DESIGN §6.5): only the points that have not fired yet (no away_pt).
+struct AwayPoint {
+  PersonaId persona;
+  Spot at;
+  friend constexpr bool operator==(const AwayPoint&, const AwayPoint&) = default;
+};
+
 // Where an event happened (DESIGN §6.4): the Tarnished's block, place and region at the time.
 struct PlaceRef {
   BlockId block;

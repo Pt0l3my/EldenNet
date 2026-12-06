@@ -60,10 +60,14 @@ struct StoredEvent {
   std::optional<std::string> text;
   std::string payload = "{}";
   std::vector<AudienceRow> audience;
+  // The Tarnished perceived it (DESIGN §5.4; MEM §8.7's `seen`): Augur's audience rule for the Tarnished, which has no
+  // row of its own. The live views, History › Events and the Playthrough page's Fell read it.
+  bool seen = false;
   friend bool operator==(const StoredEvent&, const StoredEvent&) = default;
 };
 
-// A fact as `npc_facts` keeps it (MEM §2.2): a cache of the core's fold, by key.
+// A fact as `npc_facts` keeps it (MEM §2.2): a cache of the core's fold, by key. In an Append, a row with an empty
+// value is a fact the fold cleared (away_pt), which the store deletes.
 struct FactRow {
   std::string key;
   std::string value;
@@ -449,6 +453,7 @@ struct MemoryCard {
   std::optional<JournalVersion> journal;  // the newest version
   std::uint32_t queued = 0, running = 0;  // its memory work: jobs waiting (queued, deferred, parked) and running
   std::optional<JobState> last;           // its newest job's state
+  bool fell = false;  // a stored PersonaDied of theirs in the journey that the Tarnished perceived (`seen`; SP7)
   friend bool operator==(const MemoryCard&, const MemoryCard&) = default;
 };
 struct PageRows {

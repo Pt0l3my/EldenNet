@@ -495,6 +495,22 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       if (by_player) ev.object = ActorRef::player();
       break;
     }
+    case PayloadId::PersonaAway: {
+      // The world's away_due rose (DESIGN §6.5): one event for each last-seen point come due, never twice at a point.
+      // Each names its persona, who is not there to perceive it: its audience is the rule's (none, MEM §2.2).
+      std::vector<PersonaId> due;
+      world_.take_away_due(due);
+      const std::string key = rule.key.empty() ? std::string() : render_key(rule.key, ph);
+      bool any = false;
+      for (const PersonaId persona : due) {
+        Event one = ev;
+        one.subject = ActorRef{ActorRef::Kind::Persona, ChrHandle{}, persona.index, 0};
+        one.kind = PersonaAway{persona};
+        const std::string k = key.empty() ? key : key + ":" + key_text(*one.subject);
+        any = admit(rule, p, std::move(one), key.empty() ? nullptr : &k, now, ctx, out) || any;
+      }
+      return any;
+    }
     case PayloadId::IdleNear:
       // A card's idle check (world.hpp's idle_due): the scheduler's gates hold its remark (NPC §9.4; O44).
       if (tr == nullptr || tr->subject.kind != Subject::Kind::Card) return false;
@@ -639,9 +655,22 @@ void Augur::resolve_deferred(Mono now, bool timer, const AugurCtx& ctx, EventBat
 
 void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   ev.audience.clear();
+  // Where the persona it names stands, if present (MEM §2.2's last-seen point): its subject's.
+  ev.spot.reset();
+  if (ev.subject && ev.subject->kind == ActorRef::Kind::Persona) {
+    const auto pos = world_.position(*ev.subject);
+    const auto block = world_.block(*ev.subject);
+    if (pos && block) ev.spot = Spot{*pos, *block};
+  }
+  // The Tarnished's audience (DESIGN §5.4), with no row of its own: a party to the event (its subject or object), or
+  // within the kind's radius of its origin and in the same area, as a persona would be.
+  const bool party = (ev.subject && ev.subject->kind == ActorRef::Kind::Player) ||
+                     (ev.object && ev.object->kind == ActorRef::Kind::Player);
+  ev.seen = false;
   if (ev.radius == Radius::None) return;
   if (ev.radius == Radius::Subject) {
     // "The persona only" (MEM §1.1): the subject, direct, when it is a persona that may perceive.
+    ev.seen = party;
     if (ev.subject && ev.subject->kind == ActorRef::Kind::Persona) {
       const PersonaId id{ev.subject->id};
       if (ctx.persona_may_perceive(id)) ev.audience.push_back(AudienceEntry{id, How::Direct});
@@ -655,6 +684,12 @@ void Augur::resolve_audience(Event& ev, const AugurCtx& ctx) const {
   if (!origin || !origin_block) {
     origin = world_.position(ActorRef::player());
     origin_block = world_.block(ActorRef::player());
+  }
+  ev.seen = party;
+  if (!ev.seen && origin && origin_block) {
+    const auto me = world_.position(ActorRef::player());
+    const auto my_block = world_.block(ActorRef::player());
+    ev.seen = me && my_block && dist3(*me, *origin) <= radius_m(ev.radius) && world_.same_area(*my_block, *origin_block);
   }
   // The addressee of speech hears it directly, wherever the Tarnished's place reads (MEM §1.1: "direct for the
   // addressee"): a conversation's partner is spoken to, whatever block the snapshot gives the Tarnished.

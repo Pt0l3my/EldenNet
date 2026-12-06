@@ -92,6 +92,32 @@ TEST_CASE("migrate: a later migration takes a backup first, and one that fails l
   CHECK(healthy(db).value_or(false));
 }
 
+TEST_CASE("migrate: 0002 gives a file at version 1 the events' `seen`, 0 on every older row, after a backup") {
+  TempDir dir;
+  Db db = fresh(dir);
+  const auto set = playthrough_migrations();
+  REQUIRE(set.size() >= 2);
+  CHECK(set[1].name == "0002_seen.sql");
+  const std::vector<Migration> v1(set.begin(), set.begin() + 1);
+  REQUIRE(migrate(db, v1, {}));
+  REQUIRE(user_version(db).value_or(0) == 1);
+  REQUIRE(exec(db, "INSERT INTO epochs (journey, start_pt, start_event_id, reason, created_wall) "
+                   "VALUES (1, 0, 1, 'open', 0)"));
+  REQUIRE(exec(db, "INSERT INTO events (id, journey, epoch, t_play_ms, kind, conf, subject) "
+                   "VALUES (1, 1, 1, 10, 'PersonaDied', 1.0, 'persona:alder')"));
+  auto r = migrate(db, set, dir.path() / "pre-seen.sqlite");
+  REQUIRE(r);
+  CHECK(r->from == 1);
+  CHECK(r->to == top_of(set));
+  CHECK(r->backed_up);  // MEM §10: the copy before any later migration
+  CHECK(std::filesystem::exists(dir.path() / "pre-seen.sqlite"));
+  CHECK(test::value(db, "SELECT seen FROM events WHERE id = 1") == "0");  // never read as seen
+  REQUIRE(exec(db, "INSERT INTO events (id, journey, epoch, t_play_ms, kind, conf) VALUES (2, 1, 1, 20, 'Tick', 1.0)"));
+  CHECK(test::value(db, "SELECT seen FROM events WHERE id = 2") == "0");  // the default
+  CHECK_FALSE(exec(db, "UPDATE events SET seen = 2 WHERE id = 2"));       // 0 or 1 only
+  CHECK(healthy(db).value_or(false));
+}
+
 TEST_CASE("migrate: a newer file opens only when this build may read it (schema_min_reader)") {
   TempDir dir;
   Db db = fresh(dir);

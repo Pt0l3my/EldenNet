@@ -7,8 +7,8 @@
 // - **The Journey** (the space's scope, GraceUI D254): `journeys`, {choices: [{id, label, read_only}], current}, every
 //   journey the file holds, an earlier one read only; empty before a playthrough is loaded.
 // - **Characters › Playthrough** (`characters.playthrough`): `playthrough/<journey>`, the people met on that journey
-//   (met at least once, SP4, SP5), each with its status word from perception alone (SP7: Here now, Fallen, Alive when
-//   last met), when last met and how often; `met/<journey>.<persona>`, the chosen one's Status card (times met, when
+//   (met at least once, SP4, SP5), each with its status word from perception alone (SP7: Here now, Fell, Away, Alive
+//   when last met, in that precedence), when last met and how often; `met/<journey>.<persona>`, the chosen one's Status card (times met, when
 //   first and last, the disposition word, the facts in words). Never a stage, a story line or a count of what is left
 //   (SP1, SP5): their story lines and World now come with S12.4 (0.5).
 // - **History › Conversations** (`history.conversations`): `conversations/<journey>`, every conversation of the
@@ -69,7 +69,8 @@ struct MemberFacts {
   std::uint32_t met = 0, seen = 0, struck = 0, fought_beside = 0, saw_fall = 0;
   std::optional<std::uint64_t> first_met_pt, last_met_pt;
   bool here = false;      // perceived now (SP7)
-  bool fell = false;      // the Tarnished saw them die (SP7)
+  bool fell = false;      // a stored death of theirs the Tarnished perceived, this journey (SP7)
+  bool away = false;      // `away_pt`: their last-seen point reached without them (DESIGN §6.5)
   bool speaking = false;  // in a conversation now
   // The journal (MEM §2.3), the memory job's words: on History › Memories alone (PV4).
   bool journal = false;
