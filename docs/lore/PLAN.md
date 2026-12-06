@@ -1468,5 +1468,38 @@ Reviewed by Lore and read by a second reader (points on five of six, all weighed
 
 Three batches at levels 2 and 3 are now in (B18 to B20): six entries and thirty-two parts.
 
-**Next, with nothing to wait for:** the outer powers and their followers (wiki/D §4); the late regions as places
+## 61. The jar child and the young knight, field by field (2026-12-06)
+
+The Engine session drafted the two profiles that need no level-2 knowledge from Lore's notes, and Lore read them
+field by field (sheet `P10-the-jar-child-and-the-knight`): seven rewordings, six for the jar child (the word of
+address, which was the game's own; the pronoun; a greeting and a deflection that go stale; a height no note holds)
+and one for the knight. Both `[belongs]` tables stand as tried.
+
+- The silent scholar takes no profile with a voice (the Engine session, 2026-12-06: tier F, DESIGN §7.1 and §7.8):
+  his note serves the seen fields only.
+- The six other characters first met at level 2 are drafted by the Engine session after these two land; the seventh
+  waits for the owner's answer to O208.
+
+## 62. Levels 2 and 3 on more than one condition (O207, 2026-12-06)
+
+The owner answered B18's question with neither choice alone: two Great Runes **and** the place reached, or the
+event seen; level 3 the same on the capital's king fallen. The Engine session built the record of regions stood in
+(`reached()`), the two floors and the lint's KN12; Lore moved the fifteen level-2 units of B18 to B20 that opened on
+the runes alone, each to its own place or to the plateau, and raised KN12 to an error. The fixture states say
+which regions have been stood in, and an eleventh state stands in the capital before its king falls. No text
+changed. O208 is decided too: the capital's prisoner takes a full voice bounded by his profile, behind his own
+safety probes.
+
+## 63. B21, the outer powers and their followers (2026-12-06)
+
+Two entries and six parts (sheet `B21-the-outer-powers`), the first batch on O207's rule from the start: whom the
+invaders serve, the god of blood, the god of the rot, the strict school's two principles, whom the Fingers choose,
+the ancient dragons with the capital's war and cult, and their lord (level 3). A hundred and eight entries.
+Reviewed by Lore and read by a second reader (eleven points, ten acted on).
+
+- One line is kept from a character it would have exposed (the troll smith), one from a character whose road tells
+  it (the blood-noble); three plain ties give a line as fact to the one whose own matter it is.
+- Left for later, as they belong to single characters' roads: the flame of frenzy's own powers, the merchants' fate.
+
+**Next, with nothing to wait for:** the late regions as places
 (wiki/D §6); the peoples told late (wiki/E); then the stage tracks' knowledge at level 2 and more in `tracks.md`.

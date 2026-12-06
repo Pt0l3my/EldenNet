@@ -46,3 +46,10 @@ in neither file.
 
 - The files name this sheet; the unlock goldens of the two are read against the notes' trials (35 and 136 units).
 - No knowledge file is made for either: neither has words of its own (the notes, "Own lines").
+
+## Later (2026-12-06): landed, and read against the trials
+
+The Engine session applied the sheet and landed both (thirty-five characters). Following the jar child's "they", it
+also reworded five prose fields that spoke of the character by pronoun, a carry-through it now records as a method
+(WHY§1074). The unlock goldens agree with the notes' trials: the jar child 35 units, as tried; the knight 147, the
+trial's 136 and eleven from batches B18 to B20, written since.

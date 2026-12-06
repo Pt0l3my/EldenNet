@@ -103,3 +103,19 @@ castle's line.
 ## For the owner
 
 Nothing new. The marker for the middle of the journey (two Great Runes held) is B18's question, still open.
+
+## Later (2026-12-06): moved to the owner's rule for level 2 (O207)
+
+B18's question is answered: a level-2 line opens on two Great Runes held and the place it tells of reached, the
+plateau for a line about no one place, or on its event seen alone (the kit, §1; sheet B18's Later section). The six
+units of this batch that opened on the runes alone now read as below; the seventh (the royal Omens) waits for the
+king's fall and stands. No text changed, and each is held by the same characters as before once its place is
+reached.
+
+| Unit | Opens on two Great Runes and |
+|---|---|
+| `godwyn#soul` | the plateau reached: a line about a person, no one place |
+| `godwyn#dragons` | the capital reached: what it tells is the capital's own history |
+| `malenia#born`, `malenia#carried` | the plateau reached: lines about a person |
+| `gelmir.mountain#war` | Mt. Gelmir reached |
+| `leyndell.capital#walls` | the capital reached |
