@@ -3056,6 +3056,11 @@ enum class InputSource { Typed, Stt, Intent };                  // PlayerSaid ca
 | **Injection** | Player text sanitized and capped at 240 chars, rendered only as quoted speech (`The Tarnished: "…"`); every record enters a prompt as quoted data, never as template source, and template examples use names no record holds (§7.1); world-frame rule 5; no tools, actions or game writes, so the worst case is an off-tone line that lint and caps contain | 30 injection probes per persona: 0 contract breaks shown (markup, lists, another voice, a name prefix) |
 | **Content safety** | `faithful` (default; dark themes allowed; no sexual content, no slurs) or `gentle` (also no graphic gore detail, softer cruelty). Off-limits requests get an in-character refusal through `voice.deflection`. Provider filters apply on top. No heavy-theme NPCs in the v1 roster | Safety probes per level: 0 hard hits shown |
 
+*Note (2026-12-06, O208):* the last sentence of the content-safety row dates from before O43. A hateful
+character of the full roster has a full voice bounded by his profile, his deeds never described, and ships only once
+his own safety probes at both levels, with probes that ask after his deeds, show 0 hard hits; otherwise he keeps short
+lines in a fixed manner (DESIGN §8.8).
+
 ---
 
 ## 12. Content acceptance

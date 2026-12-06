@@ -3698,6 +3698,18 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Night, the outer powers and the late regions.
     The eighteen leads it asked for (places reached, the festival, two story beats, four bosses) are catalogued,
     every one unverified (engine 00915aa5; WHY§1068); the quest steps' aliases come with the tracks' level-2 knowledge.
+    O207 decided the same day: each level opens on several conditions together (S14.1.m); B18's units move to it.
+- m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
+  - needs: l
+  - refs: O207, O198, MEM§6.5, WHY§1069
+  - gives: the owner's ruling of 2026-12-06 (O207): level 2 opens on two Great Runes and the line's own place reached,
+    level 3 on the capital's king fallen and its own place reached, and either on its event seen. Built by the Engine
+    session the same day (engine 327d2575; WHY§1069): a latch of the regions the Tarnished has stood in, kept per
+    journey with the playthrough and taken back by a rollback; a `reached('<region>')` criterion; the floors in
+    `knowledge/floors.toml`; and KN12, which checks every unit of level 2 or 3 against its floor. Left: the Lore
+    session moves B18's five reported units to the rule, and KN12 becomes an error with that move. Later, the
+    Workshop may show the regions reached, and the catalogue's first-visit flags may stand beside the latch once
+    verified.
 
 ### S14.2 The roster's first batch
 

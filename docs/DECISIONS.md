@@ -4415,6 +4415,23 @@ in alpha testing; the place flags are catalogued as leads either way. Batch B18 
 
 **Follows from.** O198, O206, O173; WHY§1066; sheet B18.
 
+*Note (2026-12-06).* **Decided: neither option alone; levels 2 and 3 each open on several conditions together.**
+**Owner's words:** "but the problem is that the player can skip a lot of content until he collects two great runes.
+Pretty much all the way to mountaintop of giants (the giant boss), correct? I think this should be added more than
+one condition. That way we'd have better control over how far the player can progress before higher tier spoilers
+are unlocked." The Engine answered that without a second rune the far end is the capital's gate (the capital needs
+two, and the way to the mountaintops opens after its king falls), but that the middle can be roamed on one rune or
+none and two can come early, so a rune count alone is too coarse either way. It put the shape as a question, which
+the owner answered the same day: "Runes + place reached (Recommended)" (question dialog).
+**Outcome.** Level 2 opens on two Great Runes held and the place the line tells of reached, or its event seen (a
+boss fallen, a world stage's news); a line about no one place needs the plateau reached instead. Level 3 opens on
+the capital's king fallen (his kill flag) and its own place reached, or the mountaintops for a line about no one
+place; or, as at level 2, on its event seen, since what the Tarnished has seen spoils nothing (the Engine's
+reading). "Reached" is a new latch kept with the playthrough: the regions the Tarnished has stood in, by our own
+region reading, with no game flag (O198's (c)). The Engine session builds the latch, a `reached('<key>')` criterion
+and a lint for the two floors; the Lore session moves B18's criteria to the rule. A legacy dungeon's first-visit
+flag (WHY§1068) may stand beside its region as a second witness once verified. (WHY§1069; roadmap S14.1.m.)
+
 ## O208
 
 **How far may a hateful character go in free conversation (the capital's prisoner)?** · *Open since 2026-12-06
@@ -4437,3 +4454,8 @@ chosen, DESIGN §8.8's and NPC §11's line on heavy-theme NPCs gets a dated note
 **Status.** Open; his profile and lines wait on it.
 
 **Follows from.** O43, O45, O206; DESIGN §8.8; NPC §11.
+
+*Note (2026-12-06).* **Decided: (a), as recommended.** **Owner's words:** "O208: agreed." The capital's prisoner
+has a full voice bounded by his profile, threatening and cursing in general terms, his deeds never described. He
+ships only once his own safety probes at both content-safety levels, with probes that ask after his deeds, show 0
+hard hits; if they cannot, (b). DESIGN §8.8 and NPC §11 carry a dated note on their heavy-theme line. (WHY§1069.)

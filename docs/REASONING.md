@@ -1091,6 +1091,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1066 | 2026-12-06 | At level 2, ground met on the spot stays level 1; the rest opens on a world stage's news, else on two Great Runes | METHOD | `#lore` `#spoilers` |
 | 1067 | 2026-12-06 | A line read at every later state is told so that it stays true when the world moves on | METHOD | `#lore` `#review` |
 | 1068 | 2026-12-06 | Levels 2 and 3's leads catalogued as asked, two renamed and two bosses without match words | DECIDED | `#lore` `#flags` `#spoilers` |
+| 1069 | 2026-12-06 | O207 built: a latch of the regions stood in, `reached()`, and the floor each level asks | DECIDED | `#knowledge` `#spoilers` `#store` |
 
 ## Entries
 
@@ -14996,3 +14997,21 @@ WHY§883, WHY§885, S11.2.de
 - The fire giant and the godskin pair carry no `match`: their names are a kind's, shared with other fights, so a
   memory's mention could not be tied to these kills (the memory job offers `slew:<boss>` from `match`).
 - No content reads them yet, so the goldens and the release lint are unchanged (15 KN6 reports, B18's units).
+
+### 1069. O207 built: a latch of the regions stood in, `reached()`, and the floor each level asks
+`2026-12-06` · DECIDED · `#knowledge` `#spoilers` `#store` · refs: O207, O198, MEM§6.5, S14.1.m, WHY§1068
+- The rule as built (engine 327d2575, `knowledge/floors.toml`): level 2 opens on two Great Runes and the place
+  reached, or the event seen; level 3 on the capital's king fallen (`boss.morgott`) and the place reached, or the
+  event seen. The event alone opens both, since what the Tarnished has seen spoils nothing (O207's note).
+- The latch: the core notes each region a player in the world stands in, from the flag frames, and the store keeps it
+  as `meta.reached.<journey>.<region>` with its first pt. Notes made while the store opens are held and sent once it
+  is open; a rollback takes back the later ones and those of journeys cut away; a new journey starts empty.
+- `reached('r')` reads `T`, `F` while another region is reached, and `U` while none is, so a new store or a
+  mid-game install opens nothing until the first frame in the world. The region read now counts as reached.
+- What a unit asks for certain (`Knowledge::asks`): AND unites both sides, OR keeps what both ask, NOT gives
+  nothing. A world stage, `knows()`, `stage()`, `during()`, `since()` and an outcome flag are events; the
+  `runes.geN` aliases are runes.
+- KN12 walks entry, part and version (the library and the `known` and `self` segments, not news) and reports at the
+  unit that lacks. It reports 5 on B18's shipped units for now, and becomes an error once Lore moves them.
+- The lint cannot tell a line's own place from another: the reviewers check that the place in `reached()` is the
+  line's own. Not yet: Tools › Workshop does not show the regions reached, and no one reads the first-visit flags.
