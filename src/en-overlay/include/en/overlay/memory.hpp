@@ -63,6 +63,11 @@ inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
 inline constexpr std::string_view kJourneyGraphPartFamily = "journey.graph_part";
+// The Journey's step family (WHY§1126), private: a step's details, fetched when it is opened. "<journey>.p.<persona>"
+// is a person's card; "<journey>.e.<id>" a step named by its first moment: its card, and for talks the talks, the
+// transcripts of the newest kStepTalks, and the memories the NPC kept from any of them.
+inline constexpr std::string_view kJourneyStepFamily = "journey.step";
+inline constexpr std::size_t kStepTalks = 10;
 // GraceUI's limits (D361 as amended, D364): a body as JSON, the parts a topic names, the nodes across them all.
 inline constexpr std::size_t kGraphBytes = 256 * 1024;
 inline constexpr std::size_t kGraphParts = 64;
@@ -78,6 +83,7 @@ struct KeepsakeFacts {
   std::string about;     // our label: "you", "themselves", "the world", or another NPC's name as the game shows it
   bool kept = false;     // the protected one (MEM §2.3)
   std::uint64_t pt = 0;  // play time
+  std::vector<std::uint64_t> convs;  // the conversations whose lines it cites (MEM §2.3's refs), each once
   bool operator==(const KeepsakeFacts&) const = default;
 };
 
@@ -143,12 +149,14 @@ struct MomentFacts {
   std::int64_t foe = 0;             // Beside: the foe's bar, by the game's name id; 0 for none
   std::vector<std::int64_t> bars;   // Felled: its bars' name ids
   bool by_player = false;           // Fell
+  std::uint64_t conv = 0;           // Talk: its conversation's id, 0 when the event names none
   bool operator==(const MomentFacts&) const = default;
 };
 // A stored event's moment, from its kind, subject, payload and `seen` alone (never its text); none for anything else,
 // and none for a death or a foe felled the Tarnished did not perceive (SP7).
 [[nodiscard]] std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::string_view kind,
-                                                   std::string_view subject, std::string_view payload, bool seen);
+                                                   std::string_view subject, std::string_view payload, bool seen,
+                                                   std::uint64_t conv = 0);
 
 struct JourneyFacts {
   std::uint16_t journey = 1;
@@ -196,8 +204,9 @@ class MemoryPages {
   [[nodiscard]] static std::optional<std::pair<std::uint16_t, std::string>> member_key(std::string_view key);
   // One of the two forget commands: its error code and words, or "" with the request queued.
   std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts);
-  // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once; and a watched
-  // `journey.graph/<journey>`, once while the file stays open (the DLL then reads it again at each refresh).
+  // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once, as are the transcripts an
+  // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>`, once while the file stays
+  // open (the DLL then reads it again at each refresh).
   void want(const std::set<std::string>& watched, const MemoryFacts* facts);
   [[nodiscard]] std::vector<MemoryRequest> take_requests();
 

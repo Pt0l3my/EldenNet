@@ -8,6 +8,7 @@
 // file is open; only while it is open (never during the rollback choice). Chat and the memory job's words reach the
 // facts for the pages that show them alone: nothing here logs them (PV4); a log line is a count.
 #include <algorithm>
+#include <charconv>
 #include <map>
 #include <optional>
 #include <set>
@@ -79,6 +80,36 @@ std::string name_of(const en::core::Core& core, const std::string& persona) {
   return "Someone you know";
 }
 
+// The conversations a keepsake's refs cite (MEM §2.3), each once, in the order cited: "c:<id>" names one, and an
+// "e:<id>" talk line names its own, as the store read it for the card. Any other ref names none.
+std::vector<std::uint64_t> cited_conversations(const std::vector<std::string>& refs,
+                                               const std::vector<std::pair<en::proto::EventId, en::proto::RowId>>& cites) {
+  std::vector<std::uint64_t> out;
+  const auto id_of = [](std::string_view r) -> std::optional<std::int64_t> {
+    std::int64_t v = 0;
+    const auto [p, ec] = std::from_chars(r.data() + 2, r.data() + r.size(), v);
+    if (ec != std::errc() || p != r.data() + r.size() || v <= 0) return std::nullopt;
+    return v;
+  };
+  for (const std::string& r : refs) {
+    if (r.size() < 3 || r[1] != ':') continue;
+    const std::optional<std::int64_t> n = id_of(r);
+    if (!n) continue;
+    std::optional<std::int64_t> conv;
+    if (r[0] == 'c') {
+      conv = *n;
+    } else if (r[0] == 'e') {
+      const auto it = std::lower_bound(cites.begin(), cites.end(), std::pair<en::proto::EventId, en::proto::RowId>{*n, 0},
+                                       [](const auto& a, const auto& b) { return a.first < b.first; });
+      if (it != cites.end() && it->first == *n) conv = it->second;
+    }
+    if (conv && std::find(out.begin(), out.end(), static_cast<std::uint64_t>(*conv)) == out.end()) {
+      out.push_back(static_cast<std::uint64_t>(*conv));
+    }
+  }
+  return out;
+}
+
 std::optional<std::uint64_t> number(const std::vector<en::proto::FactRow>& facts, std::string_view key) {
   for (const en::proto::FactRow& f : facts) {
     if (f.key != key) continue;
@@ -129,6 +160,7 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
                                            : name_of(core, k.about);
         out.kept = kept && *kept == i;
         out.pt = static_cast<std::uint64_t>(std::max<std::int64_t>(0, k.since_pt));
+        out.convs = cited_conversations(k.refs, c.cites);
         m.keepsakes.push_back(std::move(out));
       }
     }
@@ -271,7 +303,8 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
         it->second.moments.clear();
         for (const en::proto::StoredEvent& e : rows->moments) {
           if (auto mo = ov::moment_of(static_cast<std::uint64_t>(e.id), static_cast<std::uint64_t>(e.t_play_ms),
-                                      e.kind, e.subject, e.payload, e.seen)) {
+                                      e.kind, e.subject, e.payload, e.seen,
+                                      static_cast<std::uint64_t>(e.conv_id.value_or(0)))) {
             it->second.moments.push_back(std::move(*mo));
           }
         }

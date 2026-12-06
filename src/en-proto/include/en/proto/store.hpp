@@ -452,6 +452,9 @@ struct MemoryCard {
   std::string persona;
   std::vector<FactRow> facts;
   std::optional<JournalVersion> journal;  // the newest version
+  // The talk lines its keepsakes cite ("e:<id>", MEM §2.3) that belong to a conversation: (event id, conversation id),
+  // by event id. The Journey's steps open a talk with the memories kept from it (PAGES §4.6.4, WHY§1126).
+  std::vector<std::pair<EventId, RowId>> cites;
   std::uint32_t queued = 0, running = 0;  // its memory work: jobs waiting (queued, deferred, parked) and running
   std::optional<JobState> last;           // its newest job's state
   bool fell = false;  // a stored PersonaDied of theirs in the journey that the Tarnished perceived (`seen`; SP7)
