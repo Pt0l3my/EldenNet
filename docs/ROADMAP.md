@@ -3712,7 +3712,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     lead with no id yet stays inert.
 - m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
   - needs: l
-  - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070
+  - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070, WHY§1075
   - gives: the owner's ruling of 2026-12-06 (O207): level 2 opens on two Great Runes and the line's own place reached,
     level 3 on the capital's king fallen and its own place reached, and either on its event seen. Built by the Engine
     session the same day (engine 327d2575; WHY§1069): a latch of the regions the Tarnished has stood in, kept per
@@ -3725,6 +3725,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     part of the game. The gates' machinery is built (engine 38224ced; WHY§1070): a `[[gate]]` per region in
     `knowledge/floors.toml`, asked by `reached()`, and KN12 reports a region with no gate yet. Left: the Lore session
     researches each region's gate, with the aliases it needs.
+    Lore's move landed the same day (feat/lore 9bc056d, merged at engine 7112be3d; WHY§1075): B18 to B20's fifteen
+    units on the rule, the fixture states with the regions stood in, and KN12's chain check an error. Left: the
+    gates of the six regions those units name (sixteen reports), until which each opens on the latch alone.
 - n O209: the game reads every researched flag id, verified in game or not [done]
   - needs: l
   - refs: O209, O206, O173, MEM§6.3, MEM§7.4, WHY§1071

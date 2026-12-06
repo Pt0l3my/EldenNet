@@ -150,6 +150,12 @@ index.
   never by rewriting it, and ids are never renumbered.
 - At the start of a session, and after a switch of model, read the newest handover-YYYY-MM-DD/HANDOVER.md first, then
   the index of the reasoning log, [docs/REASONING.md](docs/REASONING.md) (`wp show WHY§n` opens an entry).
+- Peer sessions keep each other current (owner, 2026-12-06: "You need better communication"; WHY§1076). Read the
+  inbox before every message to a peer, every report to the owner and every long check, and again when one ends.
+  Acknowledge each message on reading it, with what you will do and when. When a peer's question goes to the owner,
+  tell the peer at once, and relay the answer in a message of its own. Claim a shared file before editing it, and
+  release it with a pushed commit. Number every message, and name the last one read from the other side and both
+  branch heads.
 - Keep that log as you work, for EldenNet, GraceUI and DataPiler alike: an entry of a few lines for each finding,
   conclusion, rejected path or workaround that DECISIONS.md and the roadmap don't hold, with its date, label (FACT,
   LIKELY, SPECULATION, METHOD, DECIDED), tags and references, added to the index in the same commit. Append only:
