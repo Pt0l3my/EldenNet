@@ -894,8 +894,8 @@ a batch's captures share a stretch of play.
   - needs: b
   - gives: bound, evaluated and shipped batch by batch: the first in v0.5 (S14.2), the rest of
     the base game in v0.6 (S15.1.d), all of it verified by v1.0 (S16.1.c).
-    Under way since 2026-12-04: twenty-three drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
-    P5, unbound until S6 reads their ids (S14.1.b).
+    Under way since 2026-12-04: thirty-one drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
+    P9, unbound until S6 reads their ids (S14.1.b).
 
 ## S10 v0.1 Eyes
 
@@ -3305,8 +3305,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (a primer of six research notes) and B2 (the grassland's first entries).
     The knowledge base is S14.1.e to j's (audit of 2026-12-05): proposal 0006's steps 1 and 2 done, 0008 done, 0009 and
     0010 under way. Left here: the verified flag catalogue (with d) and the full lexicon.
-- b Five more personas (twenty-three drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
-  - refs: O10, O30, MEM§12, O196, O203, WHY§1044, WHY§1046
+- b Five more personas (thirty-one drafted by 2026-12-06), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
+  - refs: O10, O30, MEM§12, O196, O203, WHY§1044, WHY§1046, WHY§1052, WHY§1053
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
     of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
@@ -3349,13 +3349,19 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The eight were drafted the same day from Lore's notes with P7's tables and sent to Lore for the field-by-field
     reading; they land when its sheet names them, as KN10 refuses a pending review. Drafting found four shipped base
     stages with `where` in the third person, which block 7 reads as "You are ...": fixed (c56a01f8, WHY§1046).
+    Read field by field on Lore's P9 sheet the same day: four pass as written, four take one rewording each (the
+    smith's second deflection must fit any question; three beckons asked a first stage's favour). The smith's table
+    loses its race row and opens his tie to the trolls from inside (sheet I1's addition, WHY§1053). Landed with the
+    tag words `carian` and `academy` and eight unbound index rows (d3286a77; WHY§1052): thirty-three NPC files,
+    each naming a review sheet, and the release lint reports nothing.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
     segments per stage drafted at spoiler 0 and 1, to land in the same change as the stages. S6 is asked for two
     flags no label holds: Patches's chest opened and his kick given. The first five's base stages already carry NPC
-    §3.6's ids, so each track only adds stages (01205be; WHY§976).
+    §3.6's ids, so each track only adds stages (01205be; WHY§976). In several of the eight drafted on 2026-12-06 the
+    seeks, subjects and stirs of the first meeting move to their stage's road when the tracks come (WHY§1052).
 - d All of spike S6, in game
   - refs: O173, WHY§905
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

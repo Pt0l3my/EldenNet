@@ -1074,6 +1074,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1049 | 2026-12-05 | A stand-in for a library line takes that line's subjects | FACT | #lore #knowledge #0010 |
 | 1050 | 2026-12-06 | Block 7 keeps three or four of the pick's lines where much is touched: its cap binds, not the count | FACT | #lore #knowledge #0010 #prompt |
 | 1051 | 2026-12-06 | The pilot read field by field (sheet P8): three wordings for details no note holds | DECIDED | #lore #personas |
+| 1052 | 2026-12-06 | The next eight read field by field (sheet P9): four pass, four reworded; a deflection fits any question | DECIDED | #lore #personas |
+| 1053 | 2026-12-06 | The trolls told from inside (sheet I1): a race row in `[belongs]` only where the race tag is empty | FACT | #lore #knowledge #0009 |
 
 ## Entries
 
@@ -14795,3 +14797,28 @@ WHY§883, WHY§885, S11.2.de
   twenty-five shipped profiles name a review sheet.
 - For S14.1.c, nothing now: his second stage's gist says he passed on what is said of the swordsman in the woods,
   and his knowledge holds only the howling; Lore gives him the line behind it, by a tie, when S6 opens that stage.
+
+### 1052. The next eight read field by field (sheet P9): four pass, four reworded; a deflection fits any question
+`2026-12-06` · DECIDED · `#lore` `#personas` · refs: S14.1.b, O193, O194, O203, WHY§974, WHY§1044, engine d3286a77
+- Lore's draft: every field of the eight persona files (the lake's six and the rot country's two) read by P3's three
+  questions and P4's rule for seed lines. Thops, Miriel, Boggart and Millicent pass as written. Four lines change:
+  the smith's second deflection (a deflection is shown as it stands whatever was asked, so it must fit any question,
+  and his pointed at whom he serves), and three beckons of Hyetta, Rya and Gowry that asked a favour (a seed line is
+  shown at every stage, and the ask is the first stage's). No field holds a hidden loyalty or deed or a held-back
+  name; Lore's O193 values stand; the smith stays "the smith" until S6 (O196). O203 leaves two tables as P7 has them.
+- Applied in d3286a77: each file names sheet P9; the persona index gains eight unbound rows (talk codes as metadata
+  only, no NpcParam row until S1 and S6); the type catalogue's faction words gain `carian` and `academy`. All
+  thirty-three shipped profiles name a review sheet. The unlock golden gains the eight's files and changes no other
+  line; the prompt goldens do not move, since no pilot or fixture is among the eight.
+- For S14.1.c, nothing now: in several of the eight the `seeks`, and the subjects and stirs that name the same thing
+  (the key, the fruit, the necklace, the needle), are true of the first meeting only; with one stage each that is
+  every stage there is. When the tracks come they move to the stage's road, and the base keeps what holds throughout.
+
+### 1053. The trolls told from inside (sheet I1): a race row in `[belongs]` only where the race tag is empty
+`2026-12-06` · FACT · `#lore` `#knowledge` `#0009` · refs: proposal 0009, S14.1.b, WHY§1044, engine 763f3659, d3286a77
+- Lore's draft: the three texts of the trolls' entry gain their `inside` forms, the same facts and levels in the second
+  person, with no name. With them the smith's tie to his people opens (`when = ["true"]`, `inside = true`), and his
+  `[[belongs.also]]` race row goes: the deriver reads the persona's race tag, and P7's trial needed the row only
+  because a stand-in has no tags. Hewg keeps his row until S1 gives him his tag.
+- In the unlock golden the smith holds the three lines from inside: two at every fixture state, the third at every
+  state with a Great Rune held, as for anyone. Lore's count by `explain` rises from 159 to 162 units.
