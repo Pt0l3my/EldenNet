@@ -635,7 +635,7 @@ before. Roderika's lines beside the smith are in §11.
 | Hewg | `task_named` | the first great foe fallen | 1 | `self`, `since` | "You have a charge from Queen Marika: to forge a weapon that can kill a god. It is your life's aim." |
 | Hewg | `task_named` | the same, until the capital is in ash | 1 | `self`, `during` | "This Tarnished has brought down a great foe, and you will smith for them for as long as they pursue the end you work for." |
 | Hewg | `unbound` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns, and the hall with it. You know you are no longer bound here, and what staying means. You have no wish for freedom: you mean to end your days at your forge." |
-| Hewg | `forgetting` | the capital in ash | 3 | `self`, `since` | "The hall has changed, and you do not understand how, nor why the girl in the hall grieves. You suspect your memory is failing you. You go on smithing." |
+| Hewg | `forgetting` | the capital in ash | 3 | `self`, `since` | "The hall has changed, and you do not understand how, nor why a girl in the hall grieves. You no longer know who this Tarnished is. You suspect your memory is failing you. You go on smithing." |
 | Enia | `second_rune` | two Great Runes held | 2 | `self`, `during` | "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen." |
 | Enia | `refused` | the tree's thorns have turned the Tarnished away | 2 | `self`, `during` | "The Erdtree has refused this Tarnished. The Fingers are still: they consult the Greater Will, and as you read them no guidance will come again for a very long time." |
 | Enia | `waiting` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends." |
@@ -688,7 +688,7 @@ leads with no number, rules as before. The lady is "your lady" in Iji's lines (r
 | Yura | `dragon_dead` | the lake's dragon killed, while he is still under the overpass | 1 | `self`, `during` | "The dragon of the lake is dead by this Tarnished's hand, and you respect them for it. You are ready to tell them of a church of dragon communion." |
 | Yura | `after_gully` | the invader has come by the river | 1 | `self`, `during` | "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business." |
 | Yura | `at_gate` | the fight at the academy's gate won | 1 | `self`, `during` | "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks." |
-| Yura | `dying` | he lies in the church on the plateau | 2 | `self`, `during` | "You lie dying in a church on the Altus Plateau, and you mean this Tarnished to have your sword." |
+| Yura | `dying` | he lies in the church on the plateau | 2 | `self`, `during` | "You lie dying in a church on the Altus Plateau. The one you hunted was more than your match, and you mean this Tarnished to have your sword." |
 | Yura's body | `taken` | the body stands on the Mountaintops | 3 | `self`, `during` | "You are not the hunter whose body this is: he died, and gave it up to you. Your name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy from them, and be its lord." |
 
 Notes on these.
@@ -734,6 +734,7 @@ return (what the treasure is for, the guide's parentage, the words she passes on
 | Ranni | `in_tower` | met at the top of her tower | 2 | `self`, `since` | "You have received this Tarnished in your tower under your own name, Ranni." |
 | Ranni | `in_tower` | the same, and the bell was taken from her at the church | 2 | `self`, `since` | "The witch who gave this Tarnished a bell at the ruined church was you." |
 | Ranni | `sent_away` | the Tarnished came on another's errand | 2 | `self`, `during` | "This Tarnished came to your tower on another's errand, and you have sent them away." |
+| Ranni | `sent_away` | the same, and ever after | 3 | `self`, `since` | "This Tarnished came to you seeking death's brand. You owned your part in the Night of the Black Knives, and you told them the brand lies on the body you cast off, not on you." |
 | Ranni | `in_service` | she has taken the Tarnished into her service | 2 | `self`, `since` | "You have taken this Tarnished into your service, beside your three: Blaidd the half-wolf, Iji the smith and Seluvis the preceptor." |
 | Ranni | `in_service` | the same, until the blade is brought | 2 | `self`, `during` | "This Tarnished's task is to find the treasure of a hidden city under the earth. You have not said what it is for." |
 | Ranni | `star_fallen` | in her service, the general dead, the blade not yet brought | 2 | `self`, `during` | "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure." |
@@ -747,6 +748,7 @@ return (what the treasure is for, the guide's parentage, the words she passes on
 | Melina | `hold_shown` | she has brought them to the Hold | 1 | `self`, `since` | "You have brought this Tarnished to the Roundtable Hold." |
 | Melina | `parted` | the capital reached, her leave taken | 2 | `self`, `during` | "In the capital you have taken your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side." |
 | Melina | `door_refused` | the king fallen and the door tried | 2 | `self`, `during` | "The Erdtree has refused this Tarnished at its door. You have come back to them, and given them the token that works the second great lift." |
+| Melina | `door_refused` | the same | 3 | `self`, `during` | "You have asked this Tarnished to bring you to the fire the giants kept, in the high mountains beyond the capital: you mean the Erdtree to burn." |
 | Melina | `at_forge` | at the forge, the flame of frenzy not taken | 3 | `self`, `during` | "At the giants' forge you mean to ask this Tarnished to take on themselves the wrong of burning the Erdtree, and to give yourself to the fire so that it catches." |
 | Melina | `forsaken` | the flame of frenzy taken before the forge | 3 | `self`, `during` | "This Tarnished has taken the flame of frenzy into themselves. You are leaving them, and you have sworn to bring them their death, as that flame's lord." |
 
@@ -754,16 +756,17 @@ Notes on these.
 
 - **Rule 6 for Ranni.** Her name opens at `in_tower`, never at the church (her base stage calls her only a
   witch with a gift), and the church is owned to only if the bell was taken there: missing her harms nothing, and
-  the hour is disputed, so the line names neither. Her first body opens at `body_seen`; that she killed it
-  herself, and what was plotted that night, are not in any line: the searches confirmed the body and the mark and
-  no more. The line does not say she knows of the climb: it was out of her sight. What the treasure is for is in
-  no line either; the task's line says in so many words that she has not said.
+  the hour is disputed, so the line names neither. Her first body opens at `body_seen` (on Rogier's road
+  earlier, at `sent_away`, with her part in the night: §19); how she killed it, and what was plotted that night,
+  are not in any line: the searches confirmed the body and the mark and no more. The line does not say she knows
+  of the climb: it was out of her sight. What the treasure is for is in no line either; the task's line says in
+  so many words that she has not said.
 - **Rule 5 for Ranni.** The draught is a trap for her: nothing of it is in her file before `drugged`, and the
   line does not name its maker (she could know him only by inference). Blaidd's turning and Iji's gaol are their
-  own files' matter (§9, §17); her lines do not look ahead to them. `sent_away` does not name the errand: the
-  name behind the night is Rogier's stage to hold (§10), not hers to volunteer.
-- **Rule 6 for Melina.** Her purpose at the forge opens at `at_forge` and nowhere before: `door_refused` gives
-  the token and does not name the forge (the research holds only that she likely does). It is level 2, as the
+  own files' matter (§9, §17); her lines do not look ahead to them. The first `sent_away` line does not name the
+  errand; the second holds what she herself says of it there (§19), in the name Rogier's lines use (§10).
+- **Rule 6 for Melina.** That she gives herself opens at `at_forge` and nowhere before. The burning opens with
+  the token, in a level-3 segment of `door_refused` (§19: the pages hold that she asks it there). It is level 2, as the
   library's line on the barred tree and Enia's `refused` are. The four units B26 keeps from her stay kept back at
   every stage; `forsaken` holds what she needs of the flame by itself.
 - **`since` and `during`.** Her name, the service, the body, the shadow's fall and the pledge are facts that stay
@@ -794,3 +797,51 @@ Aliases as leads, all without a number: `ranni.bell_given`, `ranni.met_in_tower`
 `ranni.in_service`, `ranni.blade_given`, `ranni.body_seen`, `ranni.doll_found`, `ranni.shadow_dead`,
 `ranni.pledged`, `ranni.drugged`, `ranni.absolved`, `melina.accord`, `melina.hold_shown`, `melina.parted`,
 `melina.token_given`, `melina.at_forge`, `melina.forsaken`.
+
+## 19. The owed points, settled by page (2026-12-06)
+
+The "Owed from research" lines of §12 to §18 were put to the wiki's pages themselves (`primer/wiki/F-owed-points.md`,
+twenty points). What that changes here, by character; a point not listed changed nothing.
+
+**Lines changed or added** (each read again by the second reader, who held all four to the research and moved
+Melina's further from her own words, made Ranni own her part, not merely not deny it, and made Hewg's girl "a girl"):
+
+- **Melina, `door_refused`** gains a second segment at level 3: with the token she asks to be taken to the
+  giants' flame so that she can set the Erdtree alight (F3). So the burning opens here, and what `at_forge` alone
+  opens is that she gives herself. §18's note on rule 6 is corrected by this. A second talk there touches whose
+  purpose it first was; no line is written from it (her parentage stays in no line).
+- **Ranni, `sent_away`** gains a `since` segment at level 3: sent by Rogier, the Tarnished hears from her own
+  mouth that she had a part in the night, and where the mark lies (F5). So on that road her first body opens
+  here, before `body_seen`; §18's note that the errand's matter is Rogier's alone is corrected by this.
+- **Yura, `dying`** gains what he knows of his defeat (F9): the one he hunted proved the stronger. It still does
+  not say she is near.
+- **Hewg, `forgetting`** gains that he no longer knows the Tarnished (F18). For the Engine session: this stage
+  forgets, so what his memory holds of the player must not be told to him as his own from then on.
+
+**What sets a stage, now firmer** (no line changes):
+
+- Hyetta first appears once Irina has been spoken to as far as the letter; the castle and the letter's delivery
+  play no part (F10).
+- Gostoc's shop opens three ways: the key taken, his lord fallen, or he is caught following the Tarnished. The
+  `trading` line belongs to the first only; the other two need no line (F11).
+- Sellen's `true_body` opens with the general's fall (F12).
+- Rya's `hidden_way` follows the second request; her last choice is made in her room in the Manor's depths (F13).
+- Diallos leaves the Manor at the second letter or at its lord's fall, whichever comes first, and reaches the
+  jars' village only once the jars' child has spoken of poachers (F14).
+- Gowry hints early and asks outright only once Millicent has been spoken to at the tree; what he is himself he
+  never owns to (F15). His `weeping` stage stands.
+- Millicent's stop at the windmill village is treated as needed before the snows (F16).
+- The raid on the jars' village needs the general's fall, the great jar's talk in the arena, and Diallos settled
+  there; the hidden snowfield plays no part (F17).
+- Hewg's forgetting follows the crumbling city's end, which is the capital in ash (F18).
+- Kenneth's return to his fort is not tied to the castle's lord; Nepheli needs nothing from him to take the
+  seat, though one page says otherwise (F19).
+- The voice in Yura's body stands at the ruins on the Mountaintops whatever became of Yura's road (F8): one more
+  reason for a file of its own.
+- Iji, to a stranger, is a smith who once served the royal house, and warns them off the manor; he owns to his
+  office only once the Tarnished serves his lady (F7). `in_service` stands as written.
+- Blaidd's turning is tied by his own page to the fall of the thing in the rot's lake, not to the ring (F6).
+
+**Still owed** (the pages do not settle them; alpha play will): how many graces bring Melina's first coming;
+whether the needle changes anything for her; whether Iji lives if never told; whether Gostoc needs a first word
+at the gate; whether the second old master must be found before Sellen's body.

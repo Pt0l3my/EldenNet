@@ -26,6 +26,7 @@ turns on it; the library itself still names no item.
 | [C-academy-manor-north-hold.md](C-academy-manor-north-hold.md) | The academy's people, the burnt mountain's manor, the rot country and the north, the Roundtable: 17 characters |
 | [D-lore-and-world.md](D-lore-and-world.md) | The lore and the world: the demigods' fates, the Night, the Shattering, the outer powers, the main story's steps, the middle and late regions |
 | [E-leftovers.md](E-leftovers.md) | The searches the first run could not make: the peoples told late, and seventeen single points |
+| [F-owed-points.md](F-owed-points.md) | Twenty single points the stage lines left owed, read from the pages themselves (see "Later still") |
 
 Each character has: where first met, the steps in order with what each needs and what is changed after it, the
 ends, what fails or locks out, the main-story events that move the road, its ties, what the character says openly
@@ -50,3 +51,12 @@ A second message from the owner the same day allowed a further run: sixty search
 and lists what still stayed unsure. Its corrections are carried into `../questlines.md` (eight characters) and
 `../peoples.md` (a second "Wiki check" section). The most important: which class cuts an Omen child's horns is
 not settled, and no class word is written until the game shows it.
+
+## Later still (2026-12-06): the owed points, read by page
+
+The wiki's host is now on this environment's allowed list, so `F-owed-points.md` was read from the pages
+themselves, not through a search: one small script fetches a page and prints only the sentences that hold the
+words asked for, about forty reads in all. It cuts the readers' comments off, so every claim in F is from a
+page's own text. Fifteen of its twenty points are settled, three in part, and two not at all (the rule of the
+guide's first coming, and what the needle changes for her). What it changes in the stage lines is in
+`../../tracks.md` §19.
