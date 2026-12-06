@@ -292,8 +292,15 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
@@ -352,8 +359,17 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -421,8 +437,17 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -490,8 +515,17 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -557,8 +591,17 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
@@ -621,8 +664,17 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -692,8 +744,17 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
@@ -762,8 +823,17 @@ known topic fact s0 text lore.peoples.jars.living_jars#warriors
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut

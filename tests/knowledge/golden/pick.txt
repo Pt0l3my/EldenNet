@@ -33,6 +33,7 @@ always  fact    trade
 =4      fact    lore.places.limgrave.castle
 =4      rumour  lore.places.limgrave.castle#lord
 =4      rumour  lore.places.limgrave.castle#warden
+=3      rumour  lore.figures.golden_lineage.godrick#grafting
 =3      rumour  lore.figures.golden_lineage.godrick#lord
 =3      rumour  lore.places.stormveil.within
 =3      rumour  lore.places.stormveil.within#gate
@@ -41,7 +42,7 @@ always  fact    trade
 always  fact    trade
 =6      rumour  lore.figures.redmane.radahn#fate
 =6      rumour  lore.figures.redmane.radahn#general
-=5      rumour  lore.places.caelid.redmane_castle
+=6      rumour  lore.figures.redmane.radahn#horse
 
 == rogier_in_the_hold: rogier at after_godrick
 =9      fact    lore.places.roundtable.hold

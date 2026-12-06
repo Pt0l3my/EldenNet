@@ -57,6 +57,26 @@ review  = "B10-the-queens-house"
     spoiler = 1
     text    = "Godrick, the demigod who was lord of Stormveil Castle, is dead."
 
+  # B19: where he stood in the queen's line, as those who weigh such things tell it; told as past, so that it holds
+  # after his fall. Waits until the journey is under way.
+  [[entry.part]]
+  id      = "blood"
+  audience = ["kind:learned", "kind:noble", "kind:guided~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["godrick's blood", "golden lineage", "least of the demigods"]
+  lexicon = ["Marika"]
+  text    = "Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods."
+
+  # B19: what he did to make himself strong, known in his own castle and hearsay beyond it; told as past.
+  [[entry.part]]
+  id      = "grafting"
+  audience = ["home:stormveil", "home:stormhill~rumour", "kind:soldier~rumour", "kind:learned~rumour", "kind:guided~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["grafting", "grafted", "limbs of others"]
+  text    = "Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong."
+
 # Tells where the Tarnished come from by name, so it waits until the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.figures.golden_lineage.godfrey"
@@ -86,3 +106,59 @@ content = "base"
 drafted = "assisted"
 review  = "B10-the-queens-house"
 text    = "Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives."
+
+  # B19: how he died, as those who know the dead hold it and the learned have heard, once the journey is well on.
+  # Level 2: where his body lies, what it became and what spreads from it are level 3 and are not here.
+  [[entry.part]]
+  id      = "soul"
+  audience = ["kind:death_wise", "kind:learned~rumour"]
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["godwyn's body", "only his soul", "body lived on"]
+  text    = "Only Godwyn's soul died on the night he was killed; his body lived on, and was buried."
+
+  # B19: his part in the war with the dragons, the capital's own history, once the journey is well on. Level 2. The
+  # dragon's name is not here.
+  [[entry.part]]
+  id      = "dragons"
+  audience = ["kind:learned", "home:leyndell~rumour"]
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["godwyn and the dragons", "war with the dragons", "dragon cult"]
+  text    = "In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to honour dragons after it."
+
+# B19: the swordswoman of the battle in the east, by the name the battle's own entry gives (O196), so it waits as that
+# entry does: one Great Rune held. Worded without a tense of her own, so that it holds whatever becomes of her. Her
+# brother is not named. What she is to the rot beyond bearing it, where she lies now and what waking would mean are
+# level 3 and are not here.
+[[entry]]
+id      = "lore.figures.golden_lineage.malenia"
+audience = ["home:caelid", "kind:warrior~rumour", "kind:learned~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["malenia", "swordswoman", "blade of her brother"]
+see     = ["lore.history.shattering.caelid_battle", "lore.powers.rot.scarlet_rot"]
+src     = ["lore-note:figures.golden_lineage.malenia"]
+lexicon = ["Malenia", "Radahn"]
+content = "base"
+drafted = "assisted"
+review  = "B19-the-queens-children"
+text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid."
+
+  # Once the journey is well on. Level 2.
+  [[entry.part]]
+  id      = "born"
+  audience = ["kind:learned~rumour"]
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["malenia's rot", "born with the rot"]
+  text    = "Malenia was born with the scarlet rot in her."
+
+  # What became of her after the battle, as far as the land tells it; told as past. Level 2.
+  [[entry.part]]
+  id      = "carried"
+  audience = ["home:caelid~rumour", "kind:warrior~rumour", "kind:learned~rumour"]
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["after the battle", "carried away", "where malenia went"]
+  text    = "Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven."

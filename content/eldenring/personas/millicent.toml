@@ -89,6 +89,21 @@ to     = "lore.powers.rot.scarlet_rot#coming"
 when   = ["false"]
 inside = true
 
+[[belongs.tie]]                     # the one who brought it, by name: the same reveal, kept back (B19)
+to     = "lore.figures.golden_lineage.malenia"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.golden_lineage.malenia#born"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.golden_lineage.malenia#carried"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "in_the_church"
 when = "true"

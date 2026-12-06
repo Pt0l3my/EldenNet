@@ -30,3 +30,14 @@ review  = "B10-the-queens-house"
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
     text    = "Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall."
+
+  # B19: why she keeps to her library, as her own academy holds it and the lake country tells it. The champion is not
+  # named (the held-back names' rule). Told so that it holds after her fall.
+  [[entry.part]]
+  id      = "left"
+  audience = ["home:raya_lucaria", "home:liurnia~rumour", "kind:sorcery~rumour", "kind:learned~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["rennala's husband", "left her", "broken heart"]
+  lexicon = ["Marika"]
+  text    = "The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke of it."

@@ -226,12 +226,17 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B18, the middle of the journey: the first batch at levels 2 and 3, on the wiki check (owner, 2026-12-06).
     const bool b18 = e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.liurnia.three_sisters" ||
                      in(".volcano_manor.") || in(".powers.death.");
-    // The entries B18 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is a part.
+    // B19, the queen's children as the middle of the journey tells them: one new entry, and parts on older ones.
+    const bool b19 = e.id == "lore.figures.golden_lineage.malenia";
+    // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
+    // a part.
     const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
                       e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.leyndell.capital" ||
                       e.id == "lore.places.limgrave.east_woods" || e.id == "lore.places.liurnia.albinauric_village" ||
                       e.id == "lore.places.roundtable.hold" || e.id == "lore.places.volcano_manor.house" ||
-                      e.id == "lore.powers.erdtree.tree" || e.id == "lore.powers.fingers.two_fingers";
+                      e.id == "lore.powers.erdtree.tree" || e.id == "lore.powers.fingers.two_fingers" ||
+                      e.id == "lore.figures.golden_lineage.godwyn" || e.id == "lore.figures.golden_lineage.malenia" ||
+                      e.id == "lore.places.gelmir.mountain" || e.id == "lore.peoples.omens.horned";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
@@ -241,6 +246,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
                     e.id == "lore.peoples.giants.trolls";
     const char* sheet = i1    ? "I1-the-first-inside-texts"
+                        : b19 ? "B19-the-queens-children"
                         : b18 ? "B18-the-middle-of-the-journey"
                         : b17 ? "B17-the-rot-country-from-within"
                         : b16 ? "B16-the-lake-country-from-within"
@@ -278,7 +284,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
                    "lore.figures.carian.rennala", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
-                   "lore.figures.golden_lineage.godwyn", "lore.figures.redmane.radahn",
+                   "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
+                   "lore.figures.redmane.radahn",
                    "lore.history.age_of_the_tree.lake_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.clergy.fire_monks",
