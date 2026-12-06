@@ -353,7 +353,7 @@ is safe at that stage (O191).
 | Nepheli | `village` | she stands below the village | 1 | `self`, `during` | "You stand under the bridge to the albinaurics' village, in the south-west of Liurnia. The village above has been put to the sword, and it has shaken you." |
 | Nepheli | `heartsick` | the killer dead, she is back in the Hold | 2 | `self`, `during` | "You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at the albinaurics' village was done at your father's direction." |
 | Nepheli | `restored` | the old king's ashes given to her | 2 | `self`, `since` | "This Tarnished brought you the ashes of a king of the storm's hawks, and your courage came back with them. You have left the Hold to make your own way." |
-| Nepheli | `lord_of_castle` | she sits in the castle's throne room | 3 | `self`, `since` | "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord." |
+| Nepheli | `lord_of_castle` | she sits in the castle's throne room | 3 | `self`, `during` | "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord." |
 | Gideon | `first_rune` | the first Great Rune held | 1 | `self`, `since` | "This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the shardbearers you know of are to be found." |
 | Gideon | `ambush_excused` | his man's attack in the Hold is over | 2 | `self`, `since` | "Your man in the hall set on this Tarnished for the half of a secret token they carry. You put it down to his zeal, and you are ready to say where an albinauric woman hides, and what you know of the other half." |
 | Gideon | `daughter_cast_out` | Nepheli has told the Tarnished of it, in the lower hall | 2 | `self`, `since` | "The warrior you raised as a daughter has learnt that the albinaurics' village was put to the sword at your direction, and has lost her faith in you. You have told her she is no use to you while her feelings rule her." |
@@ -410,3 +410,63 @@ the killing, which the research hedges, and went stale once he was dead). Three 
 they went stale later (`capital_reached`, `found`, `snow`). Gideon's last line was reworded away from his own last
 speeches; the king's ashes are a hawk's; "medallion" became the library's "token". Roderika's later lines assume
 the smith lives: the wiki check treats neither as killable (`primer/wiki/E-leftovers.md`).
+
+## 12. The castle and the headland: Gostoc, Kenneth Haight, Irina, Edgar and Hyetta (drafted 2026-12-06)
+
+Five shipped personas first met in Limgrave, the storm castle and the Weeping Peninsula, from the wiki check
+(`primer/wiki/B-castle-headland-dead.md`). Stages are proposals, aliases leads with no number, rules as §1 and §9.
+A line says what the character is ready to do, never that it has already said it (§11's second reading).
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Gostoc | `trading` | the key taken from the dark room | 1 | `self`, `since` | "You shut this Tarnished in a dark room with one of the castle's knights, and laughed. They came out with the key, and you are ready to trade with them as if nothing had passed." |
+| Gostoc | `lord_dead` | the castle's lord fallen | 1 | `self`, `during` | "Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any love, and you need not hide it now." |
+| Gostoc | `new_court` | he stands in the throne room | 3 | `self`, `during` | "The storm castle has a new lord, and you serve in her hall. You still have things to sell." |
+| Kenneth | `fort_retaken` | told at his ruin that the knight is beaten | 1 | `self`, `during` | "The knight who held your fort is beaten, and you are in this Tarnished's debt. You would have them pledge you their service." |
+| Kenneth | `at_fort` | he is back on his fort | 1 | `self`, `during` | "You are back in your fort. You cannot make anyone a knight yet: Limgrave has no true lord for you to serve, and you mean to find one." |
+| Kenneth | `new_court` | he stands in the throne room | 3 | `self`, `during` | "You have found Limgrave the lord you were looking for, and you stand behind her seat in the storm castle." |
+| Irina | `letter_taken` | the letter taken | 0 | `self`, `during` | "This Tarnished is carrying your letter to your father at the castle, and you wait by the road for word of him." |
+| Edgar | `letter_read` | the letter given to him | 0 | `self`, `during` | "This Tarnished brought you your daughter's letter. You cannot go to her yet: your duty is to keep the castle's sword out of the hands of the misbegotten who have risen." |
+| Edgar | `released` | the castle's beast dead | 1 | `self`, `during` | "The great misbegotten that held the castle is dead and the castle's sword is out of the misbegotten's reach, by this Tarnished's doing. You count yourself in their debt, and free at last to go to your daughter." |
+| Edgar | `bereaved` | he stands by her body | 1 | `self`, `during` | "Your daughter is dead by the road where she waited for you. You have sworn to be revenged for her." |
+| Hyetta | `following` | the first fruit given | 1 | `self`, `during` | "This Tarnished gave you the fruit you asked for. It lets you see a far light, and you are following that light across the lake country; you need more of the fruit to go on." |
+| Hyetta | `told` | told what the fruit is | 1 | `self`, `since` | "This Tarnished has told you what the fruit is: human eyes. It sickened you. Then you took it as the reason you can follow the light, and as the price of becoming a maiden of the Fingers." |
+| Hyetta | `another_fruit` | she is at Bellum Church | 1 | `self`, `during` | "The light has brought you to Bellum Church. The fruit you need here is of another kind, and only this Tarnished can bring it." |
+| Hyetta | `at_the_door` | she waits beneath the capital | 3 | `self`, `during` | "You wait before a door far beneath the capital. Beyond it are the Three Fingers, whose flame you are to serve as maiden. Whoever goes in to them must first lay aside all they wear." |
+| Hyetta | `maiden` | the flame taken | 3 | `self`, `since` | "This Tarnished has taken the flame from the Three Fingers, and you are maiden to its bearer. You have one last thing to say to this Tarnished, and then your part is done." |
+
+Notes on these.
+
+- **Rule 5 for Gostoc.** The dark room is a trap: it is in his prompt only `since('trading')`, when it has been
+  sprung and survived. That he takes a share of the runes of those who die in the castle is a hidden deed of the
+  same kind and is in no stage line; his profile keeps it or leaves it, the Engine's reading. His contempt for
+  his lord opens at `lord_dead` and not before.
+- **Rule 6 for Hyetta.** Whom she is to serve opens once, at `at_the_door`. Before it her lines say only "a far
+  light" and "a maiden of the Fingers", which is all she knows. She does not know what the fruit is until the
+  Tarnished tells her; no earlier line of hers, and no library line she holds, may say it.
+- **The likeness between Irina and Hyetta** is in neither's lines: the wiki states it and treats what it means
+  as unproven.
+- **The new court.** Gostoc's and Kenneth's last lines name only the lord, who must be there; each leaves the
+  other out, since neither needs the other.
+- **Left without a line:** Irina dead; Edgar as the avenger met in Liurnia (hostile, and past talk); Kenneth
+  still at his fort if the lord's road fails (`at_fort` goes on serving); Gostoc's lurking at fixed spots (a
+  matter of where he stands, not of what he knows).
+- **Owed from research:** what sets Hyetta's first appearance (Irina dead, or only spoken to: pages differ),
+  and whether Gostoc's shop needs a word at the gate first. Neither changes a line above.
+- **The flame of frenzy's own powers** are the subject kept back from B21 for the character whose road they are:
+  Hyetta's. The library's lines on the Three Fingers and the flame are written as a batch of their own (B26) to
+  open at her last two stages, and for those who hold them by their own ties.
+- **Links by stage.** Edgar, `since('letter_read')`: the rising at the castle as fact (his file has it). Hyetta,
+  `since('at_the_door')`: B26's lines as fact, by their own criteria.
+
+Aliases as leads, all without a number: `gostoc.key_taken`, `gostoc.in_court`, `kenneth.fort_retaken`,
+`kenneth.at_fort`, `kenneth.in_court`, `irina.letter_taken`, `edgar.letter_read`, `edgar.released`,
+`edgar.at_body`, `hyetta.first_fruit`, `hyetta.told`, `hyetta.at_bellum`, `hyetta.at_door`, `hyetta.maiden`. The
+castle's lord's own flag serves for `lord_dead`.
+
+Second reading of §12 (2026-12-06), seven points taken. Gostoc's shop is "ready to trade" (whether it needs a word
+at the gate first is unsure). Kenneth's `fort_retaken` opens when he is told, not when the knight falls. Edgar's
+line no longer makes the castle's beast the rising's leader. Hyetta's fourth place stays true after the fruit is
+given, and her last two lines say whose maiden she is: the flame's, then its bearer's. The three court lines
+(Gostoc, Kenneth, and Nepheli's in §11) are `during`, not `since`: the research says the lord dies if her father is
+killed and does not say whether his last fight counts. Owed from research before a stage follows them.
