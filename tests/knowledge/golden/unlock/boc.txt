@@ -300,6 +300,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -356,6 +359,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -418,6 +424,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -480,6 +489,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -540,6 +552,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -600,6 +615,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -664,6 +682,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -727,6 +748,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.peoples.giants.trolls#side

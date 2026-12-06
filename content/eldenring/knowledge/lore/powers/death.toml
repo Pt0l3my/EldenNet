@@ -22,3 +22,35 @@ text    = "Deathroot is a growth found where the dead will not lie still."
   id      = "hunters"
   topics  = ["hunting deathroot", "gather deathroot"]
   text    = "Those who hunt the dead seek out Deathroot wherever it is found."
+
+  # B20: how it travels, once the journey is well on. Level 2: where it began is level 3 and is not here.
+  [[entry.part]]
+  id      = "spread"
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["where deathroot grows", "great roots", "deathroot spreads"]
+  text    = "Deathroot has crept through the land underground, along great roots, and comes up far from where it began."
+
+# B20: what the Night's knives carried, as those who know the dead hold it and the learned have heard, once the journey
+# is well on. Level 2: who kept Death, who stole from it and why are level 3 and are not here.
+[[entry]]
+id      = "lore.powers.death.sealed"
+audience = ["kind:death_wise", "kind:learned~rumour"]
+when    = ["runes >= 2"]
+spoiler = 2
+topics  = ["death sealed", "death taken from the ring", "rune of death"]
+see     = ["lore.figures.golden_lineage.godwyn", "lore.powers.ring_and_runes.ring"]
+src     = ["lore-note:powers.death.sealed"]
+lexicon = ["Marika", "Death"]
+content = "base"
+drafted = "assisted"
+review  = "B20-the-night-and-after"
+text    = "Long ago Marika took Death out of the Elden Ring and had it kept under guard."
+
+  # Hearsay even to those who know the dead: what the knives carried is still being dug out.
+  [[entry.part]]
+  id      = "stolen"
+  audience = ["kind:death_wise~rumour", "kind:learned~rumour"]
+  topics  = ["stolen death", "what the knives carried", "piece of death"]
+  lexicon = ["Marika", "Death", "Godwyn"]
+  text    = "A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it."

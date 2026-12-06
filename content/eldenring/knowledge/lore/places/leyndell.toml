@@ -41,6 +41,15 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
     lexicon = ["Morgott"]
     text    = "Morgott, the king who held Leyndell unseen through the Shattering, is dead."
 
+  # B19: the capital in the Shattering, once the journey is well on; told as past. Level 2.
+  [[entry.part]]
+  id      = "walls"
+  audience = ["home:leyndell", "home:altus~rumour", "kind:soldier~rumour", "kind:noble~rumour", "kind:learned~rumour"]
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["siege of the capital", "inner wall", "wall held"]
+  text    = "The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time."
+
   # B18: the one the city feared, told once the journey is well on. Level 2: it names no deed, as ER04 has it.
   [[entry.part]]
   id      = "feared"
