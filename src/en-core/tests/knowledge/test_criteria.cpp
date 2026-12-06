@@ -205,7 +205,10 @@ TEST_CASE("O207: reached() asks its region's gate, the event that opens that par
                  probe_file("test_stake", {"[\"reached('altus')\"]", "[\"reached('caelid')\"]", "[\"reached('liurnia')\"]"}));
     for (ContentFile& f : files) {
       if (f.path == std::string(kFloorsFile)) {
-        f.text += "\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n\n[[gate]]\nregion = \"caelid\"\nopen   = true\n";
+        const std::string gates = shipped_gates();
+        REQUIRE(f.text.ends_with(gates));
+        f.text = f.text.substr(0, f.text.size() - gates.size()) +
+                 "\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n\n[[gate]]\nregion = \"caelid\"\nopen   = true\n";
       }
     }
   });

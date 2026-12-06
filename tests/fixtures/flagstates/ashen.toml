@@ -10,11 +10,14 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
            "farum_azula"]
 
 [flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
 "boss.godrick" = true
 "boss.rennala" = true
 "boss.radahn" = true
 "boss.rykard" = true
 "boss.morgott" = true
+"boss.fire_giant" = true             # the dragons' city's gate (O207)
 "boss.mohg_lord" = true
 "boss.maliketh" = true
 "story.star_fell" = true

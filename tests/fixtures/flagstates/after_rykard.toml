@@ -9,6 +9,8 @@ reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_
            "volcano_manor"]
 
 [flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
 "boss.godrick" = true
 "boss.rennala" = true
 "boss.rykard" = true

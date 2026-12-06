@@ -34,6 +34,18 @@ inline std::vector<ContentFile> units_files() {
   return files;
 }
 
+// The shipped gates of knowledge/floors.toml (O207), from their heading to the file's end. A test that sets gates of
+// its own replaces this block, so its rows are the only gates and are numbered from gate[0].
+inline std::string shipped_gates() {
+  std::string text;
+  for (const BuiltinFile& f : builtin_content_files()) {
+    if (f.name == kFloorsFile) text = std::string(f.text);
+  }
+  const std::size_t at = text.find("\n# The gates of the 21 regions");
+  REQUIRE(at != std::string::npos);
+  return text.substr(at);
+}
+
 inline std::vector<KnowledgeSubject> units_characters() {
   return {KnowledgeSubject{"test_tollwarden", "limgrave", {"limgrave"}}};
 }

@@ -63,13 +63,6 @@ bool finds(const std::vector<std::string>& findings, std::initializer_list<std::
   });
 }
 
-// KN12 (O207): a shipped unit's reached() whose region has no gate in knowledge/floors.toml yet, reported until the
-// Lore session's gates research lands; a fixture's never.
-bool ungated(const std::string& f) {
-  return f.rfind("KN12 report ", 0) == 0 && f.find("test_") == std::string::npos &&
-         f.find("waits for its gate in knowledge/floors.toml") != std::string::npos;
-}
-
 std::string repeated(std::string_view word, std::size_t n) {
   std::string out;
   for (std::size_t i = 0; i < n; ++i) out += (i == 0 ? "" : " ") + std::string(word);
@@ -81,7 +74,7 @@ std::string repeated(std::string_view word, std::size_t n) {
 TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles with no file are reported") {
   const std::vector<std::string> found = lint_with({});
   for (const std::string& f : found) {
-    CHECK_MESSAGE((f.rfind("KN9 report ", 0) == 0 || ungated(f)), f);
+    CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);  // every region has its gate since Lore's e76 (O207)
   }
   CHECK_FALSE(finds(found, {"lantern_keeper"}));  // his file ships since M2
   CHECK_FALSE(finds(found, {"kale"}));  // the pilot's file ships, and lints clean
@@ -216,24 +209,22 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
     // KN10: only a shipped entry or file may still wait for the owner's review; a fixture's review is "fixture".
     const bool waits = f.rfind("KN10 error ", 0) == 0 && f.find("test_") == std::string::npos &&
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
-    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits || ungated(f)), f);
+    CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
   }
   CHECK_FALSE(finds(lint_with({}), {"KN6"}));
   CHECK_FALSE(finds(lint_with({}), {"KN10"}));
 }
 
 // Gates for the places the KN12 cases name (O207): the plateau's and the mountaintops' on an event, the burnt land's
-// open from the start; the lake country's is left unset.
-const std::string kFloorsTail = "flags       = [\"boss.morgott\"]\nevent_opens = true";
-const std::string kTestGates = kFloorsTail +
-                               "\n\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n"
+// open from the start; the lake country's is left unset. They stand in place of the shipped gates (shipped_gates()).
+const std::string kTestGates = "\n\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n"
                                "\n[[gate]]\nregion = \"caelid\"\nopen   = true\n"
                                "\n[[gate]]\nregion = \"mountaintops\"\nwhen   = \"boss('morgott')\"\n";
 
 TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached or its event seen (O207)") {
   const std::string when = "when    = [\"flag('story.erdtree_burned')\", \"boss('morgott')\"]";
   const auto age = [&](const std::string& to, const std::string& spoiler = "spoiler = 2") {
-    return lint_with({{kAge, when, to}, {kAge, "spoiler = 2", spoiler}, {std::string(kFloorsFile), kFloorsTail, kTestGates}});
+    return lint_with({{kAge, when, to}, {kAge, "spoiler = 2", spoiler}, {std::string(kFloorsFile), shipped_gates(), kTestGates}});
   };
   const std::string_view at = "KN12 error knowledge/lore/history/test_age.toml";
   CHECK_FALSE(finds(lint_with({}), {at}));  // its event seen opens it alone at level 2
@@ -266,7 +257,7 @@ TEST_CASE("KN12: knowledge/floors.toml names a level once, and only aliases of t
   REQUIRE(errors.size() == 1);
   CHECK(errors[0].find("floor[1].spoiler: is named twice") != std::string::npos);
   // A gate (O207): a region of regions.toml once, a when or open = true, and its when of a world stage's kind (W1).
-  const auto gate = [&](const std::string& rows) { return units_errors_with(floors, kFloorsTail, kFloorsTail + "\n\n" + rows); };
+  const auto gate = [&](const std::string& rows) { return units_errors_with(floors, shipped_gates(), "\n\n" + rows); };
   CHECK(gate("[[gate]]\nregion = \"altus\"\nwhen = \"boss('godrick')\"\n").empty());
   CHECK(gate("[[gate]]\nregion = \"caelid\"\nopen = true\n").empty());
   CHECK(any_has(gate("[[gate]]\nregion = \"nowhere\"\nopen = true\n"), "gate[0].region: names no region of regions.toml"));

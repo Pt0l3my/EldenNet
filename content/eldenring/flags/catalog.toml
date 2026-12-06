@@ -432,3 +432,23 @@ verified = false
 spoiler = 3
 match = ["placidusax"]
 note = "The dragon lord in the crumbling city defeated: a global kill flag."
+
+[[flag]]
+alias = "boss.margit"
+id = 9100
+kind = "outcome"
+ng = "unknown"
+src = ["ER05 §7"]
+verified = false
+spoiler = 1
+note = "The castle's gatekeeper defeated: a global kill flag. The gate of the castle (O207; Lore's e76)."
+
+[[flag]]
+alias = "story.hub_open"
+id = 104
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.1"]
+verified = false
+spoiler = 0
+note = "The hub able to be reached (label FACT); 105 is the hub reached. The gate of the Hold (O207; Lore's e76)."

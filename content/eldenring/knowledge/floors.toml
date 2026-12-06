@@ -19,7 +19,7 @@
 # way opened. reached('<region>') holds only once the Tarnished has stood there and the gate has held, its flags
 # read (O209: an id from research is enough). A gate's when is a world stage's kind (W1: outcome flags, runes and
 # world() only); `open` marks a part open from the start. KN12 reports a reached() whose region has no gate here yet.
-# The Lore session researches them.
+# The Lore session researched them (2026-12-06); the rows follow the floors below.
 #
 #   [[gate]]
 #   region = "<key of regions.toml>"
@@ -35,3 +35,91 @@ event_opens = true
 spoiler     = 3
 flags       = ["boss.morgott"]
 event_opens = true
+
+# The gates of the 21 regions (the Lore session's research of 2026-12-06, e76; primer/gates.md in docs/lore). A gate
+# reads outcome flags, runes and world stages only, so a way an item opens with no fight before it has no gate to
+# name, and a region with one eventless way in is open.
+
+[[gate]]
+region = "limgrave"
+open   = true
+
+[[gate]]
+region = "stormhill"
+open   = true
+
+[[gate]]
+region = "weeping_peninsula"
+open   = true
+
+[[gate]]                            # the castle's gatekeeper bars its one way in (the lake country is reached round it)
+region = "stormveil"
+when   = "flag('boss.margit')"
+
+[[gate]]
+region = "liurnia"
+open   = true
+
+[[gate]]                            # its seal opens to a key, an item; no fight stands before it
+region = "raya_lucaria"
+open   = true
+
+[[gate]]
+region = "caelid"
+open   = true
+
+[[gate]]
+region = "dragonbarrow"
+open   = true
+
+[[gate]]                            # four ways in, one on a token found in two halves: needs no rune and no event
+region = "altus"
+open   = true
+
+[[gate]]
+region = "gelmir"
+open   = true
+
+[[gate]]
+region = "volcano_manor"
+open   = true
+
+[[gate]]                            # the barrier at its gate lifts only to two Great Runes
+region = "leyndell"
+when   = "runes >= 2"
+
+[[gate]]                            # the second lift's token is given where the capital's king falls
+region = "mountaintops"
+when   = "flag('boss.morgott')"
+
+[[gate]]                            # the same lift on a second, secret token (the castle commander's flag is owed)
+region = "snowfield"
+when   = "flag('boss.morgott')"
+
+[[gate]]                            # reached only through the snowfield
+region = "haligtree"
+when   = "flag('boss.morgott')"
+
+[[gate]]                            # reached only from the forge, which the fire giant guards
+region = "farum_azula"
+when   = "flag('boss.fire_giant')"
+
+[[gate]]                            # the expansion's way in (general knowledge; outside the wiki check)
+region = "shadow"
+when   = "flag('boss.radahn') && flag('boss.mohg_lord')"
+
+[[gate]]
+region = "shadow_legacy"
+when   = "flag('boss.radahn') && flag('boss.mohg_lord')"
+
+[[gate]]                            # offered at the first grace outside the first country, or after its gatekeeper
+region = "roundtable"
+when   = "flag('story.hub_open')"
+
+[[gate]]                            # the first river's well is open from the start; the city above it asks the star
+region = "underground"
+open   = true
+
+[[gate]]                            # the sewers open with the capital; the roots also through the city under the star
+region = "depths"
+when   = "runes >= 2 || flag('story.star_fell')"
