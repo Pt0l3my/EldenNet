@@ -95,3 +95,7 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
   by name (his profile's).
 - **Test questions:** whether the festival is still on; who called it.
 - **Lexicon:** Radahn.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `redmane_castle#host`: "the general Radahn's own host",
+  which stays true after his death. The castle's first line is left: the wiki's page says the castle returns to its
+  first state once the festival is over.

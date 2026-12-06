@@ -31,3 +31,6 @@ one named.
   are a caption of the game's, so the text avoids the pair; "blind swordsman" stays a topic, which is never shown.
 - **Test questions:** where the god is sealed; who serves it.
 - **Lexicon:** none.
+
+- **Later (2026-12-06, sheet A1, the late-state audit):** `scarlet_rot#coming` says two of the demigods, not two of
+  the queen's children.
