@@ -43,3 +43,23 @@ of the castle's commander on the mountaintops, which no research of ours holds y
 - Whether the castle's gatekeeper can be passed into the castle itself by any other way: one result says he must
   fall to go on into it; none says otherwise.
 - Whether flag 104 is set at the offer or at the first arrival (105 is labelled as reached). Either serves as a gate.
+
+## Later (2026-12-06): the plateau's gate stays open
+
+Put to the owner as a choice, since the plateau is the place a level-2 line about no one place asks: (a) its gate
+open, as above; (b) an event on one of its avoidable ways, which a player who rode the lift would never see; (c) the
+capital in place of the plateau for such lines. The owner chose (a): "Choice a is fine, let engine know". Relayed to
+the Engine session the same hour, for a dated note under O207.
+
+The same day the owner added the wiki's host to the environment, and its pages can be read directly.
+
+## Later (2026-12-06): the gates re-read on the pages themselves
+
+No gate changes. The castle's gatekeeper stands before both ways in. The token for the second lift is given after
+the capital's king falls, and light bars the road east until then. The dragons' city has one other way in, a
+belfry's gate, which reaches only a corner cut off from the rest: the gate (the fire giant fallen) is what keeps
+that early visit from counting. The precipice's wyrm stands before its way up in practice; the plateau is open by
+the owner's choice all the same. For `depths`: the sewers open before the king falls and the sealed way below them
+after, so the row stands while the sewers count as part of `depths`; if the place map puts them under the capital,
+the row becomes the king fallen or the star fallen. Asked of the Engine session the same day. Lines about the roots
+themselves ask the star or the king themselves.

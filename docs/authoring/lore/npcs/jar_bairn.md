@@ -92,3 +92,6 @@ Tried in a scratch layer on 2026-12-06 (the trial stand-in also takes `race = "l
 tag gives): 35 units, 32 as fact and 3 as rumour. 30 are what everyone knows; one is the village; four are its
 people's, three open and one kept back. No kind: it shares none of the land's common life, so the beasts, the roads' folk and the soldiery are
 not its to tell.
+
+Later (2026-12-06): the profile landed (feat/engine d027920c, sheet P10 applied). Its unlock golden holds 35 library
+units over the eleven states, 32 as fact and 3 as rumour: the trial, line for line.
