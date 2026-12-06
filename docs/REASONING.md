@@ -1106,6 +1106,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1081 | 2026-12-06 | Into main: only feat/engine and design/v1-proposal | METHOD | `#git` `#main` `#peers` |
 | 1082 | 2026-12-06 | spikes.7's checks: menu-mouse wants a 1920 by 1080 screen; heap-guard-spike is a child | FACT | `#spikes` `#graceui` `#harness` |
 | 1083 | 2026-12-06 | F10 folded into F5's menu across the design; its pages come with GraceUI 0.4, not v0.6 | FACT | `#design` `#graceui` `#pages` |
+| 1084 | 2026-12-06 | B22 to B25's second readings: four kinds of point worth keeping as checks | METHOD | `#lore` `#review` `#spoilers` |
+| 1085 | 2026-12-06 | A lore file under the test fixtures shadows a shipped file of the same path | FACT | `#tests` `#fixtures` `#lore` |
 
 ## Entries
 
@@ -15203,3 +15205,22 @@ WHY§883, WHY§885, S11.2.de
 - F5 while a conversation holds input does not open the menu: the first press shows GraceUI's notice that the
   conversation has the controls, and a second within 2 s ends it by the close routine (GraceUI D77, D281). NPC §5.7
   said "F10 is ignored while a conversation is open"; it now says this.
+
+### 1084. B22 to B25's second readings: four kinds of point worth keeping as checks
+`2026-12-06` · METHOD · `#lore` `#review` `#spoilers` · refs: S14.1.l, O206, docs/lore/reviews/B22-the-late-regions.md
+- The Lore session's second readings of B22 to B25 (the late regions, the peoples told late, the orders, the far
+  places) took 43 points. Four kinds recur and are worth keeping as checks for every later batch:
+  - two lines safe alone that reveal together (a place's line read beside a person's);
+  - a line true when it opens but false at a later state of the journey;
+  - a line too near an item's text or a title of the game's;
+  - one telling contradicted by another entry's.
+- How the reading is run: the reader is given the lines' holders and the tied characters' secrets, and reads the
+  batch against the whole library, not unit by unit. Drafted by the Lore session (its e87.1).
+
+### 1085. A lore file under the test fixtures shadows a shipped file of the same path
+`2026-12-06` · FACT · `#tests` `#fixtures` `#lore` · refs: S14.1.l, feat/lore c6624c74
+- In the fixtures' golden run, a file under `tests/fixtures/knowledge/knowledge/lore/` shadows the shipped lore file
+  of the same relative path. So no shipped entry may live in `places/snowfield.toml`, where the fixture's
+  `lore.places.snowfield.test_drift` sits.
+- Found when a persona's tie to a new entry in that path named no entry; the hidden field's entry went into
+  `places/mountaintops.toml` instead. Drafted by the Lore session (its e87.2).

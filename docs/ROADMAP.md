@@ -3395,6 +3395,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Since O206 (2026-12-06) the tracks' knowledge at level 2 and above is written now from wiki research, each stage
     on an alias not yet verified (or `id = 0`), tested against the fixture states and inert in game until alpha
     testing verifies its flag (WHY§1063).
+    Lore drafted the stage lines at levels 1 to 3 for twelve more on 2026-12-06 (tracks.md §9 to §11, docs/lore
+    e7917043), each second-read, as proposals for this item; §9 also corrects three stage lists. Their aliases are
+    leads with no number yet.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -3699,7 +3702,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
     reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
 - l Spoiler levels 2 and 3 written from wiki research [active]
-  - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, WHY§1068, WHY§1077, docs/authoring/lore
+  - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, WHY§1068, WHY§1077, WHY§1084, docs/authoring/lore
   - gives: the owner's ruling of 2026-12-06 (O206): the Lore session checks and deepens the primer's quest roads and
     the middle and late game's lore against the wiki, its claims labelled as wiki-sourced with their date, then writes
     the library entries at levels 2 and 3, the notes and tables of the eight first met at level 2 (b) and the stage
@@ -3723,6 +3726,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     B21 (the outer powers) landed the same day (feat/lore 6e001b7, merged at e5a28708; WHY§1077): the knowledge base
     lints at 108 entries and 35 NPC files, and its second reading now knows who holds each line. Next: B22, the late
     regions as places.
+    B22 to B25 (the late regions, the peoples told late, the orders, the far places) landed the same day (feat/lore
+    c6624c7, merged at fbe4c52f; WHY§1084, §1085): 41 units, 7 new entries and 34 parts, the library 116 entries in 72
+    files. The second readings took 43 points of four kinds, now checks for every batch. Lore recommends a region key
+    of its own for the roots when the region table is next opened, and drafted stage lines for twelve (S14.1.c).
 - m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
   - needs: l
   - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070, WHY§1075, WHY§1078, WHY§1079
