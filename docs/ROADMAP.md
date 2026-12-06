@@ -2633,6 +2633,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     "graceui", as it was while the menu was open, and EldenNet already takes a refusal (D77). The F11 view could
     become a window later, kept open beside the pages; not taken now. The cursor's confinement runs on GraceUI's own
     thread, so the clip race of 0.2.128 is gone. Pinned with the next GraceUI change EldenNet needs.
+    The desktop's in-game check comes through the spike package (GraceUI D358, eldennet-changes §158; main 925ef41,
+    graceui.dll still 0.2.129): grace-spike.dll's F8 opens a window test, and report.py's window_test is needed for
+    run B with a 0.2.129 or later test build (window_windowed and window_pad optional; the owner has no pad, so
+    window_pad stays unanswered). The next spike package takes both at or after 925ef41, and its README's run B
+    points to GraceUI's step 9. F8 is free in EldenNet; nothing in its code changes.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
