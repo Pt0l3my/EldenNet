@@ -193,3 +193,59 @@ inside = true
 Two changes to `iji`'s table: the `also` row for his race goes, since his persona's race tag says it (the trial
 needed the row only because a stand-in has no tags); and his tie to his own people opens (`when = ["true"]`), now
 that the trolls' entry has its `inside` texts (sheet I1's addition). He holds 162 units, 159 before.
+
+## Later (2026-12-06): a country known only as told (O203, decided (a))
+
+The owner chose the third list. `heard` names the countries a character knows only as it was told, and gives what
+`been` would give, never surer than rumour (proposal 0009 §2.1). Two tables change, and both now agree with their
+notes line for line.
+
+`hyetta` (at liurnia): 140 units as before; 27 of the lake country's lines are rumour where the trial had fact, the
+six her note has as heard among them. The one difference left is the line on guidance, as P7 held it.
+
+```toml
+[belongs]
+ground = []
+heard  = ["liurnia"]
+kinds  = ["folk", "faithful", "traveller"]
+```
+
+`millicent` (at caelid): her note has two kinds of knowing. What she holds from where she lies (the rot, as one who
+has it; the rot country; the church and the town below it) is fact, and the land she cannot walk (the swamp, the
+south road, the general's host and its castle) is heard. So the country is `heard`, and what she holds at first
+hand comes by four ties. 115 units, 131 before: the sixteen that go are the neighbouring countries' rumours, which
+came of having ground, and no line of her note is among them. No difference from her note is left.
+
+```toml
+[belongs]
+ground = []
+heard  = ["caelid"]
+kinds  = ["folk"]
+
+# What she holds from where she lies: the rot country around her, the church and the town below it.
+[[belongs.tie]]
+to = "lore.places.caelid.rot_country"
+
+[[belongs.tie]]
+to = "lore.places.caelid.sellia"
+
+# The rot, as one who has it.
+[[belongs.tie]]
+to = "lore.powers.rot.scarlet_rot#base"
+
+[[belongs.tie]]
+to = "lore.powers.rot.scarlet_rot#sick"
+
+[[belongs.tie]]
+to     = "lore.history.shattering.caelid_battle"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.powers.rot.scarlet_rot#coming"
+when   = ["false"]
+inside = true
+```
+
+`ground = []` is needed in both: the persona's home is the country, and a home is ground unless the table says
+otherwise; the checks refuse `heard` of a home without it.

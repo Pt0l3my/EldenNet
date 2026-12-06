@@ -1,7 +1,7 @@
 # Proposal 0010: The pick: knowledge chosen by the talk and by the situation
 
 **Status: proposed 2026-12-05 by the knowledge session; O202 decided (§6); the references and the pick are built
-(§2.4), and the keys for memories (§2.5).**
+(§2.4), and the keys for memories (§2.5). Block 7 holds 1,000 tokens for now (O204, 2026-12-06).**
 It holds the second half of the owner's answer of 2026-12-05 to proposal 0009's O201: "should we also introduce an
 automatic context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a
 full knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick
@@ -128,6 +128,16 @@ site within a region (S2 maps the map's blocks); the bosses' rows (S6).
 neighbour). The three pilot prompt goldens keep their text: the pick chooses one to four lines more, and block 7's
 280 tokens trim them, so its budget is the bound to measure next (the Engine session's).
 
+**Later, 2026-12-06 (O204).** Measured after the switch, the cap bound the pick and not the count: C14 kept 3.4 of
+the 5.5 lines chosen. The owner's answer: "We can raise token cap to 1k for now. As long as the full dialogue prompt
+is around a few thousand tokens in average for a new NPC prompt (without extra memories, etc.) I don't care yet. If
+the prompt gets too long we can trim back later and optimise. For now make sure we have enough window to work with
+during development." Block 7's cap is 1,000 tokens, and the prompt's target and hard cap rose by the same 720
+(3,520 and 4,220) so that the wider block trims no history sooner. On the same packs no line is trimmed: C11's
+block 7 is 177 tokens on average and 416 at most, C14's 274 and 503. Of the three pilot goldens one moves: its four
+trimmed lines now stand. The cap is room to develop in; trimming it back waits for the model runs to show what a
+line is worth.
+
 ### 2.5 The same keys for memories, as built
 
 O202's memory half (§6) stamps each memory with subject keys by code. The engine's memory job stores them; the
@@ -170,7 +180,7 @@ A library line is 94 characters on average, about 23 tokens.
 | The merchant's whole set, likewise | 215 | 5,000 |
 
 The set's size costs no prompt: only the pick is sent. Block 7 is trimmed to 280 tokens today, so ten lines need
-its budget measured again (the Engine session's, with the C11 and C14 packs).
+its budget measured again (the Engine session's, with the C11 and C14 packs). *Since O204 it holds 1,000 (§2.4).*
 
 - **The knowledge model (the knowledge session):** `subjects` on the entries and their checks, the mapping from the
   game's ids to subject keys, the scoring, the pick's golden. Built, but for what §2.4 lists as waiting.

@@ -2,7 +2,8 @@
 
 **Status: proposed 2026-12-05 by the knowledge session; revised the same day after the owner's answers (§7): O199
 decided; O200 and O201 answered with a wider direction, which §2.3 and proposal 0010 now hold. Built, and the
-shipped content switched to it the same day: every shipped character's lore is derived (review sheet P6).**
+shipped content switched to it the same day: every shipped character's lore is derived (review sheet P6).
+Since 2026-12-06 `[belongs]` has a third list, `heard`, for a country known only as told (O203, decided (a)).**
 It answers the owner's direction of 2026-12-05: "We already have a profile for every named NPCs that make them
 unique, what knowledge they have is something that should be constructed by script via their faction, history,
 quests (their involvements) by a smart system. So Blaidd would be added knowledge to know what the shattering is and
@@ -39,6 +40,7 @@ Part of the character's profile. The persona's own `tags` (race and faction, as 
 [belongs]
 ground = ["limgrave"]                  # the regions it knows as its own; where absent, the persona's home
 been   = ["liurnia"]                   # regions known at first hand, beyond its ground
+heard  = ["caelid"]                    # regions known only as told (O203)
 kinds  = ["folk", "warrior", "hunter"] # callings and standing, from a closed list (knowledge/audience.toml)
 
 [[belongs.also]]                       # a membership that opens with the playthrough
@@ -54,6 +56,10 @@ inside = true                          # it is in the thing itself: the account 
 
 - **`ground`** is apart from the persona's home because the home says whose news a character hears, and that is not
   always ground it knows: one met at a place by night knows no more of that country than the place.
+- **`heard`** (O203, 2026-12-06) is a country the character knows only as it was told: one who is blind, one who
+  lies sick and cannot walk, a prisoner, a child. It gives what `been` would give, never surer than rumour. It is
+  none of the character's ground or `been`, so where the persona's home is that country the table gives `ground`
+  too (`ground = []`), and the checks say so. It is not the audience word `heard` of §2.2, which is everyone.
 - **`kinds`** include `folk`: one who shares the land's common life and talk. The everyday world (its beasts, its
   roads' folk, its soldiery) and what folk say reach a character by that kind; one who lives apart from it (in the
   hold, or a stranger to the land) lacks the word and so lacks them, with no list of exceptions.
@@ -86,7 +92,8 @@ audience = ["kind:warrior", "faction:castle_garrison"]
 Any selector may end `~rumour` or `~belief`. Three rules need no word:
 
 - **The place rule.** A `places.<key>` entry that names no audience is known as fact to those whose ground `<key>`
-  is and to those who have been there, and as rumour to those whose ground lies beside it. An audience of its own,
+  is and to those who have been there, and as rumour to those who know that country only as told (`heard`, O203)
+  and to those whose ground lies beside it. An audience of its own,
   the entry's or a part's, stands in the rule's stead, so it names its ground as well where it means it.
 - **The tie rule.** A character with a tie to an entry holds that entry (§2.1).
 - **`far`** (a kind): one who trades or wanders widely takes as rumour every level-0 line no other path gives.
@@ -98,7 +105,8 @@ regions' neighbours are in `knowledge/audience.toml`.
 
 At load, for each character and each library unit, the deriver takes every path by which the character meets the
 unit's audience, keeps the best that is always open (fact over rumour over belief; then tie, faction, people,
-ground, been, kind, near, all, far), and gives the character the unit with that certainty. A path behind a
+ground, been, kind, heard, near, all, far), and gives the character the unit with that certainty. A line for a
+country's residents (`home:<key>`) reaches one who has only heard of that country as rumour at best. A path behind a
 membership's or a tie's criteria gives the unit once more where it is surer, so a rumour of the road becomes a
 fact when the bond that tells it opens; of two copies open at once the surer is the one a prompt can show. Each
 unit still sits behind its own criteria, under the same lints and the same golden per character. A file's own

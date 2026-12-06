@@ -1323,3 +1323,26 @@ O203 (a country known only as told) is with the owner; the two tables it touches
 
 **Waiting on other parts:** the Engine session, to apply the wordings and land the eight with their goldens; then
 Lore reads the goldens against P7.
+
+## 55. The owner's answers to O203 and O204, built (2026-12-06)
+
+**O203, option (a).** `[belongs]` has a third list, `heard`: the countries a character knows only as it was told.
+It gives what `been` would give, never surer than rumour: the country's places by the place rule, and its
+residents' lines. A heard country is none of the character's ground, so a table whose persona is at home there
+gives `ground = []` too, and the checks refuse it otherwise. Hyetta's table takes the list and agrees with her note
+line for line. Millicent's note has two kinds of knowing, so her country is heard and what she holds from where
+she lies comes by four ties; her table too now agrees with her note (sheet P7's Later section has both).
+
+**O204: 1,000 tokens for now.** The owner set block 7's cap at 1,000 tokens as room to develop in, to be trimmed
+back and optimised later. The prompt's target and hard cap rose by the same 720 (3,520 and 4,220), so the wider
+block trims no history sooner. On the pilot's packs no line is trimmed any more: C11's block 7 is 177 tokens on
+average and 416 at most, C14's 274 and 503, with all 5.5 chosen lines kept where 3.4 were. One pilot prompt golden
+gains its four trimmed lines; the other five change in their header alone.
+
+The owner also asked for a roadmap page of Lore's own work, kept current at each milestone: it is an artifact
+private to the owner, and restates Lore's share of the roadmap in plain words without changing it.
+
+**Waiting on other parts:** the Engine session, to record both answers, to raise the context size the design
+assumes (the hard cap and a reply now pass 4,096 tokens), and to land the eight with the two changed tables.
+
+**Later:** trim block 7 back once the model-scored runs show what each line is worth.
