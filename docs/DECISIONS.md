@@ -4333,4 +4333,36 @@ holds: the hard cap and a reply's 140 tokens come to 4,360, past a 4,096-token c
 context of 8,192 tokens for now (WHY§1055). Block 7 and the caps are to be trimmed back once the model runs show what
 the lines are worth (WHY§1054; roadmap S14.1.j).
 
+*Note (2026-12-06, later).* **When to trim: not before an alpha.** **Owner's words:** "we do want to optimise token
+usage and minize it without big trade offs in quality or coherence. However, we are currently in deep development
+stage and we don't even have an alpha. So we are not at a stage to look at optimising prompt token count and testing."
+Token use is still to be kept low without large losses of quality or coherence, but measuring and trimming the prompt
+waits until EldenNet has an alpha (WHY§1057).
+
 **Follows from.** O201; proposal 0010 §2.4; WHY§1030, WHY§1042, WHY§1050; NPC §7.3; DESIGN §8.3.
+
+## O205
+
+**What EldenNet does about a model server's context size.** · *Open since 2026-12-06 (raised by the Engine session
+when it took up the later engine change of WHY§1055)*
+
+**Question.** Since O204 a turn needs a model context of 4,360 tokens: the prompt's hard cap of 4,220 and a reply's 140.
+Ollama's default context is 4k on a PC with under 24 GiB of video memory, and its OpenAI-style route, which the engine
+uses for chat, cannot set the context size (WHY§1056). So the engine cannot raise it on Ollama by itself.
+**Options:** (a) warn and guide: AI › Models' self-test reads llama.cpp's context and warns when it is under 4,360,
+and for Ollama shows how to raise it (Ollama's own settings, or `OLLAMA_CONTEXT_LENGTH`); (b) the engine sets it:
+Ollama's chat moves to Ollama's own `/api/chat`, which takes `num_ctx` on every request, a second wire format to build
+and test; (c) warn now, and keep (b) on the roadmap for if testers struggle.
+**Recommended:** (a). A small change on one wire format, and the player stays in charge of their memory use.
+**Status.** Decided, 2026-12-06.
+
+*Note (2026-12-06).* **Decided: none of the options; EldenNet handles no context limits.** **Owner's words:** "I don't
+care about those limits, if a provider host can't accomodate context then the user will get a simple error. It's not
+EldenNet's issue some providers won't accomodate required capacity." The engine neither reads, checks nor sets a
+server's context, and WHY§1055's later engine change is dropped. A server that refuses the prompt answers as any
+refused request does (a 4xx is a bad request, shown as its plain error); trimming block 7 and the caps back later
+(O204) stays (WHY§1057; roadmap S14.1.j). The owner, again the same day: "if the prompt becomes too large for
+server's context length, then the user needs to set it higher. It's up to the user to decide how much tokens are the
+limit and if EldenNet's workflow fits thay standard. The user can always choose not to use EldenNet."
+
+**Follows from.** O204; WHY§1055, WHY§1056; ARCH §11.3, §11.4.

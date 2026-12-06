@@ -1078,6 +1078,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1053 | 2026-12-06 | The trolls told from inside (sheet I1): a race row in `[belongs]` only where the race tag is empty | FACT | #lore #knowledge #0009 |
 | 1054 | 2026-12-06 | O203 and O204 decided: `heard` in [belongs]; block 7 at 1,000 tokens for now, trimmed back later | DECIDED | #lore #knowledge #prompt #0009 #0010 |
 | 1055 | 2026-12-06 | With the hard cap at 4,220 a model server needs a context of 8,192; nothing in EldenNet reads or names it yet | LIKELY | #prompt #llm #setup |
+| 1056 | 2026-12-06 | Ollama's OpenAI-style route cannot set the context size; its default is 4k under 24 GiB of video memory | FACT | `#llm` `#setup` |
+| 1057 | 2026-12-06 | O205: EldenNet handles no context limits; a server that cannot hold the prompt gives the player its plain error | DECIDED | `#llm` `#setup` `#prompt` |
 
 ## Entries
 
@@ -14851,3 +14853,34 @@ WHY§883, WHY§885, S11.2.de
   model file, with a default that has changed between versions. To check before the setup wizard's text is written.
 - For now the setup guidance names 8,192. A later engine change reads the context where the server shows it (llama.cpp's
   `n_ctx`) and warns when it is under the hard cap plus `max_tokens`, and sets `num_ctx` for Ollama (roadmap S14.1.j).
+- Later (2026-12-06): the engine change in the bullet above is dropped by O205; the engine reads, checks and sets no
+  server's context (WHY§1057). Ollama's side re-read in WHY§1056.
+
+### 1056. Ollama's OpenAI-style route cannot set the context size; its default is 4k under 24 GiB of video memory
+`2026-12-06` · FACT · `#llm` `#setup` · refs: O205, WHY§1055, ARCH §11.3, ARCH §11.4
+- Read in Ollama's own documentation, in its repository's `docs/` folder. The OpenAI compatibility page says "The OpenAI
+  API does not have a way of setting the context size for a model", and gives a model file with `PARAMETER num_ctx`
+  under a new model name instead. The engine sends chat to `/v1/chat/completions`, so it cannot set Ollama's context.
+- The context-length page gives Ollama's default by video memory: 4k under 24 GiB, 32k from 24 to 48 GiB, and 256k
+  from 48 GiB. The FAQ still says 4,096 by default; the two pages disagree, and the newer reading is by memory.
+- A player raises it server-wide with `OLLAMA_CONTEXT_LENGTH` or with the context slider in the Ollama app's settings.
+  `num_ctx` in a request's options works only on Ollama's own routes (`/api/generate`, `/api/chat`).
+- llama.cpp's README confirms the server's `-c, --ctx-size N` (0 takes the model's own). Where `/props` shows it was
+  not reached in this read, so §1055's `default_generation_settings.n_ctx` stays LIKELY.
+
+### 1057. O205: EldenNet handles no context limits; a server that cannot hold the prompt gives the player its plain error
+`2026-12-06` · DECIDED · `#llm` `#setup` `#prompt` · refs: O205, O204, WHY§1055, WHY§1056, S14.1.j, errors.cpp
+- Put to the owner as O205 with three options: warn and guide, the engine sets the context through Ollama's own
+  route, or warn now and switch later. The owner took none: "It's not EldenNet's issue some providers won't
+  accomodate required capacity." The engine reads, checks and sets no context, and no page or log line names one.
+- What the player sees is the request's own outcome. A 4xx answer is classified as a bad request (`errors.cpp`) and
+  shown as its plain error on AI › Requests and in the log, as any refused request is.
+- LIKELY, not tested: a recent llama.cpp server refuses a prompt longer than its slot's context, while Ollama cuts the
+  prompt to fit and answers. So on Ollama an undersized context may show as weaker replies rather than an error.
+  Nothing in the engine changes for it, by the owner's ruling; the 8,192 figure may still go in the setup docs.
+- Trimming block 7 and the caps back once the model runs show what the lines are worth stays (O204).
+- The owner, again the same day: the context is the player's to set. "It's up to the user to decide how much tokens
+  are the limit and if EldenNet's workflow fits thay standard." EldenNet states what a turn needs; the player decides.
+- The owner, later the same day, on O204's trimming: token use is to be kept low without large losses of quality or
+  coherence, but "we don't even have an alpha. So we are not at a stage to look at optimising prompt token count and
+  testing." Measuring and trimming the prompt wait until there is an alpha; until then block 7 and the caps stand.

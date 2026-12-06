@@ -3559,7 +3559,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
     WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
-    WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204, O203, WHY§1054, WHY§1055
+    WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204, O203, WHY§1054, WHY§1055,
+    O205, WHY§1056, WHY§1057
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3642,8 +3643,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     `heard` list, built with it (WHY§1054). The design's figures (NPC §7.3, DESIGN §8.3, MEM §5.5, §12.6) follow when
     the code merges. Prompt and reply then need a model context of 8,192 for now (WHY§1055).
     Later, by the owner's "trim back later and optimise": trim block 7 and the caps once the model runs show what the
-    lines are worth; and the engine reads the server's context where it is shown (llama.cpp's `n_ctx`), warns when it
-    is under the hard cap and the reply, and sets Ollama's `num_ctx` (WHY§1055).
+    lines are worth, and not before EldenNet has an alpha (owner, the same day: "we are not at a stage to look at
+    optimising prompt token count"). The engine change once planned here (read the server's context, warn, set Ollama's
+    `num_ctx`) is dropped by O205 (2026-12-06): EldenNet handles no context limits, and a server that cannot hold the
+    prompt gives the player its plain error (WHY§1056, WHY§1057).
 - k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [done]
   - needs: j
   - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031, WHY§1047
