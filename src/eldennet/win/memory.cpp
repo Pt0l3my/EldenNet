@@ -101,6 +101,11 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
   m.saw_fall = static_cast<std::uint32_t>(number(c.facts, fact::kSeenPlayerDie).value_or(0));
   m.first_met_pt = number(c.facts, fact::kFirstMetPt);
   m.last_met_pt = number(c.facts, fact::kLastMetPt);
+  // Fell and Away come from the journey's records alone (SP7): a stored death the Tarnished perceived, and `away_pt`
+  // (MEM §2.2), which PersonaAway sets and their next meeting clears.
+  m.fell = c.fell;
+  m.away = std::any_of(c.facts.begin(), c.facts.end(),
+                       [](const en::proto::FactRow& f) { return f.key == fact::kAwayPt && !f.value.empty(); });
   if (c.journal) {
     if (const std::optional<en::core::Journal> j = en::core::journal_of(*c.journal)) {
       m.journal = true;
@@ -158,7 +163,8 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
     }
     m.open = true;
     m.talking = talking;
-    // From the core, each wake: the open journey, whether a forget may go, who is perceived and who is speaking.
+    // From the core, each wake: the open journey, whether a forget may go, who is perceived and who is speaking. Fell
+    // and Away are the store's (member_of), never the session's own view.
     ov::MemoryFacts& f = m.facts;
     const std::uint16_t current = store.journey();
     const bool can = core.can_forget(current);
@@ -174,11 +180,9 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         const auto p =
             std::find_if(present.begin(), present.end(), [&](const auto& x) { return x.first == mm.persona; });
         const bool here = j.current && p != present.end() && !p->second;
-        const bool fell = mm.fell || (j.current && p != present.end() && p->second);
         const bool speaking = j.current && partner && *partner == mm.persona;
-        if (here != mm.here || fell != mm.fell || speaking != mm.speaking) changed = true;
+        if (here != mm.here || speaking != mm.speaking) changed = true;
         mm.here = here;
-        mm.fell = fell;
         mm.speaking = speaking;
       }
     }
@@ -271,7 +275,6 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           for (const ov::MemberFacts& o : old.members) {
             if (o.persona == mm.persona) {
               mm.here = o.here;
-              mm.fell = o.fell;
               mm.speaking = o.speaking;
             }
           }

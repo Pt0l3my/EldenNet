@@ -34,9 +34,12 @@ std::string key_of(std::uint16_t journey, const std::string& persona) {
 std::string times(std::uint32_t n) { return n == 1 ? "once" : std::to_string(n) + " times"; }
 
 
+// PAGES §4.6.4's status words, by precedence (SP7): perceived now, then a seen death, then a last-seen point reached
+// without them, then the last meeting.
 std::string_view status_word(const MemberFacts& m) {
   if (m.here) return "Here now";
-  if (m.fell) return "Fallen";
+  if (m.fell) return "Fell";
+  if (m.away) return "Away";
   return "Alive when last met";
 }
 
