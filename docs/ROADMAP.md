@@ -3457,6 +3457,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     it on, the NPC's memory of them is left out of the prompt and nothing is erased (WHY§1109).
     Lore's sheet A1 the same day (engine 4ecefd7): an audit of the whole library against every world stage rewords
     21 lines so each stays true late, and two of the world stages' own lines follow (4f89a2e; WHY§1110, §1111).
+    Its addendum A2 (engine bebc971): one NPC's own line for the castle's fall follows the stage's new line, with the
+    two talk scenarios, the two pilot prompt goldens and that NPC's unlock golden moved with it.
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
