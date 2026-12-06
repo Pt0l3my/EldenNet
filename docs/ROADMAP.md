@@ -3916,6 +3916,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Narrowed the same day (O213, WHY§1122): a step is its picture and its title, in the view and in its row; a click
     opens its details (a talk's conversation and the memories the NPC kept from it, a folded run's talks), fetched on
     the click from private topics, not carried in the graph's body. Memories are not steps.
+    Settled with GraceUI the same day (GR25; GraceUI proposal 0021, WHY§1126): GraceUI 0.2.135 at protocol 1.30 draws
+    the chains as strands on a helix about the time axis, with the rows in the graph block and a chain framed by one
+    jump on the player's press. EldenNet's half takes the shape K44 proposed, with four changes: `chains` in the
+    topic's own body; the foes' chain of the `boss` kind; a node naming only its `chain`; and a step's details as a
+    member of a private step family of EldenNet's own, the graph's detail family (a person's card, a talk with its
+    memories, a folded run with its talks). The builder is drafted on the engine's side (chains, folded runs, the
+    thread and the person's links dropped) and goes out at minor 30 with the step family once 0.2.135 merges.
 - S14.3.d Quest steps in their person's chain, each quoting the NPC's own subtitles for it
   - needs: c, a, S14.1
   - refs: O212, O209, WHY§1121
@@ -3943,6 +3950,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     to record). EldenNet's half: a capture asked when a moment is recorded or a stage is seen, kept per journey under a
     size limit (the oldest giving way), on by default with a setting to turn it off, out of every log, report and bug
     report, and deleted with the journey's forget.
+    Settled with GraceUI the same day (GR25; GraceUI proposal 0021 and G47, WHY§1126): GraceUI's capture is an ABI
+    1.17 service (0.2.136), taken before any overlay it knows of draws, with a capture after a later hook answering
+    `overlaid`; the pictures are kept in GraceUI's own store (256 MiB a mod), not EldenNet's folder, with a Pictures
+    switch per mod in GraceUI › Installed mods, on by default; a node names its picture as `image` at protocol 1.31
+    (0.2.137), with G47's in-game batch of 210 thumbnails. EldenNet asks a capture when a step's event happens, the
+    NPC's box as the crop where it has one, keys it by journey (`j3.s41`), forgets a journey's by that prefix, and
+    moves its vendored headers to 0.2.136's (ABI 1.17) for it.
 
 ### S14.4 v0.5's exit checks
 

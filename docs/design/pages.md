@@ -583,6 +583,13 @@ named boss (EldenNet O43, as updated; D67).
     thumbnails upload in one batch when it opens. Captures, conversations and memories stay on this PC, private as
     the conversations' topics, never in a log, report or bug report, and are deleted with the journey. A quest
     step's text is its line for the player, written as seen; the stage's `self` line is never shown.
+  - **Details** (2026-12-06, WHY§1126; GraceUI proposal 0021 and G47; amends Chains and Steps above): the rows sit in
+    the graph block, a step being its picture (or its kind's icon) and its title, with no description. The foes'
+    chain is of the `boss` kind. A step's details are a private topic of the page's own, the graph's detail family,
+    fetched on the click and drawn only below the graph: a person's card (opened by their chain's title or head), a
+    talk with the memories the NPC kept from it, a folded run with its talks, later a quest step with its line and
+    quotations. Pictures are kept in GraceUI's store for EldenNet, keyed by journey, and deleted with the journey
+    by that key's prefix; they are shown on this PC alone, never to a device paired at home.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole

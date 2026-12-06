@@ -1148,6 +1148,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1123 | 2026-12-06 | The lines for the player become a chain's quest steps: which stages are steps, where ends go, and the titles | METHOD | `#pages` `#lore` `#spoilers` |
 | 1124 | 2026-12-06 | A line for the player fails in three ways a `self` line does not, each checked by name | METHOD | `#lore` `#journey` `#spoilers` |
 | 1125 | 2026-12-06 | A chain's head is a spoiler surface of its own: it bears the name the player has been given so far | METHOD | `#journey` `#spoilers` `#names` |
+| 1126 | 2026-12-06 | The journey's chains, step details and pictures as GraceUI settles them: protocol 1.30, ABI 1.17, protocol 1.31 | DECIDED | `#graceui` `#pages` `#journey` `#privacy` |
+| 1127 | 2026-12-06 | The roadmap's check reads GraceUI's local checkout: move it with the pin, and push only on the checks' exit codes | METHOD | `#tools` `#roadmap` `#graceui` |
 
 ## Entries
 
@@ -15778,3 +15780,41 @@ Lore's e106 and e107
 - The engine's builder already holds to it: a chain's title is its person node's label, the persona's first-meeting
   name (`display_name_fallback`, SP3's pre-reveal fallback), which for that character is the name she gave. It never
   changes early. Changing it at the revealing stage is a later refinement, kept with S14.3.d.
+
+### 1126. The journey's chains, step details and pictures as GraceUI settles them: protocol 1.30, ABI 1.17, protocol 1.31
+`2026-12-06` · DECIDED · `#graceui` `#pages` `#journey` `#privacy` · refs: O212, O213, WHY§1121, WHY§1122, GraceUI
+proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
+- Grace's design reply (GR25; proposal 0021 on GraceUI's design/chains) accepts the engine's shape for the chains with
+  four changes, taken:
+  - `chains` may sit in any body, at most 256 across the bodies. EldenNet sends them in the topic's own body.
+  - A chain's `kind` is one of the graph's node kinds, which gives its tone, icon and legend entry. The foes' chain
+    takes the `boss` kind, so no new kind is declared.
+  - A node names its `chain` and nothing more. No description, member list or quotations ride in the body: a step is
+    its picture and its title (O213), and the rest is fetched on the click.
+  - A step's details are its node's `detail`, a member of the graph's one detail family, which protocol 1.30 lets be
+    private (GraceUI D274). So the family becomes a step family of EldenNet's own, private. It holds a person's card
+    (their chain's title and head open it), a talk with the memories the NPC kept from it, and a folded run with its
+    talks; later, a quest step with its line and quotations. The view knows nothing of History's topics.
+- The view (both views): strands on a helix about the play-time axis in the order of their first step, each a line in
+  its kind's tone; the links between chains faint until a step of either is hovered or chosen. The rows sit in the graph
+  block below the view, one per chain, its steps numbered, wrapped, never scrolled sideways. A chain's title frames its
+  chain with one jump on the player's press, the others falling back to 35 %, within O210 and invariant 14. In game a
+  row past 64 steps shows its last 64. GraceUI 0.2.135, protocol 1.30; EldenNet's page data moves to minor 30 with it.
+- Pictures: a capture service of grace-host's (ABI 1.17, GraceUI 0.2.136), taken at the start of GraceUI's Present
+  detour before any overlay it knows of draws, encoded on GraceUI's thread. The store is GraceUI's own
+  (`user\pictures\<mod id>\`), not EldenNet's folder as K47 asked: GraceUI writes, serves and forgets there alone,
+  256 MiB a mod, with a Pictures switch per mod, on by default. A capture after a later hook in front of GraceUI's
+  answers `overlaid` and keeps nothing (the Steam overlay's toasts). EldenNet keys a picture by journey (`j3.s41`),
+  forgets a journey's by its prefix, and names the key as a node's `image` at protocol 1.31 (0.2.137). G47 is the
+  in-game batch: 210 thumbnails of 96 pixels in one texture, uploaded when the page opens.
+- EldenNet's capture needs ABI 1.17, so its vendored headers move from 0.2.126's (ABI 1.15) to 0.2.136's then, taking
+  the desktop's windows' entries (ABI 1.16) without using them.
+
+### 1127. The roadmap's check reads GraceUI's local checkout: move it with the pin, and push only on the checks' exit codes
+`2026-12-06` · METHOD · `#tools` `#roadmap` `#graceui` · refs: S11.2.dw, WHY§1120
+- `tools/roadmap/build.py` resolves a `GraceUI:Dn` reference against the GraceUI checkout beside EldenNet's. Pinning a
+  GraceUI version adds references to its new decisions, so the checkout must be fast-forwarded to the pinned commit
+  before the page is rebuilt; at the old commit the check fails on each new reference.
+- On S11.2.dw the check failed for that reason. The commit and push ran anyway, because the command joined them to the
+  checks with `;`, and the next commit rebuilt the page (c0f3b74). It was the second time after 345ac0a. The push
+  now runs only after `&&` on both checks' exit codes.
