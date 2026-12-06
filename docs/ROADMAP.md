@@ -1476,6 +1476,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     shows only as the NPC's list after its lines; a sign of talk, who is spoken to and the line's text not settled.
     Next: round 29, an offline look for the game's objects of talk and voice first (O111), then the spirits' second
     path, who is spoken to, a sign of talk from the game's own signals and the text block, each put to the owner.
+    The offline look done the same day (WHY§1102): objects of talk, sound and lips found among the statics, leads
+    only; round 29's shape agreed with three changes and a guard on the reader's cost (WHY§1103). Next: the owner's
+    words on each new reading, then the build.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]

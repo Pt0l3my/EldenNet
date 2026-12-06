@@ -1124,6 +1124,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1099 | 2026-12-06 | Round 28's confirmations under WHY§614, and round 29's order | DECIDED | `#lodestar` `#probe` `#gal` |
 | 1100 | 2026-12-06 | A stage line never has a character know untold what the Tarnished did out of its sight | METHOD | `#lore` `#tracks` |
 | 1101 | 2026-12-06 | A lasting fact and a passing task under one stage are two segments, `since` and `during` | METHOD | `#lore` `#tracks` |
+| 1102 | 2026-12-06 | An offline look finds objects of talk, sound and lips among the statics that round 28 did not copy | LIKELY | `#lodestar` `#probe` `#gal` |
+| 1103 | 2026-12-06 | Round 29's shape: the new targets, four lead names and a guard on the reader's cost | DECIDED | `#lodestar` `#probe` |
 
 ## Entries
 
@@ -15426,3 +15428,35 @@ WHY§883, WHY§885, S11.2.de
   in a `during` segment, under the same stage.
 - The engine allows it: a stage may be named by any number of segments each way, each with its own `when` (the
   knowledge loader collects every `when` list of a file; there is no limit of one line per stage).
+
+### 1102. An offline look finds objects of talk, sound and lips among the statics that round 28 did not copy
+`2026-12-06` · LIKELY · `#lodestar` `#probe` `#gal` · refs: Lodestar's message 141, O111, WHY§1096, WHY§1099
+- Lodestar read the owner's executable of 2.7.2.0 with scripts kept elsewhere, never run. It went from each static's
+  table of methods to the executable's own type information and asked only whether the type's name held one of our
+  keywords. Every class name stayed in the script's memory; what is written is our keyword, a count or a place.
+- Of the 219 statics round 28 saw, 140 held an object with a table of methods. Among them: one with "talk" (and
+  "world") at 0x4592C28, two with "sound" (0x3D76798, also "world"; 0x3D8AD68), one with "lip" (0x4590B78), three
+  with "event", one with "script", one with "msg" and a second with "menu". None of them was among the twelve objects
+  round 28 copied, which is why that round could find no sign of talk there (WHY§1096).
+- Across the whole executable, 12,088 class names: 26 hold "talk", 20 "convers", 4 "voice", 1 "subtitle".
+- No object's size was found that can be trusted; the reader's guarded copy bounds every read. All of it is a lead
+  until the game confirms it.
+
+### 1103. Round 29's shape: the new targets, four lead names and a guard on the reader's cost
+`2026-12-06` · DECIDED · `#lodestar` `#probe` · refs: Lodestar's message 141, WHY§1099, WHY§1102, O45
+- Agreed as Lodestar proposed:
+  - The summons' second path: a plain read, held look by look against the reader's.
+  - The ten objects of WHY§1102 (4 KiB each), and one step behind the talk object (32 addresses at most, 1 KiB each).
+  - The twelve fields of WHY§1098, followed one step.
+  - A sign of talk, with sides taken from the game's own signals.
+  - The text block, read at every look of the talk's watch.
+- Written: places, counts and the kind of id. No id, no value, no class name.
+- Names: `talk_world`, `sound_world`, `sound` and `lips` go into gal/leads.toml as places to read, with no class and
+  no field. Each carries a comment: found offline in 2.7.2.0's type information by our keyword, a lead until the game
+  confirms it. The event, script, msg and second-menu objects stay unnamed.
+- Three changes:
+  - A talk without subtitles is fitted only where the list's open kind is seen in it; otherwise it is told apart.
+  - A field that matches a near character's id in one talk and not in the other gets its own count.
+  - Each new reading and each new kind of number goes to the owner as its own question.
+- Cost: the new follow is measured on the fake game at the game's lengths, and the figure goes in the README. If the
+  added work passes about half again round 28's, the four unnamed objects are dropped first.
