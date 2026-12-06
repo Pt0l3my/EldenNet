@@ -221,8 +221,8 @@ TEST_CASE("probes: MEM 5.4's normalisation, the stems, and the pre-screen's term
   // stem alone is not enough, nor two of the short's that no topic gives.
   CHECK(screen_raised(s, "Godrick is dead, they say.") == std::vector<std::string>{"w:castle_fallen"});
   CHECK(screen_raised(s, "The castle's lord met his death, I hear.") == std::vector<std::string>{"w:castle_fallen"});
-  CHECK(screen_raised(s, "They say the castle on the cliffs is left without a master.") ==
-        std::vector<std::string>{"w:castle_fallen"});  // "masterless" and "master" are one stem
+  CHECK(screen_raised(s, "They say the castle on the cliffs has lost its master.") ==
+        std::vector<std::string>{"w:castle_fallen"});  // "master", one of its topics, four words from "cliff"
   CHECK(screen_raised(s, "The castle stands, as ever.").empty());
   // WHY 802: a place named without its news raises nothing, two of its places together neither; a stopped stem that
   // an item's topics give counts in a kept phrase beside one of the item's own, and "the" never does.
