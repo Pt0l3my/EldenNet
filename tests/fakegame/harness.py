@@ -6591,7 +6591,8 @@ def check_read_sets(result):
     need(fits("mounted", target_is="player", offset=0x68, whole_field=True, off_zero=True),
          "the mount's state: %s" % fits("mounted")[:6], failures)
     text = open(report).read()
-    need("4242" not in text, "the talk's id is written in the report", failures)
+    # (As a number of its own: a time or a count may hold the same digits among others.)
+    need(re.search(r"(?<![0-9])4242(?![0-9])", text) is None, "the talk's id is written in the report", failures)
     size = os.path.getsize(report)
     need(size < 1024 * 1024, "the report: %d bytes" % size, failures)
     failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
@@ -6784,7 +6785,8 @@ def check_read_talk(result):
     need([r for r in first if r["offset"] == 0x90 and r["whole_field"]] and all(r["whole_field"] for r in first),
          "who is spoken to, in the menu desk: %s" % first[:8], failures)
     text = open(report).read()
-    need("4242" not in text, "the talk's id is written in the report", failures)
+    # (As a number of its own: a time or a count may hold the same digits among others.)
+    need(re.search(r"(?<![0-9])4242(?![0-9])", text) is None, "the talk's id is written in the report", failures)
     # No word of the fake game's spoken lines, of its label or of its player's name: in the report, in the table,
     # or in anything the launcher, the DLL or the fake game's status said.
     said = text + "\n".join(result.lines)
@@ -7011,7 +7013,8 @@ def check_read_voice(result, plan=10):
          states[0][1] >= 5 and sum(states[0][3:]) == 0,
          "the subtitle's states: %s" % states, failures)
     text = open(report).read()
-    need("4242" not in text, "the talk's id is written in the report", failures)
+    # (As a number of its own: a time or a count may hold the same digits among others.)
+    need(re.search(r"(?<![0-9])4242(?![0-9])", text) is None, "the talk's id is written in the report", failures)
     said = text + "\n".join(result.lines)
     table = os.path.join(os.path.dirname(report), "lodestar-table.toml")
     if os.path.exists(table):
@@ -7121,6 +7124,9 @@ def check_read_tape(result):
     need(b"Wanderer" not in data and low not in data and b"12345678" not in data and
          "98765432".encode("utf-16-le") not in data,
          "the name, the account id or the digits are on the tape", failures)
+    # A path's folder named in a script the rule knows only from four units on: gone with the whole run.
+    need("\u0627\u0644\u0633".encode("utf-16-le") not in data and "\u0644\u0633".encode("utf-16-le") not in data,
+         "a folder's name in another script is on the tape", failures)
     # What the tape is for, read back by its own reader: the object of each talk behind the desk's word 0xA8, with
     # who is spoken to in it as a near character's entity id and the lines counted; the lines' lengths as runs; the
     # near characters and the two summoned.
@@ -7129,6 +7135,7 @@ def check_read_tape(result):
         desk = [i for i, r in enumerate(tape.roots) if r["kind"] == 0 and r["id"] == 1010]
         kinds = sorted({r["kind"] for r in tape.roots})
         talk_at, partners, line_counts, lengths, entities, listed = set(), set(), set(), set(), set(), set()
+        paths = set()
         marks = looks = turns = 0
         ended = None
         child = None
@@ -7146,6 +7153,7 @@ def check_read_tape(result):
                         line_counts.add(value)
             elif kind == tool.RUNS:
                 lengths |= {length for offset, length, k in record[2] if k == 1 and offset == 0}
+                paths |= {length for offset, length, k in record[2] if k == 1 and offset == 0x80}
             elif kind == tool.NEAR:
                 entities |= {n[2] for n in record[1]}
             elif kind == tool.SUMMONS:
@@ -7164,6 +7172,8 @@ def check_read_tape(result):
              line_counts >= {1, 2}, "the talk's own object: target %s at %d places, who %s (near %d ids), lines %s" % (
                  child, len(talk_at), sorted(partners), len(entities), sorted(line_counts)), failures)
         need(lengths >= {28, 27, VOICE_LONG}, "the lines' lengths on the tape: %s" % sorted(lengths), failures)
+        need(15 in paths, "the path with a folder in another script, one run of 15 units from zero to zero: %s" %
+             sorted(paths), failures)
         need(listed >= {0, 2} and marks == 15 and looks == found.get("tape_looks") and ended == 0 and not tape.cut,
              "the tape's marks %d, looks %d, summoned %s, end %s, cut %s" % (marks, looks, sorted(listed), ended,
                                                                            tape.cut), failures)

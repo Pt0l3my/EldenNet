@@ -12,8 +12,9 @@ alone, with nothing of the round's code, so that the two can be held against eac
     python3 -I tools/tape/tape.py info <tape>     the tape's counts
 
 The checker's rule is the round's: text is UTF-16 of three units or more with a letter among them, ASCII of six bytes
-or more with three letters, eight digits on end in either, or four units or more of the far-eastern ranges. It
-rebuilds each target's bytes from the tape and tests every target after each look that changed it. A field the tape
+or more with three letters, eight digits on end in either, or four units or more of the far-eastern ranges or of
+Hebrew, Arabic, Devanagari or Thai. (The round takes a run out whole, from the zero before it to the zero that ends
+it, so that a part in a script the rule does not know goes with the part it knows.) It rebuilds each target's bytes from the tape and tests every target after each look that changed it. A field the tape
 gave up as noise keeps its last written value. Standard library only.
 """
 import re
@@ -219,7 +220,12 @@ _GROUPS = [
     (_table([(0x01, 0x01, 0xFF), (0x04, 0x04, 0xFF)]), _table([(0x00, 0xFF, _L)])),
     (_table([(0x02, 0x02, 0xFF)]), _table([(0x00, 0x4F, _L)])),
     (_table([(0x03, 0x03, 0xFF)]), _table([(0x70, 0xFF, _L)])),
-    (_table([(0x05, 0x05, 0xFF)]), _table([(0x00, 0x2F, _L)])),
+    (_table([(0x05, 0x05, 0xFF)]), _table([(0x00, 0x2F, _L), (0x90, 0xFF, _E)])),
+    (_table([(0x06, 0x06, 0xFF), (0xFC, 0xFD, 0xFF)]), _table([(0x00, 0xFF, _E)])),
+    (_table([(0x07, 0x07, 0xFF)]), _table([(0x50, 0x7F, _E)])),
+    (_table([(0x09, 0x09, 0xFF), (0x0E, 0x0E, 0xFF)]), _table([(0x00, 0x7F, _E)])),
+    (_table([(0xFB, 0xFB, 0xFF)]), _table([(0x1D, 0xFF, _E)])),
+    (_table([(0xFE, 0xFE, 0xFF)]), _table([(0x70, 0xFF, _E)])),
     (_table([(0x20, 0x20, 0xFF)]), _table([(0x10, 0x27, _O), (0x30, 0x3A, _O)])),
     (_table([(0x30, 0x30, 0xFF), (0x4E, 0x9F, 0xFF), (0xAC, 0xD6, 0xFF)]), _table([(0x00, 0xFF, _E)])),
     (_table([(0xD7, 0xD7, 0xFF)]), _table([(0x00, 0xA3, _E)])),
@@ -235,7 +241,7 @@ _LETTERS = re.compile(rb"[A-Za-z]")
 
 def unit_classes(data, parity):
     """One byte for each UTF-16 unit of `data` from `parity`: L a letter, D a digit, O other text, N a new line, E
-    of the far-eastern ranges, and a zero byte for anything else."""
+    of the far-eastern ranges or of Hebrew, Arabic, Devanagari or Thai, and a zero byte for anything else."""
     lo, hi = bytes(data[parity::2]), bytes(data[parity + 1::2])
     n = min(len(lo), len(hi))
     if n == 0:
@@ -249,7 +255,9 @@ def unit_classes(data, parity):
 
 def text_runs(data):
     """What in `data` reads as text by the round's rule, or as an account id's prefix: (offset, length, kind), with
-    kind 0 ASCII (bytes), 1 UTF-16 (units), 2 UTF-16 of the far-eastern ranges (units), 3 the account's prefix."""
+    kind 0 ASCII (bytes), 1 UTF-16 (units), 2 UTF-16 of the far-eastern and the other scripts that start a run of
+    their own (units), 3 the account's prefix. The round takes a run out from zero to zero, so nothing of one is
+    left for this to find; what it finds is what the round's rule would have found."""
     found = []
     data = bytes(data)
     at = data.find(ACCOUNT_PREFIX)

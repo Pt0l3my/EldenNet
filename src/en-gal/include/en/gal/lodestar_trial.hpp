@@ -1142,7 +1142,8 @@ class FollowSeek {
 //              look (0xFFFF: none). A new address clears the target: its fields are zero until changes say otherwise.
 //   5 changes  u16 target, u16 n, then n of: u16 the field (a word of four bytes), u32 its new value
 //   6 runs     u16 target, u16 n, then n of: u16 offset, u16 length, u8 kind (0 ASCII, bytes; 1 UTF-16, units;
-//              2 UTF-16 of the far-eastern ranges). All of the target's runs at this look, written when they change.
+//              2 UTF-16 of the far-eastern and the other scripts that start a run of their own), each from zero
+//              to zero. All of the target's runs at this look, written when they change.
 //   7 near     u8 n, then n of: u64 handle, u64 address, u32 entity id, u32 NPC param id
 //   8 summons  u8 flags (1 the list read, 2 a character at its start), u32 the two counts, u8 n, then n of u64: the
 //              listed characters' handles, as EldenNet's reader read them through the layout
@@ -1253,7 +1254,10 @@ class TapeSeek {
   // The text of a copy taken out, in place: runs zeroed and listed (kMaxRuns at most; the rest zeroed and counted
   // in `more`), and every stretch equal to `name` zeroed. A run is text: UTF-16 of three units or more with a
   // letter, ASCII of six bytes or more with three letters, either with eight digits on end, or four units or more
-  // of the far-eastern ranges. Before all that the account id: every eight bytes whose upper half is
+  // of the far-eastern ranges or of Hebrew, Arabic, Devanagari or Thai. A run, once found, goes whole (fail closed
+  // on a script the rule does not know; Engine's K36): from the unit after the zero unit before it to the zero
+  // unit that ends it (ASCII: by single zero bytes), and that whole stretch is its length. Before all that the
+  // account id: every eight bytes whose upper half is
   // kAccountPrefix are zeroed, their lower half is learned into `accounts` (kMaxAccounts at most, each at least
   // kLeastAccount), and every four bytes equal to a learned one are zeroed. The tape's own rule, and its checker's.
   struct Accounts {

@@ -46,9 +46,24 @@ bool wide_other(std::uint16_t u) {
   return (u >= 0x20 && u <= 0x7E) || (u >= 0xA0 && u <= 0xBF) || (u >= 0x2010 && u <= 0x2027) ||
          (u >= 0x2030 && u <= 0x203A);
 }
+// The scripts that start a run of their own, four units or more: the far-eastern ranges, and Hebrew, Arabic,
+// Devanagari and Thai with their presentation forms (Engine's addition, K36).
 bool far_east(std::uint16_t u) {
   return (u >= 0x3000 && u <= 0x30FF) || (u >= 0x4E00 && u <= 0x9FFF) || (u >= 0xAC00 && u <= 0xD7A3) ||
-         (u >= 0xFF00 && u <= 0xFFEF);
+         (u >= 0xFF00 && u <= 0xFFEF) || (u >= 0x0590 && u <= 0x06FF) || (u >= 0x0750 && u <= 0x077F) ||
+         (u >= 0x0900 && u <= 0x097F) || (u >= 0x0E00 && u <= 0x0E7F) || (u >= 0xFB1D && u <= 0xFDFF) ||
+         (u >= 0xFE70 && u <= 0xFEFF);
+}
+// A run, once found, is taken out whole (fail closed on a script the rule does not know; K36): back to the unit
+// after the zero before it and on to the zero that ends it. A path whose folder is named in another script goes
+// with the part the rule knew.
+void whole_wide(std::span<const std::byte> bytes, std::size_t& from, std::size_t& to) {
+  while (from >= 2 && unit16(bytes, from - 2) != 0) from -= 2;
+  while (to + 2 <= bytes.size() && unit16(bytes, to) != 0) to += 2;
+}
+void whole_narrow(std::span<const std::byte> bytes, std::size_t& from, std::size_t& to) {
+  while (from > 0 && bytes[from - 1] != std::byte{0}) --from;
+  while (to < bytes.size() && bytes[to] != std::byte{0}) ++to;
 }
 bool narrow_letter(std::uint8_t b) { return (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z'); }
 
@@ -180,8 +195,10 @@ TapeSeek::Scrubbed TapeSeek::scrub(std::span<std::byte> bytes, std::span<const c
           most_digits = std::max(most_digits, digits);
         }
         if (((j - i) / 2 >= 3 && letters >= 1) || most_digits >= 8) {
-          zero(bytes, i, j);
-          note(i, (j - i) / 2, 1);
+          std::size_t from = i;
+          whole_wide(bytes, from, j);
+          zero(bytes, from, j);
+          note(from, (j - from) / 2, 1);
           ++done.wide;
           i = j;
         } else {
@@ -202,8 +219,10 @@ TapeSeek::Scrubbed TapeSeek::scrub(std::span<std::byte> bytes, std::span<const c
         most_digits = std::max(most_digits, digits);
       }
       if ((j - i >= 6 && letters >= 3) || most_digits >= 8) {
-        zero(bytes, i, j);
-        note(i, j - i, 0);
+        std::size_t from = i;
+        whole_narrow(bytes, from, j);
+        zero(bytes, from, j);
+        note(from, j - from, 0);
         ++done.narrow;
       }
       i = std::max(j, i + 1);
@@ -216,8 +235,10 @@ TapeSeek::Scrubbed TapeSeek::scrub(std::span<std::byte> bytes, std::span<const c
         for (; j + 2 <= size && far_east(unit16(bytes, j)); j += 2) {
         }
         if ((j - i) / 2 >= 4) {
-          zero(bytes, i, j);
-          note(i, (j - i) / 2, 2);
+          std::size_t from = i;
+          whole_wide(bytes, from, j);
+          zero(bytes, from, j);
+          note(from, (j - from) / 2, 2);
           ++done.wide;
           i = j;
         } else {
