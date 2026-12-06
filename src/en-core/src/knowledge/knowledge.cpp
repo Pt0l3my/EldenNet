@@ -1200,6 +1200,11 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (const Belonging& m : be.ties) members.push_back({Audience::Who::Tie, m.to, m.as, gate(m), &m});
       const auto has = [](const std::vector<std::string>& list, std::string_view w) { return std::find(list.begin(), list.end(), w) != list.end(); };
       const std::vector<std::string>& ground = be.ground_given ? be.ground : home;  // the regions it knows as its own
+      for (const std::string& w : be.heard) {
+        if (!be.ground_given && has(home, w)) {
+          errors.add(be.file, be.line, "belongs.heard: `" + w + "` is its persona's home, which is its ground: give `ground` too");
+        }
+      }
       const bool wanders_far = has(be.kinds, "far");
       const auto beside = [&](std::string_view region) {
         for (const auto& [key, to] : k.files_.neighbours) {
@@ -1208,8 +1213,11 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         }
         return false;
       };
-      // The paths, the nearest first (§2.3): a tie, a faction, a people, its ground, been, a kind, a neighbour, all, far.
-      enum Rank : int { kTie, kFaction, kRace, kGround, kBeen, kKind, kNear, kAll, kFar };
+      // The paths, the nearest first (§2.3): a tie, a faction, a people, its ground, been, a kind, heard (O203), a
+      // neighbour, all, far.
+      enum Rank : int { kTie, kFaction, kRace, kGround, kBeen, kKind, kHeard, kNear, kAll, kFar };
+      // What a country known only as told gives is what `been` would give, as rumour at best.
+      const auto told = [](Certainty c) { return std::max(c, Certainty::Rumour); };
       struct Got {
         Certainty certainty;
         int rank;
@@ -1240,10 +1248,12 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           const bool place = e.category == "places";
           const std::vector<Audience>& audience = part.known_to.empty() ? e.known_to : part.known_to;
           // The place rule is a place's audience where it names none: its own ground and those who have been there as
-          // fact, its neighbours as rumour. An audience of its own, the entry's or the part's, stands in its place.
+          // fact; those who know the country only as told, and its neighbours, as rumour. An audience of its own, the
+          // entry's or the part's, stands in its place.
           if (place && audience.empty()) {
             if (has(ground, e.subcategory)) offer(Certainty::Fact, kGround, nullptr, "ground");
             else if (has(be.been, e.subcategory)) offer(Certainty::Fact, kBeen, nullptr, "been");
+            else if (has(be.heard, e.subcategory)) offer(Certainty::Rumour, kHeard, nullptr, "heard");
             else if (beside(e.subcategory)) offer(Certainty::Rumour, kNear, nullptr, "near");
           }
           // An involvement in a thing gives the thing itself, as fact, behind the involvement's own criteria; a part
@@ -1263,6 +1273,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               case Audience::Who::Home:
                 if (has(ground, a.word)) offer(a.certainty, kGround, nullptr, to_string(a));
                 else if (has(be.been, a.word)) offer(a.certainty, kBeen, nullptr, to_string(a));
+                else if (has(be.heard, a.word)) offer(told(a.certainty), kHeard, nullptr, "heard, " + to_string(a));
                 break;
               default:
                 for (const Member& m : members) {
@@ -1292,9 +1303,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           // The always-open path gives the unit; a membership's path gives it once more only where it is surer, so a
           // rumour of the road becomes a fact when the bond that tells it opens (the surer open copy is the one shown).
           const auto open = always();
-          const std::optional<Certainty> floor = open != got.end() ? std::optional(open->certainty) : std::nullopt;
+          const bool floored = open != got.end();
+          const Certainty floor = floored ? open->certainty : Certainty::Fact;
           for (const Got& g : got) {
-            if (g.opens != nullptr && floor && g.certainty >= *floor) continue;
+            if (g.opens != nullptr && floored && g.certainty >= floor) continue;
             auto group = std::find_if(groups.begin(), groups.end(), [&](const Group& x) { return x.certainty == g.certainty && x.opens == g.opens; });
             if (group == groups.end()) group = groups.insert(groups.end(), Group{g.certainty, g.opens, {}});
             group->refs.push_back(e.id + "#" + part.id);

@@ -188,7 +188,7 @@ TEST_CASE("block_tokens: one block's estimate, rendered alone; the cap table's s
   CHECK(prompt->block_tokens(none, Block::Identity).error().why == PromptRefusal::NoRecord);
   CHECK(kBlocks[static_cast<std::size_t>(Block::Identity)].cap == 120);
   CHECK(kBlocks[static_cast<std::size_t>(Block::Task)].cap == 130);  // the Recall ask (O181)
-  CHECK(kBlockCapsSum == 3490);
+  CHECK(kBlockCapsSum == 4210);
 }
 
 TEST_CASE("the renderer reads every field of kRecordFields: each of the wrong type refuses, naming it") {
@@ -300,7 +300,7 @@ TEST_CASE("the trim: block 6's oldest first, keeping the last two exchanges, the
 
   // Past the target with block 6 at its floor: the nearby others go, the last listed first.
   std::vector<Turn> two;
-  const std::string big(4600, 'z');  // two exchanges of about 2,950 tokens: over 2,800 with the rest, under 3,500
+  const std::string big(5725, 'z');  // two exchanges of about 3,670 tokens: over 3,520 with the rest, under 4,220
   two.push_back({Turn::Who::Tarnished, big});
   two.push_back({Turn::Who::Persona, big});
   c.history = two;
@@ -313,7 +313,7 @@ TEST_CASE("the trim: block 6's oldest first, keeping the last two exchanges, the
   CHECK(r->prompt.tokens > kPromptTarget);
   CHECK(r->prompt.tokens <= kPromptHardCap);
 
-  const std::string huge(6000, 'z');
+  const std::string huge(7200, 'z');
   two[0].text = huge;
   two[1].text = huge;
   c.history = two;
@@ -355,11 +355,11 @@ TEST_CASE("block 7's knowledge lines print by certainty, each group in the given
   CHECK(plain.find("Within:") == std::string::npos);
 }
 
-TEST_CASE("the trim: block 7 to its 280 tokens by the lines the talk chose, the last first; never an always line") {
+TEST_CASE("the trim: block 7 to its 1,000 tokens by the lines the talk chose, the last first; never an always line") {
   const auto prompt = loaded();
   Ctx ctx;
   DialogueContext c = ctx.context();
-  const auto line = [](char mark) { return std::string(1, mark) + std::string(299, 'k'); };  // about 96 tokens a line
+  const auto line = [](char mark) { return std::string(1, mark) + std::string(1099, 'k'); };  // about 352 tokens a line
   constexpr std::size_t kKnowledge = static_cast<std::size_t>(Block::Knowledge);
   // One always line and three of the talk's: the block holds two lines, so the talk's last two go.
   std::vector<KnowledgeText> knowledge = {
@@ -369,7 +369,7 @@ TEST_CASE("the trim: block 7 to its 280 tokens by the lines the talk chose, the 
   REQUIRE(r);
   CHECK(r->topics_trimmed == 2);
   CHECK(r->prompt.topics_trimmed == 2);
-  CHECK(r->blocks[kKnowledge].tokens <= 280);
+  CHECK(r->blocks[kKnowledge].tokens <= 1000);
   CHECK(!r->blocks[kKnowledge].over_cap);
   std::string text = all_text(r->prompt);
   CHECK(text.find("Known: A") != std::string::npos);
@@ -401,10 +401,10 @@ TEST_CASE("the trim: past the target the talk's knowledge lines go after the his
   c.knowledge = knowledge;
   constexpr std::size_t kKnowledge = static_cast<std::size_t>(Block::Knowledge);
 
-  // Block 6 at its floor of two exchanges, the prompt a little over 2,800: one or two of the talk's lines bring it
+  // Block 6 at its floor of two exchanges, the prompt a little over 3,520: one or two of the talk's lines bring it
   // under, and no nearby other goes.
   std::vector<Turn> two;
-  const std::string big(4050, 'z');
+  const std::string big(5175, 'z');
   two.push_back({Turn::Who::Tarnished, big});
   two.push_back({Turn::Who::Persona, big});
   c.history = two;
@@ -422,7 +422,7 @@ TEST_CASE("the trim: past the target the talk's knowledge lines go after the his
   CHECK(text.find("Dkkk") == std::string::npos);
 
   // Further over: every one of the talk's lines goes first, then the nearby others; the always line stays.
-  const std::string bigger(4600, 'z');
+  const std::string bigger(5725, 'z');
   two[0].text = bigger;
   two[1].text = bigger;
   c.history = two;

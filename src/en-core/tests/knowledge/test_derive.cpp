@@ -292,6 +292,62 @@ TEST_CASE("0009: the ground a character knows is its home unless [belongs] says 
                 "belongs.ground: names no region"));
 }
 
+TEST_CASE("O203: a country known only as told gives what `been` would give, as rumour at best") {
+  const auto with = [](const std::string& lists) {
+    std::string warden = kWarden;
+    const std::string from = "kinds = [\"tollkeeper\"]";
+    warden.replace(warden.find(from), from.size(), lists + "kinds = [\"tollkeeper\"]");
+    return warden;
+  };
+  const auto land_with = [&](const std::string& lists) {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) { derived(files, with(lists)); });
+    std::vector<std::string> got = given(w);
+    const std::vector<std::string> land = given(w, true);
+    got.insert(got.end(), land.begin(), land.end());
+    return got;
+  };
+  const auto holds = [](const std::vector<std::string>& got, std::string_view unit) {
+    return std::find(got.begin(), got.end(), unit) != got.end();
+  };
+  // One who has been to the hill country holds its ground as fact; one who was only told of it, as rumour.
+  const std::vector<std::string> been = land_with("ground = []\nbeen = [\"stormhill\"]\n");
+  CHECK(holds(been, "fact places.stormhill.hill#base"));
+  const std::vector<std::string> told = land_with("ground = []\nheard = [\"stormhill\"]\n");
+  CHECK(holds(told, "rumour places.stormhill.hill#base"));
+  CHECK(!holds(told, "fact places.stormhill.hill#base"));
+  // No neighbour's rumour comes of it: the grassland lies beside the hill, and is neither ground nor told.
+  CHECK(!holds(told, "rumour places.limgrave.roads#base"));
+  CHECK(!holds(told, "fact places.limgrave.roads#base"));
+  // A line for a country's residents reaches one told of that country, never surer than rumour.
+  const std::vector<std::string> grass = land_with("ground = []\nheard = [\"limgrave\"]\n");
+  CHECK(holds(grass, "rumour places.limgrave.roads#base"));
+  CHECK(holds(grass, "rumour things.test_bridge.gully_ford#base"));
+  // The path is recorded.
+  {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      derived(files, with("ground = []\nheard = [\"limgrave\"]\n"));
+    });
+    const NpcKnowledge& n = warden_file(w);
+    const auto by = [&](std::string_view entry) {
+      for (const DerivedPath& p : n.paths) {
+        if (w.knowledge.knowledge_files().entries[p.entry].id == entry) return p.by;
+      }
+      return std::string("none");
+    };
+    CHECK(by("lore.places.limgrave.roads") == "heard");
+    CHECK(by("lore.things.test_bridge.gully_ford") == "heard, home:limgrave");
+  }
+  // The words are checked: a region of regions.toml, and none the character knows at first hand.
+  const auto errors = [&](const std::string& lists) {
+    return units_errors([&](std::vector<ContentFile>& files) { derived(files, with(lists)); });
+  };
+  CHECK(any_has(errors("heard = [\"nowhere\"]\n"), "belongs.heard: names no region"));
+  CHECK(any_has(errors("ground = [\"stormhill\"]\nheard = [\"stormhill\"]\n"), "belongs.heard: `stormhill` is also its ground or been"));
+  CHECK(any_has(errors("ground = []\nbeen = [\"stormhill\"]\nheard = [\"stormhill\"]\n"), "belongs.heard: `stormhill` is also its ground or been"));
+  CHECK(any_has(errors("heard = [\"limgrave\"]\n"), "belongs.heard: `limgrave` is its persona's home"));
+  CHECK(errors("ground = []\nheard = [\"limgrave\"]\n").empty());
+}
+
 TEST_CASE("0009: each derived unit records the path that gave it") {
   const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) { derived(files); });
   const NpcKnowledge& n = warden_file(w);

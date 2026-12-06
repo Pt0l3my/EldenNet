@@ -155,14 +155,14 @@ TEST_CASE("probes: block 7's budget over a build: mean, largest, over the cap, t
     item.render = r;
     b.items.push_back(item);
   };
-  add("a", TapRender{2000, 200, 6, 0});
-  add("b", TapRender{2100, 281, 10, 0});  // over: lines never trimmed can pass the cap
-  add("c", TapRender{2050, 270, 10, 4});
+  add("a", TapRender{2000, 900, 6, 0});
+  add("b", TapRender{2100, 1001, 10, 0});  // over: lines never trimmed can pass the cap
+  add("c", TapRender{2050, 970, 10, 4});
   add("d", std::nullopt);                // no render seen: not counted
   const KnowledgeBudget k = knowledge_budget(b);
   CHECK(k.prompts == 3);
-  CHECK(k.mean == 250);
-  CHECK(k.max == 281);
+  CHECK(k.mean == 957);
+  CHECK(k.max == 1001);
   CHECK(k.max_job == "b");
   CHECK(k.over == std::vector<std::string>{"b"});
   CHECK(k.trimmed == std::vector<std::string>{"c"});

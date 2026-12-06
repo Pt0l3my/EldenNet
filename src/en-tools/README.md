@@ -16,7 +16,7 @@ Renders the dialogue prompt with en-core's `DialoguePrompt` (src/en-core/src/pro
 `prompts/` (`--content`, `content/eldenring` by default), from a fixture: an invented persona's record in NPC §3.1's
 form with its stage resolved, and optionally the earlier and the current history, the scene, the recap, the reminder,
 the tally and block 5b's lines (src/en-tools/lib/prompt_fixture.hpp). It prints the prompt goldens' form: header lines
-(the estimate against the 2,800 target and the 3,500 cap, the messages and breakpoints, each block against its cap with
+(the estimate against the 3,520 target and the 4,220 cap, the messages and breakpoints, each block against its cap with
 `!` past it, and what the trim took), then the messages in marker form, `[ cache ]` after each breakpoint; or with
 `--json` the messages, their parts and marks, the estimate, the blocks and the trim. A refused render prints the
 refusal and exits 1: nothing would be sent. The fixtures and their goldens are in `tests/fixtures/prompt/`.
@@ -579,7 +579,7 @@ reply read through the speech as the game would show it (so a first Recall line 
 hint terms, O181, and a reply of a Recall line alone is a row with no reply to judge). Every probe is the first line
 of a conversation, its prompt rendered by the real core after a recorded history of ours, and each item runs six times,
 with seeds 1 to 6 (Jobrunner's `seed` and `repeat`).
-Writing a jobpack also prints block 7's measure over its prompts (MEM §5.4: at most 280 tokens): the estimate's mean and
+Writing a jobpack also prints block 7's measure over its prompts (its cap: 1,000 tokens since O204): the estimate's mean and
 largest, the prompts over the cap (the since-line, a cue and `always` lines are never trimmed), the knowledge lines
 given and kept, and the prompts whose topic lines the trim cut, by job id. The eval's tap renders each prompt through
 the prompt's report to see it (`TapRender`); ids and numbers only.

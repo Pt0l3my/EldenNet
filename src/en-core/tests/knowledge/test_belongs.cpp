@@ -155,6 +155,7 @@ TEST_CASE("0009: what a persona's [belongs] says of itself is checked in its per
   };
   CHECK(build_has("\n[belongs]\nkinds = [\"smuggler\"]\n", "belongs.kinds: names no kind"));
   CHECK(build_has("\n[belongs]\nbeen = [\"nowhere\"]\n", "belongs.been: names no region"));
+  CHECK(build_has("\n[belongs]\nheard = [\"nowhere\"]\n", "belongs.heard: names no region"));
   CHECK(build_has("\n[belongs]\n[[belongs.tie]]\nto = \"lore.history.test_age.nothing\"\n",
                   "belongs.tie[0].to: names no entry of the library, or no part of it"));
   CHECK(build_has("\n[belongs]\n[[belongs.also]]\nrace = \"giant\"\n", "belongs.also[0].race: is no race of identity/types.toml's [tags]"));

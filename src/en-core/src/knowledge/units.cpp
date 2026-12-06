@@ -760,6 +760,15 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
     for (const std::string& w : b.been) {
       if (!region(w)) errors.add(b.file, b.line, "belongs.been: names no region of regions.toml");
     }
+    // A region known only as told (O203) is none the character knows at first hand. Where `ground` is not given
+    // the ground is the persona's home, which the deriver checks (Knowledge::build).
+    for (const std::string& w : b.heard) {
+      if (!region(w)) errors.add(b.file, b.line, "belongs.heard: names no region of regions.toml");
+      const auto in = [&](const std::vector<std::string>& list) { return std::find(list.begin(), list.end(), w) != list.end(); };
+      if (in(b.ground) || in(b.been)) {
+        errors.add(b.file, b.line, "belongs.heard: `" + w + "` is also its ground or been, which is known at first hand");
+      }
+    }
     for (const std::string& w : b.kinds) {
       if (!kind(w)) errors.add(b.file, b.line, "belongs.kinds: names no kind of " + std::string(kAudienceFile));
     }
