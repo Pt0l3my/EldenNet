@@ -1099,6 +1099,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1074 | 2026-12-06 | A pronoun change carries to the prose the model reads | METHOD | `#personas` `#review` |
 | 1075 | 2026-12-06 | A line's own place under O207 is where its reveal is met | METHOD | `#lore` `#knowledge` `#spoilers` |
 | 1076 | 2026-12-06 | Peer sessions keep each other current: inbox first, acknowledge, claim, number | METHOD | `#sessions` `#lore` |
+| 1077 | 2026-12-06 | A line safe in general can be unsafe in one mouth | METHOD | `#lore` `#knowledge` `#review` |
+| 1078 | 2026-12-06 | The gates of the 21 regions: ten on an event, eleven open | FACT | `#lore` `#knowledge` `#gates` |
+| 1079 | 2026-12-06 | The gates re-read on the wiki's own pages: all 21 stand | FACT | `#lore` `#gates` `#wiki` |
 
 ## Entries
 
@@ -15114,3 +15117,39 @@ WHY§883, WHY§885, S11.2.de
     states, the goldens and the knowledge CLI test. Release a claim with a pushed commit.
   - Number messages (Lore's eNN, the Engine's KNN), and name the last one read from the other side and both heads.
   - Number drafts by message (e73.1), so they cannot clash.
+
+### 1077. A line safe in general can be unsafe in one mouth
+`2026-12-06` · METHOD · `#lore` `#knowledge` `#review` · refs: sheet B21, kit §4 step 6, WHY§945
+- The Lore session's draft e74.1, from B21's second reading. A line that names no one can still invite a reveal when
+  the character who holds it serves one of the people it is about: held by that servant, it points at her own road.
+- So the second reader is given who holds each line, and a sentence on each tied character's secret, and reads for
+  that.
+- A line kept from a character is a tie behind `false` with `inside = true` in that character's [belongs]. A line that
+  is hearsay to a calling but one character's own matter is a plain tie, which gives it to them as fact.
+- A second reader's suggested wording is checked like any other line: one of B21's was nearer the game's own phrase
+  than the line it would replace, and was not taken.
+
+### 1078. The gates of the 21 regions: ten on an event, eleven open
+`2026-12-06` · FACT · `#lore` `#knowledge` `#gates` · refs: O207, WHY§1070, docs/authoring/lore/primer/gates.md
+- The Lore session's draft e76.1, from the wiki check and four searches; landed on feat/engine as 36853239.
+- Ten regions have an event: the castle its gatekeeper; the capital two Great Runes; the mountaintops, the snowfield
+  and the tree the capital's king; the dragons' city the fire giant; the hub its opening; the roots two runes or the
+  star; and the expansion's two regions both demigods.
+- Eleven are open, the plateau among them: it needs no rune, and one of its four ways rides on an item alone. A way
+  opened by an item has no gate to name, since a gate reads flags, runes and world stages only.
+- The draft counted nine and twelve, taking the expansion's two regions as one entry and the plateau with the open;
+  the rows themselves are ten and eleven.
+- Two flags joined the catalogue as leads for it: the castle's gatekeeper fallen and the hub able to be reached. The
+  castle commander's flag on the mountaintops is still owed, for the snowfield's second token.
+
+### 1079. The gates re-read on the wiki's own pages: all 21 stand
+`2026-12-06` · FACT · `#lore` `#gates` `#wiki` · refs: O207, O206, WHY§1078, docs/authoring/lore/primer/gates.md
+- The Lore session's draft e81.1, once the wiki's host could be fetched. No row changed.
+- The dragons' city can be glimpsed early through a belfry's gate, into a corner cut off from the rest. The gate (the
+  fire giant fallen) is what keeps that early visit from counting as reached.
+- The sewers under the capital open before its king falls; the sealed way below them opens only after. The place map
+  counts the sewers with the roots as one region, `depths` (regions.toml says so beside the key), so the row stays
+  two runes or the star. Had the sewers gone under the capital, the row would read the king or the star.
+- For the stage rules, not a gate: the festival starts on any one of a grace touched on the plateau or the mountain
+  (the manor's own graces do not count), or either of two steps in the witch's errand. It ends once the general has
+  fallen, the keeper has been spoken to and the Tarnished has rested.

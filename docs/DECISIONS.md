@@ -4450,6 +4450,13 @@ its gate; the event the line tells of still opens it alone. Standing there now (
 place reached for the floors. The Engine session builds the gates' machinery; the Lore session researches each
 region's gate. (WHY§1070.)
 
+*Note (2026-12-06, the plateau).* **Decided: (a), the plateau's gate stays open.** The Lore session asked whether the
+plateau should wait for the wyrm that stands before its way up in practice: (a) open, since it needs no rune and one
+of its four ways rides on an item alone, or (b) a gate on that fight. **Owner's words** (relayed by the Lore session in
+its e79): "Choice a is fine, let engine know". **Outcome.** All 21 regions have their gate since feat/engine 36853239:
+ten on an event and eleven open, the plateau among them; a flag in a gate is read once research gives its id (O209).
+(WHY§1078, WHY§1079.)
+
 ## O208
 
 **How far may a hateful character go in free conversation (the capital's prisoner)?** · *Open since 2026-12-06

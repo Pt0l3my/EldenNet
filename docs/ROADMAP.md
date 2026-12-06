@@ -3689,7 +3689,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
     reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
 - l Spoiler levels 2 and 3 written from wiki research [active]
-  - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, WHY§1068, docs/authoring/lore
+  - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, WHY§1068, WHY§1077, docs/authoring/lore
   - gives: the owner's ruling of 2026-12-06 (O206): the Lore session checks and deepens the primer's quest roads and
     the middle and late game's lore against the wiki, its claims labelled as wiki-sourced with their date, then writes
     the library entries at levels 2 and 3, the notes and tables of the eight first met at level 2 (b) and the stage
@@ -3710,9 +3710,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     eight first met at level 2. Next: the outer powers, the late regions, the peoples told late.
     O209 (2026-12-06): these units open in game on their flags' researched ids, verified or not (S14.1.n); only a
     lead with no id yet stays inert.
+    B21 (the outer powers) landed the same day (feat/lore 6e001b7, merged at e5a28708; WHY§1077): the knowledge base
+    lints at 108 entries and 35 NPC files, and its second reading now knows who holds each line. Next: B22, the late
+    regions as places.
 - m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
   - needs: l
-  - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070, WHY§1075
+  - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070, WHY§1075, WHY§1078, WHY§1079
   - gives: the owner's ruling of 2026-12-06 (O207): level 2 opens on two Great Runes and the line's own place reached,
     level 3 on the capital's king fallen and its own place reached, and either on its event seen. Built by the Engine
     session the same day (engine 327d2575; WHY§1069): a latch of the regions the Tarnished has stood in, kept per
@@ -3728,6 +3731,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore's move landed the same day (feat/lore 9bc056d, merged at engine 7112be3d; WHY§1075): B18 to B20's fifteen
     units on the rule, the fixture states with the regions stood in, and KN12's chain check an error. Left: the
     gates of the six regions those units name (sixteen reports), until which each opens on the latch alone.
+    The gates of all 21 regions landed the same day (engine 36853239; WHY§1078, §1079), from the Lore session's
+    research, re-read on the wiki's own pages: ten on an event and eleven open, the plateau's by the owner's choice
+    (O207's note). The release lint reports nothing. Left: the kill flag of the castle's commander on the mountaintops,
+    a lead owed for the snowfield's second way in.
 - n O209: the game reads every researched flag id, verified in game or not [done]
   - needs: l
   - refs: O209, O206, O173, MEM§6.3, MEM§7.4, WHY§1071
