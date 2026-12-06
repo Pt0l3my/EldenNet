@@ -70,3 +70,8 @@ kinds = ["folk", "noble", "warrior", "tarnished", "guided"]
 
 Tried in a scratch layer on 2026-12-06, at home in the Roundtable Hold (his persona's home, and so his ground):
 136 units, 97 as fact and 39 as rumour. The Hold's four lines by his ground; the rest by what he is.
+
+Later (2026-12-06): the profile landed (feat/engine d027920c, sheet P10 applied). Its unlock golden holds 147 library
+units over the eleven states, 101 as fact and 46 as rumour: the trial's 136 and the eleven that batches B18 to B20
+have since given what he is (four as fact: three of the Hold's own after the capital's king falls, one of the
+castle lord's blood as a noble holds it; seven as hearsay).
