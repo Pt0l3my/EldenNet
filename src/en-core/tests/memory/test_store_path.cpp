@@ -741,6 +741,55 @@ TEST_CASE("store path: no account found: memory off for the session, one toast a
   CHECK(std::count_if(s.toasts.begin(), s.toasts.end(), none) == 1);
 }
 
+TEST_CASE("store path (O207): a region stood in is kept for the journey, held while the file opens, written once") {
+  StorePath p;
+  p.note_reached(1, "stormhill", 1000);  // before the open: the open forgets it
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  CHECK(p.reached().empty());
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  REQUIRE(out.size() == 1);
+  p.note_reached(1, "limgrave", 610000);  // while the file opens: kept, and held
+  p.note_reached(1, "limgrave", 620000);
+  p.note_reached(1, "caelid", 630000);
+  CHECK(p.reached() == std::vector<std::string>{"caelid", "limgrave"});
+  db::Opened opened;
+  opened.reached = {"caelid", "liurnia"};
+  (void)p.on_result(proto::DbResult{out[0].seq, opened});
+  CHECK(p.reached() == std::vector<std::string>{"caelid", "limgrave", "liurnia"});
+  out.clear();
+  p.pump(1, out);
+  REQUIRE(out.size() == 1);  // the refold; nothing is written before the file is open
+  p.note_reached(1, "weeping_peninsula", 640000);  // during the refold: held too
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  out.clear();
+  p.pump(300, out);  // after the coalescing wait
+  std::vector<std::pair<std::string, proto::Pt>> put;
+  for (const proto::DbRequest& r : out) {
+    if (const auto* w = std::get_if<db::PutReached>(&r.op)) {
+      CHECK(w->journey == 1);
+      put.emplace_back(w->region, w->pt);
+    }
+  }
+  // The file's own caelid stands; limgrave's first time is kept.
+  CHECK(put == std::vector<std::pair<std::string, proto::Pt>>{{"limgrave", 610000}, {"weeping_peninsula", 640000}});
+  p.note_reached(1, "liurnia", 700000);  // the file has it
+  p.note_reached(1, "altus", 710000);
+  out.clear();
+  p.pump(600, out);
+  REQUIRE(out.size() == 1);
+  CHECK(std::get<db::PutReached>(out[0].op).region == "altus");
+  p.note_reached(2, "limgrave", 900000);  // a later journey starts empty, and waits for the file to reach it
+  CHECK(p.reached() == std::vector<std::string>{"limgrave"});
+  out.clear();
+  p.pump(900, out);
+  CHECK(out.empty());
+  p.close();
+  CHECK(p.reached().empty());
+}
+
 TEST_CASE("store path: the choice's panel: up when calm, asked again after a close, answered by the player alone") {
   TempDir dir;
   const fs::path saves = dir.path() / "saves";

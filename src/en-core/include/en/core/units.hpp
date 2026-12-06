@@ -36,6 +36,7 @@ inline constexpr std::string_view kLoreDir = "knowledge/lore/";
 inline constexpr std::string_view kNpcKnowledgeDir = "knowledge/npcs/";
 inline constexpr std::string_view kAudienceFile = "knowledge/audience.toml";  // proposal 0009: kinds and neighbours
 inline constexpr std::string_view kBossBarsFile = "knowledge/bosses.toml";  // proposal 0010 §2.3: a bar to its boss
+inline constexpr std::string_view kFloorsFile = "knowledge/floors.toml";  // O207: what spoiler 2 and 3 each ask
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
@@ -212,6 +213,16 @@ struct KnowledgeFiles {
   std::vector<std::string> kinds;  // knowledge/audience.toml: the closed list of kinds
   std::vector<std::pair<std::string, std::vector<std::string>>> neighbours;  // [[near]]: each region's neighbours
   std::vector<std::pair<std::int32_t, std::string>> bars;  // knowledge/bosses.toml: a boss bar's name id, its boss
+  // knowledge/floors.toml (O207): what every unit of a spoiler asks besides its own place reached or its event seen
+  // (or its event seen alone, where the floor says so), a level at most once.
+  struct Floor {
+    std::uint8_t spoiler = 2;
+    std::uint32_t runes = 0;          // Great Runes held, at least
+    std::vector<std::string> flags;   // catalogue aliases set
+    bool event_opens = false;         // its event seen opens a unit alone: what the Tarnished saw spoils nothing
+    std::size_t line = 0;
+  };
+  std::vector<Floor> floors;
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;
   [[nodiscard]] const NpcKnowledge* npc(std::string_view id) const noexcept;

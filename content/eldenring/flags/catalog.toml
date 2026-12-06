@@ -3,7 +3,8 @@
 # label of the game's (MEM §7.6). Every entry is a lead, `verified = false`, until S6 records it in game with evidence
 # (MEM §6.3): an unverified alias evaluates Unknown whatever its bit says, so it can hide content, never show it
 # (MEM §6.4). `id = 0` is unresolved: never watched, always Unknown. The aliases are the ones v0.2's content uses: the
-# nine world stages (MEM §12.4), the great runes, Tanith's track and the pilot's block (NPC §3.4). A boss's `match`
+# nine world stages (MEM §12.4), the great runes, Tanith's track and the pilot's block (NPC §3.4); and, since O206, the
+# leads that spoiler levels 2 and 3 will read (the last section). A boss's `match`
 # words, which offer `slew:<boss>` to the memory job (MEM §2.5), are its name and the one-word title our own world
 # stages give it, where they give one that is its alone. Our lines tell the castle's, the manor's and the blood rites'
 # fallen apart by place and by deed, with no title (WHY§765), and "lord", which the game gives all three, is no one's.
@@ -244,3 +245,190 @@ src = ["ER07 §4.2"]
 verified = false
 spoiler = 0
 note = "Purpose unknown; possibly the merchant asleep or away."
+
+# ---- Leads that spoiler levels 2 and 3 will read (O206; asked by the Lore session with sheet B18) ----
+# Written now from research and wiki work, every one a lead until alpha testing verifies it in game (O206, MEM
+# §6.3). `reached.*` is the first-visit flag of a place (ER07 §2.2's 130 to 140, MEM §6.1). The fire giant and the
+# godskins carry no `match`: their names are a kind's, which other fights share, so a memory could not tell them apart.
+
+[[flag]]
+alias = "reached.stormveil"
+id = 130
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 1
+note = "The castle reached: a legacy dungeon's first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.raya_lucaria"
+id = 132
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 1
+note = "The academy reached: a legacy dungeon's first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.volcano_manor"
+id = 134
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 2
+note = "The manor on the volcano reached: a first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.leyndell"
+id = 136
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 2
+note = "The royal capital reached: a first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.leyndell_sewers"
+id = 137
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 2
+note = "The capital's sewers reached: a first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.haligtree"
+id = 138
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 3
+note = "The hidden tree's upper part reached: a first-visit flag, mapping LIKELY."
+
+[[flag]]
+alias = "reached.farum_azula"
+id = 140
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 3
+note = "The crumbling city reached: by elimination only, SPECULATION."
+
+[[flag]]
+alias = "reached.altus"
+id = 0                                 # unresolved: no lead yet
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.2"]
+verified = false
+spoiler = 2
+note = "The plateau reached: no lead yet; unresolved, always Unknown."
+
+[[flag]]
+alias = "story.festival_preparing"
+id = 9410
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.4"]
+verified = false
+spoiler = 2
+note = "The festival being prepared (label FACT); what it brackets is LIKELY."
+
+[[flag]]
+alias = "story.festival_on"
+id = 9411
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.4"]
+verified = false
+spoiler = 2
+note = "The festival under way (label FACT); what it brackets is LIKELY."
+
+[[flag]]
+alias = "story.festival_aftermath"
+id = 9412
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.4"]
+verified = false
+spoiler = 2
+note = "The festival's aftermath (label FACT); what it brackets is LIKELY."
+
+[[flag]]
+alias = "story.festival_over"
+id = 9413
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.4"]
+verified = false
+spoiler = 2
+note = "The festival over (label FACT); what it brackets is LIKELY."
+
+[[flag]]
+alias = "story.forge"
+id = 110
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.1", "ER07 §2.5"]
+verified = false
+spoiler = 2
+note = "Labelled for the giants' forge; whether it marks the forge reached or its fire, and its order, are owed to S6."
+
+[[flag]]
+alias = "story.frenzy"
+id = 108
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §2.1"]
+verified = false
+spoiler = 3
+note = "The frenzied flame received (label FACT); 109, a hidden variant, is left out."
+
+[[flag]]
+alias = "boss.fire_giant"
+id = 9131
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §3", "ER07 §2.5"]
+verified = false
+spoiler = 2
+note = "The fire giant defeated, the gate before the forge: a global kill flag."
+
+[[flag]]
+alias = "boss.malenia"
+id = 9120
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §3"]
+verified = false
+spoiler = 3
+match = ["malenia"]
+note = "The blade of the hidden tree defeated: a global kill flag."
+
+[[flag]]
+alias = "boss.godskin_duo"
+id = 9114
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §3"]
+verified = false
+spoiler = 3
+note = "The two godskins in the crumbling city defeated: a global kill flag."
+
+[[flag]]
+alias = "boss.placidusax"
+id = 9115
+kind = "outcome"
+ng = "unknown"
+src = ["ER07 §3"]
+verified = false
+spoiler = 3
+match = ["placidusax"]
+note = "The dragon lord in the crumbling city defeated: a global kill flag."

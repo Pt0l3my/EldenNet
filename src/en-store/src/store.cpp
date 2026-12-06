@@ -301,6 +301,9 @@ Result<db::Opened> StoreCore::finish_open(db::Opened opened) {
   auto forgot = forgotten_latest(pt_->db, pt_->journey);
   if (!forgot) return Unexpected{forgot.error()};
   opened.forgotten = std::move(*forgot);
+  auto stood = reached(pt_->db, pt_->journey);
+  if (!stood) return Unexpected{stood.error()};
+  opened.reached = std::move(*stood);
   opened.next_event_id = pt_->next_event_id;
   opened.next_conv_id = pt_->next_conv_id;
   opened.journey = pt_->journey;
@@ -545,6 +548,7 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         [&](const db::CommitLived& c) { return write([&] { return commit_lived(*pt_, c); }); },
                         [&](const db::PutFacts& f) { return write([&] { return put_facts(*pt_, f); }); },
                         [&](const db::PutFirstFrame& f) { return write([&] { return put_first_frame(*pt_, f); }); },
+                        [&](const db::PutReached& r) { return write([&] { return put_reached(*pt_, r); }); },
                         [&](const db::Forget& f) -> proto::DbResult {
                           if (!pt_ || choice_) return failed(seq, Fault::NotOpen);
                           pt_->wall = wall();

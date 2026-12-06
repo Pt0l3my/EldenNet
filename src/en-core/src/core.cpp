@@ -403,12 +403,22 @@ void Core::forget_flags() {
 
 // MEM §6.6: the flag state from the newest processed frame of the current watch list; the view only when it changes.
 void Core::on_flags(const proto::WorldSnapshot& s) {
+  // O207's latch, whether or not flags are read yet: in the world, the region of regions.toml the Tarnished stands in
+  // is noted with the playthrough, once per journey.
+  if (state_.phase == Phase::InWorld && s.place && s.player) {
+    const std::string_view here = s.place->region.view();
+    const auto regions = knowledge_.regions();
+    if (std::any_of(regions.begin(), regions.end(), [&](const Region& r) { return !here.empty() && r.key == here; })) {
+      store_.note_reached(static_cast<std::uint16_t>(s.player->ng_lvl + 1), here,
+                          static_cast<proto::Pt>(s.player->play_time_ms));
+    }
+  }
   if (!s.flags || watch_.ids.empty() || s.flags->watch_version != watch_.version) return;
   const std::uint8_t journey = s.player ? static_cast<std::uint8_t>(s.player->ng_lvl + 1) : flags_.journey;
   // Where the Tarnished stands (O198): the snapshot's region key; the last one stays while a snapshot has no place.
   std::string_view region = s.place ? s.place->region.view() : std::string_view();
   if (!s.place && flags_.region) region = *flags_.region;
-  FlagState next = knowledge_.from_frame(watch_, *s.flags, realm_, journey, region);
+  FlagState next = knowledge_.from_frame(watch_, *s.flags, realm_, journey, region, store_.reached());
   if (next == flags_) return;
   flags_ = std::move(next);
   KnowledgeView view = knowledge_.view(flags_);

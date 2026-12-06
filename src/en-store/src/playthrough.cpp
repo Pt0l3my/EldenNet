@@ -432,6 +432,19 @@ Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f)
   return meta_set(pt.db, key, number_text(f.frame.pt) + (f.frame.at_start ? " 1" : " 0"));
 }
 
+// O207's latch: `reached.<journey>.<region>` = the play time it was first stood in. A key that is no slug is never
+// written (regions.toml's keys are slugs, so the core sends none).
+Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r) {
+  const bool slug = !r.region.empty() && r.region.size() <= 32 &&
+                    std::all_of(r.region.begin(), r.region.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
+  if (!slug) return {};
+  const std::string key = "reached." + number_text(r.journey) + "." + r.region;
+  auto have = meta_get(pt.db, key);
+  if (!have) return Unexpected{have.error()};
+  if (*have) return {};  // the first one written stands
+  return meta_set(pt.db, key, number_text(r.pt));
+}
+
 Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f) {
   // The journey's fold replaces the facts the events give; a fact no event gives (a claim's proof, `verified:*`, MEM
   // §3.6 step 7) is not in the fold and stays, as the trim left it.
@@ -651,6 +664,22 @@ Result<std::vector<proto::MemoryJob>> open_jobs(const Db& db) {
     if (!r) return Unexpected{r.error()};
     if (!*r) break;
     out.push_back(read_job(*s));
+  }
+  return out;
+}
+
+Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey) {
+  const std::string prefix = "reached." + number_text(journey) + ".";
+  auto s = Stmt::prepare(db, "SELECT k FROM meta WHERE k GLOB ?1 ORDER BY k");
+  if (!s) return Unexpected{s.error()};
+  const std::string pattern = prefix + "*";
+  s->bind(1, std::string_view(pattern));
+  std::vector<std::string> out;
+  for (;;) {
+    auto r = s->step();
+    if (!r) return Unexpected{r.error()};
+    if (!*r) break;
+    out.push_back(s->text(0).substr(prefix.size()));
   }
   return out;
 }
