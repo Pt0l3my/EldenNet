@@ -70,6 +70,11 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   is freed or her road passes the lake of rot.
 - Wiki: [W? s3] What sets off his last scene: the fall of what waits beyond the lake of rot, or the pledge (pages
   differ). Where the gaol lies (one reading puts it on the storm-hill).
+- Wiki (2026-12-06, wiki/E): [W s2] On the first river he stands on a cliff's edge by a spirit spring, seeking a way
+  into the eternal city; told what the academy's exile knows, he asks to be met at the red castle for the festival.
+  [W s3] After it he waits by the grace on the dunes, and leaves word at the new pit's edge to go on without him.
+  Once the Tarnished leaves the dunes the smith shuts him in the hound's gaol in the south of the grassland,
+  whatever went before; freeing him is optional. His end is before his lady's tower, where he must be fought.
 
 ### iji
 1. [F ER04§2.2 s1] A troll smith on the road to the Carian manor, courteous, who warns travellers off it.
@@ -79,6 +84,11 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   him, with three of the assassins dead beside him.
 - Wiki: [W s2] Asked about the herald of the festival, he says the man was once a guest of the royal house (file C,
   jerren). [W?] His first words to a stranger: the search did not run.
+- Wiki (2026-12-06, wiki/E): [W s1] First met as a smith by the road to the manor in the lake's north-west; his warning
+  off the manor misleads, and he later says sorry for it to one who has joined his lady. [W s3] After the festival he
+  gaols the half-wolf; told of his death he owns a grave misjudgement. He is then found dead at his anvil, burnt by
+  black flame, three assassins dead around him. What he hides: that the shadow is the Fingers' and turns to a curse
+  if his lady defies them, and that his helm is a traitor's ward against them.
 
 ### seluvis
 1. [F ER04§2.2 s2] Ranni's preceptor, in a tower of his own; he greets a new servant with contempt.
@@ -189,6 +199,9 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   before he agrees.
 - Wiki: [W s3] After the tree burns she is by the hearth and asks that the smith be talked into leaving, then accepts
   his choice (file C, one reading).
+- Wiki (2026-12-06, wiki/E): [W s2] After the tree burns she says the Hold is burning and asks help to talk the smith
+  into leaving. [W s3] After the falling city she says she saw he would burn himself out, and stays with him. Whether
+  she can be killed, and what that changes, was not found (two searches).
 
 ### gostoc
 1. [F ER04§2.2 s1] Keeps the castle's gate, recommends the side way, and robs the fallen. A swindler.
@@ -196,6 +209,10 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 3. [GK s3] Turns up in the new lord's court (nepheli_loux).
 - Wiki (2026-12-06, wiki/B): [W s1] Corrects 2: his shop opens while his lord still lives, once a key of the castle is
   taken; he goes on trading after the fall. [W s3] The new lord's court needs the capital's king fallen.
+- Wiki (2026-12-06, wiki/E): [W s1] His lord's fall alone moves him: he goes to where the lord fell and stamps on the
+  remains, cursing his ill use, and trades there. The shop opens once the castle's rusty key is held or the lord is
+  dead. [W s2] No end is scripted; if the warrior's road is completed he stands in the throne room with her and the
+  noble.
 
 ### rogier
 1. [F ER04§2.2 s1] A sorcerer in the castle's chapel who trades in battle arts and says something lies below.
@@ -217,6 +234,12 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
   hers to mourn.
 - Wiki: [W?] That she is his ward, that he ordered the village's killing, and the link of her name: the searches did
   not run.
+- Wiki (2026-12-06, wiki/E): [W s2] The Hold's master is her adoptive father, not her guardian. [W s3] Under the bridge
+  to the made folk's village she learns he was behind its slaughter and loses her faith in him; she then sits in
+  despair by the smith. [W? s3] That her true father may be the first lord, by his older name, is the wiki's guess
+  only. Her road ends if the Hold's burning comes before the village step, if the ashes are not given before the
+  black blade falls, or by the puppet draught; she dies where she stands if her father is killed. Whether a talk
+  with him is needed before the ashes: the wiki's pages disagree.
 
 ### kenneth_haight
 1. [F ER04§2.2 s1] Shouts from the top of a ruin in east Limgrave: heir to the land, by his own account. He asks
@@ -410,6 +433,10 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 3. [GK s3] As the hall fails his memory goes, and he keeps hammering.
 - Wiki (2026-12-06, wiki/C): [W s3] After the tree burns his chains are broken, and he will not leave; in the ash he
   no longer knows why the hall burns (one reading).
+- Wiki (2026-12-06, wiki/E): [W s2] After the tree burns his shackles no longer hold him and he will not leave: his
+  smithing, a weapon fit to kill a god, is a curse the queen set on him (the girl's word for it). [W s3] After the
+  falling city he no longer knows the Tarnished, asks why the Hold burns and why the girl weeps, calls the Tarnished
+  his lord and asks that she be looked after.
 
 ### enia
 1. [F ER04§2.2 s0] The Finger Reader of the hall, who speaks for the Two Fingers and trades in remembrances.
@@ -423,6 +450,11 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 3. [GK s3] At the last he bars the way himself, convinced the errand cannot and should not be finished.
 - Wiki (2026-12-06, wiki/C): [W s2] Once the capital is reached he names the more hidden bearers of the shards and
   pays for news of them. [W s3] When the tree burns he accepts that the hall is lost; in the ash he has left it.
+- Wiki (2026-12-06, wiki/E): [W s2] Straight after the capital's king falls he points to the giants' forge and names the
+  demigods not yet found. [W s3] His talk moves with what he is told: a secret token's half (his servant attacks in
+  the Hold, and he apologises as the servant's master), the blood lord's palace, the swordswoman's fall. After the
+  tree burns he says the Hold will go the same way and that it does not matter. [W s3] He is fought in the ashen
+  capital before the first lord.
 
 ### corhyn and goldmask
 1. [F ER04§2.2 s0] Corhyn teaches prayers at the Roundtable. [F ER04§7] He is first known only as a scribe.
@@ -436,6 +468,11 @@ No NPC ever says "quest" (KN8); these are roads, errands and oaths.
 - Wiki: [W s2] The follower leaves the Hold once told of a first grace on the plateau. [W s3] If the tree burns before
   he has ever left the Hold, he dies in its fire. Offered the draught of forgetting in the snows, he does not take it,
   but ends there alone.
+- Wiki (2026-12-06, wiki/E): [W s2] The pupil's places in order: the Hold until the plateau is reached; the plateau's
+  road north of the highway junction; the broken bridge beside his master; the height by the capital's colosseum
+  (the riddle must be solved before the forge, or he is gone); [W s3] the bridge on the mountaintops; the foot of
+  the great spear in the ashen capital, where his master lies dead with the rune. At the end he dismisses his master
+  as a deluded madman. The forgetting draught: the wiki's pages disagree.
 
 ## Coverage
 

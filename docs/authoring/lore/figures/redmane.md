@@ -27,3 +27,20 @@ For `knowledge/lore/figures/redmane.toml` (B10). Rests on the primer's `history.
   out of love for him (not returned by the check).
 - **Test questions:** whether he can be cured; where he is now.
 - **Lexicon:** none new.
+
+### horse: the general and his horse (B19)
+- **Held to be so:**
+  - [W s1, wiki/D §1 Radahn] As he grew huge he learnt gravity sorcery, so as never to give up his horse.
+- **Who would know it, and from when:** The entry's audience, once the journey is under way: the rot country as fact;
+  warriors, far travellers and the learned as hearsay.
+- **Versions:** none; told as a tale and as past, so that it holds after his fall.
+- **Leaves out:** where he learnt it and from whom (a town's and a people's own entries, level 2); the horse's name.
+- **Test questions:** how a horse bears him; where he learnt it.
+- **Lexicon:** none new.
+
+### Later (2026-12-06, B19's second reading)
+- The `fate` section above says the name of the one he fought is "level 3 with her own entry". That is wrong as it
+  stands: her name is level 1 since B10 (`history.shattering.caelid_battle`, O196), and B19 gives her an entry at
+  level 1 (`figures.golden_lineage.malenia`). What stays level 3 is what she is to the rot and where she lies.
+- The `radahn` section's "the whole land by rumour" is wider than the entry's audience, which is the rot country as
+  fact and warriors, far travellers and the learned as hearsay. The entry is the one that holds.

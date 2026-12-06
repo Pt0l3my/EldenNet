@@ -59,3 +59,82 @@ names its profile and that profile never links it (proposal 0006 §3.1).
   hold).
 - **Test questions:** who died first; what the Night of the Black Knives was.
 - **Lexicon:** Godwyn; Night, Black, Knives.
+
+### godrick_blood: where he stood in the line (B19)
+- **Held to be so:**
+  - [W s1, wiki/D §1 Godrick] He is a distant descendant of the golden line and no child of the queen's; the weakest
+    of the demigods, and spoken of with contempt for it at the Hold.
+- **Who would know it, and from when:** The learned and nobles as fact, the guided as hearsay, once the journey is
+  under way. The part is `godrick#blood`.
+- **Versions:** none; told as past, so that it holds after his fall.
+- **Leaves out:** that he fled the capital in the Shattering (the wiki calls it likely only); who humbled him in the
+  field after (a name's deed, level 2 with her own entry if it is ever told); that the castle is not his by birth.
+- **Test questions:** whether he is the queen's son; why others scorn him.
+- **Lexicon:** none new.
+
+### godrick_grafting: what he did for strength (B19)
+- **Held to be so:**
+  - [W s1, wiki/D §1 Godrick] He grafts the limbs of captured soldiers and of others on to his own body.
+  - [GK s1] He does it to make himself strong.
+- **Who would know it, and from when:** His castle as fact; the hill below it, soldiers, the learned and the guided
+  as hearsay; once the journey is under way. The part is `godrick#grafting`.
+- **Versions:** none; told as past. `places.stormveil.within#stitched` holds what walks his halls.
+- **Leaves out:** whose limbs (the note has soldiers and "others", no more); what he grafts on in his last fight.
+- **Test questions:** what grafting is; whose limbs they were.
+- **Lexicon:** none new.
+
+### godwyn_soul: how he died (B19)
+- **Held to be so:**
+  - [W s2, wiki/D §1 Godwyn; wiki/D §2; wiki/E, those who live in death] Only his soul died that night. His body lived
+    on and was buried.
+  - [W s3, same] Where: deep under the Erdtree. Not in the text (the second reader's point: the place is the reveal's).
+- **Who would know it, and from when:** Those who know the dead as fact, the learned as hearsay, once the journey is
+  well on. The part is `godwyn#soul`.
+- **Versions:** none.
+- **Leaves out:** where the body lies; what it became and its name; that Deathroot spreads from it; what any
+  character means to do with it (all level 3).
+- **Test questions:** where his body is; whether he can be brought back.
+- **Lexicon:** none new (Erdtree is public).
+
+### godwyn_dragons: his part in the dragons' war (B19)
+- **Held to be so:**
+  - [W s2, wiki/D §1 Godwyn; wiki/D §4 dragons] In the war with the ancient dragons he beat one of them on its last
+    field and then made a friend of him; the capital's dragon cult began there.
+- **Who would know it, and from when:** The learned as fact, the capital as hearsay, once the journey is well on. The
+  part is `godwyn#dragons`.
+- **Versions:** none.
+- **Leaves out:** the dragon's name and what became of him (level 3, on another's road); that the dragons came
+  against the capital itself (held by the capital's own entry, not by this claim).
+- **Test questions:** which dragon; why the capital honours dragons.
+- **Lexicon:** none new.
+
+### malenia: the swordswoman of the battle in the east (B19)
+- **Held to be so:**
+  - [W s1, wiki/D §1 Malenia and Miquella; `history.shattering.caelid_battle` for the name at level 1] A demigod and a
+    swordswoman, the sworn blade of her twin brother; she met the general in Caelid.
+  - [W s2, same] She was born with the scarlet rot in her.
+  - [W s2, same] After the battle one of her knights, one of the few to live through it, carried her asleep, alone, to
+    her brother's tree, a haven.
+- **Who would know it, and from when:** The rot country as fact, warriors and the learned as hearsay, once the journey
+  is under way. Her birth and her leaving: hearsay to all three, once the journey is well on. One character is kept
+  from all three lines by ties behind `false` in her own table (`millicent`): who brought the rot is her road's
+  reveal (tracks rule 6), as the battle's entry already is for her.
+- **Versions:** none. The entry is worded with no tense of her own ("fought the general in Caelid"), so that it
+  holds whatever becomes of her; the two later parts are told as past.
+- **Leaves out:** her brother's name and what he is (held back: he has nothing to say below level 2, and his fate is a
+  reveal); the tree by name (a late region, with its own entry to come); the knight's name; why she marched on the
+  general, which the wiki says is not known; what her bloom was and what another would make of her (level 3); where
+  she lies now.
+- **Test questions:** whether she lives; who her brother is; why she fought the general.
+- **Lexicon:** Malenia; Radahn.
+
+### godwyn_knives: who killed him (B20)
+- **Held to be so:**
+  - [W s1, wiki/D §2 "common knowledge"] He was murdered one night by assassins; the night is named for their knives.
+- **Who would know it, and from when:** The entry's audience (those who know the dead, the learned), once the journey
+  is under way. The part is `godwyn#knives`.
+- **Versions:** none.
+- **Leaves out:** who the assassins were and whose stock (hearsay inside the world, and one character's own road);
+  whose plan it was (level 3).
+- **Test questions:** who sent them; who they were.
+- **Lexicon:** none new.

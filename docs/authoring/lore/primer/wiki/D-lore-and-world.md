@@ -931,7 +931,8 @@ inference from the facts above, at the opening state of that place.
 
 ## 7. Peoples told late
 
-**Not searched: the budget ran out before this subject.** Below is only what the other subjects' searches
+**Later (2026-12-06): searched in `E-leftovers.md`, which is the one to write from.** As it stood before:
+**not searched: the budget ran out before this subject.** Below is only what the other subjects' searches
 returned about each people, and the primer's claims, nearly all `[not checked]`. A follow-up run of about 14
 searches (one per people, two for the Albinaurics and the Nox) would finish it; the queries are at the end.
 

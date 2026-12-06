@@ -24,6 +24,8 @@ turns on it; the library itself still names no item.
 | [A-royal-house-and-first-road.md](A-royal-house-and-first-road.md) | The companions, the lake's royal house, the road from the First Step: 14 characters |
 | [B-castle-headland-dead.md](B-castle-headland-dead.md) | The storm-hill and the castle, the southern headland, the hunters and the dead: 13 characters |
 | [C-academy-manor-north-hold.md](C-academy-manor-north-hold.md) | The academy's people, the burnt mountain's manor, the rot country and the north, the Roundtable: 17 characters |
+| [D-lore-and-world.md](D-lore-and-world.md) | The lore and the world: the demigods' fates, the Night, the Shattering, the outer powers, the main story's steps, the middle and late regions |
+| [E-leftovers.md](E-leftovers.md) | The searches the first run could not make: the peoples told late, and seventeen single points |
 
 Each character has: where first met, the steps in order with what each needs and what is changed after it, the
 ends, what fails or locks out, the main-story events that move the road, its ties, what the character says openly
@@ -40,3 +42,11 @@ with a table of where each character stands after each main-story event.
 
 The corrections are carried into `../questlines.md` as a dated "Wiki" line under each character, which leaves the
 earlier claim standing beside its correction.
+
+## Later (2026-12-06): the leftover searches
+
+A second message from the owner the same day allowed a further run: sixty searches, read the same way, in
+`E-leftovers.md`. It finishes D's seventh subject (the peoples told late) and the points each file had left open,
+and lists what still stayed unsure. Its corrections are carried into `../questlines.md` (eight characters) and
+`../peoples.md` (a second "Wiki check" section). The most important: which class cuts an Omen child's horns is
+not settled, and no class word is written until the game shows it.
