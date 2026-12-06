@@ -1057,6 +1057,27 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1032 | 2026-12-05 | A tester's mark at a line's start comes after the speech began: the "before" side of a comparison must end well before it | METHOD | #lodestar #probe |
 | 1033 | 2026-12-05 | The characters manager's three summon fields are read only where the caller asks, else skipped and zero | DECIDED | #lodestar #backend |
 | 1034 | 2026-12-05 | Round 28's README read: four departures from the owner's words each within the yes and told; the package may go | DECIDED | #lodestar #probe #privacy |
+| 1035 | 2026-12-05 | The switch: every shipped character's lore is derived from what it is | DECIDED | #lore #knowledge #0009 |
+| 1036 | 2026-12-05 | A check of a note's left-outs by full reference found four of twelve: read them by loose match and by eye | FACT | #lore #method |
+| 1037 | 2026-12-05 | A people's account as strangers tell it reaches one of that people only by a tie from inside | DECIDED | #lore #knowledge #0009 |
+| 1038 | 2026-12-05 | A derived line never stands: only a character's own text is in every prompt | DECIDED | #lore #knowledge #0010 |
+| 1039 | 2026-12-05 | A tie that names one part gives that part whatever audience the part has | METHOD | #lore #knowledge #0009 |
+| 1040 | 2026-12-05 | The unlock goldens are 5 MB: a leaner form before the roster grows | FACT | #lore #tests |
+| 1041 | 2026-12-05 | The first `inside` texts: four peoples told to their own, each saying no more than its text | DECIDED | #lore #knowledge #0009 |
+| 1042 | 2026-12-05 | Block 7 after the switch: lighter on average, more lines by topic kept, the trim still cutting in half of C14 | FACT | #knowledge #prompt #eval #lore |
+| 1043 | 2026-12-05 | The unlock golden per character: the sparsest state in full, each other state as its difference from it | METHOD | #lore #tests |
+| 1044 | 2026-12-05 | A character with no profile yet can be tried as derived, in a scratch layer | METHOD | #lore #knowledge #0009 |
+| 1045 | 2026-12-05 | An entry's audience is read from the side of those who live with the thing, not only of those who tell of it | FACT | #lore #knowledge |
+| 1046 | 2026-12-05 | A base stage's `where` is read as "You are …": it is written in the second person | FACT | #personas #prompts |
+| 1047 | 2026-12-05 | A memory's keys come from the tables the pick reads, the turn's from the pick itself | DECIDED | #lore #knowledge #memory #0010 |
+| 1048 | 2026-12-05 | A boss bar's name maps to the catalogue's boss in one table, which ships empty until S6 | DECIDED | #lore #knowledge #0010 |
+| 1049 | 2026-12-05 | A stand-in for a library line takes that line's subjects | FACT | #lore #knowledge #0010 |
+| 1050 | 2026-12-06 | Block 7 keeps three or four of the pick's lines where much is touched: its cap binds, not the count | FACT | #lore #knowledge #0010 #prompt |
+| 1051 | 2026-12-06 | The pilot read field by field (sheet P8): three wordings for details no note holds | DECIDED | #lore #personas |
+| 1052 | 2026-12-06 | The next eight read field by field (sheet P9): four pass, four reworded; a deflection fits any question | DECIDED | #lore #personas |
+| 1053 | 2026-12-06 | The trolls told from inside (sheet I1): a race row in `[belongs]` only where the race tag is empty | FACT | #lore #knowledge #0009 |
+| 1054 | 2026-12-06 | O203 and O204 decided: `heard` in [belongs]; block 7 at 1,000 tokens for now, trimmed back later | DECIDED | #lore #knowledge #prompt #0009 #0010 |
+| 1055 | 2026-12-06 | With the hard cap at 4,220 a model server needs a context of 8,192; nothing in EldenNet reads or names it yet | LIKELY | #prompt #llm #setup |
 
 ## Entries
 
@@ -14644,3 +14665,189 @@ WHY§883, WHY§885, S11.2.de
 - Told, not asked again, as O194 has it for what stays inside an answer. The README also tells the read's cost (some
   sixty reads, about 100 KiB and 30 ms of EldenNet's own thread twice a second) and to quit and tell if the game
   stutters; the player's name length stays guarded; nothing personal is written. Lodestar sends the package.
+### 1035. The switch: every shipped character's lore is derived from what it is
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0009` · refs: proposal 0009 §2.3, review sheet P6, Lore's PLAN §50, feat/lore 61c299c, aefb5c5, 86088fe
+- Lore's draft: every shipped character's lore is derived. Twenty-five [belongs] tables sit in the persona files
+  (only that table and its comment lines touched); the twenty-one knowledge files that held links alone are gone,
+  and alexander.toml, boc.toml and kale.toml kept their own words. No shipped file links the library by hand.
+- No line a hand link gave is lost at any fixture state: 754 lines at the last state become 3,382 over the
+  twenty-four. Three groups: A, the second nine (61c299c); B, fourteen of the grassland, the castle and the headland
+  (aefb5c5); C, Kalé (86088fe). Merged into feat/engine with fea2128 (roadmap S14.1.j has the merge and its check).
+### 1036. A check of a note's left-outs by full reference found four of twelve: read them by loose match and by eye
+`2026-12-05` · FACT · `#lore` `#method` · refs: review sheet P6, WHY§1035
+- Lore's draft: the trial's check matched the notes' "Leaves out" by full reference and found four. The notes write
+  the short form (jars#filled) or prose (the stilled stars), and the group-by-group reading caught eight more.
+- Each of the eight is now kept back by a tie from inside behind `false` in the persona's table: Alexander's, Boc's
+  and Kalé's own peoples as strangers tell them; Blaidd's howl, the wood's well, the moon's sorcery and the academy's
+  shut gates; Boc's line of the faith's scorn; Patches' cave; Ranni's stilled stars.
+- Rule since: a note's left-outs are read by loose match and by eye, not by full reference alone.
+### 1037. A people's account as strangers tell it reaches one of that people only by a tie from inside
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0009` · refs: proposal 0009 §2.3, the authoring guide §4.3, WHY§1036
+- Lore's draft: one of a people holds that people's entry only by a tie from inside, kept back until the entry has
+  `inside` texts. The same holds for a line that tells of the character's own doing as others tell it.
+- Why: the outside account says how a thing seems to strangers; given to one of the people as what they know, it
+  would have them speak of themselves as strangers do. The first `inside` texts open the first four (WHY§1041).
+### 1038. A derived line never stands: only a character's own text is in every prompt
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0010` · refs: proposal 0009 §2.3, proposal 0010, Lore's PLAN §50, WHY§1030
+- Lore's draft: what the library gives is picked turn by turn; only a character's own text can stand before it at
+  every turn. Kalé's two standing library lines (what a Tarnished is, the old road north) became picked lines.
+- So every C11 and C14 prompt moved by that alone: block 7's "You know" opens with his trade line, then holds what
+  the turn is about. 24 of his lines changed certainty by rule (ground is fact, a calling's line rumour outside it).
+  The three pilot goldens' block 7 reads 247, 267 and 226 of 280 with nothing trimmed (before: 251, 275 and 274, with
+  2, 4 and 1 topic lines trimmed). C11 and C14 are measured again before their numbers are quoted (WHY§1042).
+- If either falls, Lore's first thing to try is one own-text standing line in his file for what a Tarnished is.
+### 1039. A tie that names one part gives that part whatever audience the part has
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#0009` · refs: knowledge.cpp, test_derive.cpp, feat/lore 86088fe
+- Lore's draft: a part's own audience says only which involvement in the whole entry it takes; a tie naming the
+  part gives it to the character with the part's audience. It lets one line be a character's to tell behind a
+  criterion of its own: Kalé's cliff path, a tie from inside to lake_country#cliff_path behind met >= 2.
+- The only deriver change of the switch; tested, and no other golden moves.
+### 1040. The unlock goldens are 5 MB: a leaner form before the roster grows
+`2026-12-05` · FACT · `#lore` `#tests` · refs: knowledge_cli_test.py, Lore's PLAN §50
+- Lore's draft: ten states by twenty-five characters, each line with its text, make 5 MB in all; one file of every
+  character's lines passed the golden reader's 4 MiB, so the command-line test's changed-criterion golden now covers
+  its two fixture characters only. A leaner form is wanted before the roster grows (Lore's, open on S14.1.j).
+### 1041. The first `inside` texts: four peoples told to their own, each saying no more than its text
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0009` · refs: review sheet I1, proposal 0009 §2.3, Lore's PLAN §50, feat/lore fea2128
+- Lore's draft: fourteen `inside` texts on four peoples' entries (the living jars, the demi-humans, the road traders,
+  the misbegotten), each saying no more than its text; where the outside account says how a thing seems, the inside
+  says less. The ties kept back for Alexander, Boc and Kalé open; Hewg gains one; the poachers stay kept from
+  Alexander until his stage.
+- Own lines that said the same are retired: Alexander's `within` and Boc's `kin`, and knowledge/npcs/alexander.toml
+  with it. No C11 or C14 prompt moves by this commit, so one rerun covers everything since 64804bd.
+### 1042. Block 7 after the switch: lighter on average, more lines by topic kept, the trim still cutting in half of C14
+`2026-12-05` · FACT · `#knowledge` `#prompt` `#eval` `#lore` · refs: MEM §5.4, WHY§1016, WHY§1030, WHY§1038, engine 1aaef5b
+- Measured on engine 1aaef5b (Lore's switch merged at c917be7) with the packs of WHY§1030. C11 (40 prompts): 160
+  tokens on average (was 198), at most 263 (prov1); 2.2 lines kept on average, 1 at fewest; the trim cut topic lines
+  in 4 prompts, prov1 and prov2 with their known arms (20 lines; was 6 and 24). C14 (46): 207 on average (was 230),
+  at most 279 (f01); 3.4 kept on average; the trim cut in 24 prompts (97 lines; was 22 and 99). None over 280.
+- "Kept" counts the standing lines with the lines by topic: three stood before (his trade and two library lines),
+  one now (WHY§1038). So the lines kept by topic about doubled: in C14 from about 1.1 a prompt to 2.4, in C11 from
+  about 0.5 to 1.2. The room the two library lines took went to what the turn is about.
+- What binds is the same as before: where the talk and the situation touch much (C14's f, g, r and e items, C11's
+  castle questions), the pick gives up to ten lines and the 280 tokens cut about four of them, the weakest first.
+  Every item a probe asks about still shows. The choice between the cap and the count stays the pick's (Lore's,
+  WHY§1030); the model runs of C14 will say whether a trimmed line is ever missed.
+### 1043. The unlock golden per character: the sparsest state in full, each other state as its difference from it
+`2026-12-05` · METHOD · `#lore` `#tests` · refs: units_lint.cpp, Lore's PLAN §50, WHY§1040, feat/lore 5b30f2f
+- Lore's draft: a character's golden held every open line once for each of the ten states, 5.2 MB for twenty-five
+  characters. Its first section is now the state at which the fewest units are open, in full; each other state lists
+  what differs from it (+ open there and not in the first, with its text; - the other way). 1.5 MB in all.
+- A state's section now answers the review's question, what this state opens. `golden check` and its diff work as
+  before, and the fixtures' golden is rewritten too. This is the leaner form WHY§1040 asked for. Merged at 0b22f82.
+### 1044. A character with no profile yet can be tried as derived, in a scratch layer
+`2026-12-05` · METHOD · `#lore` `#knowledge` `#0009` · refs: Lore's sheet P7, Lore's PLAN §51
+- Lore's draft: a subject with a [belongs] in a scratch layer over the shipped content, explained by the engine, set
+  against its note's draft links and left-outs. Done for the next eight (Iji, Thops, Miriel, Hyetta, Rya, Boggart,
+  Gowry, Millicent): none loses a line its draft file linked; 30 certainty differences by P6's rules.
+- Their tables stand at the end of sheet P7, to go into the persona files when the Engine session drafts them. One
+  question from them is put to the owner as O203 (a country known only as told).
+### 1045. An entry's audience is read from the side of those who live with the thing, not only of those who tell of it
+`2026-12-05` · FACT · `#lore` `#knowledge` · refs: Lore's sheet P7, feat/lore 40085f9
+- Lore's draft: four audiences were wrong in their own right and showed only when characters of that country were
+  tried: the lake's queen was unknown to her own country; the lake's shellfish; the village of jars and where a key
+  is said to lie were hearsay even to the lake.
+- Corrected in content alone (40085f9): five shipped characters' lines move, no line a hand link gave is lost, and no
+  pick case or eval prompt moves.
+### 1046. A base stage's `where` is read as "You are …": it is written in the second person
+`2026-12-05` · FACT · `#personas` `#prompts` · refs: WHY§982, WHY§1042, engine c56a01f8
+- Block 7 renders `You are {{ stage.where }}.` (prompts/dialogue/07_knowledge.j2). Four shipped base stages had a
+  third-person `where` (Bernahl's, Edgar's, Hewg's and Kalé's two, with the C11 copy), so the character read "You are
+  in his shack..." of itself. Found by the agent drafting sheet P7's eight personas.
+- Fixed in c56a01f8: "in your shack on the storm-hill", "at your post at the castle", "at your forge in the hold",
+  "...beside your pack". The three pilot prompt goldens moved with them; the eight drafts already read right.
+- Later, if it recurs: the persona lint could refuse his, her or their in a `where`. Not built: a phrase such as "at
+  the anvil by the road" is right as it is, and four characters of 25 shipped do not yet ask for a rule.
+### 1047. A memory's keys come from the tables the pick reads, the turn's from the pick itself
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#memory` `#0010` · refs: O202, WHY§1031, Lore's PLAN §52, feat/lore c5c76d1
+- Lore's draft: three functions of the knowledge model give the seams of WHY§1031 their keys. A turn's: the
+  situation's keys in the pick's order, then the subjects of each open line the talk touches (its entry's id first,
+  so a memory and a library line share a key), then the affair of each offered item it touches. An event's: the
+  profiles in it, its region and the boss each bar names. A shown line's, by its ref.
+- The turn's keys are computed by the pick itself, so what a memory is keyed by is what the turn was chosen by.
+  Whose memory it is and the Tarnished are never keys. Keys are the five heads (npc:, region:, boss:, w:, q:) and
+  entry ids; a turn's have no cap, a dozen or two short strings on today's library, ordered by weight of source.
+- Wired in the core by Lore (the turn seam also takes the world view, the seen rows and the recall, so the keys read
+  the units the pick read); an end-to-end test sees a turn's keys in its reply's NpcSaid. Merged at bb624146.
+### 1048. A boss bar's name maps to the catalogue's boss in one table, which ships empty until S6
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0010` · refs: O48, S6.3.p, S14.2.a, feat/lore c5c76d1
+- Lore's draft: knowledge/bosses.toml maps the name id a boss bar shows to the flag catalogue's boss; identity binds
+  none, so it is the one list, and a boss's persona row, when it comes, is checked against it by a lint.
+- It ships with no row: a row is written only for an id verified in game (S6; O48), and a bar no row names is no
+  key. The pick scores a fight's boss as anyone in an event (4 in the prompting event, 2 lately perceived); with the
+  table empty nothing moves.
+### 1049. A stand-in for a library line takes that line's subjects
+`2026-12-05` · FACT · `#lore` `#knowledge` `#0010` · refs: proposal 0010 §2.4, feat/lore c5c76d1
+- Lore's draft: a character's own text standing in for a library line (`over`) had no subjects, so the pick by
+  situation lost that character's own view of the thing. It now takes the subjects of the line it stands for, and
+  its keys are that line's. Only the fixtures' toll-warden has one; no shipped prompt or golden moves.
+### 1050. Block 7 keeps three or four of the pick's lines where much is touched: its cap binds, not the count
+`2026-12-06` · FACT · `#lore` `#knowledge` `#0010` `#prompt` · refs: O201, O204, WHY§1030, WHY§1042, proposal 0010 §2.4
+- Lore's measure at c5c76d1, agreeing with the Engine's (WHY§1042): under block 7's 280 tokens C14 keeps 3.4 lines
+  on average (C11 2.2) and trims in 24 of 46 prompts. With the cap lifted in a scratch build, nothing committed, the
+  lines would be 5.5 (2.7), at 274 tokens on average and 503 at most: 67 more on average on C14, 224 at the most.
+- So O201's ten is bound by the block's cap, not by the count. The caps sum to 3,490 of the hard cap's 3,500, so the
+  block cannot grow unless the hard cap or another block gives way: put to the owner as O204, recommended (a).
+### 1051. The pilot read field by field (sheet P8): three wordings for details no note holds
+`2026-12-06` · DECIDED · `#lore` `#personas` · refs: S11.3.c, O109, O194, WHY§974, engine f689d617
+- Lore's draft: every field of Kalé's profile read by P3's three questions. O109's three answers stand. Three
+  wordings change, for his stock (no note holds it, and named goods he does not sell would be offered in talk), his
+  dress (the road traders' dress, a fire and a pack beast, as our notes hold; no hood, coat or pack) and his `where`
+  ("beside your fire"). No title: a merchant is his kind.
+- Applied in f689d617, with the C11 arm's copy and the pilot prompt goldens (5 tokens more). His second subject was
+  fitted to the persona lint's 50 characters ("the price of plain goods, and what bad roads add"). With it all
+  twenty-five shipped profiles name a review sheet.
+- For S14.1.c, nothing now: his second stage's gist says he passed on what is said of the swordsman in the woods,
+  and his knowledge holds only the howling; Lore gives him the line behind it, by a tie, when S6 opens that stage.
+
+### 1052. The next eight read field by field (sheet P9): four pass, four reworded; a deflection fits any question
+`2026-12-06` · DECIDED · `#lore` `#personas` · refs: S14.1.b, O193, O194, O203, WHY§974, WHY§1044, engine d3286a77
+- Lore's draft: every field of the eight persona files (the lake's six and the rot country's two) read by P3's three
+  questions and P4's rule for seed lines. Thops, Miriel, Boggart and Millicent pass as written. Four lines change:
+  the smith's second deflection (a deflection is shown as it stands whatever was asked, so it must fit any question,
+  and his pointed at whom he serves), and three beckons of Hyetta, Rya and Gowry that asked a favour (a seed line is
+  shown at every stage, and the ask is the first stage's). No field holds a hidden loyalty or deed or a held-back
+  name; Lore's O193 values stand; the smith stays "the smith" until S6 (O196). O203 leaves two tables as P7 has them.
+- Applied in d3286a77, the tests' counts of the cast in 6477691c: each file names sheet P9; the persona index gains
+  eight unbound rows (talk codes as metadata only, no NpcParam row until S1 and S6); the faction words gain
+  `carian` and `academy`. All thirty-three shipped profiles name a review sheet. The unlock golden gains the eight's
+  files and changes no other line; the prompt goldens do not move, since no pilot or fixture is among the eight.
+- For S14.1.c, nothing now: in several of the eight the `seeks`, and the subjects and stirs that name the same thing
+  (the key, the fruit, the necklace, the needle), are true of the first meeting only; with one stage each that is
+  every stage there is. When the tracks come they move to the stage's road, and the base keeps what holds throughout.
+
+### 1053. The trolls told from inside (sheet I1): a race row in `[belongs]` only where the race tag is empty
+`2026-12-06` · FACT · `#lore` `#knowledge` `#0009` · refs: proposal 0009, S14.1.b, WHY§1044, engine 763f3659, d3286a77
+- Lore's draft: the three texts of the trolls' entry gain their `inside` forms, the same facts and levels in the second
+  person, with no name. With them the smith's tie to his people opens (`when = ["true"]`, `inside = true`), and his
+  `[[belongs.also]]` race row goes: the deriver reads the persona's race tag, and P7's trial needed the row only
+  because a stand-in has no tags. Hewg keeps his row until S1 gives him his tag.
+- In the unlock golden the smith holds the three lines from inside: two at every fixture state, the third at every
+  state with a Great Rune held, as for anyone. Lore's count by `explain` rises from 159 to 162 units.
+
+### 1054. O203 and O204 decided: `heard` in [belongs]; block 7 at 1,000 tokens for now, trimmed back later
+`2026-12-06` · DECIDED · `#lore` `#knowledge` `#prompt` `#0009` `#0010` · refs: O203, O204, S14.1.j, NPC§7.3
+- The owner answered both to the Lore session, which relayed the words. O203: "go with option a", a third list,
+  `heard`, whose countries' places are given as rumour. O204, wider than any option put: "raise token cap to 1k for
+  now", while a new NPC's prompt without extra memories stays "around a few thousand tokens", to "trim back later
+  and optimise"; "for now make sure we have enough window to work with during development".
+- The Lore session builds both on its branch, after merging feat/engine. O204 is three numbers in
+  dialogue_prompt.hpp: block 7 from 280 to 1,000, the target from 2,800 to 3,520 and the hard cap from 3,500 to
+  4,220. The last two rise by the same 720, so the wider block does not make the target trim the history sooner.
+  The caps sum to 4,210 (static_assert and test_renderer.cpp). O203 is `heard` in the reader, the deriver, the
+  checks and the explain tool. Of the eight landed in d3286a77, two tables change with it (the blind girl's and
+  the sick one's).
+- The Engine session folds the new caps into NPC §7.3, DESIGN §8.3 and MEM §5.5 and §12.6 when the code merges, and
+  keeps a roadmap line to trim block 7 and the caps back once the model runs show what the lines are worth.
+
+### 1055. With the hard cap at 4,220 a model server needs a context of 8,192; nothing in EldenNet reads or names it yet
+`2026-12-06` · LIKELY · `#prompt` `#llm` `#setup` · refs: O204, WHY§1054, S14.1.j, engine probe.cpp
+- The hard cap and a reply's `max_tokens` of 140 come to 4,360 tokens, past a 4,096-token context. Before O204 the
+  sum was 3,640, inside it. A local server whose context is smaller cuts or refuses the prompt. The design names no
+  model context anywhere (checked: docs/design, DECISIONS), and the engine neither sets one nor reads one. Its probe
+  takes llama.cpp's `/props` only to tell the server's flavour, and Ollama's warm-up sends `keep_alive` alone.
+- LIKELY, from the servers' own documentation as remembered, not re-read today: llama.cpp's context is the server's
+  `-c` setting, shown in `/props` as `default_generation_settings.n_ctx`; Ollama's is `num_ctx`, per request or in the
+  model file, with a default that has changed between versions. To check before the setup wizard's text is written.
+- For now the setup guidance names 8,192. A later engine change reads the context where the server shows it (llama.cpp's
+  `n_ctx`) and warns when it is under the hard cap plus `max_tokens`, and sets `num_ctx` for Ollama (roadmap S14.1.j).

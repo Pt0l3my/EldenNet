@@ -4279,3 +4279,58 @@ v1.x, when memories outgrow the journal, recall uses keys plus text search; an o
 player's model preset (off by default) is added only if testing shows misses that embeddings would fix." So O202 is
 decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
 talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.
+
+## O203
+
+**A country known only as told, in a character's [belongs]: a third list, `heard`?** · *Open since 2026-12-05
+(asked by the Lore session with sheet P7)*
+
+**Question.** [belongs] can say a country is a character's own (`ground`) or seen at first hand (`been`); both give
+that country's places as fact. Two of the next eight characters know their country only as it was told to them: one
+is blind, one lies sick and cannot walk. Their notes have those lines as hearsay; the tables give them as fact (10
+lines).
+**Options:** (a) add a third list, `heard`, of countries known only as told: the place rule then gives their places
+as rumour; a small addition to the format, the deriver and the lint; (b) leave the format as it is and accept fact
+for those lines.
+**Recommended:** (a). It says what is true of them, costs one list and one rule, and a later character who has only
+heard of a country (a prisoner, a child) will need it too.
+**Status.** Open; nothing waits on it: the tables of sheet P7 stand until it is answered.
+
+*Note (2026-12-06).* **Decided: (a), a third list, `heard`.** **Owner's words** (to the Lore session, relayed by
+it): "As for O203, go with option a". The Lore session builds it on its own branch: `heard` in the [belongs] reader
+and its spec, the deriver, the checks, the explain tool, their tests, proposal 0009 and the guide. Of the eight
+characters landed the same day (engine d3286a77), the blind one's and the sick one's tables change with it: each
+`ground` emptied and its country moved to `heard`. No other shipped profile needs it (WHY§1054).
+
+**Follows from.** O199, O200; proposal 0009 §2.3; Lore's sheet P7.
+
+## O204
+
+**Room in the prompt for the ten knowledge lines.** · *Open since 2026-12-06 (asked by the Lore session, with its
+measure of block 7 after the switch)*
+
+**Question.** O201 set the pick at up to ten lines a turn. Block 7, where they go, was sized at 280 tokens for seven
+shorter lines, so wherever the talk touches much the prompt keeps three or four and trims the rest (24 of 46 prompts in
+the recall set). Fitting the ten costs about 70 tokens more on such a turn, 224 at the most measured.
+**Options:** (a) raise block 7's room from 280 to 520 tokens and the prompt's hard cap by the same 240 (3,500 to
+3,740); the usual target of 2,800 stays. (b) Keep 280, and say plainly that the default gives about four lines; the
+setting's ten is then a ceiling seldom reached. (c) Raise block 7 to 520 and take the 240 from the history block's 840,
+so the hard cap stays.
+**Recommended:** (a). It is what O201 asked for, at about 3% more on a full turn; (c) trades it against the
+conversation's own history, which matters more to a reply than a tenth lore line. The Engine session agrees: the hard
+cap and a reply's 140 tokens then come to 3,880, still inside a 4,096-token context, and the caps' sum (3,490 today,
+3,730 then) stays under the hard cap, as dialogue_prompt.hpp's static_assert requires.
+**Status.** Open; nothing waits on it.
+
+*Note (2026-12-06).* **Decided: block 7 at 1,000 tokens for now**, wider than any option put. **Owner's words** (to
+the Lore session, relayed by it): "We can raise token cap to 1k for now. As long as the full dialogue prompt is around
+a few thousand tokens in average for a new NPC prompt (without extra memories, etc.) I don't care yet. If the prompt
+gets too long we can trim back later and optimise. For now make sure we have enough window to work with during
+development." The Lore session builds it in dialogue_prompt.hpp: block 7 from 280 to 1,000 tokens, and the target
+(2,800 to 3,520) and the hard cap (3,500 to 4,220) raised by the same 720, so the wider block does not make the target
+trim the history sooner; the caps then sum to 4,210, under the hard cap. The Engine session's sentence above no longer
+holds: the hard cap and a reply's 140 tokens come to 4,360, past a 4,096-token context, so a model server needs a
+context of 8,192 tokens for now (WHY§1055). Block 7 and the caps are to be trimmed back once the model runs show what
+the lines are worth (WHY§1054; roadmap S14.1.j).
+
+**Follows from.** O201; proposal 0010 §2.4; WHY§1030, WHY§1042, WHY§1050; NPC §7.3; DESIGN §8.3.

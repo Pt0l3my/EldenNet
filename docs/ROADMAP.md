@@ -894,8 +894,8 @@ a batch's captures share a stretch of play.
   - needs: b
   - gives: bound, evaluated and shipped batch by batch: the first in v0.5 (S14.2), the rest of
     the base game in v0.6 (S15.1.d), all of it verified by v1.0 (S16.1.c).
-    Under way since 2026-12-04: twenty-three drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
-    P5, unbound until S6 reads their ids (S14.1.b).
+    Under way since 2026-12-04: thirty-one drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
+    P9, unbound until S6 reads their ids (S14.1.b).
 
 ## S10 v0.1 Eyes
 
@@ -2624,6 +2624,20 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     to change. Its lines to the slot are the overlay's few in fixed words (what connect made, a hotkey taken, the
     faces, the refused count; S13.2.l); the recorder's key=value lines go to its own Log page, not the slot (checked
     2026-12-05). Pinned with the next GraceUI change EldenNet needs.
+- dt The menu as a desktop: windows that mods open, which the player moves, sizes and closes (GraceUI 0.2.129) [done]
+  - refs: G46
+  - gives: GraceUI's G46, the owner's desktop request (eldennet-changes §157; ABI 1.16, protocol 1.26 unchanged):
+    create_window and open_window, answered at once as request_input is; each window's place remembered, and the
+    menu in a movable frame with the game visible around it. For EldenNet: nothing required. The chat box, choices
+    and subtitles stay panels on the game screen; while the desktop is open request_input is refused naming
+    "graceui", as it was while the menu was open, and EldenNet already takes a refusal (D77). The F11 view could
+    become a window later, kept open beside the pages; not taken now. The cursor's confinement runs on GraceUI's own
+    thread, so the clip race of 0.2.128 is gone. Pinned with the next GraceUI change EldenNet needs.
+    The desktop's in-game check comes through the spike package (GraceUI D358, eldennet-changes §158; main 925ef41,
+    graceui.dll still 0.2.129): grace-spike.dll's F8 opens a window test, and report.py's window_test is needed for
+    run B with a 0.2.129 or later test build (window_windowed and window_pad optional; the owner has no pad, so
+    window_pad stays unanswered). The next spike package takes both at or after 925ef41, and its README's run B
+    points to GraceUI's step 9. F8 is free in EldenNet; nothing in its code changes.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -2668,8 +2682,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     goes with e's eval, before the narrower rule is judged (WHY§410); the pages written to the store (S12.1.a); block
     9's time of day in game, once the clock field is confirmed (a lead so far, WHY§657).
 - c One pilot persona, in memory only, with the world view, what it knows and its road; news raised as O28
-    sets [next]
-  - refs: DESIGN§10.6, O10, O28, WHY§418, WHY§424
+    sets [waiting]
+  - refs: DESIGN§10.6, O10, O28, WHY§418, WHY§424, WHY§1051
   - gives: on 2026-11-22 the test persona was built: invented, `test_only`, built into the core's content and bound to
     the fake game's invented character through the tests' overrides, in the tests' realm alone (WHY§418, §423). The
     pilot persona and `known(P)` are not; the truth tables wait for `known(P)` (WHY§424).
@@ -2685,6 +2699,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     his flags in game (S11.1.b).
     Next, not waiting (audit of 2026-12-05): since O194's restatement of 2026-12-05 the review of the personas' drafted
     fields is Lore's, as every other draft's was (WHY§908), so the pilot's review goes to Lore on a sheet of its own.
+    Reviewed field by field on Lore's sheet P8 (2026-12-06; WHY§1051): O109's answers stand, and three wordings for
+    details no note holds are applied (engine f689d617), with the C11 arm's copy and the pilot prompt goldens. Waits
+    for the game alone now: S1 for his row and S6 for his flags (S11.1.b).
 - d Positive grounding, the "you, now" line, and settings with the range and the feature switches [done]
   - refs: O36, DESIGN§11.4, WHY§424
   - gives: on 2026-11-22 the fixture states were built, the eight and `ashen`, as catalogue aliases, block offsets and
@@ -3293,8 +3310,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (a primer of six research notes) and B2 (the grassland's first entries).
     The knowledge base is S14.1.e to j's (audit of 2026-12-05): proposal 0006's steps 1 and 2 done, 0008 done, 0009 and
     0010 under way. Left here: the verified flag catalogue (with d) and the full lexicon.
-- b Five more personas (twenty-three drafted by 2026-12-05), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
-  - refs: O10, O30, MEM§12, O196
+- b Five more personas (thirty-one drafted by 2026-12-06), with their news awareness, subjects and test questions; all nine world stages verified or dropped [active]
+  - refs: O10, O30, MEM§12, O196, O203, WHY§1044, WHY§1046, WHY§1052, WHY§1053
   - gives: Boc first, on 2026-12-04, as an unbound draft (no NpcParam row, so nothing resolves him in game; review
     pending), so that Lore's knowledge file for him loads; with him O196's title, kept apart from the name: one clause
     of block 2 where set, block 2's name less a trailing title, and KN8 knowing the personas' names (merged at a1ad707;
@@ -3329,15 +3346,29 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     stir is the dying, not the dead; Gideon keeps one seek), and the nine name the sheet as their review (05f2728;
     WHY§996). With their knowledge files, links alone (WHY§997), there are twenty-five NPC files and the release lint
     reports nothing. Next of this kind: the lake's six and the rot country's two, when their profiles are drafted.
+    Their [belongs] tables were tried as derived the same day, before the profiles (Lore's sheet P7, WHY§1044): none
+    loses a line its draft file linked. Next: the eight drafted from Lore's notes (B16, B17) with P7's tables, and
+    the tag words `carian` and `academy` in the type catalogue's [tags]; O203 (a country known only as told) open.
     The pilot's review is Lore's too since O194's restatement of 2026-12-05, not the owner's (S11.3.c) (audit of
     2026-12-05).
+    The eight were drafted the same day from Lore's notes with P7's tables and sent to Lore for the field-by-field
+    reading; they land when its sheet names them, as KN10 refuses a pending review. Drafting found four shipped base
+    stages with `where` in the third person, which block 7 reads as "You are ...": fixed (c56a01f8, WHY§1046).
+    Read field by field on Lore's P9 sheet the same day: four pass as written, four take one rewording each (the
+    smith's second deflection must fit any question; three beckons asked a first stage's favour). The smith's table
+    loses its race row and opens his tie to the trolls from inside (sheet I1's addition, WHY§1053). Landed with the
+    tag words `carian` and `academy` and eight unbound index rows (d3286a77, the tests' counts 6477691c; WHY§1052):
+    thirty-three NPC files, each naming a review sheet, and the release lint reports nothing. O203 decided as (a) the
+    same day: the blind girl's and the sick one's tables move their country to `heard` with the Lore session's build
+    (WHY§1054).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
     segments per stage drafted at spoiler 0 and 1, to land in the same change as the stages. S6 is asked for two
     flags no label holds: Patches's chest opened and his kick given. The first five's base stages already carry NPC
-    §3.6's ids, so each track only adds stages (01205be; WHY§976).
+    §3.6's ids, so each track only adds stages (01205be; WHY§976). In several of the eight drafted on 2026-12-06 the
+    seeks, subjects and stirs of the first meeting move to their stage's road when the tracks come (WHY§1052).
 - d All of spike S6, in game
   - refs: O173, WHY§905
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -3527,7 +3558,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - needs: e, g
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
-    WHY§1017, WHY§1018, WHY§1019, WHY§1020
+    WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
+    WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204, O203, WHY§1054, WHY§1055
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3587,9 +3619,34 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the race word, landed before it (74e85a9), so the switch waits only on Lore's groups A, B and C, Kalé last.
     Block 7 measured the same day (engine ff95e43, WHY§1030): never over 280 tokens (C14 230 on average, at most
     278), but the trim cuts topic lines in 22 of C14's 46 prompts and 6 of C11's 40; measured again after group C.
-- k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [active]
+    The switch done the same day for all twenty-five shipped characters (feat/lore 61c299c, aefb5c5 and 86088fe,
+    groups A to C, with the first `inside` texts fea2128; merged at c917be7; WHY§1035 to §1041): every character's
+    lore derived from its [belongs], the twenty-one knowledge files that held links alone gone, no line lost at any
+    fixture state (754 lines at the last state become 3,382), and the persona files' comment on it reworded
+    (1aaef5b). A derived line never stands, so every C11 and C14 prompt of Kalé moved. The first `inside` texts
+    open the ties kept back for four peoples. Left, Lore's: a leaner unlock golden before the roster grows
+    (WHY§1040). C11 and C14 rerun on the derived prompts the same day (WHY§1042): block 7 lighter (C11 160 tokens on
+    average, C14 207, none over 280), the lines kept by topic about doubled, and the trim still cutting about four
+    lines in 24 of C14's 46 prompts and 4 of C11's 40; the cap and the count stay as they are until C14's model runs
+    show a trimmed line missed.
+    Lore's leaner unlock golden the same day (5b30f2f, merged at 0b22f82; WHY§1043): each character's sparsest state
+    in full, every other state as its difference, 5.2 MB down to 1.5 MB. With it, four audiences corrected (40085f9;
+    WHY§1045), found by trying the next eight as derived: five shipped characters' lines move, no pick case or prompt.
+    A fight's bosses in the pick (c5c76d1, merged at bb624146; WHY§1048), scored as anyone in an event, through
+    knowledge/bosses.toml, which ships empty until S6 verifies each bar's id in game; and a stand-in for a library
+    line takes that line's subjects (WHY§1049). No shipped prompt or golden moves. Lore's measure of block 7 agrees
+    with WHY§1042, and with the cap lifted C14 would keep 5.5 lines at 274 tokens on average (WHY§1050): the cap,
+    not the count, binds O201's ten. Put to the owner as O204 (room for the ten), recommended (a).
+    O204 decided by the owner on 2026-12-06, wider than any option put: block 7 at 1,000 tokens for now, the target
+    3,520 and the hard cap 4,220 (each raised by the same 720), built by the Lore session; O203 decided as (a), a
+    `heard` list, built with it (WHY§1054). The design's figures (NPC §7.3, DESIGN §8.3, MEM §5.5, §12.6) follow when
+    the code merges. Prompt and reply then need a model context of 8,192 for now (WHY§1055).
+    Later, by the owner's "trim back later and optimise": trim block 7 and the caps once the model runs show what the
+    lines are worth; and the engine reads the server's context where it is shown (llama.cpp's `n_ctx`), warns when it
+    is under the hard cap and the reply, and sets Ollama's `num_ctx` (WHY§1055).
+- k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [done]
   - needs: j
-  - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031
+  - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031, WHY§1047
   - gives: found on 2026-12-05 while planning O202's memory half: MEM §2.3's schema-bound fields, designed with
     S8.1.f on 2026-11-16, were never built (the lived layer's note of 2026-11-28: keepsakes have no type, emotion or
     actors yet), and `keys` comes with them. The knowledge model's side (a turn's resolved keys, a unit's subjects, an
@@ -3600,6 +3657,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     reply's NpcSaid carrying its turn's keys. Left, Lore's: the three functions behind ConversationWorld::turn_keys,
     InputCtx::event_keys and InputCtx::context_keys, wired in the core with an end-to-end test; until then no keys
     are stored.
+    Lore's half built the same day (c5c76d1, merged at bb624146; WHY§1047): a turn's keys computed by the pick itself,
+    an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
+    reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
 
 ### S14.2 The roster's first batch
 
@@ -3610,6 +3670,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Bosses' name ids (2026-12-05): identity binds none yet (one NpcParam row has an expect_name_id, none is a boss's),
     so the knowledge's table from a bar's name id to a boss key, Lore's, is the one list; a boss's persona row, when
     it comes, is checked against it by a lint rather than written twice.
+    The table is built (knowledge/bosses.toml, c5c76d1; WHY§1048) and ships with no row: each row waits for S6 to
+    verify its bar's id in game (O48), from S6.3.p's leads.
 - b The roster index, once the census has run
   - needs: S9.2.a, S13.2.e
   - refs: DESIGN§7.8, O163
