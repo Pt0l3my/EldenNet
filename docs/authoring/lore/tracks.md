@@ -845,3 +845,94 @@ Melina's further from her own words, made Ranni own her part, not merely not den
 **Still owed** (the pages do not settle them; alpha play will): how many graces bring Melina's first coming;
 whether the needle changes anything for her; whether Iji lives if never told; whether Gostoc needs a first word
 at the gate; whether the second old master must be found before Sellen's body.
+
+## 20. The lines for the player (O213, 2026-12-06)
+
+O213: each quest stage gets a second short line, written for the player, for the journey's chains (O212). The stage's
+`self` line is written to the character, for its prompt, and may hold what it has not told the Tarnished; it is never
+shown. The line here is what the page shows when a step is opened. Each chain below is one person's, in the order of
+its stages, so that it reads as a sequence.
+
+The rules these lines keep:
+
+1. **As seen.** Third person, past tense, one sentence: only what the game showed or told the player at that step.
+   The character is "he", "she" or "it" (the chain bears its name); the player is "the Tarnished".
+2. **Nothing the character kept back.** What a `self` line holds unsaid (a reason, a purpose, a name, a counsel)
+   stays in the prompt. Nothing learnt only at a later step, and nothing of another's road (SP2).
+3. **True on every path.** A line assumes only that the player met the character while the stage was the one shown.
+   What only some players would have seen at that stage (a helper called or not, an answer given one way) is left
+   out, or the stage is said to open on it.
+4. **Our own words**, as everywhere: no game text, no item names. A map name appears only where the player stands
+   in that place at the step (O191); held-back names stay descriptions unless the step itself gives the name.
+5. **A stage with nothing of its own to show has no line and is no step** (Varré's three flag stages before the
+   church of roses). That is a proposal for the Engine session, whose chains they are.
+6. **A stage with no `self` line may still have a line here**: the character no longer talks, but is seen (Blaidd
+   at the tower door). Base stages have one too: the first meeting.
+7. **Stages in brackets** are ones the track does not have yet (§9 and later name them "no stage yet"), or an end
+   the road itself shows (found dead, an invader). Whether an end is a stage or the chain's own "death, if seen"
+   step is the Engine's; the line serves either.
+8. **Titles.** Each line has a title of two to four words, should the page want one for the step; a title holds no
+   more than its line. They are titles within a chain: "The end" and "The festival" recur across chains.
+9. Each line was read by a second reader against its `self` line, under a brief of its own (as seen; no spoiler
+   beyond the step; true on every path; our own words; fact).
+
+### Boc
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `hiding` | By the road | He was found by the road in the shape of a small tree, and said he had been robbed of his sewing things and driven out by his own kind. |
+| `collapsed` | At the sea cave | He lay beaten at the mouth of the sea cave, where he had gone back for his things. |
+| `attendant` | The seamster | Given back his sewing things, he took service with the Tarnished as a seamster, and was found afterwards beside the places where they rest. |
+| (the golden needle) | The golden needle | Given a golden needle, he could alter the dress of demigods, and afterwards called himself ugly and spoke of a queen said to make people anew. |
+| (told he is beautiful) | As he is | Told that he was beautiful as he was, he put away the thought of being made anew, and served on. |
+| (reborn) | Made anew | Given the means, he had himself made anew, and sat afterwards at the academy queen's side in a new shape, giving no answer. |
+
+### Alexander
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `stuck` | Stuck fast | He was wedged fast in a hole in the ground, and called for someone strong to knock him free. |
+| `tunnel` | The road east | He waited behind a tunnel on the edge of the rotted east, and spoke of the festival to come. |
+| `festival` | The festival | He stood among the fighters in the castle in the east, come to fight the greatest of the generals. |
+| `after_festival` | The dunes | After the general fell, he stayed on the dunes to gather up what the dead had left, and said it made him stronger. |
+| (stuck again) | Stuck again | He was stuck fast in a hole again, in the lake country, and asked to be oiled and then struck free. |
+| (the mountain's heat) | In the fire | He sat in molten rock on the mountain, to harden himself against cracking in battle. |
+| (the last duel) | The duel | In the falling city he asked the Tarnished, as one warrior of another, for a duel. |
+| (his end) | The end | Beaten in the duel he had asked for, he broke, and left behind what he had carried within him. |
+
+### Blaidd
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `mistwood` | The howl in the wood | He leapt down from the ruin where he had been howling, and said he was hunting a man. |
+| `after_darriwil` | The debt | The man he hunted was dead in one of the old stone gaols, and he thanked the Tarnished and paid what he owed. |
+| `sworn` | His lady's blade | In his lady's tower he stood as her sworn blade, and greeted the Tarnished as one more in her service. |
+| `searching` | Under the earth | He waited by the river under the earth, having found no way into the hidden city his lady had sent him to seek. |
+| `awaiting_festival` | The festival | He stood among the fighters at the general's castle in the east, waiting to see the general brought down. |
+| `after_star` | The way open | After the general fell and a star with him, he said the way to the hidden city lay open and that he was going there. |
+| `imprisoned` | In the gaol | He was shut in an old stone gaol, put there, he said, by the smith who served beside him, and asked to be let out. |
+| `mad` | At the tower door | He stood at the door of his lady's tower speaking to himself, and then turned on the Tarnished. |
+
+### Patches
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `cave` | The cave's master | He came at the Tarnished as the master of a thieves' cave, and begged off when the fight went against him. |
+| `lake` | The isle | He was found keeping shop on an isle in the shallows of the lake country. |
+| `cliff_kick` | The cliff | He drew the Tarnished to a cliff's edge on the mountain with a trail of shining stones, kicked them off it, and called down a warning to keep away from the manor. |
+| `manor_reunion` | The manor's guest | He was found in the hall of the Volcano Manor as its guest, after the Tarnished had joined the house. |
+| `manor_gift` | A contract passed on | He passed on to the Tarnished a contract that had been sent to him. |
+| `wounded` | The errand | He lay hurt in a castle on the plateau, and asked the Tarnished to carry something of his to the lady of the manor. |
+| `last_shop` | Home again | Back in his first cave, he came at the Tarnished as its master once more, knew them, and went back to keeping shop. |
+
+### Varré
+
+| Stage | Title | The line for the player |
+|---|---|---|
+| `first_step` | The first step | He met the Tarnished at their first steps in the land, told them they had no maiden to guide them, and pointed them to the castle on the cliffs. |
+| `rose_church` | The church of roses | Outside a church on an island in the lake, he asked what the Tarnished had made of the Two Fingers and, hearing doubt, owned that he sought knights for a lord of blood. |
+| `trials` | The first proof | He gave the Tarnished the means to enter others' worlds as an invader, and asked them to do it three times. |
+| `last_trial` | The white cloth | He gave the Tarnished a white cloth to be stained with a maiden's blood. |
+| (knighted) | The knighting | He took the stained cloth, anointed the Tarnished a knight of his lord, and gave them the token that carries its bearer to that lord's court. |
+| `maze_fight` | On his lord's ground | The Tarnished entered his world on his lord's own ground, and he fought them there. |
+| `maze_beaten` | The end | Beaten, he lay dying close by, on his lord's own ground. |
