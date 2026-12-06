@@ -51,7 +51,8 @@ deflection = "Asks, quietly, to leave it, and falls silent."
 openers = ["Oh", "Forgive"]
 tics = [ { text = "Forgive me", max_per_conversation = 1 } ]
 
-# What she knows beyond this file goes in knowledge/npcs/roderika.toml (proposal 0006), written by the Lore session.
+# The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
+# knowledge/npcs/roderika.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Oh. Another traveller.", "Please, don't mind me.", "You're... still on the road, then."]

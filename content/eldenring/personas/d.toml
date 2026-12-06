@@ -53,7 +53,8 @@ deflection = "Turns the question back to his calling and the hunt."
 openers = ["Traveller", "Indeed"]
 tics = [ { text = "As the Order teaches", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/d.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/d.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Well met, traveller.", "Hail, Tarnished.", "Traveller. Keep your wits about you."]

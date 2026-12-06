@@ -52,7 +52,8 @@ deflection = "Begs pardon and turns the talk aside with a courteous refusal."
 openers = ["Ah", "Well"]
 tics = [ { text = "Keep your guard up", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/yura.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/yura.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Well met, traveller.", "Ah, a fellow wanderer. Mind the lake.", "Good day to you. Rest a moment, if you wish."]

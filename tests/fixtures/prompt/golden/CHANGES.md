@@ -5,6 +5,17 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-06 `pilot_late` fnv1a64:e8e9785c9bd7f1d8: the pilot read field by field on Lore's sheet P8: his second
+  subject (plain goods, not named stock), his appearance (a road trader's dress, a fire, a pack beast) and his
+  `where` ("beside your fire").
+- 2026-12-06 `pilot_middle` fnv1a64:bb8b2084e2a80ba3: sheet P8's wordings, as in `pilot_late`.
+- 2026-12-06 `pilot_start` fnv1a64:4e443301db4575d3: sheet P8's wordings, as in `pilot_late`.
+- 2026-12-05 `pilot_late` fnv1a64:cfb1f409993dab49: the base stage's `where` in the second person, as block 7 reads
+  it ("You are ... beside your pack", not "his"); the same fix in Bernahl's, Edgar's and Hewg's files. One token more.
+- 2026-12-05 `pilot_middle` fnv1a64:e180e2b30b0b6aa4: the base stage's `where` in the second person, as in
+  `pilot_late`.
+- 2026-12-05 `pilot_start` fnv1a64:7d92ba3a1ddda563: the base stage's `where` in the second person, as in
+  `pilot_late`.
 - 2026-12-05 `pilot_late` fnv1a64:5aadd991eb6d338b: Kalé's lore is derived (proposal 0009, the switch; sheet P6). The
   two lines of the library that stood in every prompt of his (what a Tarnished is, the old road) are picked like any
   other, and only his own line stands; the wood's lines come as what he knows, since the wood is his ground, with

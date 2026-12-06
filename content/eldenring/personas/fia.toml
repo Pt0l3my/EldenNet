@@ -51,7 +51,8 @@ deflection = "Asks gently to leave it, and turns back to comfort."
 openers = ["Ah", "Oh"]
 tics = [ { text = "Rest a while", max_per_conversation = 1 } ]
 
-# What she knows beyond this file goes in knowledge/npcs/fia.toml (proposal 0006), written by the Lore session.
+# The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
+# knowledge/npcs/fia.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Welcome, Tarnished. You look weary.", "Ah. Sit a while, if you like.", "Hello, traveller. Rest, if you can."]

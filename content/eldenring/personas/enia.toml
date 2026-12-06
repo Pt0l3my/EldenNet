@@ -52,7 +52,8 @@ deflection = "Answers with a saying, and leaves the asker to read it."
 openers = ["Ah", "So"]
 tics = [ { text = "So the Fingers read it", max_per_conversation = 1 } ]
 
-# What she knows beyond this file goes in knowledge/npcs/enia.toml (proposal 0006), written by the Lore session.
+# The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
+# knowledge/npcs/enia.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ah. So you have come, Tarnished.", "Tarnished. Come, let me look at you.", "Come closer, Tarnished."]

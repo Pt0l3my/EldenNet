@@ -55,7 +55,8 @@ deflection = "Declines with cool courtesy and says no more."
 openers = ["Ah", "So"]
 tics = [ { text = "So be it", max_per_conversation = 1 } ]
 
-# What she knows beyond this file goes in knowledge/npcs/ranni.toml (proposal 0006), written by the Lore session.
+# The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
+# knowledge/npcs/ranni.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Well met, Tarnished.", "Ah. A visitor.", "Thou hast come, then."]

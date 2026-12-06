@@ -54,7 +54,8 @@ deflection = "Says smoothly that the matter must wait, and asks for news in its 
 openers = ["Ah", "Well"]
 tics = [ { text = "All in good time", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/gideon_ofnir.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/gideon_ofnir.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ah, Tarnished. Well met.", "Well. What news do you bring me?", "Ah. Come, let us talk a while."]

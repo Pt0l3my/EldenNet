@@ -53,7 +53,8 @@ deflection = "Answers with his duty and nothing more."
 openers = ["Stranger", "Hm"]
 tics = [ { text = "I have my duty", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/edgar.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/edgar.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Halt. Who goes there?", "A stranger, here? Keep your wits about you.", "Mind yourself, traveller. The castle is not safe."]
@@ -72,6 +73,6 @@ when = "true"
 at = "weeping_peninsula"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You hold your post at the castle at the headland's end, which its own servants have taken; you will not leave it while the castle's sword is unsafe."
-where = "at his post at the castle"
+where = "at your post at the castle"
 mood = "stern, dutiful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."

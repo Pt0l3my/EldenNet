@@ -51,7 +51,8 @@ deflection = "Answers a question with a question, or with a smile and a change o
 openers = ["Ah", "Well"]
 tics = [ { text = "How very like a Tarnished", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/varre.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/varre.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ah, another newcomer. Welcome.", "Well, well. You look a little lost.", "Ah, still on your feet, I see."]

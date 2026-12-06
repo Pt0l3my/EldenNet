@@ -1264,6 +1264,9 @@ struct TextTold {
   std::vector<std::uint32_t> sightings_by, length_by;  // by the marks passed: sightings, and the length last seen
   std::vector<std::uint32_t> lengths;                  // the different lengths, eight at most, in characters
                                                        // (both lengths only where the place had more than one)
+  // The twenty-eighth round: where a run was cut by its copy's end, one longer read at its place; how many, and
+  // of them those the longer read's end cut as well (they give no length either).
+  std::uint32_t long_reads = 0, long_cut = 0;
 };
 struct TalkFound {
   std::uint32_t looks = 0;
@@ -1276,10 +1279,70 @@ struct TalkFound {
   std::uint32_t searches_held = 0;  //   the looks at a standing line at which no search began, because the
   std::vector<std::uint32_t> searches_held_by;  //   length to pass over was not yet known; and by span
   std::vector<std::uint32_t> searches_by;
+  // The twenty-eighth round: searches begun without the subtitle's bit, in a span the round names for it (a talk
+  // held with the subtitles off, between the tester's two marks), by span; the longer reads at cut runs, those
+  // still cut, and the cut runs of a search beyond the ones it reads again.
+  std::vector<std::uint32_t> searches_marked_by;
+  std::uint32_t long_reads = 0, long_cut = 0, long_more = 0;
   std::uint32_t objects = 0, deep_objects = 0;  // objects copied in the last search, by depth
   std::vector<TextTold> texts;
   std::uint32_t texts_more = 0;      // places of text kept beyond the ones told
   std::uint32_t sightings_lost = 0;  // sightings at places beyond the ones kept
+};
+
+// The follow (the twenty-eighth round). Twice a second, from the first mark to the end of the talks, one look:
+// the named objects' first bytes, the main player's object and its parts, each copied whole; and the menus' first
+// bytes before and after, by which the look is sorted: a subtitle shown, the open kinds' sign of a talk, and, by
+// the tester's marks, inside a talk or in the stand after one. A look is folded in two seconds later, once it is
+// known what came after it; one whose sign changed while it was taken, or stands next to a change, is left out of
+// that sign's two sides. A pattern is a sign's two sides: a field, or a bit, fits it that read one way in every
+// look on the one side and another way in every look on the other. The partner's pattern: a whole field that
+// kept one value through each talk, the same in the talks with the one NPC, another in those with the other.
+// Its hits are PhaseHit's, with `bit` holding which of the near characters' ids both values were (1 a half of a
+// handle, 2 an entity id, 4 an NPC param id, 8 a half of an address) and `on_small` that the talks with the
+// subtitles off agree. The fields that fitted the subtitle's pattern when the first talk with the subtitles off
+// began are then counted look by look: on its one value, on its other, or neither, by span. Places and counts:
+// no value of any field is kept past the look or told.
+struct FollowPatternFound {
+  std::uint32_t pattern = 0;   // 0 the subtitle, 1 the talk's sign, 2 inside a marked talk, 3 the partner
+  std::uint32_t on_looks = 0;  // looks folded into its one side, and into its other
+  std::uint32_t off_looks = 0;
+  std::uint32_t wholes = 0, bits = 0;
+  bool cut = false;
+  std::vector<PhaseHit> hits;  // whole fields first
+};
+struct FollowCandidate {
+  std::uint32_t target = 0, offset = 0;
+  std::uint32_t bit = 32;      // one bit of the field, or 32: the whole field
+  std::vector<std::uint32_t> on_by, off_by, other_by;  // looks from the learning on, by the marks passed
+};
+struct FollowFound {
+  std::uint32_t looks = 0;     // looks taken
+  std::uint32_t folded = 0;    //   of them folded in
+  std::uint32_t mixed = 0;     // looks dropped: the menus' first bytes did not read, or the copies ran out
+  std::uint32_t absent = 0;    // looks with no main player
+  std::vector<std::uint32_t> looks_by;                      // by the marks passed
+  std::vector<std::uint32_t> subtitle_by, sign_by, marked_by, quiet_by;  // folded into each side, by span
+  std::vector<PhaseTarget> targets;
+  std::vector<FollowPatternFound> patterns;
+  bool learned = false;
+  std::vector<FollowCandidate> candidates;
+  std::uint32_t candidates_more = 0;
+  std::uint32_t near_kept = 0;  // near characters whose ids were kept for the partner's comparison
+};
+
+// The player's summoned spirits through the layout (the twenty-eighth round), frame by frame of the reader: by the
+// marks passed, the frames that read the layout's leads, those in which the list's object was copied, those with a
+// character at its start and in its slots, the most in its slots in one frame, and what was listed and is no
+// character, and the frames in which a read was refused (the look ended there); the frames in which a slot's
+// character stood within thirty metres of the main player, and beyond, and the same of the one at the start; the
+// two counts' values and the types' values, as kinds are told. No handle and no position. (One distance only: the
+// owner was asked for thirty metres.)
+struct SummonsFound {
+  std::uint32_t frames = 0;
+  std::vector<std::uint32_t> frames_by, list_by, head_by, slots_by, most_by, not_chr_by, refused_by;
+  std::vector<std::uint32_t> near_by, far_by, head_near_by, head_far_by;
+  std::vector<KindTold> groups, counts, head_kinds, slot_kinds;
 };
 
 // The search for where the game lists some of the characters near (the twenty-fifth round; a summoned spirit, an
@@ -1346,6 +1409,9 @@ struct Found {
   std::vector<KindTold> ride_states;           // the ride state's values, as kinds are told
   std::optional<ListsFound> lists;             // the manager's other lists (the twenty-seventh round)
   std::optional<TalkFound> talk;               // the talk's number and the line's text
+  std::optional<FollowFound> follow;           // the follow (the twenty-eighth round)
+  std::optional<SummonsFound> summons;         // the summoned spirits through the layout
+  std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;
   std::vector<InvariantFound> invariants;
 };
