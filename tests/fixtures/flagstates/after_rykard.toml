@@ -4,6 +4,9 @@
 schema = 1
 state = "after_rykard"
 journey = 1
+# The regions stood in so far (O207).
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "altus", "gelmir",
+           "volcano_manor"]
 
 [flags]
 "boss.godrick" = true

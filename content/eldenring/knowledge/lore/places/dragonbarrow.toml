@@ -37,7 +37,7 @@ text    = "The Bestial Sanctum stands at the far end of Dragonbarrow."
   [[entry.part]]
   id      = "beast"
   audience = ["kind:death_wise", "home:dragonbarrow~rumour"]
-  when    = ["runes >= 2"]
+  when    = ["runes >= 2 && reached('dragonbarrow')"]
   spoiler = 2
   topics  = ["beast in robes", "keeper of the sanctum", "beast clergyman"]
   lexicon = ["Deathroot"]

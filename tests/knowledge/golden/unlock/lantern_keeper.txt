@@ -25,6 +25,9 @@ known always fact s0 text crossroads
 == lantern_keeper @ ashen
 = as @ after_godrick
 
+== lantern_keeper @ capital_reached
+= as @ after_godrick
+
 == lantern_keeper @ erdtree_burned
 = as @ after_godrick
 

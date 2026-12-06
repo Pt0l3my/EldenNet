@@ -6,5 +6,6 @@ schema = 1
 state = "lake_no_rune"
 journey = 1
 region = "liurnia"
+reached = ["limgrave", "stormhill", "liurnia"]    # the regions stood in so far (O207)
 
 [flags]
