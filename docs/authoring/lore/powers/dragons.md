@@ -29,7 +29,8 @@ are `beasts/dragons`.
   hearsay; two Great Runes and the capital reached (O207: the capital's own history). The lord: hearsay to the
   learned; level 3, the capital's king fallen and the dragons' city reached. The entry is `powers.dragons.ancient`,
   its parts `#war`, `#cult`, `#lord`.
-- **Versions:** none; all told as past.
+- **Versions:** none; all told as past. The walls "had never been broken before": true also once the capital lies in
+  ash. The lord's line is our own order of words (the Elden Lord was a dragon), not the game's.
 - **Leaves out:** every dragon's name and the favoured knight's; who beat which dragon (the first of the dead's own
   entry tells his part); where the lord is and what he waits for; the dragons' city as a place (a later batch); the
   mounted sentinels' belief.

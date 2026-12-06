@@ -45,3 +45,49 @@ Each unit was read by the review's question (proposal 0006 §9.2) and each claus
   and who serves it; who founded the strict school and what its purest thinker concluded; who is chosen and what
   a shadow does; the dragons' names, where their lord is and what he waits for; the flame of frenzy's own powers
   and the merchants' fate, which belong to one character's road and to a later batch.
+
+## What moved in the goldens
+
+Read by unit, at the states where each is open:
+
+| Unit | Characters that hold it | As |
+|---|---|---|
+| the strict school's two principles | 14 | fact 2 (the Order's scholar and its hunter), rumour 12 |
+| the ancient dragons | 16 | rumour |
+| the dragons' war on the capital; the cult | 14 each | rumour |
+| the god of the rot | 11 | rumour |
+| the dragons' lord | 11 | rumour |
+| whom the invaders serve | 10 | fact 1 (their hunter), rumour 9 |
+| the god of blood | 10 | rumour |
+| whom the Fingers choose | 10 | rumour |
+
+No character lives in the capital yet, so the war and the cult have no holder as fact. The pick golden does not
+move.
+
+## The second reading (2026-12-06)
+
+An independent reader, given the units, the notes, the rule for places and who holds each line, and nothing of
+Lore's review, read all nine units and returned the points below. Each was weighed; the goldens above are of the
+fixed texts.
+
+| Unit | What the reader found | What was done |
+|---|---|---|
+| whom the Fingers choose | not safe beside the troll smith, who serves one of the chosen beside her shadow | kept from him by a tie behind `false` |
+| whom the Fingers choose | "each" claims a shadow for all; "to serve them" unclear | "such a one a shadow as servant" |
+| the god of the rot | "a blind swordsman sealed it away" is close to a caption of the game's | "a swordsman without sight bound it" |
+| the strict school | "two laws" is the game's own word; the first law kept the game's frame | "two principles", each reworded |
+| the strict school | fact for every learned character is too wide | hearsay to the learned and the faithful; fact by ties for the Order's scholar and its hunter |
+| the god of blood | "the blood-sworn" is defined nowhere; "comes of" | "those sworn to the lord of blood"; "comes from" |
+| the god of blood | "favours those who wound her" is a reading | kept as the note's reading, with "said to"; the reader's own wording was nearer the game's and was not taken |
+| whom the invaders serve | "are sworn" reads oddly once the lord is dead | "have sworn themselves" |
+| the ancient dragons | "wielded red lightning" echoes the game | "fought with red lightning" |
+| the dragons' war | "only then were its walls ever broken" fails once the capital lies in ash; "long before" is unheld | "its walls had never been broken before"; "Before the Shattering" |
+| the dragons' lord | tracks the game's phrase for him | reworded in our own order: the Elden Lord was a dragon |
+
+Two points were noted and need no change: the invaders' hunter leaves his own road on the plateau, so who then holds
+his line as fact is his stage track's matter; and whether a first, early glimpse of the dragons' city counts as
+reaching it is the region reading's matter, the king's fall covering the line either way.
+
+## For the owner
+
+Nothing new.

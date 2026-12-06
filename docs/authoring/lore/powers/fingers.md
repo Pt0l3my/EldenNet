@@ -47,5 +47,8 @@ later truth wait for their own batch.
 - **Versions:** none.
 - **Leaves out:** every name of one chosen, then or now; what a shadow is and does when its charge turns from the
   Fingers (level 3, and one shipped character's road); the game's word for the chosen.
+- **Kept from:** the troll smith (`iji`), by a tie behind `false`: he serves one of the chosen beside her shadow, so
+  in his mouth the line would invite the reveal of her road. "Such a one", not "each": the notes show a shadow for
+  two of the chosen only.
 - **Test questions:** who has been chosen; what a shadow is.
 - **Lexicon:** none new.

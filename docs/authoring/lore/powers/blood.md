@@ -14,5 +14,7 @@ and on the wiki check of 2026-12-06 (`primer/wiki/D-lore-and-world.md` §4).
   with the one he took (level 3).
 - **Kept from:** the blood-noble at the first step (`varre`), by a tie behind `false`: his road tells whom he serves
   at its own stage.
+- **Wording:** "said to favour those who wound her" is the note's own reading in our words; the game's phrase for
+  what she wants is not used.
 - **Test questions:** who the lord of blood is; where his court lies.
 - **Lexicon:** Formless, Mother (the god's name).

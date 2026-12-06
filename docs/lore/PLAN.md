@@ -1490,5 +1490,16 @@ which regions have been stood in, and an eleventh state stands in the capital be
 changed. O208 is decided too: the capital's prisoner takes a full voice bounded by his profile, behind his own
 safety probes.
 
-**Next, with nothing to wait for:** the outer powers and their followers (wiki/D §4); the late regions as places
+## 63. B21, the outer powers and their followers (2026-12-06)
+
+Two entries and six parts (sheet `B21-the-outer-powers`), the first batch on O207's rule from the start: whom the
+invaders serve, the god of blood, the god of the rot, the strict school's two principles, whom the Fingers choose,
+the ancient dragons with the capital's war and cult, and their lord (level 3). A hundred and eight entries.
+Reviewed by Lore and read by a second reader (eleven points, ten acted on).
+
+- One line is kept from a character it would have exposed (the troll smith), one from a character whose road tells
+  it (the blood-noble); three plain ties give a line as fact to the one whose own matter it is.
+- Left for later, as they belong to single characters' roads: the flame of frenzy's own powers, the merchants' fate.
+
+**Next, with nothing to wait for:** the late regions as places
 (wiki/D §6); the peoples told late (wiki/E); then the stage tracks' knowledge at level 2 and more in `tracks.md`.

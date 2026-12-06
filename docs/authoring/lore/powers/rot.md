@@ -27,5 +27,7 @@ one named.
 - **Versions:** none.
 - **Leaves out:** where the seal lies (far underground, under a lake of rot: a place of a later batch); who serves
   the god and what they want (level 3, and one shipped character's secret); the swordsman's pupil.
+- **Wording:** "a swordsman without sight bound it": the plain words "blind swordsman" and "sealed away" together
+  are a caption of the game's, so the text avoids the pair; "blind swordsman" stays a topic, which is never shown.
 - **Test questions:** where the god is sealed; who serves it.
 - **Lexicon:** none.
