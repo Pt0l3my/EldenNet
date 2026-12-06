@@ -1,0 +1,42 @@
+# The wiki check of 2026-12-06
+
+The primer's claims checked against the Fextralife wiki and deepened, after the owner's ruling of the same day that
+the wiki is ground to build on until alpha testing (`../../README.md` §1). Never shipped, never in a prompt; our own
+words throughout: no line of the game's and no sentence of the wiki's. An item or a person is named where a step
+turns on it; the library itself still names no item.
+
+## How it was read, and how far to trust it
+
+- **By search, not by page.** The wiki's host is not on this environment's allowed list, so its pages could not be
+  fetched. Each file was written from what a web search limited to the wiki returned: a summary of the wiki's
+  pages, sometimes mixed with readers' comments under them (marked "comment" where that is so).
+- **Two readings where it matters.** For an order, a lock-out or a place, a second search worded differently was
+  asked; the files say where two agree and where only one was had.
+- **The searches ran out.** A budget shared by the four readers ended before each had finished; every file lists
+  the searches that did not run, and each character's "Unsure" line says what rests on one reading or none.
+- **A claim taken from here is labelled `W`** in the primer and the notes, and `W?` where the files hold it unsure.
+  What only the game can settle is listed in each file and goes to alpha testing.
+
+## The files
+
+| File | Holds |
+|---|---|
+| [A-royal-house-and-first-road.md](A-royal-house-and-first-road.md) | The companions, the lake's royal house, the road from the First Step: 14 characters |
+| [B-castle-headland-dead.md](B-castle-headland-dead.md) | The storm-hill and the castle, the southern headland, the hunters and the dead: 13 characters |
+| [C-academy-manor-north-hold.md](C-academy-manor-north-hold.md) | The academy's people, the burnt mountain's manor, the rot country and the north, the Roundtable: 17 characters |
+
+Each character has: where first met, the steps in order with what each needs and what is changed after it, the
+ends, what fails or locks out, the main-story events that move the road, its ties, what the character says openly
+and what is revealed later, the primer's claims checked one by one, and what stayed unsure. Files A and C open
+with a table of where each character stands after each main-story event.
+
+## The count
+
+| File | Claims checked | Confirmed | Corrected | Not found |
+|---|---|---|---|---|
+| A | 66 | 52 | 8 | 6 |
+| B | 41 | 35 | 4 | 2 |
+| C | 60 | 49 | 6 | 5 |
+
+The corrections are carried into `../questlines.md` as a dated "Wiki" line under each character, which leaves the
+earlier claim standing beside its correction.

@@ -4,6 +4,8 @@ Seven research notes over the whole base game, so that the library's later notes
 other. Never shipped, never in a prompt; our own words throughout, and no game text. Each claim carries its evidence
 label and spoiler level as the kit sets them (`../README.md` §2): `[F …]` a FACT of our research documents, `[L]`
 likely, `[GK]` general knowledge of the game, unverified by us, `[S]` open or disputed lore; `s0` to `s3`.
+Since 2026-12-06 a claim read on the Fextralife wiki is `[W]` (`[W?]` where it stayed unsure): the wiki check of
+that day is in [wiki/](wiki/README.md), and each note ends with what it corrected or added.
 
 | Note | Holds |
 |---|---|

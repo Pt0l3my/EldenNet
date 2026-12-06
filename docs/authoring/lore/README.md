@@ -28,6 +28,13 @@ written from. Notes are never shipped and never reach a prompt.
   the caps), then edited and accepted by a person, part by part and version by version.
 - **Nothing unlocks on general knowledge.** A claim labelled GK or LIKELY may shape what a text leaves out, and may be
   written into an entry, but its criteria unlock at spoiler 2 or more only on flags verified in game (O173, S6).
+- **The wiki is ground to build on until alpha testing** (owner, 2026-12-06: "Fextralife wiki database is pretty
+  reliable, should be okay to build upon for our spoilers until alpha testing. Just make sure you investigate and
+  research all lore, characters, quests, etc. to required depth."). A claim read on the Fextralife wiki is labelled
+  `W`, and texts of spoiler 2 and 3 are written from it now, in our own words as ever: the wiki's sentences are no
+  more ours to use than the game's. The wiki gives a quest's steps and their order, never a flag id, so what
+  `verified` means does not change: a unit of spoiler 2 or more is written and tested against the fixture states,
+  and opens in the game once alpha testing has seen its flags.
 
 ## 2. Evidence labels
 
@@ -38,6 +45,7 @@ Every claim in a note carries one, with its spoiler level.
 | `F` | FACT in our research documents (cite the section: `F ER07§4.2`) | Yes, by the flags that section verifies |
 | `L` | LIKELY: our documents hold it as likely, or two independent kinds of evidence agree | At spoiler 0 or 1 |
 | `GK` | General knowledge of the game: what a player who finished it would tell; unverified by us | At spoiler 0 or 1 |
+| `W` | Read on the Fextralife wiki (the note's header gives the date and how it was read); `W?` where two readings disagreed or one gave nothing | At any level; in game once its flags are verified |
 | `S` | SPECULATION, or lore the game leaves open | Never as fact: `belief` or `rumour`, or left out |
 
 Spoiler levels are the content's (MEM §5.1): **0** public (true to a stranger at the first grace), **1** early (the

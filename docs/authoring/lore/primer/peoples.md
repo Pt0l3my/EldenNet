@@ -131,3 +131,19 @@ faction for generic NPCs (ER04 §2.7), the label cites it.
 
 A figure's entry tells what is held of that person by others; the person's own account is its bio and its own
 file, and it never links the entry about itself (`about`, 0006 §3.1).
+
+## Wiki check, 2026-12-06
+
+What the wiki check of this day corrected or added to the claims above (`wiki/D-lore-and-world.md`, read by search;
+`../README.md` §2 for the `W` label). The earlier claim stands above; where the two differ, this section is the one to
+write from.
+
+- The peoples told late were not searched: the searches ran out first. What other searches returned: [W s3] made folk
+  serve on the slopes of the palace of blood, and one half of the far tree's secret token is kept at their village by
+  the lake; [W s3] the eternal cities are an older people's, who made the silver shapes, hid a blade that can kill the
+  Fingers, and lost a city and its sky to a beast of the stars; [W s3] royal Omen were shackled under the capital; [W
+  s3] the god-slayers' black flame could kill gods until Death was sealed, and a pair of them holds a road in the
+  falling city; [W s3] the blade of the far north's own knights serve on, knowing the rot will take them.
+- [W?] Not checked, and owed to a further run: the made folk's two kinds and their village's fall; why the older
+  people were cast down; the Omen's horns and their hunters; the giants' war and the trolls' part; the misbegotten;
+  the demi-humans; the living jars and their poachers; the old heroes of the snows.
