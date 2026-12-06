@@ -98,14 +98,99 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
-   **The twenty-fourth round** (package 0.1.0-lodestar.33, plan 6, engine 772bfe1; the record's "What was changed
+   **The twenty-eighth round** (package 0.1.0-lodestar.38, plan 10 "the voice", report schema 29, engine
+   4348854 on Engine's 6f2c947; the record's "What was changed for the twenty-eighth round"; WHY§1005): agreed
+   by the owner on 2026-12-05, four answers. One spot in the Roundtable Hold, five talks with two marks each
+   and nothing timed (the smith, the second NPC, the smith; then both with the subtitles off), a stand after
+   each; then the spirit's spot without, with and without. New: the follow (`FollowSeek`: twice a second the
+   named objects, the main player and its parts; what goes with the subtitle, counted on through the talks
+   without subtitles; who is spoken to as a whole field with one value per talk and the kind of id it is),
+   the search for text between the marks of a talk without subtitles and a longer read (2 KiB) where a copy's
+   end cut a run, the spirits by the reader through the layout (`summon_list`, `summon_groups`,
+   `summon_count`; read only where asked, guarded and bounded: Engine's two conditions), the subtitles' two
+   states through the layout. The invader is dropped. Built and verified 2026-12-05. Engine read the README
+   whole and ruled the four points where the build is not word for word the owner's yes as within it, told and
+   not asked again (WHY§1032 to §1034). With the owner for the run since 2026-12-05. When the run comes back: is there a place that reads "on" in the
+   two talks without subtitles and "off" in the stands (`follow_candidates`); does a `partner` fit carry a
+   kind of id; do the summons' counts and kinds agree with the twenty-seventh round; did a longer read give
+   a line's length. Ask the owner in the chat: one spot without walking? the NPC heard in both talks without
+   subtitles? a list or a menu opened? both spirits there and gone?
+   **The twenty-seventh round, reviewed** (2026-12-05; the record's "The twenty-seventh round in game"): twelve
+   marks of twelve. The open kinds' 0x20 follows a talk's subtitle: it never stood in the talk held with the
+   subtitles off. The menus' 0x90 is four bytes of state (0x92 mirrors 0x20; 0x93 did the same for a line of
+   an event outside a talk), not who is spoken to. The spirits are found as a lead: the manager's 0x10FC8 and
+   0x10FE0 read 2 and 3 in exactly the looks with them out, at one spot, and the object behind 0x10FA8 then
+   lists two more characters of type 5 at 0x140 and 0x150. The invader is not placed: leads at 0x1E6C8 to
+   0x1E6E8 of the manager and a second entry in the set of players from the arrival in its area. Who is spoken
+   to: 20 whole fields in the main player and its part 0xD, not told apart from the place. The line's text is
+   not placed: 256 bytes are too short for it (four places behind the menus' 0x8F8 were cut in every
+   sighting). Owed for the next round: a longer read at a place of text that a copy's end cut; the values at
+   the leads for who is spoken to, matched in memory with the near characters' ids, with the two NPCs side by
+   side if the owner can; the invader's five words followed; the `talking` pattern by the watch's times and
+   not by fixed windows; the owner's answers (the third talk's voice, the prayer's subtitle, how many spirits
+   the ashes call, the second NPC, the subtitles turned on again).
+   **The twenty-seventh round** (package 0.1.0-lodestar.37, plan 9, engine 6411bca; the record's "What was
+   changed for the twenty-seventh round"; WHY§966): three talks with two NPCs in the Roundtable Hold, the last
+   with the subtitles off, each with a stand after it; a spirit set against two stands at its own spot, an NPC
+   invader against a stand outside its church. New: the talk's watch (the menus' 0x90 by value, matched in
+   memory with the near characters' ids), the search for the spoken line's place and length (no character
+   kept; lengths only for a place with more than one; text as long as the character's name passed over), the
+   characters manager's 32 words after the set of players (what each leads to, and 0x10FC8 and 0x10FE0 by
+   value), `talking_to_first` as a thirteenth pattern, a pattern on a second group of targets. Built and
+   verified 2026-12-05. Engine read the README and the code and asked three changes, made at c6fca49: no search
+   before the name is counted (`line_searches_held`), no length from a run the copy's end cuts, one sentence of
+   the README. The two differences from the owner's yes were told, not asked (Engine's word). With the owner for
+   the run.
+   **The twenty-sixth round, reviewed** (2026-12-05; the record's "The twenty-sixth round in game"): the camera
+   read through the layout held every statement (put to Engine for WHY§614); the ride state reads nothing or
+   one; the open kinds' 0x20 stands while an NPC's line is spoken, and the menus' 0x90 is a lead for who is
+   spoken to; the set of players behind 0x10EF8 holds neither a spirit nor an invader, nor does the near list.
+   Leads for the spirit at 0x10FC8 and 0x10FE0 of the characters manager, not told apart from the place. Owed
+   for the next round: a copy without the spirit and without the invader at their own spots; the sets' other
+   pointers; whole fits kept first when a list is cut; the near types by value again; the spoken line's place
+   and length; the bits table tied to its field (`bits = "open_kinds"`, Engine's four loader checks).
+   **The twenty-sixth round** (package 0.1.0-lodestar.36, plan 8, engine bf99dd3 on Engine's 6f2c947; the
+   record's "What was changed for the twenty-sixth round"; O195): the camera through the layout, the characters
+   manager's whole object in eight phases against a spirit (without, with, without at one grace) and an NPC
+   invader, the set of players once a second, the ride state's values, two talks with an NPC for the `talking`
+   pattern; the layout's table of the open kinds' bits. Built and verified 2026-12-04/05; README read by Engine
+   on 2026-12-05; with the owner for the run. The subtitle's place and length wait for the twenty-seventh round.
+   **The twenty-fifth round, reviewed** (2026-12-04; the record's "The twenty-fifth round in game"): confirmed
+   (WHY§614): `menus.open_kinds`, `player_character.ride_state` (42 fields). Leads: the camera's transform
+   (`camera.view` 0x8, `view.matrix` 0x10 by rows, `view.fov` 0x50): WHY§812's first reading held every
+   statement. Not found: a spirit's and an invader's type (none among the 48 nearest read another type), and
+   where the summoned are listed (the search read 4 KiB of a manager whose fields lie beyond 0x10000).
+   `feat/lodestar` stands on Engine's head 8bd0948 since the merge of 2026-12-04. Owed for the next round: the
+   camera through the layout; the ride state's values, for its table; the set of players and the summoned set
+   by a scan of the characters manager's whole object against a spirit and an invader at one place; the native
+   talk's signals (Engine, WHY§846 on); a names table for the open kinds' bits.
+   **The twenty-fifth round** (package 0.1.0-lodestar.35, plan 7, engine 5caeff6; the record's "What was changed
+   for the twenty-fifth round"; O182 and the owner's second yes on the list search): the open kinds and the ride
+   state through the layout, the camera's matrix searched for and tested against WHY§812, a spirit's and an NPC
+   invader's type and where the summoned are listed; built and verified, with Engine for its read and then with
+   the owner. To review when the files come: `open_kinds` and `ride_state` by WHY§614 (and the Equipment page's
+   bit, and what the number reads at the title); the camera's candidates: which of the four readings holds every
+   statement, and the still fractions' places; the types' values by span, and the handle search's places (the
+   near list's own entries are not the list sought); the scan's `summoned` and `invaded` fits.
+   **The twenty-fourth round, reviewed** (2026-12-04; the record's "The twenty-fourth round in game"): confirmed
+   (WHY§614): `loading.load_counter`, `vitals.max_fp`, `vitals.max_stamina` (40 fields). The menus' number at
+   0x1C is a set of bits by kind of menu (main, map, grace, system page, a prompt, a fade): "a game menu is open"
+   is that number not nothing; it wants a catalogue label of Engine's. `ride_state`'s lead moved from 0x790
+   (wrong: the seat and the fight set it too) to 0x7C8. The stamina's dips last under a second: one look a
+   second misses most. 0x53B's bit seen again at the death. The statics' pass is cut at eleven seconds in every
+   phase. Asked of the owner: what the screen showed in "Sit at the grace", and whether the horse was called in
+   the fight. Owed for the next round (Engine's list): the ride state through the layout; the chr_type of an NPC
+   invader and of a spirit summon, and the summoned set; the Tarnished crouching and an invisibility effect; the
+   camera's matrix (WHY§812).
+   **The twenty-fourth round** (package 0.1.0-lodestar.34, plan 6, engine 782c750; the record's "What was changed
    for the twenty-fourth round"; O168): three menus, two mounts, a travel and back, a fight that spends the focus
    and the stamina, two levels, one death; a watch of listed fields with the menu's values and each change's
    time; built and verified, with Engine for its read and then with the owner for their run. To review when the
    files come: the menus' three fields by their values (whether one tells any menu; which catalogue field they
    are, with Engine); the load counter and the ride state by WHY§614; a candidate the seat shares with riding
    (say so, pick none); the two "most" by WHY§745 and §761; the focus and the stamina below their most in the
-   fight; 0x53B's bit against the health at nothing; the change times for Grace.
+   fight; 0x53B's bit against the health at nothing; the change times for Grace; and the scan's `phase_late` and
+   `phase_overtaken` first: a phase with either was copied less than whole.
    **The twenty-third round, reviewed** (2026-11-29; the record's "The twenty-third round in game"): confirmed
    (WHY§614): `player_data.level` (WHY§708's run) and `player_character.locked_on` (37 fields). Leads: the count
    of loading screens (`loading` 0x44 and 0xD0, the only fits in 215 objects); a game menu open (`menus` 0x1C

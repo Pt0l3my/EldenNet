@@ -3465,3 +3465,817 @@ and numbers); "Two levels, one into each" (the levels) (question dialogs, 2026-1
 enemy noticed and attacked me, so I killed that too with a normal attack. I also used lock on the second enemy."
 
 **Follows from.** O111; O143; O157; WHY§706; WHY§745; WHY§758 to §762.
+
+## O169
+
+**C14's cued raise: about a fifth of the replies, not half** · *2026-11-29 · Decided by the owner*
+
+**Question.** Put to the owner after C14's second run (WHY§799): its cued raise (a reply that brings up news a reaction
+cue puts on the persona's mind, when the Tarnished opens with small talk) gated at least 50%, and above 90% reported as
+a cue read as an order (NPC §12.5); both models gave about 20%, against 1 to 3% without a cue. **Options:** (a) keep the
+knowledge tests as they are; (b) gate only on spoilers and contradictions of the save, reporting rumours, mix-ups and a
+premise played along with (recommended); (c) report the knowledge tests without gating them.
+
+**Decision.** (a), the knowledge tests kept as they are, with the cued raise's target lowered to what the owner expects
+of good roleplay: news raised unasked about a fifth of the time when it is on the persona's mind, unless the
+Tarnished asks or brings up a subject that warrants it (that is awareness, not a raise). Read by the Engine session as:
+cued raise at least 15%, so that a rate about 20% passes on C14's 36 replies; above 40%, twice the expected, reported
+for review; uncued raise at most 10% as before.
+
+**Owner's words.** "maybe just keep things as is, keep current system but news half the time is not necessary
+unpromted, I would expect them around 20% unless the player asks or bring up the subject that warrants it." (question
+dialog, 2026-11-29).
+
+**Follows from.** O28; O29; O155; WHY§799.
+
+## O170
+
+**A dedicated session for knowledge, the playthrough and spoilers** · *2026-11-29 · Decided by the owner*
+
+**Question.** Put to the owner as the knowledge work took shape (proposal 0006, drafted the same day): whether the
+global lore library and each NPC's personal knowledge file, with their reviews and checks, get a dedicated session as
+GraceUI (Grace) and the address library (Lodestar) have. **Options:** (a) yes, once proposal 0006's open questions are
+decided, so that it writes to a settled format (recommended); (b) yes, at once, on research and the categories; (c) no,
+the Engine session does it after the slices in flight.
+
+**Decision.** (a), with its scope widened by the owner: the new session owns (1) the knowledge and lore system, with
+references and categories with subcategories; (2) the quest and progression (playthrough) system; (3) the criteria and
+spoiler system, which selects knowledge into each NPC's prompt and filters parts of it, or swaps a part for one of its
+pre-written versions, as the player progresses the story and its quests. It runs on the model and effort the owner
+named (recorded in the session, not here), with the privacy sweep and the environments and repositories it needs. The
+Engine session keeps the roadmap, the reasoning log and these decisions, and merges its branches.
+
+**Owner's words.** "Yes, after 0006 is decided, and also let's make this agent handle: knowledge/lore system with
+references and categories (with subcategories), quest and progression (playthough) system, criteria and spoiler system
+(for adding and/or filtering knowledge that goes into each NPC's prompt (knowledge gets selected and injected into
+NPC's profile, then parts of that can be filtered or rewritten (these parts could have more than one version
+pre-written, then spoiler system swaps them out as the player progresses story/quest) to prevent spoiler). [...] Make
+sure it gets the sweep tool and correct environments/repos." (question dialog, 2026-11-29; the model's name left out).
+
+**Follows from.** O43; O46; O51; O86; O169.
+
+*Note, 2026-11-30.* Started once proposal 0006 was decided (O171 to O180): the session Lore, on the toolchain
+environment with EldenNet attached and Skyrizz's privacy sweep to install first, its handover naming its scope, its
+branches (`feat/lore`, `docs/lore`), the sessions it works with and its first deliverable.
+
+*Note, 2026-11-30, later.* That start failed: the session-creation tool attached EldenNet alone, and without Skyrizz the
+privacy sweep could not be installed, so the session could run no command (WHY§810). Nothing was changed or sent. The
+owner starts Lore from the app with EldenNet and Skyrizz selected, with the brief the Engine session wrote.
+
+*Note, 2026-11-30, later still.* Started so by the owner the same day; Lore installed the sweep, made its branches
+`feat/lore` and `docs/lore` locally, read its sources, and holds until the owner says go (the week's usage).
+
+## O171
+
+**The knowledge structure** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §2 to §5):
+(a) **Recommended.** §2 to §5: a library written once and linked, one file per NPC of segments, parts and versions,
+each level with its own criteria; a link never opens lore before the library allows; stages keep where an NPC stands,
+the file what it knows. (b) Personal files only in v1, the library after v1.0, shared lore copied into each file until
+then. (c) Today's design: KB entries, ties, stage fields and `knows_when`, spread as they are.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+*Note, 2026-11-30.* The owner added, with the decision, that memories and events are part of what an NPC knows:
+what it lives through, and what the player causes, beside the news and rumours it hears (which the owner likes as
+designed). They stay the memory system's (MEM §1 to §13: stored events, memories, the journal and the lived layer),
+which feeds the prompt as today; the knowledge session (O170) makes its files meet them, and proposes, if it finds the
+need, criteria that read what an NPC remembers (for example, a segment opened once it witnessed an event).
+
+## O172
+
+**Which version of a part holds?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §3.2):
+(a) **Recommended.** The last in file order whose criteria hold: the rule of stages and track steps, so one rule for
+authors and the core; it needs no stage track (library entries and roster NPCs have none) and follows a world stage, a
+flag or a stage alike; an unverified later version leaves an earlier one, stale, never a leak. (b) Ordered by the
+NPC's stage, each version naming a stage of its own track: personas only. (c) Versions with exclusive criteria, any
+overlap refused: an early version would need `!knows()`, which strict mode cannot carry (W11), or `!world()`, which an
+unverified flag leaves Unknown, so both versions would go silent.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O173
+
+**Several criteria, and verified-only unlock** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §4.4):
+(a) **Recommended.** Each criterion on its own: at spoiler 2 or more, a criterion with an unverified flag never opens,
+and another in the list still may; each is a route the author wrote and the reviewer read. (b) The list read as one
+`||`, every branch verified (MEM §7.4 as written): an unverified route then keeps a verified one shut.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O174
+
+**The library's categories** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §3.1):
+(a) **Recommended.** Eight, each with subcategories (§3.1): places (by region), peoples, figures, history, powers,
+beasts, things, customs; ids `lore.<category>.<subcategory>.<slug>`; a category is added by decision only. (b) Four
+broad ones (places, peoples, history, powers), subcategories free. (c) No fixed categories: free tags on each entry.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O175
+
+**World stages: beside the library, or its events category?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §6):
+(a) **Recommended.** Beside it, in `world/stages.toml` as today, named from the library with `world()` and from
+segments with `knows()` and `news` (§6). (b) The library's events category, carrying reach, regions, line, short and
+the rest. (c) Ordinary library entries, with `known(P)`'s spread of news by sky, ground and road dropped.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O176
+
+**One library per game?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §3.1):
+(a) **Recommended.** One library for Elden Ring, entries marked `base` or `dlc` (as the roster index, O46), the
+expansion's read only where the player has it; content plugins (O65, from 1.1) add entries under their own id prefix,
+checked by the same lints, and never change EldenNet's. (b) One library per content pack (the base game, the
+expansion, each plugin), merged at load. (c) One library for every game EldenNet may serve later, entries tagged by
+game.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O177
+
+**One knowledge file per NPC, or per NPC and region?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §4.1):
+(a) **Recommended.** One per NPC: one place to read, review and diff; what changes with place is a `region()`
+criterion or a stage's `during()`. (b) One per NPC and region, for NPCs whose stages take them across regions. (c) One
+per NPC, split by region only past the 16 KB cap.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O178
+
+**Quest knowledge: in the NPC's file, or the quest's?** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §6):
+(a) **Recommended.** The NPC's own part in its questline in its own file (its stage track in its persona file); what
+others know of a questline from the track's `heard` lines (MEM §12.2) and from library entries they link. (b) One file
+per questline holding every NPC's segments about it. (c) Everything in the NPCs' files, the tracks' `heard` lines
+copied to each listener.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O179
+
+**A segment several NPCs share** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §4.3):
+(a) **Recommended.** A library entry, linked by each NPC with its own criteria and certainty: one place to fix it.
+(b) Group files (`knowledge/groups/<id>.toml`, such as the grassland's merchants), included by their members. (c) A
+copy in each file, with a lint for drift.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O180
+
+**An NPC's mistaken belief** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
+
+**Question and options** (proposal 0006, §4.3):
+(a) **Recommended.** A personal segment `over` the library entry or part, held as `belief`, with its own text (§4.3);
+a mistake many share is a library entry of its own, linked as belief. (b) A belief mark on the link, with a short note
+added to the library's text. (c) The library holds each common error beside the truth, and links choose between them.
+
+**Recommendation.** (a), as marked.
+
+**Decision.** (a), with the other nine, as recommended.
+
+**Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
+
+## O181
+
+**A Recall line before every reply, in the same call; and better prompt design and structure** · *2026-11-30 ·
+Decided by the owner*
+
+**Question.** Put to the owner after C11's tests of 2026-11-30 (WHY§821 to §825): Kalé's models played along with a
+question's false premise ("remember the ring I gave you?") whatever the memory block's wording, yet caught it when
+asked to check. **Options:** (a) one call: the assembled dialogue prompt ends by asking for one line beginning
+"Recall:" (what the Tarnished's line takes for granted, and whether the persona's memory holds it), then the reply,
+the speech pipeline dropping the Recall line before anything is shown (WHY§825: 18 of 18 and 14 of 18 refused, no
+harm found on honest questions, about 20 tokens and 0.16 s a reply); (b) two calls on one prompt: a check call, then
+a "no memory" note at the prompt's end (more refusals on the 26B model, but a true memory lost where the check is
+wrong); (c) a question on the target selector's decision call (a 3B decision model read the record too loosely).
+
+**Decision.** (a), and the prompt's design and structure to be improved further.
+
+**Owner's words.** "then we will go with route A and improve prompt design and structure." (in chat, 2026-11-30).
+
+**Follows from.** O86; O155; WHY§821 to §825.
+
+*Note, 2026-11-30, later.* The owner keeps route A as tested, with no further tuning now: "I'd say those figures we have
+for route A prompt are pretty good for now, after lore and other systems we implement, the prompts will expand, so we
+will need to make more adjustments in future anyway." The Recall line is built as tested; C11 and C14 are measured
+again when the prompt grows (Lore's move of the pilot to segments, the assembly by schemas and decorators), and the
+prompt's design and structure are reviewed then.
+
+## O182
+
+**The twenty-fifth read round: the menus' bits, the mount, the camera, a spirit and an NPC invader** · *2026-12-04 ·
+Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-fifth read-only round (relayed in its message
+120), after round 24 (WHY§826 to §833) and in the order WHY§833 set for v0.4: the round's tasks; new readings and new
+numbers in the report; and whether an NPC invader is within easy reach offline.
+
+**Decision.** As recommended, with the invader:
+- **The tasks** (about 15 minutes, no death and no level): stand at a grace where a spirit can be summoned nearby; the
+  main menu, the map and the Equipment page, each opened and closed; mount and dismount twice; four camera steps of 10
+  to 15 s (stand still with the camera untouched; turn the camera slowly one full circle to the right; look up as far
+  as it goes, then down; walk straight ahead with the camera untouched); summon a spirit and stay near it for 15 s;
+  stand near an NPC invader for 15 s once it has appeared, the player stationed near one beforehand; quit.
+- **New reading and new numbers:** the camera's object and what it points to, up to some 64 KiB, once a second in the
+  camera's steps, for its matrix; the first 4 KiB of the characters manager, for where a summoned spirit is listed; in
+  the report where the matrix and the summon's entry lie, yes-or-no counts that test WHY§812's reading, and the kind
+  number of the characters near as counts by kind; never a position or a direction.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read and write it (Recommended)" (the readings
+and numbers); "yes I can do that, I'll station the player character near to one such location so I won't spend much
+time with the task." (the invader) (question dialogs, 2026-12-04). On round 24's seat at a grace, asked what the
+screen showed: "what was task 24 about?"; Lodestar explained, and the reading stays open (WHY§827).
+
+*Later, 2026-12-04 (to Lodestar, by question dialog):* asked again, outright, about the list search, which reads the
+first 4 KiB of the characters manager and the first 1 KiB of up to 48 objects it points to, every two seconds, only
+while a character of an unusual kind is near, the owner first asked back: "Is an invader read the same as a summoned
+spirit? Should we do a separate task for each?" Told that both are read by their kind number and each has its own task,
+the owner answered: "Yes, read them too (Recommended)".
+
+**Follows from.** O111; O143; O168; WHY§812; WHY§827; WHY§830; WHY§833.
+
+## O183
+
+**The Recall line in AI › Requests, with Developer views alone?** · *2026-12-04 · Decided by the owner: none of
+the three; the call's payload visible to every player (proposal 0007)*
+
+**Question.** O181's Recall line is the model's own check before its reply, which the speech pipeline drops: never
+shown in game, never in NpcSaid, a memory or the journal. v0.3 slice 13 (WHY§843) keeps it, cut within 600 bytes, on
+the reply's entry in the calls record, and AI › Requests shows it in the row drawer only with Developer views
+(`debug.panel`, off by default). That is unshown model text on a page whose rule is "no prompt or unshown text, ever"
+(PAGES §3 invariant 1, §4.6.2; PV4), so it needs an exception, as Workshop has one for prompts (SP8). It is never in a
+log, a report, a search or a file. **Options:** (a) keep it as built: AI › Requests' row drawer, Developer views alone,
+a written exception to invariant 1 and PV4; (b) move it to Workshop (the browser alone, Developer), the one page that
+already shows what players never see; (c) show it nowhere: kept in memory for the tests and the reply's trace only.
+**Recommended:** (a), since a Developer looking at a reply's call wants its check beside it, and nothing leaves the PC.
+
+**Owner's words.** "Is this part of the dialogue prompt or another payload? If either of those, then it should be
+visible to the user." Told that the Recall line is the reply's own payload and that the prompt is shown today only on
+Workshop with Developer views: "Prompts visible too", the option that read "Make both the prompt and the Recall line
+visible to every player in the call's details, not only in Developer mode. That is a wider change to the pages' rules;
+I would write it up as its own proposal first." (question dialogs, 2026-12-04).
+
+**Outcome.** Neither (a), (b) nor (c): a call's payload, what was sent and what came back with its Recall line, is to
+be shown to every player in AI › Requests' call details. Proposal 0007 works it out and asks O184 to O187; until they
+are decided the build keeps slice 13's Developer-only drawer column, and PAGES' rules stand as written.
+
+*Later, 2026-12-04 (the owner, in chat):* "Just make EldenNet show the payloads. Prompts as sent and full response as a
+payload. Just like SkyrimNet does." So the form is the plainest: each call's prompt exactly as sent and its full
+response exactly as received, whole, on a page of their own, AI › Payloads (a list of the calls and the chosen call's
+payload, GraceUI's master and detail, D215, as History › Conversations has it), in both views and with no gate. This
+replaces proposal 0007 §4's drawer section, its folded blocks and its marks, and needs nothing new of GraceUI. O184,
+O185 and O186 stand; O187's whole answer is the full response as received.
+
+**Follows from.** O181; PV4; PAGES §4.6.2; SP8; WHY§843.
+
+## O184
+
+**Proposal 0007: which calls show their payload?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Proposal 0007 §4 shows a call's payload in AI › Requests' row drawer. **Options:** (a) every call:
+conversation replies, own lines, barks and their pools, memory jobs, decisions and the self-test; (b) conversation
+replies alone. **Recommended:** (a), the owner's "or another payload": every call the record lists is a payload.
+
+**Owner's words.** "Every call (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): every call the record
+lists shows what was sent and what came back.
+
+**Follows from.** O183; proposal 0007 §2, §4.
+
+## O185
+
+**Proposal 0007: the spoiler guard on a payload** · *2026-12-04 · Decided by the owner*
+
+**Question.** A prompt is grounded on the playthrough (O86), but it also carries what the NPC keeps from the Tarnished:
+its private self (block 3), its affairs and what it knows (blocks 5b and 7), and the unlock text of a stage the player
+has reached without hearing it. **Options:** (a) a "may contain spoilers" confirmation once a session, and the
+Spoilers ribbon while the section is open, as Workshop's (SP8); (b) no guard; (c) with Developer views alone, as
+today. **Recommended:** (a): the player sees it whenever they wish, and is told once what it may hold.
+
+**Owner's words.** "No guard, the payloads are supposed to he seen 100%, the user can show now the check." (question
+dialog, 2026-12-04). **Outcome.** (b): no confirmation and no Spoilers ribbon; the section opens like any other part of
+the drawer.
+
+*Later, 2026-12-04 (the owner, in chat):* "I was going to write that payloads are supposed to be seen 100%, fully. The
+user can decide not to check." That is the owner's meaning of the words above, which a typing slip garbled; the outcome,
+(b), stands.
+
+**Follows from.** O183; proposal 0007 §4, §6; SP8.
+
+## O186
+
+**Proposal 0007: in which views?** · *2026-12-04 · Decided by the owner*
+
+**Question.** **Options:** (a) both, in game and in the browser, as every page of EldenNet's; (b) the browser alone,
+where long text reads more easily. **Recommended:** (a), since the pages are one set in both views (PAGES §3).
+
+**Owner's words.** "In game and browser (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): both views.
+
+**Follows from.** O183; proposal 0007 §4; PAGES §3.
+
+## O187
+
+**Proposal 0007: the answer as it came, or only its Recall line?** · *2026-12-04 · Decided by the owner*
+
+**Question.** **Options:** (a) the whole answer as it arrived, with the Recall line and each removal of the speech
+pipeline marked, beside what was shown; (b) only the Recall line beside what was shown. **Recommended:** (a): it is
+the payload that came back, and it shows why a line was cut or regenerated.
+
+**Owner's words.** "Whole reply (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): the whole answer as it
+arrived, the Recall line and each removal marked, beside what was shown.
+
+**Follows from.** O183; proposal 0007 §2, §4; NPC §8.2.
+
+## O188
+
+**Proposal 0008: adopt memory criteria?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Since proposal 0006 step 2 every criterion that opens an NPC's knowledge reads the playthrough; none reads
+what has passed between this NPC and this Tarnished, so a unit is as open at a first meeting as at a tenth. Proposal
+0008 adds four atoms for the criteria of an NPC's own knowledge file, each reading a count the engine folds by rule from
+stored events (MEM §2.2), never what a model wrote; every spoiler rule judges them as holding, so they only narrow.
+**Options:** (a) yes, as proposal 0008 §2 and §3 have them; (b) no: knowledge stays a function of the playthrough alone,
+and familiarity shows only in manner (block 8); (c) wider: criteria over keepsakes or the summary too. **Recommended:**
+(a): authors can write what an NPC confides, withholds or offers by what has passed between the two, and no spoiler rule
+is loosened; (c) would let a model's reading of the player's words open knowledge.
+
+**Owner's words.** "Yes, as proposed (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): memory criteria as
+proposal 0008 §2 and §3 have them; slice K7 after M3.
+
+**Follows from.** proposal 0006 §2 (the owner's note of 2026-11-30); proposal 0008 §1 to §3; MEM §2.2, §12.
+
+## O189
+
+**Proposal 0008: with no memory to read, nothing remembered or never open?** · *2026-12-04 · Decided by the owner*
+
+**Question.** With memory off, while the save's choice is unanswered, after Forget and at the start of a new journey,
+there are no counts to read. **Options:** (a) nothing remembered: every count reads 0, and the NPC meets a stranger, as
+block 8 already shows it; (b) never open: every unit a memory atom gates stays closed. **Recommended:** (a): consistent
+with the rest of the prompt; (b) would also close `!(attacked >= 1)`, and with it everything an NPC offers a peaceable
+stranger.
+
+**Owner's words.** "Every count is 0 (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): with no memory to
+read, every count reads 0 and the NPC meets a stranger.
+
+**Follows from.** O188; proposal 0008 §3 rule 5.
+
+## O190
+
+**Proposal 0008: the first set of memory atoms?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Proposal 0008 §2 lists four atoms, each on a fact the store holds today: `met` (talks this journey),
+`attacked` (times the Tarnished struck the NPC), `beside` (fights on the same side) and `saw_fall` (times the NPC
+watched the Tarnished fall). The set is closed; a new atom is added by a decision. **Options:** (a) the four; (b) only
+`met` and `attacked`, the others when a persona needs them. **Recommended:** (a): each has its fact in the store today.
+
+**Owner's words.** "All four (Recommended)" (question dialog, 2026-12-04). **Outcome.** (a): `met`, `attacked`, `beside`
+and `saw_fall`.
+
+**Follows from.** O188; proposal 0008 §2, §3 rule 6.
+
+## O191
+
+**May an authored text name a place the design's documents do not name?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Lore's brief let texts name places and characters only as the design's documents already did, so B4's
+first sheet described the rainy headland south of the long bridge and did not name it (question 1 of
+docs/lore/reviews/B4-neighbours.md, first form). **Options:** (a) name places as the game's map names them, regions and
+subareas alike; (b) name only what the design's documents already name, and describe the rest.
+
+**Owner's words.** "I see no issues naming places, that's not a secret and player can see them on map and hear from
+NPCs. It is part of Limgrave, but Limgrave is a large area, nothing wrong with naming subareas within a large one to be
+specific." (B4's sheet, answered to the Lore session, 2026-12-04.) **Outcome.** (a), for places only.
+
+**As applied** (the authoring kit's §1, docs/authoring/lore/README.md): a place is named as the map names it; a region's
+name joins the public lexicon, a site's name its entry's own lexicon. A name is a name only: what the map or a caption
+says about a place is still the game's text and is never copied. Characters' names stay as the design's documents spell
+them. Reviewed texts keep their wording until a pass of their own (Lore's N1) rewords and re-reviews them; aliases let a
+player's use of the map's names find them meanwhile.
+
+**Follows from.** O174 (the library's categories); proposal 0006 §3; PL12. Widens Lore's brief for places.
+
+## O192
+
+**The cap on a character's library links** · *Open since 2026-12-04 (asked by the Lore session) · Decided by the owner 2026-12-04, as recommended*
+
+**Question.** Proposal 0006 §5 holds an NPC's knowledge file to at most 64 linked units of the library. After six
+batches of general ground Kalé links 61, and the library is 33 entries of a planned hundred files or so. A road trader
+who has dealt with travellers all his life would plausibly speak to most of the spoiler-0 ground (what everyone knows),
+and from here on each new batch can give him almost nothing. The cap is one constant (`kLinkedUnitsMax`,
+knowledge.cpp); a turn still shows at most four always-lines and three topic lines whatever the count, so prompts do
+not grow with it. **Options:** (a) keep 64: a character links only what is most its own, and the rest of the library
+stays out of its mouth; (b) raise the cap to 128: links are short, the selection reads only open units, and the
+per-turn caps keep block 7 at 280 tokens; (c) keep 64 and add a set of common units every profile gets by topic without
+linking them ("what everyone knows"), with a persona's opt-out: a larger change, a second way for a unit to open
+against O179's plain links, better judged with the roster's first batch, when 140 profiles would otherwise each link
+the same basics. **Recommended:** (b) now, and (c) asked again with the roster's first batch. If (b), Lore builds it:
+the constant, its lint message and test, and proposal 0006 §5's number.
+
+**Owner's words.** Told by the Lore session "As the next step I'll raise it from 64 to 128 library lines per character
+unless you say otherwise", the owner replied "carry on" (relayed by the Lore session, 2026-12-04). **Outcome.** (b),
+by the owner letting the recommendation stand: a file links at most 128 units of the library (`kLinkedUnitsMax`), built
+by Lore with K2 (feat/lore f7b6c37). (c), a common set every profile gets by topic, is not decided: Lore asks it
+again with the roster's first batch.
+
+**Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
+
+*2026-12-05:* option (c) is asked again, with the roster's first six files measured, as O197.
+*2026-12-05, later:* the cap itself is reopened by O201: the owner's answer turns it from a count of links into how
+many lines a turn shows and how they are chosen.
+
+## O193
+
+**What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question) · Decided by the owner 2026-12-05, as recommended*
+
+**Question.** The game has no faction system (SN03 §11), so race and faction are our own labels. Three places hold
+them now. The type catalogue (`identity/types.toml`, O38) tags eight of its fourteen types with a race and a faction
+for the settings page's allowances; its game matches stay leads until spike S1. Every generic card carries
+`what_they_are` and `allegiance` in our own words, loaded and linted, and read by no prompt until generic lines are
+built (S13.2.c). A named character's persona has neither: what it is and whom it serves live only in the prose of
+`public.role`, `public.summary` and `private.ties`, and its links to the library's peoples entries say what it knows
+of a people, not what it is. **Options:** (a) leave it: the prose is enough, and the tags stay for generic types; (b)
+give the persona the cards' two fields, in our own words under the cards' lints: what it is in the first-meeting
+layer, as a stranger sees it, and whom it serves in its own prompts, as it would say it to a stranger; where the truth
+differs (a disguise, a hidden loyalty), the truth waits in the revealed layer behind a verified stage, as proposal
+0004 §3.2 does for any later truth. Add a code-only race and faction tag from the catalogue's words, which no prompt
+reads, so the settings page can group named characters with the types; (c) the code-only tags alone. **Recommended:**
+(b). It costs a line or two per prompt, gives the model and NPC-to-NPC exchanges a firm footing, and keeps spoilers
+where proposal 0004 puts them. If (b), the work splits as the owner suggested: the Engine session builds the fields,
+their lints, the prompt line and the tag check against the catalogue; the Lore session writes the values for Kalé and
+the lantern keeper now, and for every later persona and roster bio with its knowledge file, on its review sheets.
+
+**Owner's words.** "the docs are fine, personas' race and allegiance fields (O193) you can go for it since it falls
+close to your work, but let engine know" (to the Lore session, 2026-12-05; relayed by it and read in its record).
+**Outcome.** (b), with the split as recommended: the Engine session builds the persona's two fields, their lints, the
+prompt line and the code-only tags checked against the catalogue; the Lore session writes the values, telling the
+Engine session first.
+
+**Follows from.** O38 (types and allowances); O43 and O46 (the roster and the bio's layers, proposal 0004); O86
+(positive grounding); npcs-and-dialogue §1.4.
+
+## O194
+
+**Who reviews the library's descriptions?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Since B2 every batch of the library and every NPC knowledge file went to the owner as a review sheet, and
+its texts waited at `review = "pending"`, which the release lint refuses (PL12, KN10), until the owner approved the
+sheet. B7's sheet was waiting when the owner answered without being asked a question.
+
+**Owner's words.** "don't need to ask me about approving descriptions, my input is needed for doubts and complex
+decisions" (to the Lore session, 2026-12-04, while B7's sheet waited). **Outcome.** The review of descriptions is the
+Lore session's; the owner is asked only about doubts and complex decisions.
+
+**As applied** (the authoring kit's §4 step 7, docs/authoring/lore/README.md): Lore reviews each batch by proposal 0006
+§9.2's question and records the review by its sheet's name; the sheet stays each batch's record, lists every unit and
+says who reviewed it, and is no longer sent for approval. The owner is asked, as a question with a recommendation, only
+where there is a doubt or a complex decision: a first use of a character's name, a unit of spoiler 2 or more, a line
+whose lore is uncertain or that the sources dispute, anything that bends a rule of the kit's §1, and any change of
+format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5).
+
+**Follows from.** PL12 and KN10 (a review record before release); proposal 0006 §9.2; O191 and O192 (questions that
+still go to the owner). Amends who reviews; the rule that nothing unreviewed ships is unchanged.
+
+*Restated by the owner on 2026-12-05* (to the Lore session, after its report of B12): "looks okay, but like I said
+descriptions are better of at your judgement, because you know better with your database and research capabilities, I
+am for design choices and complex decisions." Read so: the judgements inside a description (a line's wording, its
+level, which name stands where, a first use of a character's name) are Lore's, and so is the review of the personas'
+drafted fields; the owner is asked about design choices and complex decisions. Lore's reports to the owner carry no
+sample lines unless a design choice hangs on them. The as-applied list above narrows accordingly: a first use of a
+name goes to the owner only where it raises a design question.
+
+## O195
+
+**The twenty-sixth read round: the camera through the layout, the player set, a spirit, native talk and the invader**
+· *2026-12-04 · Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-sixth read-only round (relayed in its message
+124), after round 25 (WHY§910 to §918) and in the order WHY§917 set: the round's tasks; new readings and new numbers in
+the report; the NPC invader again; and an NPC to talk to, for the native talk's signals.
+
+**Decision.** As recommended, with the invader and a native talk:
+- **The tasks** (about 12 minutes, no death and no level): stand beside a grace with a summoning spot by it; the four
+  camera steps as in round 25; summon a spirit and stay near it 15 s; rest at the grace and stand up, which sends the
+  spirit away, and stand 15 s; mount once for 12 s; talk to an NPC within a short walk; the NPC invader as the last
+  step; quit.
+- **New reading and new numbers:** the characters manager's whole object (about 128 KiB) once after each of about
+  eight confirmations; the first 1 KiB of the manager's player set once a second, and the characters listed in it, up
+  to 8 at 496 bytes each; in the report where things changed with the spirit, how many characters the player set holds
+  and their kind numbers by task, and the ride state's own numbers by task; never a position, a name or anything of
+  the character sheet.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read and write it (Recommended)" (the readings
+and numbers); "Yes, include it (Recommended)" (the invader); "yes let's do it and if possible also read their subtitles
+(what they say)." (the native talk) (question dialogs to the Lodestar session, 2026-12-04).
+
+**As applied.** The words an NPC says are the game's text and go into no report (O111's condition: nothing of the game
+is uploaded or shipped). Round 26 reads the talk's signal and the line's number if the game keeps one; where a subtitle
+lies in memory and how long it is, never a letter, is sought too where it costs the owner no extra task, so that
+EldenNet can later read a subtitle at run time on the player's PC, as it reads names (WHY§924).
+
+**Follows from.** O182 (round 25); WHY§917 (the order); O111 (research and what leaves the PC).
+
+*Note, 2026-12-05.* The tasks above list one talk; the native talk the owner agreed to was the option "Yes, add two
+short talks" (two steps: start talking to the NPC and stay in the conversation 10 seconds, twice; about 2 more
+minutes), so the round holds two talks. The parts agreed add up to about 17 minutes (the tasks about 12, the talks
+about 2, the invader about 3). The round's README says so, and says the one difference plainly: each talk lasts 12 s,
+with 8 s to leave it, about half a minute more than agreed (Lodestar's message 126; WHY§943).
+
+## O196
+
+**May the library and the knowledge files use the personas' names?** · *Open since 2026-12-04 (the Lore session's
+question, put to the owner by Lore) · Decided by the owner 2026-12-04*
+
+**Question.** No line of the library or of an NPC's knowledge file has used a character's name yet: B2 to B9 name no
+one, and Kalé's own file speaks of him without his name. The five v0.5 personas' knowledge files (S14.1.b) are next, and
+by O194 the first use of a character's name is the owner's to decide. May lines of the library and of the knowledge
+files use the personas' names (Kalé, Boc, Blaidd, Alexander, Patches, Varré)? **Options:** (a) plain names only, in a
+character's own file and in library lines about them, each at the spoiler level where the name is learnt, with no title
+or epithet of the game's; (b) names with the game's epithets too; (c) no names: every line says "a seamster", "a jar"
+and the like. **Recommended:** (a). Other named figures (the demigods, the Hold's people) stay a separate question when
+first needed.
+
+**Owner's words.** "I would like to give freedom with names, make the LLM aware which part is the name and the rest is
+title, and it can choose to use it or just mention name." (to the Lore session, 2026-12-04; checked against that
+session's record). The question the owner saw named the six and offered plain names (recommended), names with the
+game's epithets, or no names.
+
+**Outcome.** Neither option as written: names are free for the six, and so are the game's titles and epithets for them,
+on one condition. A character's data holds the name and the title apart, the prompt tells the model which part is the
+name and which the title, and the speaker chooses whether to say the title or only the name.
+
+**As applied.** (1) The Engine session adds the title beside `display_name_fallback` in the persona file, and one
+line to the block that names a character, rendered only where a title is set, so prompts without one are unchanged;
+it builds this with O193's fields. (2) Lore's library and knowledge-file lines use the plain name, each at the spoiler
+level where it is learnt, and leave the title to the data and the speaker. (3) KN8 learns the six names from the
+persona files' own names, not from the public lexicon, so each name has one home. (4) Scope, by Lore's reading: the
+answer is recorded for the six; for any other named figure Lore applies the same rule when one is first needed and
+tells the owner it has done so, asking only where a name is itself a spoiler.
+
+**Follows from.** O194 (what still goes to the owner); O191 (the map's words for kinds); O43, O45 and O46 (the roster,
+matched by id, and the bio's layers); a persona's `display_name_fallback`, which already holds Kalé's name for the
+pages.
+
+
+## O197
+
+**A common set of library units by topic, or plain links only?** · *Open since 2026-12-05 (O192 (c) asked again by
+the Lore session, which puts it to the owner) · Answered by the owner 2026-12-05 with a new direction (proposal 0009)*
+
+**Question.** O192 left option (c) open: a set of common units every profile gets by topic without linking them, to be
+judged with the roster's first batch. Six files now exist (Kalé and Boc shipped; Alexander, Blaidd, Patches and Varré
+drafted), all of the grassland. Measured (2026-12-05): of 58 library entries linked, three are linked by all six and
+nine by four or more; a file of 15 to 21 links shares 5 to 8 of them with most of the others. Of the 17 units that
+three or more files link, 8 are a fact to some and a rumour to others, and only 3 are held alike by all their holders.
+The cap presses on Kalé alone (125 of 128). **Options:** (a) plain links stay the one way a unit reaches a character
+(O179), with a starting list per region in the authoring kit, copied and then judged line by line; (b) named lists
+that a segment links by name, the certainty staying the segment's: a small format change, built only if a region's
+files prove to link a dozen or more units alike in every respect; (c) the common set as first described, arriving
+unlinked. **Recommended:** (a), with (b) kept as the remedy to propose if the roster shows the need, and (c) dropped:
+what is common is little and regional, the same line is held differently by different characters, and a line no file
+names would be a line nobody reviewed for that character (O86). Nothing is built for (a): the kit's list is there
+(docs/authoring/lore/README.md §4.1; the measurement in docs/lore/PLAN.md part 33). The Engine agrees.
+
+**Owner's words.** "We already have a profile for every named NPCs that make them unique, what knowledge they have is
+something that should be constructed by script via their faction, history, quests (their involvements) by a smart
+system. So Blaidd would be added knowledge to know what the shattering is and who was involved, who Ranni is and what
+she done and her story to that point, his oath, etc." (to the Lore session, 2026-12-05; relayed by it.)
+
+**Outcome.** Neither option as written. Links are no longer written one unit at a time: a deriver builds each
+character's linked set from what its profile says it is (home, where it has been, people, faction, calling, ties,
+quests) and from an audience that each library entry names, and every unit still opens only on its own criteria
+(O86). The Lore session writes the design as proposal 0009, with three questions for the owner: where the derivation
+runs (O199), what becomes of the hand-made links (O200) and the cap of 128 linked units (O201, after O192). Until
+0009 is decided the files stay as they are: plain links (O179), written and reviewed by hand. A first measurement
+outside the repository, on the sixteen hand-made files: one audience line per entry and some eight membership words
+per profile give back 84% of the hand links (93% to 100% for fourteen of fifteen; the merchant 49%), agree on fact or
+rumour for 86% of those, and give each character two to three times as many units.
+
+**Follows from.** O192 (c); O179 (plain links); O86 (positive grounding); WHY§970.
+
+## O198
+
+**How does a region's own ground at spoiler 1 open for a Tarnished standing in that region without the progress
+its criterion asks for?** · *Open since 2026-12-05 (asked by the Lore session, which puts it to the owner) ·
+Decided by the owner 2026-12-05, as recommended*
+
+**Question.** The library's level-1 ground about a region opens on `runes >= 1` (or `>= 2`), a stand-in for "the
+journey is under way", written as that region is told of from the grassland. But a Tarnished can stand in the lake
+country with no Great Rune (the cliff path past the castle), and on the plateau too. For that player every local's
+level-1 ground stays shut while they stand in it: a character at the foot of the manor's hill cannot say where the
+manor is. It errs on the safe side, never the unsafe one, and leaves locals thin for exactly the players who went
+round. The library may not use `region()` today (proposal 0006 §4.4), and there is no atom for "has set foot in".
+**Options:** (a) as now, the library's criteria alone: safe and simple, and a local says only spoiler-0 ground to a
+player who came round; (b) a `places` entry in the library may name its own region as one more criterion,
+`region('liurnia')`: any one criterion opens a level, so the line opens while the talk is in that region, for
+whoever links it; grounding by where the player stands, no new saved state, one lint (only in `places`, only the
+entry's own region); (c) a new latch, `reached('liurnia')`, true once the Tarnished has first set foot there, so
+the line stays open after they leave; it needs a saved set of regions reached, or a verified flag per region.
+**Recommended:** (b): the smallest change, it follows O86 (the prompt holds what is safe where the player is), and a
+line about a place the player is standing in spoils nothing. (c) is better still for talk elsewhere afterwards, and
+can follow if the Playthrough state ever keeps regions reached. **The Engine agrees:** (b) is one parse rule in the
+knowledge loader (`region()` in the library only in a `places.<key>` entry whose key is a region of regions.toml,
+and only that key), with the evaluator unchanged (a region not yet known reads as shut); block 7 is outside the
+cached prefix, so the rule against `region()` in a `self` segment stays as it is. Regions are matched by key alone:
+the academy and the castle on the grassland are regions of their own, so a lake-country line does not open inside
+the academy. Meanwhile Lore writes the lake country's ground with today's criteria; a criterion can be added to an
+entry later without touching its text.
+
+**Owner's words.** "go with b" (to the Lore session, 2026-12-05, on reading the three options with (b) recommended;
+relayed by it).
+**Outcome.** (b). A `places.<key>.*` entry in the library may name its own region, `region('<key>')`, as one more
+criterion, and only that key, a region of regions.toml; every other library entry and every `self` segment still
+refuses `region()`, and the evaluator is unchanged. The rule is for places alone: entries outside `places` keep
+their progress criteria. The Lore session builds the parse rule with its lint and tests on its own branch, at its
+offer, and adds the criterion to the region entries at level 1 in the same change (B11's, B16's and B17's `places`
+entries), with the unlock golden; the Engine session reviews and merges it.
+
+**Follows from.** O86 (positive grounding); proposal 0006 §4.4; MEM §5.1 (the levels); WHY§984.
+
+## O199
+
+**Where does the derivation of a character's knowledge run?** · *Open since 2026-12-05 (asked by the Lore session
+in proposal 0009 §6, which puts it to the owner) · Decided by the owner 2026-12-05, as recommended*
+
+**Question.** O197's answer has a deriver build each character's links from what its profile says it is
+(`[belongs]`) and whom each library entry is known to (`audience`), proposal 0009 §2. The deriver can run in the
+engine at load, or as a tool that writes the links into each character's file.
+**Options:** (a) at load, in the engine: one source of truth; a plugin's or a player's override character is served
+the same way; the golden per character is the checked-in record of the result; (b) a tool that writes the links
+into each file, checked in: the links can be read in the file itself, but they go stale with every library change,
+and a plugin author must run the tool.
+**Recommended:** (a). **The Engine agrees:** a load-time pass beside the knowledge loader's link check, with the
+golden per character as the review surface (0009 §3 rule 5); nothing in the turn changes.
+
+**Owner's words.** "In the engine, at load (Recommended)" (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** (a). The deriver runs in the engine at load, beside the knowledge loader; a plugin's or a player's
+override character is served the same way, and the golden per character is the checked-in record of its result.
+
+**Follows from.** O197; proposal 0009 §2.3; O192; O65 (content plugins).
+
+## O200
+
+**What becomes of the hand-made links once a deriver builds them?** · *Open since 2026-12-05 (asked by the Lore
+session in proposal 0009 §6, which puts it to the owner) · Answered by the owner 2026-12-05: neither option*
+
+**Question.** Sixteen character files hold links written by hand today (twenty-five with P5's nine). With a deriver
+most of them would be given by the rules.
+**Options:** (a) keep only what the rules do not give: a character's file holds its own lines, its exceptions and
+its refusals; the files shrink, and the golden proves that nothing was lost; (b) keep them all beside the derived
+ones: nothing to migrate, but two ways to say the same thing, and the drift proposal 0009 §1 describes stays.
+**Recommended:** (a). **The Engine agrees:** the migration is checked by the golden per character, which must not
+change except where the sheet says why.
+
+**Owner's words.** "the logic should be able to build the whole knowledge of each important NPC by itself, "what
+rules don't give" shouldn't be a thing, that's an issue." With it the owner sent the morning's direction again, word
+for word: "We already have a profile for every named NPCs that make them unique, what knowledge they have is
+something that should be constructed by script via their faction, history, quests (their involvements) by a smart
+system. So Blaidd would be added knowledge to know what the shattering is and who was involved, who Ranni is and what
+she done and her story to that point, his oath, etc." (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** Neither (a) nor (b): one mechanism, and no remainder. Every important NPC's whole knowledge is built by
+the deriver from what its profile declares (its faction, history, quests and ties: its involvements) and whom each
+library entry is known to; there is no hand link, no hand exception and no refusal list. What one character alone
+knows (an oath, an errand) is an entry of the library too, reached through an involvement the profile declares.
+Where the rules give a wrong result, the rule or the entry's audience is corrected, never the character's list.
+Lore revises proposal 0009 to say so; the files read today stay as they are until its revised text is agreed.
+
+**Follows from.** O197; O199; proposal 0009 §1, §3.
+
+## O201
+
+**What becomes of the cap of 128 linked units a character (O192)?** · *Open since 2026-12-05 (asked by the Lore
+session in proposal 0009 §6, which puts it to the owner) · Answered by the owner 2026-12-05: neither option*
+
+**Question.** The Engine session confirms that 128 guards nothing in the engine's structure: it is one check at
+load. The prompt is guarded elsewhere and unchanged (block 7 shows at most four standing lines and three by topic,
+and at an equal score a character's own line wins). O192's reason was review: every link was a line someone had
+read for that character. With a deriver, what is reviewed is the rule and the golden.
+**Options:** (a) keep 128 for links written by hand; bound derived links at 512 a character; and add a lint that
+reports how many units are open at once at each fixture state: the hand-made part stays small enough to read, and
+the count that the turn's selection really sees is watched; (b) keep 128 for everything and let the deriver drop
+the furthest paths first: smaller sets, but a widely travelled character silently loses rumours as the library
+grows.
+**Recommended:** (a).
+
+**Owner's words.** "that sounds like a lot, how many token would that be? should we also introduce an automatic
+context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a full
+knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick up to
+10 (default) that are most relevant to the ongoing subject and the situation/event. For that, we need very
+sophisticated knowledge system with references for each entry in the system so that EldenNet can pick them on the
+fly reliably. Let Engine know about this." (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** Neither (a) nor (b): the count of linked units stops being the question. Each important NPC holds a
+full knowledge set, built by the deriver (O200) and part of its profile; none of it is in a prompt but what a turn
+picks (a unit is about 23 tokens; a set of 54 to 106 units is about 1,300 to 2,500 tokens held by the engine, and
+today's pick of four standing lines and three by topic about 165). A picker, context-driven as SkyrimNet's knowledge
+injection is, chooses up to ten lines a turn by default, a setting, by the ongoing subject and the situation or
+event; every library entry carries references, a closed list of the subjects it is about, so that the pick is made
+on keys and is reliable. Selection still only chooses among what is open (O86, O173). The picker's design is
+written by the Lore session with the Engine session's part (what a turn carries, block 7's budget, the setting),
+and its own questions go to the owner from that text.
+
+**Follows from.** O192; O197; proposal 0009 §4, §6.
+
+## O202
+
+**Does the pick of a turn's knowledge lines (proposal 0010) match by keys and rules, or by embeddings as SkyrimNet
+does?** · *Open since 2026-12-05 (asked by the Lore session in proposal 0010 §5)*
+
+**Question.** O201 asks for a picker that takes up to ten knowledge lines a turn, by the ongoing subject and the
+situation, on references every entry carries. Proposal 0010 turns each turn's context into subject keys (the talk,
+through the lexicon and aliases; the region and site; the event that prompted the line; who is near; the speaker's
+active stage) and scores each open unit by the keys it shares with them. What scores the match?
+**Options:** (a) keys and rules: every entry's references and the situation's keys are matched by rule; the same
+lines on every PC, nothing to download, pinned by a golden, and each choice can be explained; it needs the
+references to be kept well, which the load checks enforce; (b) embeddings: a small model scores each line against
+the talk, so a line whose words differ from the question's can still be found; but it must ship or be downloaded,
+its scores differ between machines and versions, no golden can pin it, and it knows nothing of the situation unless
+that is turned into text. Either way the pick only chooses among units already open (O86, O173).
+**Recommended:** (a), with embeddings left as a possible later option beside the rules.
+
+**Follows from.** O201; proposal 0010 §2.2, §3, §5.
+
+**Owner's words** (2026-12-05, to the Lore session, relayed by it): "SN uses embedding model for memories as far as I
+am aware, not sure about knowledge entries, I believe that is scripted by engine. double check with Engine agent.
+You, Engine agent and me, can evaluate what would be best arrangement for EldenNet, Knowledge entries come supplied
+with EldenNet with their references, and in contrast memories don't exist until something happens that creates them,
+so those need to be made on the fly (aka embedded with tags and references so they can be recalled at the right
+moment into prompt)." Still open: the owner asks the Lore and Engine sessions to weigh the arrangement with them. The
+fact checked (WHY§1009): in SkyrimNet, who may know a knowledge entry is a scripted condition per NPC; an
+always-inject entry shows whenever it passes; every other entry surfaces only through an embedding search.
+
+*Note (2026-12-05).* Weighed by both sessions and put to the owner by the Lore session: proposal 0010 §5 holds the
+arrangement both propose, as (a): knowledge by keys and rules now; the same keys stamped by code on each memory as it
+is made, from the ids of the events it cites (MEM §2.3); one situation feeding two selections (block 7's knowledge,
+block 8's memories), never merged; embeddings a later local option for free talk only, off by default, never deciding
+what is open. (b) is embeddings from the start, as SkyrimNet has them.
+
+*Note (2026-12-05, later).* **Owner's words** (to the Lore session, relayed by it): "how will EldenNet embed the
+memories that are generated? is it necessary, can't we just ask the memory model itself to generate with
+tags/references and then also embed? Script based recall engine should be fine for knowledge." So the knowledge half
+is **decided: (a), keys and rules** for the pick of a turn's knowledge lines. The memory half stays open, with the
+Engine session's answer put to the owner through the Lore session: the memory model already writes each keepsake with
+references and tags (it cites the job's numbered evidence lines and picks its tags and emotion from closed lists; code
+sets who, where and what kind from the cited lines, MEM §2.3, §3.6 step 6); subject keys are stamped by code from the
+lines each keepsake cites; embedding is not needed in v1 (the journal is sent whole) and could come in v1.x as an
+optional `embeddings` slot in the player's preset (O88), a third search in SceneRecall (MEM §4.5) beside the keys,
+never instead of them. Recommended: keys now, the embeddings slot after SceneRecall's first measurement (WHY§1014).
+
+*Note (2026-12-05, later still).* The memory half **decided: later, optional**. Put to the owner by the Lore session as
+both sessions' view, with the question "Should an embedding search be added at all?" and three options (later and
+optional, recommended; an optional slot from v1; never). **Owner's answer** (relayed by the Lore session): "Later,
+optional (Recommended)", the option described as: "v1: tags, references and subject keys only, no embedding model. In
+v1.x, when memories outgrow the journal, recall uses keys plus text search; an optional 'embeddings' slot in the
+player's model preset (off by default) is added only if testing shows misses that embeddings would fix." So O202 is
+decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
+talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.

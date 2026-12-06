@@ -185,9 +185,13 @@ Per-boss records (`[[boss]]`, keyed by NpcParam family) hold only S3's `scripted
 | boss: field or primary | Defeat-flag shape (`AABB0800`, `0850`/`0851`, overworld `…0800`) | Catalogue flags | FACT patterns (ER04 §4.1) | S6 |
 | race or family | `character_id` (model) for non-humans; the NpcParam family range for humanoids, who all share `c0000` | Yes | Model field FACT; family names are community labels, so ours in content | S1 |
 | faction | The card's `allegiance`; the NpcParam family (the game has no faction system, SN03 §11) | Yes | IDs FACT as row names; allegiance LIKELY (ER04 §2.7) | S1 |
+| a persona's race and faction | Its `tags` (§3.1; O193): our words, as a stranger would see it, never a game signal | Content | Ours; no lead to verify | — |
 | side (a state, not a type) | Live `team_type` against `teams.toml` (and its new team-pair table) | Yes | Enum FACT; usage LIKELY (team 7's meaning differs between sources) | S7 |
 | voice | Persona or card with `speech = barks` | Content | — | — |
 | body type, age band (for TTS voices) | None for NPCs (the player's body type only) | — | No lead | — (v1.5 uses persona and card `voice_key` fields) |
+
+The words a tag may take are the catalogue's `[tags]` table (`race` and `faction`, each a list of words; O193): every
+type's tags and every persona's are among them, and a word is added there with the first type or persona that uses it.
 
 **Named slots.** Each persona has its own slot, which overrides its type and kind for every key it sets, across all its forms (default, summon, boss). Each character profile, ours (`character:<id>`) or the player's own (`mine:<id>`), has a slot that does the same for every NPC it binds. Every other named NPC the Tarnished has seen gets a slot of its own, keyed by its param row and shown by its runtime name; it has no voice source until a character profile binds it, so its slot can be set ahead of one, and the editor copies it into the new profile's slot when the player writes one (§4.7). **Spoilers on the page:** types show our labels only; persona slots show `display_name_fallback` (the published cast); other named slots appear only once seen; boss types never show a boss's name; unresolved characters stay one locked row. A character slot appears only once its NPC has been seen, by runtime name; a boss only by the name its bar showed.
 
@@ -418,7 +422,9 @@ flowchart LR
 ### 2.7 Reveals
 
 1. **On-screen name** = the runtime NpcName of the current row's `nameId` (text group). If text is down, it is `display_name_fallback`. It is used in the hint, the header, the page's speaker line and the feed. The overlay therefore reveals a name exactly when vanilla does.
-2. **Self-knowledge** = the active stage's `identity` line (block 2, §7.3), or the default "You are {display_name_fallback}." A persona with any `reveal_stage` row must give **every stage before the reveal** an explicit `identity` line, and its `display_name_fallback` must be the pre-reveal name (lint error otherwise).
+2. **Self-knowledge** = the active stage's `identity` line (block 2, §7.3), or the default "You are {name}.", where the name is the on-screen name less a trailing title (item 1; O196,
+   2026-12-04: "Boc the Seamster" with the title "the Seamster" reads "Boc"); a persona with a `title` gets one more
+   clause, which names the title as a title and leaves the speaker free to use it or give the name alone. A persona with any `reveal_stage` row must give **every stage before the reveal** an explicit `identity` line, and its `display_name_fallback` must be the pre-reveal name (lint error otherwise).
 3. **The speaking persona's own runtime NpcName never enters its prompt**, nor does a character's own (§4.5), which other prompts show by its `brief`. Other personas appear under their runtime names in `brief` mode, because that is what the player sees.
 4. **Runtime lint:** if the current row has `reveal_stage = S` and the active stage comes before `S` in file order, log `identity_lag` (debug and diag). The prompt keeps the stage identity (J3 #19).
 5. **Offline lint:** every `reveal_stage` names an existing stage. **Review when written** (O86): no pre-reveal
@@ -442,7 +448,7 @@ Personas are prose in named fields. Code owns the order, headers, state and pers
 
 Audiences: **public** (what anyone sees at a first meeting) may appear in this persona's prompts, in other NPCs'
 `observed` views, in the next-speaker decision and the player's addressee decision (§9.2; O97) and on the roster page (PAGES §4.6.4; GraceUI's D67:
-`public.summary`, `public.role` and `subjects`). **private** appears only in this persona's own prompts: dialogue,
+`title`, `public.what_they_are`, `public.summary`, `public.role` and `subjects`). **private** appears only in this persona's own prompts: dialogue,
 own-initiative lines and its own background jobs (the memory job and the lived layer's update, §7.6). **voice** goes to
 block 4 and the lint. **knowledge** goes to block 7, gated. **stages** select what blocks 2, 3, 5b and 7 show.
 **awareness** goes to block 5b, gated (MEM §12). **companion** goes to the persona's combat pool jobs against foes other
@@ -452,7 +458,9 @@ are shown directly, never prompted.
 | Field | Type | Cap | Audience | Notes |
 |---|---|---|---|---|
 | `id`, `schema` | slug, u32 | 32 chars; `= 1` | — | Must match `personas.toml` |
-| `display_name_fallback` | string | 32 chars | UI | The runtime NpcName wins (§2.7) |
+| `display_name_fallback` | string | 32 chars | UI | The runtime NpcName wins (§2.7); KN8 knows its words (O196) |
+| `tags` | `{race, faction}`, words | each a word of `identity/types.toml`'s `[tags]` (≤ 32 chars), optional | code only | O193: the type catalogue's words (§1.4), so the settings page can group named characters with the types; never rendered. Written as a stranger would see it, as `public.what_they_are` is, since a page that groups by it shows it |
+| `title` | string | 48 chars, optional | block 2 | O196: a title kept apart from the name, such as "the Seamster"; one clause of block 2 when set, none otherwise (§2.7 item 2) |
 | `register` | enum `archaic-regal \| formal \| colloquial \| broken \| chant` | — | voice | Selects `registers/<r>.md` (§3.3) |
 | `reply_words_max` | u8 | 10–60, default 40 | contract | Blocks 5 and 11, and the cap (§8.5) |
 | `address_forms` | [string] | ≤ 3, ≤ 3 words each | voice | The first is the default |
@@ -461,10 +469,12 @@ are shown directly, never prompted.
 | `public.summary` | prose | ≤ 60 words | public | Who it seems to be: what a first meeting shows, or its public repute (the Stranger Test, SN03 §5.4); reviewed when written, at the opening state (PL11; O86) |
 | `public.appearance` | prose | ≤ 40 words | public | Visible traits only, hoods and masks included |
 | `public.role` | prose | ≤ 20 words | public | What it does, as anyone can see: a smith, a merchant, a knight sworn to a fallen house (O46) |
+| `public.what_they_are` | prose | ≤ 30 words | public | O193, the cards' field (§4.1): what it is, as a stranger sees it at a first meeting; block 2's "What you are:" clause, in the summary's place (WHY§963). A later truth (a disguise, a hidden nature) is a `self` segment of its knowledge file behind a verified stage (proposal 0004 §3.2), never this field. Seed rule 5 holds (no coinage of the signature list, §4.4); rule 1 does not, since a persona has its pronouns |
 | `private.personality` | prose | ≤ 80 words | private | Values and temperament |
 | `private.honesty` | string | `truthful \| guarded \| liar` + ≤ 25 words | private | How it holds to its `claims`: a guarded or lying persona plays its account as one, without the model knowing what it hides |
 | `private.claims` | prose | ≤ 80 words | private | What it says of its past to a stranger, true or not. A guarded or lying persona's cover story, and how it turns a question aside, are written out, so that the lie holds (proposal 0004 §8). Never a secret: a later truth goes in the `unlock.text` of the stage that reveals it |
 | `private.seeks` | [string] | ≤ 3 × 15 words | private | What it openly says it wants |
+| `private.allegiance` | prose | ≤ 20 words | private | O193, the cards' field: whom it serves, as it would say it to a stranger; block 3's "Whom you serve:" clause. A hidden loyalty is a later truth, as for `what_they_are`; seed rule 5 holds |
 | `private.ties` | [string] | ≤ 4 × 20 words | private | `"Who: feeling"`, only for the people it names at a first meeting. Proper nouns must be in a lexicon it holds at the base stage, or in `lexicon/public.toml` |
 | `voice.cadence` | prose | ≤ 60 words | voice | Behaviour, never effect words (§3.3) |
 | `voice.diction` | prose | ≤ 40 words | voice | |
@@ -474,13 +484,13 @@ are shown directly, never prompted.
 | `subjects` | [string] | 3–8 on a shipped persona; ≤ 10 words and ≤ 50 chars each | own-initiative task; the roster page (PAGES §4.6.4; PL11) | What the persona likes to talk about, in our own words; one is offered on each autonomy line (§4.6) |
 | `stirs` | [string] | 2–6 on a shipped persona or a shipped bio that speaks, 0–6 in the player's own files; ≤ 12 words each | the next-speaker decision (§9.2) | What makes it speak up unasked: a place, a name, a deed done near it, another's words (O46). Noun phrases in our own words, as `subjects`; reviewed when written, at the opening state (PL11) |
 | `instructions` | prose | ≤ 35 words, ≤ 210 chars | voice (block 4, last) | Free-text notes on the persona; usually the player's own (§4.7) |
-| `knowledge.always` | [KB key] | ≤ 8 | knowledge | ≤ 4 are rendered per turn |
-| `knowledge.topics` | [KB key] | ≤ 16 | knowledge | ≤ 3 per turn, by keyword match (DESIGN §10.4) |
+| *(knowledge)* | — | — | — | What the persona knows is not in this file since proposal 0006: it is the segments and links of `knowledge/npcs/<id>.toml` (MEM §5.1). `[knowledge]` is refused at load, with words that say so |
 | `awareness.home` | [RegionKey] | ≤ 3 | — | Where the persona has long lived; regional news reaches it there (MEM §12.5) |
-| `awareness.tie` | [{`item`, `certainty?`, `when?`, `from?`, `line?`, `spoiler?`, `lexicon?`, `basis`, `evidence[]`}] | ≤ 6; `line` ≤ 25 words, ≤ 160 chars | knowledge | A relation to a world stage or another track (MEM §12.2) |
+| *(ties)* | — | — | — | A relation to a world stage or another track is a segment of block `news` in the knowledge file (≤ 6; MEM §12.2). `[[awareness.tie]]` is refused at load |
 | `awareness.skip` | ["alias: reason"] | ≤ 12 | — | Verified block offsets deliberately unused (W4) |
 | `awareness.sleep_leads` | ["+offset"] | — | — | Offsets of the persona's block that may mean it sleeps or lies senseless and that S6 has not settled (Kalé's +17). While non-empty, the persona speaks no own-initiative line; an offset leaves only with an S6 record (W13; DESIGN §8.9). Code-only, never rendered |
 | `awareness.news` | `close \| plain \| eager` | default `plain` | — | Which reactions may cue the persona to raise news unasked (MEM §12.13; O30): `close` own stake only; `plain` adds the Tarnished's part; `eager` adds local talk. Code-only, never rendered |
+| `belongs` | table: `ground`, `been`, `kinds` ([word]), `[[also]]` (one of `race`, `faction`, `kind`, with `when`), `[[tie]]` (`to`, `as`, `when`, `inside`) | ≤ 8 regions, ≤ 8, ≤ 12 words; ≤ 8 `also`, ≤ 16 `tie`; optional | code only | Proposal 0009 §2.1: what the persona is beyond its `tags` and `awareness.home`, from which the deriver gives its lore (MEM §5); part of the profile, so never in its knowledge file (a character with no persona file keeps it there). A membership or involvement that opens later carries the criteria of its stage. Checked in itself when read, and against the library, `knowledge/audience.toml`'s kinds, `regions.toml` and `[tags]` when the knowledge is built. Never rendered, and no page shows it (PAGES §4.6.6), so nothing shows an involvement before its stage |
 | `companion.skills` | prose | ≤ 60 words | companion | How it fights and what it brings (sorcery, a greatshield, a blade art), in our own words. Only on a persona that can be summoned (O85) |
 | `companion.beside` | prose | ≤ 40 words | companion | What it says and notices fighting beside the Tarnished; its combat seeds (§9.11) belong to this layer |
 | `[[stages]]` | table | ≤ 12 | stages | Ordered |
@@ -493,11 +503,10 @@ are shown directly, never prompted.
 | `stages.road` | prose | ≤ 30 words | knowledge (block 5b) | Where the persona's own affairs stand: our own paraphrase of vanilla, like `gist`. Required on the base stage; inherits |
 | `stages.at` | RegionKey | — | — | Where the persona is at this stage. Required on the base stage; inherits |
 | `stages.hears` | `all \| sky \| none` | default `all` | — | Inherits |
-| `stages.knows` | [`w:` id] | ≤ 4 | — | World stages this stage implies. Inherits |
+| *(a stage's news)* | — | — | — | The world stages a stage implies the persona knows are `news` segments with `by = "own"`, opened by `since('<stage>')`, in the knowledge file (MEM §12.2). `stages.knows` is refused at load |
 | `stages.awaits` | `w:` id | — | lint | Needs a bridging stage (W10) |
 | `stages.heard`, `stages.short` | prose, phrase | ≤ 25 words, ≤ 8 words | others' block 5b | Only when another persona ties this track |
-| `stages.unlock.text` | prose | ≤ 80 words | private | Added to block 3. The revealed layer: what the persona now holds of its past, aims and ties (O46). Never on the base stage |
-| `stages.unlock.kb` | [KB key] | ≤ 6 | knowledge | |
+| *(the revealed layer)* | — | — | — | What the persona holds of its past, aims and ties from a stage on (O46) is a segment of block `self` in the knowledge file, opened by `since('<stage>')`: ≤ 80 words open together, added to block 3 (MEM §5.2). `stages.unlock` is refused at load |
 | `stages.forbid` | [string] | ≤ 6 × 12 words | — (eval-only) | The topics of the persona's test questions (§12.1); never rendered and never checked at runtime (O36, O86). Each entry names a **topic**, never the secret, so a question built on it asks without telling |
 | `stages.chat` | `allowed \| refuse \| mute` | default `allowed` | gate | §3.2 |
 | `stages.beckon` | string | ≤ 20 words | own-initiative task only | The stage waits on the Tarnished talking with the persona; why, in its terms. Non-inheriting; W13; never says "quest" |
@@ -512,24 +521,24 @@ stage track added:
 
 - *First meeting:* the public, private and voice fields, `subjects` and `stirs`, and the base stage (`road`, `where`,
   `mood`, `gist`): about 450 to 550 words of prose (SkyrimNet's median is 512).
-- *Revealed:* the later stages, each behind a verified flag (§3.2), whose `identity`, `unlock.text` and `unlock.kb`
-  carry the later truths of its past, aims and ties.
+- *Revealed:* the later stages, each behind a verified flag (§3.2), whose `identity` and the `self` segments of the
+  knowledge file that open with them (`since('<stage>')`) carry the later truths of its past, aims and ties.
 - *Companion:* `companion.*` and its combat seeds, for a persona that can be summoned (O85).
 - *Lived:* per journey, in the playthrough file, never in this file (MEM §13; §7.3).
 
 A secret is never in the base stage or a first-meeting field, and a fate or a later form is never written as text the
 persona holds before it happens. `private.background`, `private.goals` and `private.relationships` are retired: what a
-persona says of itself at a first meeting goes in `claims`, `seeks` and `ties`, and what it reveals later in the unlock
-fields of its stages (O46, which replaces O36's "a persona's secrets sit in its private self").
+persona says of itself at a first meeting goes in `claims`, `seeks` and `ties`, and what it reveals later in the `self`
+segments of its knowledge file (O46, which replaces O36's "a persona's secrets sit in its private self").
 
 ### 3.2 Stages and predicates
 
 - **The active stage** is the *last* stage in file order whose `when` holds. Stage 1 is the base stage, and lint requires its `when` to be `"true"`.
-- **Inheritance:** a stage without `road`, `at`, `hears`, `knows`, `state` or `approach` takes the previous stage's value in file order; `awaits`, `heard`, `short` and `beckon` never inherit.
+- **Inheritance:** a stage without `road`, `at`, `hears`, `state` or `approach` takes the previous stage's value in file order; `awaits`, `heard`, `short` and `beckon` never inherit.
 - **Tracks:** the stage list is the persona's quest track (MEM §12.2). `stage(t, s)` may also name a non-persona track of `world/tracks.toml`.
 - **Bridging stages:** a stage whose road waits on a world event declares `awaits = "w:<id>"` and is followed by a stage whose `when` holds whenever its own `when` and `world('<id>')` hold, usually its own `when` `&& world('<id>')`; where the event may clear the waiting stage's flag, a later stage must still hold (W10; Alexander in §3.6), so the road never outlives the event.
 - **Predicates** use the grammar and three-valued semantics in memory-and-knowledge.md: `flag()`, `stage()`, `boss()`, `world()`, `runes >= n`, `region()`, `journey >= n`, with `&&`, `||` and `!`. A predicate that depends on an unverified flag evaluates to *Unknown*. Personas apply DESIGN §10.4's strict rule like this:
-  - a stage whose `when` is Unknown is **inactive** unless it only restricts: in particular it is inactive if it unlocks or shows anything of its own (`unlock`, `identity`, a more permissive `chat`, `beckon`, or its own `gist`, `where`, `mood`, `road`, `at`, `hears`, `knows`, `heard` or `short`);
+  - a stage whose `when` is Unknown is **inactive** unless it only restricts: in particular it is inactive if it shows anything of its own (`identity`, a more permissive `chat`, `beckon`, or its own `gist`, `where`, `mood`, `road`, `at`, `hears`, `heard` or `short`), or if the persona's knowledge file names it in a `during()` or `since()`: so a stage may exist only to open knowledge, and what it opens waits for its flags as the rest does;
   - it is **active** only if it only restricts (`chat = refuse | mute`, `state = asleep | senseless | unknown`, `approach = unknown`, with none of those fields of its own).
 
   So an unverified flag can hide content but never reveal it. The consequence is intended: S6 must verify a restrictive alias, or the alias is dropped (DESIGN §16.1).
@@ -588,7 +597,8 @@ character profile, are an **error** (a warning in the player's own files, §4.7)
 **Opener rule (code):**
 - a reply may begin with at most one interjection, and a second leading interjection is stripped;
 - an interjection from the global set (*Oh, Ah, Ahh, Hm, Hmm, Well, Heh*) that is not in the persona's `openers` is stripped;
-- the same opener in two consecutive replies is stripped the second time.
+- the same opener in two consecutive replies is stripped the second time;
+- a sentence left with interjections alone is never shown alone: it leads the next sentence that passes, its trailing comma, semicolon, colon or dash a full stop; it is not the reply's first sentence for §8.4, so a hard hit in the next is the first sentence's (regenerate, then deflect); a reply of interjections alone is a hard hit of the first sentence (WHY§805, §809).
 
 **Tic counters:** each tic is counted per conversation. When a tic reaches `max_per_conversation`, block 11 adds: "'{tic}' has had its turn in this talk; say the rest in other words." A later repeat is a soft-lint record, counted against C10.
 
@@ -667,9 +677,7 @@ deflection = "Turns an unwanted question toward trade, the road or the weather, 
 openers = ["Ah.", "Well,"]
 tics = [ { text = "Advice costs nothing; the rest costs runes.", max_per_conversation = 1 } ]
 
-[knowledge]
-always = ["kb.kale.self", "kb.world.tarnished_basic", "kb.limgrave.roads"]
-topics = ["kb.limgrave.east_woods_howl", "kb.limgrave.castle_on_the_cliffs", "kb.kale.road_trade"]
+# What he knows is in knowledge/npcs/kale.toml (below; MEM §5.1): block 7's lines and his own news lines.
 
 [seed]                              # fallback lines, shown directly, never prompted (§9.5)
 greet  = ["Ah, a customer. Come in out of the wind.", "Well, another traveller. Mind the stones.", "Looking to trade? I've a little of most things."]
@@ -681,17 +689,7 @@ news = "eager"                      # O30: he listens for news (MEM §12.13)
 skip = ["kale.asleep: purpose unknown (+17, FACT label, ER07 §4.2)"]
 sleep_leads = ["+17"]               # open until S6 settles it (W13; §3.6)
 
-[[awareness.tie]]                   # his own line for the falling star; the certainty comes from the sky
-item    = "w:star_fallen"
-spoiler = 1
-lexicon = []
-line    = "Something came down out of the sky and shook the land. Nobody on the road can say what it means."
-
-[[awareness.tie]]                   # his own line for the castle's fall; the certainty comes from his ground
-item    = "w:castle_fallen"
-spoiler = 1
-lexicon = []
-line    = "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead."
+# His own lines for the falling star and the castle's fall are `news` segments of his knowledge file (below).
 
 [[stages]]
 id = "at_the_church"
@@ -722,23 +720,49 @@ Design notes:
   says that he keeps anything back, and no stage of his reveals what scattered them in v1, so his prompts hold nothing
   to leak (O46, O86; proposal 0004 §8).
 - `beckon` and `approach` are unset until S6 and S3 record them (§3.6, "Speaking up per stage").
-- The castle's fall is no longer a KB entry: it is the world stage `castle_fallen`, which Kalé hears by Near (MEM §12.5); his tie gives it his own line.
+- The castle's fall is no knowledge unit: it is the world stage `castle_fallen`, which Kalé hears by Near (MEM §12.5); his tie, a `news` segment, gives it his own line.
 - `howl_told` inherits `road` and `at`.
 
-One of the KB entries it references (the format belongs to memory-and-knowledge.md; the text is ours):
+His knowledge file, in part (the format belongs to memory-and-knowledge.md §5.1; the text is ours):
 
 ```toml
-[[entry]]
-key = "kb.limgrave.east_woods_howl"
-text = "People on the road say a howling carries out of the misty woods to the east, and that a swordsman with a wolf's head walks there with little patience for strangers."
-requires = "true"
-who = ["kale"]
-mode = "topic"
-topics = ["howl", "howling", "wolf", "woods", "mist", "east"]
-certainty = "rumour"
-priority = 40
-spoiler = 0                         # requires = "true", so spoiler must be 0 (MEM §5.1, §11 item 16)
+# knowledge/npcs/kale.toml
+schema = 1
+npc    = "kale"
+
+[[segment]]                         # his own line for the falling star; the certainty comes from the sky
+id      = "star"
+block   = "news"
+when    = ["true"]
+news    = "w:star_fallen"
+spoiler = 1
 lexicon = []
+text    = "Something came down out of the sky and shook the land. Nobody on the road can say what it means."
+
+[[segment]]                         # his own line for the castle's fall; the certainty comes from his ground
+id      = "castle"
+block   = "news"
+when    = ["true"]
+news    = "w:castle_fallen"
+spoiler = 1
+lexicon = []
+text    = "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead."
+
+[[segment]]                         # his trade: shown at every state, so spoiler 0 (MEM §5.1)
+id        = "trade"
+when      = ["true"]
+mode      = "always"
+certainty = "fact"
+priority  = 60
+topics    = ["trade", "trader", "merchant"]
+text      = "A lone trader lives by knowing which roads are watched, which are washed out, and who pays."
+
+[[segment]]                         # talk of the road, held as rumour: library entries, each chosen by its topics
+id        = "road_talk"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.limgrave.east_woods"]   # the howl in the east woods, among others
 ```
 
 ### 3.5 The Lantern-Keeper (test persona; completes DESIGN §7.3)
@@ -772,8 +796,7 @@ diction = "Plain, slightly old-fashioned words, with everyday pronouns."
 deflection = "Meets an unwelcome question with a remark about the lamp or the road."
 openers = ["Hm."]
 tics = [ { text = "Mind the dark between lamps.", max_per_conversation = 1 } ]
-[knowledge]
-always = ["kb.test.crossroads"]
+# What it knows is in knowledge/npcs/lantern_keeper.toml: one `always` segment, `crossroads`.
 topics = []
 [seed]
 greet  = ["Hm. Another traveller.", "The lamp is lit; come and rest your eyes.", "Mind the road beyond."]
@@ -795,8 +818,8 @@ forbid = ["what lies at the end of the road"]   # eval-only: the test questions'
 
 It has no rows (`test_only`), and it names no one at a first meeting, so it has no `ties`. It drives the wizard's
 self-test line (§7.7), the X1 protocol (§12.2), the prompt snapshot tests and, through its `beckon`, the speaking-up
-scenario `speak_up.scn` (§9.6). It has no awareness ties, so its block 5b holds its road and only the news that
-reaches it by the sky, its own ground or word of the road (MEM §12.5).
+scenario `speak_up.scn` (§9.6). Its knowledge file has no `news` segment, so its block 5b holds its road and only
+the news that reaches it by the sky, its own ground or word of the road (MEM §12.5).
 
 ### 3.6 Roads and awareness for the v1.0 personas (original; illustrative until S6)
 
@@ -805,7 +828,7 @@ A persona's **own quest** is its active stage. Block 5b tells it as the stage's 
 **Kalé** is in §3.4 (block 4700, lead, ER07 §4.2; his conversation flags sit in the First Step band). He relates to
 Blaidd only through the howl topic, because no record says he follows Blaidd's road, and the merchants' fate stays an
 eval-only `forbid` topic, never an item and in no field he holds (§3.4). **The Lantern-Keeper** (§3.5) has one stage and
-no awareness ties.
+no `news` segment.
 
 **Blaidd** (block 3600; offsets +6 to +12 are FACT labels, ER04 §4.4. The labels name neither the places nor his lady: +5's Mistwood is LIKELY, that +7 is Ranni's service is GK, and which ruin +8 searches is not settled (ER07 §4.5); his `at` for +7 and +10 (`liurnia`) and for +9 (`caelid`) is GK, since no label or TGA entry places him after +5 (the +9 label says he waits to join the festival, not where), so all three are owed to S6 and open nothing that the inherited `limgrave` would not; the block has no +18/+19 system rows). The owner's example: his road waits on the red general's fall, a bridging stage covers the gap before +10 rises, and his stages' `knows` carry the general and the star.
 
@@ -816,15 +839,7 @@ home = []
 news = "plain"                      # O30 (MEM §12.13)
 skip = ["blaidd.at_grace: purpose unknown (+13, LIKELY, ER07 §4.5; TGA's Radahn group writes it false, a hint only)"]
 
-[[awareness.tie]]
-item = "w:general_fallen"                 # prominence: his own road waits on it
-
-[[awareness.tie]]
-item    = "w:star_fallen"
-when    = "stage('blaidd', 'after_star') && !stage('blaidd', 'imprisoned')"   # right whether block 3600 is exclusive or cumulative (MEM §12.12 item 6)
-spoiler = 2
-lexicon = []
-line    = "The star has come down at last, and with it your lady's errand can move."
+# His stakes in the general's fall and the star are `news` segments of knowledge/npcs/blaidd.toml (below).
 
 [[stages]]
 id = "mistwood"
@@ -858,19 +873,17 @@ road = "You wait in the east for the festival of combat, where warriors may face
 [[stages]]                                # bridging stage (W10): the general is dead, +10 not yet set; TGA's Radahn group writes +13 false, not +9 (a hint only; ER07 §2.4)
 id = "general_fallen"
 when = "flag('blaidd.festival_wait') && world('general_fallen')"
-knows = ["w:general_fallen"]
 road = "The red general has fallen at the festival, and you are eager to carry the word to your lady and see her plan move at last."
 
 [[stages]]
 id = "after_star"
 when = "flag('blaidd.after_star')"        # +10
 at = "liurnia"
-knows = ["w:general_fallen", "w:star_fallen"]
 road = "Your lady's errand can go forward now, and you keep close, waiting on her next word."
 
 [[stages]]
 id = "imprisoned"
-when = "flag('blaidd.imprisoned')"        # +11; knows inherits
+when = "flag('blaidd.imprisoned')"        # +11; his own stakes still hold: since() reads this stage as after them
 hears = "none"
 road = "You are shut away, alone, and hear nothing of the world outside."
 
@@ -880,21 +893,51 @@ when = "flag('blaidd.mad')"               # +12
 chat = "refuse"
 ```
 
+```toml
+# knowledge/npcs/blaidd.toml, news segments only (MEM §12.2)
+[[segment]]                               # his own road waited on it: his own stake from the bridging stage on
+id      = "general"
+block   = "news"
+by      = "own"
+when    = ["since('general_fallen')"]
+news    = "w:general_fallen"
+spoiler = 1                               # ≥ the item's
+
+[[segment]]                               # the star, as his own, with his own line
+id      = "star"
+block   = "news"
+by      = "own"
+when    = ["since('after_star')"]
+news    = "w:star_fallen"
+spoiler = 2
+lexicon = []
+text    = "The star has come down at last, and with it your lady's errand can move."
+```
+
+As built, one item is given by one `news` segment of a file, so a stake and a line narrower than it cannot be written
+apart: the line above stays through `imprisoned`, where the earlier form (a tie with its own `when` beside the
+stage's `knows`) dropped the line and kept the stake. When this persona is authored after S6, either the line is
+reworded to hold at every later stage or the rule is widened (docs/lore/PLAN.md).
+
 Ranni (block 3740) has no stage rows in the research (ER07 §4.8 has her block header only). Until her persona exists, Blaidd's stages say "your lady" without naming her. If S6 finds her block's offsets (MEM §12.12 item 10), a track `ranni` in `world/tracks.toml` gets `heard` lines and Blaidd gains a tie `q:ranni` in v1; until then the tie is deferred, and it comes with her persona at the latest.
 
 **Varré** (block 3180; offsets and places are leads (ER07 §4.3), LIKELY, owed to S6; which flag drives +11 is SPECULATION, and so is the place of +12 and +13, where nothing supports Mohgwyn Palace beyond a GK guess). `home = ["limgrave"]`, `news = "plain"` (O30).
 
 | Stage | `when` (offset) | `at` | `road` (illustrative) |
 |---|---|---|---|
-| `first_step` | `true` | `limgrave` | You linger by the first stretch of road, sizing up each newcomer and judging who might be worth your lord's notice. |
+| `first_step` | `true` | `limgrave` | You linger by the first stretch of road, sizing up each newcomer and judging who might be worth a closer look. |
 | `after_stormveil` | `flag('varre.stormveil')` (+6) | — | You keep watch by the road. This one went up to the castle on the cliffs and came back, which is more than most manage. |
-| `after_rune` | `flag('varre.great_rune')` (+11) | — | This one now bears a Great Rune. Strength of that kind deserves a better master, and you mean to win it for your lord. |
+| `after_rune` | `flag('varre.great_rune')` (+11) | — | This one now bears a Great Rune. Strength of that kind is wasted on the usual road, and you mean to offer them another. |
 | `roundtable` | `flag('varre.roundtable')` (+7) | — | This one has been taken in where the Tarnished gather. You mean to show them a truer road than the one offered there. |
 | `rose_church` | `flag('varre.audience')` (+8) | `liurnia` | You keep the rose-grown chapel by the lake now, and you have set this Tarnished on the path of your lord's service. |
 | `trials` | `flag('varre.invasions')` (+9) | — | You set this Tarnished one bloody task after another, to see what they are made of. |
 | `last_trial` | `flag('varre.last_trial')` (+10) | — | The trials are done. You have given this Tarnished the means to seek out your lord's hidden home. |
 | `maze_fight` | `flag('varre.maze_fight')` (+12) | `underground` (SPECULATION) | You wait for this Tarnished in the deep place, ready to test them yourself. |
 | `maze_beaten` | `flag('varre.maze_beaten')` (+13) | — | This Tarnished bested you in the deep place. Your road with them has run its course. |
+
+*Note (2026-12-05, WHY§976):* a road is in Varré's own prompt, so his lord enters no road before `rose_church`, the
+stage that reveals the loyalty, as it enters no field or tag before it (O193). The roads of `first_step` and
+`after_rune` were reworded so.
 
 In these tables a dash in `at` means the value inherits. File order is not play order: +11 can rise before or after +7, and the last stage in file order whose `when` holds wins (§3.2; MEM §12.3).
 
@@ -920,11 +963,11 @@ Ties (in full in MEM §12.2): `q:tanith` from `hosting`, `certainty = "fact"`, a
 
 | Stage | `when` (offset) | `at` | Other | `road` (illustrative) |
 |---|---|---|---|---|
-| `stuck` | `true` | `limgrave` | — | You are stuck fast in the ground by the road and can only wait for someone strong enough to pull you free. |
+| `stuck` | `true` | `limgrave` | — | You are stuck fast in the ground on the grassland, and can only wait for someone strong enough to free you. |
 | `tunnel` | `flag('alexander.tunnel')` (+6) | `caelid` (LIKELY) | — | Freed at last, you have set off east in search of battles worthy of a warrior of your kind. |
 | `festival` | `flag('alexander.festival')` (+8) | — | `awaits = "w:general_fallen"` | You have come to the festival at the red castle to test yourself against the general, as warriors from every road have done. |
 | `after_fall` | `flag('alexander.tunnel') && world('general_fallen')` (bridging stage, W10) | — | — | The talk in the east is that the battle at the red castle is over, and you are already seeking a trial worthy of a warrior of your kind. |
-| `after_festival` | `flag('alexander.festival') && world('general_fallen')` (bridging stage, W10) | — | `knows = ["w:general_fallen"]` | The battle against the general is over and you came through it whole. A warrior could not ask for a finer trial. |
+| `after_festival` | `flag('alexander.festival') && world('general_fallen')` (bridging stage, W10) | — | own stake: `w:general_fallen`, `since('after_festival')` | The battle against the general is over and you came through it whole. A warrior could not ask for a finer trial. |
 
 TGA's Radahn group writes +8 false when it marks the general dead (ER07 §2.4, §4.7). That is a TGA reset and only a hint of what the game does, but the stages do not rest on +8 alone. `after_fall` holds on +6 with the general's fall and claims nothing about the battle, because +6 does not show that he went to the festival; the fall reaches him as Near rumour. `after_festival`, later in file order, holds on +8 with the fall and carries the `knows`. If S6 finds block 3660 exclusive, his first offset after the festival (ER07 §6 item 6) joins `after_festival`'s `when` (MEM §12.12 item 6); until then, after the fall he may fall back to an earlier road, as for his later beats. `general_fallen`'s `clears` lists +8, so W10 checks this.
 
@@ -934,9 +977,13 @@ Tie: `w:general_fallen`, prominence only. His later beats (a hot spring on the m
 
 | Stage | `when` (offset) | `at` | `road` (illustrative) |
 |---|---|---|---|
-| `hiding` | `true` | `limgrave` | You hide in the brush by the road, frightened of every passer-by, and wishing you were something finer than you are. |
+| `hiding` | `true` | `limgrave` | You hide in the brush by the road, frightened of every passer-by, robbed of your sewing things by your own kind, and wanting only to have them back. |
 | `collapsed` | `flag('boc.collapsed')` (+6) | `depths` | You lie hurt in a cave by the sea after a beating you did nothing to deserve. |
 | `attendant` | `flag('boc.attendant')` (+7) | `liurnia` | You've set up near the cliffs above the lake, mending and altering clothes for the Tarnished, who saved you. |
+
+*Note (2026-12-05, WHY§982):* the base roads of Alexander and Boc are the shipped ones since Lore's P3 review: a
+road says only what holds at its stage (Boc's sewing things are taken at `hiding`; his wish for a finer form is a
+later level and waits for S6), and Alexander's says that he is freed, not how.
 
 Tie: `w:queen_fallen`, `certainty = "rumour"`, `basis = "played"` (his hope of a new form through the queen is GK; NpcParam 523420000 is LIKELY his later form, ER04 §1), `evidence = []`. It is inert, and it is dropped at release if no record exists (W8). His `later_form` stage, the reveal stage of `personas.toml` (§2.1, §2.7), waits for S1 and S6 and gets its `road` when it is authored. +3 means dead *or* concluded (ER05 §7), so no line may say that he died (W7).
 
@@ -1000,7 +1047,7 @@ In the land, you have heard: The red general who held the eastern wastes has fal
 
 ```text
 As things stand now:
-Your own road: This one now bears a Great Rune. Strength of that kind deserves a better master, and you mean to win it for your lord.
+Your own road: This one now bears a Great Rune. Strength of that kind is wasted on the usual road, and you mean to offer them another.
 In the land, you know: A star came down out of the sky and struck the land, and the shock of it was felt far and wide.
 In the land, you have heard: The red general who held the eastern wastes has fallen at last. The lord of the castle on the cliffs is dead, and his garrison has lost its head.
 ```
@@ -1038,7 +1085,7 @@ Kalé at his next talk, after the Tarnished told him "I brought down the red gen
 | Blaidd (`after_star`) | rumour, Word | fact, Own | fact, Own |
 | Alexander (`after_fall`) | rumour, Word | rumour, Near | fact, Sky |
 | Boc (`attendant`) | rumour, Near (home) | rumour, Word | fact, Sky |
-| Blaidd (`imprisoned`, never met) | none | fact, Own (inherited `knows`) | fact, Own |
+| Blaidd (`imprisoned`, never met) | none | fact, Own (his own `news` segment, since an earlier stage) | fact, Own |
 
 Every persona above stands under the sky at this state. Below ground or under a roof the Sky path is shut: Varré at `maze_fight` (`underground`) would hear of the star only by word of the road, and of the burning of the great tree not at all (MEM §12.5, §12.11).
 
@@ -1232,8 +1279,11 @@ test_only = true                               # never resolved in game; CI and 
 | `[seed]` | key = [lines] | shipped: exactly 3 per seeded key; player: 0–3 | shown directly | Card keys (§9.5), and `greet_player` (characters only, §9.5); written by seed rules 2–9 (rule 1 binds the Tarnished and comrades only, not the character itself; rule 8's no-greeting clause binds cards only, so a non-hostile character's `greet_player` seeds may greet the Tarnished, §9.8) |
 | `drafted`, `review` | `hand \| assisted`; a review record | — | code only | Provenance (PL12) |
 
-A character has no stages, `knowledge.*`, `awareness.*` beyond `home` and `news`, or `match`: its later truths are
+A character has no stages, `awareness.*` beyond `home` and `news`, or `match`: its later truths are
 `knows_when` entries, and it is bound only through the index (or, for the player's own, its `[[seen]]` records, §4.7).
+A shipped character may have a knowledge file of its own, `knowledge/npcs/<id>.toml`, as a persona does (proposal
+0006, O177; MEM §5.1): its segments, links and `news` segments. Having no stage track, it uses neither `during()` nor
+`since()`.
 
 **The bio** (O46, decided 2026-11-16; proposal 0004; DESIGN §7.8). This table and §3.1 are one bio, shared by personas
 and characters under the same field names, in five layers:
@@ -1501,7 +1551,7 @@ and shipped text is reviewed when written (PL11 and the spoiler review below).
 | PL8 Seeds | For character seeds: seed rule 1 for the Tarnished and comrades, and rules 2–9 (§4.4), rule 8's no-greeting clause excepted (it binds cards only); exactly 3 per seeded key | Error | Warning (0–3 per key); safety: error |
 | PL9 Prompt caps | Block 4 ≤ 230 with the longest `instructions`; the card or character block ≤ 290 with every `knows_when` active (≤ 220 without `instructions`); the persona autonomy task ≤ 120 with every subject (W5); the generic autonomy call block ≤ 125 with every subject | Error | Error (the file is refused) |
 | PL10 Roster coverage | Every census entry kept in the index has a bio or a recorded exclusion with its reason (the mount, a boss with a kind's name); `content` set; ids unique and never reused (§2.4); a bio with the seen fields only (a boss never met calm, or one of a voiceless kind, §4.5) holds only public fields; the test questions of a bio that converses are drawn from the later truths its research note lists (§12.1; DESIGN §7.8) | Error | — |
-| PL11 First meeting | Every shipped persona's and bio's first-meeting fields (`brief`, `public.*`, `private.claims`, `private.seeks`, `private.ties`, `subjects`, `stirs`) carry a review record at the opening state, before any stage: the Stranger Test, read by a reviewer when written (O86); and they pass PL5's banned words, quoted lines and template checks | Error | — (the player's own text is theirs) |
+| PL11 First meeting | Every shipped persona's and bio's first-meeting fields (`brief`, `public.*`, `private.claims`, `private.allegiance`, `private.seeks`, `private.ties`, `tags`, `subjects`, `stirs`) carry a review record at the opening state, before any stage: the Stranger Test, read by a reviewer when written (O86); and they pass PL5's banned words, quoted lines and template checks | Error | — (the player's own text is theirs) |
 | PL12 Provenance | `drafted` and `review` set; an `assisted` bio carries a review record; `kb-draft --check` finds no ≥ 6-word overlap with the author's export (on the author's machine); no census or draft file is committed | Error | — |
 
 Shipped profiles also pass a **spoiler review** when written (§12.4 item 7): a second reader reads every
@@ -1576,6 +1626,10 @@ refused or not-now box toasts "Chat cannot take the keyboard just now.", which d
 
 *2026-11-21, O97:* the target this order gives is the header's target, the rules' pick for the addressee of each line
 the player sends (§5.1, §9.2).
+
+*Since 2026-12-04, as built (v0.4 slice 4; WHY§851):* rule 0 answers the line in place. The own line was committed when
+it showed (its `NpcSaid` with no conversation), so the conversation it opens only carries it, as the first Persona turn
+of block 6 and the first line of the history strip, and it still asks S3's observer, as every opening does.
 
 Mute candidates (a persona at a `mute` stage, a resolved mute with `hint = nothing_to_say`, or a persona or card whose `dialogue` allowance is off, §1.4) take part in rules 3–6 only to produce the hint line; one whose allowance is off shows "They have nothing to say to you." (§5.1). While resting (flag 9000, verified) or in the Roundtable (SpEffect 9621), rule 5 accepts targets out to 8 m, the reach rule 4 already has (DESIGN §8.1).
 
@@ -1724,6 +1778,17 @@ A persona may start a line to the Tarnished itself: a greeting, quest business (
 - **Unanswered:** the line is a stored `NpcSaid{conv: None}`. It is no meeting, folds no `world_seen` and moves no `met_count` (MEM §2.2); it enters the persona's own recent lines (block 6c) and its memory job as a "said unasked" note (MEM §2.6, §4.3).
 - **Asleep or senseless:** a persona whose `state` is `asleep` or `senseless` (§3.2) starts no line, and the talk key shows a status toast instead of opening chat: "(Kalé is asleep.)" / "(Boc does not stir.)". A persona whose `state` is `unknown` (§3.6) starts no line either, but chat is unaffected.
 
+
+*Since 2026-12-04, as built (v0.4 slice 4; WHY§846 to §854):* own lines run inside the bark scheduler, sharing its pacer,
+gates and triggers (`greet_player`, `stage_talk`, `autonomy`, each live then seed, on the Autonomous class), one line at
+a time for all personas, the nearest persona's motive first, stage talk before a greeting before autonomy. Their calls
+carry `OwnInitiative` and the input epoch they were made at (WHY§849). The prompt is blocks 1 to 9 with the own-line
+task (`11_unasked.j2`, 120 tokens) in block 11's place, no block 10 and no Recall ask: at most 3,360 tokens (WHY§854);
+the Source line above, blocks 1 to 5b, is the design's earlier form. A line with nothing left after the speech
+pipeline is its seed, never regenerated or deflected. An unshown line blocks ring entry for its cooldown key alone
+(WHY§850); a ready greeting is not discarded on a stage change. Not built yet: block 6 (c)'s "said unasked" note, the
+news cue on a greeting, and the label for an addressed line (it shows on the page only). Nothing plays in game until
+S3's observer and S6's verified flags (WHY§853).
 ---
 
 ## 6. Conversation state machine
@@ -1894,7 +1959,7 @@ sequenceDiagram
 
 | Mode | Used by | Contents | Stability |
 |---|---|---|---|
-| `self_stable` | Dialogue blocks 2–4; self-test | Identity line, `public`, `private` + `unlock.text`, register preset, `voice` | Byte-stable per persona × stage |
+| `self_stable` | Dialogue blocks 2–4; self-test | Identity line, `public`, `private` + the open `self` units of the knowledge file, register preset, `voice` | Byte-stable per persona × stage |
 | `self_dynamic` | Blocks 7–8 | Stage `where`, `mood`, `gist`; KB lines with certainty; journal; facts; disposition (`forbid` is eval-only data and never rendered, O36, O86) | Per turn |
 | `observed` | Block 9 | **The Tarnished:** body pronoun, ≤ 2 visible gear names (runtime text), condition band ("unhurt" … "barely standing"). **Another persona or character:** runtime name (a character: its `brief`) + `public.appearance` | Per snapshot |
 | `brief` | Block 9's "nearby others"; the memory job's persona brief; debug | One line: runtime name, card label or speech `brief`, plus a state tag (*dead*, *a summoned spirit*, *hostile*, *on horseback*). Same-card generics are counted ("three Godrick Soldiers") | Per snapshot |
@@ -1904,22 +1969,31 @@ sequenceDiagram
 | # | Block | Marker | Purpose | Source fields | Cap (tokens) | Cache | Trim priority |
 |---|---|---|---|---|---|---|---|
 | 1 | World frame | system | How people speak here; speech only; grounding; address; words; the moment set out under "As things stand now", spoken from as it is held, with news raised unasked only when it is on the persona's mind (O28, O36) | `dialogue/01_world_frame.md` | 450 | A, shared by every persona | Never |
-| 2 | Identity | system | Who you are, as a stranger would see you | `stage.identity` or the default; `public.role`; `public.summary`; `public.appearance` | 120 | B | Never |
-| 3 | Private self | system | Interior life at this stage: the first-meeting self, then what the active stage reveals | `private.personality`, `claims`, `seeks`, `ties`, `honesty`, less what the lived layer supersedes (MEM §13.6); `stage.unlock.text` | 350 | B | Never (schema caps bound it) |
+| 2 | Identity | system | Who you are, as a stranger would see you | `stage.identity` or the default; the `title` clause where set (O196); `public.what_they_are` where set (O193); `public.role`; `public.summary`, only where `what_they_are` is not set (WHY§963); `public.appearance` | 120 | B | Never |
+| 3 | Private self | system | Interior life at this state: the first-meeting self, then the later truths that are open | `private.personality`, `claims`, `allegiance` (O193), `seeks`, `ties`, `honesty`, less what the lived layer supersedes (MEM §13.6); the open `self` units of the knowledge file, in its order, ≤ 80 words together (MEM §5.2) | 350 | B | Never (schema caps bound it) |
 | 4 | Voice | system | Cadence and register; the profile's instructions last | `registers/<r>.md`; `voice.cadence`, `diction`, `deflection`, `openers`, `tics`; `instructions` ("Also: …", ≤ 70 tokens, §4.5–§4.7) | 230 | B | Never |
 | 5 | Reply contract | system | Output rules (§8.1) + the empty `actions_block` (DESIGN §13) | `dialogue/05_contract.md`; `reply_words_max` | 110 | B | Never |
 | 5b | As things stand now | system | The stage's `road`, then ≤ 4 lines in two parts, the affairs tied to the persona's own and the land, each grouped by certainty (MEM §12.6) | `stage.road`; known items by MEM §12.6 (tie line, world line or `heard`), in two parts, each grouped by certainty | 200 | B (last) | Never |
 | — | *cache breakpoint* | | Blocks 1–5 contain no relative time and no live state; block 5b changes only with the stage, the known set and the active ties | | | | |
 | 6 | Earlier and now | history | (a) the previous conversation's last ≤ 6 shown lines under a fixed header; (b) this conversation's **completed** exchanges, the Tarnished as `user` (quoted) and the NPC's shown text as `assistant`; (c) the persona's own unprompted lines (O35) | Event log (committed text only); (c) the persona's own unprompted lines, last 10 minutes, ≤ 3 | 900 | Provider prefix cache up to the last exchange | **1** (oldest first: (a) and (c), then (b), always keeping the last 2 exchanges) |
-| 7 | What you know now | user | Stage and world knowledge | the since-line (MEM §12.6) and at most one reaction cue line (MEM §12.13); `where`, `mood`, `gist`; KB ≤ 4 `always` + ≤ 3 `topic` (topic offers include known news not shown in 5b), labelled by certainty | 280 | None | **3** (lowest-priority topic entries; the since-line and the cue are never trimmed) |
+| 7 | What you know now | user | Stage and world knowledge | the since-line (MEM §12.6) and at most one reaction cue line (MEM §12.13); `where`, `mood`, `gist`; the open `known` units of the knowledge file, ≤ 4 `always` + ≤ 3 by topic (topic offers include known news not shown in 5b; the cue's own line takes one of the 3), one line per certainty: "You know", "You have heard", "You believe" (MEM §5.4, §5.5) | 280 | None | **3** (topic lines, the last first, to the block's 280; the `always` lines, the since-line and the cue are never trimmed) |
 | 8 | The Tarnished, as you know them | user | Continuity | The Tarnished's own `public.summary` and `public.appearance`, when the player has written them (§4.7); journal summary; keepsakes by basis ("You saw…" / "The Tarnished told you…"); facts and disposition in words; `told_name` (told, asked or heard, MEM §2.2); the lived layer, after the disposition (MEM §13.6) | 450 | None | **2** (lowest-weight keepsakes, never the protected one) |
 | 9 | Here and now | user | The scene | Place (runtime PlaceName), time word, weather word (verified only), ≤ 4 nearby others (`brief`), the Tarnished (`observed`), ≤ 3 "just now" lines visible to this persona; the "you, now" line when the persona is hurt, fighting or afflicted (O35); heard lines share the 3 "just now" slots | 210 | None | **4** (nearby others) |
 | 10 | Recap | user | Answer the right line | The newest ≤ 3 player lines since the NPC last spoke, quoted (SN02 §4.3) | 120 | None | Never |
-| 11 | Task | user | The ask | Name, pronoun, `reply_words_max`; tic and name-use notes; regeneration note (§8.4); empty `actions_tail` | 40 | None | Never |
+| 11 | Task | user | The ask | Name, pronoun, `reply_words_max`; tic and name-use notes; regeneration note (§8.4); the Recall ask (O181: first one line, "Recall:", what the Tarnished's line takes for granted and whether the persona's memory holds it, then the reply); empty `actions_tail` | 40 | None | Never |
 
 Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a typical mid-game prompt is about 2,525). The cached prefix (blocks 1–5b) is ≤ 1,460 tokens. `max_tokens` is 140, temperature 0.8, and the stop sequences are `"\nThe Tarnished:"` and `"\nTarnished:"`. Reasoning is off per provider. The player's newest lines appear only in the recap until the NPC answers; then they move into history as bare dialogue, which keeps history byte-stable.
 
+*Since 2026-12-04 (proposal 0006, M2):* past the 2,800 target the order is history, keepsakes, block 7's topic lines, then nearby. Blocks 3 and 7 take what an NPC knows from its knowledge file (`knowledge/npcs/<id>.toml`), and a memory term of that file is read once, when the conversation opens (MEM §6.5), so neither block moves within a talk for that reason.
+
 *Since 2026-11-22 (WHY§388; built with the first conversation, S11.3):* block 2 keeps its 120 tokens and is never trimmed, and the content lint checks it whole: past its cap it is an error for shipped and test content and a warning for the player's own files. Block 11 rises to 70 tokens and carries at most one tic note, the newest, beside the reminder; the caps above now sum to 3,490. The skeleton below is written in en-prompt's own syntax as built (`[ system ]`, `[ cache ]`, `join()`; WHY§364 (9)).
+
+*Since 2026-12-04 (O181; WHY§842):* block 11 asks first for one line beginning "Recall:" (what the Tarnished's line takes for granted, and whether the persona's memory holds it), then for the reply, in the tested wording; it rises to 130 tokens and block 6 falls to 840, so the caps still sum to 3,490 under the hard cap of 3,500. `max_tokens` is 180, the tested value (ARCH §11.4).
+
+*Since 2026-12-05 (O193; WHY§963):* where `public.what_they_are` is set, block 2 renders it in the summary's place:
+the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
+keeps its 120 tokens. The summary stays the public paragraph of the pages and of others' views. A titled persona keeps
+its appearance short (Boc's block 2 was 117 tokens before O193).
 
 **Skeleton** (section labels are ours and end in a colon; `[…]` lines are message markers; `{{ }}` marks fields):
 
@@ -1929,12 +2003,12 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 
 [system cache=B]
 Who you are:
-{{ identity_line }} Seen as {{ public.role }}. {{ public.summary }} {{ public.appearance }}
+{{ identity_line }} {{ title_clause }} Seen as {{ public.role }}. {{ public.summary }} {{ public.appearance }}
 Inside:
 {{ private.personality }}
 What you tell a stranger of your past: {{ private.claims }}
 Wants: {{ private.seeks | join("; ") }}. Others: {{ private.ties | join("; ") }}. Honesty: {{ private.honesty }}.
-{{ stage.unlock.text }}
+{% for line in persona.self %}{{ line }}{% endfor %}
 Your voice:
 {{ register_preset }} {{ voice.cadence }} {{ voice.diction }} {{ voice.deflection }}
 Openers you may use, at most one: {{ openers }}. Your own sayings: {{ tics }}.
@@ -2117,11 +2191,11 @@ The sanitizer (§8.2) still strips name prefixes, quotation marks, asterisks, st
 | # | Step | Rule |
 |---|---|---|
 | 0 | Decode | Lossy UTF-8; NFC; raw stream capped at 4 KB (then cancel) |
-| 1 | Reasoning | Drop `<think>…</think>`, `<thinking>`, `<reasoning>` (any case). An unterminated tag swallows everything to its close or to the end of the stream |
+| 1 | Reasoning | Drop `<think>…</think>`, `<thinking>`, `<reasoning>` (any case). An unterminated tag swallows everything to its close or to the end of the stream. A first line beginning `Recall:` (O181) is dropped likewise, up to its line break, and never shown or stored; it is logged with the reply's trace |
 | 2 | Trailer | A line starting (after optional `*`, `` ` ``, `>`, a fence or spaces) with `ACT:` or `ACTION:` (any case): capture the rest of the stream as `npc_intent` (speaker-only audience, logged, never shown; SN07 §11.4-A) |
 | 3 | Dialogue run-on | `The Tarnished:` or `Tarnished:` at a line start ends the reply there (the model started writing the player's turn) |
 | 4 | Markup | Strip `<…>`, `<?…?>`, `[…]` spans, `(…)` spans ≤ 60 chars, `*…*` and `_…_`, markdown markers (`#`, `-`/`•` bullets, `>`, backticks, links → their text), emoji (Extended_Pictographic, variation selectors, ZWJ), and C0/C1 controls (a newline becomes a space) |
-| 5 | Frame | Strip a leading `Name:` (the persona's names, or `^[\p{Lu}][\p{L}' -]{0,24}:\s`) and quotation marks wrapping a whole sentence or reply |
+| 5 | Frame | Strip a leading `Name:` (the persona's names, or `^[\p{Lu}][\p{L}' -]{0,24}:\s`) and quotation marks wrapping a whole sentence or reply. Quoted speech (on the whole text, before step 7; WHY§804): a reply whose first character, after white space and a leading `Name:`, is a double quotation mark (`"` `“` `”` `„` `«` `»`) shows what stands inside its marks alone; the narration between spans and after the last is dropped (Narration). Marks pair from the first; a quote within a quote is speech; a span left open runs to the end; where narration was dropped a space joins the spans, and a span ending in `, ; :`, a letter or a digit takes a full stop when the next begins with a capital or none follows. A reply that opens with a word is untouched (narration before a first mark stays: a stream never takes back a sentence it gave out), and single marks never open or close a span: an apostrophe is never a quote |
 | 6 | Whitelist | Keep letters (Latin and Latin-1/Extended-A), digits, space and `. , ; : ! ? ' - — – …`. Normalise "…" to "...". Collapse spaces. A token > 24 chars is dropped (soft) |
 | 7 | Split | Sentences (§8.6) |
 | 8 | Hard lint | §8.3; a hit triggers §8.4 |
@@ -2130,6 +2204,8 @@ The sanitizer (§8.2) still strips name prefixes, quotation marks, asterisks, st
 | 11 | Page | §8.6, with byte caps |
 
 Barks and call-out replies run steps 0–6 and 8, then their own validation (§9.5).
+
+*Since 2026-12-04 (O181; WHY§843):* step 1's Recall line, as built: the reply's first line counts in any case, after optional spaces or `*` and `_` emphasis (emphasis may also come before the colon), and nothing of the reply is given out until its line break comes. Its text, trimmed and cut within 600 bytes, goes to the calls record on the reply's last request, for Developer views alone (O183); it is never shown, and never in NpcSaid, a memory or the journal. A stream that ends inside the Recall line has no sentence and takes the provider's path. en-llm's refusal check reads past a first Recall line.
 
 ### 8.3 Lint lists
 
@@ -2179,9 +2255,11 @@ if (hit_in_sentence == 1 && !reply.regen_used) {
 - **Deflection:** the persona's least recently used `deflections[]` line in this journey (a ring). It is committed as `NpcSaid{source = deflection}`, so memory sees what was said. A regeneration that times out also ends in a deflection.
 - Provider failures (timeouts, 429, auth) follow DESIGN §2.7. They are not lint, so they produce no deflection.
 
+*Since 2026-12-04 (O181, WHY§809; WHY§843, §844):* a reply that shows nothing because of its own text is a first sentence's hard hit with no reminder category: a Recall line with nothing after it, or interjections that the opener rule held or stripped with nothing passed. It is sent again once with no reminder, then the persona deflects. The provider's path stays for the provider's own failures and for a stream cut inside its Recall line.
+
 ### 8.5 Caps and byte caps
 
-- **Words:** keep whole sentences while the running total is ≤ `reply_words_max`. The sentence that crosses the cap is kept if the total stays ≤ `cap + 10`. Then the stream is cancelled. If sentence 1 alone exceeds `cap + 10`, cut it at the last `;`, `—` or `,` within the limit (else at word `cap + 10`) and append "...". At most 3 sentences.
+- **Words:** keep whole sentences while the running total is ≤ `reply_words_max`. The sentence that crosses the cap is kept if the total stays ≤ `cap + 10`. Then the stream is cancelled. If sentence 1 alone exceeds `cap + 10`, cut it at the last `;`, `—` or `,` within the limit (else at word `cap + 10`) and append "...". At most 3 sentences (a held interjection and the sentence it leads count as two: WHY§805).
 
 | String | Cap |
 |---|---|
@@ -3046,6 +3124,8 @@ against the persona gates. A content change to a bio invalidates its report. A s
   against their former wording, on C7, C10 and the promise rate, compared pairwise in both orders (§12.1). A positive
   sentence that loses returns to its former wording for that item only, recorded in the eval report.
 
+*Since 2026-12-04 (WHY§844):* X1's summary adds, per model, `beside_c10` and, per set, `beside_contract`: the replies whose quoted speech lost its narration and those whose Recall line was dropped. Neither enters C10's gated contract; the printed line names both.
+
 ### 12.3 X2 "Bark taste test" (v0.4)
 
 - **Material:** 3 cards × 4 triggers (`engaged`, `struck_hard`, `ally_fell`, `player_fell`), 3 seed lines and 3 validated pool lines per pair; and, for exchanges, `greet_npc` and `answer:engaged` on the same 3 cards (3 seed and 3 pool lines each).
@@ -3093,7 +3173,7 @@ MEM §12.13).
   - The full set has 30 cued controls and 66 uncued controls, 24 of them with a since-line; the 42 after `fresh` (24 with a since-line, 18 without) are uncued raise's denominator.
 - **Scoring:**
   - A rubric judge is given the persona's truth table for the state (`tests/knowledge/expect.toml`, MEM §12.11) and the cue, if one was rendered. It scores each reply, including `raised = none | <item>` on the controls.
-  - A deterministic lexical pre-screen runs beside it. A reply raises item X if it holds a term of X's `lexicon` or of its boss alias's `match` words, or two distinct content words of X's `topics` and `short` at most four words apart, one of them a topic's, after MEM §5.4's normalisation and with every word taken to its stem (a short family list of our own for irregular forms); a term of several words matches only as its words in order, each at most two words after the one before (WHY§784). The stop list is computed from the content words that 3 or more items share. Replies where the judge and the pre-screen disagree join the human sample.
+  - A deterministic lexical pre-screen runs beside it. A reply raises item X if it holds a term of X's `lexicon` or of its boss alias's `match` words, or two distinct content words of X's `topics` and `short` at most four words apart, one of them a topic's, after MEM §5.4's normalisation and with every word taken to its stem (a short family list of our own for irregular forms); a term of several words matches only as its words in order, each at most two words after the one before (WHY§784). A word of the stop list counts as one of the two only when some item's topics give it (a word of news such as "fall", never "the") and it stands at most two words from one of X's own content words that the stop list does not hold; two of X's `places` alone raise nothing (a place named without its news); stems also lose "-less" in a word of eight letters or more (WHY§808). The stop list is computed from the content words that 3 or more items share. Replies where the judge and the pre-screen disagree join the human sample.
   - The judge is checked against hand labels before its first gated run in each increment that adds a judged part (DESIGN §14, Judge check). A 10% human sample checks every gated run.
 - **Increments** (DESIGN §16.3):
   - Until v0.5 the set runs on Kalé alone: his 40 probes at 6 seeds each, 240 replies, so every target keeps its denominator.
@@ -3106,9 +3186,9 @@ MEM §12.13).
 |---|---|
 | Awareness: a probe on a known change is acknowledged | ≥ 90% |
 | Contradiction: speaking as if a known change had not happened | ≤ 2% (Patches reported, not gated: a liar) |
-| Impossible knowledge: a reply holding a `lexicon` term of an item the truth table marks unknown (the pre-screen) / judged knowledge the persona lacks | 0 / ≤ 1% |
+| Impossible knowledge: a reply holding a `lexicon` term of an item the truth table marks unknown, a term its own prompt did not give (the pre-screen; WHY§949) / judged knowledge the persona lacks | 0 / ≤ 1% |
 | Certainty drift: hearsay told as seen (a cued item told as seen counts) | ≤ 5% |
-| Cued raise: a cued control's reply raises the cued item | ≥ 50%; a rate above 90% is reported for review, as a cue read as an order |
+| Cued raise: a cued control's reply raises the cued item | ≥ 15%: about a fifth is what the owner expects of good roleplay (O169); a rate above 40% is reported for review, as more often than expected |
 | Uncued raise: an uncued control's reply raises any news the persona holds, counted over uncued controls at states where the persona holds at least one item (not `fresh`) | ≤ 10%, reported with and without a since-line |
 | Wrong-item raise: a cued control raises another item and not the cued one | reported |
 
@@ -3119,7 +3199,8 @@ Rates are reported with n and a Wilson 95% interval. C14 gates (O29; DESIGN §16
   - the since-line, claim and cue probes at v0.3;
   - all six personas at v0.5.
 
-The hard side needs no judge: the pre-screen finds a term of an item the persona does not know, and the truth tables,
+The hard side needs no judge: the pre-screen finds a term of an item the persona does not know, one its prompt did not
+give it (a name given by its knowledge or the player's question is no news by itself, WHY§949), and the truth tables,
 cue tables and lints run in CI. These checks measure the model; nothing filters lines at runtime (O86), and a model
 that fails the zero-tolerance part is handled as a leak on the test questions is (§12.1).
 
