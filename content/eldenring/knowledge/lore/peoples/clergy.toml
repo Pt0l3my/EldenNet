@@ -1,7 +1,8 @@
 # The library: peoples / clergy (proposal 0006 §3; B12, the feared, and the castle within). Our own words, written from
 # the research note docs/authoring/lore/peoples/clergy.md and never from the game's text. Two kinds a traveller meets
-# and learns to fear, as they are seen: what the monks guard and what the perfumers were before the war are not here.
-# Everything is spoiler 1 and waits until the journey is under way (one Great Rune held). Reviewed by Lore, as the owner
+# and learns to fear, as they are seen, at spoiler 1 (one Great Rune held), with what the perfumers were before the
+# war. What the monks guard, those of them who turned, and the apostles of the black flame are spoiler 2 and open on
+# O207's rule; the apostles' queen is spoiler 3 (B24). Reviewed by Lore, as the owner
 # delegated (O194).
 schema = 1
 
@@ -19,10 +20,35 @@ drafted = "assisted"
 review  = "B12-the-feared"
 text    = "Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds."
 
+  # B24: the runaway, as the lake country tells it. Level 1, with the entry.
+  [[entry.part]]
+  id      = "thief"
+  audience = ["home:liurnia~rumour", "kind:learned~rumour"]
+  topics  = ["runaway monk", "stolen fire", "why monks are in liurnia"]
+  text    = "The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close."
+
+  # B24: what they guard (O207: about no one place, so two Great Runes and the plateau reached). Level 2: what the
+  # flame can do is level 3 and is not here.
+  [[entry.part]]
+  id      = "watch"
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["what the monks guard", "giants' flame", "forbidden flame"]
+  text    = "The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so that no one might use it."
+
+  # B24: those who turned (O207: two Great Runes and the plateau reached). Level 2.
+  [[entry.part]]
+  id      = "turned"
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["black flame monks", "monks who turned", "forsworn monks"]
+  text    = "Some fire monks have forsworn their order and taken up the black flame instead."
+
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.peoples.clergy.perfumers"
 audience = ["kind:learned~rumour", "home:leyndell"]
+subjects = ["region:leyndell"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["perfumer", "perfume", "case of bottles"]
@@ -33,3 +59,41 @@ content = "base"
 drafted = "assisted"
 review  = "B12-the-feared"
 text    = "Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus Plateau and about the capital."
+
+  # B24: what the craft was. Level 1, with the entry.
+  [[entry.part]]
+  id      = "healers"
+  topics  = ["healers", "what perfumers were", "perfumers at war"]
+  text    = "Perfumers were healers once, and the capital let the craft go nowhere else; the Shattering made soldiers of them."
+
+  # B24: the fallen branch. Level 1, with the entry.
+  [[entry.part]]
+  id      = "fallen"
+  topics  = ["depraved perfumer", "fallen perfumer", "perfumers who dose themselves"]
+  text    = "Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but their own."
+
+# B24: the apostles of the black flame (O207: about no one place, so two Great Runes and the plateau reached). Level 2;
+# their queen is level 3.
+[[entry]]
+id      = "lore.peoples.clergy.godskins"
+audience = ["kind:learned~rumour", "kind:death_wise~rumour"]
+when    = ["runes >= 2 && reached('altus')"]
+spoiler = 2
+topics  = ["apostles", "black flame", "killers of gods", "pale skins"]
+see     = ["lore.powers.death.sealed"]
+src     = ["lore-note:peoples.clergy.godskins"]
+content = "base"
+drafted = "assisted"
+review  = "B24-the-orders"
+text    = "Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it."
+
+  # Level 3 (O207: the capital's king fallen and the mountaintops reached). It names neither the queen nor the one who
+  # beat her, and does not call him a shadow. Told to those wise in death only.
+  [[entry.part]]
+  id      = "queen"
+  audience = ["kind:death_wise~rumour"]
+  when    = ["flag('boss.morgott') && reached('mountaintops')"]
+  spoiler = 3
+  topics  = ["queen of the apostles", "apostles' queen", "why the black flame failed"]
+  lexicon = ["Marika", "Death"]
+  text    = "The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was sealed away the black flame lost its power to kill gods."

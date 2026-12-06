@@ -7,6 +7,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.places.gelmir.mountain"
+subjects = ["boss:rykard", "w:manor_lord_fallen"]
 when    = ["runes >= 1", "region('gelmir')"]
 spoiler = 1
 topics  = ["gelmir", "burnt mountain", "volcano"]
@@ -17,6 +18,16 @@ content = "base"
 drafted = "assisted"
 review  = "B11-the-lands-further-on"
 text    = "Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war."
+
+  # B19: whose war it was, once the journey is well on. Level 2.
+  [[entry.part]]
+  id      = "war"
+  audience = ["home:gelmir", "home:volcano_manor", "home:altus~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('gelmir')"]
+  spoiler = 2
+  topics  = ["war on the mountain", "whose war", "war on the manor"]
+  lexicon = ["Volcano", "Manor"]
+  text    = "In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst fighting of that war."
 
   [[entry.part]]
   id      = "fire"

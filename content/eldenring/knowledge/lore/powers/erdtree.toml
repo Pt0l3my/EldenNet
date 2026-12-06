@@ -6,7 +6,8 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.erdtree.tree"
-audience = ["kind:faithful", "kind:noble", "kind:learned", "heard"]
+audience = ["all"]
+subjects = ["w:erdtree_burned"]
 when    = ["true"]
 spoiler = 0
 topics  = ["erdtree", "golden tree", "great tree"]
@@ -27,3 +28,21 @@ text    = "The Erdtree, the great golden tree, stands over the far capital and c
   id      = "minor"
   topics  = ["minor erdtree", "lesser tree", "small tree"]
   text    = "Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian."
+
+  # B18: from the fall of the capital's king, by the flag as the Fingers' line is: known at the Hold and in the
+  # capital. Told as past, so that it holds when the way is open at the journey's end. Level 2.
+  [[entry.part]]
+  id      = "barred"
+  audience = ["home:roundtable", "home:leyndell~rumour", "kind:guided~rumour"]
+  when    = ["flag('boss.morgott')"]
+  spoiler = 2
+  topics  = ["into the erdtree", "way into the tree", "barred", "enter the tree"]
+  text    = "When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its foot."
+
+  # B18: told once the burning is news, and every country can see it. Level 2.
+  [[entry.part]]
+  id      = "burning"
+  when    = ["world('erdtree_burned')"]
+  spoiler = 2
+  topics  = ["tree burning", "erdtree on fire", "burning tree", "red tree"]
+  text    = "The Erdtree burns: its gold has turned to a smouldering red, and every country can see it."

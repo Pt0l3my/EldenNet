@@ -9,6 +9,7 @@ schema = 1
 [[entry]]
 id      = "lore.peoples.invaders.bloody_fingers"
 audience = ["kind:hunter", "kind:tarnished~rumour"]
+subjects = ["npc:yura"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["bloody finger", "red phantom", "invader"]
@@ -23,3 +24,14 @@ text    = "Bloody fingers are Tarnished who cross into another's path as red pha
   id      = "hunters"
   topics  = ["hunter of bloody fingers", "hunts the invaders"]
   text    = "There are those who hunt the bloody fingers in turn."
+
+  # B21: whom they serve, once the journey is well on (O207: a line about no one place, so the plateau). Level 2: he
+  # has no name here, and where he keeps his court is not here. Hearsay even to hunters: only the one who hunts the
+  # bloody fingers holds it surely, by his own tie.
+  [[entry.part]]
+  id      = "lord"
+  audience = ["kind:hunter~rumour", "kind:tarnished~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["lord of blood", "whom the bloody fingers serve", "dynasty of blood"]
+  text    = "The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood in it."

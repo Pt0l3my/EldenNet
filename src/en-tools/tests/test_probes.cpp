@@ -145,6 +145,34 @@ TEST_CASE("probes: Wilson's 95% interval, against known values") {
   CHECK(wilson(0, 0).hi == 0.0);
 }
 
+TEST_CASE("probes: block 7's budget over a build: mean, largest, over the cap, the trims and the lines kept") {
+  ProbeBuild b;
+  const auto add = [&](const char* id, std::optional<TapRender> r) {
+    X1Item job;
+    job.id = id;
+    b.jobs.push_back(job);
+    ProbeItem item;
+    item.render = r;
+    b.items.push_back(item);
+  };
+  add("a", TapRender{2000, 900, 6, 0});
+  add("b", TapRender{2100, 1001, 10, 0});  // over: lines never trimmed can pass the cap
+  add("c", TapRender{2050, 970, 10, 4});
+  add("d", std::nullopt);                // no render seen: not counted
+  const KnowledgeBudget k = knowledge_budget(b);
+  CHECK(k.prompts == 3);
+  CHECK(k.mean == 957);
+  CHECK(k.max == 1001);
+  CHECK(k.max_job == "b");
+  CHECK(k.over == std::vector<std::string>{"b"});
+  CHECK(k.trimmed == std::vector<std::string>{"c"});
+  CHECK(k.trimmed_lines == 4);
+  CHECK(k.lines_max == 10);
+  CHECK(k.kept_tenths == 73);  // (6 + 10 + 6) / 3
+  CHECK(k.kept_min == 6);
+  CHECK(knowledge_budget(ProbeBuild{}).prompts == 0);
+}
+
 TEST_CASE("probes: CSV written and read back; a stray quote refused by its line") {
   const std::vector<std::string> row = {"plain", "a, comma", "a \"quote\"", "two\nlines", ""};
   const std::string text = csv_row({"a", "b", "c", "d", "e"}) + csv_row(row);

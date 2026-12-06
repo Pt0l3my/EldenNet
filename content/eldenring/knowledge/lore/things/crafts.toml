@@ -6,7 +6,8 @@ schema = 1
 
 [[entry]]
 id      = "lore.things.crafts.smithing"
-audience = ["kind:crafter", "kind:warrior"]
+audience = ["kind:folk", "kind:crafter", "kind:warrior", "kind:tarnished"]
+subjects = ["npc:hewg"]
 when    = ["true"]
 spoiler = 0
 topics  = ["smithing", "forge", "strengthen weapon", "whetstone"]
@@ -30,7 +31,8 @@ text    = "Arms are made stronger with stone cut in the old mine tunnels, worked
 # B14: the arts of battle, as anyone who carries arms meets them. Reviewed by Lore, as the owner delegated (O194).
 [[entry]]
 id      = "lore.things.crafts.battle_arts"
-audience = ["kind:teacher", "kind:warrior", "kind:crafter"]
+audience = ["kind:teacher", "kind:warrior", "kind:crafter", "kind:tarnished", "kind:trader"]
+subjects = ["npc:bernahl"]
 when    = ["true"]
 spoiler = 0
 topics  = ["arts of battle", "battle art", "ash of war", "ashes of war", "skill of arms", "weapon skill"]

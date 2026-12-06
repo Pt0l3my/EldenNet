@@ -31,11 +31,13 @@ text    = "One old road runs north from the coast, through the Stormgate, to Sto
 
   [[entry.part]]
   id      = "dragon"
+  audience = ["home:limgrave~rumour", "home:stormhill~rumour"]
   topics  = ["dragon", "lake"]
   text    = "A dragon is said to hunt over Agheel Lake."
 
 [[entry]]
 id      = "lore.places.limgrave.east_woods"
+subjects = ["npc:blaidd"]
 when    = ["true"]
 spoiler = 0
 topics  = ["woods", "mist", "howl", "howling", "wolf"]
@@ -59,9 +61,26 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   topics  = ["the well", "a well", "old well"]
   text    = "An old well in the Mistwood goes down further than a well should."
 
+  # B18: where the star came down, told once that is news. What the pit leads to is level 2.
+  [[entry.part]]
+  id      = "crater"
+  when    = ["world('star_fallen')"]
+  spoiler = 1
+  topics  = ["crater", "fallen star", "where the star fell", "great pit"]
+  text    = "A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it."
+
+  [[entry.part]]
+  id      = "below"
+  audience = ["home:limgrave~rumour", "kind:learned~rumour"]
+  when    = ["world('star_fallen')"]
+  spoiler = 2
+  topics  = ["under the pit", "city under the earth", "bottom of the pit"]
+  text    = "The pit the fallen star left goes down to a city under the earth that no road reached before."
+
 [[entry]]
 id      = "lore.places.limgrave.castle"
-audience = ["heard"]
+audience = ["home:stormhill", "home:stormveil", "home:limgrave~rumour", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+subjects = ["region:stormveil", "boss:godrick", "w:castle_fallen"]
 when    = ["true"]
 spoiler = 0
 topics  = ["castle", "cliffs", "storm"]
@@ -97,6 +116,7 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
 
 [[entry]]
 id      = "lore.places.limgrave.church"
+subjects = ["npc:kale", "npc:ranni"]
 when    = ["true"]
 spoiler = 0
 topics  = ["church", "ruin", "shelter"]
@@ -157,6 +177,7 @@ text    = "West of the road the land ends in cliffs, with a wet shore below them
 # as the owner delegated (O194).
 [[entry]]
 id      = "lore.places.limgrave.summonwater"
+subjects = ["npc:d"]
 when    = ["true"]
 spoiler = 0
 topics  = ["summonwater", "drowned village", "ruined village", "village of the dead"]

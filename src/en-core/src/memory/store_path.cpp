@@ -8,6 +8,7 @@
 #include "en/augur/audience.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/situation.hpp"  // actor_key
 #include "en/proto/blake3.hpp"
 
 namespace en::core {
@@ -77,20 +78,6 @@ std::vector<std::uint8_t> utf16le(std::string_view s) {
     i += n;
   }
   return out;
-}
-
-std::string actor_key(const augur::ActorRef& a, const Directory& cast) {
-  switch (a.kind) {
-    case augur::ActorRef::Kind::Player:
-      return "player";
-    case augur::ActorRef::Kind::Persona:
-      return a.id < cast.size() ? "persona:" + cast.persona(a.id).id : "mute";
-    case augur::ActorRef::Kind::Card:
-      return "card:" + std::to_string(a.id) + "/" + std::to_string(a.variant);
-    case augur::ActorRef::Kind::Mute:
-      return "mute";
-  }
-  return "mute";
 }
 
 std::string stage_id(const Directory& cast, std::uint32_t persona, std::size_t stage) {
@@ -251,6 +238,9 @@ void StorePath::close() {
   first_frame_.reset();
   forgotten_.clear();
   noted_frame_.reset();
+  reached_.clear();
+  reached_journey_ = 0;
+  unsent_reached_.clear();
   convs_.clear();
   replies_.clear();
   bundles_.clear();
@@ -301,6 +291,30 @@ void StorePath::take_frame() {
     send(db::PutFirstFrame{journey_, noted_frame_->frame, noted_frame_->replace}, false);
   }
   noted_frame_.reset();
+}
+
+void StorePath::note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt) {
+  if (region.empty()) return;
+  if (journey != reached_journey_) {
+    reached_.clear();
+    unsent_reached_.clear();
+    reached_journey_ = journey;
+  }
+  const auto at = std::lower_bound(reached_.begin(), reached_.end(), region);
+  if (at != reached_.end() && *at == region) return;
+  reached_.insert(at, std::string(region));
+  if (mode_ == Mode::Open && journey == journey_) {
+    send(db::PutReached{journey, std::string(region), pt}, false);
+  } else if (mode_ == Mode::Opening || mode_ == Mode::Choice) {
+    unsent_reached_.emplace_back(std::string(region), pt);
+  }
+}
+
+void StorePath::take_reached() {
+  if (reached_journey_ == journey_) {
+    for (auto& [region, pt] : unsent_reached_) send(db::PutReached{journey_, std::move(region), pt}, false);
+  }
+  unsent_reached_.clear();
 }
 
 std::optional<proto::Pt> StorePath::forgot_at(std::string_view persona) const {
@@ -355,6 +369,17 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     first_frame_ = o->first_frame;
     forgotten_.clear();
     for (const proto::ForgotRow& f : o->forgotten) forgotten_[f.persona] = f.at_pt;
+    // O207's latch: the file's, and what was noted while it opened, if of its journey.
+    if (reached_journey_ != journey_) {
+      reached_.clear();
+      unsent_reached_.clear();
+      reached_journey_ = journey_;
+    }
+    for (const std::string& r : o->reached) {
+      const auto at = std::lower_bound(reached_.begin(), reached_.end(), r);
+      if (at == reached_.end() || *at != r) reached_.insert(at, r);
+      std::erase_if(unsent_reached_, [&](const auto& u) { return u.first == r; });  // the file's own stands
+    }
     if (o->restored_backup) {
       e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kBackupRestored)});
     }
@@ -391,6 +416,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     mode_ = Mode::Open;
     lift();
     take_frame();
+    take_reached();
     return e;
   }
   if (const auto j = job_seqs_.find(r.seq); j != job_seqs_.end()) {
@@ -649,6 +675,9 @@ void StorePath::emit(Op& op) {
     bundles_.clear();
     first_frame_.reset();  // speaking up's inputs are the journey's own
     forgotten_.clear();
+    reached_.clear();  // and so is O207's latch
+    unsent_reached_.clear();
+    reached_journey_ = journey_;
   }
   db::Append a;
   for (const auto& [persona, how] : augur::perceivers(ev, augur::VisCtx{ev.journey})) {
@@ -763,6 +792,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
       // it whole: MEM §9.6's T1, which the core-level oracle found at 0).
       if (p["pages"].is_array() && !p["pages"].empty()) p["pages"][0]["end"] = sql_length(c.text);
       if (!c.cue.empty()) p["cue"] = c.cue;
+      if (!c.keys.empty()) p["keys"] = c.keys;  // the turn's subject keys (O202; MEM §2.3)
       if (!c.scope.empty()) p["scope"] = c.scope;  // an own line's spoken key (spoke_pt)
       op.event.payload = p.dump();
     }

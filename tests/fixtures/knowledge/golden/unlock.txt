@@ -1,114 +1,10 @@
 # The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
 # <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
-# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.
-# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# columns. A character's first section is the state at which the fewest units are open, in full; each other
+# state says what differs from that one: + a unit open here and not there, - a unit open there and not here.
+# Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
-
-== test_stake @ after_godrick
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic fact s1 text road#quiet
-    The castle road has gone quiet, and no guard comes down it.
-known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
-    No one of the castle keeps the bridge's watch any longer.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
-    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
-~ self - - s1 text fear
-    You fear the one you wait for died when the castle fell, and you have said so to no one.
-
-== test_stake @ after_mohg
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic fact s1 text road#quiet
-    The castle road has gone quiet, and no guard comes down it.
-known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
-    No one of the castle keeps the bridge's watch any longer.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
-    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s2 text lore.history.test_age.burning
-    Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
-news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
-~ self - - s1 text fear
-    You fear the one you wait for died when the castle fell, and you have said so to no one.
-
-== test_stake @ after_morgott
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic fact s1 text road#quiet
-    The castle road has gone quiet, and no guard comes down it.
-known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
-    No one of the castle keeps the bridge's watch any longer.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
-    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s2 text lore.history.test_age.burning
-    Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
-news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
-~ self - - s1 text fear
-    You fear the one you wait for died when the castle fell, and you have said so to no one.
-
-== test_stake @ after_radahn
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic fact s1 text road#quiet
-    The castle road has gone quiet, and no guard comes down it.
-known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
-    No one of the castle keeps the bridge's watch any longer.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
-    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
-~ self - - s1 text fear
-    You fear the one you wait for died when the castle fell, and you have said so to no one.
-
-== test_stake @ after_rykard
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic fact s1 text road#quiet
-    The castle road has gone quiet, and no guard comes down it.
-known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
-    No one of the castle keeps the bridge's watch any longer.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
-    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
-~ self - - s1 text fear
-    You fear the one you wait for died when the castle fell, and you have said so to no one.
-
-== test_stake @ ashen
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic fact s1 text road#quiet
-    The castle road has gone quiet, and no guard comes down it.
-known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
-    No one of the castle keeps the bridge's watch any longer.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
-    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s2 text lore.history.test_age.burning
-    Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
-news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
-~ self - - s1 text fear
-    You fear the one you wait for died when the castle fell, and you have said so to no one.
-
-== test_stake @ erdtree_burned
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic fact s1 text road#quiet
-    The castle road has gone quiet, and no guard comes down it.
-known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
-    No one of the castle keeps the bridge's watch any longer.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
-    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s2 text lore.history.test_age.burning
-    Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
-news - fact s1 text castle
-    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
-~ self - - s1 text fear
-    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_stake @ fresh
 known topic fact s0 text road
@@ -118,216 +14,151 @@ known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
 self - - s0 text hope
     You still hope for word of the one who went up to the castle.
 
-== test_stake @ lake_no_rune
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
-    Men of the castle keep the watch on the bridge.
-self - - s0 text hope
-    You still hope for word of the one who went up to the castle.
-
-== test_stake @ two_runes
-known topic fact s0 text road
-    The castle road climbs from the crossroads to the gate, and few come back down it.
-known topic fact s1 text road#quiet
+== test_stake @ after_godrick
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
     The castle road has gone quiet, and no guard comes down it.
-known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
     No one of the castle keeps the bridge's watch any longer.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-news - fact s1 text castle
++ news - fact s1 text castle
     The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
-~ self - - s1 text fear
++ ~ self - - s1 text fear
     You fear the one you wait for died when the castle fell, and you have said so to no one.
 
-== test_tollwarden @ after_godrick
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known always fact s1 text post#slack
-    Since word of a great fall came down the road, fewer carts pay the toll.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic belief s1 text watch_view
-    The castle's men will be back on the bridge before the season turns.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
+== test_stake @ after_mohg
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-self - - s1 text keeper#doubt
-    With the castle masterless, you no longer know whom the toll is for.
-news - rumour s1 text stranger_road
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
-
-== test_tollwarden @ after_mohg
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known always fact s1 text post#slack
-    Since word of a great fall came down the road, fewer carts pay the toll.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
-    Masons from the lake country have begun to mend the bridge's far arch.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic belief s1 text watch_view
-    The castle's men will be back on the bridge before the season turns.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
-    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s2 text lore.history.test_age.burning
++ known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-self - - s1 text keeper#doubt
-    With the castle masterless, you no longer know whom the toll is for.
-news - fact s1 text star
-    A star came down beyond the hills, and no cart crossed the bridge that day.
-news - rumour s1 text stranger_road
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
-== test_tollwarden @ after_morgott
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known always fact s1 text post#slack
-    Since word of a great fall came down the road, fewer carts pay the toll.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
-    Masons from the lake country have begun to mend the bridge's far arch.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic belief s1 text watch_view
-    The castle's men will be back on the bridge before the season turns.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
+== test_stake @ after_morgott
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s2 text lore.history.test_age.burning
++ known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-self - - s1 text keeper#doubt
-    With the castle masterless, you no longer know whom the toll is for.
-news - fact s1 text star
-    A star came down beyond the hills, and no cart crossed the bridge that day.
-news - rumour s1 text stranger_road
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
-== test_tollwarden @ after_radahn
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known always fact s1 text post#slack
-    Since word of a great fall came down the road, fewer carts pay the toll.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic belief s1 text watch_view
-    The castle's men will be back on the bridge before the season turns.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
+== test_stake @ after_radahn
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-self - - s1 text keeper#doubt
-    With the castle masterless, you no longer know whom the toll is for.
-news - fact s1 text star
-    A star came down beyond the hills, and no cart crossed the bridge that day.
-news - rumour s1 text stranger_road
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
-== test_tollwarden @ after_rykard
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known always fact s1 text post#slack
-    Since word of a great fall came down the road, fewer carts pay the toll.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
-    Masons from the lake country have begun to mend the bridge's far arch.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic belief s1 text watch_view
-    The castle's men will be back on the bridge before the season turns.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
+== test_stake @ after_rykard
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-self - - s1 text keeper#doubt
-    With the castle masterless, you no longer know whom the toll is for.
-news - rumour s1 text stranger_road
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
-== test_tollwarden @ ashen
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known always fact s1 text post#slack
-    Since word of a great fall came down the road, fewer carts pay the toll.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
-    Masons from the lake country have begun to mend the bridge's far arch.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic belief s1 text watch_view
-    The castle's men will be back on the bridge before the season turns.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
+== test_stake @ ashen
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s2 text lore.history.test_age.burning
++ known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-self - - s1 text keeper#doubt
-    With the castle masterless, you no longer know whom the toll is for.
-news - fact s1 text star
-    A star came down beyond the hills, and no cart crossed the bridge that day.
-news - rumour s1 text stranger_road
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
-== test_tollwarden @ erdtree_burned
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known always fact s1 text post#slack
-    Since word of a great fall came down the road, fewer carts pay the toll.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
-    Masons from the lake country have begun to mend the bridge's far arch.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic belief s1 text watch_view
-    The castle's men will be back on the bridge before the season turns.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
+== test_stake @ capital_reached
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s2 text lore.history.test_age.burning
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
+
+== test_stake @ erdtree_burned
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ known topic rumour s2 text lore.history.test_age.burning
     Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-self - - s1 text keeper#doubt
-    With the castle masterless, you no longer know whom the toll is for.
-news - fact s1 text star
-    A star came down beyond the hills, and no cart crossed the bridge that day.
-news - rumour s1 text stranger_road
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
+
+== test_stake @ lake_no_rune
+= as @ fresh
+
+== test_stake @ two_runes
+= as @ fresh
+- known topic rumour s0 v0 lore.things.test_bridge.toll_bridge#watch
+- self - - s0 text hope
++ known topic fact s1 text road#quiet
+    The castle road has gone quiet, and no guard comes down it.
++ known topic rumour s1 v1 lore.things.test_bridge.toll_bridge#watch
+    No one of the castle keeps the bridge's watch any longer.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ news - fact s1 text castle
+    The castle on the cliffs is masterless: the one who ruled it is dead, and its garrison has lost its head.
++ ~ self - - s1 text fear
+    You fear the one you wait for died when the castle fell, and you have said so to no one.
 
 == test_tollwarden @ fresh
 known always fact s0 text post
@@ -345,43 +176,154 @@ self - - s0 text keeper
 ~ known topic fact s0 text back_way
     A footbridge below the mill crosses the gully, and no one asks a toll there.
 
+== test_tollwarden @ after_godrick
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
++ news - rumour s1 text stranger_road
+
+== test_tollwarden @ after_mohg
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
+    Masons from the lake country have begun to mend the bridge's far arch.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ known topic rumour s2 text lore.history.test_age.burning
+    Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
++ news - fact s1 text star
+    A star came down beyond the hills, and no cart crossed the bridge that day.
++ news - rumour s1 text stranger_road
+
+== test_tollwarden @ after_morgott
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
+    Masons from the lake country have begun to mend the bridge's far arch.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ known topic rumour s2 text lore.history.test_age.burning
+    Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
++ news - fact s1 text star
+    A star came down beyond the hills, and no cart crossed the bridge that day.
++ news - rumour s1 text stranger_road
+
+== test_tollwarden @ after_radahn
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
++ news - fact s1 text star
+    A star came down beyond the hills, and no cart crossed the bridge that day.
++ news - rumour s1 text stranger_road
+
+== test_tollwarden @ after_rykard
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
+    Masons from the lake country have begun to mend the bridge's far arch.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
++ news - rumour s1 text stranger_road
+
+== test_tollwarden @ ashen
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
+    Masons from the lake country have begun to mend the bridge's far arch.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ known topic rumour s2 text lore.history.test_age.burning
+    Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
++ news - fact s1 text star
+    A star came down beyond the hills, and no cart crossed the bridge that day.
++ news - rumour s1 text stranger_road
+
+== test_tollwarden @ capital_reached
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
+    Masons from the lake country have begun to mend the bridge's far arch.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
++ news - rumour s1 text stranger_road
+
+== test_tollwarden @ erdtree_burned
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
+    Since word of a great fall came down the road, fewer carts pay the toll.
++ known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
+    Masons from the lake country have begun to mend the bridge's far arch.
++ known topic belief s1 text watch_view
+    The castle's men will be back on the bridge before the season turns.
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
+    Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
++ known topic rumour s2 text lore.history.test_age.burning
+    Smoke stands over the far hills by day, and carters on the bridge speak of a fire that will not go out.
++ self - - s1 text keeper#doubt
+    With the castle masterless, you no longer know whom the toll is for.
++ news - fact s1 text star
+    A star came down beyond the hills, and no cart crossed the bridge that day.
++ news - rumour s1 text stranger_road
+
 == test_tollwarden @ lake_no_rune
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
-    Men of the castle keep the watch on the bridge.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
+= as @ fresh
 
 == test_tollwarden @ two_runes
-known always fact s0 text post
-    The toll at the bridge is two coins for a traveller and four for a cart.
-known always fact s1 text post#slack
+= as @ fresh
+- known topic fact s0 v0 lore.things.test_bridge.toll_bridge#watch
++ known always fact s1 text post#slack
     Since word of a great fall came down the road, fewer carts pay the toll.
-known topic fact s0 text lore.things.test_bridge.toll_bridge
-    A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.
-known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
++ known topic rumour s1 v0 lore.things.test_bridge.toll_bridge#repairs
     Masons from the lake country have begun to mend the bridge's far arch.
-known topic fact s0 text lore.peoples.tollfolk.wardens#trade
-    The wardens of the bridge take their toll in coin, and keep a tally of every cart on a knotted cord.
-known topic belief s1 text watch_view
++ known topic belief s1 text watch_view
     The castle's men will be back on the bridge before the season turns.
-known topic rumour s1 text lore.things.test_bridge.gully_ford
++ known topic rumour s1 text lore.things.test_bridge.gully_ford
     Below the bridge a ford has opened where the gully's bank fell in, and carts cross there for nothing.
-known topic rumour s0 text lore.figures.strangers.waiting_stranger
-    A stranger has waited by the castle road since the last rains, and asks every traveller the same question.
-self - - s0 text keeper
-    You have kept the toll at the bridge since before its gate was mended.
-self - - s1 text keeper#doubt
++ self - - s1 text keeper#doubt
     With the castle masterless, you no longer know whom the toll is for.
-news - rumour s1 text stranger_road
-~ known topic fact s0 text back_way
-    A footbridge below the mill crosses the gully, and no one asks a toll there.
++ news - rumour s1 text stranger_road

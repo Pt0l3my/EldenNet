@@ -30,6 +30,7 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
 
   [[entry.part]]
   id      = "castle"
+  subjects = ["npc:edgar", "npc:irina"]
   topics  = ["castle morne", "morne", "southern castle"]
   text    = "Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends."
 

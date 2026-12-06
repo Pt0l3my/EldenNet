@@ -51,7 +51,8 @@ deflection = "Cuts the question off in a few words."
 openers = ["Hm", "So"]
 tics = [ { text = "Words are cheap", max_per_conversation = 1 } ]
 
-# What she knows beyond this file goes in knowledge/npcs/nepheli_loux.toml (proposal 0006), written by the Lore session.
+# The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
+# knowledge/npcs/nepheli_loux.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["You. Tarnished.", "Keep your blade ready.", "So you made it this far."]
@@ -60,6 +61,10 @@ beckon = ["You. A word.", "Over here.", "Tarnished. Listen."]
 [awareness]                         # MEM §12.2
 home = ["stormveil"]
 news = "close"                      # O30: code only, never rendered
+
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+been   = ["stormhill", "roundtable"]
+kinds  = ["folk", "warrior", "tarnished", "guided", "soldier"]
 
 [[stages]]
 id = "in_the_castle"

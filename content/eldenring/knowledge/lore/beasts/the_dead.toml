@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.the_dead.risen"
-audience = ["kind:death_wise", "kind:spirit_wise"]
+audience = ["kind:death_wise", "kind:spirit_wise", "kind:warrior", "kind:traveller", "kind:trader", "kind:faithful~rumour", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["skeleton", "walking dead", "undead"]
@@ -25,7 +25,18 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
   # Names them as the faith does, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "live_in_death"
+  audience = ["kind:death_wise", "kind:learned~rumour"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["live in death", "deathless", "risen dead"]
   text    = "The risen dead and those who tend them are called those who live in death, and the faith hunts them."
+
+  # B20: the boatmen, as those who hunt the dead know them and travellers have seen. Waits until the journey is under way.
+  [[entry.part]]
+  id      = "boatmen"
+  audience = ["kind:death_wise", "kind:traveller~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["boatman", "boatmen of bone", "skeleton in a boat"]
+  lexicon = ["Deathroot"]
+  text    = "Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry Deathroot."

@@ -7,7 +7,8 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.liurnia.lake_country"
-audience = ["heard"]
+audience = ["home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+subjects = ["region:raya_lucaria"]
 when    = ["true"]
 spoiler = 0
 topics  = ["liurnia", "lake country", "beyond the castle"]
@@ -26,6 +27,7 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
 
   [[entry.part]]
   id      = "road"
+  audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["road north", "into liurnia", "through the castle"]
   text    = "The only road into Liurnia runs through Stormveil Castle."
 
@@ -33,6 +35,7 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   # someone it has met before (a memory criterion, proposal 0008), as Kalé's does.
   [[entry.part]]
   id      = "cliff_path"
+  audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["cliff path", "pass the castle", "around the castle", "another way"]
   text    = "A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by."
 
@@ -54,6 +57,7 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
 
 [[entry]]
 id      = "lore.places.liurnia.lift"
+audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]
 when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["grand lift", "great lift", "dectus", "medallion"]
@@ -156,8 +160,18 @@ drafted = "assisted"
 review  = "B16-the-lake-country-from-within"
 text    = "The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake."
 
+  # B18: what befell it, told once the journey is well on. Level 2: who did it, and why, are level 3 and are not here.
+  [[entry.part]]
+  id      = "fate"
+  audience = ["home:liurnia~rumour", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('liurnia')"]
+  spoiler = 2
+  topics  = ["village put to the sword", "slaughter", "what happened to the village"]
+  text    = "The Village of the Albinaurics has been put to the sword, and almost none of its people are left."
+
 [[entry]]
 id      = "lore.places.liurnia.jarburg"
+audience = ["home:liurnia~rumour"]    # a hidden village: hearsay even to its own country (sheet P7)
 when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["jarburg", "village of jars", "jar village"]
@@ -191,5 +205,20 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 
   [[entry.part]]
   id      = "key_where"
+  audience = ["home:liurnia~rumour", "home:raya_lucaria~rumour"]    # "is said to lie": hearsay to those who live there
   topics  = ["where a key lies", "islet", "sleeping dragon"]
   text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."
+
+# B18: the towers behind the manor, as the map names them: where three of the eight first met at level 2 stand.
+[[entry]]
+id      = "lore.places.liurnia.three_sisters"
+when    = ["runes >= 1", "region('liurnia')"]
+spoiler = 1
+topics  = ["three sisters", "three towers", "towers behind the manor"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:places.liurnia.three_sisters"]
+lexicon = ["Three", "Sisters", "Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B18-the-middle-of-the-journey"
+text    = "The Three Sisters are three towers on a high shelf of land behind Caria Manor."

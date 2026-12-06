@@ -105,6 +105,20 @@ struct Options {
   // `allies`, `far_a` and `far_b` (fakegame.hpp).
   bool talk_lines = false, far_lists = false;
   std::uint32_t talk_mute = 0;
+  // The voice (the twenty-eighth round), with wide_leads, talk_spans, talk_lines and summon_span. talk_who: which
+  // NPC each talk is with, in order (0 the third near character, 1 the fourth). talk_mutes: the talks (from 1) held
+  // with the subtitles off. voice: a talk has 0x800 set in the open kinds from its start to its end; a line is
+  // spoken up to half a second before the talk's end, with two seconds of nothing between its two lines; in a
+  // talk with the subtitles off the line's bit (0x200) is not set and the line's text is not at its place; the
+  // byte at 0x94 of the desk reads nothing before the first subtitle, 3 while one is shown and 1 after; bit 2 of
+  // the desk's number at 0x98 stands while a line is spoken, subtitles or not, and the words spoken lie behind a
+  // second pointer of the pane (0x28) then; the second line of the fourth near character is longer than 128
+  // characters; the player's number at 0x7A0 reads the lower half of the handle of who is spoken to. And the roster's `allies` is the list of the summoned as the game was seen to
+  // keep it: a character at its start at all times, the sixth and the eighth near characters in the two slots
+  // after it over summon_span (both of type 19 then), with `far_a` reading 2 and `far_b` 3 then, and 1 and 1
+  // otherwise.
+  bool voice = false;
+  std::vector<std::uint32_t> talk_who, talk_mutes;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game

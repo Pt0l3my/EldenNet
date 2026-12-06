@@ -13,6 +13,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/core/content.hpp"
@@ -43,6 +44,15 @@ struct JobLine {
   bool world = false;      // a world C line (block 5b, the since-line, the cue: MEM §12.7)
   bool just_now = false;   // a "just now" context line
   proto::EventId event = 0;
+  // What a keepsake citing it takes (MEM §2.3; O202): the ref it stores (Keepsake::refs: "e:<event id>", "u:<unit>",
+  // "i:<item>", "c:<conversation id>"), the kind it makes it, its events' subjects and objects (the keeper and `mute`
+  // left out), its event's place, and its subject keys: a talk line's as its turn's pick resolved them, stored with its
+  // event; a note's and a context line's from the knowledge model (InputCtx).
+  std::string ref;
+  std::string type = "talk";
+  std::vector<std::string> actors;
+  std::optional<std::int64_t> place;
+  std::vector<std::string> keys;
   friend bool operator==(const JobLine&, const JobLine&) = default;
 };
 
@@ -79,6 +89,10 @@ struct InputCtx {
   std::vector<std::string> new_world;  // already in words, at most 3
   const Knowledge* knowledge = nullptr;
   proto::Pt now = 0;
+  // The knowledge model's keys for the evidence (O202; proposal 0010 §2.3: ids to keys are the model's): an event's
+  // (a note's), and a shown unit's or news item's by its ref ("u:<unit>", "i:<item>"). Unset, those lines carry none.
+  std::function<std::vector<std::string>(const proto::StoredEvent&)> event_keys;
+  std::function<std::vector<std::string>(std::string_view persona, std::string_view ref)> context_keys;
 };
 [[nodiscard]] JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx);
 
@@ -110,6 +124,8 @@ struct Validated {
   std::vector<proto::FactRow> verified;  // verified:<key> facts that hold now
   std::uint32_t dropped = 0;             // sentences and keepsakes left out by hygiene
   std::uint32_t kept_by_world = 0;       // world keepsakes citing only world C lines (MEM §12.7)
+  std::uint32_t same_moment = 0;         // new keepsakes whose event refs equal another new one's (MEM §2.3)
+  std::uint32_t off_list = 0;            // feelings off MEM §2.3's list made calm, tags off it or past two removed
   std::uint32_t unknown_keys = 0;
   std::uint32_t next_keepsake = 1;
 };

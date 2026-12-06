@@ -8,6 +8,7 @@ schema = 1
 [[entry]]
 id      = "lore.peoples.omens.horned"
 audience = ["kind:learned~rumour", "home:leyndell"]
+subjects = ["region:leyndell"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["omen", "horned child", "born with horns"]
@@ -22,3 +23,21 @@ text    = "Children born with horns are called omens. The horns are cut away soo
   id      = "hunters"
   topics  = ["omen hunter", "omenkiller", "masked hunter"]
   text    = "Hunters in grim masks make a trade of killing omens."
+
+  # B19: what was done with omens born to the royal house; told as past. Level 2: who they were is level 3 and is not
+  # here. It waits for the fall of the capital's king, by the flag: read beside the line on a king no one sees it
+  # would let that reveal be guessed, and after his fall the game has shown it. Old lore, not news, so no reach.
+  [[entry.part]]
+  id      = "royal"
+  audience = ["kind:learned~rumour"]
+  when    = ["flag('boss.morgott')"]
+  spoiler = 2
+  topics  = ["royal omens", "omens of the royal house", "shut away below"]
+  lexicon = ["Leyndell"]
+  text    = "Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight."
+
+  # B24: the first of the hunters. Level 1, with the entry.
+  [[entry.part]]
+  id      = "first_hunter"
+  topics  = ["first omen hunter", "first omenkiller", "perfumer who hunted omens"]
+  text    = "The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver."

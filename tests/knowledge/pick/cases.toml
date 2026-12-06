@@ -1,0 +1,127 @@
+# The pick's fixture turns (proposal 0010 §3 rule 5): who speaks, at which fixture state, what was said and how things
+# stand. `eldennet-engine golden check --pick` reads them against tests/knowledge/golden/pick.txt, so a changed weight,
+# reference or audience shows as a diff. The talk is invented, in our own words; the events are in the engine's ids.
+
+# Nothing said, no one near: the standing lines alone.
+[[case]]
+name   = "kale_greets"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+
+# The talk alone, as before the pick.
+[[case]]
+name   = "kale_asked_of_the_castle"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+player = ["What is that castle up on the cliffs?"]
+
+# One asked of his own people: the library's lines of them are his from inside, and rank with his own text.
+[[case]]
+name   = "kale_asked_of_his_people"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+player = ["Are you merchants all one people?"]
+
+# An affair newly learned, with no word of the Tarnished's: what is about it comes with the cue's own line.
+[[case]]
+name   = "kale_has_heard_the_castle_fell"
+npc    = "kale"
+state  = "after_godrick"
+region = "limgrave"
+cued   = "w:castle_fallen"
+
+# The same through the since-line's items, at the setting's floor of four lines.
+[[case]]
+name   = "kale_since_the_star"
+npc    = "kale"
+state  = "after_radahn"
+region = "limgrave"
+since  = ["w:star_fallen", "w:general_fallen"]
+lines  = 4
+
+# Named ones near: what the speaker knows of them, unasked. What stands around the moment brings no neighbours.
+[[case]]
+name   = "rogier_in_the_hold"
+npc    = "rogier"
+state  = "after_godrick"
+region = "roundtable"
+nearby = ["hewg", "enia", "gideon_ofnir", "corhyn"]
+
+[[case]]
+name   = "gideon_in_the_hold"
+npc    = "gideon_ofnir"
+state  = "two_runes"
+region = "roundtable"
+nearby = ["hewg", "enia", "fia", "d"]
+
+# Those near and no talk: what the speaker holds of each comes by the floor, as hearsay where it is hearsay to her.
+[[case]]
+name   = "roderika_among_strangers"
+npc    = "roderika"
+state  = "after_godrick"
+region = "stormhill"
+nearby = ["hewg", "kale"]
+
+# One near of whom the library tells nothing: nothing is chosen.
+[[case]]
+name   = "roderika_beside_one_untold"
+npc    = "roderika"
+state  = "after_godrick"
+region = "stormhill"
+nearby = ["varre"]
+
+# The talk and those near together: the smith's craft by the talk, the hold beside it.
+[[case]]
+name   = "rogier_asked_of_the_smith"
+npc    = "rogier"
+state  = "after_godrick"
+region = "roundtable"
+nearby = ["hewg"]
+player = ["Who is the smith chained by the forge?"]
+
+# An event the speaker perceived a moment ago.
+[[case]]
+name   = "irina_after_a_fight_near"
+npc    = "irina"
+state  = "fresh"
+region = "weeping_peninsula"
+[[case.event]]
+kind    = "PersonaAttacked"
+subject = "player"
+object  = "persona:edgar"
+
+# The event that prompted the line: someone the speaker knows has fallen.
+[[case]]
+name   = "nepheli_sees_the_smith_fall"
+npc    = "nepheli_loux"
+state  = "after_godrick"
+region = "roundtable"
+nearby = ["gideon_ofnir"]
+[[case.event]]
+kind    = "PersonaDied"
+subject = "persona:hewg"
+prompt  = true
+
+# A follow-up: the lines of the last turn lead their equals, and the two lines before the newest still count.
+[[case]]
+name   = "melina_follow_up"
+npc    = "melina"
+state  = "after_godrick"
+region = "limgrave"
+player = ["What is the Erdtree to you?", "And grace?", "Go on."]
+shown  = ["lore.powers.grace.guidance"]
+
+# The speaker itself, the Tarnished and one with no profile are no line's subject.
+[[case]]
+name   = "kale_himself"
+npc    = "kale"
+state  = "fresh"
+nearby = ["kale"]
+[[case.event]]
+kind    = "PersonaAttacked"
+subject = "player"
+object  = "persona:kale"
+prompt  = true

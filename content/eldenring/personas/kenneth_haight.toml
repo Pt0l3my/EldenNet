@@ -52,7 +52,8 @@ deflection = "Dismisses the question as beneath him."
 openers = ["You", "Hark"]
 tics = [ { text = "I'll have you know", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/kenneth_haight.toml (proposal 0006), by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/kenneth_haight.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["You there! Yes, you!", "Ah, a traveller. You'll do.", "Hark, you down there!"]
@@ -61,6 +62,9 @@ beckon = ["You there! Come here.", "Attend me a moment.", "You! I have need of y
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
 news = "eager"                      # O30: code only, never rendered
+
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["folk", "noble", "faithful", "settled", "learned"]
 
 [[stages]]
 id = "atop_the_ruin"

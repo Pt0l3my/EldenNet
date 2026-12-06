@@ -19,5 +19,6 @@ text    = "Pale jellyfish drift in the air over old graveyards and ruins, and le
 
   [[entry.part]]
   id      = "steed"
+  subjects = ["npc:melina"]
   topics  = ["steed", "horse", "mount", "whistle"]
   text    = "A horned steed comes at its rider's whistle, and is gone when it is not wanted."

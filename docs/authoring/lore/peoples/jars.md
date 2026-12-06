@@ -19,3 +19,17 @@ does.
 - **Test questions:** where the jars come from; whether there is a village of jars; what becomes of a jar that
   breaks.
 - **Lexicon:** none.
+
+### handed_on: what passes from jar to jar (B23)
+- **Held to be so:**
+  - [W s1, wiki/E "Living jars", one search, pages agree; the Later re-read] What fills a jar is handed on from jar
+    to jar, and the dead warriors' longing for greatness with it.
+- **Who would know it, and from when:** The jars themselves as fact, the learned as hearsay, once the journey is
+  under way. The part is `living_jars#handed_on`.
+- **Versions:** none.
+- **Leaves out:** what the jars are for and who made them (not told); the village's fate (two characters' road).
+- **Test questions:** who made the first jar.
+- **Lexicon:** none.
+
+Later (2026-12-06, the second reading): `handed_on` is level 2, on two Great Runes and the plateau reached: it looks
+ahead to the end of a jar's road. The jars hold it from inside.

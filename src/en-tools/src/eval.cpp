@@ -201,6 +201,16 @@ int run_probes(const std::string& set_path, const std::string& text, const std::
     }
     std::printf("jobpack %s: %zu items, %zu runs per server, %zu bytes\n", pack->name.c_str(), pack->items, pack->runs,
                 bytes.size());
+    // Block 7's budget over the pack's prompts (MEM §5.4): ids and numbers only.
+    const en::tools::KnowledgeBudget kb = en::tools::knowledge_budget(*build);
+    std::printf("block 7: %zu prompts, %u tokens on average, at most %u (%s); over %u: %zu; at most %u lines given, "
+                "%u.%u kept on average, %u at fewest; topic lines trimmed in %zu (%u lines)\n",
+                kb.prompts, kb.mean, kb.max, kb.max_job.c_str(),
+                static_cast<unsigned>(en::core::kBlocks[static_cast<std::size_t>(en::core::Block::Knowledge)].cap),
+                kb.over.size(), kb.lines_max, kb.kept_tenths / 10, kb.kept_tenths % 10, kb.kept_min,
+                kb.trimmed.size(), kb.trimmed_lines);
+    for (const std::string& id : kb.over) std::printf("  over: %s\n", id.c_str());
+    for (const std::string& id : kb.trimmed) std::printf("  trimmed: %s\n", id.c_str());
     return 0;
   }
   if (score) {

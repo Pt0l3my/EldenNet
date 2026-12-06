@@ -8,6 +8,7 @@
 #include <toml.hpp>
 
 #include "en/core/knowledge.hpp"  // Certainty
+#include "../content/belongs_read.hpp"
 #include "units_read.hpp"
 
 namespace en::core {
@@ -31,16 +32,16 @@ constexpr std::size_t kNewsChars = 160;
 // ---- The schemas (0006 §3.2, §4.1) ----
 // A text's own cap depends on its segment's block, so the specs hold the widest and the reader the rest.
 
-constexpr std::array<Field, 4> kVersion = {
+constexpr std::array<Field, 5> kVersion = {
     required(list("when", 1, kCriteriaMax, 0, 400)), integer("spoiler", 0, 3), required(text("text")),
-    list("lexicon", 0, 8, 0, 32)};
+    list("lexicon", 0, 8, 0, 32), text("inside")};
 constexpr Spec kVersionSpec{kVersion};
 
-constexpr std::array<Field, 9> kLorePart = {
+constexpr std::array<Field, 11> kLorePart = {
     required(text("id", 0, 32)),  list("when", 1, kCriteriaMax, 0, 400), integer("spoiler", 0, 3),
     list("topics", 0, 12, 0, 32), list("lexicon", 0, 8, 0, 32),          text("text"),
     boolean("silent"),            tables("version", 1, kVersionsMax, &kVersionSpec),
-    list("audience", 1, 12, 0, 96)};
+    list("audience", 1, 12, 0, 96), list("subjects", 1, 12, 0, 64),      text("inside")};
 constexpr Spec kLorePartSpec{kLorePart};
 
 constexpr std::array<Field, 9> kSegmentPart = {
@@ -50,7 +51,7 @@ constexpr std::array<Field, 9> kSegmentPart = {
     list("link", 1, 16, 0, 96)};
 constexpr Spec kSegmentPartSpec{kSegmentPart};
 
-constexpr std::array<Field, 16> kEntry = {
+constexpr std::array<Field, 18> kEntry = {
     required(text("id", 0, 96)),
     required(list("when", 1, kCriteriaMax, 0, 400)),
     required(integer("spoiler", 0, 3)),
@@ -61,11 +62,13 @@ constexpr std::array<Field, 16> kEntry = {
     integers("ids", 16, 0, 0xFFFFFFFFLL),
     text("about", 0, 32),
     list("audience", 1, 12, 0, 96),
+    list("subjects", 1, 12, 0, 64),
     choice("content", kContentNames),
     text("note", 0, 200),
     choice("drafted", kDraftedNames),
     text("review", 0, 64),
     text("text"),
+    text("inside"),
     tables("part", 1, kPartsMax, &kLorePartSpec),
 };
 constexpr Spec kEntrySpec{kEntry};
@@ -94,15 +97,7 @@ constexpr std::array<Field, 19> kSegment = {
     tables("part", 1, kPartsMax, &kSegmentPartSpec),
 };
 constexpr Spec kSegmentSpec{kSegment};
-// Proposal 0009 §2.1: what a character is, for the deriver.
-constexpr std::array<Field, 4> kAlso = {text("race", 0, 32), text("faction", 0, 32), text("kind", 0, 32),
-                                        list("when", 1, kCriteriaMax, 0, 400)};
-constexpr Spec kAlsoSpec{kAlso};
-constexpr std::array<Field, 3> kTie = {required(text("to", 0, 96)), text("as", 0, 32), list("when", 1, kCriteriaMax, 0, 400)};
-constexpr Spec kTieSpec{kTie};
-constexpr std::array<Field, 4> kBelongs = {list("been", 0, 8, 0, 32), list("kinds", 0, 12, 0, 32), tables("also", 1, 8, &kAlsoSpec),
-                                           tables("tie", 1, 16, &kTieSpec)};
-constexpr Spec kBelongsSpec{kBelongs};
+// Proposal 0009 §2.1: what a character with no persona file is, for the deriver (belongs_read.hpp's kBelongsSpec).
 constexpr std::array<Field, 6> kNpcFile = {required(integer("schema", 1, 1)), required(text("npc", 0, 32)),
                                            choice("drafted", kDraftedNames), text("review", 0, 64),
                                            tables("segment", 0, kSegmentsMax, &kSegmentSpec), table("belongs", &kBelongsSpec)};
@@ -114,6 +109,23 @@ constexpr Spec kNearSpec{kNear};
 constexpr std::array<Field, 3> kAudienceFileFields = {required(integer("schema", 1, 1)), required(list("kinds", 1, 48, 0, 32)),
                                                       tables("near", 0, 32, &kNearSpec)};
 constexpr Spec kAudienceFileSpec{kAudienceFileFields};
+
+// knowledge/bosses.toml (proposal 0010 §2.3): the name a boss bar shows, by the game's id, and the boss it names.
+constexpr std::array<Field, 2> kBar = {required(integer("name_id", 1, 2147483647)), required(text("boss", 0, 48))};
+constexpr Spec kBarSpec{kBar};
+constexpr std::array<Field, 2> kBossBarsFields = {required(integer("schema", 1, 1)), tables("bar", 0, 0, &kBarSpec)};
+constexpr Spec kBossBarsSpec{kBossBarsFields};
+
+// knowledge/floors.toml (O207): what a unit of spoiler 2 or 3 asks besides its place reached or its event seen.
+constexpr std::array<Field, 4> kFloor = {required(integer("spoiler", 2, 3)), integer("runes", 0, 7), list("flags", 0, 4, 0, 48),
+                                         boolean("event_opens")};
+constexpr Spec kFloorSpec{kFloor};
+// [[gate]]: the event that opens a region's part of the game (O207), or `open` for a part open from the start.
+constexpr std::array<Field, 3> kGate = {required(text("region", 1, 32)), text("when", 0, 400), boolean("open")};
+constexpr Spec kGateSpec{kGate};
+constexpr std::array<Field, 3> kFloorsFields = {required(integer("schema", 1, 1)), tables("floor", 0, 2, &kFloorSpec),
+                                                tables("gate", 0, 64, &kGateSpec)};
+constexpr Spec kFloorsSpec{kFloorsFields};
 
 std::string at_index(const std::string& table, std::size_t i) { return table + "[" + std::to_string(i) + "]"; }
 
@@ -127,19 +139,6 @@ std::optional<LorePath> lore_path(std::string_view path) {
   if (slash == std::string_view::npos || rest.find('/', slash + 1) != std::string_view::npos) return std::nullopt;
   if (rest.size() < 6 || rest.substr(rest.size() - 5) != ".toml") return std::nullopt;
   return LorePath{std::string(rest.substr(0, slash)), std::string(rest.substr(slash + 1, rest.size() - slash - 6))};
-}
-
-Criteria read_when(const toml::table& t) {
-  Criteria c;
-  if (const toml::node* n = t.get("when")) {
-    c.given = true;
-    c.line = line_of(*n);
-    c.source = strings_at(t, "when");
-  } else {
-    c.source = {"true"};
-    c.line = line_of(t);
-  }
-  return c;
 }
 
 std::uint8_t spoiler_at(const toml::table& t, std::uint8_t parent) {
@@ -158,16 +157,47 @@ struct Reader {
 
   void error(std::size_t line, const std::string& where, const char* what) { errors.add(file, line, where + ": " + what); }
 
-  void check_text(const toml::table& t, const std::string& where, TextCap cap) {
-    const toml::node* n = t.get("text");
+  void check_text(const toml::table& t, const std::string& where, TextCap cap, const char* key = "text") {
+    const toml::node* n = t.get(key);
     if (n == nullptr) return;
-    const std::string s = t["text"].value_or(std::string());
+    const std::string s = t[key].value_or(std::string());
     if (cap.chars != 0 && chars_of(s) > cap.chars) {
-      errors.add(file, line_of(*n), where + ".text: is longer than " + std::to_string(cap.chars) + " characters");
+      errors.add(file, line_of(*n), where + "." + key + ": is longer than " + std::to_string(cap.chars) + " characters");
     }
     if (cap.words != 0 && words_of(s) > cap.words) {
-      errors.add(file, line_of(*n), where + ".text: is longer than " + std::to_string(cap.words) + " words");
+      errors.add(file, line_of(*n), where + "." + key + ": is longer than " + std::to_string(cap.words) + " words");
     }
+  }
+
+  // A text's `inside` (proposal 0009 §2.3): the library's alone, beside the text it is the inside of, under its cap.
+  std::string inside_at(const toml::table& t, const std::string& where, TextCap cap, bool lore, bool has_text) {
+    const toml::node* n = t.get("inside");
+    if (n == nullptr) return {};
+    if (!lore) {
+      errors.add(file, line_of(*n), where + ".inside: only a text of the library has one");
+      return {};
+    }
+    if (!has_text) {
+      errors.add(file, line_of(*n), where + ".inside: stands beside the text it is the inside of");
+      return {};
+    }
+    check_text(t, where, cap, "inside");
+    std::string s = t["inside"].value_or(std::string());
+    if (s.empty()) errors.add(file, line_of(*n), where + ".inside: is empty");
+    return s;
+  }
+
+  // An entry's or a part's `subjects` (proposal 0010 §2.1): each a key's head before an id.
+  std::vector<std::string> subjects_at(const toml::table& t, const std::string& where) {
+    const toml::node* n = t.get("subjects");
+    if (n == nullptr) return {};
+    std::vector<std::string> list = strings_at(t, "subjects");
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      if (subject_head(list[i]).empty()) {
+        errors.add(file, line_of(*n), where + ".subjects[" + std::to_string(i) + "]: is npc:, region:, boss:, w: or q: before an id");
+      }
+    }
+    return list;
   }
 
   // An entry's or a part's `audience` (proposal 0009 §2.2), each selector parsed.
@@ -188,7 +218,8 @@ struct Reader {
   }
 
   // A part's table: one text or its versions, each level's spoiler at least its parent's.
-  KnPart part(const toml::table& t, const std::string& where, std::uint8_t parent_spoiler, TextCap cap, bool may_link) {
+  KnPart part(const toml::table& t, const std::string& where, std::uint8_t parent_spoiler, TextCap cap, bool may_link,
+              bool lore = false) {
     KnPart p;
     p.id = t["id"].value_or(std::string());
     p.when = read_when(t);
@@ -198,6 +229,7 @@ struct Reader {
     p.silent = t["silent"].value_or(false);
     p.link = strings_at(t, "link");
     if (!may_link) p.known_to = audience_at(t, where);
+    if (!may_link) p.subjects = subjects_at(t, where);
     p.line = line_of(t);
     p.at = where;
     if (!is_slug(p.id, 32)) error(p.line, where + ".id", "must be a slug of at most 32 characters");
@@ -221,6 +253,8 @@ struct Reader {
       v.at = where;
       p.versions.push_back(std::move(v));
     }
+    const std::string inside = inside_at(t, where, cap, lore, has_text);
+    if (has_text) p.versions.back().inside = inside;
     if (versions != nullptr) {
       p.versioned = true;
       for (std::size_t i = 0; i < versions->size(); ++i) {
@@ -230,6 +264,7 @@ struct Reader {
         v.when = read_when(vt);
         v.spoiler = spoiler_at(vt, p.spoiler);
         v.text = vt["text"].value_or(std::string());
+        v.inside = inside_at(vt, vat, cap, lore, true);
         v.lexicon = strings_at(vt, "lexicon");
         v.line = line_of(vt);
         v.at = vat;
@@ -242,7 +277,7 @@ struct Reader {
   }
 
   // The parent's own `text`, as its first part.
-  KnPart base(const toml::table& t, const std::string& where, std::uint8_t spoiler, TextCap cap) {
+  KnPart base(const toml::table& t, const std::string& where, std::uint8_t spoiler, TextCap cap, bool lore = false) {
     check_text(t, where, cap);
     KnPart p;
     p.id = "base";
@@ -256,6 +291,7 @@ struct Reader {
     v.when.line = p.line;
     v.spoiler = spoiler;
     v.text = t["text"].value_or(std::string());
+    v.inside = inside_at(t, where, cap, lore, true);
     v.line = p.line;
     v.at = where;
     p.versions.push_back(std::move(v));
@@ -263,13 +299,17 @@ struct Reader {
   }
 
   void parts_of(const toml::table& t, const std::string& where, std::uint8_t spoiler, TextCap cap, bool may_link,
-                std::vector<KnPart>& out) {
-    if (t.contains("text")) out.push_back(base(t, where, spoiler, cap));
+                std::vector<KnPart>& out, bool lore = false) {
+    if (t.contains("text")) {
+      out.push_back(base(t, where, spoiler, cap, lore));
+    } else if (lore) {
+      (void)inside_at(t, where, cap, true, false);  // an entry's `inside` with no text of its own
+    }
     if (const toml::array* parts = t["part"].as_array()) {
       std::set<std::string> ids;
       for (std::size_t i = 0; i < parts->size(); ++i) {
         const std::string pat = where + "." + at_index("part", i);
-        KnPart p = part(*parts->get(i)->as_table(), pat, spoiler, cap, may_link);
+        KnPart p = part(*parts->get(i)->as_table(), pat, spoiler, cap, may_link, lore);
         if (!ids.insert(p.id).second) error(p.line, pat + ".id", "is not unique in its parent");
         out.push_back(std::move(p));
       }
@@ -305,6 +345,7 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     }
     e.about = et["about"].value_or(std::string());
     e.known_to = r.audience_at(et, where);
+    e.subjects = r.subjects_at(et, where);
     e.dlc = et["content"].value_or(std::string("base")) == "dlc";
     e.drafted = et["drafted"].value_or(std::string());
     e.review = et["review"].value_or(std::string());
@@ -322,9 +363,17 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     if (f.origin == ContentOrigin::Shipped && (!et.contains("drafted") || !et.contains("review"))) {
       r.error(e.line, where, "a shipped entry records how it was drafted and its review (PL12)");
     }
-    r.parts_of(et, where, e.spoiler, TextCap{0, kKnownTextChars}, false, e.parts);
+    r.parts_of(et, where, e.spoiler, TextCap{0, kKnownTextChars}, false, e.parts, true);
     if (e.parts.empty()) r.error(e.line, where, "needs a text or its parts");
     out.entries.push_back(std::move(e));
+  }
+}
+
+// A file whose character has [belongs] links no unit by hand: its lore is derived (proposal 0009).
+void no_hand_links(const NpcKnowledge& k, Errors& errors) {
+  for (const Segment& s : k.segments) {
+    const bool links = !s.link.empty() || std::any_of(s.parts.begin(), s.parts.end(), [](const KnPart& p) { return !p.link.empty(); });
+    if (links) errors.add(k.file, s.line, s.at + ".link: a file with [belongs] links nothing by hand: its lore is derived (proposal 0009)");
   }
 }
 
@@ -428,41 +477,12 @@ void read_npc_file(const ContentFile& f, const std::string& stem, Errors& errors
       k.segments.push_back(std::move(s));
     }
   }
-  // Proposal 0009 §2.1: what the character is. With the table, its lore is derived and the file links none by hand.
+  // Proposal 0009 §2.1: what the character is, here for a character with no persona file (a persona's is in its
+  // persona file, and read_knowledge_files gives it to this file). With it, the file's lore is derived and it links
+  // none by hand.
   if (const toml::table* bt = (*t)["belongs"].as_table()) {
-    Belongs& b = k.belongs;
-    b.given = true;
-    b.line = line_of(*bt);
-    b.been = strings_at(*bt, "been");
-    b.kinds = strings_at(*bt, "kinds");
-    const auto each = [&](const char* key, std::vector<Belonging>& into, bool tie) {
-      const toml::array* rows = (*bt)[key].as_array();
-      if (rows == nullptr) return;
-      for (std::size_t i = 0; i < rows->size(); ++i) {
-        const toml::table& row = *rows->get(i)->as_table();
-        Belonging m;
-        m.at = "belongs." + at_index(key, i);
-        m.when = read_when(row);
-        if (tie) {
-          m.to = row["to"].value_or(std::string());
-          m.as = row["as"].value_or(std::string());
-          if (!m.as.empty() && !is_slug(m.as, 32)) r.error(m.when.line, m.at + ".as", "must be a slug of at most 32 characters");
-        } else {
-          m.race = row["race"].value_or(std::string());
-          m.faction = row["faction"].value_or(std::string());
-          m.kind = row["kind"].value_or(std::string());
-          const int named = int(!m.race.empty()) + int(!m.faction.empty()) + int(!m.kind.empty());
-          if (named != 1) r.error(m.when.line, m.at, "names one of race, faction or kind");
-        }
-        into.push_back(std::move(m));
-      }
-    };
-    each("also", b.also, false);
-    each("tie", b.ties, true);
-    for (const Segment& s : k.segments) {
-      const bool links = !s.link.empty() || std::any_of(s.parts.begin(), s.parts.end(), [](const KnPart& p) { return !p.link.empty(); });
-      if (links) r.error(s.line, s.at + ".link", "a file with [belongs] links nothing by hand: its lore is derived (proposal 0009)");
-    }
+    k.belongs = read_belongs(*bt, f.path, errors);
+    no_hand_links(k, errors);
   }
   out.npcs.push_back(std::move(k));
 }
@@ -499,6 +519,65 @@ void read_audience_file(const ContentFile& f, std::span<const std::string> regio
   }
 }
 
+// knowledge/bosses.toml: each bar's name id once; that its boss is one of the catalogue's is Knowledge's to check.
+void read_bars_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out) {
+  const std::size_t before = errors.count();
+  const auto t = parse(f, kContentFileMaxBytes, errors);
+  if (!t) return;
+  Checker(f.path, errors).check(*t, kBossBarsSpec, "");
+  if (errors.count() != before) return;
+  const toml::array* rows = (*t)["bar"].as_array();
+  if (rows == nullptr) return;
+  for (std::size_t i = 0; i < rows->size(); ++i) {
+    const toml::table& row = *rows->get(i)->as_table();
+    const auto id = static_cast<std::int32_t>(row["name_id"].value_or(std::int64_t{0}));
+    const bool twice = std::any_of(out.bars.begin(), out.bars.end(), [&](const auto& b) { return b.first == id; });
+    if (twice) errors.add(f.path, line_of(row), at_index("bar", i) + ".name_id: is named twice");
+    out.bars.emplace_back(id, row["boss"].value_or(std::string()));
+  }
+}
+
+// knowledge/floors.toml: a level at most once, a region's gate at most once and either a when or open; that the
+// flags are the catalogue's and the regions regions.toml's is Knowledge's to check.
+void read_floors_file(const ContentFile& f, Errors& errors, KnowledgeFiles& out) {
+  const std::size_t before = errors.count();
+  const auto t = parse(f, kContentFileMaxBytes, errors);
+  if (!t) return;
+  Checker(f.path, errors).check(*t, kFloorsSpec, "");
+  if (errors.count() != before) return;
+  const toml::array* rows = (*t)["floor"].as_array();
+  for (std::size_t i = 0; rows != nullptr && i < rows->size(); ++i) {
+    const toml::table& row = *rows->get(i)->as_table();
+    KnowledgeFiles::Floor floor;
+    floor.spoiler = static_cast<std::uint8_t>(row["spoiler"].value_or(std::int64_t{2}));
+    floor.runes = static_cast<std::uint32_t>(row["runes"].value_or(std::int64_t{0}));
+    if (const toml::array* flags = row["flags"].as_array()) {
+      for (const toml::node& n : *flags) floor.flags.push_back(n.value_or(std::string()));
+    }
+    floor.event_opens = row["event_opens"].value_or(false);
+    floor.line = line_of(row);
+    const bool twice = std::any_of(out.floors.begin(), out.floors.end(), [&](const auto& g) { return g.spoiler == floor.spoiler; });
+    if (twice) errors.add(f.path, floor.line, at_index("floor", i) + ".spoiler: is named twice");
+    out.floors.push_back(std::move(floor));
+  }
+  if (const toml::array* gates = (*t)["gate"].as_array()) {
+    for (std::size_t i = 0; i < gates->size(); ++i) {
+      const toml::table& row = *gates->get(i)->as_table();
+      KnowledgeFiles::Gate gate;
+      gate.region = row["region"].value_or(std::string());
+      gate.when = row["when"].value_or(std::string());
+      gate.open = row["open"].value_or(false);
+      gate.line = line_of(row);
+      if (gate.open == !gate.when.empty()) {
+        errors.add(f.path, gate.line, at_index("gate", i) + ": gives a when or open = true, one of the two");
+      }
+      const bool twice = std::any_of(out.gates.begin(), out.gates.end(), [&](const auto& g) { return g.region == gate.region; });
+      if (twice) errors.add(f.path, gate.line, at_index("gate", i) + ".region: is named twice");
+      out.gates.push_back(std::move(gate));
+    }
+  }
+}
+
 // A reference resolves to an entry, or to one of its parts.
 bool resolves(const KnowledgeFiles& files, std::string_view ref) {
   const auto r = parse_lore_ref(ref);
@@ -508,6 +587,16 @@ bool resolves(const KnowledgeFiles& files, std::string_view ref) {
 }
 
 }  // namespace
+
+std::vector<std::string> unit_subjects(const LoreEntry& entry, const KnPart& part) {
+  std::vector<std::string> out;
+  out.push_back(entry.id);
+  if (entry.category == "places") out.push_back("region:" + entry.subcategory);
+  if (!entry.about.empty()) out.push_back("npc:" + entry.about);
+  out.insert(out.end(), entry.subjects.begin(), entry.subjects.end());
+  out.insert(out.end(), part.subjects.begin(), part.subjects.end());
+  return out;
+}
 
 const char* to_string(UnitBlock v) noexcept {
   const auto i = static_cast<std::size_t>(v);
@@ -579,6 +668,26 @@ std::optional<Audience> parse_audience(std::string_view selector) {
   return a;
 }
 
+std::string_view subject_head(std::string_view key) {
+  const std::size_t colon = key.find(':');
+  if (colon == std::string_view::npos) return {};
+  const std::string_view head = key.substr(0, colon);
+  if (head != "npc" && head != "region" && head != "boss" && head != "w" && head != "q") return {};
+  return is_slug(key.substr(colon + 1), 48) ? head : std::string_view();
+}
+
+std::string to_string(const Audience& a) {
+  switch (a.who) {
+    case Audience::Who::All: return "all";
+    case Audience::Who::Kind: return "kind:" + a.word;
+    case Audience::Who::Race: return "race:" + a.word;
+    case Audience::Who::Faction: return "faction:" + a.word;
+    case Audience::Who::Home: return "home:" + a.word;
+    case Audience::Who::Tie: return "tie:" + a.word + (a.as.empty() ? std::string() : "/" + a.as);
+  }
+  return {};
+}
+
 std::optional<LoreRef> parse_lore_ref(std::string_view ref) {
   LoreRef out;
   const std::size_t hash = ref.find('#');
@@ -610,6 +719,8 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   std::vector<const ContentFile*> lore, npcs;
   for (const ContentFile& f : pack.others) {
     if (f.path == kAudienceFile) read_audience_file(f, regions, errors, out);
+    if (f.path == kBossBarsFile) read_bars_file(f, errors, out);
+    if (f.path == kFloorsFile) read_floors_file(f, errors, out);
     if (f.path.rfind(kLoreDir, 0) == 0) lore.push_back(&f);
     if (f.path.rfind(kNpcKnowledgeDir, 0) == 0) npcs.push_back(&f);
   }
@@ -643,6 +754,32 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
     if (std::find(off.begin(), off.end(), stem) != off.end()) continue;
     read_npc_file(*f, stem, errors, out);
   }
+  // Proposal 0009 §2.1: a persona's [belongs] is part of its profile, in its persona file, never in its knowledge file;
+  // it is given to that file here, or to one made for it from the persona's own provenance when it has none.
+  for (NpcKnowledge& n : out.npcs) {
+    if (!n.belongs.given || pack.persona(n.npc) == nullptr) continue;
+    errors.add(n.file, n.belongs.line, "belongs: a persona's is part of its profile, in its persona file (proposal 0009)");
+    n.belongs = Belongs{};
+  }
+  const auto file_key = [](const NpcKnowledge& n) { return std::string(kNpcKnowledgeDir) + n.npc + ".toml"; };
+  for (const Persona& p : pack.personas) {
+    if (!p.belongs.given || std::find(off.begin(), off.end(), p.id) != off.end()) continue;
+    auto n = std::find_if(out.npcs.begin(), out.npcs.end(), [&](const NpcKnowledge& x) { return x.npc == p.id; });
+    if (n == out.npcs.end()) {
+      NpcKnowledge made;
+      made.npc = p.id;
+      made.file = p.file;
+      if (p.record.is_object()) {
+        made.drafted = p.record.value("drafted", std::string());
+        made.review = p.record.value("review", std::string());
+      }
+      const std::string key = file_key(made);
+      n = out.npcs.insert(std::find_if(out.npcs.begin(), out.npcs.end(), [&](const NpcKnowledge& x) { return key < file_key(x); }),
+                          std::move(made));
+    }
+    n->belongs = p.belongs;
+    no_hand_links(*n, errors);
+  }
 
   // References, once every file is read: an entry or a part, never a version (a `#` names a part).
   const char* const kNames = "]: names no entry or part of the library";
@@ -670,18 +807,31 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
   }
   for (const NpcKnowledge& n : out.npcs) {
     const Belongs& b = n.belongs;
+    for (const std::string& w : b.ground) {
+      if (!region(w)) errors.add(b.file, b.line, "belongs.ground: names no region of regions.toml");
+    }
     for (const std::string& w : b.been) {
-      if (!region(w)) errors.add(n.file, b.line, "belongs.been: names no region of regions.toml");
+      if (!region(w)) errors.add(b.file, b.line, "belongs.been: names no region of regions.toml");
+    }
+    // A region known only as told (O203) is none the character knows at first hand. Where `ground` is not given
+    // the ground is the persona's home, which the deriver checks (Knowledge::build).
+    for (const std::string& w : b.heard) {
+      if (!region(w)) errors.add(b.file, b.line, "belongs.heard: names no region of regions.toml");
+      const auto in = [&](const std::vector<std::string>& list) { return std::find(list.begin(), list.end(), w) != list.end(); };
+      if (in(b.ground) || in(b.been)) {
+        errors.add(b.file, b.line, "belongs.heard: `" + w + "` is also its ground or been, which is known at first hand");
+      }
     }
     for (const std::string& w : b.kinds) {
-      if (!kind(w)) errors.add(n.file, b.line, "belongs.kinds: names no kind of " + std::string(kAudienceFile));
+      if (!kind(w)) errors.add(b.file, b.line, "belongs.kinds: names no kind of " + std::string(kAudienceFile));
     }
     for (const Belonging& m : b.also) {
-      if (!m.kind.empty() && !kind(m.kind)) errors.add(n.file, m.when.line, m.at + ".kind: names no kind of " + std::string(kAudienceFile));
+      if (!m.kind.empty() && !kind(m.kind)) errors.add(b.file, m.when.line, m.at + ".kind: names no kind of " + std::string(kAudienceFile));
     }
     for (const Belonging& m : b.ties) {
-      const auto ref = parse_lore_ref(m.to);
-      if (!ref || !ref->part.empty() || out.entry(m.to) == nullptr) errors.add(n.file, m.when.line, m.at + ".to: names no entry of the library");
+      const LoreEntry* e = parse_lore_ref(m.to) ? out.entry(m.to) : nullptr;
+      const bool part = e != nullptr && (m.part.empty() || std::any_of(e->parts.begin(), e->parts.end(), [&](const KnPart& p) { return p.id == m.part; }));
+      if (!part) errors.add(b.file, m.when.line, m.at + ".to: names no entry of the library, or no part of it");
     }
   }
   for (const NpcKnowledge& n : out.npcs) {

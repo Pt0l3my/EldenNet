@@ -51,7 +51,8 @@ deflection = "Lets the question pass and turns back to the road ahead."
 openers = ["Tarnished"]
 tics = [ { text = "Very well", max_per_conversation = 1 } ]
 
-# What she knows beyond this file goes in knowledge/npcs/melina.toml (proposal 0006), written by the Lore session.
+# The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in
+# knowledge/npcs/melina.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Tarnished.", "So, you have stopped to rest.", "I am here, Tarnished."]
@@ -60,6 +61,16 @@ beckon = ["Tarnished. A word.", "A moment, Tarnished.", "Tarnished, hear me."]
 [awareness]                         # MEM §12.2
 home = []
 news = "close"                      # O30: code only, never rendered
+
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+ground = []                         # met where it stands, it knows no country as its own
+been   = ["roundtable"]
+kinds  = ["guide", "guided", "learned", "faithful", "tarnished"]
+
+[[belongs.tie]]                     # too near her own purpose: why the giants' flame is watched comes with her stage
+to     = "lore.peoples.clergy.fire_monks#watch"
+when   = ["false"]
+inside = true
 
 [[stages]]
 id = "at_grace"

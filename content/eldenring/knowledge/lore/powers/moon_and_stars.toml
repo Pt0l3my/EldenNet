@@ -7,7 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.moon_and_stars.stars"
-audience = ["kind:sorcery"]
+audience = ["kind:sorcery", "kind:learned~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["stars", "stargazer", "astrologer"]
@@ -21,6 +21,7 @@ text    = "Sorcerers watch the stars, and hold that what is to come can be read 
   # Tells of the lake country's house, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "moon"
+  audience = ["kind:sorcery~rumour"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["moon", "moon sorcery", "sorcery of the moon"]
@@ -29,6 +30,7 @@ text    = "Sorcerers watch the stars, and hold that what is to come can be read 
   # Points at a demigod, unnamed, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "stilled"
+  subjects = ["boss:radahn", "w:star_fallen", "w:general_fallen"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["stars stood still", "held the stars", "stilled stars"]

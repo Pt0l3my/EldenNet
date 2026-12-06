@@ -559,3 +559,45 @@ TEST_CASE("tasks: the talk (plan 9): twelve marks, three talks, and each state b
   CHECK(seconds == 167);
 }
 
+TEST_CASE("tasks: the voice (plan 10): fifteen marks, five talks marked where they begin and end, a spirit") {
+  const std::vector<Task> tasks = read_tasks(10);
+  REQUIRE(tasks.size() == 25);
+  CHECK(tasks.front().kind == TaskKind::Round);
+  CHECK(tasks.back().kind == TaskKind::End);
+  std::size_t marks = 0, seconds = 0, timed_marks = 0, begins = 0, ends = 0;
+  for (std::size_t i = 0; i < tasks.size(); ++i) {
+    const Task& t = tasks[i];
+    CHECK_FALSE(t.title.empty());
+    CHECK_FALSE(t.detail.empty());
+    CHECK(t.title.size() <= 40);
+    CHECK(t.detail.size() <= 180);
+    marks += t.mark ? 1 : 0;
+    seconds += t.seconds;
+    if (t.kind == TaskKind::Do) {
+      CHECK_FALSE(t.button.empty());
+      CHECK(t.mark);
+      REQUIRE(i + 1 < tasks.size());
+      const bool end = t.button == "I can move again";
+      const bool begin = t.button.find("speak") != std::string::npos;
+      begins += begin ? 1 : 0;
+      ends += end ? 1 : 0;
+      // A talk's begin is followed by its end, with no timed task between: the lines take what they take. Every
+      // other confirmation is followed by a stand of eight seconds or more.
+      if (begin) {
+        CHECK(tasks[i + 1].kind == TaskKind::Do);
+        CHECK(tasks[i + 1].button == "I can move again");
+      } else {
+        CHECK(tasks[i + 1].kind == TaskKind::Wait);
+        CHECK(tasks[i + 1].seconds >= 8);
+      }
+    } else if (t.kind == TaskKind::Wait && t.mark) {
+      ++timed_marks;
+    }
+  }
+  CHECK(marks == 15);
+  CHECK(marks <= en::proto::watch::kGatherMarks);
+  CHECK(timed_marks == 1);  // the last stand's end
+  CHECK(begins == 5);
+  CHECK(ends == 5);
+  CHECK(seconds == 87);
+}

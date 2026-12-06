@@ -189,7 +189,77 @@ npc_params = []
 enabled = true
 
 [[persona]]
+id = "iji"
+file = "personas/iji.toml"
+talk_code = 224                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "thops"
+file = "personas/thops.toml"
+talk_code = 333                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "miriel"
+file = "personas/miriel.toml"
+talk_code = 330                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "hyetta"
+file = "personas/hyetta.toml"
+talk_code = 310                           # metadata only; never used to resolve, and shared with an earlier character (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "rya"
+file = "personas/rya.toml"
+talk_code = 313                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "boggart"
+file = "personas/boggart.toml"
+talk_code = 331                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "gowry"
+file = "personas/gowry.toml"
+talk_code = 349                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "millicent"
+file = "personas/millicent.toml"
+talk_code = 348                           # metadata only; never used to resolve (ER04 §1)
+npc_params = []
+enabled = true
+
+[[persona]]
 id = "lantern_keeper"
 file = "personas/lantern_keeper.toml"
 npc_params = []
 test_only = true                          # never resolved in game; the self-test, the eval and tests only
+
+[[persona]]
+id = "jar_bairn"
+file = "personas/jar_bairn.toml"
+talk_code = 226                           # metadata only; never used to resolve
+npc_params = []
+enabled = true
+
+[[persona]]
+id = "diallos"
+file = "personas/diallos.toml"
+talk_code = 314                           # metadata only; never used to resolve
+npc_params = []
+enabled = true

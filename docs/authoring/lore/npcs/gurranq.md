@@ -69,3 +69,8 @@ kinds = ["death_wise"]
 
 Tried in a scratch layer on 2026-12-06, at dragonbarrow (home: dragonbarrow): 53 units. The fewest of the speakers:
 his hall, the dead, and what everyone knows.
+
+Later (2026-12-06, B24 and B25's second readings): when his profile is drafted, these library lines are kept from
+him by ties behind `false`, since each is his own deed or his own nature told as hearsay: `peoples.clergy.godskins`
+and its `#queen`; `powers.death.sealed` (he is the guard); `powers.fingers.two_fingers#chosen` (the shadow);
+`places.farum_azula.city` and `#beastmen`; `places.depths.roots#prince`.

@@ -52,7 +52,8 @@ deflection = "Begs pardon and turns the talk aside with a courteous refusal."
 openers = ["Ah", "Well"]
 tics = [ { text = "Keep your guard up", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/yura.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/yura.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Well met, traveller.", "Ah, a fellow wanderer. Mind the lake.", "Good day to you. Rest a moment, if you wish."]
@@ -61,6 +62,17 @@ beckon = ["A moment, if you would.", "Traveller, a word.", "Forgive me. A word w
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
 news = "plain"                      # O30: code only, never rendered
+
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["folk", "tarnished", "hunter", "wild", "traveller"]
+
+[[belongs.tie]]                     # him and his like, as others tell it: with his stage
+to     = "lore.peoples.invaders.bloody_fingers#hunters"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # whom his quarry serves: what his own hunt has taught him (B21)
+to     = "lore.peoples.invaders.bloody_fingers#lord"
 
 [[stages]]
 id = "by_the_lake"

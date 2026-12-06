@@ -8,7 +8,8 @@ schema = 1
 # The general, before and after the news of his fall: a reader gets the later version only when it has that news.
 [[entry]]
 id      = "lore.figures.redmane.radahn"
-audience = ["kind:warrior~rumour", "kind:far~rumour", "kind:learned~rumour"]
+audience = ["home:caelid", "kind:warrior~rumour", "kind:far~rumour", "kind:learned~rumour"]
+subjects = ["boss:radahn", "w:general_fallen", "w:star_fallen", "region:caelid"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["radahn", "red general", "great general", "the general"]
@@ -28,3 +29,17 @@ review  = "B10-the-queens-house"
     [[entry.part.version]]
     when    = ["world('general_fallen')"]
     text    = "Radahn, the general who was said to hold the stars still, is dead."
+
+  # B19: a tale his own country tells of him; told as past, so that it holds after his fall.
+  [[entry.part]]
+  id      = "horse"
+  topics  = ["radahn's horse", "too huge for a horse", "gravity"]
+  text    = "It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the horse he rode."
+
+  # B18: what became of him between his battle and his death, told once his fall is news. Level 2.
+  [[entry.part]]
+  id      = "fate"
+  when    = ["world('general_fallen')"]
+  spoiler = 2
+  topics  = ["radahn's mind", "what became of radahn", "dunes", "mad general"]
+  text    = "The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that ended him."

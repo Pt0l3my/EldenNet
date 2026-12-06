@@ -223,12 +223,57 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.places.liurnia.albinauric_village" || e.id == "lore.places.liurnia.jarburg" ||
                      e.id == "lore.places.liurnia.academy_ways";
     const bool b17 = in(".places.caelid.") && e.id != "lore.places.caelid.rot_country";
+    // B18, the middle of the journey: the first batch at levels 2 and 3, on the wiki check (owner, 2026-12-06).
+    const bool b18 = e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.liurnia.three_sisters" ||
+                     in(".volcano_manor.") || in(".powers.death.");
+    // B19, the queen's children as the middle of the journey tells them: one new entry, and parts on older ones.
+    const bool b19 = e.id == "lore.figures.golden_lineage.malenia";
+    // B20, the Night and what came of it: one new entry, and parts on older ones.
+    const bool b20 = e.id == "lore.powers.death.sealed";
+    // B21, the outer powers and their followers: two new entries, and parts on older ones.
+    const bool b21 = e.id == "lore.powers.blood.mother" || e.id == "lore.powers.dragons.ancient";
+    // B22 to B25 (2026-12-06): the late regions as places, the peoples told late, the orders, and the far places.
+    // Seven new entries, and parts on older ones.
+    const bool b22 = e.id == "lore.places.mountaintops.snows";
+    const bool b23 = e.id == "lore.peoples.ancients.night_folk";
+    const bool b24 = e.id == "lore.peoples.clergy.godskins";
+    const bool b25 = e.id == "lore.places.mountaintops.hidden_field" || e.id == "lore.places.haligtree.tree" ||
+                     e.id == "lore.places.farum_azula.city" || e.id == "lore.places.depths.roots" ||
+                     e.id == "lore.places.underground.blood_palace";
+    // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
+    // a part.
+    const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
+                      e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.leyndell.capital" ||
+                      e.id == "lore.places.limgrave.east_woods" || e.id == "lore.places.liurnia.albinauric_village" ||
+                      e.id == "lore.places.roundtable.hold" || e.id == "lore.places.volcano_manor.house" ||
+                      e.id == "lore.powers.erdtree.tree" || e.id == "lore.powers.fingers.two_fingers" ||
+                      e.id == "lore.figures.golden_lineage.godwyn" || e.id == "lore.figures.golden_lineage.malenia" ||
+                      e.id == "lore.places.gelmir.mountain" || e.id == "lore.peoples.omens.horned" ||
+                      e.id == "lore.powers.death.deathroot" || e.id == "lore.powers.death.sealed" ||
+                      e.id == "lore.things.wayside.walking_tombs" || e.id == "lore.peoples.invaders.bloody_fingers" ||
+                      e.id == "lore.powers.blood.mother" || e.id == "lore.powers.rot.scarlet_rot" ||
+                      e.id == "lore.powers.dragons.ancient" || b22 || b23 || b24 || b25 ||
+                      e.id == "lore.places.underground.rivers" || e.id == "lore.peoples.albinaurics.made_folk" ||
+                      e.id == "lore.peoples.giants.trolls" || e.id == "lore.powers.crucible.knights" ||
+                      e.id == "lore.peoples.jars.living_jars" || e.id == "lore.peoples.clergy.fire_monks";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
                     in(".misbegotten.") || in(".shattering.");
     const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
-    const char* sheet = b17  ? "B17-the-rot-country-from-within"
+    // The peoples whose entries carry `inside` texts: read whole again on sheet I1 (the trolls with its addition).
+    const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
+                    e.id == "lore.peoples.giants.trolls";
+    const char* sheet = i1    ? "I1-the-first-inside-texts"
+                        : b25 ? "B25-the-far-places"
+                        : b24 ? "B24-the-orders"
+                        : b23 ? "B23-the-peoples-told-late"
+                        : b22 ? "B22-the-late-regions"
+                        : b21 ? "B21-the-outer-powers"
+                        : b20 ? "B20-the-night-and-after"
+                        : b19 ? "B19-the-queens-children"
+                        : b18 ? "B18-the-middle-of-the-journey"
+                        : b17 ? "B17-the-rot-country-from-within"
                         : b16 ? "B16-the-lake-country-from-within"
                         : b15 ? "B15-teachers-and-tokens"
                         : b14 ? "B14-arts-and-signs"
@@ -247,9 +292,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                              : "B2-grassland";
     CHECK_MESSAGE(e.review == sheet, e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
-    CHECK_MESSAGE(e.spoiler <= 1, e.id);
+    // An entry is level 1 at most, but for the ones named here, which have nothing to say below level 2.
+    const bool deep_entry = e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother" || b23 || b24 ||
+                            e.id == "lore.places.depths.roots";
+    // The far places have nothing to say below level 3: each opens only with its place reached (O207).
+    const bool late_entry = b25 && e.id != "lore.places.depths.roots";
+    CHECK_MESSAGE(e.spoiler <= (late_entry ? 3 : deep_entry ? 2 : 1), e.id);
     for (const KnPart& p : e.parts) {
-      CHECK_MESSAGE(p.spoiler <= 1, e.id);
+      CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
       for (const KnVersion& v : p.versions) CHECK_MESSAGE(v.text.size() <= 300, e.id);
     }
   }
@@ -264,11 +314,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
                    "lore.figures.carian.rennala", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
-                   "lore.figures.golden_lineage.godwyn", "lore.figures.redmane.radahn",
+                   "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
+                   "lore.figures.redmane.radahn",
                    "lore.history.age_of_the_tree.lake_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
-                   "lore.peoples.albinaurics.made_folk", "lore.peoples.clergy.fire_monks",
-                   "lore.peoples.clergy.perfumers",
+                   "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk",
+                   "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins",
                    "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
                    "lore.peoples.merchants.road_traders",
@@ -277,8 +328,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.sorcerers.academy_folk", "lore.places.altus.plateau",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
-                   "lore.places.caelid.cathedral", "lore.places.dragonbarrow.heights",
-                   "lore.places.gelmir.mountain", "lore.places.leyndell.capital",
+                   "lore.places.caelid.cathedral", "lore.places.depths.roots",
+                   "lore.places.dragonbarrow.heights", "lore.places.dragonbarrow.sanctum",
+                   "lore.places.farum_azula.city", "lore.places.gelmir.mountain", "lore.places.haligtree.tree",
+                   "lore.places.leyndell.capital",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
                    "lore.places.limgrave.summonwater",
@@ -286,11 +339,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
                    "lore.places.liurnia.jarburg", "lore.places.liurnia.academy_ways",
-                   "lore.places.raya_lucaria.academy",
+                   "lore.places.liurnia.three_sisters", "lore.places.mountaintops.snows",
+                   "lore.places.mountaintops.hidden_field", "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
-                   "lore.places.weeping_peninsula.headland", "lore.powers.crucible.knights",
-                   "lore.powers.dragons.communion",
+                   "lore.places.underground.blood_palace", "lore.places.volcano_manor.house",
+                   "lore.places.weeping_peninsula.headland", "lore.powers.blood.mother",
+                   "lore.powers.crucible.knights",
+                   "lore.powers.death.deathroot", "lore.powers.death.sealed",
+                   "lore.powers.dragons.communion", "lore.powers.dragons.ancient",
                    "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.frenzy.yellow_madness",
                    "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
@@ -303,22 +360,25 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Twenty-five files, by path: P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four
-  // (Alexander, Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
+  // Thirty-five files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
+  // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
+  // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
-                                          "gideon_ofnir", "gostoc", "hewg", "irina", "kale", "kenneth_haight",
-                                          "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
-                                          "rogier", "sellen", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d", "diallos",
+                                          "edgar", "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg", "hyetta",
+                                          "iji", "irina", "jar_bairn", "kale", "kenneth_haight", "lantern_keeper",
+                                          "melina", "millicent", "miriel", "nepheli_loux", "patches", "ranni", "roderika",
+                                          "rogier", "rya", "sellen", "thops", "varre", "yura"});
   const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
     const auto& all = k->knowledge_files().npcs;
     const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });
     REQUIRE_MESSAGE(it != all.end(), npc);
     return *it;
   };
-  // P2's four, P3's nine and P5's nine: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind
-  // the first Great Rune; no always-line, no news of their own, and each reviewed on its sheet.
+  // P2's four, P3's nine and P5's nine: lore derived from the persona's `[belongs]` alone (proposal 0009; none has a
+  // file of its own left, Alexander's one line of his people from inside being the library's `inside` since sheet
+  // I1); no always-line, no news of their own, and each reviewed on its sheet.
   const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
     const NpcKnowledge& n = file(npc);
     CHECK_MESSAGE(n.review == sheet, n.npc);
@@ -326,7 +386,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     for (const Segment& s : n.segments) {
       CHECK_MESSAGE(s.block == UnitBlock::Known, n.npc);
       CHECK_MESSAGE(s.mode == UnitMode::Topic, n.npc);
-      CHECK_MESSAGE((s.parts.empty() || (n.npc == "alexander" && s.id == "within" && s.spoiler == 1)), n.npc);
+      CHECK_MESSAGE(s.derived, n.npc);
     }
   };
   for (const char* npc : {"alexander", "blaidd", "patches", "varre"}) links_alone(npc, "P2-four-on-the-grassland");
@@ -337,14 +397,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   for (const char* npc : {"melina", "ranni", "d", "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
     links_alone(npc, "P5-the-second-nine");
   }
-  // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
+  // Boc's first file (P1): his craft always; the rest is derived from his persona's `[belongs]` (proposal 0009), his
+  // kin among it from inside (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
   CHECK(boc.review == "P1-boc");
-  REQUIRE(boc.segments.size() == 4);
+  REQUIRE(boc.segments.size() > 1);
   CHECK(boc.segments[0].id == "craft");
-  CHECK(boc.segments[1].id == "kin");
-  for (const Segment& s : boc.segments) CHECK(s.block != UnitBlock::News);
+  for (std::size_t i = 0; i < boc.segments.size(); ++i) {
+    CHECK(boc.segments[i].block != UnitBlock::News);
+    CHECK(boc.segments[i].derived == (i >= 1));
+  }
+  CHECK(std::any_of(boc.segments.begin(), boc.segments.end(), [](const Segment& s) { return s.inside; }));
   const NpcKnowledge& kale = file("kale");
   CHECK(kale.npc == "kale");
   REQUIRE(kale.segments.size() >= 2);

@@ -972,6 +972,7 @@ proto::Expected<ProbeBuild, std::string> build_memory(const ProbeSet& set, Loade
       item.state = flags;
       item.since_line = r->prompt.find(kSinceLine) != std::string::npos;
       item.prompt = r->prompt;
+      item.render = r->turn.render;
       item.cue = r->turn.cue;
       built[ai].emplace_back(job_of(set, out.persona, p, *r, &*run, flags, arm.name), std::move(item));
     }
@@ -1185,6 +1186,7 @@ proto::Expected<ProbeBuild, std::string> build_awareness(const ProbeSet& set, Lo
       item.state = p.state;
       item.since_line = r->prompt.find(kSinceLine) != std::string::npos;
       item.prompt = r->prompt;
+      item.render = r->turn.render;
       item.cue = r->turn.cue;
       if (row && !item.cue.empty()) item.cue_why = row->why();
       item.truth = *truth_at(p.state);
@@ -1259,6 +1261,36 @@ proto::Expected<ProbeBuild, std::string> build_probe_items(const ProbeSet& set) 
       return proto::Unexpected{std::string("more messages than Jobrunner takes")};
   }
   return out;
+}
+
+KnowledgeBudget knowledge_budget(const ProbeBuild& build) {
+  KnowledgeBudget b;
+  constexpr std::uint32_t cap = core::kBlocks[static_cast<std::size_t>(core::Block::Knowledge)].cap;
+  std::uint64_t sum = 0, kept_sum = 0;
+  for (std::size_t i = 0; i < build.items.size() && i < build.jobs.size(); ++i) {
+    const std::optional<TapRender>& r = build.items[i].render;
+    if (!r) continue;
+    ++b.prompts;
+    sum += r->knowledge_tokens;
+    if (r->knowledge_tokens > b.max || b.max_job.empty()) {
+      b.max = r->knowledge_tokens;
+      b.max_job = build.jobs[i].id;
+    }
+    if (r->knowledge_tokens > cap) b.over.push_back(build.jobs[i].id);
+    if (r->topics_trimmed > 0) {
+      b.trimmed.push_back(build.jobs[i].id);
+      b.trimmed_lines += r->topics_trimmed;
+    }
+    b.lines_max = std::max(b.lines_max, r->knowledge_lines);
+    const std::uint32_t kept = r->knowledge_lines - std::min(r->topics_trimmed, r->knowledge_lines);
+    kept_sum += kept;
+    b.kept_min = b.prompts == 1 ? kept : std::min(b.kept_min, kept);
+  }
+  if (b.prompts > 0) {
+    b.mean = static_cast<std::uint32_t>((sum + b.prompts / 2) / b.prompts);
+    b.kept_tenths = static_cast<std::uint32_t>((kept_sum * 10 + b.prompts / 2) / b.prompts);
+  }
+  return b;
 }
 
 proto::Expected<X1Jobpack, std::string> probe_jobpack(const ProbeSet& set, const ProbeBuild& build) {

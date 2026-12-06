@@ -164,6 +164,219 @@ TEST_CASE("0009: the deriver opens nothing: each unit keeps its own criteria, an
   CHECK(find(later, "lore.history.test_age.burning") == nullptr);
 }
 
+TEST_CASE("0009: a rumour of the road becomes a fact when the bond that tells it opens") {
+  // The ford is his home's rumour, and a fact to the bridge's keeper; his keeping opens with the lake's queen fallen.
+  std::string keeper = kWarden;
+  const std::string from = "when = [\"knows('castle_fallen')\"]";
+  keeper.replace(keeper.find(from), from.size(), "when = [\"boss('rennala')\"]");
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    derived(files, keeper);
+    swap_text(files, "knowledge/lore/things/test_bridge.toml", "audience = [\"home:limgrave~rumour\"]",
+              "audience = [\"home:limgrave~rumour\", \"tie:lore.things.test_bridge.toll_bridge/keeper\"]");
+  });
+  // Given twice: once by the road, once behind the bond. A unit no surer behind a bond is given once.
+  const std::vector<std::string> got = given(w);
+  CHECK(std::count(got.begin(), got.end(), "rumour things.test_bridge.gully_ford#base") == 1);
+  CHECK(std::count(got.begin(), got.end(), "fact things.test_bridge.gully_ford#base") == 1);
+  CHECK(std::count(got.begin(), got.end(), "fact things.test_bridge.toll_bridge#base") == 1);
+  // One line in a prompt at any state: the rumour until the bond opens, then the fact.
+  const auto fords = [](const std::vector<OpenUnit>& units) {
+    return std::count_if(units.begin(), units.end(), [](const OpenUnit& u) { return u.id == "lore.things.test_bridge.gully_ford"; });
+  };
+  const std::vector<OpenUnit> before = open_at(w, "after_godrick");
+  REQUIRE(fords(before) == 1);
+  CHECK(find(before, "lore.things.test_bridge.gully_ford")->certainty == Certainty::Rumour);
+  const std::vector<OpenUnit> after = open_at(w, "two_runes");
+  REQUIRE(fords(after) == 1);
+  CHECK(find(after, "lore.things.test_bridge.gully_ford")->certainty == Certainty::Fact);
+}
+
+TEST_CASE("0009: an involvement from inside keeps the outside account away, even the road's word") {
+  const auto with_tie = [](const std::string& to, const std::string& extra) {
+    std::string keeper = kWarden;
+    const std::string from = "to   = \"lore.things.test_bridge.toll_bridge\"\nas   = \"keeper\"\nwhen = [\"knows('castle_fallen')\"]";
+    REQUIRE(keeper.find(from) != std::string::npos);
+    keeper.replace(keeper.find(from), from.size(), "to   = \"" + to + "\"\nwhen = [\"boss('rennala')\"]\n" + extra);
+    return keeper;
+  };
+  SUBCASE("the whole entry") {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      derived(files, with_tie("lore.things.test_bridge.toll_bridge", "inside = true\n"));
+    });
+    // His kind would give him the bridge at once; his keeping of it from inside gives it only when that opens.
+    CHECK(find(open_at(w, "fresh"), "lore.things.test_bridge.toll_bridge") == nullptr);
+    CHECK(find(open_at(w, "after_godrick"), "lore.things.test_bridge.toll_bridge#watch") == nullptr);
+    const std::vector<OpenUnit> after = open_at(w, "two_runes");
+    REQUIRE(find(after, "lore.things.test_bridge.toll_bridge") != nullptr);
+    CHECK(find(after, "lore.things.test_bridge.toll_bridge")->certainty == Certainty::Fact);
+    const std::vector<std::string> got = given(w);
+    CHECK(std::count(got.begin(), got.end(), "fact things.test_bridge.toll_bridge#base") == 1);
+    // What his kind and the land give of other things is his as before.
+    CHECK(find(open_at(w, "fresh"), "lore.peoples.tollfolk.wardens#trade") != nullptr);
+  }
+  SUBCASE("one part of it") {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      derived(files, with_tie("lore.things.test_bridge.toll_bridge#watch", "inside = true\n"));
+    });
+    const std::vector<OpenUnit> fresh = open_at(w, "fresh");
+    CHECK(find(fresh, "lore.things.test_bridge.toll_bridge") != nullptr);
+    CHECK(find(fresh, "lore.things.test_bridge.toll_bridge#watch") == nullptr);
+    CHECK(find(open_at(w, "two_runes"), "lore.things.test_bridge.toll_bridge#watch") != nullptr);
+  }
+  SUBCASE("a part with an audience of its own, by an involvement in that part") {
+    // The oath is for the bridge's keepers; one sworn to the oath itself, from inside, has it when that opens.
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      derived(files, with_tie("lore.peoples.tollfolk.wardens#oath", "inside = true\n"));
+    });
+    CHECK(find(open_at(w, "fresh"), "lore.peoples.tollfolk.wardens#oath") == nullptr);
+    const std::vector<OpenUnit> after = open_at(w, "two_runes");
+    REQUIRE(find(after, "lore.peoples.tollfolk.wardens#oath") != nullptr);
+    CHECK(find(after, "lore.peoples.tollfolk.wardens#oath")->certainty == Certainty::Fact);
+    const std::vector<std::string> got = given(w);
+    CHECK(std::count(got.begin(), got.end(), "fact peoples.tollfolk.wardens#oath") == 1);
+  }
+  SUBCASE("far takes nothing of it either") {
+    std::string far = with_tie("lore.things.test_bridge.toll_bridge", "inside = true\n");
+    const std::string kinds = "kinds = [\"tollkeeper\"]";
+    far.replace(far.find(kinds), kinds.size(), "kinds = [\"far\"]");
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) { derived(files, far); });
+    const std::vector<std::string> got = given(w);
+    CHECK(std::find(got.begin(), got.end(), "rumour things.test_bridge.toll_bridge#base") == got.end());
+    CHECK(std::find(got.begin(), got.end(), "fact things.test_bridge.toll_bridge#base") != got.end());
+  }
+  SUBCASE("it names the criteria that open it, and a part that exists") {
+    CHECK(any_has(units_errors([&](std::vector<ContentFile>& files) {
+                    std::string keeper = kWarden;
+                    const std::string from = "when = [\"knows('castle_fallen')\"]";
+                    keeper.replace(keeper.find(from), from.size(), "inside = true");
+                    derived(files, keeper);
+                  }),
+                  "belongs.tie[0].inside: an involvement from inside names the criteria that open it"));
+    CHECK(any_has(units_errors([&](std::vector<ContentFile>& files) {
+                    derived(files, with_tie("lore.things.test_bridge.toll_bridge#nowhere", ""));
+                  }),
+                  "belongs.tie[0].to: names no entry of the library, or no part of it"));
+  }
+}
+
+TEST_CASE("0009: the ground a character knows is its home unless [belongs] says otherwise") {
+  const auto land_with = [](const std::string& ground) {
+    std::string warden = kWarden;
+    const std::string from = "kinds = [\"tollkeeper\"]";
+    warden.replace(warden.find(from), from.size(), ground + "kinds = [\"tollkeeper\"]");
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) { derived(files, warden); });
+    std::vector<std::string> got = given(w);
+    const std::vector<std::string> land = given(w, true);
+    got.insert(got.end(), land.begin(), land.end());
+    return got;
+  };
+  const auto holds = [](const std::vector<std::string>& got, std::string_view unit) {
+    return std::find(got.begin(), got.end(), unit) != got.end();
+  };
+  // One who only stands there: no ground as fact, no neighbour's rumour, no line for that region's residents.
+  const std::vector<std::string> visitor = land_with("ground = []\n");
+  CHECK(!holds(visitor, "fact places.limgrave.roads#base"));
+  CHECK(!holds(visitor, "rumour places.stormhill.hill#base"));
+  CHECK(!holds(visitor, "rumour things.test_bridge.gully_ford#base"));
+  CHECK(holds(visitor, "fact history.shattering.war#base"));
+  // One of another country: that ground, and its neighbours by rumour.
+  const std::vector<std::string> hill = land_with("ground = [\"stormhill\"]\n");
+  CHECK(holds(hill, "fact places.stormhill.hill#base"));
+  CHECK(holds(hill, "rumour places.limgrave.roads#base"));
+  CHECK(any_has(units_errors([](std::vector<ContentFile>& files) {
+                  std::string warden = kWarden;
+                  const std::string from = "kinds = [\"tollkeeper\"]";
+                  warden.replace(warden.find(from), from.size(), "ground = [\"nowhere\"]");
+                  derived(files, warden);
+                }),
+                "belongs.ground: names no region"));
+}
+
+TEST_CASE("O203: a country known only as told gives what `been` would give, as rumour at best") {
+  const auto with = [](const std::string& lists) {
+    std::string warden = kWarden;
+    const std::string from = "kinds = [\"tollkeeper\"]";
+    warden.replace(warden.find(from), from.size(), lists + "kinds = [\"tollkeeper\"]");
+    return warden;
+  };
+  const auto land_with = [&](const std::string& lists) {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) { derived(files, with(lists)); });
+    std::vector<std::string> got = given(w);
+    const std::vector<std::string> land = given(w, true);
+    got.insert(got.end(), land.begin(), land.end());
+    return got;
+  };
+  const auto holds = [](const std::vector<std::string>& got, std::string_view unit) {
+    return std::find(got.begin(), got.end(), unit) != got.end();
+  };
+  // One who has been to the hill country holds its ground as fact; one who was only told of it, as rumour.
+  const std::vector<std::string> been = land_with("ground = []\nbeen = [\"stormhill\"]\n");
+  CHECK(holds(been, "fact places.stormhill.hill#base"));
+  const std::vector<std::string> told = land_with("ground = []\nheard = [\"stormhill\"]\n");
+  CHECK(holds(told, "rumour places.stormhill.hill#base"));
+  CHECK(!holds(told, "fact places.stormhill.hill#base"));
+  // No neighbour's rumour comes of it: the grassland lies beside the hill, and is neither ground nor told.
+  CHECK(!holds(told, "rumour places.limgrave.roads#base"));
+  CHECK(!holds(told, "fact places.limgrave.roads#base"));
+  // A line for a country's residents reaches one told of that country, never surer than rumour.
+  const std::vector<std::string> grass = land_with("ground = []\nheard = [\"limgrave\"]\n");
+  CHECK(holds(grass, "rumour places.limgrave.roads#base"));
+  CHECK(holds(grass, "rumour things.test_bridge.gully_ford#base"));
+  // The path is recorded.
+  {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      derived(files, with("ground = []\nheard = [\"limgrave\"]\n"));
+    });
+    const NpcKnowledge& n = warden_file(w);
+    const auto by = [&](std::string_view entry) {
+      for (const DerivedPath& p : n.paths) {
+        if (w.knowledge.knowledge_files().entries[p.entry].id == entry) return p.by;
+      }
+      return std::string("none");
+    };
+    CHECK(by("lore.places.limgrave.roads") == "heard");
+    CHECK(by("lore.things.test_bridge.gully_ford") == "heard, home:limgrave");
+  }
+  // The words are checked: a region of regions.toml, and none the character knows at first hand.
+  const auto errors = [&](const std::string& lists) {
+    return units_errors([&](std::vector<ContentFile>& files) { derived(files, with(lists)); });
+  };
+  CHECK(any_has(errors("heard = [\"nowhere\"]\n"), "belongs.heard: names no region"));
+  CHECK(any_has(errors("ground = [\"stormhill\"]\nheard = [\"stormhill\"]\n"), "belongs.heard: `stormhill` is also its ground or been"));
+  CHECK(any_has(errors("ground = []\nbeen = [\"stormhill\"]\nheard = [\"stormhill\"]\n"), "belongs.heard: `stormhill` is also its ground or been"));
+  CHECK(any_has(errors("heard = [\"limgrave\"]\n"), "belongs.heard: `limgrave` is its persona's home"));
+  CHECK(errors("ground = []\nheard = [\"limgrave\"]\n").empty());
+}
+
+TEST_CASE("0009: each derived unit records the path that gave it") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) { derived(files); });
+  const NpcKnowledge& n = warden_file(w);
+  const auto path = [&](std::string_view entry, std::string_view part) -> const DerivedPath* {
+    for (const DerivedPath& p : n.paths) {
+      const LoreEntry& e = w.knowledge.knowledge_files().entries[p.entry];
+      if (e.id == entry && e.parts[p.lore_part].id == part) return &p;
+    }
+    return nullptr;
+  };
+  CHECK(n.paths.size() == n.linked.size());
+  const DerivedPath* bridge = path("lore.things.test_bridge.toll_bridge", "base");
+  REQUIRE(bridge != nullptr);
+  CHECK(bridge->by == "kind:tollkeeper");
+  CHECK(bridge->gate.empty());
+  CHECK(bridge->certainty == Certainty::Fact);
+  const DerivedPath* oath = path("lore.peoples.tollfolk.wardens", "oath");
+  REQUIRE(oath != nullptr);
+  CHECK(oath->by == "tie:lore.things.test_bridge.toll_bridge/keeper");
+  CHECK(oath->gate == "belongs.tie[0]");
+  const DerivedPath* drift = path("lore.places.snowfield.test_drift", "base");
+  REQUIRE(drift != nullptr);
+  CHECK(drift->by == "near");
+  CHECK(drift->certainty == Certainty::Rumour);
+  const DerivedPath* roads = path("lore.places.limgrave.roads", "base");
+  REQUIRE(roads != nullptr);
+  CHECK(roads->by == "ground");
+}
+
 TEST_CASE("0009: one who wanders far takes the level-0 lines no other path gives, as rumour") {
   std::string far = kWarden;
   const std::string from = "kinds = [\"tollkeeper\"]";
@@ -177,6 +390,24 @@ TEST_CASE("0009: one who wanders far takes the level-0 lines no other path gives
   CHECK(std::find(got.begin(), got.end(), "rumour things.test_bridge.toll_bridge#base") != got.end());
   CHECK(std::find(got.begin(), got.end(), "rumour things.test_bridge.gully_ford#base") != got.end());
   CHECK(std::none_of(got.begin(), got.end(), [](const std::string& s) { return s.find("waiting_stranger") != std::string::npos; }));
+  // His keeping of the bridge is an involvement in it: it gives the bridge itself as fact, behind the tie's criteria,
+  // beside the rumour of the road.
+  CHECK(std::find(got.begin(), got.end(), "fact things.test_bridge.toll_bridge#base") != got.end());
+  const NpcKnowledge& n = warden_file(w);
+  CHECK(std::any_of(n.paths.begin(), n.paths.end(), [](const DerivedPath& p) { return p.by == "tie" && p.gate == "belongs.tie[0]"; }));
+}
+
+TEST_CASE("0009: a place's own audience stands in the place rule's stead") {
+  const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
+    derived(files);
+    swap_text(files, "knowledge/lore/places/snowfield.toml", "id      = \"lore.places.snowfield.test_drift\"\n",
+              "id      = \"lore.places.snowfield.test_drift\"\naudience = [\"kind:tollkeeper~belief\"]\n");
+  });
+  // A neighbour of the snowfield would hold the drift as rumour by the place rule; with an audience of its own the
+  // entry is his by that alone.
+  const std::vector<std::string> got = given(w);
+  CHECK(std::find(got.begin(), got.end(), "belief places.snowfield.test_drift#base") != got.end());
+  CHECK(std::find(got.begin(), got.end(), "rumour places.snowfield.test_drift#base") == got.end());
 }
 
 TEST_CASE("0009: the words are closed, and a derived file links nothing by hand") {
@@ -194,7 +425,7 @@ TEST_CASE("0009: the words are closed, and a derived file links nothing by hand"
   CHECK_MESSAGE(any_has(errors_with("kinds = [\"tollkeeper\"]", "been = [\"nowhere\"]"), "belongs.been: names no region"),
                 "an unknown region");
   CHECK_MESSAGE(any_has(errors_with("to   = \"lore.things.test_bridge.toll_bridge\"", "to   = \"lore.things.test_bridge.none\""),
-                        "belongs.tie[0].to: names no entry of the library"),
+                        "belongs.tie[0].to: names no entry of the library, or no part of it"),
                 "a tie to no entry");
   CHECK_MESSAGE(any_has(errors_with("priority  = 80\n", "priority  = 80\nlink      = [\"lore.peoples.tollfolk.wardens\"]\n"),
                         "links nothing by hand"),
@@ -211,6 +442,12 @@ TEST_CASE("0009: the words are closed, and a derived file links nothing by hand"
   CHECK(any_has(audience_errors("\"tie:lore.things.test_bridge.none\""), "audience[0]: names no entry"));
   CHECK(any_has(audience_errors("\"all~surely\""), "audience[0]: is all, heard, kind:"));
   CHECK(audience_errors("\"race:human~belief\", \"faction:merchants\"").empty());
+  // Races and factions are the words of identity/types.toml's [tags], as a persona's tags are.
+  CHECK(any_has(audience_errors("\"race:elf\""), "audience[0]: is no race of identity/types.toml's [tags]"));
+  CHECK(any_has(audience_errors("\"faction:smugglers\""), "audience[0]: is no faction of identity/types.toml's [tags]"));
+  CHECK_MESSAGE(any_has(errors_with("[[belongs.tie]]", "[[belongs.also]]\nfaction = \"smugglers\"\n\n[[belongs.tie]]"),
+                        "belongs.also[0].faction: is no faction of identity/types.toml's [tags]"),
+                "an unknown faction in [belongs]");
 }
 
 TEST_CASE("0009: an audience selector, parsed") {
@@ -226,3 +463,88 @@ TEST_CASE("0009: an audience selector, parsed") {
   CHECK(!parse_audience("tie:lore.figures.strangers.waiting_stranger#base").has_value());
   CHECK(!parse_audience("kind:").has_value());
 }
+
+TEST_CASE("0009: a text's `inside` is given to one who is in the thing, and to no one else") {
+  const std::string base = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+  const std::string base_inside = "You keep the gate of the stone bridge, and its toll is yours to ask.";
+  const std::string later = "    text    = \"No one of the castle keeps the bridge's watch any longer.\"\n";
+  const std::string later_inside = "You keep the bridge's watch alone now.";
+  const std::string bridge_file = "knowledge/lore/things/test_bridge.toml";
+  const std::string bridge = "lore.things.test_bridge.toll_bridge";
+  const auto with_inside = [&](std::vector<ContentFile>& files) {
+    swap_text(files, bridge_file, base, base + "inside  = \"" + base_inside + "\"\n");
+    swap_text(files, bridge_file, later, later + "    inside  = \"" + later_inside + "\"\n");
+  };
+  // The keeper's tie, from inside: it opens at the lake queen's fall.
+  std::string keeper = kWarden;
+  const std::string from = "when = [\"knows('castle_fallen')\"]";
+  REQUIRE(keeper.find(from) != std::string::npos);
+  keeper.replace(keeper.find(from), from.size(), "when = [\"boss('rennala')\"]\ninside = true");
+
+  SUBCASE("by an involvement from inside") {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      with_inside(files);
+      derived(files, keeper);
+    });
+    const std::vector<OpenUnit> open = open_at(w, "two_runes");
+    const OpenUnit* own = find(open, bridge);
+    REQUIRE(own != nullptr);
+    CHECK(own->text == base_inside);
+    CHECK(own->inside);
+    // A version has its own: the one that holds now gives its inside; the first, which has none, would give its text.
+    const OpenUnit* watch = find(open, bridge + "#watch");
+    REQUIRE(watch != nullptr);
+    CHECK(watch->version == 1);
+    CHECK(watch->text == later_inside);
+    CHECK(watch->inside);
+    // The text by id, for the memory job's context line, is the one the character was given.
+    CHECK(w.knowledge.unit_text("test_tollwarden", bridge, -1) == base_inside);
+    CHECK(w.knowledge.unit_text("test_tollwarden", bridge + "#watch", 1) == later_inside);
+    CHECK(w.knowledge.unit_text("test_tollwarden", bridge + "#watch", 0) == "Men of the castle keep the watch on the bridge.");
+    CHECK(w.knowledge.unit_text("test_stake", bridge, -1) != base_inside);
+    // Told from inside, it goes before the library's lines at an equal score, as the character's own text does.
+    const FlagState fs = units_state(w, "two_runes");
+    const std::vector<std::string> said = {"What is the toll?"};
+    TurnTalk talk;
+    talk.player = said;
+    const std::vector<KnowledgeLine> lines =
+        w.knowledge.knowledge_lines(units_subject(w, "test_tollwarden"), fs, w.knowledge.derive(fs), talk);
+    std::vector<std::string> chosen;
+    for (const KnowledgeLine& l : lines) {
+      if (l.topic && l.score == 4) chosen.push_back(l.id);
+    }
+    REQUIRE(chosen.size() >= 2);
+    CHECK(chosen[0] == bridge);
+    CHECK(lines[1].text == base_inside);
+  }
+  SUBCASE("by any other way, the text as others know it") {
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      with_inside(files);
+      derived(files);  // his tie is no involvement from inside, and his kind gives him the bridge
+    });
+    for (const char* state : {"fresh", "two_runes"}) {
+      CAPTURE(state);
+      const std::vector<OpenUnit> open = open_at(w, state);
+      const OpenUnit* own = find(open, bridge);
+      REQUIRE(own != nullptr);
+      CHECK(own->text == "A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.");
+      CHECK(!own->inside);
+    }
+    CHECK(w.knowledge.unit_text("test_tollwarden", bridge, -1) != base_inside);
+  }
+  SUBCASE("it stands beside a text of the library, under the text's cap") {
+    const auto errors = [&](const std::string& path, const std::string& at, const std::string& more) {
+      return units_errors([&](std::vector<ContentFile>& files) { swap_text(files, path, at, at + more); });
+    };
+    CHECK(any_has(errors(bridge_file, "  id      = \"repairs\"\n", "  inside  = \"You mend it.\"\n"),
+                  "entry[0].part[1].inside: stands beside the text it is the inside of"));
+    CHECK(any_has(errors(bridge_file, base, "inside  = \"\"\n"), "entry[0].inside: is empty"));
+    CHECK(any_has(errors(bridge_file, base, "inside  = \"You " + std::string(300, 'a') + "\"\n"),
+                  "entry[0].inside: is longer than 300 characters"));
+    CHECK(any_has(errors("knowledge/npcs/test_tollwarden.toml",
+                         "text      = \"The toll at the bridge is two coins for a traveller and four for a cart.\"\n",
+                         "inside    = \"You take the toll.\"\n"),
+                  "inside"));
+  }
+}
+

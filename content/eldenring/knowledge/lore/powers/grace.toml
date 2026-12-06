@@ -32,7 +32,8 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago,
 
 [[entry]]
 id      = "lore.powers.grace.guidance"
-audience = ["kind:tarnished", "kind:guided"]
+audience = ["kind:tarnished", "kind:guided", "heard"]
+subjects = ["npc:melina"]
 when    = ["true"]
 spoiler = 0
 topics  = ["grace", "guidance", "gold light"]

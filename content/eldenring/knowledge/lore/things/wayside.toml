@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.things.wayside.map_pillars"
-audience = ["kind:traveller"]
+audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
 topics  = ["map", "map pillar", "stone pillar"]
@@ -19,7 +19,7 @@ text    = "Stone pillars stand by the roads, and at the foot of each a map of th
 
 [[entry]]
 id      = "lore.things.wayside.pointing_statues"
-audience = ["kind:traveller"]
+audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
 topics  = ["pointing statue", "stone figure", "statue by the road"]
@@ -32,7 +32,7 @@ text    = "By some roads stands a stone figure with an arm raised, pointing the 
 
 [[entry]]
 id      = "lore.things.wayside.waygates"
-audience = ["kind:traveller"]
+audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
 topics  = ["waygate", "gate of light", "sending gate", "portal"]
@@ -44,7 +44,7 @@ text    = "Here and there a gate of pale light stands between old stones, and wh
 
 [[entry]]
 id      = "lore.things.wayside.trap_chests"
-audience = ["kind:traveller"]
+audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
 topics  = ["trapped chest", "chest trap", "snare chest"]
@@ -56,7 +56,7 @@ text    = "Some chests are snares: a mist comes out, and whoever lifted the lid 
 
 [[entry]]
 id      = "lore.things.wayside.walking_tombs"
-audience = ["kind:traveller"]
+audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
 topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell"]
@@ -67,10 +67,19 @@ drafted = "assisted"
 review  = "B13-things-by-the-wayside"
 text    = "Great stone tombs walk the land on legs of their own, tolling a bell as they go."
 
+  # B20: what they carry, as those who know the dead hold it, once the journey is well on. Level 2. No names.
+  [[entry.part]]
+  id      = "within"
+  audience = ["kind:death_wise", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["what the tombs carry", "soulless demigod", "headless knights"]
+  text    = "The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice, to go with their lords into death."
+
 # B14: the winds that lift a rider. Reviewed by Lore, as the owner delegated (O194).
 [[entry]]
 id      = "lore.things.wayside.updraughts"
-audience = ["kind:traveller"]
+audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
 topics  = ["updraught", "updraft", "rising wind", "wind from the ground", "spirit spring", "up the cliff"]

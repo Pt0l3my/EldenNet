@@ -18,3 +18,14 @@ and of no one in particular.
   were got (powers: sorcery).
 - **Test questions:** whether a demi-human can become a man; where the queens learnt their craft.
 - **Lexicon:** none.
+
+### staff: the peace gift (B23)
+- **Held to be so:**
+  - [W s1, wiki/E "Demi-humans", two agree] A staff was once given to the demi-humans to keep the peace; it can be
+    used by the dull-witted and is sneered at in the academy.
+- **Who would know it, and from when:** Sorcerers as fact, the learned as hearsay, once the journey is under way.
+  The part is `packs#staff`.
+- **Versions:** none.
+- **Leaves out:** who gave it (a note on the wiki, not told); any queen by name.
+- **Test questions:** who gave the staff.
+- **Lexicon:** none.

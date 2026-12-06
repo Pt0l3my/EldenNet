@@ -207,3 +207,31 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 0
+
+# The gates' flags (O207; the Lore session's research of 2026-12-06), so the shipped knowledge/floors.toml loads here.
+[[flag]]
+alias = "boss.margit"
+id = 990019
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 1
+
+[[flag]]
+alias = "story.hub_open"
+id = 990020
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 0
+
+[[flag]]
+alias = "boss.fire_giant"
+id = 990021
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2

@@ -611,6 +611,36 @@ TEST_CASE("store (P1): a cut before the first frame moves it back; a journey tak
   CHECK(rig.value("SELECT count(*) FROM meta WHERE k = 'first_frame.2'") == "0");
 }
 
+TEST_CASE("store (O207): the regions stood in come back at open, each journey its own, and a cut takes back later ones") {
+  Rig rig;
+  const db::Opened first = rig.open_at(kHour);
+  CHECK(first.reached.empty());
+  rig.ok(rig.send(db::PutReached{1, "limgrave", kHour + kMin}));
+  rig.ok(rig.send(db::PutReached{1, "limgrave", kHour + 9 * kMin}));  // the first one written stands
+  rig.ok(rig.send(db::PutReached{1, "caelid", kHour + 5 * kMin}));
+  rig.ok(rig.send(db::PutReached{1, "no such key!", kHour + 6 * kMin}));  // no slug: never written
+  rig.put("PlaceEntered", kHour + 7 * kMin);
+  CHECK(rig.value("SELECT v FROM meta WHERE k = 'reached.1.limgrave'") == std::to_string(kHour + kMin));
+  CHECK(rig.value("SELECT count(*) FROM meta WHERE k GLOB 'reached.*'") == "2");
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened again = rig.open_at(kHour + 8 * kMin);
+  CHECK(again.reached == std::vector<std::string>{"caelid", "limgrave"});
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened cut = rig.open_at(kHour + 3 * kMin);  // trimmed at the save's time: caelid came after it
+  REQUIRE(cut.rollback.kind == db::Rollback::Kind::Trimmed);
+  CHECK(cut.reached == std::vector<std::string>{"limgrave"});
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened ng = rig.open_at(40 * kHour, 2);  // each journey has its own
+  CHECK(ng.reached.empty());
+  rig.ok(rig.send(db::PutReached{2, "limgrave", 40 * kHour + kMin}));
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened back = rig.open_at(41 * kHour, 1);
+  REQUIRE(back.rollback.kind == db::Rollback::Kind::Choice);
+  const db::Opened forgot = opened_of(rig.send(db::Resolve{db::Choice::Forget}));
+  CHECK(forgot.reached == std::vector<std::string>{"limgrave"});
+  CHECK(rig.value("SELECT count(*) FROM meta WHERE k GLOB 'reached.2.*'") == "0");  // the journey taken back whole
+}
+
 TEST_CASE("store: NG+ starts a journey's epoch; a save from the earlier journey asks, and Forget takes it back") {
   Rig rig;
   rig.open_at(kHour);
