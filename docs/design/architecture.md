@@ -420,6 +420,12 @@ The release job reads the release build's CMake cache and fails if any of `EN_PR
 symbols, `MH_*` and `ImGui_Impl*`; GraceUI's G15). GraceUI's release job checks its own pinned Dear ImGui and MinHook
 (DESIGN O25).
 
+Each release carries, in a staging folder, the `GraceUI` folder of the GraceUI release current at its date, byte for
+byte (GraceUI G2, D53, D83), which the launcher installs only where none or an older one is. The release job checks
+every file of it against that release's published `graceui.toml`, runs the handshake against it, and records its version
+in `graceui_pin.hpp` beside the floor, for System › Status's "the one this EldenNet came with" (PAGES §4.6.7); the
+release notes name it.
+
 ### 2.6 Build profile and target
 
 ```cmake
@@ -745,7 +751,7 @@ The page is written by us and lives only in our repository and release zip. It n
 3. **Do not also use the EldenNet launcher for the same session.** If both load it, the second copy stays idle.
 4. **Co-op:** EldenNet goes dormant in any multiplayer or Seamless Co-op session and wakes 5 s after you are alone again.
 5. **Saves and online play:** your profile's own save and online settings are yours to manage. EldenNet never writes your save, and it enforces its own offline check whatever the profile says. Back up first with `eldennet-launcher.exe --backup-only`.
-6. **If something fails,** EldenNet shows a banner with the reason. Send the bug-report bundle from the settings panel (F10, Diagnostics).
+6. **If something fails,** EldenNet shows a banner with the reason. Send the bug-report bundle from the menu (F5, Tools › Bug report).
 
 ---
 
@@ -1553,7 +1559,7 @@ stateDiagram-v2
 ```
 
 - The level is recomputed by the core on every step from `ReadHealth`, provider health and settings.
-- **Dormant** is an orthogonal flag over L2–L4. It is set when the gate is false, while loading and at the title. While it is set, speech is dropped and the task reads only `session` and the lifecycle subset (DESIGN §4.4).
+- **Dormant** is an orthogonal flag over L2–L4. It is set when the gate is false, while loading and at the title. While it is set, speech is dropped and the task reads only `session` and the lifecycle subset (DESIGN §4.4); at the title, once phase A's `text` self-test has passed, it also resolves NpcName for the roster's name ids, reading no world object (DATA §3.1 gap 1).
 - **Not solo means dormant, in the task too** (decided 2026-11-16, WHY§167). The task cannot see the core's gate, so it
   also goes Dormant, reading only the session and the lifecycle, whenever its own reading says the session is not solo:
   a lobby other than None, a role other than Host, or not the player's own world. The core's gate stays the authority;
@@ -2441,7 +2447,7 @@ running out of memory. The caps keep each of these out of reach.
 | Optional group tripped | L3 | One toast naming the feature, for example "Floating labels are off for this session." |
 | Core subsystem disabled | L3 | Toast: "Conversations are off for this session after an internal error." |
 | Store tripped | L3 | Toast: "Memory is off for this session." |
-| No healthy provider | L2 | Badge: "AI paused: provider unavailable (F10)" |
+| No healthy provider | L2 | Badge: "AI paused: provider unavailable"; the menu's Home and AI pages lead with the cause (PAGES §4.4) |
 | Slow first token, no reply in 20 s, 401/403, 429, lint twice | — | As in DESIGN §2.7 |
 | Multiplayer | Dormant | Badge: "EldenNet paused (multiplayer)" |
 | Overlay failed to install: since GraceUI's G15, a failed connect to GraceUI (missing, `too_old`, `refused`) | L2 at most | Nothing can be drawn. Logged, plus a `launcher.log` hint the next time the launcher runs (GraceUI D88); with `too_old`, GraceUI's own notice names EldenNet and both versions |
@@ -2549,7 +2555,7 @@ fallback = "google/gemma-4-31b-it"
 | `FirstTokenTimeout` | No content delta by the slot's first-token time | Fallback model once (already sent if a backup request started, below), then "…" and a toast | Seed | Retry once | Retry (2 total), then requeue | +1 failure |
 | `TotalTimeout` | Total time exceeded | Commit shown pages; "…" and a toast | Seed | Keep seeds | Requeue | +1 |
 | `RateLimited` | HTTP 429 | Fallback model once, then a toast | Seed | Drop the batch | Requeue | Provider cooling 60 s (honour `Retry-After` up to 300 s, impl) |
-| `Auth` | HTTP 401/403 | Toast "API key rejected: open settings (F10)" (since 2026-11-24, O120: "API key rejected: paste it again on AI › Providers") | Seed | Drop | Requeue | Provider disabled until `providers.toml` or `secrets.toml` changes |
+| `Auth` | HTTP 401/403 | Toast "API key rejected: paste it again on AI › Providers" (O120, 2026-11-24) | Seed | Drop | Requeue | Provider disabled until `providers.toml` or `secrets.toml` changes |
 | `BadRequest` | HTTP 400/404/422 | Retry once without the optional fields (`json_schema`, `stream_options`, the rest of `extra_body`), but never without the reasoning switch or the quantisation floor (below), then a toast | Seed | Drop | Retry once stripped the same way, then requeue | Not counted (our request) |
 | `Server` | HTTP 5xx, connection reset | Fallback model once | Seed | Retry once | Requeue | +1 |
 | `Empty` | `[DONE]` with no content | Fallback model once | Seed | Batch rejected | Retry | +1 |
@@ -2698,7 +2704,8 @@ all = { model_hint = ["qwen3.5-9b"], quant = "Q4" }
 **Local probe order** (DESIGN §11.3): LM Studio `:1234`, Ollama `:11434`, llama.cpp `:9931` then the legacy `:8080`, and KoboldCpp `:5001`.
 - Each probe is a `GET http://127.0.0.1:<port>/v1/models` with a 500 ms connect timeout and 1.5 s total (impl).
 - A port counts only if it answers with a model list. The flavour is confirmed by `GET /api/version` (Ollama) or `/props` (llama.cpp). A port's owner is never assumed (ER06 §5.2).
-- Probes run only from the wizard and the F10 "Find local servers" button, and never while the gate is false.
+- Probes run only from the wizard and AI › Providers' "Find local servers" (`servers.find`), and never while the gate is
+  false.
 - *2026-11-21 (O98 (a)):* the probes look at this PC alone. A server on another PC of the home network is never probed
   or found: the player adds it on AI › Providers by its private address (§11.1).
 
@@ -2775,7 +2782,7 @@ reactions = { saw_kill = false }
 
 - `features.barks` is the master switch for generic NPCs' own-initiative lines, `features.speak_up` for named NPCs'. `features.ambient` is gone (`pacing.idle_max`; schema 2 migrates `off` → 0, `sparse` → 2, `normal` → 4).
 - Effective permission for a line = the feature switch ∧ `reactions.T.on` ∧ the speaker's allowance for T (DESIGN §7.6) ∧ a voice source ∧ every gate. Every line, replies and call-out replies included, also needs the speaker's `dialogue` allowance. `overrides/disable.toml` `triggers = [...]` still removes a trigger from content; either switch turns a trigger off.
-- Before the F10 pages ship (v0.6) the README's config-file section documents these keys; each key ships in the increment of its feature (DESIGN §16.2).
+- Until a key has its row on the menu's pages (PAGES §4.5) the README's config-file section documents it; each key ships in the increment of its feature (DESIGN §16.2).
 - **v0.1's file, as built** (decided 2026-11-16; WHY§194). The first in-game build reads `schema` (1 or 2), `enabled`,
   `debug.record_sessions` and `debug.log_level`; `overlay = { connect }` (noted, and kept off until GraceUI's part
   lands); `gal = { copy = "seh" | "rpm" }` (§6.5, S0-D); and, in a probe build alone, `probe = { round, register,
@@ -3130,12 +3137,13 @@ server and the cost caps wait for a later need (O140).
 | Build | 2.7.2.0 WW, 2.7.2.1 JP, an unknown build (simulated by removing the row) |
 | Platform | Windows 10, Windows 11, Proton (Steam Deck or desktop Linux) |
 | Load path | Launcher (early); player's me3 native (late); both (double load → mutex); delayed injector (very late) |
-| Other mods | Seamless Co-op (via the player's me3), Reforged, Convergence, a randomizer, the Steam overlay, another DInput-hooking overlay (S0-E) |
-| GraceUI (GraceUI G15, D83, D88) | Another GraceUI consumer loaded; GraceUI without EldenNet; two copies of GraceUI at two paths; GraceUI listed as a native in a loader; an older GraceUI over a newer one; an installed older major, inside and outside the carried release's support window; another mod's hooking overlay beside GraceUI's; another mod as a second world-state provider |
+| Other mods | Seamless Co-op (via the player's me3), Reforged, Convergence, a randomizer, the Steam overlay, another DInput-hooking overlay (S0-E); and, each with the menu open and closed and the dashboard on and off (GraceUI's eldennet-changes §6): a post-process injector with its own overlay, open and closed; a frame-rate on-screen display; a frame-generation or upscaler mod; a graphics driver's own frame generation; chat, game-bar and graphics-driver overlays |
+| GraceUI (GraceUI G15, D83, D88) | Another GraceUI consumer loaded; GraceUI without EldenNet; two copies of GraceUI at two paths; GraceUI listed as a native in a loader; an older GraceUI over a newer one; an installed older major, inside and outside the carried release's support window; GraceUI missing or half-copied; GraceUI for another ABI or protocol major; another mod's hooking overlay beside GraceUI's; another mod as a second world-state provider |
 | Display | SDR, HDR |
-| Expected | Known builds: L4 with all groups OK and no input leak. Unknown: L1 with zero task registrations and zero reads (C2). ERSC session: Dormant within one snapshot (C4). Double load: one active copy. GraceUI rows: one hook library in the process (GraceUI's); a second GraceUI idles; the launcher installs or explains; a failed connect is headless and logged |
+| Setup | Proton × the menu × IME × the Steam keyboard; the Deck in game mode (the menu only) and desktop mode (the dashboard too); HDR × the menu (GraceUI D26); a non-ASCII install folder and Windows user name; no firewall prompt for the loopback address, and one, once, when the home network is switched on (G9) |
+| Expected | Known builds: L4 with all groups OK and no input leak. Unknown: L1 with zero task registrations and zero reads (C2). ERSC session: Dormant within one snapshot (C4). Double load: one active copy. GraceUI rows: GraceUI's the only hook library of GraceUI and its consumers (its invariant 16), and another mod's own hooking overlay logged at install and documented as a pair that does not work (GraceUI D86); a second GraceUI idles; the launcher installs or explains; a failed connect is headless and logged. Other overlays: the menu draws and keeps input, and nothing reaches another overlay while the menu holds it; the menu is never dropped or blacked out on generated frames, or capture is released after 2 s without a render; Shift+Tab with the menu open releases capture cleanly (GraceUI D30's hand test); any other conflict is documented |
 
-Each increment runs the rows its own features touch, with that increment's expectations: from v0.1 the builds (the unknown one included), the load paths (double load included), ERSC through the player's me3, Reforged, Proton, the Steam overlay, another DInput-hooking overlay (the present hook, GraceUI's since its G15, S0-E), the GraceUI rows that need no input (one hook library, a second copy idling, a failed connect, the launcher's install), SDR and HDR; from v0.2 the input-leak axis, across every input holder; from v0.4 labels × HDR. The full matrix certifies v0.6.
+Each increment runs the rows its own features touch, with that increment's expectations: from v0.1 the builds (the unknown one included), the load paths (double load included), ERSC through the player's me3, Reforged, Proton, the Steam overlay, another DInput-hooking overlay (the present hook, GraceUI's since its G15, S0-E), the GraceUI rows that need no input (GraceUI's hooks alone, a second copy idling, a failed connect, the launcher's install), SDR and HDR; from v0.2 the input-leak axis, across every input holder, with the menu's F5, Esc and B, every exit path of GraceUI §5.1 and the other overlays above; from v0.4 labels × HDR. The full matrix certifies v0.6.
 
 ### 12.5 Patch drill
 

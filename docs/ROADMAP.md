@@ -38,7 +38,7 @@ slug 024a612a-24db-41f3-b91d-c0b13685df61).
 
 # EldenNet's roadmap
 
-- updated: 2026-12-05
+- updated: 2026-12-06
 - refs: DESIGN§0, DESIGN§16, DESIGN§19, GraceUI:DESIGN§0, GraceUI:DESIGN§10, CLAUDE
 
 EldenNet is an LLM-driven NPC framework for Elden Ring, based on SkyrimNet with its author's
@@ -405,29 +405,47 @@ O46 on 2026-11-16), and the research into the game's data that went ahead before
 
 Work beside the engine and the increments, and the owner's housekeeping.
 
-### S7.1 GraceUI's changes to EldenNet's design [next]
+### S7.1 GraceUI's changes to EldenNet's design [done]
 
 - refs: GraceUI:docs/eldennet-changes.md
-- S7.1.a The main menu on F5 through GraceUI, and the bridge (a UiPort in the core) [next]
-  - refs: G1, G15, DESIGN§12
+- S7.1.a The main menu on F5 through GraceUI, and the bridge (a UiPort in the core) [done]
+  - refs: G1, G15, DESIGN§12, NPC§10.6, WHY§1083
   - gives: the overlay's items (eldennet-changes §4) became GraceUI's host's under G15, and what EldenNet keeps of them
     was folded with S7.8.c on 2026-11-15 (eldennet-changes §11).
     Found by the audit of 2026-12-05: the build is done (the F5 menu through GraceUI, and the bridge as its
     publish-and-poll in S11.2.b, S11.4 and en-overlay's space). Left: the design fold, as F10 still stands in DESIGN
     §12 ("settings (F10, safe moments only)") and in about fourteen sections of DESIGN, ARCH and NPC.
-- b The local server's items left for EldenNet (eldennet-changes §3 items 2, 3, 4 and 6) [next]
-  - refs: G4, G9, G17, G30, GraceUI:DESIGN§7.2
+    Folded on 2026-12-06 (WHY§1083): no section of DESIGN, ARCH, MEM or NPC names F10 as a key any more. NPC §10.6 is
+    now the map from the old panel's sections to the menu's pages (PAGES §4.5, §4.6), and the toasts, the bug report,
+    the probes, the editor, the choice panel and Forget name their pages.
+- b The local server's items left for EldenNet (eldennet-changes §3 items 2, 3, 4 and 6) [done]
+  - refs: G4, G9, G17, G30, GraceUI:DESIGN§7.2, WHY§1086
   - gives: C4's wording, the privacy scrub, F11's address commands and keys bound to their address. The server is
     GraceUI's since G17, our own small server since G30, and EldenNet's side of it (its space registered after its
     gate, its sensitive commands marked, the launcher's first screen) was folded with S7.8.c on 2026-11-15.
-- c Criteria, presentation and the compatibility matrix's rows [next]
-  - refs: ARCH§12.4
-- d GraceUI as its own mod in EldenNet's release, and the small fixes found on the way [next]
-  - refs: G2
-- e The roster list and the Playthrough projection [next]
-  - refs: G5, G8, DESIGN§7.8
+    Audited and folded on 2026-12-06 (WHY§1086): dormancy with live views paused, PV5's scrub and D61 were already in
+    PAGES; the cookie and request-line rules are GraceUI's since G17; F11's address with Copy address and Open in
+    browser is now in DESIGN §14, for when F11 takes input.
+- c Criteria, presentation and the compatibility matrix's rows [done]
+  - refs: ARCH§12.4, WHY§1086
+  - gives: folded on 2026-12-06 (WHY§1086). The menu's cost, the server's criterion, its fades, type sizes and the
+    Deck's scale are GraceUI's since G15, G17 and D84 (EldenNet's text now says whose); the toasts take GraceUI's
+    notice tones (NPC §10.1); ARCH §12.4 gains the other overlays, GraceUI missing or half-copied, a Setup axis and
+    the menu's keys in the input-leak runs, and no longer claims one hook library in the process.
+- d GraceUI as its own mod in EldenNet's release, and the small fixes found on the way [done]
+  - refs: G2, WHY§1086, WHY§1088
+  - gives: folded on 2026-12-06 (WHY§1086): the GraceUI folder's row in DESIGN §11.4, the release carrying GraceUI's
+    release byte for byte and checking it (ARCH §2.5), the bug report's versions (PAGES §4.6.8) and the NPC types
+    page's order, each kind's own row first (DESIGN §7.6, NPC §4.7). GraceUI's decisions that change EldenNet are
+    recorded in DECISIONS.md's last section, as its header promises, and DESIGN §19 points to it (WHY§1088).
+- e The roster list and the Playthrough projection [done]
+  - refs: G5, G8, DESIGN§7.8, WHY§1086
   - gives: the roster's first-meeting field came with O46's fold on 2026-11-16 (S6.2.b: `public.summary`, `public.role`
     and `subjects`), and its names at the title screen with DATA §3.1's gap 1; eldennet-changes §9 items 3 and 4 remain.
+    Folded on 2026-12-06 (WHY§1086): NpcName at the title while Dormant (DESIGN §4.4, ARCH §6.8, S2's case), the
+    index's `boss` key, and for the Playthrough page the last-seen point and `PersonaAway` (Away) and the Tarnished's
+    audience with a `seen` bit on stored events (Fell), closing DATA §3.1's gaps 1, 2 and 8 in the design. Built with
+    S14.3.a.
 
 ### S7.2 The profile editor pass [done]
 
@@ -536,25 +554,36 @@ Work beside the engine and the increments, and the owner's housekeeping.
   - gives: picked on 2026-11-16: the public name is EldenNet ("EldenNet is fine"; O1's note). The credits keep
     saying it is its own project, not SkyrimNet, and that the game's name is its makers' mark.
 
-### S7.7 An interactive showcase of the menu [next]
+### S7.7 An interactive showcase of the menu [active]
 
 The owner asked on 2026-11-08 for a showcase of the menu to click through in the browser, beside the static
 showcase; the Skyrizz session advised on how its own is built. The owner chose to wait for Min's blueprint,
 and decided the same day that it is part of EldenNet, not GraceUI (G13's later change).
 Min's engine arrived on 2026-11-15, with no UI, and EldenNet builds its own (O84), so the question was asked again
-(c): built from page data (O87).
+(c): built from page data (O87). On 2026-12-06 the drawing moved to GraceUI's real browser view, in a showcase build
+of GraceUI's (d), so no small renderer is written in EldenNet (O87's note, WHY§1087).
 
 - S7.7.a The owner decides how it is built (G13) [done]
   - refs: G13, GraceUI:DESIGN§2.5
   - gives: decided 2026-11-08: wait for the blueprint; how to build it is asked again once it has arrived.
-- b Build it in EldenNet from page data, test it in a headless browser and publish it privately, linked from the static showcase [next]
-  - needs: a, c
-  - refs: G13, O87, docs/showcase/showcase.md
+- b Build it from EldenNet's page data on GraceUI's showcase build, test it in a headless browser and publish it privately, linked from the static showcase [active]
+  - needs: a, c, d
+  - refs: G13, O87, WHY§1087, WHY§1094, docs/showcase/showcase.md
+  - gives: built on 2026-12-06 from `src/en-overlay/pages` and the invented `tests/pages/world` at increment 0.3 on
+    GraceUI 402ab97: its check passed (96 page openings at two widths in both themes), swept, published privately for
+    the owner. Left: the link from the static showcase, once the owner shares the page (WHY§1094).
 - c How it is built, asked again in EldenNet now that Min's engine has arrived, and the owner's answer (G13) [done]
   - needs: a
   - refs: G13, O84, O87, WHY§95
   - gives: decided 2026-11-16 (O87, as recommended): from page data, with invented sample data and a small renderer,
     tested in a headless browser and published privately.
+- d GraceUI's showcase build: its real view writes one self-contained page from a space's page folder and sample data, with a check [done]
+  - needs: c
+  - refs: O87, WHY§1087, G13, G19, G20, GraceUI:D359
+  - gives: `npm run build:showcase -- <space folder> --out <dir> --increment X.Y --check` in GraceUI's web/, merged in
+    GraceUI main 402ab97 (D359): static files with a CSP of their own, `licences.txt` and `showcase.txt`; the check
+    opens every rail page at two widths in both themes and fails on a console error, a CSP violation, an off-origin
+    request, text under 4.5:1 or an accessibility finding. web/README.md says what a showcase build doesn't do.
 
 ### S7.8 GraceUI as a UI framework for any mod
 
@@ -1050,6 +1079,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     seven package cases passed. At its title the owner again read EldenNet's banner (O114's "files incomplete")
     as a GraceUI warning: since engine 961cae6 an observer run shows the test run's plain note instead (WHY§565),
     for the next package.
+    Packed and sent on 2026-12-06 as 0.1.0-spikes.7, for GraceUI's run B steps 8 and 9 (S11.2.dt).
     Status on 2026-11-27: done. In spikes.5, S0-E passed in all five runs (A5, A1 to A4), in both load orders, beside
     the Steam overlay and another overlay: hooked once with 9 hooks, EldenNet connected, no allocation on the present
     thread after warm-up (WHY§549). The fault at every quit is the game's own (WHY§550, §556). S0-E's input half is
@@ -1440,6 +1470,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     README read by the Engine session on 2026-12-05 (WHY§1034): its four departures from the owner's words are each
     told and within the yes; the package may go (Lodestar sends it). Lodestar's drafts are WHY§1032 and §1033;
     feat/lodestar 4348854 merges into feat/engine after the current check.
+    Round 28 run and reviewed on 2026-12-06 (package 0.1.0-lodestar.38, one run of 404 s, fifteen marks of fifteen;
+    WHY§1095 to §1099): the subtitle's state read through the layout and confirmed; the spirits read through the
+    layout (251 looks of 252) and kept as leads until a second path in the same run; with the subtitles off a talk
+    shows only as the NPC's list after its lines; a sign of talk, who is spoken to and the line's text not settled.
+    Next: round 29, an offline look for the game's objects of talk and voice first (O111), then the spirits' second
+    path, who is spoken to, a sign of talk from the game's own signals and the text block, each put to the owner.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -2625,7 +2661,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     faces, the refused count; S13.2.l); the recorder's key=value lines go to its own Log page, not the slot (checked
     2026-12-05). Pinned with the next GraceUI change EldenNet needs.
 - dt The menu as a desktop: windows that mods open, which the player moves, sizes and closes (GraceUI 0.2.129) [done]
-  - refs: G46
+  - refs: G46, WHY§1082
   - gives: GraceUI's G46, the owner's desktop request (eldennet-changes §157; ABI 1.16, protocol 1.26 unchanged):
     create_window and open_window, answered at once as request_input is; each window's place remembered, and the
     menu in a movable frame with the game visible around it. For EldenNet: nothing required. The chat box, choices
@@ -2638,6 +2674,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     run B with a 0.2.129 or later test build (window_windowed and window_pad optional; the owner has no pad, so
     window_pad stays unanswered). The next spike package takes both at or after 925ef41, and its README's run B
     points to GraceUI's step 9. F8 is free in EldenNet; nothing in its code changes.
+    Packed and sent on 2026-12-06 as 0.1.0-spikes.7 (engine 003aa9fb; GraceUI main 202143d, graceui.dll 0.2.129's
+    test build and its grace-spike.dll). Run B's tester's panel and README gained GraceUI's step 8 (the ways out, D339)
+    and step 9 (the window test), with Quit as step 10 and every pad part optional. Before it left: the sums, help and
+    version under Wine; the launcher's 72 tests; the seven package cases (A4 on its second try, WHY§1082); report.py
+    on each case's spikes folder, with no verdict failed; GraceUI's spike, desktop, typing, input and menu scenarios
+    on the same build (menu-mouse on a 1920 by 1080 screen); and the sweep. Waiting on the owner's run B.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3385,6 +3427,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Since O206 (2026-12-06) the tracks' knowledge at level 2 and above is written now from wiki research, each stage
     on an alias not yet verified (or `id = 0`), tested against the fixture states and inert in game until alpha
     testing verifies its flag (WHY§1063).
+    Lore drafted the stage lines at levels 1 to 3 for twelve more on 2026-12-06 (tracks.md §9 to §11, docs/lore
+    e7917043), each second-read, as proposals for this item; §9 also corrects three stage lists. Their aliases are
+    leads with no number yet. Lore's tracks.md §12 to §14 (docs/lore 1f8e9e6) add ten more, each second-read; the
+    second readings' three recurring faults are WHY§1092. To settle when the tracks land: a tie opened by a stage's
+    flag fails KN5, so a tie takes a spoiler key or its target's level (WHY§1091).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -3689,7 +3736,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
     reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
 - l Spoiler levels 2 and 3 written from wiki research [active]
-  - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, WHY§1068, WHY§1077, docs/authoring/lore
+  - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, WHY§1068, WHY§1077, WHY§1084, docs/authoring/lore
   - gives: the owner's ruling of 2026-12-06 (O206): the Lore session checks and deepens the primer's quest roads and
     the middle and late game's lore against the wiki, its claims labelled as wiki-sourced with their date, then writes
     the library entries at levels 2 and 3, the notes and tables of the eight first met at level 2 (b) and the stage
@@ -3713,6 +3760,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     B21 (the outer powers) landed the same day (feat/lore 6e001b7, merged at e5a28708; WHY§1077): the knowledge base
     lints at 108 entries and 35 NPC files, and its second reading now knows who holds each line. Next: B22, the late
     regions as places.
+    B22 to B25 (the late regions, the peoples told late, the orders, the far places) landed the same day (feat/lore
+    c6624c7, merged at fbe4c52f; WHY§1084, §1085): 41 units, 7 new entries and 34 parts, the library 116 entries in 72
+    files. The second readings took 43 points of four kinds, now checks for every batch. Lore recommends a region key
+    of its own for the roots when the region table is next opened, and drafted stage lines for twelve (S14.1.c).
+    B26 (the flame of frenzy and the great caravan; feat/lore ecb86ea, merged at 38e09959, WHY§1090, §1091): five
+    units, the library 117 entries in 72 files; a tie need not repeat its line's condition, and a tie cannot read a
+    flag above level 0 (a choice for S14.1.c's stage lines).
 - m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
   - needs: l
   - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070, WHY§1075, WHY§1078, WHY§1079
@@ -3767,7 +3821,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 ### S14.3 GraceUI 0.5
 
 - S14.3.a History's World; Named NPCs for every persona and the roster's first bios; Playthrough's story lines and World now
-  - refs: G8, GraceUI:D67
+  - refs: G8, GraceUI:D67, WHY§1086
+  - gives: with it, what S7.1.e folded on 2026-12-06: the roster's names at the title screen, the Boss mark, and the
+    Playthrough page's Away and Fell from their records (MEM §2.2, §8.7; DESIGN §5.4, §6.5). Built on 2026-12-06
+    (merged at 38e09959, WHY§1093): the events' `seen` bit (migration 0002) and Fell from a seen death, the last-seen
+    point, PersonaAway and Away, and the index's `boss` key with Named NPCs' Boss tag. Left: names at the title,
+    which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
 
 ### S14.4 v0.5's exit checks
 

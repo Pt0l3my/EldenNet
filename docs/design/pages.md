@@ -839,7 +839,10 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 **Bug report** (`tools.report`; 0.2 preview, 0.6 copy and save).
 
 - **Contents.** What happened (free text, with "don't include personal details"); the bundle preview with every field
-  visible and the optional parts switchable; copy or save only after EldenNet's deterministic scan passes.
+  visible and the optional parts switchable; copy or save only after EldenNet's deterministic scan passes. Versions
+  names EldenNet's version and build, GraceUI's installed version and the one this EldenNet needs, the game build and
+  how EldenNet was started; when GraceUI's folder failed its check, which file, by its name inside GraceUI's folder and
+  never a path (GraceUI §2.9; its eldennet-changes §8 item 5).
 - **Data.** Reads `report`. Writes `report.build`, `report.save`, `report.copy`.
 - **Rules.** Never chat or model text, keys, SteamID, paths, the Windows user name, the character's name or local
   addresses (PV5, PV7).

@@ -218,6 +218,8 @@ meeting.
 | `met_count` | `uint32_t` | meeting (direct) | +1 per merged meeting | 0: "You have never spoken with this Tarnished." · 1: "You have spoken with the Tarnished once before." · 2–4: "…a few times." · ≥ 5: "…many times." |
 | `first_met_pt`, `first_met_place` | pt, place id | first meeting | set once | "You first met at {place}." only if it is not the current place |
 | `last_met_pt`, `last_met_place` | pt, place id | each meeting | overwrite | absence words (DESIGN §5.5): nothing under 1 h of play; "Some time has passed since you two last talked." up to 6 h; "…a long while…" beyond |
+| `last_seen_pos`, `last_seen_block` | position, block | each meeting and each `PersonaSeen` (direct) | overwrite | not rendered. The point `PersonaAway` watches (DESIGN §6.5; DATA §3.1 gap 2) |
+| `away_pt` | pt | `PersonaAway` (the rule names the NPC, who is not in its audience) | set; cleared by the next meeting or `PersonaSeen` | not rendered. The Playthrough page's *Away* (PAGES §4.6.4); rollback trims it like any fact |
 | `seen_count` | `uint32_t` | `PersonaSeen` (direct) | +1 | only if `met_count = 0` and ≥ 2: "You have seen this Tarnished pass by, but you have never spoken." |
 | `times_attacked`, `last_attacked_pt` | `uint32_t`, pt | `PersonaAttacked` (direct) | +1 | 1: "The Tarnished struck you once." · 2–3: "…more than once." · ≥ 4: "…many times." Appends ", only a short while ago" within 10 min |
 | `fought_beside`, `fought_last_boss` | `uint32_t`, `name_id` | `FoughtBeside` (direct) | +1, overwrite | "You fought beside the Tarnished against {boss}." (≥ 2: "…more than once, most recently against {boss}.") The boss name is the runtime NpcName, already shown on its bar |
@@ -1395,6 +1397,7 @@ CREATE TABLE events (
   subject TEXT, object TEXT,               -- 'player' | 'persona:kale' | 'card:godrick_soldier/veteran' | 'mute'
   conv_id INTEGER, place_id INTEGER, region TEXT, block INTEGER, tod TEXT,
   dkey TEXT,                               -- P dedup key
+  seen INTEGER NOT NULL DEFAULT 0,         -- 1: the Tarnished perceived it (DESIGN §5.4); by a migration (§10)
   text TEXT CHECK (text IS NULL OR length(text) <= 600),    -- speech only, sanitized
   payload TEXT NOT NULL DEFAULT '{}' CHECK (length(payload) <= 2048));
 
@@ -1548,7 +1551,7 @@ stateDiagram-v2
   Recovering --> Ready: aliases applied, open conversations closed (§3.8), facts rebuilt, buffer flushed
 ```
 
-**The choice panel** opens at the first safe moment after loading, and F10 reopens it. Text (original): "This save is **2 h 14 min** older than what EldenNet remembers for this character. What should the people you have met remember?" The buttons are **Forget what came after** (focused), **Keep everything** and **This is a new character**. Until the player answers:
+**The choice panel** opens at the first safe moment after loading, and the menu (F5) reopens it. Text (original): "This save is **2 h 14 min** older than what EldenNet remembers for this character. What should the people you have met remember?" The buttons are **Forget what came after** (focused), **Keep everything** and **This is a new character**. Until the player answers:
 - named chat is refused with a status toast, because prompts would use memories from the "future";
 - barks run;
 - P events are buffered in the RAM ring (§8.6), dropping the oldest non-speech events if it fills;
@@ -1604,7 +1607,7 @@ A journal version written after the cut in wall time, but whose evidence all lie
 - NG+ resets quest flags, so stages, world stages and the KB re-gate on their own (ER04 §4.3; SPECULATION, §12.12 item 5); `world_seen`, `world_cued` and `spoke_pt` are per journey and start empty; flags with `ng = keep` never gate world stages or tracks (§12.9).
 - Play time keeps rising across NG+, so a rollback across the journey boundary is handled by §9.2 unchanged.
 
-### 9.5 Forgetting (F10 → Memory; NPC §10.6)
+### 9.5 Forgetting (History › Memories in F5's menu, PAGES §4.6.5; NPC §10.6)
 
 Both actions ask for confirmation, take a `pre-forget` backup (kept with the 3 rotating ones) and run in one transaction with `secure_delete = FAST`.
 

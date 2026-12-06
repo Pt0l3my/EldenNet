@@ -3,7 +3,8 @@
 The project owner's decisions on EldenNet, binding, one entry each, numbered O1 onwards. This file is the one
 record of them: [DESIGN §19](design/DESIGN.md#19-decisions-for-the-project-owner) is its index, and every O-number the
 design cites is an entry here. GraceUI's decisions are in GraceUI's own `docs/DECISIONS.md` (G1 onwards); those that
-change EldenNet are listed in GraceUI's `docs/eldennet-changes.md` and are recorded here when EldenNet takes them up.
+change EldenNet are listed in GraceUI's `docs/eldennet-changes.md` and are recorded here, in the last section, when
+EldenNet takes them up.
 
 - **Ids.** An id is never renumbered or reused. O1–O46 are the questions DESIGN §19 put to the owner, in its order.
   O47–O53 are owner decisions first recorded in CLAUDE.md (O52 in a rule it has since replaced), which predate §19's
@@ -1509,6 +1510,11 @@ which is where they are written. *What (a) gives up:* a renderer that the real b
 blueprint turned out to have no UI.
 
 **Follows from.** GraceUI's G13, G19 and G20; O84; WHY§95.
+
+*Later (2026-12-06):* still from page data, but drawn by GraceUI's real browser view, not a small renderer of
+EldenNet's: GraceUI builds a showcase mode of its view (Grace's GR5) that reads EldenNet's page data and invented sample
+data into one private page, with G13's checks. What (a) gave up, a renderer to replace later, is no longer given up.
+The page data and samples stay EldenNet's (G20); only the drawing moved (WHY§1087).
 
 ## O88
 
@@ -4511,3 +4517,57 @@ possibly years for me alone. So I told Lore to use the large database that alrea
 wiki, and that's about it." (question dialog, 2026-12-06; the options' first, a label-and-file check, refused.)
 
 **Follows from.** O206, O173, O48, O111; MEM §6.3, §7.4; ER07; WHY§1071.
+
+## GraceUI's decisions that change EldenNet
+
+GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in
+GraceUI's `docs/DECISIONS.md`; a G-id takes no O-number here. This table lists those that change what EldenNet must do
+or ship, with the owner's words as GraceUI's entry records them, and where EldenNet took each up: a section of its
+design (DESIGN, ARCH, NPC, PAGES) or the O-entry that records its side. GraceUI's `docs/eldennet-changes.md` gives what
+each asks of EldenNet in detail.
+
+| G | Date | Decided | The owner's words | In EldenNet |
+|---|---|---|---|---|
+| G1 | 2026-11-07 | In game the menu is drawn with Dear ImGui in the Grace theme, with no HTML; the browser keeps the full pages. Widened to every mod by G16 | "let's use what's best compatibility with Elden Ring game engine" | DESIGN §12; NPC §10.6 (every setting a row in F5's menu) |
+| G2 | 2026-11-07 | GraceUI is a standalone mod with its own releases and folder; each EldenNet release carries the GraceUI release current at its date, and players may update GraceUI on its own (not as recommended). Amended by G15: the launcher checks GraceUI before start and installs the carried copy where none or an older one is | "GraceUI will be a standalone mod, but EldenNet will feature the latest version with each release … users will be able to update GraceUI separately" | DESIGN §3.2 (the launcher's check); ARCH §2.5 (the carried release); PAGES §4.10 |
+| G4 | 2026-11-07 | The browser dashboard is always on, on loopback, from the end of init's gate and safety steps until exit, unless anti-cheat is found (not as recommended). Served by GraceUI since G17, and off game by the launcher since G29 | "Browser dashboard will work the same way as SkyrimNet's, open the IP:port of the dashboard, always on." | PAGES §4.5, §4.6.1, §4.10; DESIGN §14; O76 |
+| G5 | 2026-11-07 | Every NPC kind and type is listed from the start with a first-meeting general profile, a deliberate exception to the spoiler rules for the roster only (not as recommended). Widened the same day to every named boss (O43 as updated) | "we will feature a full roster with character biographies, so they will be part of EldenNet's database already." | DESIGN §7.8; PAGES §3, §4.6.4, §4.8 |
+| G6 | 2026-11-07 | A first run on a Steam Deck sets the text scale to 1.35, which enlarges EldenNet's subtitles too | "that's okay." | PAGES §4.6.10 (First light's text size); O93 |
+| G7 | 2026-11-07 | Later-version entries in the menu are dimmed, carry a "WIP" tag and open a statement page | "agreed. but call it WIP." | PAGES §4.1 (principle 8), §4.2.1, §4.6.2: EldenNet's since G20 moved its pages, though eldennet-changes §7 first called it GraceUI's alone |
+| G8 | 2026-11-07 | Every named NPC's general profile is shown from the start, met or not, by its first-meeting name, and a new Playthrough page tracks the playthrough (not as recommended). Widened the same day to named bosses and invaders with a bio (O43 as updated, O45) | "G5 and G8: we can have a page that track playthrough … for general character profiles, we can have them all already shown." | DESIGN §7.8; PAGES §3, §4.6.4, §4.8, §4.10; NPC §4.7 |
+| G9 | 2026-11-07 | Other devices on the home network reach the dashboard only while a switch is on (off by default), each only after pairing with a code shown in game | "Yes, approved." | PAGES §4.5, §4.6.2, §4.9; ARCH §4.13, §12.4 |
+| G10 | 2026-11-07 | EldenNet keeps the one overlay and its hooks, and GraceUI draws through it. Superseded by G15 on 2026-11-08 | "G10: approved" | Superseded by G15 (O25's later changes) |
+| G11 | 2026-11-07 | The owner's request that started GraceUI: a main EldenNet UI on a hotkey such as F5, with an AI framework's categories grouped as SkyrimNet groups them, in a look of our own. Amended by G14 | — | DESIGN §12 (the F5 menu); PAGES §4.2.1 (the rail of categories) |
+| G13 | 2026-11-08 | The interactive showcase of the menu waits for Min's blueprint; the same day it became EldenNet's, not GraceUI's | "Wait for blueprint"; then "…the interactive UI should be part of EldenNet and not GraceUI." | Asked again as O87 (2026-11-16: built from page data) |
+| G14 | 2026-11-08 | GraceUI becomes a UI framework any mod can use; EldenNet, its first user, requires it and always ships with it. The consequences were put as G15–G20 | "I want GraceUI to be something other modders can use … EldenNet will require it as dependency, but it will always ship with GraceUI anyway." | Through G15–G20; DESIGN §3.2 and ARCH §2.5 (EldenNet requires and carries GraceUI) |
+| G15 | 2026-11-08 | GraceUI owns the one overlay, its hooks and its hook library; EldenNet hooks nothing, links no hook library and draws through GraceUI's C ABI. Supersedes G10; since 2026-11-16 on Dear ImGui 1.93.0 and MinHook 1.3.4 in place of hudhook (O25 as changed) | "GraceUI (Recommended)"; 2026-11-16: "Dear ImGui + MinHook (Recommended)" | O25; DESIGN §0, §2.6 (R12), §12; ARCH §2.3, §10.1, §12.1 |
+| G16 | 2026-11-08 | A mod, EldenNet included, gives GraceUI its pages as data and draws its in-game panels as checked vertex lists; no HTML in game | "Page data + panels (Recommended)" | DESIGN §13; ARCH §2.2 (`en-overlay` draws every surface as a panel) |
+| G17 | 2026-11-08 | GraceUI serves the browser view for every mod that opts in, under every rule of its local server; EldenNet's dashboard is its space there, always on (G4) | "Yes, opt-in (Recommended)" | DESIGN §13; PAGES §6 (D61 stays EldenNet's) |
+| G18 | 2026-11-16 | The framework opens to other modders after EldenNet v1.0, as GraceUI 1.1; until then ABI 1 is a preview, which EldenNet pins by tag | "After EldenNet 1.0 (Recommended)" | ARCH §2.3 (GraceUI pinned by tag); nothing else changes |
+| G19 | 2026-11-16 | No SkyrimNet-derived material enters GraceUI; whatever EldenNet takes from SkyrimNet lives in its own pages, under its own licence rules. Amends G12 for GraceUI | "No, keep it our own (Recommended)" | O53, O84; not cited in the design |
+| G20 | 2026-11-16 | EldenNet's pages, with their spoiler rules SP1–SP9, EldenNet's privacy rules, fixtures and goldens, live in EldenNet and are registered with GraceUI at start | "In EldenNet (Recommended)" | PAGES, the whole document (moved from GraceUI's design on 2026-11-16); DESIGN §12 |
+| G21 | 2026-11-15 | The map (from 1.1) is drawn on the player's own game map, read from their install at run time and never shipped, with GraceUI's drawn base as the fallback | "Your game's own map (Recommended)" | DESIGN §16.2; PAGES §1, §4.13 |
+| G22 | 2026-11-15 | Nothing on the map loops or pulses: a still glow, brightening on hover and one flare for new things | "No: still glow (Recommended)" | PAGES §4.5 (the map's settings), §4.13 |
+| G23 | 2026-11-15 | The model writes lore notes on the map on its own, each from two or more of the player's memories and citing them, under EldenNet's pacing; a setting, on by default; the player may edit or remove any (not as recommended). Since O86, grounding alone keeps spoilers | "Let AI add notes automatically, a setting on by default." | PAGES §4.5 (Lore notes by AI), §4.8, §4.13 |
+| G24 | 2026-11-15 | The map ships in 1.1, after EldenNet v1.0; its groundwork (the sightings record, the world stages) is built for v1.0 | "In 1.1, after v1.0 (Recommended)" | DESIGN §16.2; PAGES §4.13 |
+| G25 | 2026-11-15 | The map key opens GraceUI's map only by a setting, off by default; pressed again or held, the game's own map | "A setting, off by default (Recommended)" | PAGES §4.5 (the map key) |
+| G26 | 2026-11-15 | In game the map shows what the game shows: its texture is composed from the map pieces the player holds, and composed and uploaded again when one is gained | "Update on a piece gained (Recommended)" | PAGES §4.13 |
+| G27 | 2026-11-14 | Terrain as a local 3D relief with our own sprites; widened on 2026-11-29 to the 3D relief in game too | "Local 3D relief + our sprites (Recommended)"; 2026-11-29: "Ah yes I wanted a 3D map." | PAGES §4.13 |
+| G28 | 2026-11-15 | One narrow upload route on the loopback listener, for a space's sensitive file commands (EldenNet's `plugins.install` first): one file at a time, refused from any paired device | "Narrow upload route (Recommended)" | PAGES §4.6.9; O67 |
+| G29 | 2026-11-16 | GraceUI's server is also one library for hosts outside the game, EldenNet's launcher first, under the same rules and on loopback only | "Reuse GraceUI's server (Recommended)" | DESIGN §3.2; ARCH §2.3, §4.13; O76 |
+| G31 | 2026-11-20 | GraceUI draws one still pointer of its own, with no glint, for every holder that takes the mouse; EldenNet's own Dear ImGui draws none | "the white animation is not required" | NPC §5.5 |
+| G32 | 2026-11-20 | A switch per mod, Shown or Quiet, on GraceUI's Installed mods page; a quiet mod's notices are kept in a list there, not drawn over the game, so EldenNet never relies on a notice being seen | "go ahead with G32, per-mod switch" | ARCH §1.4 |
+| G33 | 2026-11-20 | Five additions to mods' page data: a block showing one member of its topic, its own empty words, a newest-first log, greyed pages named one by one (`space.state`, per page as EldenNet asked) and shortcut rows | "Agreed to proposal 0006" | PAGES §4.4 |
+| G34 | 2026-11-21 | Row actions, live pickers whose choices the mod supplies (`choices_from`), row secrets and small forms, for EldenNet's AI pages | "I am fine with everything you and grace done so far, so that's approved." | DESIGN §16.2; O95 |
+| G35 | 2026-11-21 | Pad chords for hotkeys: D-pad Up held first, then View, standing aside whenever input would be refused; EldenNet registers one on its talk key | "I am fine with everything you and grace done so far, so that's approved." | DESIGN §8.1; NPC §5.6 |
+| G36 | 2026-11-21 | A page's section may be a card, with its own chip, live status and actions | "both approved" | PAGES §4.6.2; O99 |
+| G37 | 2026-11-22 | Every hotkey, EldenNet's included, is rebound on GraceUI's Hotkeys page and kept in GraceUI's settings; a taken key is asked about, then moved; EldenNet registers its keys as defaults | "approved as recommended, build it now" | PAGES §4.5, §4.6.9; NPC §10.6; O94 |
+| G38 | 2026-11-22 | What the profile editor needs, all in GraceUI 0.2.x: a text field in game, topic families with master–detail, slow commands and an editor block; unsaved edits kept in memory, never on disk; prose fields one paragraph each | "All now, in 0.2.x (Recommended)", "Keep in memory (Recommended)", "One paragraph (Recommended)" | DESIGN §7.7; PAGES §4.6.4 |
+| G39 | 2026-11-23 | Esc and the pad act on EldenNet's chat box only while it is open (Enter sends, Esc cancels and closes); once it has closed they are the game's at once, and a reply still pacing finishes | "esc should only work whilst the chatbox is open … Esc function is immediately back to normal" | NPC §5.7 (no second Esc) |
+| G43 | 2026-11-24 | A table or master list gets its own filter bar now, on the rows already published; the event log's paged filtering comes with its pages in 0.4 | "(a) Filter bar now, Events later (Recommended)" | PAGES §4.6.2, §4.6.4, §4.6.5 |
+| G44 | 2026-11-24 | A document block, a multi-line form field and the report preview, in the formats EldenNet agreed | "(a) All three (Recommended)" | PAGES §4.6.9 |
+| G45 | 2026-11-24 | The top bar gains quick switches and a page's live updates, then a space's scope (the journey) and tables read a page at a time, for EldenNet's 0.2 and 0.3 pages | "(a) All four, in two steps (Recommended)" | PAGES §4.1, §4.5 (quick switches), §4.10 (the journey's scope) |
+| G46 | 2026-12-05 | GraceUI's menu becomes a desktop in which mods' windows open, full screen or windowed; in-game panels, EldenNet's chat box and subtitles among them, stay on the game screen; while the desktop is open a panel's request for input is refused | "Just make the UI global one that opens UI windows within."; "Stay on the game screen (Recommended)" | Not in the design; nothing required (eldennet-changes §157) |
+
+GraceUI's own, changing nothing in EldenNet: G3, G12 (GraceUI's copy of O53, recorded here in full), G30, and G40 to
+G42 (raised through EldenNet's session or spike package).

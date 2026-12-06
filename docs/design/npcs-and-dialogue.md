@@ -224,7 +224,7 @@ type's tags and every persona's are among them, and a word is added there with t
 | `unknown` | ✗, locked | — | — | — | — | — | — | — | — | — | — |
 
 - **What allowances cannot do.** They only narrow. `speech.toml`'s `may_speak` is the voice-source statement and stays non-disableable, so turning `dialogue` on for a creature gives it nothing to say in v1 (only a verified character-profile binding gives a voice, §4.5); unresolved characters stay unperceived (a spoiler layer); Melina's slot is listed under its own conditions (O63); the conversable and safe-context predicates, stage `chat`, every context gate (§9.4), the spoiler layers and R2 stay; `actions` and `gestures` cannot be turned on.
-- **The page** (F10 → NPC types, v0.6, §10.6; the file from v0.4): named slots first (personas, character profiles, then other seen named NPCs; a profile slot opens its profile in the editor, §4.7), then kinds and their types, each row with its label, tags and allowance toggles; per-type reaction overrides open from the row.
+- **The page** (Characters › NPC types in F5's menu, PAGES §4.6.4, with GraceUI 0.4; §10.6; the file from v0.4): named slots first (personas, character profiles, then other seen named NPCs; a profile slot opens its profile in the editor, §4.7), then kinds and their types, each row with its label, tags and allowance toggles; per-type reaction overrides open from the row.
 
 ---
 
@@ -1258,6 +1258,8 @@ bindings = [
 ]
 enabled = true
 test_only = true                               # never resolved in game; CI and scenarios only
+boss = false                                   # true: a named boss never shown calm before its fight; the roster
+                                               # tags it Boss and names it by its bar binding's name id (GraceUI D67)
 # A shipped lead looks like { param = 5xxxxxxxx, form = "default", expect_name_id = 0, verified = false }: inert until S1
 ```
 
@@ -1490,7 +1492,7 @@ bar = 0
 
 **The profile editor** (EldenNet side).
 
-- **Where.** The settings UI's character pages, v0.6 (§10.6's Profiles row); GraceUI draws it in its Characters section. Writes only at safe moments, as every settings write.
+- **Where.** Characters › Named NPCs in F5's menu (PAGES §4.6.4), v0.6 (§10.6's Profiles row); GraceUI draws it in its Characters section. Writes only at safe moments, as every settings write.
 - **Lists.** Personas and cards (always); shipped character profiles (always: the roster, GraceUI G8); the player's own characters; and "someone you've met" for a new character: the `sightings` of this journey (named NPCs that were the best talk candidate, boss-bar holders once their bar showed, invaders once engaged), shown by runtime name, never an unseen one (absence is silent).
 - **What it shows of a shipped profile:** its on-screen name, a persona's or character's `public.summary` and
   `public.role`, a card's label, our labels for kind and register, and the shipped `subjects` (reviewed at the opening
@@ -1536,7 +1538,7 @@ bar = 0
 - **Slots.** `persona:<id>` (each persona, across forms), `character:<id>` (each shipped character, across all NPCs it binds), `mine:<id>` (each of the player's characters), `named:<param>` (any other named NPC once seen). Precedence: profile slot > `named:<param>` > type > live kind > base kind > shipped default.
 - **Defaults.** Character slots ship unset, so their type and kind defaults apply; a bound boss or invader keeps rules (a) and (b). The "inert" mark of §1.4's defaults table reads "no voice source in v1 unless a character profile binds the NPC".
 - **When the player writes a profile for a `named:<param>` NPC,** the editor copies that slot's allowances into the new `mine:` slot (one `settings.set` per key) and the `named:` row leaves the list.
-- **The page:** named slots first (personas, then character profiles, ours and the player's, then other seen named NPCs), each by runtime name; roster slots from the start (GraceUI G5, G8), the others once seen; a profile slot opens its profile in the editor. Boss rows still name no boss: a named boss appears only as its roster slot, by its first-meeting name.
+- **The page:** each kind in turn, its own row first (`[allow."<kind>"]`, the `named` kind's included, and `merchant`'s and `summon`'s), then its slots or types, then the locked `unknown` row (PAGES §4.6.4); for `named`, personas, then character profiles, ours and the player's, then other seen named NPCs, each by runtime name; roster slots from the start (GraceUI G5, G8), the others once seen; a profile slot opens its profile in the editor. Boss rows still name no boss: a named boss appears only as its roster slot, by its first-meeting name.
 
 ### 4.8 Profile lints
 
@@ -1594,7 +1596,7 @@ twenty-second read round and the game's key tables confirm it; the hint and the 
 *2026-11-29, O153:* the default is `B`, free in every layout's field and menus (WHY§741), so "[T] Speak" below reads
 "[B] Speak" by default.
 
-- **Talk key:** rebindable. The default is chosen in S4 from keys the default ER layout leaves free (candidate `T`). *2026-11-21, O94:* one key with no modifier, `T` by default (no published default layout binds it, WHY§277); S4 checks it in game, and if the game uses `T`, the default becomes another single key S4 finds free. Our hotkeys (talk, F10, F11, Tab while a page shows) are **always masked** from the game's DirectInput reads: since GraceUI's G15 they are actions EldenNet registers with GraceUI, which masks them and keeps the player's bindings (GraceUI D77).
+- **Talk key:** rebindable. The default is chosen in S4 from keys the default ER layout leaves free (candidate `T`). *2026-11-21, O94:* one key with no modifier, `T` by default (no published default layout binds it, WHY§277); S4 checks it in game, and if the game uses `T`, the default becomes another single key S4 finds free. Our hotkeys (talk, F11, Tab while a page shows; the menu's F5 is GraceUI's own) are **always masked** from the game's DirectInput reads: since GraceUI's G15 they are actions EldenNet registers with GraceUI, which masks them and keeps the player's bindings (GraceUI D77).
 - The box **opens on key-down** within ≤ 50 ms (DESIGN §1.4). The first `WM_CHAR` matching the hotkey within 100 ms of opening is swallowed, so the box never starts with a stray "t" (GraceUI pairs the characters and hands them over; the swallow rule stays EldenNet's).
 - **Talk hint:** "[T] Speak — Kalé" (or "[T] Call out — Godrick Soldier") under a small diamond marker above the target's head, shown whenever the key would open chat or a call-out. The core computes the target per snapshot. It changes target only after the new best has led for 500 ms, so the hint does not flicker between two NPCs. After a persona's line addressed to the Tarnished, the hint reads "[T] Answer — Kalé" for 10 s (§5.9).
 - **Header:** "Speak to Kalé — heard by: Kalé", listing the personas in the speech audience (DESIGN §5.4). Other personas overhear, but while a conversation is open they never answer (§9.4's gates).
@@ -1744,7 +1746,9 @@ On end:
 2. queue a memory job if there were ≥ 2 player lines and ≥ 4 committed lines (DESIGN §8.6);
 3. advance the input epoch and set `barks_quiet_until = now + 3 s`.
 
-F10 is ignored while a conversation is open.
+F5 does not open the menu while a conversation is open: its first press shows GraceUI's notice that the conversation
+has the controls, and a second within 2 s ends the conversation by the close routine (the player's exit; GraceUI D77,
+D281).
 
 *Since 2026-11-22 (WHY§437; built with the first conversation, S11.4.c):* the core ends at once on a second Esc, but
 the press cannot reach EldenNet yet: with the box closed nothing holds input, and GraceUI takes no hotkey on Escape
@@ -2913,9 +2917,9 @@ Positions are fractions of the back buffer (W × H). Sizes are pixels at 1080p a
 | **Bark label** | Label anchor (§10.3) | 2 × 32 chars | EB Garamond 24 px × distance step | `#E8E2D0` + shadow | None |
 | Edge chevron | Screen edge, 3% inset | 1 line | 20 px + "‹"/"›" | As labels | None |
 | **Bark feed** | Bottom-left: left 0.03 W, bottom 0.70 H (above the quick slots) | 0.30 W, 3 lines | EB Garamond 20 px | Name `#C8B27A`, text `#E8E2D0` | None |
-| **Toasts** (GraceUI notices) | Top-right: right 0.98 W, top 0.05 H, stacking down with an 8 px gap | 0.24 W, ≤ 3 lines | Noto Sans 18 px | 3 px accent: info `#C8B27A`, warning `#D2A24C`, error `#C98A80` | `#101010` α 0.85 |
+| **Toasts** (GraceUI notices) | Top-right: right 0.98 W, top 0.05 H, stacking down with an 8 px gap | 0.24 W, ≤ 3 lines | Noto Sans 18 px | 3 px accent in GraceUI's notice tones (GraceUI D25, D134): gold for information, ember `#DB9550` for a warning, always with an icon, rot for an error | GraceUI's notice ground |
 | Banner (L1) and pause badge (GraceUI notices) | Top-right, top 0.02 H | 1 line | Noto Sans 16 px | `#E8E2D0` α 0.8 | `#101010` α 0.6 |
-| Settings (F10) | Centre | 0.42 W × 0.60 H | Noto Sans 18 px | — | `#0C0C0C` α 0.92 |
+| Menu (F5; GraceUI's, G15) | GraceUI's layout | GraceUI's | GraceUI's faces | — | GraceUI's |
 | Debug (F11; a panel EldenNet builds on Dear ImGui's core, with no backend) | Right panel | 0.34 W × H | Noto Sans Mono 14 px | — | α 0.85 |
 
 A persona's own-initiative line addressed to the Tarnished uses the lower third as one page, with the speaker's name in muted gold (§5.9).
@@ -2986,30 +2990,37 @@ the banner's row above keeps it open: the two are to be settled.
 - Priority: error > degradation > info.
 - The texts are DESIGN §2.7's. Optional latency toasts ("first page 1.4 s") are off by default.
 
-### 10.6 Settings panel (F10; at the title screen or when `safe_context` holds)
+### 10.6 Settings: EldenNet's pages in F5's menu (the F10 panel until G15)
 
-| Section | Controls |
+*2026-12-06 (roadmap S7.1.a):* the F10 settings panel is gone. Since GraceUI's G1 and G15 every setting is a row on
+one of EldenNet's pages in GraceUI's menu, opened with F5 in game and served in the browser; the menu is GraceUI's
+input holder (GraceUI invariant 17) and danger closes it (invariant 9). PAGES §4.5 gives every setting its one home and
+when a change applies, and §4.4 what the menu offers at the title screen and at each level. Where the panel's sections
+went:
+
+| Section | Now |
 |---|---|
-| General | Master switch; per-feature switches: conversation, barks, call-out, floating labels; speaking up (named NPCs); NPC-to-NPC reactions; self-awareness; status awareness |
-| Pacing | Time between lines; time between lines of one fighting group; window length; lines per window in a fight, idle remarks (off / sparse / normal / a number), talk |
-| Ranges | Talk (3–16 m), hear (8–30 m), fight (10–40 m) |
-| Autonomy | On / off (autonomy lines only; the tick still runs, §9.9); period (30–1,800 s) |
-| Reactions | Per event type: on / off and cooldown (§9.1's catalogue) |
-| NPC types | Named slots, kinds and types with tags; allowances per row (§1.4); actions and gestures greyed as "later version" |
-| Profiles (v0.6) | Per slot (personas, cards, character profiles, and anyone met: named NPCs, bosses by the name their bar showed, invaders): the player's instructions, subjects, register and reply length, or a character profile of their own; the Tarnished's own bio (§4.7); warnings and refusals by field and line; save, reset per field or slot, restore previous; "Draft with AI" (§4.7) |
-| Display | Surface (labels / feed) |
-| Text | Follow the game's subtitles; text scale 75–150%; HDR (auto / off / on) and paper white |
-| Safety | `faithful` / `gentle` (O17) |
-| Hotkeys | Talk, skip page, settings, debug |
-| Provider | Preset; base URL; key status (never the key); model per slot; "Run self-test" |
-| Memory | "Forget this NPC" (the current target, or a list of met personas); "Forget this journey" |
-| Diagnostics | Latency toasts; "Copy bug report" (no secrets, no chat text, no player-profile text) |
+| General | `enabled` on Settings › General; the feature switches on Behaviour › Conversation, Speaking up and Awareness, and History › Memories; Home's Quick switches |
+| Pacing | Behaviour › Pacing |
+| Ranges | Behaviour › Pacing (`range.*`) |
+| Autonomy | Behaviour › Speaking up (`autonomy.*`; the tick still runs, §9.9) |
+| Reactions | Behaviour › Reactions (§9.1's catalogue) |
+| NPC types | Characters › NPC types: named slots, kinds and types with tags; allowances per row (§1.4); actions and gestures greyed as "later version" |
+| Profiles | Characters › Named NPCs, each slot's Profile tab and the profile editor (PAGES §4.6.4; §4.7): the player's instructions, subjects, register and reply length, or a character profile of their own; the Tarnished's own bio; warnings and refusals by field and line; save, reset per field or slot, restore previous; "Draft with AI" |
+| Display | Voice › Text and subtitles (`features.labels`: labels or the feed) |
+| Text | Voice › Text and subtitles (following the game's subtitles, HDR and paper white); the text and menu size, `ui.scale`, is GraceUI's, on GraceUI › Menu |
+| Safety | Behaviour › Conversation (`safety.level`: `faithful` or `gentle`, O17) |
+| Hotkeys | GraceUI › Hotkeys: talk, skip page and the debug view as defaults EldenNet registers (G37), and the menu's own key (`hotkeys.menu`, F5), which replaces `hotkeys.settings`; Settings › Hotkeys links there |
+| Provider | AI › Providers (entries, key status as set, missing or rejected, never the key; Find local servers), AI › Models (preset, model per slot) and AI › Self-test |
+| Memory | History › Memories: "Forget this NPC" and "Forget this journey" (MEM §9.5) |
+| Diagnostics | Latency toasts on Settings › Developer; the bug report on Tools › Bug report (no secrets, no chat text, no player-profile text) |
 
-The settings panel captures input like the chat box. Changes are written to `settings.toml` and hot-reload (DESIGN §11.4).
+A change goes through EldenNet's one command path (GraceUI invariant 3), is written to `settings.toml` and hot-reloads
+(DESIGN §11.4), applied when PAGES §4.5's row says.
 
 ### 10.7 Scale and HDR
 
-- `ui_scale = (H / 1080) × ui.scale`, with `ui.scale` from 0.75 to 1.5, GraceUI's own setting since GraceUI D84, delivered with the host's display-changed event. *2026-11-20, O93:* GraceUI's default `ui.scale` is now 1.25 (its D177), and EldenNet's sizes stay as designed at that default: `ui_scale = (H / 1080) × ui.scale / 1.25`, 1.25 being GraceUI's default as the connect reports it. Font atlases are baked for the effective sizes at init and rebuilt only when the scale changes, when the settings panel closes. The minimum body size is 16 px.
+- `ui_scale = (H / 1080) × ui.scale`, with `ui.scale` from 0.75 to 1.5, GraceUI's own setting since GraceUI D84, delivered with the host's display-changed event. *2026-11-20, O93:* GraceUI's default `ui.scale` is now 1.25 (its D177), and EldenNet's sizes stay as designed at that default: `ui_scale = (H / 1080) × ui.scale / 1.25`, 1.25 being GraceUI's default as the connect reports it. Font atlases are baked for the effective sizes at init and rebuilt only when the scale changes, when the menu closes (PAGES §4.5). The minimum body size is 16 px for prose and in-world surfaces (the developer view and GraceUI's menu, whose sizes are GraceUI's D23, excepted).
 - **HDR:** GraceUI's host detects it from the swapchain format and colour space when its overlay starts, and applies
   these rules to every panel (GraceUI §3.14). In HDR, colours are linearised and scaled by `paper_white_nits / 80`, with
   a default of 203 nits (the BT.2408 reference white) and an adjustable range of 80–400 (`ui.paper_white_nits`).

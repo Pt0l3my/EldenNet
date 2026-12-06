@@ -1102,6 +1102,28 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1077 | 2026-12-06 | A line safe in general can be unsafe in one mouth | METHOD | `#lore` `#knowledge` `#review` |
 | 1078 | 2026-12-06 | The gates of the 21 regions: ten on an event, eleven open | FACT | `#lore` `#knowledge` `#gates` |
 | 1079 | 2026-12-06 | The gates re-read on the wiki's own pages: all 21 stand | FACT | `#lore` `#gates` `#wiki` |
+| 1080 | 2026-12-06 | GitHub calls a criss-cross merge conflicted that git resolves | FACT | `#git` `#github` `#main` |
+| 1081 | 2026-12-06 | Into main: only feat/engine and design/v1-proposal | METHOD | `#git` `#main` `#peers` |
+| 1082 | 2026-12-06 | spikes.7's checks: menu-mouse wants a 1920 by 1080 screen; heap-guard-spike is a child | FACT | `#spikes` `#graceui` `#harness` |
+| 1083 | 2026-12-06 | F10 folded into F5's menu across the design; its pages come with GraceUI 0.4, not v0.6 | FACT | `#design` `#graceui` `#pages` |
+| 1084 | 2026-12-06 | B22 to B25's second readings: four kinds of point worth keeping as checks | METHOD | `#lore` `#review` `#spoilers` |
+| 1085 | 2026-12-06 | A lore file under the test fixtures shadows a shipped file of the same path | FACT | `#tests` `#fixtures` `#lore` |
+| 1086 | 2026-12-06 | GraceUI's requests S7.1.b to e audited: 7 held, 5 GraceUI's since G15 to G17, 2 stale, 8 folded | FACT | `#design` `#graceui` `#pages` `#roadmap` |
+| 1087 | 2026-12-06 | The interactive showcase is drawn by GraceUI's real view, not a small renderer of EldenNet's | DECIDED | `#showcase` `#graceui` `#pages` |
+| 1088 | 2026-12-06 | GraceUI's decisions that change EldenNet recorded as one table in DECISIONS.md, by their G-numbers | METHOD | `#decisions` `#graceui` |
+| 1089 | 2026-12-06 | Pull requests into main and their merges no longer wait for the owner, at milestones only | DECIDED | `#git` `#main` `#peers` |
+| 1090 | 2026-12-06 | A line given by a [belongs] tie is still gated by its own criterion | FACT | `#knowledge` `#ties` |
+| 1091 | 2026-12-06 | A [belongs] tie cannot read a flag above level 0: KN5 fails it | FACT | `#knowledge` `#lint` |
+| 1092 | 2026-12-06 | Stage lines' second readings: three faults that keep coming back | METHOD | `#lore` `#tracks` |
+| 1093 | 2026-12-06 | S14.3.a's folded items built: seen and Fell, the last-seen point and Away, the Boss mark | FACT | `#memory` `#augur` `#pages` |
+| 1094 | 2026-12-06 | The interactive showcase built on GraceUI's real view and published privately; the link waits for a share | FACT | `#showcase` `#graceui` |
+| 1095 | 2026-12-06 | Round 28: the summoned read through the layout; the one at the list's start is LIKELY the mount | FACT | `#lodestar` `#probe` `#round28` |
+| 1096 | 2026-12-06 | Round 28: a talk with the subtitles off shows only as the NPC's list, after its lines | FACT | `#lodestar` `#probe` `#round28` |
+| 1097 | 2026-12-06 | A fit that asks one value in every look of a side does not bear a tester's timing | METHOD | `#lodestar` `#probe` |
+| 1098 | 2026-12-06 | Twelve fields of the main player's vitals part follow the partner or the place | SPECULATION | `#lodestar` `#round28` |
+| 1099 | 2026-12-06 | Round 28's confirmations under WHY§614, and round 29's order | DECIDED | `#lodestar` `#probe` `#gal` |
+| 1100 | 2026-12-06 | A stage line never has a character know untold what the Tarnished did out of its sight | METHOD | `#lore` `#tracks` |
+| 1101 | 2026-12-06 | A lasting fact and a passing task under one stage are two segments, `since` and `during` | METHOD | `#lore` `#tracks` |
 
 ## Entries
 
@@ -15153,3 +15175,254 @@ WHY§883, WHY§885, S11.2.de
 - For the stage rules, not a gate: the festival starts on any one of a grace touched on the plateau or the mountain
   (the manor's own graces do not count), or either of two steps in the witch's errand. It ends once the general has
   fallen, the keeper has been spoken to and the Tarnished has rested.
+
+### 1080. GitHub calls a criss-cross merge conflicted that git resolves
+`2026-12-06` · FACT · `#git` `#github` `#main` · refs: WHY§1081, pull requests 269 to 271
+- The Lore session's draft e86.1. The owner could merge none of the three branches into main from the phone:
+  GitHub's merge check called feat/engine and design/v1-proposal conflicted ("dirty").
+- Each branch had two merge bases with main (feat/engine: 38224ced and 34712bfd). The owner had merged feat/lore and
+  feat/engine (or docs/lore and design/v1-proposal) into main while neither held the other, and the two then merged
+  each other. Against either base alone the merge conflicts (floors.toml and the flag catalogue add/add, gates.md);
+  git's recursive merge, using both, resolves it cleanly.
+- Worked around on the owner's word ("Open and merge them"): the Lore session built the two merge commits outside
+  GitHub (`git merge-tree --write-tree`, `git commit-tree`; no working tree touched), checked the merged tree
+  against the branches' own, pushed them to a session branch and merged that pull request (271) as a merge commit.
+  Main is 57de9639, holding feat/engine 36853239 and design/v1-proposal 96172a5f.
+
+### 1081. Into main: only feat/engine and design/v1-proposal
+`2026-12-06` · METHOD · `#git` `#main` `#peers` · refs: WHY§1080, WHY§1076
+- The Lore session's recommendation in e86, taken by the Engine session the same day (K8): only the Engine session's
+  two branches, feat/engine and design/v1-proposal, go into main. The peers' branches (feat/lore, docs/lore,
+  Lodestar's and Grace's EldenNet branches) reach main only through the Engine session's checked merges.
+- Why: a peer's branch merged into main beside one of the two makes a criss-cross the next time the two merge each
+  other (WHY§1080), and main then holds work the full check has not passed. Lore's pushed heads were already in main
+  through the two branches (6e001b7a by e5a28708, 769044c2 by c24cfce7).
+- When the owner asks for a merge into main, it is those two branches. If GitHub calls them conflicted, the merge
+  commits are made as in WHY§1080.
+
+### 1082. spikes.7's checks: menu-mouse wants a 1920 by 1080 screen; heap-guard-spike is a child
+`2026-12-06` · FACT · `#spikes` `#graceui` `#harness` · refs: S11.2.dt, GraceUI:D338, GraceUI:D235, BUILD.md
+- GraceUI's menu-mouse scenario failed all three of its checks under a 1280 by 720 virtual screen, the size in
+  GraceUI's BUILD.md: the harness's menu draws at 1920 by 1080 (D338), so its clicks fell outside the screen. Under
+  `xvfb-run -s "-screen 0 1920x1080x24"` it passed all three.
+- `heap-guard-spike` is the child that the `heap-guard` scenario starts. Run alone it ends with 3 ("a raised breach
+  returned") because no parent armed the guard; `heap-guard` itself passed 5 of 5.
+- The package case A4 timed out at 240 s on the first try with nothing after the launcher's late load, then passed
+  alone in 27 s after `wineserver -k`: a Wine server left from the case before it, as in GraceUI's BUILD.md.
+
+### 1083. F10 folded into F5's menu across the design; its pages come with GraceUI 0.4, not v0.6
+`2026-12-06` · FACT · `#design` `#graceui` `#pages` · refs: S7.1.a, G1, G15, NPC§10.6, PAGES§4.5, PAGES§4.6, S13.3.a
+- The roadmap audit of 2026-12-05 found the F10 settings panel still named in DESIGN §12, the increments, the error
+  tables, ARCH's probes and README text, MEM §9 and NPC §10.6, though the build has had GraceUI's F5 menu since G15.
+  Every mention now names the menu's page; NPC §10.6 keeps its number as the map from the old sections to the pages.
+- Found on the way: DESIGN's v0.6 row still listed "F10 pages: Pacing, Ranges, Autonomy, Reactions, NPC types and
+  allowances", but PAGES §4.6 shows NPC types from 0.4 and the roadmap puts Pacing, Reactions and NPC types in
+  GraceUI 0.4 (S13.3.a); ranges and autonomy are rows of Behaviour › Pacing and Speaking up. The row now says so.
+- F5 while a conversation holds input does not open the menu: the first press shows GraceUI's notice that the
+  conversation has the controls, and a second within 2 s ends it by the close routine (GraceUI D77, D281). NPC §5.7
+  said "F10 is ignored while a conversation is open"; it now says this.
+
+### 1084. B22 to B25's second readings: four kinds of point worth keeping as checks
+`2026-12-06` · METHOD · `#lore` `#review` `#spoilers` · refs: S14.1.l, O206, docs/lore/reviews/B22-the-late-regions.md
+- The Lore session's second readings of B22 to B25 (the late regions, the peoples told late, the orders, the far
+  places) took 43 points. Four kinds recur and are worth keeping as checks for every later batch:
+  - two lines safe alone that reveal together (a place's line read beside a person's);
+  - a line true when it opens but false at a later state of the journey;
+  - a line too near an item's text or a title of the game's;
+  - one telling contradicted by another entry's.
+- How the reading is run: the reader is given the lines' holders and the tied characters' secrets, and reads the
+  batch against the whole library, not unit by unit. Drafted by the Lore session (its e87.1).
+
+### 1085. A lore file under the test fixtures shadows a shipped file of the same path
+`2026-12-06` · FACT · `#tests` `#fixtures` `#lore` · refs: S14.1.l, feat/lore c6624c74
+- In the fixtures' golden run, a file under `tests/fixtures/knowledge/knowledge/lore/` shadows the shipped lore file
+  of the same relative path. So no shipped entry may live in `places/snowfield.toml`, where the fixture's
+  `lore.places.snowfield.test_drift` sits.
+- Found when a persona's tie to a new entry in that path named no entry; the hidden field's entry went into
+  `places/mountaintops.toml` instead. Drafted by the Lore session (its e87.2).
+
+### 1086. GraceUI's requests S7.1.b to e audited: 7 held, 5 GraceUI's since G15 to G17, 2 stale, 8 folded
+`2026-12-06` · FACT · `#design` `#graceui` `#pages` `#roadmap` · refs: S7.1.b to S7.1.e, DATA§3.1, ARCH§12.4
+- A read-only audit set 30 of GraceUI's requests (its eldennet-changes §3, §5 to §9) against EldenNet's design. Seven
+  were already held, mostly in PAGES; five had become GraceUI's own under G15, G17 and D84 (the menu's cost, the
+  server's criterion, the menu's fades and type sizes, the Deck's scale), and EldenNet's text now says whose they are.
+- Stale and fixed: the toasts' warning colour (GraceUI's ember, D25, in its notice tones) and the NPC types page's
+  order (each kind's own row first, as PAGES already had it).
+- Missing and folded: F11's dashboard address (DESIGN §14); the other overlays, GraceUI missing or half-copied and a
+  Setup axis in ARCH §12.4; GraceUI's folder in DESIGN §11.4; the release carrying GraceUI byte for byte (ARCH §2.5);
+  the bug report's versions (PAGES §4.6.8); and DATA §3.1's gaps 1, 2 and 8 (names at the title while Dormant, Away
+  from a last-seen point, Fell from the Tarnished's own audience and a `seen` bit). All are design only; their build
+  goes with S14.3.a.
+- Found on the way: ARCH §12.4 said "one hook library in the process", which another mod's hooking overlay in its own
+  row contradicts; it now says GraceUI's is the only one among GraceUI and its consumers (its invariant 16), and a
+  foreign one is logged and documented (D86). The matrix names no third-party overlay or vendor, only kinds.
+- Left: GraceUI's decisions that change EldenNet are still not recorded in DECISIONS.md, though its header promises
+  it (S7.1.d).
+
+### 1087. The interactive showcase is drawn by GraceUI's real view, not a small renderer of EldenNet's
+`2026-12-06` · DECIDED · `#showcase` `#graceui` `#pages` · refs: O87, G13, G20, S7.7, docs/showcase/showcase.md
+
+- O87 (a) built the showcase from page data with "a small renderer of the shared components" and named its cost: a
+  renderer the real browser view replaces later. By now the real view exists (Preact and Vite in GraceUI's `web/`), it
+  already draws EldenNet's pages in the en_pages_browser test from `space.toml` and an invented world fixture, and its
+  dev build swaps the game for fixtures.
+- So the small renderer would be thrown away before it shipped. Grace (GR5) builds a showcase mode of the real view in
+  GraceUI instead: one command takes a space's page folder and sample data and writes one self-contained page, with a
+  check for two widths, the console, CSP, off-origin requests, contrast and accessibility, and a bundle scan.
+- Not a new owner question: O87's decision, from page data with invented samples, tested headless and published
+  privately, stands; only the drawing moves, which removes what (a) gave up. O87 carries a dated note.
+- EldenNet still owns the page data and the samples (G20); the build reads them from `src/en-overlay/pages` and
+  `tests/pages/world`. GraceUI carries nothing of EldenNet's (G19, G20).
+
+### 1088. GraceUI's decisions that change EldenNet recorded as one table in DECISIONS.md, by their G-numbers
+`2026-12-06` · METHOD · `#decisions` `#graceui` · refs: DESIGN§19, GraceUI:docs/DECISIONS.md, WHY§1086
+
+- DECISIONS.md's header promised that GraceUI's decisions which change EldenNet are recorded here when EldenNet takes
+  them up, and none was. They now sit in its last section: one row per G-number (40 rows), with the date, the decision
+  in brief, the owner's words as GraceUI's entry records them (checked word for word by a script) and where EldenNet
+  took each up. They take no O-number, and DESIGN §19 points to the section instead of indexing them.
+- In: G1, G2, G4 to G11, G13 to G29, G31 to G39 and G43 to G46; G10 marked superseded by G15. Out, as GraceUI's own:
+  G3, G12 (GraceUI's copy of O53), G30 and G40 to G42.
+- Judgement calls kept: G7 is in because PAGES uses the WIP tag since G20 moved the pages; G11, G14 and G31 because
+  EldenNet's design took them up; G46 because it decides that EldenNet's chat box stays on the game screen.
+- Three rows say the design holds little: G18 (only the pin by tag), G19 (O53 and O84, no design cite) and G46 (not
+  in the design, nothing required). Method for later G-numbers: a row here when EldenNet takes one up, in the same
+  commit as its fold.
+
+### 1089. Pull requests into main and their merges no longer wait for the owner, at milestones only
+`2026-12-06` · DECIDED · `#git` `#main` `#peers` · refs: WHY§1080, WHY§1081, CLAUDE.md
+- The owner, asked whether the sessions could open and merge the pull requests themselves and whether that costs many
+  tokens (a few thousand per milestone): "yeah go for the auto PR and merges, tell the same thing to other agents".
+- Kept from before: only at a verified milestone (the full check passed, the sweep clean), never per commit, as the
+  owner is near a GitHub usage limit; wip/* never pushed; no session link in a PR body; the template's headings if the
+  repository has one; a criss-cross GitHub calls conflicted is resolved by merging main into the branch first.
+- EldenNet: the Engine session opens and merges feat/engine's and design/v1-proposal's PRs, the only two into main
+  (WHY§1081); Lore and Lodestar keep pushing their branches and open no PR into main. GraceUI: Grace opens and merges
+  its own, as with #300 and #301. Told the same day: Lore K17, Grace K18, Lodestar K19. What goes into main is named
+  in the next report to the owner. DataPiler's CLAUDE.md still says "only when asked" until a session works there.
+
+### 1090. A line given by a [belongs] tie is still gated by its own criterion
+`2026-12-06` · FACT · `#knowledge` `#ties` · refs: S14.1.l, feat/lore ecb86ea, B26's review sheet (docs/lore)
+- From Lore's e90.1: a trial tie with the condition runes >= 2 opened two level-3 parts only at the fixture states
+  where the parts' own condition held (the king fallen, the depths reached).
+- So a tie from inside need not repeat its line's condition; `when ["true"]` serves (kale.toml's two new ties).
+
+### 1091. A [belongs] tie cannot read a flag above level 0: KN5 fails it
+`2026-12-06` · FACT · `#knowledge` `#lint` · refs: S14.1.c, S14.1.l, B26's review sheet (docs/lore)
+- From Lore's e90.2: the derived segment a tie makes has spoiler 0, so a criterion that reads a flag of a higher
+  level fails KN5 ("lower than the flags and world stages its criteria read"), and a tie takes no spoiler key.
+- Nothing needs one today (WHY§1090). A tie opened by a stage's flag will, when the tracks land: then either a spoiler
+  key on a tie, or the tie taking its target's level. To settle with S14.1.c; not an owner question until then.
+
+### 1092. Stage lines' second readings: three faults that keep coming back
+`2026-12-06` · METHOD · `#lore` `#tracks` · refs: S14.1.c, docs/authoring/lore/tracks.md, docs/lore 1f8e9e6
+- From Lore's e90.3, over tracks §11 to §14: a line that says "you have told" before the Tarnished has spoken to the
+  character (say what the character is ready to do instead); a `since` or `during` segment that goes stale at a later
+  state in the same stage; and a detail the wiki's walkthrough gives as direction, which the character would say
+  outright in a prompt.
+- Each is a check for every later stage line, beside WHY§1084's four kinds for knowledge units.
+
+### 1093. S14.3.a's folded items built: seen and Fell, the last-seen point and Away, the Boss mark
+`2026-12-06` · FACT · `#memory` `#augur` `#pages` · refs: S14.3.a, WHY§1086, DESIGN§5.4, DESIGN§6.5, MEM§2.2, MEM§8.7
+- Built by one agent on wip/s143a, merged into feat/engine at 38e09959 with B26: migration 0002 adds the events'
+  `seen`; Augur sets it when the Tarnished is a party to the event (subject or object) or within the kind's radius
+  in the same area, with no audience row (the MEM §1.3 grep holds); Fell comes from a stored seen PersonaDied in the
+  journey, and a trim takes it away; the session-only interim is gone. A death the Tarnished did not see reads
+  "Alive when last met". Found on the way: `seen_by` read the audience's `how` at a hard-coded column index.
+- The last-seen point (`last_seen_pos`, `last_seen_block`) is set at each meeting and direct PersonaSeen from the
+  payload's `at` (centimetres) and `at_block`; PersonaAway fires once per point after 1 s within `range.talk_m` in its
+  block with no tracker of that persona present (alive or dead: a body is Fell's business), sets `away_pt`, which the
+  next meeting or PersonaSeen clears and a rollback trims. The shipped rule is in augur/persona.toml (33 kinds; the
+  three goldens' rules hash alone moved). Status order: Here now, Fell, Away, Alive when last met.
+- The index row's `boss` (default false; no shipped row true yet) gives Named NPCs' "Boss" tag and a Tag column only
+  when a row has one, so no golden moved. GraceUI's master list draws two columns, so the tag is page data until
+  GraceUI draws a third or a row tag.
+- Choices of the build's own, kept: the party rule; the point's payload fields; "perceived" as a present tracker.
+- Not built: names at the title. The backend answers ResolveText only in Full mode, nothing reads `new_text` yet and
+  there is no NpcName cache; DATA §3.1 gap 1 says no planned check shows the text table readable before a world loads.
+  It waits on S2's title case.
+- Checked on three toolchains before the merge (GCC 56 of 56; MinGW and clang-cl under Wine, the DLL with no warning).
+
+### 1094. The interactive showcase built on GraceUI's real view and published privately; the link waits for a share
+`2026-12-06` · FACT · `#showcase` `#graceui` · refs: S7.7.b, S7.7.d, O87, WHY§1087, GraceUI:D359
+- Built from GraceUI main 402ab97 (Grace's GR6) with EldenNet's space at increment 0.3: pages.json and settings.json as
+  built from `src/en-overlay/pages/space.toml` (19 pages, 24 settings) and `tests/pages/world`'s invented topics.
+  The check: "96 page openings at 2 widths in both themes: passes". The folder (15 files, 676 KB) swept clean; the
+  only name-like hits were a code identifier and "the Tarnished".
+- Published as a private artifact for the owner, from the folder as built. Its address is not written into the
+  repository: a private page is no use to a public reader, and the link goes into the static showcase once the owner
+  shares it. A showcase build has no space behind it: commands answer from the fixture transport's checks alone,
+  and nothing it receives or keeps outlives the page (GraceUI web/README.md).
+
+### 1095. Round 28: the summoned read through the layout; the one at the list's start is LIKELY the mount
+`2026-12-06` · FACT · `#lodestar` `#probe` `#round28` · refs: Lodestar's message 139, WHY§1002, WHY§1099
+- Package 0.1.0-lodestar.38, one run of 404 s: fifteen marks of fifteen, report schema 29, lint clean, 3,897
+  readings with no fault; the reader's thread at work 177 of 404 s at most, 78 MiB at most. The game ended with
+  0xC0000005 in a system library after its window had gone, as in WHY§561.
+- EldenNet's reader read the summoned through the layout in 251 looks of 252, none refused, nothing listed that was
+  no character. Two characters of type 5 stood in the list's first two slots, and `summon_count` read 3, in exactly
+  the 38 looks with two spirits out, all within 30 m; none after the walk off.
+- A type-5 character at the list's start in 247 looks is not the main player: further than 30 m away in all 185 looks
+  in the hub and within 30 m in all 62 outside. By the look of it, the mount (LIKELY; `summons.head` stays a lead).
+- The owner pressed the mount instead of the summon once, dismounted, then called the spirits; the reader saw the
+  ride state set in four looks there.
+
+### 1096. Round 28: a talk with the subtitles off shows only as the NPC's list, after its lines
+`2026-12-06` · FACT · `#lodestar` `#probe` `#round28` · refs: Lodestar's message 139, WHY§1000, WHY§1005, WHY§1099
+- In the two talks without subtitles the menus' open kinds read nothing while the NPC spoke (4.6 s and 3.0 s), then
+  0x80004 for the list. Two runs now (rounds 27 and 28).
+- In the first 4 KiB of twelve named objects, the first 2 KiB of the main player and 1 KiB of thirty parts, only the
+  subtitle's own two bits move exactly with the subtitle (the open kinds' 0x20 and bit 1 of `subtitle_talk`, in 45
+  targets). A sign of speech that does not hang on the subtitles is not found, and the round could not have found one
+  (WHY§1097).
+- `subtitle_talk` read 0 until the session's first subtitle, 3 while a talk's subtitle was on screen and 1 from then
+  on, the talks without subtitles included; the talk's watch and the watch of listed fields read the same bytes the
+  same way on their own paths. `subtitle_event` read 0 throughout: no event's line in this run.
+- The line's text was not placed: 25 searches (nine inside the talks without subtitles) and 52 longer reads, none cut.
+  One lead: behind the menus' 0x8 then 0x10, five runs of text end to end in one search of the first talk and one of
+  the third, gone in every other and in both talks without subtitles.
+
+### 1097. A fit that asks one value in every look of a side does not bear a tester's timing
+`2026-12-06` · METHOD · `#lodestar` `#probe` · refs: Lodestar's message 139, WHY§1096
+- Round 28's two wider comparisons gave no fit by the design's fault: `talk_sign` kept the talks without subtitles on
+  its "without" side, where a true sign of a talk would stand; `marked` asks one value in every look of a side, and
+  two stands had something in their window (a talk's end pressed 5.7 s before the NPC's list closed; the main menu
+  opened 2.8 s after a talk's end, to turn the subtitles off).
+- From now on: take a side from what the game itself shows (a stand only while no bit of the open kinds stands),
+  drop looks in which a menu stands, and let a fit bear a few looks that disagree, telling how many.
+
+### 1098. Twelve fields of the main player's vitals part follow the partner or the place
+`2026-12-06` · SPECULATION · `#lodestar` `#round28` · refs: Lodestar's message 139, WHY§1002, WHY§1099
+- Twelve whole fields, all in the main player's vitals part (0x10, 0x60, 0x68, 0x70, 0xB0, 0xD0, 0x110, 0x238,
+  0x24C, 0x250, 0x3B0, 0x3B8), read one value in both talks with one NPC and another with the second; eleven agree
+  in the later talks, and ten stand where a pointer would. None is a near character's half handle, entity id, NPC
+  param id or half address. The tester walked between the NPCs, so they may be the place's.
+- Round 27's twenty fields for who is spoken to did not come back: those were the place's.
+
+### 1099. Round 28's confirmations under WHY§614, and round 29's order
+`2026-12-06` · DECIDED · `#lodestar` `#probe` `#gal` · refs: WHY§614, WHY§1095, WHY§1096, O45, Lodestar's message 139
+- `menus.subtitle_talk` is confirmed for this build: EldenNet's reader read it through the layout, two independent
+  paths in the same run agree, and the behaviour was seen (3 with a subtitle on screen, never in the talks without).
+- `characters.summon_list`, `characters.summon_count`, `summons.slots` and `summon_slot.chr` stay leads. WHY§614 asks
+  for a second, independent reading in the same run; round 27's was another run, and the owner's word witnesses the
+  behaviour, not a reading. Round 29 carries a second path for them. `summon_groups`, `summons.head` and
+  `subtitle_event` stay leads.
+- Round 29, in order: first an offline look in the owner's executable for the game's own objects of talk and voice
+  among the 217 statics (O111; class names in memory, never in a file); then, each put to the owner first, the
+  summons' second path, who is spoken to (the engine matches the speaker by id to a profile, O45), a sign of talk
+  taken from the game's own signals with tolerant fits that tell their disagreeing looks (WHY§1097), and the text
+  block last. A talk or voice object found offline moves ahead of the sign of talk.
+
+### 1100. A stage line never has a character know untold what the Tarnished did out of its sight
+`2026-12-06` · METHOD · `#lore` `#tracks` · refs: Lore's message e93, tracks.md §12, §17 and §18 (docs/lore), WHY§1092
+- Such a stage opens at the telling: the line is written for the stage at which the character is told, not the one
+  at which the deed was done (two cases in §17 and one in §12 open this way).
+- Or the line states only what the character knows without the Tarnished: a character's first form, with nothing of
+  the Tarnished's road to it (§18).
+
+### 1101. A lasting fact and a passing task under one stage are two segments, `since` and `during`
+`2026-12-06` · METHOD · `#lore` `#tracks` · refs: Lore's message e93, tracks.md §18 (docs/lore), WHY§1100
+- One `since` line that holds both goes stale when the task ends. So the fact goes in a `since` segment and the task
+  in a `during` segment, under the same stage.
+- The engine allows it: a stage may be named by any number of segments each way, each with its own `when` (the
+  knowledge loader collects every `when` list of a file; there is no limit of one line per stage).
