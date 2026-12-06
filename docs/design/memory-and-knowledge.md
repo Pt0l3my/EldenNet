@@ -1004,6 +1004,9 @@ note = "Kalé's vanilla talk about the howling has happened."
 ```
 
 - **Naming:** `boss.<name>`, `runes.ge1`…`runes.ge7` (flags 181–187; 180 means zero, ER05 §2), `story.<beat>`, `rest.at_grace` (9000), `weather.<w>`, and `<persona>.<state>` for persona blocks, `<track>.<state>` for track blocks (`tanith.devouring`). Predicates and Augur signals use the alias (`flag:<alias>`).
+  *Note (2026-12-06, O206):* a further family, `reached.<place>`, holds a place's first-visit flag (ER07 §2.2's 130
+  to 140); the festival's four flags (9410 to 9413) are `story.festival_<state>`. Both came with the leads that levels
+  2 and 3 will read, catalogued on the Lore session's request with sheet B18.
 - **`id = 0`** means unresolved: the alias is never watched, always evaluates `U`, and release lint rejects any shipped use of it (NPC §0).
 - **Derived grace flags** come from `BonfireWarpParam.eventflagId` at Ready (ER05 §7; DESIGN §2.5), as `grace.<row>`. They feed `GraceLit` only. Predicates may not use them in v1 (lint), so they never gate content.
 - **No developer labels in the file.** `note` is our own paraphrase; `src` is a pointer, never the label text (§7.6, §11).
