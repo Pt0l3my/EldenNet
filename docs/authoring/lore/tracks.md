@@ -32,6 +32,7 @@ from the primer's `questlines` and ER07 §4.
 7. **Levels.** Lines at level 0 and 1 are drafted below. For level 2 and above only what the segment would hold is
    said: the texts are written after S6, read by a second reader, and put to the owner where the kit says so
    (§4 step 7: a unit of spoiler 2 or more).
+   Later (2026-12-06): O206 and O209 end that wait; the texts are drafted in §9.
 8. **Names.** A held-back name (WHY§945) stays out until its stage makes it safe: the lady and the lord below are
    "your lady" and "your lord", as NPC §3.6's roads have them.
 
@@ -211,3 +212,201 @@ stage's; nothing here changes a rule above. The links land with the stages (S14.
 Varré's and Blaidd's stages are level 2, so their rows stay in words until S6 (rule 7), though the lines themselves
 are level 1. Alexander is stuck a second time in the lake country, and general knowledge has the jars' village as
 his home; no note of ours holds either, so nothing is drafted for him until one does.
+
+## 9. Levels 2 and 3, drafted (2026-12-06)
+
+Rule 7 kept every text of level 2 or more back until S6 had read the flags in game. Two decisions of the owner end
+that wait. O206: the wiki is reliable enough to build spoiler content on until alpha testing. O209: there is no
+in-game check between the research and the game; a researched flag is read as it is, and only a lead with no
+number (id 0) is never read. So the segments are drafted here, from the wiki check of the same day
+(`primer/wiki/A-royal-house-and-first-road.md`), in our own words, and wait only for the stages themselves
+(S14.1.c). Each is read by a second reader before it lands (kit §4 step 6). A stage is its own event seen, so a
+`self` segment `since` a stage of level 2 or 3 needs no further place by O207; a **library link** added at a stage
+still keeps the line's own criterion.
+
+The research also corrects three stage lists; these are for the Engine session, whose lists they are.
+
+- **Patches.** There is no separate highwayman meeting. After the manor's lord falls he must be spoken to in the
+  manor; he is then found hurt in a castle on the plateau, where he hands over a keepsake for the manor's lady; then
+  he is back in his first cave, comes at the Tarnished as its master once more, knows them at once and reopens his
+  shop. So `highwayman` reads better as `wounded` (the castle), and `last_shop` is the cave again. In the manor he
+  also hands over a contract of his own (`manor_gift` is that, not the keepsake).
+- **Blaidd.** He can be spoken to while shut in the gaol, and asks to be let out; only the last stage refuses talk.
+  So `imprisoned` holds a `self` line.
+- **Boc.** His later stops are three graces (the academy's east gate, the plateau's road junction, the capital's
+  east rampart), each when the Tarnished rests there; then the golden needle; then one of three ends. The queen's
+  fall is no condition of his wish: the tie NPC §3.6 holds as inert may go.
+
+### Drafts
+
+| Persona | Stage | Level | Segment | Text |
+|---|---|---|---|---|
+| Blaidd | `sworn` | 2 | `self`, `since` | "You are the sworn blade of the lady of the lake country's house, and this Tarnished has entered her service too. You call her your lady, and give her name to no one she has not received." |
+| Blaidd | `searching` | 2 | `self`, `during` | "Your lady has sent you under the earth to find the way into a hidden city, and you have found none. You wait by the river below for word." |
+| Blaidd | `awaiting_festival` | 2 | `self`, `during` | "The way you seek stays shut while the general in the east still stands, so you have come to his castle to see him brought down in the festival's fight." |
+| Blaidd | `after_star` | 2 | `self`, `during` | "The general has fallen and a star with him, and the way into the hidden city lies open. You are going there on your lady's business." |
+| Blaidd | `imprisoned` | 3 | `self`, `during` | "Your old comrade the smith has shut you in a stone gaol, saying you would bring your lady only harm. You do not understand it, and want only to be let out and go back to her side." |
+| Varré | `rose_church` | 2 | `self`, `since` | "You serve a lord of blood who is raising a dynasty of his own, and you seek out Tarnished fit to be his knights. This one has doubted the Fingers to your face, and you have begun to prove them." |
+| Varré | `trials` | 2 | `self`, `during` | "You have given this Tarnished the means to enter others' worlds as an invader, and asked them to do it three times before you say more." |
+| Varré | `last_trial` | 2 | `self`, `during` | "You have given this Tarnished a white cloth to be stained with a maiden's blood. When they bring it back you will make them a knight of your lord." |
+| Varré | (knighted: no stage yet) | 2 | `self`, `since` | "You have anointed this Tarnished a knight of your lord and given them the token that carries its bearer to his court. You counsel them to wait until they are ready for it." |
+| Varré | `maze_beaten` | 3 | `self`, `during` | "This Tarnished came into your world in your lord's own halls and beat you. You lie dying there, far from the honours you were promised." |
+| Patches | `cliff_kick` | 2 | `self`, `since` the kick done | "You led this Tarnished to a cliff's edge on the mountain with a trail of shining stones and kicked them off it. You call it a friendly warning to keep away from the manor up there." |
+| Patches | `manor_reunion` | 2 | `self`, `during` | "You are a guest of the Volcano Manor, and this Tarnished has joined it too. You take the house's contracts when it suits you, and say little of what the house is for." |
+| Patches | `manor_gift` | 2 | `self`, `during` | "You have passed this Tarnished a contract of your own: a mark you would sooner someone else dealt with." |
+| Patches | `wounded` (was `highwayman`) | 2 | `self`, `during` | "You lie hurt in a castle on the plateau, and have asked this Tarnished to carry a keepsake to the lady of the manor for you." |
+| Patches | `last_shop` | 2 | `self`, `since` | "You are back in your old cave by the river, keeping shop as if nothing had happened." |
+| Alexander | `festival` | 2 | `self`, `during` | "You have come to the castle in the east for the festival, to fight the greatest of the generals. It is the battle you left home for." |
+| Alexander | `after_festival` | 2 | `self`, `during` | "The general is dead, and you fought in it. You have stayed on the field to gather up what the fallen left, and you are the stronger for it." |
+| Alexander | (stuck again: no stage yet) | 2 | `self`, `during` | "You are stuck fast in a hole again, in the lake country near your home village, and need a hard blow to get free." |
+| Alexander | (the mountain's heat: no stage yet) | 2 | `self`, `during` | "You sit in the mountain's molten rock to harden yourself: a jar that cracks in battle is no champion." |
+| Alexander | (the last duel: no stage yet) | 3 | `self`, `during` | "You have come to the falling city for one last fight, and you have asked this Tarnished, whom you count a true warrior, to give it to you. You do not mean to leave the field." |
+| Boc | (the golden needle: no stage yet) | 2 | `self`, `since` | "The Tarnished gave you a golden needle fit for the dress of demigods, and the work is the finest you have done. You have begun to say aloud that you are ugly, and that you have heard the queen of the academy can make a person anew." |
+| Boc | (told he is beautiful: no stage yet) | 3 | `self`, `since` | "This Tarnished has told you that you are beautiful as you are. You have put away the thought of being made anew, and serve on gladly." |
+
+Left without a line, on purpose: Blaidd's last stage (he refuses talk; what a shadow is may never be a line of
+his); Varré's `maze_fight` (he is the enemy then); Boc reborn (he does not answer, and is dead at the next rest);
+Alexander's end (he is gone); the trapped chest in Patches's cave (rule 5: no flag says it was opened).
+
+### Library links at these stages
+
+Each keeps the line's own criterion (O207 where it is level 2 or more), and its certainty changes by rule 3.
+
+| Persona | Stage | As fact, `since` the stage |
+|---|---|---|
+| Blaidd | `sworn` | the lake's house: §8's row |
+| Blaidd | `searching` | `lore.places.underground.rivers`, `#sky`, `#ancestors`; `#city` once B22 lands (he seeks it; it stays rumour until `after_star`) |
+| Blaidd | `awaiting_festival` | `lore.figures.redmane.radahn#general`, `lore.places.caelid.rot_country` |
+| Varré | `rose_church` | `lore.peoples.invaders.bloody_fingers`, `#lord` |
+| Varré | knighted | `lore.powers.blood.mother`: the tie his file keeps back behind `false` opens here, from inside |
+| Patches | `manor_reunion` | `lore.peoples.recusants.hunters_of_kin`, `lore.places.volcano_manor.house` (its `#lord` by its own criterion) |
+| Alexander | `festival` | `lore.figures.redmane.radahn#general`, `lore.history.shattering.caelid_battle` (as §3 has it) |
+| Alexander | the mountain's heat | `lore.places.gelmir` lines of the burnt mountain, by their own criteria |
+| Boc | the capital's rampart | `lore.places.leyndell.capital#base` |
+
+### Aliases these stages would read
+
+For the flag catalogue, as leads. Where §2 to §6 give a label and an offset the number comes from ER07 §4; the
+rest have no lead, so they stay at id 0 and are never read (O209) until research or alpha play gives a number.
+
+| Alias | Lead |
+|---|---|
+| `blaidd.sworn`, `blaidd.searching`, `blaidd.festival_wait`, `blaidd.after_star`, `blaidd.gaoled` | ER07 §4, +7 to +11 |
+| `varre.audience`, `varre.trials`, `varre.last_trial`, `varre.maze_beaten` | ER07 §4, +8, +9, +10, +13 |
+| `varre.knighted` | none |
+| `patches.kicked`, `patches.manor`, `patches.contract`, `patches.wounded`, `patches.returned` | ER07 §4, +13 (or +8), +9, +10, +11, +12: which label is which step is to be re-read against the corrected order |
+| `alexander.festival` | ER07 §4.7, +8 (the whole block is a lead) |
+| `alexander.dunes`, `alexander.stuck_again`, `alexander.lava`, `alexander.duel` | none |
+| `boc.gold_needle`, `boc.told_beautiful`, `boc.reborn` | none |
+
+## 10. The road of the dead: Rogier, D and Fia (drafted 2026-12-06)
+
+Three shipped personas whose roads cross. None has a stage list yet beyond its base stage: the stages named here
+are proposals for the Engine session, from the wiki check (`primer/wiki/B-castle-headland-dead.md`), and every
+alias is a lead with no number (id 0, never read: O209) until research or alpha play gives one. Rules as §1 and §9.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Rogier | `hold` | the castle's lord fallen | 1 | `self`, `since` | "Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what was done on the Night of the Black Knives." |
+| Rogier | `mark_sought` | he has explained the face under the castle | 2 | `self`, `during` | "You have told this Tarnished that the great face under the castle is a relic of the plot that killed Godwyn, and that the mark the knives left would name its maker. You have asked them to find it." |
+| Rogier | `named` | the mark given to him | 2 | `self`, `since` | "The mark has told you who was behind the Night of the Black Knives: the witch of the lake country's royal house. You have sent this Tarnished to her, and counselled them to enter her service to learn more." |
+| Rogier | `sleeping` | the Tarnished serves the witch | 3 | `self`, `during` | "A sleep is coming over you that you do not expect to wake from. You are glad of what this Tarnished did for you." |
+| D | `hold` | Deathroot shown to him | 1 | `self`, `since` | "This Tarnished has brought you Deathroot, and you have shown them the way to the one who takes it, at the far sanctum." |
+| Fia | `clue` | Rogier's talk of the knives heard | 2 | `self`, `during` | "You have given this Tarnished a map to where a mark of the black knives lies, because the sorcerer on the balcony seeks it." |
+| Fia | `dagger_given` | the dagger handed over | 2 | `self`, `during` | "You have given this Tarnished a worn dagger and asked that it be returned to its owner." |
+| Fia | `farewell` | the hunter dead in the Hold | 2 | `self`, `during` | "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. You make no secret of it now, and you are leaving the Hold for good." |
+| Fia | `at_the_roots` | she sits at the roots | 3 | `self`, `since` | "You have come down to the roots where the dead prince lies, to lie beside him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind." |
+
+Notes on these.
+
+- **Rule 5 at the dagger.** Whose the dagger is, and what she means by it, are hidden until it is done: the line
+  at `dagger_given` says only what she says aloud. The deed opens at `farewell`, when it has happened.
+- **Rule 6 at the roots.** Her purpose is her hidden loyalty; it opens once, at `at_the_roots`. From then on
+  `lore.places.depths.roots#prince` (B25) and `lore.figures.golden_lineage.godwyn#soul` are hers as fact.
+- **The witch's name** is held back in all three files ("the witch of the lake's royal house"); Rogier's `named`
+  is the stage at which the game gives it, so the name may join his line's lexicon when her own profile lands.
+- **D has no later line.** He never speaks of a brother, and he is dead after the dagger, or by the time the
+  dragons' city is reached whatever is done. His twin is no persona of ours.
+- **Left without a line:** Rogier dead; Fia asleep beside the prince, and dead after the dream.
+- **Links by stage.** Rogier, `since('hold')`: `lore.figures.golden_lineage.godwyn#knives` as fact (his own
+  study). D, `since('hold')`: `lore.places.dragonbarrow.sanctum#beast` by its own criterion, as fact. Fia,
+  `since('farewell')`: nothing new; her tie to those who live in death is in her file already.
+
+Aliases as leads, all without a number: `rogier.hold` (the castle's lord's own flag serves), `rogier.mark_sought`,
+`rogier.named`, `rogier.sleeping`, `d.deathroot_shown`, `fia.clue`, `fia.dagger_given`, `fia.left_hold`,
+`fia.at_roots`.
+
+## 11. The Hold's people: Roderika, Nepheli, Gideon and Corhyn (drafted 2026-12-06)
+
+Four shipped personas who start in or pass through the Roundtable Hold. As in §10 the stages are proposals for the
+Engine session, from the wiki check (`primer/wiki/B-castle-headland-dead.md`, `C-academy-manor-north-hold.md`), and
+every alias is a lead with no number (O209). Rules as §1 and §9. A stage implies its place, so a map name in a line
+is safe at that stage (O191).
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Roderika | `hold_idle` | she has come to the Hold | 1 | `self`, `during` | "You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for." |
+| Roderika | `tuner` | the smith has agreed to teach her | 1 | `self`, `since` | "The Hold's smith agreed to teach you, and you are the Hold's spirit tuner now: you strengthen the ashes that Tarnished bring you." |
+| Roderika | `tree_burning` | the great tree set alight | 3 | `self`, `during` | "The Erdtree is burning, and the Hold with it. You want this Tarnished to persuade the smith to leave." |
+| Roderika | `failing_hold` | the capital in ash | 3 | `self`, `since` | "The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing. You hoped he might be talked into leaving, and you are coming to think his wish to stay is his to keep. You stay with him." |
+| Nepheli | `hold_after_castle` | the storm castle's lord fallen | 1 | `self`, `during` | "The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake country next." |
+| Nepheli | `village` | she stands below the village | 1 | `self`, `during` | "You stand under the bridge to the albinaurics' village, in the south-west of Liurnia. The village above has been put to the sword, and it has shaken you." |
+| Nepheli | `heartsick` | the killer dead, she is back in the Hold | 2 | `self`, `during` | "You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at the albinaurics' village was done at your father's direction." |
+| Nepheli | `restored` | the old king's ashes given to her | 2 | `self`, `since` | "This Tarnished brought you the ashes of a king of the storm's hawks, and your courage came back with them. You have left the Hold to make your own way." |
+| Nepheli | `lord_of_castle` | she sits in the castle's throne room | 3 | `self`, `since` | "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord." |
+| Gideon | `first_rune` | the first Great Rune held | 1 | `self`, `since` | "This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the shardbearers you know of are to be found." |
+| Gideon | `ambush_excused` | his man's attack in the Hold is over | 2 | `self`, `since` | "Your man in the hall set on this Tarnished for the half of a secret token they carry. You put it down to his zeal, and you are ready to say where an albinauric woman hides, and what you know of the other half." |
+| Gideon | `daughter_cast_out` | Nepheli has told the Tarnished of it, in the lower hall | 2 | `self`, `since` | "The warrior you raised as a daughter has learnt that the albinaurics' village was put to the sword at your direction, and has lost her faith in you. You have told her she is no use to you while her feelings rule her." |
+| Gideon | `capital_reached` | the capital reached | 2 | `self`, `during` | "This Tarnished has reached the capital. You are ready to name the shardbearers who keep hidden, and you pay well for word of them." |
+| Gideon | `hall_lost` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns and the Hold burns with it. You accept that the hall is finished." |
+| Gideon | `bars_the_way` | he stands in the ashen capital | 3 | `self`, `since` | "You have left the Hold and stand in the ashen capital to bar this Tarnished's way. You have concluded that the throne is not to be taken: as you read her, the queen never meant any Tarnished to finish, only to keep at it, and what waits at the end is beyond anyone's strength." |
+| Corhyn | `seeking` | he has left the Hold for the plateau | 2 | `self`, `during` | "You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask." |
+| Corhyn | `found` | told where the scholar stands | 2 | `self`, `during` | "This Tarnished told you where Goldmask stands, on a broken bridge in the north of the plateau. You have joined him and are proud to serve him. He does not speak." |
+| Corhyn | `capital` | the two stand in Leyndell | 2 | `self`, `during` | "You stand with Goldmask on a height in Leyndell. He is caught on a riddle of the Golden Order and will not move on until it is answered." |
+| Corhyn | `riddle_answered` | the Tarnished has told the scholar the answer | 2 | `self`, `during` | "This Tarnished has told your master the answer to his riddle. You are bound with him for the Mountaintops of the Giants." |
+| Corhyn | `snow` | the two stand on the Mountaintops | 3 | `self`, `during` | "You have followed Goldmask to a bridge on the Mountaintops of the Giants. You fear he has come to doubt the Golden Order itself, and you cannot understand why he makes for the giants' forbidden peak." |
+
+Notes on these.
+
+- **Rule 5, three times.** Gideon's man is never in Gideon's prompt before he has struck: `ambush_excused` opens
+  only when the attack is over. The draught the lake's preceptor would have Nepheli drink is in neither her file
+  nor Gideon's at any stage: Gideon's offer of that choice is the trap's own moment. And nothing in Corhyn's lines
+  says what the answer to the riddle is.
+- **Rule 6 for Gideon, twice.** His part in the village opens once, at `daughter_cast_out`, when Nepheli herself
+  has said it to the Tarnished; from then on his kept-back ties to `lore.peoples.albinaurics.made_folk` and to the
+  village's own lines (`lore.places.liurnia.albinauric_village`) may open, as fact, and the kept-back tie to
+  `lore.places.mountaintops.hidden_field` (B25) may open with `ambush_excused` or stay shut: the Engine's call
+  when the track lands. His conclusion about the throne opens once, at
+  `bars_the_way`, and is in no earlier line.
+- **The wiki hedges on the village.** One page gives a theory that the killer there was used to frame him, and
+  another wavers between "his man" and "himself" (`C-academy-manor-north-hold.md`, his primer check). The lines
+  follow Nepheli's own page, which says he was the mind behind it, and say "at your direction", never "by your
+  hand".
+- **Nepheli's first stage does not say she fought.** She may be met first in the Hold, so `hold_after_castle`
+  says only what is true either way. Her companions in the throne room are left out of `lord_of_castle` for the
+  same reason: neither is needed for her to be there.
+- **Left without a line:** Nepheli gone from the Hold unfinished, a puppet, or dead with Gideon; Roderika's
+  keepsake (optional, and no stage of her road hangs on it) and her word on the Hold's prisoner each time he
+  returns (his own turn: O208); Corhyn after the snow. The notes do not say whether he speaks in the ash, and
+  the scholar is dead there: owed from research before a line is written. Goldmask has seen fields only.
+- **The riddle's answer** is a library matter, not Corhyn's line: if a unit holds it by then, he has it
+  `since('riddle_answered')` by that unit's own criterion, as something he was told.
+- **Links by stage.** Roderika, `since('tuner')`: nothing new. Nepheli, `since('village')`:
+  `lore.places.liurnia.albinauric_village` and its parts as fact (she has stood in it; rule 4 is why her own line
+  there is level 1 though the library's line on the village's fate is level 2). Corhyn, `since('found')`: nothing
+  new; his faith's lines are in his file already.
+
+Aliases as leads, all without a number: `roderika.in_hold`, `roderika.tuner`, `nepheli.in_hold` (the castle's
+lord's own flag may serve), `nepheli.at_village`, `nepheli.heartsick`, `nepheli.restored`, `nepheli.lord`,
+`gideon.ambush_done`, `gideon.cast_out` (her talk in the lower hall heard), `corhyn.left_hold`,
+`corhyn.found_master`, `corhyn.in_capital`, `corhyn.riddle_answered`, `corhyn.in_snow`. The world's own flags serve
+for the rest (the first Great Rune, the capital reached, the tree alight, the capital in ash).
+
+Second reading (2026-12-06), thirteen points taken. Lines that said "you have told" or "you have asked" before the
+Tarnished has spoken to the character now say what the character is ready to do (Gideon three times, Roderika
+once). Gideon's part in the village opens on Nepheli's own telling, not on her return, and her line no longer says
+he has cast her off: the research leaves that moment unsure. The village line lost the hunter (it implied he did
+the killing, which the research hedges, and went stale once he was dead). Three segments became `during` because
+they went stale later (`capital_reached`, `found`, `snow`). Gideon's last line was reworded away from his own last
+speeches; the king's ashes are a hawk's; "medallion" became the library's "token". Roderika's later lines assume
+the smith lives: the wiki check treats neither as killable (`primer/wiki/E-leftovers.md`).

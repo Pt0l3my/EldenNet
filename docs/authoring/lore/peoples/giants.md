@@ -18,3 +18,25 @@ haulers) are `places/stormhill`'s, which call them giants as the road does.
   and the one giant left (level 2); any troll who speaks or smiths (questlines).
 - **Test questions:** who destroyed the giants; whether any giant is left.
 - **Lexicon:** none.
+
+### war: who beat the giants, and what became of the last (B23)
+- **Held to be so:**
+  - [W s2, wiki/E "The war against the giants", one search, pages agree] Godfrey led the host against the giants in
+    the Erdtree's early days, and won his name as a lord of battle there.
+  - [W s2, wiki/E, one result; wiki/D §6 for their ruins and their hero's tomb on the mountaintops] Knights of the
+    snows, the giants' foes since before memory, were hailed as heroes of that war.
+  - [W s3, wiki/E, one search, pages agree] The flame of the giants' forge could not be put out, and Marika bound
+    the one giant left alive to keep it for ever.
+  - [W s3, wiki/E] The giants drew on a fell god of fire, and it is said to lurk still in the last of them.
+- **Who would know it, and from when:** Hearsay to the learned; the first also to warriors and soldiers. Godfrey's
+  part is about no one place: two Great Runes and the plateau (O207). The knights of the snows belong to the
+  mountaintops: two Great Runes and the mountaintops reached. The binding and the god are level 3: the capital's
+  king fallen and the mountaintops reached. Parts of `giants.trolls`: `#lord`, `#snow_knights`, `#bound`, `#god`.
+- **Versions:** none. "Bound to keep it for ever" is told as what was done, and holds after the giant falls.
+- **Leaves out:** what the flame can do to the Erdtree, and what it costs to use it (the journey's own turn, level
+  3, the guide's matter); the knights' name (the game's); the giant's release.
+- **Test questions:** what the flame is for; how the last giant can be freed.
+- **Lexicon:** Godfrey, Marika (as the library has them).
+
+Later (2026-12-06, the second readings): the troll smith holds the war's leader from inside, by a tie; the other
+three lines are not told from inside. The god is "a dark god": the game's epithet is not used.

@@ -68,7 +68,8 @@ map names them (O191).
   - [W s2, wiki/D §6 "Leyndell, below"] Under the capital are sewers where Omen were shackled out of sight.
 - **Who would know it, and from when:** The capital as fact, the learned as hearsay; two Great Runes and the capital
   reached (O207). The part is `capital#below`.
-- **Versions:** none; told as past, and the sewers are unchanged by the ash.
+- **Versions:** none; the sewers are unchanged by the ash. Since the second reading the line says only that omens
+  are met there [seen in the place; wiki/D §6]: "shackled, out of sight" stood too near the unseen king's line.
 - **Leaves out:** that the Omen there were of the royal house (`omens.horned#royal`, which waits for the king's
   fall); the prisoner's cell (`capital#feared` names no place); the catacombs; everything under the sewers (level 3).
 - **Test questions:** who was kept there; what lies beneath the sewers.

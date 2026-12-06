@@ -14,3 +14,27 @@ For `knowledge/lore/peoples/albinaurics.toml` (B9). Rests on the primer's `peopl
   what was done to their village, and by whom (level 2).
 - **Test questions:** where the albinaurics hide; what they are looking for.
 - **Lexicon:** Albinaurics, Albinauric (the people's own name, which the map also carries in a village's name, O191).
+
+### younger: the second kind (B23)
+- **Held to be so:**
+  - [W s1, wiki/E "The Albinaurics", two agree] The second kind are short and grey-skinned, with frog-like heads,
+    and do not seem to have the older kind's trouble with their legs.
+- **Who would know it, and from when:** As the entry: the lake country and the learned, as hearsay, once the journey
+  is under way. The part is `made_folk#younger`.
+- **Versions:** none.
+- **Leaves out:** how either kind is made, and by whom (not told anywhere: wiki/E, the Later section).
+- **Test questions:** who makes them.
+- **Lexicon:** none.
+
+### haven: what the albinaurics seek (B23)
+- **Held to be so:**
+  - [W s2, wiki/E "The Albinaurics", two agree; "The Haligtree's inhabitants"] They hold a tree raised far away to
+    be their promised land: it was meant to shelter those the Erdtree's grace never touched.
+- **Who would know it, and from when:** Hearsay to the learned. About no one place, so two Great Runes and the
+  plateau reached (O207). The two albinaurics met on the road hold it as their own matter: their ties come with
+  their drafts. The part is `made_folk#haven`.
+- **Versions:** none: "hold" and "seek" stay true whatever has become of the tree.
+- **Leaves out:** the tree's name and whose it is; the token in two halves and who keeps them; what was done at the
+  village and by whose order (the characters' own matter); the tree's state now (level 3).
+- **Test questions:** where the haven is; who raised it; how to get there.
+- **Lexicon:** none.
