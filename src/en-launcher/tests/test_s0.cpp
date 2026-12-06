@@ -225,6 +225,8 @@ TEST_CASE("s0: the observer's runs' tasks (A1 to A4, A0, B), each of the tester'
   CHECK(any(b, "F9"));
   CHECK(any(b, "1.50"));
   CHECK(any(b, "Without a pad"));
+  CHECK(any(b, "Alt+Tab"));  // GraceUI's run B step 8, the ways out (D339)
+  CHECK(any(b, "F8"));       // its step 9, the window test (G46, D358)
   CHECK(observer_tasks(w::Spike::S0a).empty());
   CHECK(observer_tasks(w::Spike::None).empty());
 }

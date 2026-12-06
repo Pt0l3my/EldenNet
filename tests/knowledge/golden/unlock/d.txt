@@ -625,6 +625,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Poachers break living jars for what is inside them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#buried
+    The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under
+    the ground living.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#curse
+    The tale is that the caravan's people cried out from the dark for the yellow flame, and it came.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
@@ -742,6 +747,14 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#teaching
+    The yellow flame is said to promise an end to every difference, with nothing left apart from anything else.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#first_man
+    It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom
+    no one has forgiven.
++ known topic rumour s3 text lore.powers.frenzy.three_fingers
+    The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
+    frenzy is theirs to give.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -994,6 +1007,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#teaching
+    The yellow flame is said to promise an end to every difference, with nothing left apart from anything else.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#first_man
+    It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom
+    no one has forgiven.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -1217,6 +1235,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#teaching
+    The yellow flame is said to promise an end to every difference, with nothing left apart from anything else.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#first_man
+    It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom
+    no one has forgiven.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -1432,6 +1455,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#teaching
+    The yellow flame is said to promise an end to every difference, with nothing left apart from anything else.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#first_man
+    It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom
+    no one has forgiven.
 + known topic rumour s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -1596,6 +1624,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Poachers break living jars for what is inside them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#buried
+    The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under
+    the ground living.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#curse
+    The tale is that the caravan's people cried out from the dark for the yellow flame, and it came.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
@@ -1738,6 +1771,14 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#teaching
+    The yellow flame is said to promise an end to every difference, with nothing left apart from anything else.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#first_man
+    It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom
+    no one has forgiven.
++ known topic rumour s3 text lore.powers.frenzy.three_fingers
+    The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
+    frenzy is theirs to give.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -1969,6 +2010,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#teaching
+    The yellow flame is said to promise an end to every difference, with nothing left apart from anything else.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#first_man
+    It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom
+    no one has forgiven.
 + known topic rumour s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
@@ -2133,6 +2179,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Poachers break living jars for what is inside them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#buried
+    The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under
+    the ground living.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#curse
+    The tale is that the caravan's people cried out from the dark for the yellow flame, and it came.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
@@ -2261,6 +2312,14 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#teaching
+    The yellow flame is said to promise an end to every difference, with nothing left apart from anything else.
++ known topic rumour s2 text lore.powers.frenzy.yellow_madness#first_man
+    It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom
+    no one has forgiven.
++ known topic rumour s3 text lore.powers.frenzy.three_fingers
+    The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
+    frenzy is theirs to give.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
