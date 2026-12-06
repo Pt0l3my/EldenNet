@@ -1145,6 +1145,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1120 | 2026-12-06 | A long journey's graph comes in parts by ten-hour stretch and run of 500 moments, the newest run in the topic | METHOD | `#pages` `#graceui` `#perf` |
 | 1121 | 2026-12-06 | The journey graph becomes detached chains with rows of steps (O212): what the data and GraceUI each change | DECIDED | `#pages` `#graceui` `#spoilers` |
 | 1122 | 2026-12-06 | The journey's steps: a captured picture and a title, details on a click, the quoted subtitles bounded (O213) | DECIDED | `#pages` `#graceui` `#privacy` `#spoilers` |
+| 1123 | 2026-12-06 | The lines for the player become a chain's quest steps: which stages are steps, where ends go, and the titles | METHOD | `#pages` `#lore` `#spoilers` |
 
 ## Entries
 
@@ -15737,3 +15738,17 @@ PAGES§4.6.4
   a step quotes exactly the lines seen, with the table as the bound. That is safer, and it is preferred.
 - A quest step's description is Lore's new line for the player (as seen, third person, past tense). The `self` line,
   written to the NPC, may hold what the NPC keeps back, so it is never shown (SP2).
+
+### 1123. The lines for the player become a chain's quest steps: which stages are steps, where ends go, and the titles
+`2026-12-06` · METHOD · `#pages` `#lore` `#spoilers` · refs: O213, O212, WHY§1122, tracks.md §20
+- Lore's first batch of lines for the player (tracks.md §20, docs/lore 83e6a27) proposed four rules for the chains.
+  They are taken as the engine's for S14.3.d.
+- A stage that shows the player nothing of its own has no line and is no step. A stage with no `self` line may still
+  have one. A base stage's line is the first meeting's, shown in the details of the chain's head (the person node).
+- An end: when it is a death the player perceived, it is the chain's "fell" step (SP7), and that step's details carry
+  the end's line, so the end is not drawn twice. Any other end (a body found, a change of shape) is a stage step, shown
+  once the stage is seen.
+- Titles: a stage step's title is Lore's (two to four words, holding no more than its line), not one made from the
+  stage's id. A title may recur across chains ("The end"), since a chain bears its person's name.
+- A line holds only if the player met the character while that stage was the one shown. Where a stage needs more (a
+  stage that opens on one answer), the track's stage carries the condition, not the line.
