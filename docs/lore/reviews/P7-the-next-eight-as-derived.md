@@ -249,3 +249,32 @@ inside = true
 
 `ground = []` is needed in both: the persona's home is the country, and a home is ground unless the table says
 otherwise; the checks refuse `heard` of a home without it.
+
+## Later (2026-12-06): the eight's goldens, read against the trial
+
+The Engine session landed the eight profiles with these tables (feat/engine d3286a77), and Lore changed Hyetta's
+and Millicent's to the `heard` list in their persona files. Each character's unlock golden was then read against
+the trial: every unit the golden opens at any of the ten fixture states, with its certainty, set against what the
+engine's `explain` gave for the table.
+
+| Character | Trial | Golden opens | In one and not the other | Certainty differs |
+|---|---|---|---|---|
+| `iji` | 159, and 3 by his tie to his own people | 162 | 0 | 0 |
+| `thops` | 161 | 161 | 0 | 0 |
+| `miriel` | 112 | 112 | 0 | 0 |
+| `hyetta` | 140 | 140 | 0 | 0 |
+| `rya` | 138 | 138 | 0 | 0 |
+| `boggart` | 135 | 135 | 0 | 0 |
+| `gowry` | 168 | 168 | 0 | 0 |
+| `millicent` | 115, and 2 kept back behind `false` | 115 | 0 | 0 |
+
+- **Nothing is lost and nothing is added.** The goldens hold exactly the trial's units. The smith's three more are
+  the trolls' lines from inside, which his tie opens (two at every state, one with a Great Rune held).
+  Millicent's two kept back never open, as they should until her stage track exists.
+- **The certainty is the trial's**, but for a line with a news version: the lake's queen, the castle's lord, the
+  stilled stars and the general each stand as fact until their news, and the news version comes as rumour. That
+  is the version's own certainty (proposal 0006), the same as in the shipped twenty-five.
+- **Counting.** The count here is of distinct units (an entry's part) over the ten states, a version counted
+  once. It equals `explain`'s count for every one of the eight.
+
+With this the eight are reviewed as profiles (P9) and as derived knowledge (P7), and thirty-three characters ship.

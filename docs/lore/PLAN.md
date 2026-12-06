@@ -1346,3 +1346,36 @@ private to the owner, and restates Lore's share of the roadmap in plain words wi
 assumes (the hard cap and a reply now pass 4,096 tokens), and to land the eight with the two changed tables.
 
 **Later:** trim block 7 back once the model-scored runs show what each line is worth.
+
+## 56. The eight landed; their goldens read against the trial (2026-12-06)
+
+The Engine session landed the lake's six and the rot country's two with P9's wordings and P7's tables; thirty-three
+characters ship. Lore changed Hyetta's and Millicent's tables to the `heard` list in their persona files, and read
+all eight unlock goldens against the trial (sheet P7's last section): each golden opens exactly the trial's units,
+at the trial's certainty, over the ten fixture states.
+
+Every character with a research note is now shipped, reviewed as a profile and read as derived knowledge.
+
+**Next, with nothing to wait for:** the notes, the library entries and the trial tables of the next batch of
+characters, ahead of their profiles, as the eight were done.
+
+**Waiting on other parts:** the stage tracks (S14.1.c) and the game (S6, S2), as before. By the owner's word to the
+Engine session, measuring and trimming block 7 waits until there is an alpha.
+
+## 57. Who is left, and two of them tried (2026-12-06)
+
+Ten named characters of the research's list have no note. Eight are first met at level 2 (the preceptor in his
+tower, the archer and the elder of the made folk, the castellan of the east, the beast in clergy's robes, the lady
+of the mountain's manor, the prisoner the capital feared, the silent scholar), so their profiles and the ground
+they stand on wait for S6, as the plan has held since part 22. Two are first met at level 1 and are done now, as
+notes with their `[belongs]` tables tried in a scratch layer: the child of the jars' village (35 units: its
+village, its people from inside, and what everyone knows; no kind and no country, since it has not left the
+village) and the young knight at the Roundtable (136 units by what he is: a noble, a knight, a Tarnished brought
+by grace). Neither needs a new library entry or a new word.
+
+Correction to part 56: "the next batch" is these two. The eight of level 2 get notes in words only, with no
+content, until S6.
+
+**Waiting on other parts:** the Engine session, to draft the two profiles from the notes; then Lore writes the
+tables in and reads the goldens.
+
