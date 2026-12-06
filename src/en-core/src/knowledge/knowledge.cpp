@@ -770,6 +770,13 @@ bool Catalogue::verified(std::size_t flag, Realm realm) const noexcept {
   return flags[flag].verified && (!flags[flag].ci || realm == Realm::Eval);
 }
 
+// O209: no step of verification stands between the research and the game. An id from research is read as it is;
+// `verified` records a check in game and gates nothing.
+bool Catalogue::read(std::size_t flag, Realm realm) const noexcept {
+  if (flag >= flags.size() || flags[flag].id == 0) return false;
+  return !flags[flag].ci || realm == Realm::Eval;
+}
+
 Tri FlagState::flag(std::size_t i) const noexcept {
   if (!have_frame || i >= bits.size() || verified[i] == 0 || valid[i] == 0) return Tri::U;
   return bits[i] != 0 ? Tri::T : Tri::F;
@@ -1720,7 +1727,7 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
   w.version = version;
   std::vector<std::pair<std::uint32_t, std::size_t>> by_id;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
-    if (catalogue_.flags[i].id != 0 && catalogue_.verified(i, realm)) by_id.emplace_back(catalogue_.flags[i].id, i);
+    if (catalogue_.read(i, realm)) by_id.emplace_back(catalogue_.flags[i].id, i);
   }
   std::sort(by_id.begin(), by_id.end());
   for (const auto& [id, i] : by_id) {
@@ -1748,11 +1755,17 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
   }
   if (frame.watch_version != watch.version || watch.ids.empty()) return fs;
   fs.have_frame = true;
-  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) fs.verified[i] = catalogue_.verified(i, realm) ? 1 : 0;
-  for (std::size_t b = 0; b < watch.ids.size() && b < proto::kMaxWatchFlags; ++b) {
-    const std::size_t f = watch.flags[b];
-    fs.bits[f] = frame.bits[b] ? 1 : 0;
-    fs.valid[f] = frame.valid[b] ? 1 : 0;
+  // Every alias the realm reads takes its id's bit, two aliases of one id alike (the list holds each id once).
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    if (!catalogue_.read(i, realm)) continue;
+    fs.verified[i] = 1;
+    const std::uint32_t id = catalogue_.flags[i].id;
+    const auto at = std::lower_bound(watch.ids.begin(), watch.ids.end(), id);
+    if (at == watch.ids.end() || *at != id) continue;
+    const auto b = static_cast<std::size_t>(at - watch.ids.begin());
+    if (b >= proto::kMaxWatchFlags) continue;
+    fs.bits[i] = frame.bits[b] ? 1 : 0;
+    fs.valid[i] = frame.valid[b] ? 1 : 0;
   }
   return fs;
 }

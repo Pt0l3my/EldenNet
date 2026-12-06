@@ -52,3 +52,14 @@ capital in place of the plateau for such lines. The owner chose (a): "Choice a i
 the Engine session the same hour, for a dated note under O207.
 
 The same day the owner added the wiki's host to the environment, and its pages can be read directly.
+
+## Later (2026-12-06): the gates re-read on the pages themselves
+
+No gate changes. The castle's gatekeeper stands before both ways in. The token for the second lift is given after
+the capital's king falls, and light bars the road east until then. The dragons' city has one other way in, a
+belfry's gate, which reaches only a corner cut off from the rest: the gate (the fire giant fallen) is what keeps
+that early visit from counting. The precipice's wyrm stands before its way up in practice; the plateau is open by
+the owner's choice all the same. For `depths`: the sewers open before the king falls and the sealed way below them
+after, so the row stands while the sewers count as part of `depths`; if the place map puts them under the capital,
+the row becomes the king fallen or the star fallen. Asked of the Engine session the same day. Lines about the roots
+themselves ask the star or the king themselves.

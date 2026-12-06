@@ -43,3 +43,13 @@ text    = "The Two Fingers speak for the Greater Will, and the faithful among th
   spoiler = 2
   topics  = ["fingers gone still", "fingers silent", "no word from the fingers"]
   text    = "The Two Fingers have gone still, and their reader says they may not stir again for a very long time."
+
+  # B21: whom the Fingers choose, as the learned have heard it, once the journey is well on (O207: a line about no one
+  # place, so the plateau). Level 2: it names no one chosen and no shadow.
+  [[entry.part]]
+  id      = "chosen"
+  audience = ["kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["chosen by the fingers", "to succeed a god", "shadow given by the fingers"]
+  text    = "The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as servant."

@@ -179,9 +179,11 @@ TEST_CASE("O207: reached() reads the playthrough's latch of the regions stood in
   CHECK(value(w, "test_stake", 0, state("reached = [\"limgrave\"]\n")) == F);
   CHECK(value(w, "test_stake", 0, state("reached = [\"limgrave\", \"caelid\"]\n")) == T);
   CHECK(value(w, "test_stake", 0, state("region = \"caelid\"\n")) == T);  // standing there is reaching it
-  const FlagState two = units_state(w, "two_runes");
-  CHECK(value(w, "test_stake", 1, two) == U);
+  const FlagState two = units_state(w, "two_runes");  // two Great Runes held, and the plateau not among its regions
+  CHECK(value(w, "test_stake", 1, two) == F);
   FlagState far = two;
+  far.reached = state("").reached;
+  CHECK(value(w, "test_stake", 1, far) == U);
   far.reached = state("reached = [\"altus\"]\n").reached;
   CHECK(value(w, "test_stake", 1, far) == T);
   far.reached = state("reached = [\"liurnia\"]\n").reached;
@@ -203,7 +205,10 @@ TEST_CASE("O207: reached() asks its region's gate, the event that opens that par
                  probe_file("test_stake", {"[\"reached('altus')\"]", "[\"reached('caelid')\"]", "[\"reached('liurnia')\"]"}));
     for (ContentFile& f : files) {
       if (f.path == std::string(kFloorsFile)) {
-        f.text += "\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n\n[[gate]]\nregion = \"caelid\"\nopen   = true\n";
+        const std::string gates = shipped_gates();
+        REQUIRE(f.text.ends_with(gates));
+        f.text = f.text.substr(0, f.text.size() - gates.size()) +
+                 "\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n\n[[gate]]\nregion = \"caelid\"\nopen   = true\n";
       }
     }
   });

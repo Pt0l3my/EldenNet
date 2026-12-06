@@ -66,6 +66,11 @@ news = "plain"                      # O30: code only, never rendered
 been   = ["roundtable"]
 kinds  = ["folk", "guided", "learned", "faithful", "guide"]
 
+[[belongs.tie]]                     # the god of his own cause: his road tells it at its stage, so kept back (B21)
+to     = "lore.powers.blood.mother"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "first_step"
 when = "true"

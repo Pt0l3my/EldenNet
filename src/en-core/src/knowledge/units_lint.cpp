@@ -116,9 +116,8 @@ struct UnitLint {
     if (!options.release || spoiler < 2) return;
     for (std::size_t i = 0; i < c.programs.size(); ++i) {
       for (const std::size_t f : k.flags_read(c, i)) {
-        const CatalogueFlag& flag = k.catalogue().flags[f];
-        if (flag.verified && !flag.ci) continue;
-        add("KN6", LintLevel::Report, file, line, at + ".when[" + std::to_string(i) + "]: inert until its flags are verified in game");
+        if (k.catalogue().read(f, Realm::Game)) continue;  // O209: an id from research is read, verified or not
+        add("KN6", LintLevel::Report, file, line, at + ".when[" + std::to_string(i) + "]: inert in game, a flag it reads not read there (O209: no id yet, or a test alias)");
         break;
       }
     }
@@ -161,7 +160,7 @@ struct UnitLint {
       std::string words;
       for (const std::string& l : lacks) words += (words.empty() ? "" : ", ") + l;
       const bool raised = v.spoiler > p.spoiler;
-      add("KN12", LintLevel::Report, file, raised ? v.line : p.line,
+      add("KN12", LintLevel::Error, file, raised ? v.line : p.line,
           (raised ? v.at : p.at) + ": spoiler " + std::to_string(v.spoiler) +
               (floor->event_opens ? " opens on its floor with its place reached, or on its event seen"
                                   : " opens on its floor with its place reached or its event seen") +

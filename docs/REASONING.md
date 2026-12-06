@@ -1097,6 +1097,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1072 | 2026-12-06 | A line safe alone can be unsafe beside another | METHOD | `#lore` `#spoilers` `#review` |
 | 1073 | 2026-12-06 | The wiki check's second run | FACT | `#lore` `#research` |
 | 1074 | 2026-12-06 | A pronoun change carries to the prose the model reads | METHOD | `#personas` `#review` |
+| 1075 | 2026-12-06 | A line's own place under O207 is where its reveal is met | METHOD | `#lore` `#knowledge` `#spoilers` |
+| 1076 | 2026-12-06 | Peer sessions keep each other current: inbox first, acknowledge, claim, number | METHOD | `#sessions` `#lore` |
+| 1077 | 2026-12-06 | A line safe in general can be unsafe in one mouth | METHOD | `#lore` `#knowledge` `#review` |
+| 1078 | 2026-12-06 | The gates of the 21 regions: ten on an event, eleven open | FACT | `#lore` `#knowledge` `#gates` |
+| 1079 | 2026-12-06 | The gates re-read on the wiki's own pages: all 21 stand | FACT | `#lore` `#gates` `#wiki` |
 
 ## Entries
 
@@ -15035,6 +15040,8 @@ WHY§883, WHY§885, S11.2.de
   and KN12 reports it.
 - `region()`, standing there now, no longer counts as a place reached for KN12, since it asks no gate.
 - Left: the Lore session researches each region's gate and asks for the aliases it needs, unverified until tested.
+- Later (2026-12-06, O209): a gate's flags are read once they have an id from research, tested in game or not; an
+  untested gate no longer reads `U` (WHY§1071).
 
 ### 1071. O209: no verification step between the research and the game
 `2026-12-06` · DECIDED · `#knowledge` `#spoilers` `#flags` · refs: O209, O206, O173, MEM§6.3, MEM§7.4, S14.1.n
@@ -15074,3 +15081,75 @@ WHY§883, WHY§885, S11.2.de
   claims, a tie, cadence, deflection) named the child "it"; they now say "they", so the field and the prose agree
   (engine d027920c). Comments and the values "a child of its kind" (a jar's kind) and Lore's own `what_they_are` are unchanged.
 - Rule kept: a review that changes a pronoun names the prose fields that follow it, or the landing does and says so.
+
+### 1075. A line's own place under O207 is where its reveal is met
+`2026-12-06` · METHOD · `#lore` `#knowledge` `#spoilers` · refs: O207, WHY§1069, WHY§1070, kit §1, sheets B18 to B20
+- From the Lore session (e73). A line's own place under O207 is the place where its reveal is met, not every place it
+  names. A line about a person or a power is about no one place even where it names one, and takes the plateau
+  (level 2) or the mountaintops (level 3).
+- A part whose later version waits on news lists the floor and the news on the part. Its first version takes the
+  floor, so the news alone opens the later version, and KN12 reads both clean.
+- The fixture states carry the regions stood in, so a golden shows a floor holding. At two Great Runes with the
+  plateau not reached, one level-2 line of fifteen is open.
+- Landed with B18 to B20's fifteen units (feat/lore 9bc056d, merged at engine 7112be3d). KN12's chain check is an
+  error from then on.
+
+### 1076. Peer sessions keep each other current: inbox first, acknowledge, claim, number
+`2026-12-06` · METHOD · `#sessions` `#lore` · refs: WHY§810, CLAUDE.md's working rules, S14.1.m
+- The owner, 2026-12-06: "You and Lore agent didn't keep each other up to progress well today. You need better
+  communication."
+- What went wrong that day:
+  - Lore's e73 (the move to O207's rule, done) was queued for the Engine session at 05:02 but read at 05:23. That was
+    after the Engine's reply, which treated the move as still to come, and after a report to the owner that said
+    the same.
+  - Lore's e69 to e72 were read together. Lore's question in e70 went to the owner, and Lore was not told it was
+    there; the answer (O209) reached Lore half an hour later, inside a long reply about merges.
+  - Both sessions edited the KN12 lint and its tests at once (the gates, 38224ced; Lore's move, built on 327d2575).
+    The merge needed a narrower allowance for a region with no gate.
+  - Two reasoning-log drafts carried the number 28.
+- Cause: a peer's message arrives only when the inbox is read. Long checks hold a turn, so messages wait unseen,
+  and replies were batched with the work they reported.
+- Rule (kept by the Engine session and sent to Lore as K1; for Grace and Lodestar too):
+  - Read the inbox before every message, report and long check, and when a check ends.
+  - Acknowledge each message on reading it, in two lines.
+  - Say at once when a peer's question goes to the owner, and relay the answer alone, before building.
+  - Claim shared files before editing them: the knowledge lint and its tests, the criteria tests, the fixture
+    states, the goldens and the knowledge CLI test. Release a claim with a pushed commit.
+  - Number messages (Lore's eNN, the Engine's KNN), and name the last one read from the other side and both heads.
+  - Number drafts by message (e73.1), so they cannot clash.
+
+### 1077. A line safe in general can be unsafe in one mouth
+`2026-12-06` · METHOD · `#lore` `#knowledge` `#review` · refs: sheet B21, kit §4 step 6, WHY§945
+- The Lore session's draft e74.1, from B21's second reading. A line that names no one can still invite a reveal when
+  the character who holds it serves one of the people it is about: held by that servant, it points at her own road.
+- So the second reader is given who holds each line, and a sentence on each tied character's secret, and reads for
+  that.
+- A line kept from a character is a tie behind `false` with `inside = true` in that character's [belongs]. A line that
+  is hearsay to a calling but one character's own matter is a plain tie, which gives it to them as fact.
+- A second reader's suggested wording is checked like any other line: one of B21's was nearer the game's own phrase
+  than the line it would replace, and was not taken.
+
+### 1078. The gates of the 21 regions: ten on an event, eleven open
+`2026-12-06` · FACT · `#lore` `#knowledge` `#gates` · refs: O207, WHY§1070, docs/authoring/lore/primer/gates.md
+- The Lore session's draft e76.1, from the wiki check and four searches; landed on feat/engine as 36853239.
+- Ten regions have an event: the castle its gatekeeper; the capital two Great Runes; the mountaintops, the snowfield
+  and the tree the capital's king; the dragons' city the fire giant; the hub its opening; the roots two runes or the
+  star; and the expansion's two regions both demigods.
+- Eleven are open, the plateau among them: it needs no rune, and one of its four ways rides on an item alone. A way
+  opened by an item has no gate to name, since a gate reads flags, runes and world stages only.
+- The draft counted nine and twelve, taking the expansion's two regions as one entry and the plateau with the open;
+  the rows themselves are ten and eleven.
+- Two flags joined the catalogue as leads for it: the castle's gatekeeper fallen and the hub able to be reached. The
+  castle commander's flag on the mountaintops is still owed, for the snowfield's second token.
+
+### 1079. The gates re-read on the wiki's own pages: all 21 stand
+`2026-12-06` · FACT · `#lore` `#gates` `#wiki` · refs: O207, O206, WHY§1078, docs/authoring/lore/primer/gates.md
+- The Lore session's draft e81.1, once the wiki's host could be fetched. No row changed.
+- The dragons' city can be glimpsed early through a belfry's gate, into a corner cut off from the rest. The gate (the
+  fire giant fallen) is what keeps that early visit from counting as reached.
+- The sewers under the capital open before its king falls; the sealed way below them opens only after. The place map
+  counts the sewers with the roots as one region, `depths` (regions.toml says so beside the key), so the row stays
+  two runes or the star. Had the sewers gone under the capital, the row would read the king or the star.
+- For the stage rules, not a gate: the festival starts on any one of a grace touched on the plateau or the mountain
+  (the manor's own graces do not count), or either of two steps in the witch's errand. It ends once the general has
+  fallen, the keeper has been spoken to and the Tarnished has rested.
