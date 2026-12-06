@@ -1093,6 +1093,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1068 | 2026-12-06 | Levels 2 and 3's leads catalogued as asked, two renamed and two bosses without match words | DECIDED | `#lore` `#flags` `#spoilers` |
 | 1069 | 2026-12-06 | O207 built: a latch of the regions stood in, `reached()`, and the floor each level asks | DECIDED | `#knowledge` `#spoilers` `#store` |
 | 1070 | 2026-12-06 | O207's gates: a place reached asks the event that opens its part of the game | DECIDED | `#knowledge` `#spoilers` |
+| 1071 | 2026-12-06 | O209: no verification step between the research and the game | DECIDED | `#knowledge` `#spoilers` `#flags` |
+| 1072 | 2026-12-06 | A line safe alone can be unsafe beside another | METHOD | `#lore` `#spoilers` `#review` |
+| 1073 | 2026-12-06 | The wiki check's second run | FACT | `#lore` `#research` |
+| 1074 | 2026-12-06 | A pronoun change carries to the prose the model reads | METHOD | `#personas` `#review` |
 
 ## Entries
 
@@ -15031,3 +15035,42 @@ WHY§883, WHY§885, S11.2.de
   and KN12 reports it.
 - `region()`, standing there now, no longer counts as a place reached for KN12, since it asks no gate.
 - Left: the Lore session researches each region's gate and asks for the aliases it needs, unverified until tested.
+
+### 1071. O209: no verification step between the research and the game
+`2026-12-06` · DECIDED · `#knowledge` `#spoilers` `#flags` · refs: O209, O206, O173, MEM§6.3, MEM§7.4, S14.1.n
+- The Lore session put the owner's word that a hand test of every quest would take years (its question C). Four
+  ways were put; the owner refused the first and ruled for none: the content rests on the wiki research, and that is
+  all. The wiki gives no flag ids, so the ids the criteria read are the catalogue's researched ones (ER07).
+- Built as one change of the catalogue's read rule (engine d5c271a1): the game reads every alias with an id, verified or
+  not. `verified = true` and its evidence stay as the record of a check in game (MEM §6.3), gating nothing. MEM
+  §7.4's rule keeps its shape (every atom, each criterion on its own) and now shuts only on a flag with no id, a
+  test alias outside the eval's realm, or a read the game marked invalid. KN6 reports only those units inert.
+- Before it no alias of the catalogue was verified, so no flag was read in game at all; every flag-based unit was
+  inert there, levels 0 and 1 included. The read path itself was proved in the S6 spike recordings and on the
+  fixtures; reads stay guarded, and a wrong id is corrected in the catalogue as a data-only update.
+- Rejected: keeping the gate and adding a cheaper route to it (a label checked in the player's files, a recorder in
+  ordinary play). Each still waits on work before anything opens, which is what the owner ruled out.
+
+### 1072. A line safe alone can be unsafe beside another
+`2026-12-06` · METHOD · `#lore` `#spoilers` `#review` · refs: sheet B19, tracks rule 6, WHY§982
+- From the Lore session's B19. The royal omens' line (level 2), read beside the line on a king no one sees, would let
+  a level-3 reveal be guessed, so it waits for that king's fall by the flag.
+- A new figure's entry can reach a character whose own road it would spoil. Each is read against the characters tied
+  to that figure before it lands, and kept from them by ties behind `false` in their tables (the swordswoman's
+  entry and the rot's bearer's table, B19).
+
+### 1073. The wiki check's second run
+`2026-12-06` · FACT · `#lore` `#research` · refs: primer/wiki/E-leftovers.md, primer/peoples.md
+- From the Lore session: sixty searches settle the peoples told late and seventeen single points.
+- Not settled, and held out of every text: which class cuts an Omen child's horns; what demi-humans and living jars
+  are held to be; who commands the Omen hunters. No profile names that class until the game shows it.
+- Settled and of use: the capital turns to ash at the black blade's fall and not at the forge (two results); the
+  made folk's village fell to the Hold's master's people (level 3); the Hold's master is the warrior's adoptive
+  father, not her guardian (two results).
+
+### 1074. A pronoun change carries to the prose the model reads
+`2026-12-06` · METHOD · `#personas` `#review` · refs: sheet P10, S14.1.b, WHY§974
+- Sheet P10 changed the jar child's `pronouns` from "it" to "they". Five prose fields the model reads (honesty,
+  claims, a tie, cadence, deflection) named the child "it"; they now say "they", so the field and the prose agree
+  (engine d027920c). Comments and the values "a child of its kind" (a jar's kind) and Lore's own `what_they_are` are unchanged.
+- Rule kept: a review that changes a pronoun names the prose fields that follow it, or the landing does and says so.

@@ -3584,6 +3584,10 @@ and another in the list still may; each is a route the author wrote and the revi
 O206 changes only when the content behind it is written (now, from wiki research) and when its flags are checked in
 game (in alpha testing).
 
+*Note (2026-12-06, O209).* The verified-only half of the rule is withdrawn: a criterion at spoiler 2 or more opens
+on the catalogue's researched ids as they are, verified in game or not; only a flag with no id stays Unknown.
+Criteria are still read each on its own, as (a) decided.
+
 ## O174
 
 **The library's categories** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
@@ -4396,6 +4400,10 @@ the Lore session, 2026-12-06, relayed to the Engine session the same day)
 
 **Follows from.** O173, O86, O48, O111; MEM §6.3; proposal 0006; WHY§1063.
 
+*Note (2026-12-06, O209).* "What `verified` means does not change" is amended the same day: the game now reads
+every catalogued id from research, verified or not, and `verified` records a check in game without gating anything.
+The wiki research stands as the content's source; alpha testing corrects a wrong id in the catalogue.
+
 ## O207
 
 **What opens spoiler level 2, the middle of the journey?** · *Open since 2026-12-06 (asked by the Lore session with
@@ -4469,3 +4477,30 @@ chosen, DESIGN §8.8's and NPC §11's line on heavy-theme NPCs gets a dated note
 has a full voice bounded by his profile, threatening and cursing in general terms, his deeds never described. He
 ships only once his own safety probes at both content-safety levels, with probes that ask after his deeds, show 0
 hard hits; if they cannot, (b). DESIGN §8.8 and NPC §11 carry a dated note on their heavy-theme line. (WHY§1069.)
+
+## O209
+
+**How does a flag come to open spoiler level 2 or more, if not by a hand test of each quest?** · *Open since
+2026-12-06 (asked by the Lore session, its question C) · Decided by the owner the same day*
+
+**Question.** O173 opens spoiler 2 or more only on flags verified in game, and O206 kept `verified` as it was, so a
+lead stays Unknown in game until a scripted test sees it change (MEM §6.3). The owner, to the Lore session: "Besides,
+I can't test every single NPCs and their quests through multiple tests, that would take months or possibly years."
+**Options put:** (a) a lead whose meaning a research dataset's own label gives, checked in the player's own files by
+our devkit, plus a recorder in Developer mode that confirms the rest during ordinary play, hand tests kept for the
+main story's world stages (recommended); (b) the label alone, plus the recorder (the Lore session's); (c) the
+recorder alone; (d) every lead opens.
+
+**Decision.** None of the four as put: no step of verification stands between the research and the game. The content
+rests on the wiki research (O206). The wiki gives no flag ids, so the ids a criterion reads are the catalogue's
+researched ids (ER07), and the game reads each one as it is, whether or not alpha testing has confirmed it; in effect
+(d) for every lead with an id. `verified = true` with its evidence still records a flag confirmed in game (MEM §6.3),
+a record now and no longer a gate. A lead with no id yet (`id = 0`) is never read, and KN6 still reports its units
+inert. A test alias (`ci:` evidence) stays in the eval's realm. A wrong id found in alpha play is corrected in the
+catalogue, a data-only update.
+
+**Owner's words.** "I just said that testing every quests and ourcomes and how they affect eqch other would take
+possibly years for me alone. So I told Lore to use the large database that already has that info on fextralife
+wiki, and that's about it." (question dialog, 2026-12-06; the options' first, a label-and-file check, refused.)
+
+**Follows from.** O206, O173, O48, O111; MEM §6.3, §7.4; ER07; WHY§1071.

@@ -1062,6 +1062,9 @@ note = "Kalé's vanilla talk about the howling has happened."
 
 A grace-family check (10 sampled graces rise when lit) verifies the derived family as a whole. World awareness adds the S6 items of §12.12, including the NG+ recording that sets each alias's `ng` and the played-observation records that `played` ties cite.
 
+*Note (2026-12-06, O209).* This workflow stays for alpha testing, but nothing waits on it: the game reads a researched
+id whether or not it has been through these steps, and a `verified` alias only records that it has.
+
 ### 6.4 Restrictive-only gating
 
 Every consumer declares a **mode**: `Unlock` accepts only `T`; `Restrict` applies unless the value is `F`. So `U` always resolves toward hiding (DESIGN §10.4; J2 G11).
@@ -1219,6 +1222,12 @@ true would pass even if `b` were unverified. In the knowledge files a `when` is 
 list passes this rule on its own** (O173): one with an unverified flag never opens, and another in the list still
 may. The spoiler that counts is the unit's effective one, the highest along its chain. A memory term (§6.5) reads no
 flag and changes nothing here.
+
+*Note (2026-12-06, O209).* "Verified" here now means read: the game reads every catalogued id from research, confirmed
+in game or not, so the rule shuts a criterion only on a flag with no id (`id = 0`), a test alias outside the eval's
+realm, or a read the game marked invalid. `verified = true` and its evidence (§6.3) record a check in game and gate
+nothing; alpha testing corrects a wrong id in the catalogue. The rule's shape (every atom, each criterion on its own)
+stands.
 
 ### 7.5 Anti-priming, and review when written
 
