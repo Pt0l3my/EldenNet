@@ -420,6 +420,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     in it.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#buried
+    The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under
+    the ground living.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
@@ -1227,6 +1230,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     in it.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#buried
+    The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under
+    the ground living.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
@@ -1682,6 +1688,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     in it.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
++ known topic rumour s3 text lore.peoples.merchants.road_traders#buried
+    The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under
+    the ground living.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters

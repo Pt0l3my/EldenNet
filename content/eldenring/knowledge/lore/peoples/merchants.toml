@@ -35,3 +35,24 @@ inside  = "You are of the nomadic merchants, who camp by the roads, each alone w
   topics  = ["welcome", "distrust", "settled"]
   text    = "Settled folk do not welcome the road traders, and the traders do not ask to be welcomed."
   inside  = "Settled folk do not welcome your people, and your people do not ask to be welcomed."
+
+  # B26: the great caravan (O207: the capital's king fallen and the depths reached; the caravan's dead are met on the
+  # way down under the capital, though the line names no place). Level 3. The traders from inside; the learned as
+  # rumour. Its guilt is left open: "charged with", "the tale is".
+  [[entry.part]]
+  id      = "buried"
+  audience = ["faction:merchants", "kind:learned~rumour"]
+  when    = ["flag('boss.morgott') && reached('depths')"]
+  spoiler = 3
+  topics  = ["great caravan", "what befell the merchants", "buried alive"]
+  text    = "The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under the ground living."
+  inside  = "Your people are what is left of one great caravan. It was charged with heresy, and its people were put under the ground living."
+
+  [[entry.part]]
+  id      = "curse"
+  audience = ["faction:merchants", "kind:learned~rumour"]
+  when    = ["flag('boss.morgott') && reached('depths')"]
+  spoiler = 3
+  topics  = ["what the buried did", "the caravan and the yellow flame"]
+  text    = "The tale is that the caravan's people cried out from the dark for the yellow flame, and it came."
+  inside  = "The tale is that those of your people who were buried cried out from the dark for the yellow flame, and it came."

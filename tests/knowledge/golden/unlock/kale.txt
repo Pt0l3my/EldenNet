@@ -495,6 +495,11 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s3 text lore.peoples.merchants.road_traders#buried
+    Your people are what is left of one great caravan. It was charged with heresy, and its people were put under the
+    ground living.
++ known topic fact s3 text lore.peoples.merchants.road_traders#curse
+    The tale is that those of your people who were buried cried out from the dark for the yellow flame, and it came.
 
 == kale @ after_morgott
 = as @ fresh
@@ -834,6 +839,11 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s3 text lore.peoples.merchants.road_traders#buried
+    Your people are what is left of one great caravan. It was charged with heresy, and its people were put under the
+    ground living.
++ known topic fact s3 text lore.peoples.merchants.road_traders#curse
+    The tale is that those of your people who were buried cried out from the dark for the yellow flame, and it came.
 
 == kale @ capital_reached
 = as @ fresh
@@ -1001,6 +1011,11 @@ known topic fact s0 text lore.peoples.merchants.road_traders#welcome
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s3 text lore.peoples.merchants.road_traders#buried
+    Your people are what is left of one great caravan. It was charged with heresy, and its people were put under the
+    ground living.
++ known topic fact s3 text lore.peoples.merchants.road_traders#curse
+    The tale is that those of your people who were buried cried out from the dark for the yellow flame, and it came.
 
 == kale @ lake_no_rune
 = as @ fresh

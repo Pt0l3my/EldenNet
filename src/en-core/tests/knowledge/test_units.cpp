@@ -240,6 +240,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b25 = e.id == "lore.places.mountaintops.hidden_field" || e.id == "lore.places.haligtree.tree" ||
                      e.id == "lore.places.farum_azula.city" || e.id == "lore.places.depths.roots" ||
                      e.id == "lore.places.underground.blood_palace";
+    // B26: one new entry (the Three Fingers), and parts on the yellow madness and the road traders.
+    const bool b26 = e.id == "lore.powers.frenzy.three_fingers";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
     const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
@@ -255,7 +257,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.powers.dragons.ancient" || b22 || b23 || b24 || b25 ||
                       e.id == "lore.places.underground.rivers" || e.id == "lore.peoples.albinaurics.made_folk" ||
                       e.id == "lore.peoples.giants.trolls" || e.id == "lore.powers.crucible.knights" ||
-                      e.id == "lore.peoples.jars.living_jars" || e.id == "lore.peoples.clergy.fire_monks";
+                      e.id == "lore.peoples.jars.living_jars" || e.id == "lore.peoples.clergy.fire_monks" || b26 ||
+                      e.id == "lore.powers.frenzy.yellow_madness" || e.id == "lore.peoples.merchants.road_traders";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
@@ -265,6 +268,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
                     e.id == "lore.peoples.giants.trolls";
     const char* sheet = i1    ? "I1-the-first-inside-texts"
+                        : b26 ? "B26-the-flame-and-the-caravan"
                         : b25 ? "B25-the-far-places"
                         : b24 ? "B24-the-orders"
                         : b23 ? "B23-the-peoples-told-late"
@@ -296,7 +300,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool deep_entry = e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother" || b23 || b24 ||
                             e.id == "lore.places.depths.roots";
     // The far places have nothing to say below level 3: each opens only with its place reached (O207).
-    const bool late_entry = b25 && e.id != "lore.places.depths.roots";
+    const bool late_entry = (b25 && e.id != "lore.places.depths.roots") || b26;
     CHECK_MESSAGE(e.spoiler <= (late_entry ? 3 : deep_entry ? 2 : 1), e.id);
     for (const KnPart& p : e.parts) {
       CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
@@ -348,7 +352,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.crucible.knights",
                    "lore.powers.death.deathroot", "lore.powers.death.sealed",
                    "lore.powers.dragons.communion", "lore.powers.dragons.ancient",
-                   "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.frenzy.yellow_madness",
+                   "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers",
+                   "lore.powers.frenzy.yellow_madness", "lore.powers.frenzy.three_fingers",
                    "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",

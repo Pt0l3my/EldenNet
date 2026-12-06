@@ -69,6 +69,11 @@ ground = []
 heard  = ["liurnia"]                # blind: the country she walks through is hers only as it was told (O203)
 kinds  = ["folk", "faithful", "traveller"]
 
+[[belongs.tie]]                     # whom she is to serve: with her stage at the door (B26; tracks §12)
+to     = "lore.powers.frenzy.three_fingers"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "by_the_cliffs"
 when = "true"
