@@ -4710,6 +4710,10 @@ opens (Recommended)"; "A line for the player (Recommended)".
 **Follows from.** O212, O210, O209, O73 to O75 (the devkit, for the later renders), PAGES §4.6.4, §4.8 and §4.9;
 GraceUI's invariants 10, 11 and 16 and its G26; WHY§1122.
 
+**Note (2026-12-06), captures on by default.** Asked again on its own, the owner confirmed the default: "On, with a
+cap (Recommended)". Capturing is on from the start, with a setting to turn it off and a size limit per journey, the
+oldest captures giving way to new ones past it.
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in
