@@ -119,6 +119,12 @@ struct Options {
   // otherwise.
   bool voice = false;
   std::vector<std::uint32_t> talk_who, talk_mutes;
+  // The tape (the twenty-ninth round), with voice: an invented account id in the player's object at 0x7A8 (eight
+  // bytes whose upper half is the platform's prefix for a person's account) and its lower half alone in the desk at
+  // 0xB0; seventeen digits as text behind the pane (0x30), in ASCII and in UTF-16; and behind the desk's word 0xA8,
+  // only while a talk goes on, an object of the talk's own (a new one for each talk) that holds the entity id of
+  // who is spoken to at 0x08 and counts the talk's lines at 0x10. All of it for the tape's guards and its reader.
+  bool tape = false;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game

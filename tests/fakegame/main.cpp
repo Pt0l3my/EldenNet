@@ -331,6 +331,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--talk-mute") ok = p.number(o.talk_mute);
     else if (n == L"--far-lists") o.far_lists = true;
     else if (n == L"--voice") o.voice = true;
+    else if (n == L"--tape") o.tape = true;
     else if (n == L"--talk-who") ok = p.numbers(o.talk_who);
     else if (n == L"--talk-mutes") ok = p.numbers(o.talk_mutes);
     else if (n == L"--wide-sheet") o.wide_sheet = true;

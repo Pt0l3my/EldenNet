@@ -114,7 +114,8 @@ foreach(_en_case IN LISTS _en_cases)
 endforeach()
 # The states twice and the menus are some thirty tasks at eight seconds each: longer than the rest's four minutes.
 foreach(_en_long IN ITEMS launcher-eldennet-read-twice launcher-eldennet-read-menus launcher-eldennet-read-camera
-    launcher-eldennet-read-sets launcher-eldennet-read-talk launcher-eldennet-read-voice)
+    launcher-eldennet-read-sets launcher-eldennet-read-talk launcher-eldennet-read-voice
+    launcher-eldennet-read-tape)
   if(TEST fakegame.${_en_long})
     set_tests_properties(fakegame.${_en_long} PROPERTIES TIMEOUT 480)
   endif()

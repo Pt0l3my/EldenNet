@@ -58,6 +58,7 @@ set(EN_GAL_GAME_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_chars.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/lodestar_parts.cpp src/lodestar_survey.cpp
   src/lodestar_follow.cpp
+  src/lodestar_tape.cpp
   src/lodestar_phase.cpp
   src/lodestar_fields.cpp
   src/lodestar_seek.cpp
@@ -113,6 +114,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_discovery.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_discovery_table.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_game.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_lodestar_tape.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_backend.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_task.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_frame.cpp

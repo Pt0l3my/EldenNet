@@ -711,6 +711,76 @@ std::vector<Task> voice_tasks() {
   };
 }
 
+// The twenty-ninth round's plan ("the tape", plan 11): the voice's tasks and marks again, one for one, with the
+// wording the twenty-eighth round's run asked for: the two NPCs cannot be talked to from one spot, so the tester
+// walks to each and stands where the talk ended; and a talk ends with the NPC's list closed, since a list left
+// open was read as part of the stand after it.
+std::vector<Task> tape_tasks() {
+  using K = TaskKind;
+  const char* const stand = "Where the talk ended, hands off the controls, no menu open, until the time is up.";
+  const char* const finish =
+      "Let every line play to its end: skip nothing. If a list of choices opens, close it without choosing. When "
+      "the list is closed and you can move again, press Pause.";
+  return {
+      {K::Round, "Wait at the title screen",
+       "EldenNet is reading the game. Do not load a save yet: this row turns grey when it is time.", 0, false, ""},
+      {K::Do, "Go to the smith in the Roundtable Hold",
+       "Load your usual character and walk up to the smith, close enough to talk, but do not talk yet. Once about "
+       "a minute has passed since your character loaded, press Pause.",
+       0, true, "I stand by the smith"},
+      {K::Wait, "Stand still", "Hands off the keyboard and the mouse until the time is up.", 8, false, ""},
+      {K::Do, "Talk to the smith", "Start talking to him. The moment he starts speaking, press Pause.", 0, true,
+       "He is speaking"},
+      {K::Do, "Let him finish", finish, 0, true, "List closed, I can move"},
+      {K::Wait, "Stand still", stand, 8, false, ""},
+      {K::Do, "Talk to the second NPC",
+       "Walk to the other NPC and start talking. The moment they start speaking, press Pause.", 0, true,
+       "They are speaking"},
+      {K::Do, "Let them finish", finish, 0, true, "List closed, I can move"},
+      {K::Wait, "Stand still", stand, 8, false, ""},
+      {K::Do, "Talk to the smith again",
+       "Walk back to the smith and start talking. The moment he starts speaking, press Pause.", 0, true,
+       "He is speaking"},
+      {K::Do, "Let him finish", finish, 0, true, "List closed, I can move"},
+      {K::Wait, "Stand still", stand, 8, false, ""},
+      {K::Do, "Subtitles off, then the smith",
+       "Turn the subtitles off in the game's settings and close every menu. Then talk to the smith. The moment "
+       "you hear him speak, press Pause.",
+       0, true, "I hear him speak"},
+      {K::Do, "Let him finish",
+       "Let him say all he has to say. If a list of choices opens, close it without choosing. When the list is "
+       "closed and you can move again, press Pause.",
+       0, true, "List closed, I can move"},
+      {K::Wait, "Stand still", stand, 8, false, ""},
+      {K::Do, "The second NPC, subtitles still off",
+       "Walk to the other NPC and start talking. The moment you hear them speak, press Pause.", 0, true,
+       "I hear them speak"},
+      {K::Do, "Let them finish",
+       "Let them say all they have to say. If a list of choices opens, close it without choosing. When the list "
+       "is closed and you can move again, press Pause.",
+       0, true, "List closed, I can move"},
+      {K::Wait, "Stand still", stand, 8, false, ""},
+      {K::Do, "Go where a spirit can be called",
+       "Turn the subtitles back on. Travel to a place where the spirit icon shows and stand there, on foot, with "
+       "no spirit out. Then press Pause.",
+       0, true, "I stand there, no spirit"},
+      {K::Wait, "Stand still", "On that spot, until the time is up.", 12, false, ""},
+      {K::Do, "Summon your spirits",
+       "Use your spirit ashes without leaving the spot. When they stand there, press Pause.", 0, true,
+       "My spirits are here"},
+      {K::Wait, "Stay on the spot", "Stand where you stood, with them near, until the time is up.", 15, false, ""},
+      {K::Do, "Walk off until they vanish",
+       "Walk away until the spirits vanish, then walk back to the same spot. When you stand on it again, press "
+       "Pause.",
+       0, true, "Back on the spot, no spirit"},
+      {K::Wait, "Stand still", "On that spot, until the time is up.", 12, true, ""},
+      {K::End, "Quit the game",
+       "Quit as you usually do. Whatever happened on the way, send the files: the round's own line below says "
+       "what it gathered.",
+       0, false, ""},
+  };
+}
+
 }  // namespace
 
 std::vector<Task> read_tasks(std::uint32_t plan) {
@@ -724,6 +794,7 @@ std::vector<Task> read_tasks(std::uint32_t plan) {
   if (plan == 8) return sets_tasks();
   if (plan == 9) return talk_tasks();
   if (plan == 10) return voice_tasks();
+  if (plan == 11) return tape_tasks();
   // The fourteenth read-only round. First the save's slot, by the two numbers it must read: the last character of
   // the tester's list is loaded, then the usual one (the owner agreed, 2026-11-23, and the owner's save file gave
   // their slots). Then, with the usual character, the parts watch's phases: standing, walking, standing, one hit,
