@@ -4297,3 +4297,23 @@ heard of a country (a prisoner, a child) will need it too.
 **Status.** Open; nothing waits on it: the tables of sheet P7 stand until it is answered.
 
 **Follows from.** O199, O200; proposal 0009 §2.3; Lore's sheet P7.
+
+## O204
+
+**Room in the prompt for the ten knowledge lines.** · *Open since 2026-12-06 (asked by the Lore session, with its
+measure of block 7 after the switch)*
+
+**Question.** O201 set the pick at up to ten lines a turn. Block 7, where they go, was sized at 280 tokens for seven
+shorter lines, so wherever the talk touches much the prompt keeps three or four and trims the rest (24 of 46 prompts in
+the recall set). Fitting the ten costs about 70 tokens more on such a turn, 224 at the most measured.
+**Options:** (a) raise block 7's room from 280 to 520 tokens and the prompt's hard cap by the same 240 (3,500 to
+3,740); the usual target of 2,800 stays. (b) Keep 280, and say plainly that the default gives about four lines; the
+setting's ten is then a ceiling seldom reached. (c) Raise block 7 to 520 and take the 240 from the history block's 840,
+so the hard cap stays.
+**Recommended:** (a). It is what O201 asked for, at about 3% more on a full turn; (c) trades it against the
+conversation's own history, which matters more to a reply than a tenth lore line. The Engine session agrees: the hard
+cap and a reply's 140 tokens then come to 3,880, still inside a 4,096-token context, and the caps' sum (3,490 today,
+3,730 then) stays under the hard cap, as dialogue_prompt.hpp's static_assert requires.
+**Status.** Open; nothing waits on it.
+
+**Follows from.** O201; proposal 0010 §2.4; WHY§1030, WHY§1042, WHY§1050; NPC §7.3; DESIGN §8.3.

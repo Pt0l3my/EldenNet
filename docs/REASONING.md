@@ -1069,6 +1069,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1044 | 2026-12-05 | A character with no profile yet can be tried as derived, in a scratch layer | METHOD | #lore #knowledge #0009 |
 | 1045 | 2026-12-05 | An entry's audience is read from the side of those who live with the thing, not only of those who tell of it | FACT | #lore #knowledge |
 | 1046 | 2026-12-05 | A base stage's `where` is read as "You are …": it is written in the second person | FACT | #personas #prompts |
+| 1047 | 2026-12-05 | A memory's keys come from the tables the pick reads, the turn's from the pick itself | DECIDED | #lore #knowledge #memory #0010 |
+| 1048 | 2026-12-05 | A boss bar's name maps to the catalogue's boss in one table, which ships empty until S6 | DECIDED | #lore #knowledge #0010 |
+| 1049 | 2026-12-05 | A stand-in for a library line takes that line's subjects | FACT | #lore #knowledge #0010 |
+| 1050 | 2026-12-06 | Block 7 keeps three or four of the pick's lines where much is touched: its cap binds, not the count | FACT | #lore #knowledge #0010 #prompt |
+| 1051 | 2026-12-06 | The pilot read field by field (sheet P8): three wordings for details no note holds | DECIDED | #lore #personas |
 
 ## Entries
 
@@ -14749,3 +14754,44 @@ WHY§883, WHY§885, S11.2.de
   "...beside your pack". The three pilot prompt goldens moved with them; the eight drafts already read right.
 - Later, if it recurs: the persona lint could refuse his, her or their in a `where`. Not built: a phrase such as "at
   the anvil by the road" is right as it is, and four characters of 25 shipped do not yet ask for a rule.
+### 1047. A memory's keys come from the tables the pick reads, the turn's from the pick itself
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#memory` `#0010` · refs: O202, WHY§1031, Lore's PLAN §52, feat/lore c5c76d1
+- Lore's draft: three functions of the knowledge model give the seams of WHY§1031 their keys. A turn's: the
+  situation's keys in the pick's order, then the subjects of each open line the talk touches (its entry's id first,
+  so a memory and a library line share a key), then the affair of each offered item it touches. An event's: the
+  profiles in it, its region and the boss each bar names. A shown line's, by its ref.
+- The turn's keys are computed by the pick itself, so what a memory is keyed by is what the turn was chosen by.
+  Whose memory it is and the Tarnished are never keys. Keys are the five heads (npc:, region:, boss:, w:, q:) and
+  entry ids; a turn's have no cap, a dozen or two short strings on today's library, ordered by weight of source.
+- Wired in the core by Lore (the turn seam also takes the world view, the seen rows and the recall, so the keys read
+  the units the pick read); an end-to-end test sees a turn's keys in its reply's NpcSaid. Merged at bb624146.
+### 1048. A boss bar's name maps to the catalogue's boss in one table, which ships empty until S6
+`2026-12-05` · DECIDED · `#lore` `#knowledge` `#0010` · refs: O48, S6.3.p, S14.2.a, feat/lore c5c76d1
+- Lore's draft: knowledge/bosses.toml maps the name id a boss bar shows to the flag catalogue's boss; identity binds
+  none, so it is the one list, and a boss's persona row, when it comes, is checked against it by a lint.
+- It ships with no row: a row is written only for an id verified in game (S6; O48), and a bar no row names is no
+  key. The pick scores a fight's boss as anyone in an event (4 in the prompting event, 2 lately perceived); with the
+  table empty nothing moves.
+### 1049. A stand-in for a library line takes that line's subjects
+`2026-12-05` · FACT · `#lore` `#knowledge` `#0010` · refs: proposal 0010 §2.4, feat/lore c5c76d1
+- Lore's draft: a character's own text standing in for a library line (`over`) had no subjects, so the pick by
+  situation lost that character's own view of the thing. It now takes the subjects of the line it stands for, and
+  its keys are that line's. Only the fixtures' toll-warden has one; no shipped prompt or golden moves.
+### 1050. Block 7 keeps three or four of the pick's lines where much is touched: its cap binds, not the count
+`2026-12-06` · FACT · `#lore` `#knowledge` `#0010` `#prompt` · refs: O201, O204, WHY§1030, WHY§1042, proposal 0010 §2.4
+- Lore's measure at c5c76d1, agreeing with the Engine's (WHY§1042): under block 7's 280 tokens C14 keeps 3.4 lines
+  on average (C11 2.2) and trims in 24 of 46 prompts. With the cap lifted in a scratch build, nothing committed, the
+  lines would be 5.5 (2.7), at 274 tokens on average and 503 at most: 67 more on average on C14, 224 at the most.
+- So O201's ten is bound by the block's cap, not by the count. The caps sum to 3,490 of the hard cap's 3,500, so the
+  block cannot grow unless the hard cap or another block gives way: put to the owner as O204, recommended (a).
+### 1051. The pilot read field by field (sheet P8): three wordings for details no note holds
+`2026-12-06` · DECIDED · `#lore` `#personas` · refs: S11.3.c, O109, O194, WHY§974, engine f689d617
+- Lore's draft: every field of Kalé's profile read by P3's three questions. O109's three answers stand. Three
+  wordings change, for his stock (no note holds it, and named goods he does not sell would be offered in talk), his
+  dress (the road traders' dress, a fire and a pack beast, as our notes hold; no hood, coat or pack) and his `where`
+  ("beside your fire"). No title: a merchant is his kind.
+- Applied in f689d617, with the C11 arm's copy and the pilot prompt goldens (5 tokens more). His second subject was
+  fitted to the persona lint's 50 characters ("the price of plain goods, and what bad roads add"). With it all
+  twenty-five shipped profiles name a review sheet.
+- For S14.1.c, nothing now: his second stage's gist says he passed on what is said of the swordsman in the woods,
+  and his knowledge holds only the howling; Lore gives him the line behind it, by a tie, when S6 opens that stage.

@@ -2668,8 +2668,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     goes with e's eval, before the narrower rule is judged (WHY§410); the pages written to the store (S12.1.a); block
     9's time of day in game, once the clock field is confirmed (a lead so far, WHY§657).
 - c One pilot persona, in memory only, with the world view, what it knows and its road; news raised as O28
-    sets [next]
-  - refs: DESIGN§10.6, O10, O28, WHY§418, WHY§424
+    sets [waiting]
+  - refs: DESIGN§10.6, O10, O28, WHY§418, WHY§424, WHY§1051
   - gives: on 2026-11-22 the test persona was built: invented, `test_only`, built into the core's content and bound to
     the fake game's invented character through the tests' overrides, in the tests' realm alone (WHY§418, §423). The
     pilot persona and `known(P)` are not; the truth tables wait for `known(P)` (WHY§424).
@@ -2685,6 +2685,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     his flags in game (S11.1.b).
     Next, not waiting (audit of 2026-12-05): since O194's restatement of 2026-12-05 the review of the personas' drafted
     fields is Lore's, as every other draft's was (WHY§908), so the pilot's review goes to Lore on a sheet of its own.
+    Reviewed field by field on Lore's sheet P8 (2026-12-06; WHY§1051): O109's answers stand, and three wordings for
+    details no note holds are applied (engine f689d617), with the C11 arm's copy and the pilot prompt goldens. Waits
+    for the game alone now: S1 for his row and S6 for his flags (S11.1.b).
 - d Positive grounding, the "you, now" line, and settings with the range and the feature switches [done]
   - refs: O36, DESIGN§11.4, WHY§424
   - gives: on 2026-11-22 the fixture states were built, the eight and `ashen`, as catalogue aliases, block offsets and
@@ -3534,7 +3537,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
     WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
-    WHY§1041, WHY§1042, WHY§1043, WHY§1045
+    WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3607,9 +3610,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore's leaner unlock golden the same day (5b30f2f, merged at 0b22f82; WHY§1043): each character's sparsest state
     in full, every other state as its difference, 5.2 MB down to 1.5 MB. With it, four audiences corrected (40085f9;
     WHY§1045), found by trying the next eight as derived: five shipped characters' lines move, no pick case or prompt.
-- k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [active]
+    A fight's bosses in the pick (c5c76d1, merged at bb624146; WHY§1048), scored as anyone in an event, through
+    knowledge/bosses.toml, which ships empty until S6 verifies each bar's id in game; and a stand-in for a library
+    line takes that line's subjects (WHY§1049). No shipped prompt or golden moves. Lore's measure of block 7 agrees
+    with WHY§1042, and with the cap lifted C14 would keep 5.5 lines at 274 tokens on average (WHY§1050): the cap,
+    not the count, binds O201's ten. Put to the owner as O204 (room for the ten), recommended (a).
+- k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [done]
   - needs: j
-  - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031
+  - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031, WHY§1047
   - gives: found on 2026-12-05 while planning O202's memory half: MEM §2.3's schema-bound fields, designed with
     S8.1.f on 2026-11-16, were never built (the lived layer's note of 2026-11-28: keepsakes have no type, emotion or
     actors yet), and `keys` comes with them. The knowledge model's side (a turn's resolved keys, a unit's subjects, an
@@ -3620,6 +3628,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     reply's NpcSaid carrying its turn's keys. Left, Lore's: the three functions behind ConversationWorld::turn_keys,
     InputCtx::event_keys and InputCtx::context_keys, wired in the core with an end-to-end test; until then no keys
     are stored.
+    Lore's half built the same day (c5c76d1, merged at bb624146; WHY§1047): a turn's keys computed by the pick itself,
+    an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
+    reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
 
 ### S14.2 The roster's first batch
 
@@ -3630,6 +3641,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Bosses' name ids (2026-12-05): identity binds none yet (one NpcParam row has an expect_name_id, none is a boss's),
     so the knowledge's table from a bar's name id to a boss key, Lore's, is the one list; a boss's persona row, when
     it comes, is checked against it by a lint rather than written twice.
+    The table is built (knowledge/bosses.toml, c5c76d1; WHY§1048) and ships with no row: each row waits for S6 to
+    verify its bar's id in game (O48), from S6.3.p's leads.
 - b The roster index, once the census has run
   - needs: S9.2.a, S13.2.e
   - refs: DESIGN§7.8, O163
