@@ -745,7 +745,7 @@ The page is written by us and lives only in our repository and release zip. It n
 3. **Do not also use the EldenNet launcher for the same session.** If both load it, the second copy stays idle.
 4. **Co-op:** EldenNet goes dormant in any multiplayer or Seamless Co-op session and wakes 5 s after you are alone again.
 5. **Saves and online play:** your profile's own save and online settings are yours to manage. EldenNet never writes your save, and it enforces its own offline check whatever the profile says. Back up first with `eldennet-launcher.exe --backup-only`.
-6. **If something fails,** EldenNet shows a banner with the reason. Send the bug-report bundle from the settings panel (F10, Diagnostics).
+6. **If something fails,** EldenNet shows a banner with the reason. Send the bug-report bundle from the menu (F5, Tools › Bug report).
 
 ---
 
@@ -2441,7 +2441,7 @@ running out of memory. The caps keep each of these out of reach.
 | Optional group tripped | L3 | One toast naming the feature, for example "Floating labels are off for this session." |
 | Core subsystem disabled | L3 | Toast: "Conversations are off for this session after an internal error." |
 | Store tripped | L3 | Toast: "Memory is off for this session." |
-| No healthy provider | L2 | Badge: "AI paused: provider unavailable (F10)" |
+| No healthy provider | L2 | Badge: "AI paused: provider unavailable"; the menu's Home and AI pages lead with the cause (PAGES §4.4) |
 | Slow first token, no reply in 20 s, 401/403, 429, lint twice | — | As in DESIGN §2.7 |
 | Multiplayer | Dormant | Badge: "EldenNet paused (multiplayer)" |
 | Overlay failed to install: since GraceUI's G15, a failed connect to GraceUI (missing, `too_old`, `refused`) | L2 at most | Nothing can be drawn. Logged, plus a `launcher.log` hint the next time the launcher runs (GraceUI D88); with `too_old`, GraceUI's own notice names EldenNet and both versions |
@@ -2549,7 +2549,7 @@ fallback = "google/gemma-4-31b-it"
 | `FirstTokenTimeout` | No content delta by the slot's first-token time | Fallback model once (already sent if a backup request started, below), then "…" and a toast | Seed | Retry once | Retry (2 total), then requeue | +1 failure |
 | `TotalTimeout` | Total time exceeded | Commit shown pages; "…" and a toast | Seed | Keep seeds | Requeue | +1 |
 | `RateLimited` | HTTP 429 | Fallback model once, then a toast | Seed | Drop the batch | Requeue | Provider cooling 60 s (honour `Retry-After` up to 300 s, impl) |
-| `Auth` | HTTP 401/403 | Toast "API key rejected: open settings (F10)" (since 2026-11-24, O120: "API key rejected: paste it again on AI › Providers") | Seed | Drop | Requeue | Provider disabled until `providers.toml` or `secrets.toml` changes |
+| `Auth` | HTTP 401/403 | Toast "API key rejected: paste it again on AI › Providers" (O120, 2026-11-24) | Seed | Drop | Requeue | Provider disabled until `providers.toml` or `secrets.toml` changes |
 | `BadRequest` | HTTP 400/404/422 | Retry once without the optional fields (`json_schema`, `stream_options`, the rest of `extra_body`), but never without the reasoning switch or the quantisation floor (below), then a toast | Seed | Drop | Retry once stripped the same way, then requeue | Not counted (our request) |
 | `Server` | HTTP 5xx, connection reset | Fallback model once | Seed | Retry once | Requeue | +1 |
 | `Empty` | `[DONE]` with no content | Fallback model once | Seed | Batch rejected | Retry | +1 |
@@ -2698,7 +2698,8 @@ all = { model_hint = ["qwen3.5-9b"], quant = "Q4" }
 **Local probe order** (DESIGN §11.3): LM Studio `:1234`, Ollama `:11434`, llama.cpp `:9931` then the legacy `:8080`, and KoboldCpp `:5001`.
 - Each probe is a `GET http://127.0.0.1:<port>/v1/models` with a 500 ms connect timeout and 1.5 s total (impl).
 - A port counts only if it answers with a model list. The flavour is confirmed by `GET /api/version` (Ollama) or `/props` (llama.cpp). A port's owner is never assumed (ER06 §5.2).
-- Probes run only from the wizard and the F10 "Find local servers" button, and never while the gate is false.
+- Probes run only from the wizard and AI › Providers' "Find local servers" (`servers.find`), and never while the gate is
+  false.
 - *2026-11-21 (O98 (a)):* the probes look at this PC alone. A server on another PC of the home network is never probed
   or found: the player adds it on AI › Providers by its private address (§11.1).
 
@@ -2775,7 +2776,7 @@ reactions = { saw_kill = false }
 
 - `features.barks` is the master switch for generic NPCs' own-initiative lines, `features.speak_up` for named NPCs'. `features.ambient` is gone (`pacing.idle_max`; schema 2 migrates `off` → 0, `sparse` → 2, `normal` → 4).
 - Effective permission for a line = the feature switch ∧ `reactions.T.on` ∧ the speaker's allowance for T (DESIGN §7.6) ∧ a voice source ∧ every gate. Every line, replies and call-out replies included, also needs the speaker's `dialogue` allowance. `overrides/disable.toml` `triggers = [...]` still removes a trigger from content; either switch turns a trigger off.
-- Before the F10 pages ship (v0.6) the README's config-file section documents these keys; each key ships in the increment of its feature (DESIGN §16.2).
+- Until a key has its row on the menu's pages (PAGES §4.5) the README's config-file section documents it; each key ships in the increment of its feature (DESIGN §16.2).
 - **v0.1's file, as built** (decided 2026-11-16; WHY§194). The first in-game build reads `schema` (1 or 2), `enabled`,
   `debug.record_sessions` and `debug.log_level`; `overlay = { connect }` (noted, and kept off until GraceUI's part
   lands); `gal = { copy = "seh" | "rpm" }` (§6.5, S0-D); and, in a probe build alone, `probe = { round, register,

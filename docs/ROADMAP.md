@@ -408,13 +408,16 @@ Work beside the engine and the increments, and the owner's housekeeping.
 ### S7.1 GraceUI's changes to EldenNet's design [next]
 
 - refs: GraceUI:docs/eldennet-changes.md
-- S7.1.a The main menu on F5 through GraceUI, and the bridge (a UiPort in the core) [next]
-  - refs: G1, G15, DESIGN§12
+- S7.1.a The main menu on F5 through GraceUI, and the bridge (a UiPort in the core) [done]
+  - refs: G1, G15, DESIGN§12, NPC§10.6, WHY§1083
   - gives: the overlay's items (eldennet-changes §4) became GraceUI's host's under G15, and what EldenNet keeps of them
     was folded with S7.8.c on 2026-11-15 (eldennet-changes §11).
     Found by the audit of 2026-12-05: the build is done (the F5 menu through GraceUI, and the bridge as its
     publish-and-poll in S11.2.b, S11.4 and en-overlay's space). Left: the design fold, as F10 still stands in DESIGN
     §12 ("settings (F10, safe moments only)") and in about fourteen sections of DESIGN, ARCH and NPC.
+    Folded on 2026-12-06 (WHY§1083): no section of DESIGN, ARCH, MEM or NPC names F10 as a key any more. NPC §10.6 is
+    now the map from the old panel's sections to the menu's pages (PAGES §4.5, §4.6), and the toasts, the bug report,
+    the probes, the editor, the choice panel and Forget name their pages.
 - b The local server's items left for EldenNet (eldennet-changes §3 items 2, 3, 4 and 6) [next]
   - refs: G4, G9, G17, G30, GraceUI:DESIGN§7.2
   - gives: C4's wording, the privacy scrub, F11's address commands and keys bound to their address. The server is

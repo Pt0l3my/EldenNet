@@ -1105,6 +1105,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1080 | 2026-12-06 | GitHub calls a criss-cross merge conflicted that git resolves | FACT | `#git` `#github` `#main` |
 | 1081 | 2026-12-06 | Into main: only feat/engine and design/v1-proposal | METHOD | `#git` `#main` `#peers` |
 | 1082 | 2026-12-06 | spikes.7's checks: menu-mouse wants a 1920 by 1080 screen; heap-guard-spike is a child | FACT | `#spikes` `#graceui` `#harness` |
+| 1083 | 2026-12-06 | F10 folded into F5's menu across the design; its pages come with GraceUI 0.4, not v0.6 | FACT | `#design` `#graceui` `#pages` |
 
 ## Entries
 
@@ -15190,3 +15191,15 @@ WHY§883, WHY§885, S11.2.de
   returned") because no parent armed the guard; `heap-guard` itself passed 5 of 5.
 - The package case A4 timed out at 240 s on the first try with nothing after the launcher's late load, then passed
   alone in 27 s after `wineserver -k`: a Wine server left from the case before it, as in GraceUI's BUILD.md.
+
+### 1083. F10 folded into F5's menu across the design; its pages come with GraceUI 0.4, not v0.6
+`2026-12-06` · FACT · `#design` `#graceui` `#pages` · refs: S7.1.a, G1, G15, NPC§10.6, PAGES§4.5, PAGES§4.6, S13.3.a
+- The roadmap audit of 2026-12-05 found the F10 settings panel still named in DESIGN §12, the increments, the error
+  tables, ARCH's probes and README text, MEM §9 and NPC §10.6, though the build has had GraceUI's F5 menu since G15.
+  Every mention now names the menu's page; NPC §10.6 keeps its number as the map from the old sections to the pages.
+- Found on the way: DESIGN's v0.6 row still listed "F10 pages: Pacing, Ranges, Autonomy, Reactions, NPC types and
+  allowances", but PAGES §4.6 shows NPC types from 0.4 and the roadmap puts Pacing, Reactions and NPC types in
+  GraceUI 0.4 (S13.3.a); ranges and autonomy are rows of Behaviour › Pacing and Speaking up. The row now says so.
+- F5 while a conversation holds input does not open the menu: the first press shows GraceUI's notice that the
+  conversation has the controls, and a second within 2 s ends it by the close routine (GraceUI D77, D281). NPC §5.7
+  said "F10 is ignored while a conversation is open"; it now says this.

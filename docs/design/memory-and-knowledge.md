@@ -1548,7 +1548,7 @@ stateDiagram-v2
   Recovering --> Ready: aliases applied, open conversations closed (§3.8), facts rebuilt, buffer flushed
 ```
 
-**The choice panel** opens at the first safe moment after loading, and F10 reopens it. Text (original): "This save is **2 h 14 min** older than what EldenNet remembers for this character. What should the people you have met remember?" The buttons are **Forget what came after** (focused), **Keep everything** and **This is a new character**. Until the player answers:
+**The choice panel** opens at the first safe moment after loading, and the menu (F5) reopens it. Text (original): "This save is **2 h 14 min** older than what EldenNet remembers for this character. What should the people you have met remember?" The buttons are **Forget what came after** (focused), **Keep everything** and **This is a new character**. Until the player answers:
 - named chat is refused with a status toast, because prompts would use memories from the "future";
 - barks run;
 - P events are buffered in the RAM ring (§8.6), dropping the oldest non-speech events if it fills;
@@ -1604,7 +1604,7 @@ A journal version written after the cut in wall time, but whose evidence all lie
 - NG+ resets quest flags, so stages, world stages and the KB re-gate on their own (ER04 §4.3; SPECULATION, §12.12 item 5); `world_seen`, `world_cued` and `spoke_pt` are per journey and start empty; flags with `ng = keep` never gate world stages or tracks (§12.9).
 - Play time keeps rising across NG+, so a rollback across the journey boundary is handled by §9.2 unchanged.
 
-### 9.5 Forgetting (F10 → Memory; NPC §10.6)
+### 9.5 Forgetting (History › Memories in F5's menu, PAGES §4.6.5; NPC §10.6)
 
 Both actions ask for confirmation, take a `pre-forget` backup (kept with the 3 rotating ones) and run in one transaction with `secure_delete = FAST`.
 
