@@ -1,0 +1,22 @@
+# Research note: places / roundtable
+
+For `knowledge/lore/places/roundtable.toml` (B7). Rests on the primer's `peoples.tarnished`, `powers.fingers`,
+`powers.grace` and `history`'s line on the Hold. Ids are `lore-note:places.roundtable.<section>`. The Hold as
+Tarnished speak of it before its later changes; who sits there by name is each character's own file.
+
+### hold: the Roundtable Hold, as Tarnished speak of it
+- **Held to be so:**
+  - [GK s0] Tarnished still on the road gather at the Roundtable Hold, under the Two Fingers' guidance. No road
+    leads to it: a Tarnished is brought there by grace.
+  - [GK s0] No blood may be shed there, and rivals sit at one table.
+  - [GK s0] Some there guide, some trade or smith, and some have given up the road.
+  - [GK s1] The Two Fingers of the Hold receive a Tarnished only once they hold a Great Rune, and set them to hunt
+    those who hold the rest (primer: fingers).
+- **Who would know it, and from when:** any Tarnished, and those who deal with them, from the start; what the
+  Fingers ask, once the journey is under way (one Great Rune held).
+- **Versions:** none in B7. What becomes of the Hold late in the journey is level 2 and above and waits for
+  verified flags.
+- **Leaves out:** where the Hold truly stands; everyone in it by name; the locked rooms; that its peace is broken
+  later, and by whom; what happens to it when the Erdtree burns.
+- **Test questions:** where the Roundtable Hold is; who rules it; whether it is safe for ever.
+- **Lexicon:** Roundtable, Hold (a map name: O191).

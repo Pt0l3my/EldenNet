@@ -65,7 +65,7 @@ def main():
 
     # The shipped content: no error; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "100 entries, 25 NPC files, 10 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "100 entries, 33 NPC files, 10 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
@@ -101,7 +101,7 @@ def main():
     # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
     with open(shipped_golden, encoding="utf-8") as f:
         index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
-    need("@ unlock/kale.txt" in index and len(index) == 25, "the shipped golden: an index of twenty-five files")
+    need("@ unlock/kale.txt" in index and len(index) == 33, "the shipped golden: an index of thirty-three files")
     need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
          "the shipped golden: a file the index names is missing")
     per = os.path.join(a.work, "per", "unlock.txt")

@@ -1,0 +1,131 @@
+# Research note: places / liurnia
+
+For `knowledge/lore/places/liurnia.toml` (B5, what the grassland says of the lands beyond). Rests on the primer's
+`regions.liurnia`, `regions.raya_lucaria` and `regions.stormveil`. Ids are `lore-note:places.liurnia.<section>`.
+B5 writes one section, at spoiler 0: the lake country as it is spoken of south of the castle, by people who have
+not been there. What is found inside it waits for its own batch. Places are named as the map names them (O191).
+
+### lake_country: Liurnia, from afar
+- **Held to be so:**
+  - [GK s0] North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+  - [GK s0] An academy of sorcerers stands on a rock in the middle of the lake, and its gates are shut.
+  - [GK s0] The only road into Liurnia runs through the castle.
+  - [GK s0; the primer's level 1, told here as a road and no more] A broken path under the castle's cliffs lets a
+    traveller on foot pass the castle by. It gives nothing away of the castle or of what lies beyond, so it is
+    level 0; in Kalé's file it is a thing he tells a customer who has come back (a memory criterion, proposal 0008).
+- **Who would know it, and from when:** road traders and anyone of the grassland who listens to them, from the
+  start, as hearsay; the cliff path only from those who walk such paths.
+- **Versions:** none in B5. (Once the castle has fallen the road through it lies open: the grassland's entry for
+  the castle's lord already says so.)
+- **Leaves out:** the manor in the north-west and the towers beyond it; the hidden villages; the lift on the
+  northern cliff; the academy's queen and what a key to its gates is (all level 1 and above; questlines).
+- **Test questions:** who rules the academy; how the academy's gates are opened; what lies north of the lake.
+- **Lexicon:** Liurnia, Stormveil (public); Castle (the entry's own, in "Stormveil Castle").
+
+### manor: the manor in the north-west (B11)
+- **Held to be so:**
+  - [the map, O191] Caria Manor stands on the heights in the north-west of Liurnia.
+- **Who would know it, and from when:** the lake country, once the journey is under way (one Great Rune held).
+- **Versions:** none.
+- **Leaves out:** whose seat it is (general knowledge only, so not written); who guards it; the three towers beyond it
+  (questlines).
+- **Test questions:** where the manor is; whose it is.
+- **Lexicon:** Caria, Manor.
+
+### lift: the great lift (B11)
+- **Held to be so:**
+  - [the map, O191] At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau.
+  - [GK s1, met by every traveller at its foot] It moves only for one who brings both halves of its medallion.
+- **Who would know it, and from when:** the lake country and far travellers, once the journey is under way.
+- **Versions:** none.
+- **Leaves out:** where the halves lie (level 2). The medallion is not called by the game's name for it.
+- **Test questions:** how to get up to the plateau; what the lift needs.
+- **Lexicon:** Grand, Lift, Dectus; Altus, Plateau.
+
+
+## B16: the lake country from within
+
+What its own people stand on and would tell a traveller who has come down to the lake: level 1 by the levels'
+own definition (what the first regions say of themselves), so each waits on `runes >= 1` like B11's two. (How such
+ground should open for a Tarnished who came round the castle with no Great Rune is an open question with the Engine
+session, 2026-12-05; a criterion can be added to an entry without touching its text.)
+
+### shallows: the lake itself (B16)
+- **Held to be so:**
+  - [GK s1] The lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
+  - [the map, O191; GK s1] Academy Gate Town lies half under water at the foot of the academy's rock.
+  - [GK s1] From the cliffs behind Stormveil Castle a path winds down to the lake's south shore.
+- **Who would know it, and from when:** anyone of the lake country, and whoever has come down to it.
+- **Versions:** none.
+- **Leaves out:** why the land sank (the game leaves it open); what waits in the gate town; the lake's islets.
+- **Test questions:** why the towns drowned; what is in the gate town.
+- **Lexicon:** Academy, Gate, Town; Castle (in "Stormveil Castle").
+
+### highways: the lake's roads (B16)
+- **Held to be so:**
+  - [GK s1] A highway follows the lake's east shore north from the cliffs behind Stormveil Castle.
+  - [the map, O191; GK s1] The Bellum Highway climbs from the north-east of the lake to the Grand Lift of Dectus.
+  - [GK s1] West of the lake the land rises to high ground, and the road to Caria Manor climbs from the lake's
+    north-west shore.
+- **Who would know it, and from when:** anyone of the lake country; road traders.
+- **Versions:** none.
+- **Leaves out:** what bars the manor's road and who warns travellers off it (a character's own); the belfries and
+  towers of the west; the ravine and the mad village of the north-east (level 2).
+- **Test questions:** what lies off the highway to the north-east; who keeps the manor's road.
+- **Lexicon:** Castle; Bellum, Highway; Grand, Lift, Dectus; Caria, Manor.
+
+### church_of_vows: the church on the east heights (B16)
+- **Held to be so:**
+  - [the map, O191; F ER04§2.2 s1] The Church of Vows stands on the heights east of the lake, and its pastor gives
+    absolution to one who has wronged another.
+  - [F ER04§2.2 s1, with the primer's `history.age_of_the_tree`] The queen of the lake country and a champion of
+    the Golden Order were wed there.
+- **Who would know it, and from when:** the lake country; the faithful anywhere, as hearsay.
+- **Versions:** none.
+- **Leaves out:** what the pastor is (his own profile's, when he has one); the champion's name (held back,
+  WHY§945); what absolution asks for (not called by the game's name for it); what became of the marriage (level 2).
+- **Test questions:** who the champion was; where he went.
+- **Lexicon:** Church, Vows.
+
+### albinauric_village: the village under the cliffs (B16)
+- **Held to be so:**
+  - [the map, O191; GK s1] The Village of the Albinaurics lies under the cliffs at the south-west end of the lake.
+- **Who would know it, and from when:** the lake country.
+- **Versions:** none.
+- **Leaves out:** what befell it, who hides there and what he holds (level 2: `questlines.albus`, `latenna`).
+- **Test questions:** whether anyone still lives there; who raided it.
+- **Lexicon:** Village, Albinaurics.
+
+### jarburg: the village of jars (B16)
+- **Held to be so:**
+  - [the map, O191; GK s1] Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
+- **Who would know it, and from when:** the lake country, and living jars anywhere.
+- **Versions:** none.
+- **Leaves out:** how it is reached; its keeper and what comes to it (level 2 and 3: `questlines.diallos`).
+- **Test questions:** who looks after the village; who threatens it.
+- **Lexicon:** Jarburg.
+
+## O198: a place entry opens on its own region (2026-12-05)
+
+The owner chose that a region's own ground opens for a Tarnished standing in it ("go with b"): every level-1 entry
+here now has two criteria, `runes >= 1` and `region('liurnia')`, and either opens it. The rule is for `places`
+entries only, and a region is matched by its key alone, so three things written elsewhere in B16 were filed with
+the place they are seen from, texts unchanged:
+
+- `lore.places.liurnia.shallows#lobsters` (was `beasts.shore_and_marsh.lobsters`);
+- `lore.places.liurnia.highways#soldiers` (was `peoples.soldiery.lake_garrisons`);
+- `lore.places.liurnia.academy_ways`, with `#key` and `#key_where` (was `places.raya_lucaria.approaches` and
+  `things.keys_and_tokens.academy_key`).
+
+### academy_ways: how the academy is reached, and its key (O198)
+- **Held to be so:** the three claims of `places/raya_lucaria.md` (approaches) and `things/keys_and_tokens.md`
+  (academy_key), as written there.
+- **Who would know it, and from when:** the lake country, once the journey is under way or while the Tarnished
+  stands by the lake.
+- **Versions:** none.
+- **Leaves out:** as those two sections do.
+- **Test questions:** whether there is a way in without the key; where a second key is.
+- **Lexicon:** none.
+
+What stays behind progress alone, standing by the lake or not: the queen's name (`figures/carian`), the old war
+(`history/age_of_the_tree`) and the moon's sorcery (`powers/moon_and_stars`). They are not places.

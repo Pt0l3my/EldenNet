@@ -18,7 +18,7 @@ schema = 1
 [tags]
 race = ["human", "demi_human", "troll", "living_jar", "half_wolf", "misbegotten"]
 faction = ["castle_garrison", "brigands", "sellswords", "academy_guard", "capital_guard", "feral_bands", "merchants",
-           "golden_order", "two_fingers", "roundtable"]
+           "golden_order", "two_fingers", "roundtable", "carian", "academy"]
 
 # ---- Humanoids: one type per card ----
 

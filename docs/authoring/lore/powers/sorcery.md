@@ -1,0 +1,30 @@
+# Research note: powers / sorcery
+
+For `knowledge/lore/powers/sorcery.toml` (B6). Rests on the primer's `powers.sorcery`. Ids are
+`lore-note:powers.sorcery.<section>`. The academy as a place seen from afar is `places/liurnia` (`#academy`).
+
+### glintstone: sorcery and the faiths' art
+- **Held to be so:**
+  - [GK s0] Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the
+    Academy of Raya Lucaria.
+  - [GK s1] Incantations are the faiths' art, worked through a sacred seal as sorcery is through a staff. (General
+    and naming no one: level 0 as written.)
+- **Who would know it, and from when:** everyone knows the two arts apart; few common folk know more.
+- **Versions:** none.
+- **Leaves out:** the academy's houses and masters (level 1); what its oldest masters became (level 2); the moon's
+  sorcery and the royal house (powers: moon_and_stars); which faiths have which incantations.
+- **Test questions:** what glintstone truly is; who rules the academy; what the first sorcerers found.
+- **Lexicon:** Academy, Raya, Lucaria (a map name: O191).
+
+### teachers: how the two arts are come by (B15)
+- **Held to be so:**
+  - [F ER04§2.2 s0; GK s0] Sorceries and incantations are learned from those who teach them, for a price in runes.
+    (Three characters of ER04 §2.2 teach one art or the other; that the price is in runes is what anyone who
+    learns meets.)
+  - [GK s0] A teacher who is brought an old scroll or prayer book can teach what is written in it.
+- **Who would know it, and from when:** anyone who works either art, and those who teach; from the start.
+- **Versions:** none.
+- **Leaves out:** who teaches what, and where (each teacher's own profile); any sorcery, incantation, scroll or
+  book by name; what a teacher will not teach, and why (their roads).
+- **Test questions:** where the nearest teacher is; what a named scroll holds; who taught the teacher.
+- **Lexicon:** none.
