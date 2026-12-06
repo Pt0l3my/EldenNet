@@ -1102,6 +1102,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1077 | 2026-12-06 | A line safe in general can be unsafe in one mouth | METHOD | `#lore` `#knowledge` `#review` |
 | 1078 | 2026-12-06 | The gates of the 21 regions: ten on an event, eleven open | FACT | `#lore` `#knowledge` `#gates` |
 | 1079 | 2026-12-06 | The gates re-read on the wiki's own pages: all 21 stand | FACT | `#lore` `#gates` `#wiki` |
+| 1080 | 2026-12-06 | GitHub calls a criss-cross merge conflicted that git resolves | FACT | `#git` `#github` `#main` |
+| 1081 | 2026-12-06 | Into main: only feat/engine and design/v1-proposal | METHOD | `#git` `#main` `#peers` |
+| 1082 | 2026-12-06 | spikes.7's checks: menu-mouse wants a 1920 by 1080 screen; heap-guard-spike is a child | FACT | `#spikes` `#graceui` `#harness` |
 
 ## Entries
 
@@ -15153,3 +15156,37 @@ WHY§883, WHY§885, S11.2.de
 - For the stage rules, not a gate: the festival starts on any one of a grace touched on the plateau or the mountain
   (the manor's own graces do not count), or either of two steps in the witch's errand. It ends once the general has
   fallen, the keeper has been spoken to and the Tarnished has rested.
+
+### 1080. GitHub calls a criss-cross merge conflicted that git resolves
+`2026-12-06` · FACT · `#git` `#github` `#main` · refs: WHY§1081, pull requests 269 to 271
+- The Lore session's draft e86.1. The owner could merge none of the three branches into main from the phone:
+  GitHub's merge check called feat/engine and design/v1-proposal conflicted ("dirty").
+- Each branch had two merge bases with main (feat/engine: 38224ced and 34712bfd). The owner had merged feat/lore and
+  feat/engine (or docs/lore and design/v1-proposal) into main while neither held the other, and the two then merged
+  each other. Against either base alone the merge conflicts (floors.toml and the flag catalogue add/add, gates.md);
+  git's recursive merge, using both, resolves it cleanly.
+- Worked around on the owner's word ("Open and merge them"): the Lore session built the two merge commits outside
+  GitHub (`git merge-tree --write-tree`, `git commit-tree`; no working tree touched), checked the merged tree
+  against the branches' own, pushed them to a session branch and merged that pull request (271) as a merge commit.
+  Main is 57de9639, holding feat/engine 36853239 and design/v1-proposal 96172a5f.
+
+### 1081. Into main: only feat/engine and design/v1-proposal
+`2026-12-06` · METHOD · `#git` `#main` `#peers` · refs: WHY§1080, WHY§1076
+- The Lore session's recommendation in e86, taken by the Engine session the same day (K8): only the Engine session's
+  two branches, feat/engine and design/v1-proposal, go into main. The peers' branches (feat/lore, docs/lore,
+  Lodestar's and Grace's EldenNet branches) reach main only through the Engine session's checked merges.
+- Why: a peer's branch merged into main beside one of the two makes a criss-cross the next time the two merge each
+  other (WHY§1080), and main then holds work the full check has not passed. Lore's pushed heads were already in main
+  through the two branches (6e001b7a by e5a28708, 769044c2 by c24cfce7).
+- When the owner asks for a merge into main, it is those two branches. If GitHub calls them conflicted, the merge
+  commits are made as in WHY§1080.
+
+### 1082. spikes.7's checks: menu-mouse wants a 1920 by 1080 screen; heap-guard-spike is a child
+`2026-12-06` · FACT · `#spikes` `#graceui` `#harness` · refs: S11.2.dt, GraceUI:D338, GraceUI:D235, BUILD.md
+- GraceUI's menu-mouse scenario failed all three of its checks under a 1280 by 720 virtual screen, the size in
+  GraceUI's BUILD.md: the harness's menu draws at 1920 by 1080 (D338), so its clicks fell outside the screen. Under
+  `xvfb-run -s "-screen 0 1920x1080x24"` it passed all three.
+- `heap-guard-spike` is the child that the `heap-guard` scenario starts. Run alone it ends with 3 ("a raised breach
+  returned") because no parent armed the guard; `heap-guard` itself passed 5 of 5.
+- The package case A4 timed out at 240 s on the first try with nothing after the launcher's late load, then passed
+  alone in 27 s after `wineserver -k`: a Wine server left from the case before it, as in GraceUI's BUILD.md.

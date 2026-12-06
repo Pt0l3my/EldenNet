@@ -1050,6 +1050,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     seven package cases passed. At its title the owner again read EldenNet's banner (O114's "files incomplete")
     as a GraceUI warning: since engine 961cae6 an observer run shows the test run's plain note instead (WHY§565),
     for the next package.
+    Packed and sent on 2026-12-06 as 0.1.0-spikes.7, for GraceUI's run B steps 8 and 9 (S11.2.dt).
     Status on 2026-11-27: done. In spikes.5, S0-E passed in all five runs (A5, A1 to A4), in both load orders, beside
     the Steam overlay and another overlay: hooked once with 9 hooks, EldenNet connected, no allocation on the present
     thread after warm-up (WHY§549). The fault at every quit is the game's own (WHY§550, §556). S0-E's input half is
@@ -2625,7 +2626,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     faces, the refused count; S13.2.l); the recorder's key=value lines go to its own Log page, not the slot (checked
     2026-12-05). Pinned with the next GraceUI change EldenNet needs.
 - dt The menu as a desktop: windows that mods open, which the player moves, sizes and closes (GraceUI 0.2.129) [done]
-  - refs: G46
+  - refs: G46, WHY§1082
   - gives: GraceUI's G46, the owner's desktop request (eldennet-changes §157; ABI 1.16, protocol 1.26 unchanged):
     create_window and open_window, answered at once as request_input is; each window's place remembered, and the
     menu in a movable frame with the game visible around it. For EldenNet: nothing required. The chat box, choices
@@ -2638,6 +2639,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     run B with a 0.2.129 or later test build (window_windowed and window_pad optional; the owner has no pad, so
     window_pad stays unanswered). The next spike package takes both at or after 925ef41, and its README's run B
     points to GraceUI's step 9. F8 is free in EldenNet; nothing in its code changes.
+    Packed and sent on 2026-12-06 as 0.1.0-spikes.7 (engine 003aa9fb; GraceUI main 202143d, graceui.dll 0.2.129's
+    test build and its grace-spike.dll). Run B's tester's panel and README gained GraceUI's step 8 (the ways out, D339)
+    and step 9 (the window test), with Quit as step 10 and every pad part optional. Before it left: the sums, help and
+    version under Wine; the launcher's 72 tests; the seven package cases (A4 on its second try, WHY§1082); report.py
+    on each case's spikes folder, with no verdict failed; GraceUI's spike, desktop, typing, input and menu scenarios
+    on the same build (menu-mouse on a 1920 by 1080 screen); and the sweep. Waiting on the owner's run B.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
