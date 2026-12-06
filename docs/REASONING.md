@@ -1150,6 +1150,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1125 | 2026-12-06 | A chain's head is a spoiler surface of its own: it bears the name the player has been given so far | METHOD | `#journey` `#spoilers` `#names` |
 | 1126 | 2026-12-06 | The journey's chains, step details and pictures as GraceUI settles them: protocol 1.30, ABI 1.17, protocol 1.31 | DECIDED | `#graceui` `#pages` `#journey` `#privacy` |
 | 1127 | 2026-12-06 | The roadmap's check reads GraceUI's local checkout: move it with the pin, and push only on the checks' exit codes | METHOD | `#tools` `#roadmap` `#graceui` |
+| 1128 | 2026-12-06 | The step family's members: three shapes in one family, and a person's card only where its key fits | DECIDED | `#pages` `#journey` `#graceui` |
 
 ## Entries
 
@@ -15818,3 +15819,18 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
 - On S11.2.dw the check failed for that reason. The commit and push ran anyway, because the command joined them to the
   checks with `;`, and the next commit rebuilt the page (c0f3b74). It was the second time after 345ac0a. The push
   now runs only after `&&` on both checks' exit codes.
+
+### 1128. The step family's members: three shapes in one family, and a person's card only where its key fits
+`2026-12-06` · DECIDED · `#pages` `#journey` `#graceui` · refs: S14.3.c, WHY§1126, GraceUI:D368
+- A graph has one detail family (GraceUI D368), so a chain's and a person's `detail` must name members of the same
+  family as a step's. EldenNet's `journey.step` therefore holds members of different shapes: a person's card
+  (`<journey>.p.<persona>`, the Status card's fields), a step (`<journey>.e.<moment>`, its card) and, for talks, the
+  talks, the words said in them and the memories kept from them. The Journey page binds one block to each field, and a
+  member without that field leaves the block to its neutral `empty` words (SP5). Grace confirmed the shape in GR28;
+  the topics fixture holds one member of each (a person's card, a talk, a step that is no talk).
+- A member is asked as `journey.step/<key>`, a topic's name, within 64 bytes, and GraceUI accepts a node's `detail` of
+  up to 64. A persona's id may be 62 long, so a person's card key may pass the 51 bytes that fit: that person and their
+  chain then carry no `detail`, and open nothing, rather than name a member no view can ask for. A step's key is at
+  most 28 bytes and always fits.
+- The thread link went with the chains: a chain's order is its strand (D368), so the graph declares `with` alone, which
+  ties a fight beside someone to the foe felled in it.

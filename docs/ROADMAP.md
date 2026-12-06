@@ -2722,6 +2722,19 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     feat/engine 431aa1b; the floor stays 0.2.133, parts stay at 500 moments at most, and the Journey page's preview
     golden moved by its one link, now faint. The GCC build passed, 59 of 59 tests with the page lint, the preview and
     the browser check against that GraceUI; the Windows toolchains wait for the next full check.
+- dx A graph's chains, their rows and a private detail family, and the pictures' capture, pinned; the floor moves to
+    0.2.135 [done]
+  - refs: GraceUI:D368, GraceUI:D369, WHY§1126, WHY§1128
+  - gives: GraceUI's D368 (eldennet-changes §165, protocol 1.30): a graph's chains in its bodies, laid out as detached
+    strands about the time axis, each with a row of numbered steps in the graph block whose title frames its chain,
+    and a private detail family; and D369 (§166, ABI 1.17): a mod's pictures, captured from the frame before the
+    overlays GraceUI knows of draw, kept in GraceUI's store and forgotten by a key's prefix, with the player's switch
+    in GraceUI › Installed mods. Pinned on 2026-12-06 at GraceUI's main 1d1c1be (0.2.136) in feat/engine 058c523,
+    with the Journey as chains (S14.3.c): a body's chains and a private family are refused below protocol 1.30, so
+    the floor moves from 0.2.133 to 0.2.135 and the page data's minor to 30, and the launcher's graceui.toml fixture
+    is the one 0.2.136's writer writes. The vendored headers stay 0.2.126's at ABI 1.15 until the pictures are taken
+    (S14.3.e). The GCC build passed, 59 of 59 tests with the page lint, the preview and the browser check against
+    that GraceUI; the Windows toolchains wait for the next full check.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3903,7 +3916,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Windows toolchains and the owner's run.
     On seeing an invented journey drawn the same day, the owner asked for order instead of one cluster (O212): the
     links and the layout move to S14.3.c, and what was built here (the page, the parts, the store's read) is its base.
-- S14.3.c The journey as detached chains, with a row of numbered steps for each below the view [next]
+- S14.3.c The journey as detached chains, with a row of numbered steps for each below the view [done]
   - needs: b
   - refs: O212, WHY§1121, PAGES§4.6.4
   - gives: the owner's ask of 2026-12-06 (O212, the recommended option on all four points). Two halves. GraceUI's,
@@ -3923,6 +3936,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     member of a private step family of EldenNet's own, the graph's detail family (a person's card, a talk with its
     memories, a folded run with its talks). The builder is drafted on the engine's side (chains, folded runs, the
     thread and the person's links dropped) and goes out at minor 30 with the step family once 0.2.135 merges.
+    Built on 2026-12-06 (feat/engine 058c523, with the pin S11.2.dx; WHY§1128): one chain a person met, headed by
+    them, and one of the great foes felled, ordered by their first steps; a person's run of talks within a piece
+    folded into one step; a fight beside someone linked to the foe felled in it. `journey.step` holds a person's
+    card and a step's card, and for talks the talks, their words (the newest ten transcripts, each read once when
+    the step is opened) and the keepsakes whose cited conversations meet the step's, which the store now resolves
+    from a keepsake's event references. The page's four blocks below the graph draw the chosen member's fields and
+    say neutral words where it has none. The DLL's part (a talk's conversation, a keepsake's cited conversations)
+    waits for the Windows toolchains at the next full check. Quest steps stay with d, the pictures with e.
 - S14.3.d Quest steps in their person's chain, each quoting the NPC's own subtitles for it
   - needs: c, a, S14.1
   - refs: O212, O209, WHY§1121

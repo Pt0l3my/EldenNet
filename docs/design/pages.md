@@ -590,6 +590,10 @@ named boss (EldenNet O43, as updated; D67).
     talk with the memories the NPC kept from it, a folded run with its talks, later a quest step with its line and
     quotations. Pictures are kept in GraceUI's store for EldenNet, keyed by journey, and deleted with the journey
     by that key's prefix; they are shown on this PC alone, never to a device paired at home.
+    Built the same day (S14.3.c, WHY§1128): the family is `journey.step`, and four sections below the graph replace
+    the Status card: The step chosen (a step's card, or a person's Status card), Talks, What was said and What they
+    kept, each with neutral words where the member has nothing for it (SP5). A person whose card's key would not fit a
+    topic's name opens nothing.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole
