@@ -3580,6 +3580,10 @@ and another in the list still may; each is a route the author wrote and the revi
 
 **Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
 
+*Note (2026-12-06, O206).* The rule stands: at spoiler 2 or more, a criterion with an unverified flag never opens.
+O206 changes only when the content behind it is written (now, from wiki research) and when its flags are checked in
+game (in alpha testing).
+
 ## O174
 
 **The library's categories** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
@@ -4333,4 +4337,103 @@ holds: the hard cap and a reply's 140 tokens come to 4,360, past a 4,096-token c
 context of 8,192 tokens for now (WHY§1055). Block 7 and the caps are to be trimmed back once the model runs show what
 the lines are worth (WHY§1054; roadmap S14.1.j).
 
+*Note (2026-12-06, later).* **When to trim: not before an alpha.** **Owner's words:** "we do want to optimise token
+usage and minize it without big trade offs in quality or coherence. However, we are currently in deep development
+stage and we don't even have an alpha. So we are not at a stage to look at optimising prompt token count and testing."
+Token use is still to be kept low without large losses of quality or coherence, but measuring and trimming the prompt
+waits until EldenNet has an alpha (WHY§1057).
+
 **Follows from.** O201; proposal 0010 §2.4; WHY§1030, WHY§1042, WHY§1050; NPC §7.3; DESIGN §8.3.
+
+## O205
+
+**What EldenNet does about a model server's context size.** · *Open since 2026-12-06 (raised by the Engine session
+when it took up the later engine change of WHY§1055)*
+
+**Question.** Since O204 a turn needs a model context of 4,360 tokens: the prompt's hard cap of 4,220 and a reply's 140.
+Ollama's default context is 4k on a PC with under 24 GiB of video memory, and its OpenAI-style route, which the engine
+uses for chat, cannot set the context size (WHY§1056). So the engine cannot raise it on Ollama by itself.
+**Options:** (a) warn and guide: AI › Models' self-test reads llama.cpp's context and warns when it is under 4,360,
+and for Ollama shows how to raise it (Ollama's own settings, or `OLLAMA_CONTEXT_LENGTH`); (b) the engine sets it:
+Ollama's chat moves to Ollama's own `/api/chat`, which takes `num_ctx` on every request, a second wire format to build
+and test; (c) warn now, and keep (b) on the roadmap for if testers struggle.
+**Recommended:** (a). A small change on one wire format, and the player stays in charge of their memory use.
+**Status.** Decided, 2026-12-06.
+
+*Note (2026-12-06).* **Decided: none of the options; EldenNet handles no context limits.** **Owner's words:** "I don't
+care about those limits, if a provider host can't accomodate context then the user will get a simple error. It's not
+EldenNet's issue some providers won't accomodate required capacity." The engine neither reads, checks nor sets a
+server's context, and WHY§1055's later engine change is dropped. A server that refuses the prompt answers as any
+refused request does (a 4xx is a bad request, shown as its plain error); trimming block 7 and the caps back later
+(O204) stays (WHY§1057; roadmap S14.1.j). The owner, again the same day: "if the prompt becomes too large for
+server's context length, then the user needs to set it higher. It's up to the user to decide how much tokens are the
+limit and if EldenNet's workflow fits thay standard. The user can always choose not to use EldenNet."
+
+**Follows from.** O204; WHY§1055, WHY§1056; ARCH §11.3, §11.4.
+
+## O206
+
+**Wiki research as the source of spoiler levels 2 and 3 until alpha testing** · *2026-12-06 · Decided by the owner
+(relayed by the Lore session)*
+
+**Question.** At spoiler 2 or more a unit opens only on a flag verified in game (O173; MEM §6.3), and the content
+behind it (library entries, the eight characters first met at level 2, the stage tracks' knowledge, what a quest's
+steps reveal) waited for S6's run in game before it was written (roadmap S14.1.b, c, d). The Lore session explained
+this to the owner; no options were put, and the owner ruled.
+
+**Decision.** The Fextralife wiki is reliable enough to build spoiler content on until alpha testing. Levels 2 and 3
+are written now from wiki research, in our own words and researched to the depth the owner asks, and no longer wait
+for S6; the check in game moves to alpha testing. What `verified` means in the flag catalogue does not change: the
+wiki gives a quest's steps and their order, never a flag id, so ids stay leads (ER07; O48) until seen in game. An
+alias not yet verified still evaluates Unknown at run time, and KN6 still reports its units inert, so such content
+is built and tested against the fixture states now and opens in the game as alpha testing verifies each flag.
+Opening leads in a development build before then would be a switch in the engine and a question for the owner; none
+is asked.
+
+**Owner's words.** "Fextralife wiki database is pretty reliable, should be okay to build upon for our spoilers until
+alpha testing. Just make sure you investigate and research all lore, characters, quests, etc. to required depth." (to
+the Lore session, 2026-12-06, relayed to the Engine session the same day)
+
+**Follows from.** O173, O86, O48, O111; MEM §6.3; proposal 0006; WHY§1063.
+
+## O207
+
+**What opens spoiler level 2, the middle of the journey?** · *Open since 2026-12-06 (asked by the Lore session with
+batch B18)*
+
+**Question.** Level 1 opens with one Great Rune held, or on the spot in a unit's own region (O198). Under O206 levels
+2 and 3 are now written. A level-2 line that a world stage's news proves waits for that news and is told as past
+(WHY§1066). What opens the rest of level 2?
+**Options:** (a) two Great Runes held: one rule, the same the capital's gate asks, sometimes a little early (a
+Tarnished may hold two before reaching the places a level-2 line tells of); (b) a flag for each place reached (ER07
+§2.2's 130 to 140, Farum Azula's by elimination only; the plateau has no lead), more exact, but each shut until alpha
+testing verifies it (O206).
+**Recommended:** (a) now, with the place flags added beside it as they are verified. The Engine agrees: (a) needs no
+engine change, as the rune flags (181 to 187) are already in the catalogue for level 1 and are one family to verify
+in alpha testing; the place flags are catalogued as leads either way. Batch B18 uses (a) meanwhile.
+**Status.** Open; nothing waits on it: B18 stands on (a) until it is answered.
+
+**Follows from.** O198, O206, O173; WHY§1066; sheet B18.
+
+## O208
+
+**How far may a hateful character go in free conversation (the capital's prisoner)?** · *Open since 2026-12-06
+(asked by the Lore session with the eight level-2 notes)*
+
+**Question.** O43 gives every named NPC a profile of ours and O45 a free conversation. DESIGN §8.8's guardrail "no
+heavy-theme NPCs in the v1 roster" (also NPC §11) dates from the six-persona roster, before O43. The prisoner beneath
+the capital is a character whose whole nature is hatred and defilement. No text of his is drafted until this is
+answered.
+**Options:** (a) a full voice bounded by his profile: he threatens and curses in general terms, and his deeds are
+never described, as no line of his holds them; (b) a presence only: short lines in a fixed manner, no free
+conversation; (c) left out of free conversation until after v1.0.
+**The Engine's view.** (a) needs no new machinery: the content-safety level (`faithful` by default: dark themes, no
+sexual content, no slurs; `gentle`: softer cruelty, no graphic gore detail), the reply lint's safety list at both
+levels, in-character refusals through his `deflection`, and the provider's own filters all apply to him. Grounding
+keeps his deeds out of every prompt, but a model may know the game from its training, so before he ships he takes
+the safety probes at both levels (0 hard hits shown, NPC §11) with probes of his own that ask after his deeds.
+**Recommended:** (a), the Lore session's, gated by those probes; if they cannot reach 0 hard hits, (b). Whichever is
+chosen, DESIGN §8.8's and NPC §11's line on heavy-theme NPCs gets a dated note.
+**Status.** Open; his profile and lines wait on it.
+
+**Follows from.** O43, O45, O206; DESIGN §8.8; NPC §11.

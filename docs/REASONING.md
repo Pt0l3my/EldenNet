@@ -1078,6 +1078,19 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1053 | 2026-12-06 | The trolls told from inside (sheet I1): a race row in `[belongs]` only where the race tag is empty | FACT | #lore #knowledge #0009 |
 | 1054 | 2026-12-06 | O203 and O204 decided: `heard` in [belongs]; block 7 at 1,000 tokens for now, trimmed back later | DECIDED | #lore #knowledge #prompt #0009 #0010 |
 | 1055 | 2026-12-06 | With the hard cap at 4,220 a model server needs a context of 8,192; nothing in EldenNet reads or names it yet | LIKELY | #prompt #llm #setup |
+| 1056 | 2026-12-06 | Ollama's OpenAI-style route cannot set the context size; its default is 4k under 24 GiB of video memory | FACT | `#llm` `#setup` |
+| 1057 | 2026-12-06 | O205: EldenNet handles no context limits; a server that cannot hold the prompt gives the player its plain error | DECIDED | `#llm` `#setup` `#prompt` |
+| 1058 | 2026-12-06 | A country known only as told is a third list of [belongs], `heard` | DECIDED | `#lore` `#knowledge` `#0009` |
+| 1059 | 2026-12-06 | Block 7 at 1,000 tokens for now; the target and the hard cap rose by the same 720 | DECIDED | `#lore` `#prompt` `#0010` |
+| 1060 | 2026-12-06 | With room, the pick's lines cost little: block 7 at most 503 tokens over 86 pilot prompts | FACT | `#lore` `#prompt` `#measure` |
+| 1061 | 2026-12-06 | A test tuned to a cap's boundary moves with the cap by the same number of tokens | METHOD | `#lore` `#tests` |
+| 1062 | 2026-12-06 | A table tried in a scratch layer before its profile exists predicts the landed golden unit for unit | FACT | `#lore` `#tests` `#0009` |
+| 1063 | 2026-12-06 | Spoiler levels 2 and 3 are written from wiki research now; their flags are checked in game at alpha testing | DECIDED | `#lore` `#spoilers` `#research` |
+| 1064 | 2026-12-06 | The wiki is checked by web search limited to it, each point read in two results, and claims so sourced labelled W | METHOD | `#lore` `#research` |
+| 1065 | 2026-12-06 | World news of spoiler 2 or more reaches no region without a sky, so the Hold's own matters read the flag | FACT | `#lore` `#knowledge` `#world` |
+| 1066 | 2026-12-06 | At level 2, ground met on the spot stays level 1; the rest opens on a world stage's news, else on two Great Runes | METHOD | `#lore` `#spoilers` |
+| 1067 | 2026-12-06 | A line read at every later state is told so that it stays true when the world moves on | METHOD | `#lore` `#review` |
+| 1068 | 2026-12-06 | Levels 2 and 3's leads catalogued as asked, two renamed and two bosses without match words | DECIDED | `#lore` `#flags` `#spoilers` |
 
 ## Entries
 
@@ -14851,3 +14864,135 @@ WHY§883, WHY§885, S11.2.de
   model file, with a default that has changed between versions. To check before the setup wizard's text is written.
 - For now the setup guidance names 8,192. A later engine change reads the context where the server shows it (llama.cpp's
   `n_ctx`) and warns when it is under the hard cap plus `max_tokens`, and sets `num_ctx` for Ollama (roadmap S14.1.j).
+- Later (2026-12-06): the engine change in the bullet above is dropped by O205; the engine reads, checks and sets no
+  server's context (WHY§1057). Ollama's side re-read in WHY§1056.
+
+### 1056. Ollama's OpenAI-style route cannot set the context size; its default is 4k under 24 GiB of video memory
+`2026-12-06` · FACT · `#llm` `#setup` · refs: O205, WHY§1055, ARCH §11.3, ARCH §11.4
+- Read in Ollama's own documentation, in its repository's `docs/` folder. The OpenAI compatibility page says "The OpenAI
+  API does not have a way of setting the context size for a model", and gives a model file with `PARAMETER num_ctx`
+  under a new model name instead. The engine sends chat to `/v1/chat/completions`, so it cannot set Ollama's context.
+- The context-length page gives Ollama's default by video memory: 4k under 24 GiB, 32k from 24 to 48 GiB, and 256k
+  from 48 GiB. The FAQ still says 4,096 by default; the two pages disagree, and the newer reading is by memory.
+- A player raises it server-wide with `OLLAMA_CONTEXT_LENGTH` or with the context slider in the Ollama app's settings.
+  `num_ctx` in a request's options works only on Ollama's own routes (`/api/generate`, `/api/chat`).
+- llama.cpp's README confirms the server's `-c, --ctx-size N` (0 takes the model's own). Where `/props` shows it was
+  not reached in this read, so §1055's `default_generation_settings.n_ctx` stays LIKELY.
+
+### 1057. O205: EldenNet handles no context limits; a server that cannot hold the prompt gives the player its plain error
+`2026-12-06` · DECIDED · `#llm` `#setup` `#prompt` · refs: O205, O204, WHY§1055, WHY§1056, S14.1.j, errors.cpp
+- Put to the owner as O205 with three options: warn and guide, the engine sets the context through Ollama's own
+  route, or warn now and switch later. The owner took none: "It's not EldenNet's issue some providers won't
+  accomodate required capacity." The engine reads, checks and sets no context, and no page or log line names one.
+- What the player sees is the request's own outcome. A 4xx answer is classified as a bad request (`errors.cpp`) and
+  shown as its plain error on AI › Requests and in the log, as any refused request is.
+- LIKELY, not tested: a recent llama.cpp server refuses a prompt longer than its slot's context, while Ollama cuts the
+  prompt to fit and answers. So on Ollama an undersized context may show as weaker replies rather than an error.
+  Nothing in the engine changes for it, by the owner's ruling; the 8,192 figure may still go in the setup docs.
+- Trimming block 7 and the caps back once the model runs show what the lines are worth stays (O204).
+- The owner, again the same day: the context is the player's to set. "It's up to the user to decide how much tokens
+  are the limit and if EldenNet's workflow fits thay standard." EldenNet states what a turn needs; the player decides.
+- The owner, later the same day, on O204's trimming: token use is to be kept low without large losses of quality or
+  coherence, but "we don't even have an alpha. So we are not at a stage to look at optimising prompt token count and
+  testing." Measuring and trimming the prompt wait until there is an alpha; until then block 7 and the caps stand.
+
+### 1058. A country known only as told is a third list of [belongs], `heard`
+`2026-12-06` · DECIDED · `#lore` `#knowledge` `#0009` · refs: O203, proposal 0009 §2.1, sheet P7, WHY§1054
+- Lore's draft 18. `heard = ["<region>"]` gives what `been` would give, never surer than rumour: the region's places by
+  the place rule, and its residents' lines at the weaker of the line's certainty and rumour. No neighbour's rumour
+  comes of it. Refused: a region that is no region, one that is also the table's ground or been, and `heard` of the
+  persona's home where the table gives no `ground`. Built by Lore at feat/lore e3fb73e (merged at f4462071).
+- A character with two kinds of knowing (bedridden in a country: fact for what is around the bed, hearsay for the
+  rest) takes the country as heard and what is held at first hand by ties, which give fact.
+- The two tables landed in the engine as sheet P7's later section gives them (1785993d): the blind girl keeps her 140
+  units, about 27 of the lake country's turned from fact to rumour; the sick one has 115 (131 before), the sixteen
+  gone being neighbouring countries' rumours, with four ties for what she holds where she lies. The unlock golden
+  moved for these two alone.
+
+### 1059. Block 7 at 1,000 tokens for now; the target and the hard cap rose by the same 720
+`2026-12-06` · DECIDED · `#lore` `#prompt` `#0010` · refs: O204, O205, proposal 0010 §2.4, WHY§1057, f4462071
+- Lore's draft 19. Block 7's cap is 1,000 tokens for now, by the owner's word, as room to develop in. The target (2,800
+  to 3,520) and the hard cap (3,500 to 4,220) rose by the same 720, so the wider block changes nothing else: the target
+  trim starts where it did relative to the other blocks, and the caps' sum, 4,210, stays within the hard cap.
+- Trimming back waits until EldenNet has an alpha (the owner, later the same day; WHY§1057). The design's figures
+  carry dated notes: NPC §7.3 and §4.5, DESIGN §8.3, MEM §5.5 and §12.6.
+
+### 1060. With room, the pick's lines cost little: block 7 at most 503 tokens over 86 pilot prompts
+`2026-12-06` · FACT · `#lore` `#prompt` `#measure` · refs: O204, WHY§1042, WHY§1050, C11 and C14 packs at e3fb73e
+- Lore's draft 20. Over the pilot's 86 prompts block 7 is 177 tokens on average and 416 at most in C11, 274 and 503 in
+  C14: about half the new cap at most. No topic line is trimmed in either, and C14 keeps all 5.5 lines chosen on
+  average (3.4 under 280). Ten lines of about 110 characters are near 235 tokens; the rest is the since-line, the cue
+  and the stage's lines.
+- The prompts of both sets changed again (the lines no longer trimmed), so the model-scored rerun is still owed before
+  their numbers are quoted.
+
+### 1061. A test tuned to a cap's boundary moves with the cap by the same number of tokens
+`2026-12-06` · METHOD · `#lore` `#tests` · refs: O204, test_renderer.cpp, test_probes.cpp
+- Lore's draft 21. The renderer's trim cases kept their assertions and took more history, enough to cross the raised
+  target and hard cap where they crossed the old ones (their sizes 4,600 to 5,725, 6,000 to 7,200 and 4,050 to 5,175),
+  so each still tests the same boundary; block 7's own case holds two lines of about 352 tokens under 1,000. A test
+  is moved with its cap, not rewritten.
+
+### 1062. A table tried in a scratch layer before its profile exists predicts the landed golden unit for unit
+`2026-12-06` · FACT · `#lore` `#tests` `#0009` · refs: S14.1.b, sheet P7, WHY§1052, WHY§1058
+- Lore's draft 22. The eight's unlock goldens hold exactly the units their trial tables gave, at the same certainty,
+  counted as distinct units (an entry's part, a version once) over the ten states: iji 162, thops 161, miriel 112,
+  hyetta 140, rya 138, boggart 135, gowry 168, millicent 115 after O203. The only certainty that differs is where a
+  news version has its own (fact, then the news as rumour), as in the shipped twenty-five. No table fault.
+- The Engine's lower counts (156 for the smith, and so on) came from a rougher count of its own. Lore's measure
+  stands: every row of every state's section, `+` rows included, with `#base` added where an id has no part.
+- So the trial method holds: a table tried before its profile is drafted is what lands. The jar child's and the
+  knight's tables were tried the same way (35 and 136 units), and their drafts' explain counts agree.
+
+### 1063. Spoiler levels 2 and 3 are written from wiki research now; their flags are checked in game at alpha testing
+`2026-12-06` · DECIDED · `#lore` `#spoilers` `#research` · refs: O206, O173, O86, O48, MEM§6.3, proposal 0006
+- Lore's draft 23. The owner rules that the Fextralife wiki is reliable enough to build spoiler content on until
+  alpha testing (O206). Levels 2 and 3 are therefore written now from wiki research in our own words, and S6's
+  in-game check moves to alpha testing instead of blocking the writing.
+- The flag catalogue's `verified` keeps its meaning: the wiki gives a quest's steps, never a flag id, so a unit on an
+  unverified alias is written, tested against fixture states and inert in the game until its flag is seen there.
+
+### 1064. The wiki is checked by web search limited to it, each point read in two results, and claims so sourced labelled W
+`2026-12-06` · METHOD · `#lore` `#research` · refs: WHY§1063, the kit §1 and §2, primer/wiki/README.md
+- Lore's draft 24. The wiki's host cannot be fetched from Lore's session, so the wiki check went by web search
+  limited to the wiki, four passes, each point that mattered read in two results.
+- Claims so sourced carry the label W with the date, beside F, L, GK and S; a search result is thinner than a page,
+  so each pass lists what it left unsure.
+- The wiki's sentences are no more ours to use than the game's: notes hold claims, texts are our own words.
+
+### 1065. World news of spoiler 2 or more reaches no region without a sky, so the Hold's own matters read the flag
+`2026-12-06` · FACT · `#lore` `#knowledge` `#world` · refs: knowledge.cpp's news paths, world/stages.toml, sheet B18
+- Lore's draft 25. News of spoiler 2 or more reaches no one whose region has no sky (the Hold, the underground),
+  and region-reach news of that level never spreads past its regions. So `world('capital_king_fallen')` and
+  `world('erdtree_burned')` open nothing for the Hold's own people.
+- A library line that is the Hold's own matter (the Fingers still, the tree barred, the Hold on fire) reads the flag
+  instead, with a comment saying why. If the Hold should hear such news, that is a change to the stages' reach, the
+  Engine's.
+
+### 1066. At level 2, ground met on the spot stays level 1; the rest opens on a world stage's news, else on two Great Runes
+`2026-12-06` · METHOD · `#lore` `#spoilers` · refs: O198, O173, O207, sheet B18
+- Lore's draft 26. At level 2, ground a stranger meets on the spot stays level 1 (one Great Rune, or standing in its
+  region).
+- What the middle of the journey reveals waits for a world stage's news where one proves it, and is told as past;
+  otherwise it opens with two Great Runes held, until the owner answers question A (O207).
+
+### 1067. A line read at every later state is told so that it stays true when the world moves on
+`2026-12-06` · METHOD · `#lore` `#review` · refs: WHY§982, WHY§974, the kit §4 step 6, sheet B18
+- Lore's draft 27. A second reader with none of Lore's reasoning found twelve points in nineteen units, most of one
+  kind: a line true when it opens and false later (a keeper who leaves, a way that opens at the end, a house whose
+  lord falls).
+- A line read at every later state is told so that it stays true when the world moves on: as past, or as what
+  people tell. The rule of WHY§982 holds for levels 2 and 3 as for a profile's fields.
+
+### 1068. Levels 2 and 3's leads catalogued as asked, two renamed and two bosses without match words
+`2026-12-06` · DECIDED · `#lore` `#flags` `#spoilers` · refs: O206, O207, MEM§6.1, ER07, sheet B18
+- The eighteen leads the Lore session asked for with B18 are in the catalogue (engine 00915aa5): seven places
+  reached (ER07 §2.2's 130 to 140, Farum Azula's by elimination only; the plateau as `id = 0`), the festival's four
+  (9410 to 9413), the giants' forge (110), the frenzied flame (108) and four bosses (9131, 9120, 9114, 9115). Each is
+  `verified = false`, kind `outcome`, at the spoiler level Lore gave; the plateau's, which Lore left open, is 2.
+- Names: `reached.<place>` is a new family (MEM §6.1's dated note). The festival's flags join `story.<beat>` as
+  `story.festival_<state>` rather than a family of their own, and the sewers are `reached.leyndell_sewers`, since
+  other sewers exist.
+- The fire giant and the godskin pair carry no `match`: their names are a kind's, shared with other fights, so a
+  memory's mention could not be tied to these kills (the memory job offers `slew:<boss>` from `match`).
+- No content reads them yet, so the goldens and the release lint are unchanged (15 KN6 reports, B18's units).

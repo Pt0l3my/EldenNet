@@ -985,6 +985,10 @@ Tie: `w:general_fallen`, prominence only. His later beats (a hot spring on the m
 road says only what holds at its stage (Boc's sewing things are taken at `hiding`; his wish for a finer form is a
 later level and waits for S6), and Alexander's says that he is freed, not how.
 
+*Note (2026-12-06, O206; WHY§1063):* a stage or tie this section says waits for S6 may now be written from wiki
+research, its `when` on an alias not yet verified (or `id = 0`), so it is tested against the fixture states and stays
+inert in game until alpha testing verifies its flag; O173 is unchanged.
+
 Tie: `w:queen_fallen`, `certainty = "rumour"`, `basis = "played"` (his hope of a new form through the queen is GK; NpcParam 523420000 is LIKELY his later form, ER04 §1), `evidence = []`. It is inert, and it is dropped at release if no record exists (W8). His `later_form` stage, the reveal stage of `personas.toml` (§2.1, §2.7), waits for S1 and S6 and gets its `road` when it is authored. +3 means dead *or* concluded (ER05 §7), so no line may say that he died (W7).
 
 **Speaking up per stage** (DESIGN §8.9; MEM §12.14). `beckon`, `state` and `approach` per stage. "Owed to S6" or "owed to S3" means: for `beckon`, which never inherits, the field is left unset; for `state` and `approach`, which inherit, the stage sets `unknown` (`state = "unknown"`, `approach = "unknown"`), base stages included, so an earlier stage's value never carries over. Either way the persona does not speak up at that stage until the spike records the value; `unknown` holds back own-initiative lines only, never chat or perception:
@@ -1335,7 +1339,7 @@ listed and never converses, a voiceless one never speaks, and one of a speaking 
    never identity, `public`, `private`, stages, awareness, knowledge, `forbid`, `never`, ties, `stirs`, `companion`,
    seeds, `match`, bindings, `speech`, `lexicon` or `scripted`. Voice notes go in `instructions`.
 
-**How a profile feeds each prompt** (within the 3,500 hard cap and the 120-token task cap):
+**How a profile feeds each prompt** (within the hard cap, 3,500 until O204 and 4,220 since, and the 120-token task cap):
 
 | Prompt | Persona | Character profile | Kind profile (card) |
 |---|---|---|---|
@@ -1994,6 +1998,12 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
 keeps its 120 tokens. The summary stays the public paragraph of the pages and of others' views. A titled persona keeps
 its appearance short (Boc's block 2 was 117 tokens before O193).
+
+*Since 2026-12-06 (O204; WHY§1054):* block 7's cap is 1,000 tokens for now (280 before), as room for the pick's ten
+lines; the target rose from 2,800 to 3,520 and the hard cap from 3,500 to 4,220, by the same 720, so the wider block
+trims no history sooner. The caps sum to 4,210 (§4.5; 3,490 before, with block 6 at 840 and block 11 at 130 since
+O181). The hard cap and `max_tokens` come to 4,360; the server's context is the player's to set (O205). Trimming back
+waits until EldenNet has an alpha (O204's later note).
 
 **Skeleton** (section labels are ours and end in a colon; `[…]` lines are message markers; `{{ }}` marks fields):
 

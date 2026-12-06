@@ -3361,6 +3361,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     thirty-three NPC files, each naming a review sheet, and the release lint reports nothing. O203 decided as (a) the
     same day: the blind girl's and the sick one's tables move their country to `heard` with the Lore session's build
     (WHY§1054).
+    Their tables moved so the same day (1785993d; WHY§1058).
+    The eight's goldens read against the trial the same day (sheet P7's last section; WHY§1062): unit for unit as tried.
+    Thirty-three characters are reviewed as profiles and as derived knowledge, and every character with a note is
+    shipped. Next of this kind: the jar child of the hidden village and the young knight at the hold, the two of ER04
+    §2.2's ten with no note that are first met at level 1 (Lore's notes and tried tables, 35 and 136 units); drafted and
+    sent for Lore's field-by-field reading. The other eight are first met at level 2 and wait for S6; Lore writes their
+    notes in words only.
+    Since O206 (2026-12-06) they no longer wait: Lore writes their notes with fields and tables from wiki research, and
+    the Engine session drafts their profiles from them, in road order; each stays inert in game until alpha testing
+    verifies its flags (WHY§1063). The silent scholar among them keeps the seen fields only (DESIGN §7.8).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3369,13 +3379,18 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     flags no label holds: Patches's chest opened and his kick given. The first five's base stages already carry NPC
     §3.6's ids, so each track only adds stages (01205be; WHY§976). In several of the eight drafted on 2026-12-06 the
     seeks, subjects and stirs of the first meeting move to their stage's road when the tracks come (WHY§1052).
+    Since O206 (2026-12-06) the tracks' knowledge at level 2 and above is written now from wiki research, each stage
+    on an alias not yet verified (or `id = 0`), tested against the fixture states and inert in game until alpha
+    testing verifies its flag (WHY§1063).
 - d All of spike S6, in game
-  - refs: O173, WHY§905
+  - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
     conditions as of 2026-12-04, and S6's run list covers them: the castle fallen (`world('castle_fallen')`), the
     star fallen, and a Great Rune held (`runes >= 1`). Every unit of spoiler 2 or more, and the v0.5 personas'
     stage tracks, wait for it (O173).
     Planned, not waiting (audit of 2026-12-05): no S6 package exists for the owner to run; S6 waits on S10.1.c and m.
+    O206 (2026-12-06): that content no longer waits for S6 to be written, only to open in game; S6's check runs in
+    alpha testing, with MEM §6.3's workflow, and until a flag is verified its units stay inert (WHY§1063).
 - e Proposal 0006 step 1: the knowledge files' formats, criteria, units, news segments, lints and unlock golden [done]
   - refs: O171, O172, O173, O180, WHY§834, WHY§835, WHY§836, WHY§837
   - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
@@ -3559,7 +3574,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
     WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
-    WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204, O203, WHY§1054, WHY§1055
+    WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204, O203, WHY§1054, WHY§1055,
+    O205, WHY§1056, WHY§1057, WHY§1058, WHY§1059, WHY§1060, WHY§1061
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3641,9 +3657,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     3,520 and the hard cap 4,220 (each raised by the same 720), built by the Lore session; O203 decided as (a), a
     `heard` list, built with it (WHY§1054). The design's figures (NPC §7.3, DESIGN §8.3, MEM §5.5, §12.6) follow when
     the code merges. Prompt and reply then need a model context of 8,192 for now (WHY§1055).
+    Both built by the Lore session the same day (feat/lore e3fb73e, merged at f4462071; WHY§1058, WHY§1059): `heard`
+    gives what `been` would, never surer than rumour, and block 7's 1,000 with the target and the hard cap. The two
+    tables landed as sheet P7 gives them (1785993d), the unlock golden moving for those two alone. Block 7 is at most
+    503 tokens over the pilot's 86 prompts, and no topic line is trimmed (WHY§1060); the model-scored C11 and C14 rerun
+    is owed. The design's figures carry dated notes (NPC §7.3 and §4.5, DESIGN §8.3, MEM §5.5 and §12.6).
     Later, by the owner's "trim back later and optimise": trim block 7 and the caps once the model runs show what the
-    lines are worth; and the engine reads the server's context where it is shown (llama.cpp's `n_ctx`), warns when it
-    is under the hard cap and the reply, and sets Ollama's `num_ctx` (WHY§1055).
+    lines are worth, and not before EldenNet has an alpha (owner, the same day: "we are not at a stage to look at
+    optimising prompt token count"). The engine change once planned here (read the server's context, warn, set Ollama's
+    `num_ctx`) is dropped by O205 (2026-12-06): EldenNet handles no context limits, and a server that cannot hold the
+    prompt gives the player its plain error (WHY§1056, WHY§1057).
 - k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [done]
   - needs: j
   - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031, WHY§1047
@@ -3660,6 +3683,21 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore's half built the same day (c5c76d1, merged at bb624146; WHY§1047): a turn's keys computed by the pick itself,
     an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
     reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
+- l Spoiler levels 2 and 3 written from wiki research [active]
+  - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, WHY§1068, docs/authoring/lore
+  - gives: the owner's ruling of 2026-12-06 (O206): the Lore session checks and deepens the primer's quest roads and
+    the middle and late game's lore against the wiki, its claims labelled as wiki-sourced with their date, then writes
+    the library entries at levels 2 and 3, the notes and tables of the eight first met at level 2 (b) and the stage
+    tracks' knowledge at level 2 and above (c), in our own words. It sends the catalogue aliases its quest steps need
+    (ER07's lead, or `id = 0`) and fixture states that set them, so the unlock goldens show the units opening. Each
+    opens in game as alpha testing verifies its flag (d).
+    First batch B18 landed the same day (feat/lore 273a2ae, merged at 0c26ae46; WHY§1064 to §1067): four library
+    entries and fifteen parts (one unit at level 3, twelve at level 2), inert in game as O173 wants, and the eight's
+    notes and tables (docs/lore d54ae9c). Two questions for the owner came with it: what opens level 2 (O207; B18
+    uses two Great Runes meanwhile) and how far a hateful character may go (O208). Next: the demigods' fates, the
+    Night, the outer powers and the late regions.
+    The eighteen leads it asked for (places reached, the festival, two story beats, four bosses) are catalogued,
+    every one unverified (engine 00915aa5; WHY§1068); the quest steps' aliases come with the tracks' level-2 knowledge.
 
 ### S14.2 The roster's first batch
 

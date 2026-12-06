@@ -929,6 +929,10 @@ content as it then stands. World topic offers render under the same labels; thei
 lines, the since-line and the cue are never trimmed. The 280 are about twelve library lines, so ten fit; the budget
 is measured again on the C11 and C14 packs once proposal 0010's pick scores (its §4).
 
+*Since 2026-12-06 (O204; WHY§1054, WHY§1060):* block 7's cap is 1,000 tokens for now, room to develop in. On the
+pilot's packs it is 177 tokens on average and 416 at most in C11, 274 and 503 in C14; no topic line is trimmed, and
+C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back waits until EldenNet has an alpha.
+
 ### 5.6 Authoring scale and the drafting aid
 
 - **v1.0 scale:** the library grows by subcategory, from our own research notes (`docs/authoring/lore/`); the state of the land is in `world/stages.toml` (§12.4). An NPC's own file holds a few segments of its own and its links; a file expands to at most 128 linked units (O192; 64 before 2026-12-04).
@@ -1000,6 +1004,9 @@ note = "Kalé's vanilla talk about the howling has happened."
 ```
 
 - **Naming:** `boss.<name>`, `runes.ge1`…`runes.ge7` (flags 181–187; 180 means zero, ER05 §2), `story.<beat>`, `rest.at_grace` (9000), `weather.<w>`, and `<persona>.<state>` for persona blocks, `<track>.<state>` for track blocks (`tanith.devouring`). Predicates and Augur signals use the alias (`flag:<alias>`).
+  *Note (2026-12-06, O206):* a further family, `reached.<place>`, holds a place's first-visit flag (ER07 §2.2's 130
+  to 140); the festival's four flags (9410 to 9413) are `story.festival_<state>`. Both came with the leads that levels
+  2 and 3 will read, catalogued on the Lore session's request with sheet B18.
 - **`id = 0`** means unresolved: the alias is never watched, always evaluates `U`, and release lint rejects any shipped use of it (NPC §0).
 - **Derived grace flags** come from `BonfireWarpParam.eventflagId` at Ready (ER05 §7; DESIGN §2.5), as `grace.<row>`. They feed `GraceLit` only. Predicates may not use them in v1 (lint), so they never gate content.
 - **No developer labels in the file.** `note` is our own paraphrase; `src` is a pointer, never the label text (§7.6, §11).
@@ -2109,6 +2116,10 @@ The since-line carries no cue of its own: when a reaction prompts it, one cue li
 | 9 Here and now | the "you, now" line (≤ 30) | 180 → 210 |
 
 The caps sum to 3,390 (3,460 since block 4 carries a profile's `instructions`, DESIGN §7.7), under the 3,500 hard cap (from 3,130: block 5b adds 200, block 7 gives back 70, block 1 grows by 100 and block 9 by 30); the 2,800 target is unchanged. A typical mid-game prompt is about 2,525 tokens, with block 5b at 125–175. The trim order is unchanged, and blocks 1–5b are never trimmed.
+
+*Since 2026-12-06 (O204; WHY§1054):* block 7's cap is 1,000 tokens for now (280 before), the target 3,520 and the hard
+cap 4,220 (each raised by the same 720); the caps sum to 4,210 (3,490 before, with block 6 at 840 and block 11 at 130
+since O181). Prompt and reply come to 4,360 tokens; the server's context is the player's to set (O205).
 
 **Knowledge caps.** World stages are not knowledge units and take no `always` slot (§5.1): the castle's fall is the world stage `castle_fallen`, not a line of Kalé's own. A unit of an NPC's own file that depends on a world event uses `knows('<id>')`, so its detail appears only to an NPC who has the news; `world()` is not allowed there, and in the library it reads as `knows()` for the NPC that links the entry (W11).
 
