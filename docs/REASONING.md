@@ -1111,6 +1111,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1086 | 2026-12-06 | GraceUI's requests S7.1.b to e audited: 7 held, 5 GraceUI's since G15 to G17, 2 stale, 8 folded | FACT | `#design` `#graceui` `#pages` `#roadmap` |
 | 1087 | 2026-12-06 | The interactive showcase is drawn by GraceUI's real view, not a small renderer of EldenNet's | DECIDED | `#showcase` `#graceui` `#pages` |
 | 1088 | 2026-12-06 | GraceUI's decisions that change EldenNet recorded as one table in DECISIONS.md, by their G-numbers | METHOD | `#decisions` `#graceui` |
+| 1089 | 2026-12-06 | Pull requests into main and their merges no longer wait for the owner, at milestones only | DECIDED | `#git` `#main` `#peers` |
+| 1090 | 2026-12-06 | A line given by a [belongs] tie is still gated by its own criterion | FACT | `#knowledge` `#ties` |
+| 1091 | 2026-12-06 | A [belongs] tie cannot read a flag above level 0: KN5 fails it | FACT | `#knowledge` `#lint` |
+| 1092 | 2026-12-06 | Stage lines' second readings: three faults that keep coming back | METHOD | `#lore` `#tracks` |
+| 1093 | 2026-12-06 | S14.3.a's folded items built: seen and Fell, the last-seen point and Away, the Boss mark | FACT | `#memory` `#augur` `#pages` |
+| 1094 | 2026-12-06 | The interactive showcase built on GraceUI's real view and published privately; the link waits for a share | FACT | `#showcase` `#graceui` |
 
 ## Entries
 
@@ -15247,8 +15253,7 @@ WHY§883, WHY§885, S11.2.de
   it (S7.1.d).
 
 ### 1087. The interactive showcase is drawn by GraceUI's real view, not a small renderer of EldenNet's
-
-*2026-12-06 · DECIDED · `#showcase` `#graceui` `#pages` · refs O87, G13, G20, S7.7, docs/showcase/showcase.md*
+`2026-12-06` · DECIDED · `#showcase` `#graceui` `#pages` · refs: O87, G13, G20, S7.7, docs/showcase/showcase.md
 
 - O87 (a) built the showcase from page data with "a small renderer of the shared components" and named its cost: a
   renderer the real browser view replaces later. By now the real view exists (Preact and Vite in GraceUI's `web/`), it
@@ -15263,8 +15268,7 @@ WHY§883, WHY§885, S11.2.de
   `tests/pages/world`. GraceUI carries nothing of EldenNet's (G19, G20).
 
 ### 1088. GraceUI's decisions that change EldenNet recorded as one table in DECISIONS.md, by their G-numbers
-
-*2026-12-06 · METHOD · `#decisions` `#graceui` · refs DESIGN§19, GraceUI:docs/DECISIONS.md, WHY§1086*
+`2026-12-06` · METHOD · `#decisions` `#graceui` · refs: DESIGN§19, GraceUI:docs/DECISIONS.md, WHY§1086
 
 - DECISIONS.md's header promised that GraceUI's decisions which change EldenNet are recorded here when EldenNet takes
   them up, and none was. They now sit in its last section: one row per G-number (40 rows), with the date, the decision
@@ -15277,3 +15281,68 @@ WHY§883, WHY§885, S11.2.de
 - Three rows say the design holds little: G18 (only the pin by tag), G19 (O53 and O84, no design cite) and G46 (not
   in the design, nothing required). Method for later G-numbers: a row here when EldenNet takes one up, in the same
   commit as its fold.
+
+### 1089. Pull requests into main and their merges no longer wait for the owner, at milestones only
+`2026-12-06` · DECIDED · `#git` `#main` `#peers` · refs: WHY§1080, WHY§1081, CLAUDE.md
+- The owner, asked whether the sessions could open and merge the pull requests themselves and whether that costs many
+  tokens (a few thousand per milestone): "yeah go for the auto PR and merges, tell the same thing to other agents".
+- Kept from before: only at a verified milestone (the full check passed, the sweep clean), never per commit, as the
+  owner is near a GitHub usage limit; wip/* never pushed; no session link in a PR body; the template's headings if the
+  repository has one; a criss-cross GitHub calls conflicted is resolved by merging main into the branch first.
+- EldenNet: the Engine session opens and merges feat/engine's and design/v1-proposal's PRs, the only two into main
+  (WHY§1081); Lore and Lodestar keep pushing their branches and open no PR into main. GraceUI: Grace opens and merges
+  its own, as with #300 and #301. Told the same day: Lore K17, Grace K18, Lodestar K19. What goes into main is named
+  in the next report to the owner. DataPiler's CLAUDE.md still says "only when asked" until a session works there.
+
+### 1090. A line given by a [belongs] tie is still gated by its own criterion
+`2026-12-06` · FACT · `#knowledge` `#ties` · refs: S14.1.l, feat/lore ecb86ea, B26's review sheet (docs/lore)
+- From Lore's e90.1: a trial tie with the condition runes >= 2 opened two level-3 parts only at the fixture states
+  where the parts' own condition held (the king fallen, the depths reached).
+- So a tie from inside need not repeat its line's condition; `when ["true"]` serves (kale.toml's two new ties).
+
+### 1091. A [belongs] tie cannot read a flag above level 0: KN5 fails it
+`2026-12-06` · FACT · `#knowledge` `#lint` · refs: S14.1.c, S14.1.l, B26's review sheet (docs/lore)
+- From Lore's e90.2: the derived segment a tie makes has spoiler 0, so a criterion that reads a flag of a higher
+  level fails KN5 ("lower than the flags and world stages its criteria read"), and a tie takes no spoiler key.
+- Nothing needs one today (WHY§1090). A tie opened by a stage's flag will, when the tracks land: then either a spoiler
+  key on a tie, or the tie taking its target's level. To settle with S14.1.c; not an owner question until then.
+
+### 1092. Stage lines' second readings: three faults that keep coming back
+`2026-12-06` · METHOD · `#lore` `#tracks` · refs: S14.1.c, docs/authoring/lore/tracks.md, docs/lore 1f8e9e6
+- From Lore's e90.3, over tracks §11 to §14: a line that says "you have told" before the Tarnished has spoken to the
+  character (say what the character is ready to do instead); a `since` or `during` segment that goes stale at a later
+  state in the same stage; and a detail the wiki's walkthrough gives as direction, which the character would say
+  outright in a prompt.
+- Each is a check for every later stage line, beside WHY§1084's four kinds for knowledge units.
+
+### 1093. S14.3.a's folded items built: seen and Fell, the last-seen point and Away, the Boss mark
+`2026-12-06` · FACT · `#memory` `#augur` `#pages` · refs: S14.3.a, WHY§1086, DESIGN§5.4, DESIGN§6.5, MEM§2.2, MEM§8.7
+- Built by one agent on wip/s143a, merged into feat/engine at 38e09959 with B26: migration 0002 adds the events'
+  `seen`; Augur sets it when the Tarnished is a party to the event (subject or object) or within the kind's radius
+  in the same area, with no audience row (the MEM §1.3 grep holds); Fell comes from a stored seen PersonaDied in the
+  journey, and a trim takes it away; the session-only interim is gone. A death the Tarnished did not see reads
+  "Alive when last met". Found on the way: `seen_by` read the audience's `how` at a hard-coded column index.
+- The last-seen point (`last_seen_pos`, `last_seen_block`) is set at each meeting and direct PersonaSeen from the
+  payload's `at` (centimetres) and `at_block`; PersonaAway fires once per point after 1 s within `range.talk_m` in its
+  block with no tracker of that persona present (alive or dead: a body is Fell's business), sets `away_pt`, which the
+  next meeting or PersonaSeen clears and a rollback trims. The shipped rule is in augur/persona.toml (33 kinds; the
+  three goldens' rules hash alone moved). Status order: Here now, Fell, Away, Alive when last met.
+- The index row's `boss` (default false; no shipped row true yet) gives Named NPCs' "Boss" tag and a Tag column only
+  when a row has one, so no golden moved. GraceUI's master list draws two columns, so the tag is page data until
+  GraceUI draws a third or a row tag.
+- Choices of the build's own, kept: the party rule; the point's payload fields; "perceived" as a present tracker.
+- Not built: names at the title. The backend answers ResolveText only in Full mode, nothing reads `new_text` yet and
+  there is no NpcName cache; DATA §3.1 gap 1 says no planned check shows the text table readable before a world loads.
+  It waits on S2's title case.
+- Checked on three toolchains before the merge (GCC 56 of 56; MinGW and clang-cl under Wine, the DLL with no warning).
+
+### 1094. The interactive showcase built on GraceUI's real view and published privately; the link waits for a share
+`2026-12-06` · FACT · `#showcase` `#graceui` · refs: S7.7.b, S7.7.d, O87, WHY§1087, GraceUI:D359
+- Built from GraceUI main 402ab97 (Grace's GR6) with EldenNet's space at increment 0.3: pages.json and settings.json as
+  built from `src/en-overlay/pages/space.toml` (19 pages, 24 settings) and `tests/pages/world`'s invented topics.
+  The check: "96 page openings at 2 widths in both themes: passes". The folder (15 files, 676 KB) swept clean; the
+  only name-like hits were a code identifier and "the Tarnished".
+- Published as a private artifact for the owner, from the folder as built. Its address is not written into the
+  repository: a private page is no use to a public reader, and the link goes into the static showcase once the owner
+  shares it. A showcase build has no space behind it: commands answer from the fixture transport's checks alone,
+  and nothing it receives or keeps outlives the page (GraceUI web/README.md).

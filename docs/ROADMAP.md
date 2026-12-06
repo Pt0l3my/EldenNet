@@ -554,7 +554,7 @@ Work beside the engine and the increments, and the owner's housekeeping.
   - gives: picked on 2026-11-16: the public name is EldenNet ("EldenNet is fine"; O1's note). The credits keep
     saying it is its own project, not SkyrimNet, and that the game's name is its makers' mark.
 
-### S7.7 An interactive showcase of the menu [next]
+### S7.7 An interactive showcase of the menu [active]
 
 The owner asked on 2026-11-08 for a showcase of the menu to click through in the browser, beside the static
 showcase; the Skyrizz session advised on how its own is built. The owner chose to wait for Min's blueprint,
@@ -566,21 +566,24 @@ of GraceUI's (d), so no small renderer is written in EldenNet (O87's note, WHY§
 - S7.7.a The owner decides how it is built (G13) [done]
   - refs: G13, GraceUI:DESIGN§2.5
   - gives: decided 2026-11-08: wait for the blueprint; how to build it is asked again once it has arrived.
-- b Build it from EldenNet's page data on GraceUI's showcase build, test it in a headless browser and publish it privately, linked from the static showcase [next]
+- b Build it from EldenNet's page data on GraceUI's showcase build, test it in a headless browser and publish it privately, linked from the static showcase [active]
   - needs: a, c, d
-  - refs: G13, O87, WHY§1087, docs/showcase/showcase.md
-  - gives: the page built from `src/en-overlay/pages` and the invented `tests/pages/world` at increment 0.3, its
-    check passed, swept, published privately and linked.
+  - refs: G13, O87, WHY§1087, WHY§1094, docs/showcase/showcase.md
+  - gives: built on 2026-12-06 from `src/en-overlay/pages` and the invented `tests/pages/world` at increment 0.3 on
+    GraceUI 402ab97: its check passed (96 page openings at two widths in both themes), swept, published privately for
+    the owner. Left: the link from the static showcase, once the owner shares the page (WHY§1094).
 - c How it is built, asked again in EldenNet now that Min's engine has arrived, and the owner's answer (G13) [done]
   - needs: a
   - refs: G13, O84, O87, WHY§95
   - gives: decided 2026-11-16 (O87, as recommended): from page data, with invented sample data and a small renderer,
     tested in a headless browser and published privately.
-- d GraceUI's showcase build: its real view writes one self-contained page from a space's page folder and sample data, with a check [active]
+- d GraceUI's showcase build: its real view writes one self-contained page from a space's page folder and sample data, with a check [done]
   - needs: c
-  - refs: O87, WHY§1087, G13, G19, G20
-  - gives: a build command and its check (two widths, the console, CSP, off-origin requests, contrast and
-    accessibility, a bundle scan) and a note on what a showcase build doesn't do; Grace builds it in GraceUI (GR5).
+  - refs: O87, WHY§1087, G13, G19, G20, GraceUI:D359
+  - gives: `npm run build:showcase -- <space folder> --out <dir> --increment X.Y --check` in GraceUI's web/, merged in
+    GraceUI main 402ab97 (D359): static files with a CSP of their own, `licences.txt` and `showcase.txt`; the check
+    opens every rail page at two widths in both themes and fails on a console error, a CSP violation, an off-origin
+    request, text under 4.5:1 or an accessibility finding. web/README.md says what a showcase build doesn't do.
 
 ### S7.8 GraceUI as a UI framework for any mod
 
@@ -3420,7 +3423,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     testing verifies its flag (WHY§1063).
     Lore drafted the stage lines at levels 1 to 3 for twelve more on 2026-12-06 (tracks.md §9 to §11, docs/lore
     e7917043), each second-read, as proposals for this item; §9 also corrects three stage lists. Their aliases are
-    leads with no number yet.
+    leads with no number yet. Lore's tracks.md §12 to §14 (docs/lore 1f8e9e6) add ten more, each second-read; the
+    second readings' three recurring faults are WHY§1092. To settle when the tracks land: a tie opened by a stage's
+    flag fails KN5, so a tie takes a spoiler key or its target's level (WHY§1091).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game
@@ -3753,6 +3758,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     c6624c7, merged at fbe4c52f; WHY§1084, §1085): 41 units, 7 new entries and 34 parts, the library 116 entries in 72
     files. The second readings took 43 points of four kinds, now checks for every batch. Lore recommends a region key
     of its own for the roots when the region table is next opened, and drafted stage lines for twelve (S14.1.c).
+    B26 (the flame of frenzy and the great caravan; feat/lore ecb86ea, merged at 38e09959, WHY§1090, §1091): five
+    units, the library 117 entries in 72 files; a tie need not repeat its line's condition, and a tie cannot read a
+    flag above level 0 (a choice for S14.1.c's stage lines).
 - m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
   - needs: l
   - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070, WHY§1075, WHY§1078, WHY§1079
@@ -3809,8 +3817,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - S14.3.a History's World; Named NPCs for every persona and the roster's first bios; Playthrough's story lines and World now
   - refs: G8, GraceUI:D67, WHY§1086
   - gives: with it, what S7.1.e folded on 2026-12-06: the roster's names at the title screen, the Boss mark, and the
-    Playthrough page's Away and Fell from their records (MEM §2.2, §8.7; DESIGN §5.4, §6.5); until then Fallen shows
-    only for a met NPC perceived dead in the open journey.
+    Playthrough page's Away and Fell from their records (MEM §2.2, §8.7; DESIGN §5.4, §6.5). Built on 2026-12-06
+    (merged at 38e09959, WHY§1093): the events' `seen` bit (migration 0002) and Fell from a seen death, the last-seen
+    point, PersonaAway and Away, and the index's `boss` key with Named NPCs' Boss tag. Left: names at the title,
+    which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
 
 ### S14.4 v0.5's exit checks
 
