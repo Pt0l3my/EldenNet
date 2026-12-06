@@ -1374,7 +1374,9 @@ village) and the young knight at the Roundtable (136 units by what he is: a nobl
 by grace). Neither needs a new library entry or a new word.
 
 Correction to part 56: "the next batch" is these two. The eight of level 2 get notes in words only, with no
-content, until S6.
+content, until S6: `docs/authoring/lore/npcs/first-met-at-level-2.md` holds what our documents say of each, what
+the library would need and what S6 must settle. One of them (the prisoner the capital feared) carries a question
+for the owner before any text of his is drafted: how far a free conversation with a hateful character may go.
 
 **Waiting on other parts:** the Engine session, to draft the two profiles from the notes; then Lore writes the
 tables in and reads the goldens.
