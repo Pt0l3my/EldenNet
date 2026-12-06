@@ -1611,3 +1611,22 @@ carry F's corrections. **Waiting on the Engine session:** the six mid-game draft
 
 **Next, with nothing to wait for:** library lines as the drafts ask for them. **Waiting on the Engine session:**
 the six mid-game drafts; the stage tracks (S14.1.c).
+
+## 69. The lines for the player (2026-12-06)
+
+- **Why.** O212 makes the journey page detached chains, one per person met, with a row of numbered steps; O213
+  gives each quest step a line written for the player, because a stage's own line is written to the character
+  for its prompt and may hold what it has not told the Tarnished.
+- **Done:** `tracks.md` §20: 190 lines in 34 chains, one per stage that shows the player something, each with a
+  title: as seen, third person, past tense, one sentence, true on every path to the stage, in our own words.
+  Base stages have one (the first meeting), and so have stages where the character no longer talks.
+- **Second-read** against the stages' own lines under a brief of its own: 44 points, all taken but two that
+  stand on the wiki's word. The faults were of three kinds: a clause only some players would have seen; the
+  character's own thought carried over as if shown; tense and titles.
+- **For the Engine session:** the witch's chain must not bear her name before her tower is seen; a stage with
+  nothing of its own to show is no step; two stages' own lines may want splitting (Rogier's counsel, Sellen's
+  request at the body), owed to alpha play.
+
+**Next, with nothing to wait for:** library lines as the drafts ask for them. **Waiting on the Engine session:**
+the six mid-game drafts; the stage tracks (S14.1.c), with which both kinds of stage line land; whether the
+steps' titles are wanted; the table of subtitle ids by step, once DataPiler's ids exist.
