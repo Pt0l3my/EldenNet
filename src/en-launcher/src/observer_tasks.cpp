@@ -79,6 +79,23 @@ std::vector<Task> observer_tasks(w::Spike spike) {
                "the menu and open it again; then set it back to 1.25 (R resets it) and close the menu. Then press "
                "Pause.",
                0, true, "Done"},
+              {K::Do, "The ways out",
+               "Open GraceUI's menu with F5 and close it with F5. Open it and press Esc twice (the first goes back to "
+               "the list on the left, the second closes it). Open it, Alt+Tab to another window and back: the menu "
+               "must still be open where it was; close it with F5. Then press F9 for the typing test and press F5 "
+               "twice quickly: the first only says the test has the controls, the second ends the test, and the menu "
+               "does not open. Press F9 again and hold Esc for a second: the test ends again. Throughout, the "
+               "Tarnished must not move, dodge or open the game's own menu. Then press Pause.",
+               0, true, "Done"},
+              {K::Do, "The window test",
+               "Press F8: GraceUI's menu opens with a test window in front of it. With the mouse, drag the window's "
+               "title bar to move it, drag its bottom-right corner to make it larger, press its \"Press me\" button, "
+               "and close it with the X at its top right. Press F8 again: it opens where you left it; close it with "
+               "Esc. On GraceUI's Menu page, set Layout in game to Windowed, press F8 (the window opens inside the "
+               "menu's frame), drag the window and the frame by its \"GraceUI\" title bar, close the window with Esc, "
+               "set Layout in game back to Full screen and close the menu with F5. The camera must not turn and the "
+               "Tarnished must not move. The pad part of this step is only for a pad. Then press Pause.",
+               0, true, "Done"},
               quit()};
     default:
       return {};

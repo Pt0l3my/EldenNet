@@ -570,3 +570,105 @@ Second reading of §14 (2026-12-06), five points taken. Rya only hints at the hi
 wiki's direction, not hers. Diallos's `learned` no longer glosses what the recusants are (the house's business,
 before the plateau). Rya's waking line does not tell her there was a grief. Bernahl's hunt line holds before and
 after his letter is handed over. "Your mistress" stands: her profile has the word.
+
+## 15. The thief and the rot's road: Boggart, Gowry and Millicent (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`: boggart, gowry, millicent). Stages are
+proposals, aliases leads with no number, rules as before.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Boggart | `prawn_seller` | the necklace's business done | 1 | `self`, `during` | "The business of the necklace is settled, and you sell boiled prawn from your shack to anyone who pays." |
+| Boggart | `at_moat` | he has moved to the capital's moat | 2 | `self`, `during` | "You have set up in the capital's outer moat, and trade there. You knew a man in gaol whom you dread, the one called the Dung Eater, and you are ready to warn this Tarnished of him." |
+| Gowry | `needle_mended` | the broken needle handed to him | 1 | `self`, `during` | "This Tarnished brought you the broken needle. You have told them the sealed town's secret in return, and the needle, mended, is for the sick girl in the church above the town." |
+| Gowry | `back_trading` | the girl has gone north | 1 | `self`, `during` | "The girl is well enough to walk, and has gone north. You are back in your shack, and you teach sorcery to this Tarnished for a price." |
+| Gowry | `weeping` | the choice at the tree is open | 3 | `self`, `during` | "You weep in your shack. You found the girl and her four sisters as infants in the rot's swamp and raised them to bloom as Malenia once did; she is the likeliest. You want this Tarnished to join her sisters and kill her: you believe betrayal by one she trusts will make her bloom." |
+| Gowry | `bereft` | the girl dead, by any road | 1 | `self`, `since` | "You weep in your shack. The girl you tended is dead." |
+| Millicent | `healed` | the needle given to her | 1 | `self`, `during` | "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church." |
+| Millicent | `at_the_shack` | she stands in the sage's place | 1 | `self`, `during` | "You are at the old sage's shack, and he is away. You are going north." |
+| Millicent | `on_plateau` | she is met on the plateau | 2 | `self`, `during` | "You have come north as far as the Altus Plateau." |
+| Millicent | `armed` | the made arm given to her | 2 | `self`, `since` | "This Tarnished brought you a made limb in place of the one you lack, and you can fight again." |
+| Millicent | `windmill` | she is at the windmill village | 2 | `self`, `during` | "You are at the windmill village on the plateau's heights. The apostle in flayed skin who held it is dead." |
+| Millicent | `snows` | she is met on the Mountaintops | 3 | `self`, `during` | "You have come as far as the Mountaintops of the Giants, and you are bound further north still: there is one there to whom you mean to give something back." |
+| Millicent | `at_the_tree` | she waits in the tree's city | 3 | `self`, `during` | "You have reached the Haligtree, and wait in a prayer room in the city about its trunk." |
+| Millicent | `after_sisters` | the Tarnished fought for her | 3 | `self`, `during` | "Your four sisters came to kill you, and this Tarnished stood with you against them. You mean to take the needle out yourself: you would rather end as yourself than live on as something the rot has changed." |
+
+Notes on these.
+
+- **Rule 6 and rule 5 for Gowry.** What he is to the girl, and what he wants done to her, open once, at `weeping`:
+  it is the notes' own stage for it, and until then he is the kindly sage of his base stage. That he is one of the
+  rot's own kindred is not in the line even then: the notes say it shows when he is struck down, not that he says
+  it. His wish is a trap laid for her, not for the Tarnished, and by `weeping` he says it outright, so the line
+  holds it.
+- **Millicent hides nothing and knows less.** No line of hers says what the sage is or intends, nor names the one
+  she goes north for: the notes say she works that out as she goes.
+- **Rule 5 for Boggart.** His death is another's trap, and no line of his knows it is coming; `at_moat` holds only
+  the warning he gives.
+- **`after_sisters`** is hard matter said plainly and briefly, as the game has it.
+- **Left without a line:** Boggart dying (a stage of its own all the same, so that `at_moat` closes when the man
+  he fears is let out); Gowry away while the girl stands in his shack; Millicent dead, or
+  fought against; what becomes of her needle afterwards (a thing of the Tarnished's road, and of the flame's).
+- **Owed from research:** when Gowry first admits his part (the searches give the weeping stage; earlier hints
+  were not checked); whether Millicent's stop at the windmill village is needed before the snows.
+- **Links by stage.** Millicent, `since('on_plateau')` and after: the places she stands in, by their own criteria.
+  Gowry, `since('weeping')`: `lore.powers.rot.scarlet_rot`'s deeper lines as fact (now rumour in his file, if held).
+
+Aliases as leads, all without a number: `boggart.prawn_seller`, `boggart.at_moat`, `gowry.needle_in`,
+`gowry.back`, `gowry.weeping`, `gowry.bereft`, `boggart.dying`, `millicent.healed`, `millicent.at_shack`,
+`millicent.on_plateau`, `millicent.armed`,
+`millicent.at_windmill`, `millicent.in_snows`, `millicent.at_tree`, `millicent.sisters_beaten`.
+
+Second reading of §15 (2026-12-06), six points taken. Gowry's `weeping` is `during` and shorter, and names the one
+the girls were raised to follow; a stage `bereft` follows her death by any road, and says no more than that she
+is dead, because she may die early, before anything of his part has come out. His needle line holds after the
+needle is handed back. Boggart's `at_moat` closes when the man he fears is let out. Millicent's needle "holds the
+rot in check", and her made limb is not said to be an arm: the research does not say which.
+
+## 16. The smith, the reader and the jars' child: Hewg, Enia, Jar Bairn; and Kalé (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`: hewg, enia;
+`A-royal-house-and-first-road.md`: kale, jar_bairn). Stages are proposals, aliases leads with no number, rules as
+before. Roderika's lines beside the smith are in §11.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Hewg | `task_named` | the first great foe fallen | 1 | `self`, `since` | "You have a charge from Queen Marika: to forge a weapon that can kill a god. It is your life's aim." |
+| Hewg | `task_named` | the same, until the capital is in ash | 1 | `self`, `during` | "This Tarnished has brought down a great foe, and you will smith for them for as long as they pursue the end you work for." |
+| Hewg | `unbound` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns, and the hall with it. You know you are no longer bound here, and what staying means. You have no wish for freedom: you mean to end your days at your forge." |
+| Hewg | `forgetting` | the capital in ash | 3 | `self`, `since` | "The hall has changed, and you do not understand how, nor why the girl in the hall grieves. You suspect your memory is failing you. You go on smithing." |
+| Enia | `second_rune` | two Great Runes held | 2 | `self`, `during` | "This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord, and should go to the Erdtree and seek the queen." |
+| Enia | `refused` | the tree's thorns have turned the Tarnished away | 2 | `self`, `during` | "The Erdtree has refused this Tarnished. The Fingers are still: they consult the Greater Will, and as you read them no guidance will come again for a very long time." |
+| Enia | `waiting` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns. You are a reader of the Fingers, and you will stay where you are until their silence ends." |
+| Jar Bairn | `asked` | he has looked at the Tarnished's hands | 1 | `self`, `during` | "You asked whether this Tarnished would be the one to tend the village's jars, and looked at their hands: too rough for it. You are still hoping for someone." |
+| Jar Bairn | `keeper_come` | the young knight has come to the village | 2 | `self`, `during` | "The village has someone to tend it now, a young knight. You would have liked a big, strong one." |
+| Jar Bairn | `raided` | the village attacked, the knight wounded | 2 | `self`, `during` | "Poachers attacked the village. The knight who tended it fought them, and lies badly hurt." |
+| Jar Bairn | `after_raid` | the knight dead | 2 | `self`, `during` | "Poachers attacked the village. The knight who tended it fought them and died, and you sit by what is left of him." |
+| Jar Bairn | `setting_out` | the great jar's innards given to him | 3 | `self`, `during` | "This Tarnished brought you what was left inside the great warrior jar, and you have taken it in. You are setting out to become a warrior jar yourself." |
+
+Notes on these.
+
+- **Hewg's charge** is the one thing he keeps back, and it opens at `task_named`, where the notes put it. That
+  he is of the misbegotten, and chained, the first meeting shows (rule 4). At `forgetting` the line says only what
+  he himself notices: he does not know what he has lost.
+- **Enia hides nothing** and knows only what the Fingers give her: each line is her reading, said as a reading.
+  After the capital is in ash she has no more to say: a stage of its own with no line, so that `waiting` closes.
+  What she counsels about the burning itself was asked of the wiki and not returned: no line says it.
+- **Jar Bairn's title for the village's keeper** is the game's own word and is not used: "the one to tend the
+  village's jars". `setting_out` implies the great jar's end; it is level 3 because that end needs the giants'
+  mountain. `lore.peoples.jars.living_jars#handed_on` is his from inside by his race already.
+- **Kalé** has his one later stage in his file (the howl in the woods), and B26 gave him his people's fate by
+  ties; nothing is added here.
+- **Left without a line:** Hewg and Roderika's talk about her apprenticeship (hers, §11); Enia silent; Jar Bairn
+  asleep before the great jar is met (his base stage's business) and gone after `setting_out`.
+- **Owed from research:** what sets off the raid on the jars' village (the general's fall and the great jar's
+  talk, or the hidden snowfield reached: pages differ); Hewg's last two stages rest on one search.
+
+Aliases as leads, all without a number: `hewg.task_named`, `enia.second_rune`, `enia.refused`, `enia.silent`,
+`jar_bairn.asked`, `jar_bairn.keeper_come`, `jar_bairn.raided`, `jar_bairn.after_raid`, `jar_bairn.setting_out`. The
+world's own flags serve for the tree alight and the capital in ash.
+
+Second reading of §16 (2026-12-06), six points taken. Hewg's charge stays for good, and his promise to this
+Tarnished is a segment of its own that closes when his memory goes. His `unbound` no longer says he has been
+warned (that comes through the Tarnished), and the girl is "in the hall", not beside him. Enia's `second_rune`
+is plainer and further from her speech, and `refused` is level 2, as the library's own line on the still Fingers
+is. Jar Bairn has a `raided` stage for the time the knight lies hurt, so that `keeper_come` closes at the attack.

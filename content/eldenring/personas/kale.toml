@@ -80,6 +80,16 @@ to     = "lore.peoples.merchants.road_traders"
 when   = ["true"]
 inside = true
 
+[[belongs.tie]]                     # the great caravan, from inside; the line's own criterion still gates it (B26)
+to     = "lore.peoples.merchants.road_traders#buried"
+when   = ["true"]
+inside = true
+
+[[belongs.tie]]                     # what the buried did, the same way (B26)
+to     = "lore.peoples.merchants.road_traders#curse"
+when   = ["true"]
+inside = true
+
 [[belongs.tie]]                     # the way round the castle: his to tell a customer who has come back (0008)
 to     = "lore.places.liurnia.lake_country#cliff_path"
 when   = ["met >= 2"]
