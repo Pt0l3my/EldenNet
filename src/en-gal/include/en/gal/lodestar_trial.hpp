@@ -1125,6 +1125,157 @@ class FollowSeek {
   std::unique_ptr<Impl> impl_;
 };
 
+// The tape (lodestar.hpp's TapeFound; the twenty-ninth round). About ten times a second, from the first mark to a
+// little after the last, one look: every target is copied, its text taken out, and the fields that changed since its
+// last look written to the tape with their values. Targets: the roots the round names (a static's object, a stretch
+// further into one, the main player's object, its parts), and, behind a root, what the pointers it holds lead to,
+// `depth` steps deep, made as they are met, each root with a share. Read-only; the stepping thread's guarded copies.
+//
+// The tape, little-endian. A head: the eight bytes "ENTAPE\0\1", then u32 schema (1), u32 the head's size, u64 the
+// image's base, u64 its size, u32 the count of roots, and for each root eight u32: kind, id, rva, part, offset, span,
+// depth, share. Then records, each a u8 type and its payload:
+//   1 look     u32 ms on the tape's clock (from the first mark, or from its first look where that came before), u8 the
+//              marks passed
+//   2 mark     u32 ms, u8 the marks passed with it
+//   3 target   u16 the new target, u16 its parent, u16 the word of the parent that points to it
+//   4 at       u16 target, u64 address (0: none), u32 bytes read, u16 the target already read at that address this
+//              look (0xFFFF: none). A new address clears the target: its fields are zero until changes say otherwise.
+//   5 changes  u16 target, u16 n, then n of: u16 the field (a word of four bytes), u32 its new value
+//   6 runs     u16 target, u16 n, then n of: u16 offset, u16 length, u8 kind (0 ASCII, bytes; 1 UTF-16, units;
+//              2 UTF-16 of the far-eastern ranges). All of the target's runs at this look, written when they change.
+//   7 near     u8 n, then n of: u64 handle, u64 address, u32 entity id, u32 NPC param id
+//   8 summons  u8 flags (1 the list read, 2 a character at its start), u32 the two counts, u8 n, then n of u64: the
+//              listed characters' handles, as EldenNet's reader read them through the layout
+//   9 noise    u16 target, u16 field: it changed kNoise times, or at nearly every look, and is no longer written
+//  10 restless u16 target: its address changed kRestless times, or at nearly every look; only its address is
+//              written from here, and after kNoise changes not even that
+//  11 end      u32 ms, u8 why (0 the round's end, 1 the tape is full)
+//  12 took     u32 what the look before it took, in millionths of a second of the reader's thread
+//  13 still    u16 target, u16 field: a field that is noise did not change in the last kStill readings of its
+//              target
+//  14 stirs    u16 target, u16 field: a field that was still changed again at this look. No value with either; a
+//              field tells kMaxTurns of them (Engine, 2026-12-06: a field that ticks only while a talk is open
+//              then still shows when the talk began and ended)
+//  15 lean     (nothing) from this look on only the core roots and what stands behind them are followed: three
+//              quarters of the tape are written. The other targets keep what they held.
+//  16 read     u16 n, then n of u16: the targets read at this look, in order. A look reads the core roots at
+//              every look and the others in turn, as its time allows; a target not named was not looked at, and
+//              one named with no other record was what it had been.
+// No text, no name and no account id is on the tape: lengths and places of text only (the owner's words of
+// 2026-12-06; Engine's ruling of the same day for the account id).
+class TapeSeek {
+ public:
+  // kLateReserve of the targets are kept for what was not there at first.
+  static constexpr std::size_t kMaxRoots = 512, kMaxTargets = 16384, kLateReserve = 4096, kMaxParts = 32,
+                               kMaxNear = 48, kMaxListed = 8, kMaxName = 32, kMaxRuns = 256;
+  static constexpr std::uint32_t kSpans = 16, kMaxSpan = 0x4000, kLeastSpan = 0x40, kChildSpan = 0x800, kNoise = 200,
+                                 kRestless = 40, kPutOffAfter = 3, kPutOffLooks = 50, kSchema = 1;
+  // A field's heat: up by kHeatUp at a change, down by one at a look without; at kHot it is noise (24 changes on
+  // end, or two changes in every three looks for a while). A target's address likewise, by kMoveUp to kMoveHot.
+  static constexpr std::uint32_t kHeatUp = 4, kHot = 96, kMoveUp = 8, kMoveHot = 64;
+  // A field that is noise is still after kStill looks on end without a change; kAtRest marks it told.
+  static constexpr std::uint32_t kStill = 5, kAtRest = 255, kMaxTurns = 200;
+  // A root's share is for what its targets' pointers lead to at their first whole reading (kEarly marks such a
+  // word); what a pointer leads to later, and all that stands behind it, has a share of the same size of its own.
+  // A word whose address was refused kGivenUp times is given up; kNever marks a word that the first share could
+  // not take. A root of kCoreShare or more, and the stretch, are followed to the tape's end; the others rest once
+  // three quarters of the tape are written.
+  static constexpr std::uint32_t kGivenUp = 120, kEarly = 0x80, kNever = 0xFF, kCoreShare = 512, kNoEpoch = 0;
+  // The pace: a look reads the core roots and the stretch whatever they cost, and of the other targets, in turn,
+  // as many as kLookUs pays for at what a reading cost in the last looks (kReadUs before any is measured; never
+  // fewer than kLeastTurn). Two rings take turns of their own: what stands behind a core root has three quarters
+  // of a look's readings, the other roots and what stands behind them a quarter, and what one ring cannot use the
+  // other has.
+  static constexpr std::uint32_t kLookUs = 80'000, kReadUs = 500, kLeastTurn = 32, kNoPass = 0xFFFF'FFFFu;
+  // The account id that the platform gives a player: eight bytes whose upper half is this. Taken out like the name.
+  static constexpr std::uint32_t kAccountPrefix = 0x01100001u, kLeastAccount = 0x10000u;
+  static constexpr std::size_t kMaxAccounts = 4;
+  static constexpr std::uint64_t kEveryUs = 100'000, kAfterLastUs = 2'000'000, kMaxBytes = 512ull << 20;
+  static constexpr std::size_t kHeldBytes = std::size_t{128} << 20;  // held in memory before the first hand-over
+  enum : std::uint32_t { kStatic = 0, kPlayer = 1, kPart = 2, kStretch = 3 };
+  enum : std::uint8_t {
+    kLook = 1, kMark = 2, kTarget = 3, kAt = 4, kChanges = 5, kRuns = 6, kNear = 7, kSummons = 8, kNoisy = 9,
+    kRestlessNow = 10, kEnd = 11, kTook = 12, kStillNow = 13, kStirs = 14, kLean = 15, kRead = 16,
+  };
+
+  struct Root {
+    std::uint32_t kind = kStatic;
+    std::uint32_t id = 0;        // the catalogue's number, where the static has one
+    std::uint32_t rva = 0;       // kStatic, kStretch: the static
+    std::uint32_t part = 0;      // kPart: the part's place in the holder, in words
+    std::uint32_t offset = 0;    // kStretch: where in the static's object the stretch begins
+    std::uint32_t span = 0x1000; // bytes copied, a multiple of 8 up to kMaxSpan; less where memory ends sooner
+    std::uint32_t depth = 0;     // steps of pointers followed behind it
+    std::uint32_t share = 0;     // targets that may be made behind it
+  };
+  struct Near {
+    std::uint64_t handle = 0, at = 0;
+    std::uint32_t entity = 0, param = 0;
+  };
+  struct Summons {
+    bool list = false, head = false;
+    std::uint32_t groups = 0, count = 0;
+    std::array<std::uint64_t, kMaxListed> handles{};
+    std::uint32_t listed = 0;
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint64_t image_base = 0, image_size = 0;
+    std::uint32_t manager_slot = 0;       // the characters manager's static
+    std::uint32_t main_player_word = 0;   // in the manager's object
+    std::uint32_t parts_at = 0;           // in a character: the holder of its parts (0: no part is copied)
+    // The character's name, read each look to be taken out of every copy: the save data's static, the word of its
+    // object that points to the sheet, and the name's place and most units there.
+    std::uint32_t save_slot = 0, sheet_word = 0, name_at = 0, name_units = 16;
+    std::vector<Root> roots;              // kMaxRoots at most
+    std::uint32_t first_span = 1;         // looks are taken from this span on
+    std::uint32_t last_span = 1;          //   to kAfterLastUs after the mark that begins this one
+    std::uint32_t hot_span = 0xFFFF;      // from this span on, all behind a stretch is read at every look
+    std::uint64_t hold_us = 0;            // nothing is handed over before this long after the first look, and
+                                          //   before the main player's object was read (0: the first passes only)
+    std::uint64_t max_bytes = kMaxBytes;  // the tape's size
+  };
+  explicit TapeSeek(Options options);
+  ~TapeSeek();
+  TapeSeek(const TapeSeek&) = delete;
+  TapeSeek& operator=(const TapeSeek&) = delete;
+
+  void mark(std::uint64_t now_us) noexcept;                           // the next span begins; one thread
+  void nearby(std::span<const Near> now_near);                        // the stepping thread's
+  void summons(const Summons& now);                                   // the stepping thread's
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;        // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  void took(std::uint64_t us) noexcept;                               // what the step just made took, by the caller's clock
+  [[nodiscard]] TapeFound found() const;
+  // What the tape gained since the last call, the head first: any thread, one at a time. Empty: nothing new.
+  [[nodiscard]] std::vector<std::byte> drain();
+
+  // The text of a copy taken out, in place: runs zeroed and listed (kMaxRuns at most; the rest zeroed and counted
+  // in `more`), and every stretch equal to `name` zeroed. A run is text: UTF-16 of three units or more with a
+  // letter, ASCII of six bytes or more with three letters, either with eight digits on end, or four units or more
+  // of the far-eastern ranges. Before all that the account id: every eight bytes whose upper half is
+  // kAccountPrefix are zeroed, their lower half is learned into `accounts` (kMaxAccounts at most, each at least
+  // kLeastAccount), and every four bytes equal to a learned one are zeroed. The tape's own rule, and its checker's.
+  struct Accounts {
+    std::array<std::uint32_t, kMaxAccounts> low{};
+    std::size_t n = 0;
+  };
+  struct Run {
+    std::uint16_t offset = 0, length = 0;
+    std::uint8_t kind = 0;
+    friend bool operator==(const Run&, const Run&) = default;
+  };
+  struct Scrubbed {
+    std::uint32_t wide = 0, narrow = 0, name = 0, more = 0, account = 0, account_low = 0;
+  };
+  static Scrubbed scrub(std::span<std::byte> bytes, std::span<const char16_t> name, std::vector<Run>& runs,
+                        Accounts* accounts = nullptr);
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
 // The search for where some near characters are listed (lodestar.hpp's HandleFound; the twenty-fifth round). The
 // round hands it the handles and the addresses of the near characters whose type is not the commonest; while it
 // holds any, it copies the characters manager's object and, one a step, the objects that one points to, and notes

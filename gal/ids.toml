@@ -144,6 +144,42 @@ means = "The slot of the store that holds the text tables."
 needs = "text"
 required = false
 
+# Four leads of the twenty-ninth read-only round (2026-12-06): places to read, with no class and no field. Each was
+# found offline in 2.7.2.0's type information by a keyword of our own (talk, sound, lip), never by a name taken from
+# the game, and is a lead until the game confirms what it holds.
+
+[[id]]
+n = 1016
+label = "talk_world"
+kind = "static"
+means = "A slot found offline by our keyword 'talk': a lead for where a talk with an NPC is kept."
+needs = "world"
+required = false
+
+[[id]]
+n = 1017
+label = "sound_world"
+kind = "static"
+means = "A slot found offline by our keyword 'sound': a lead for the sounds of the world, a voice among them."
+needs = "world"
+required = false
+
+[[id]]
+n = 1018
+label = "sound"
+kind = "static"
+means = "A slot found offline by our keyword 'sound': a lead for the sounds that play."
+needs = "world"
+required = false
+
+[[id]]
+n = 1019
+label = "lips"
+kind = "static"
+means = "A slot found offline by our keyword 'lip': a lead for a speaker's lips moving."
+needs = "world"
+required = false
+
 # ---- Functions ----
 
 [[id]]

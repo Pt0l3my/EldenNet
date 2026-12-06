@@ -438,6 +438,38 @@ witnesses = [0x21BFFD, 0x21C029, 0x21C3B2, 0x21C3DD, 0x6272E5, 0x627310, 0x76101
 checks = ["placement", "witness", "class"]
 status = "lead"
 
+# LEADS of the twenty-ninth read-only round (2026-12-06): four places to read, with no class and no field. Each was
+# found offline in 2.7.2.0's type information by a keyword of our own (talk, sound, lip), and is a lead until the
+# game confirms what it holds. Nothing of EldenNet reads them but the round's own tape. found_by: the class of the
+# object each holds, read offline and told here only by that keyword; no round has checked one yet, so no checks.
+[item.talk_world]
+id = 1016
+kind = "static"
+rva = 0x4592C28
+found_by = ["instance_class"]
+status = "lead"
+
+[item.sound_world]
+id = 1017
+kind = "static"
+rva = 0x3D76798
+found_by = ["instance_class"]
+status = "lead"
+
+[item.sound]
+id = 1018
+kind = "static"
+rva = 0x3D8AD68
+found_by = ["instance_class"]
+status = "lead"
+
+[item.lips]
+id = 1019
+kind = "static"
+rva = 0x4590B78
+found_by = ["instance_class"]
+status = "lead"
+
 [item.character]
 id = 3001
 kind = "class"

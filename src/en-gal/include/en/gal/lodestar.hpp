@@ -1331,6 +1331,53 @@ struct FollowFound {
   std::uint32_t near_kept = 0;  // near characters whose ids were kept for the partner's comparison
 };
 
+// The tape (the twenty-ninth round; the owner's words of 2026-12-06: "make sure the data gets captured", and yes to
+// values). It only captures; every comparison is made afterwards, from what it wrote. Each look copies its targets:
+// the roots the round names, and what the pointers they hold lead to, a step or two behind. Before anything of a
+// copy is kept its text is taken out: every run of text is zeroed and only its place and length kept, and any
+// stretch equal to the character's name, which the tape reads for this and never writes, is zeroed with no length.
+// Then, for each target, the 32-bit fields that changed since its last look go on the tape with their new values.
+// These are the tape's own counts; the tape itself is a file of records beside the report (TapeSeek's format).
+struct TapeFound {
+  std::uint32_t looks = 0;          // looks taken
+  std::uint32_t held = 0;           // looks not taken: the name was not read (fail closed)
+  std::vector<std::uint32_t> looks_by;  // by the marks passed
+  std::uint32_t roots = 0;          // targets the round named
+  std::uint32_t targets = 0;        // all targets, those made on the way among them
+  std::uint32_t targets_more = 0;   // pointers met that got no target: the root's share, or the tape's, was used up
+  std::uint64_t copies = 0;         // copies made, and the bytes they held
+  std::uint64_t bytes_read = 0;
+  std::uint64_t refused = 0;        // copies refused (the address did not read)
+  std::uint64_t changes = 0;        // fields' changes kept, with their values
+  std::uint64_t changes_noise = 0;  // changes of fields past the noise's count: not kept
+  std::uint32_t noisy_fields = 0;   // fields that changed more often than the noise's count
+  std::uint64_t noise_turns = 0;       // a noise field's stops and starts, told by the look alone
+  std::uint64_t noise_turns_more = 0;  // those past a field's share: not told
+  std::uint32_t targets_late = 0;      // targets made after the first looks, from the later share
+  std::uint64_t skipped = 0;           // copies that were what they were at the look before: nothing to take out
+  std::uint32_t cut = 0;               // looks that the reader's share ended early
+  std::uint32_t lean_look = 0;         // the look from which only the core roots were followed (0: never)
+  bool first_again = false;            // the first pass met the account id and the tape began again
+  std::uint32_t passes = 0;            // passes through what stands behind the core roots, each in its turn
+  std::uint32_t passes_rest = 0;       // passes through the other roots and what stands behind them
+  std::uint32_t accounts_late = 0;     // lower halves of an account id learned after the first passes were told
+  std::uint64_t readings = 0;          // targets read, all looks together
+  std::uint32_t read_us = 0;           // what a reading cost by the last looks, the look's own work included
+  std::uint32_t restless = 0;       // targets whose address changed more often than the restless count
+  std::uint64_t wide_runs = 0;      // runs of UTF-16 text zeroed (sightings)
+  std::uint64_t narrow_runs = 0;    // runs of ASCII text zeroed
+  std::uint64_t name_hits = 0;      // stretches equal to the name zeroed
+  std::uint64_t account_hits = 0;   // account ids zeroed (eight bytes by their prefix), and their lower halves
+  std::uint64_t account_low_hits = 0;  //   met alone and zeroed
+  std::uint32_t accounts = 0;       // different account ids met
+  std::uint32_t account_look = 0;   // the look that met the first (0: none)
+  std::uint64_t tape_bytes = 0;     // written to the tape
+  bool full = false;                // the tape reached its size and stopped
+  bool done = false;                // the tape ended
+  std::uint32_t look_us_most = 0;   // the longest look, and all looks together, in the reader's own time
+  std::uint64_t look_us_total = 0;
+};
+
 // The player's summoned spirits through the layout (the twenty-eighth round), frame by frame of the reader: by the
 // marks passed, the frames that read the layout's leads, those in which the list's object was copied, those with a
 // character at its start and in its slots, the most in its slots in one frame, and what was listed and is no
@@ -1410,6 +1457,7 @@ struct Found {
   std::optional<ListsFound> lists;             // the manager's other lists (the twenty-seventh round)
   std::optional<TalkFound> talk;               // the talk's number and the line's text
   std::optional<FollowFound> follow;           // the follow (the twenty-eighth round)
+  std::optional<TapeFound> tape;               // the tape (the twenty-ninth round)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;

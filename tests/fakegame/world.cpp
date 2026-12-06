@@ -930,6 +930,45 @@ void FG::ClockTask::run(const FrameInfo* frame) {
                 put(w.player, 0x7A0, talking && w.npcs.size() > 3 ? static_cast<std::uint32_t>(w.npcs[whom]->a.handle) : 0);
               }
             }
+            if (t.tape) {
+              // The tape's guards: an invented account id, its lower half alone, and digits as text.
+              constexpr std::uint32_t kAccountLow = 0x03C4B5A6u;
+              if (w.player != nullptr) {
+                put(w.player, 0x7A8, kAccountLow);
+                put(w.player, 0x7AC, std::uint32_t{0x01100001u});
+              }
+              put(menu, 0xB0, kAccountLow);
+              static char* digits = nullptr;
+              if (digits == nullptr) {
+                digits = static_cast<char*>(fakegame::alloc_block(0x100));
+                std::memcpy(digits, "12345678901234567", 17);
+                const char16_t wide_digits[] = u"98765432109876543";
+                std::memcpy(digits + 0x40, wide_digits, sizeof wide_digits);
+                std::memcpy(pane + 0x30, &digits, sizeof digits);
+              }
+              // The talk's own object: there only while the talk goes on, a new one for each talk.
+              static char* talk_obj = nullptr;
+              static std::size_t talk_obj_n = 0;
+              static bool line_before = false;
+              char* const desk = static_cast<char*>(static_cast<void*>(menu));
+              if (talking && talk_obj_n != talk_n) {
+                talk_obj_n = talk_n;
+                talk_obj = static_cast<char*>(fakegame::alloc_block(0x100));
+                std::memcpy(talk_obj + 0x08, &who, sizeof who);
+                std::memcpy(desk + 0xA8, &talk_obj, sizeof talk_obj);
+                line_before = false;
+              } else if (!talking && talk_obj != nullptr) {
+                talk_obj = nullptr;
+                std::memcpy(desk + 0xA8, &talk_obj, sizeof talk_obj);
+              }
+              if (talk_obj != nullptr && line && !line_before) {
+                std::uint32_t lines = 0;
+                std::memcpy(&lines, talk_obj + 0x10, 4);
+                ++lines;
+                std::memcpy(talk_obj + 0x10, &lines, 4);
+              }
+              line_before = line;
+            }
           }
         }
         if (auto* veil = static_cast<FG::VeilKeeperImp*>(fg_get_veil())) put(veil, 0x44, veil->load_counter);
