@@ -17,10 +17,6 @@ known topic fact s0 text lore.beasts.grazers.herds
     Sheep, deer and boar run wild over the open country, and no one herds them.
 known topic fact s0 text lore.beasts.grazers.herds#wary
     The herds scatter at the sound of a rider, but a boar will turn and charge.
-known topic fact s0 text lore.beasts.shore_and_marsh.shallows
-    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
-known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
-    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -97,22 +93,6 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk
-    The academy trains sorcerers, and its gates are shut to strangers.
-known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
-    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
-    to.
-known topic fact s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic fact s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic fact s0 text lore.places.liurnia.lake_country#road
-    The only road into Liurnia runs through Stormveil Castle.
-known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
-    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
-known topic fact s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
 known topic fact s0 text lore.powers.erdtree.tree
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -164,6 +144,10 @@ known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.dragons.dragons
     Dragons still live in the land, and each keeps a hunting ground of its own.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
+    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
+    Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic rumour s0 text lore.customs.law.gaols
     An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
     end.
@@ -198,6 +182,11 @@ known topic rumour s0 text lore.peoples.nobles.wandering
     Nobles in faded finery walk the roads in slow files, as lost as the common folk.
 known topic rumour s0 text lore.peoples.nobles.wandering#houses
     A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk
+    The academy trains sorcerers, and its gates are shut to strangers.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk#crowns
+    Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
+    to.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -211,6 +200,17 @@ known topic rumour s0 v0 lore.places.limgrave.castle#lord
     him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden bars the bridge to Stormveil Castle against all comers.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic rumour s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
 known topic rumour s0 text lore.places.roundtable.hold
     Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
@@ -239,51 +239,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 v0 lore.figures.carian.rennala#queen
-    Rennala is the queen who keeps to the great library of the lake's academy.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
-    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
-    Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
-    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
-    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
-    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
-    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
-    shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
-    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
-    every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
-    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
-    wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
-    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
-    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 v0 lore.figures.carian.rennala#queen
+    Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -295,6 +259,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -309,8 +275,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic rumour s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic rumour s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -328,51 +328,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
-    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
-    Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
-    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
-    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
-    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
-    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
-    shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
-    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
-    every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
-    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
-    wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
-    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
-    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -384,6 +348,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -398,8 +364,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic rumour s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic rumour s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -417,51 +417,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
-    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
-    Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
-    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
-    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
-    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
-    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
-    shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
-    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
-    every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
-    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
-    wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
-    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
-    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -473,6 +437,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -487,8 +453,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic rumour s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic rumour s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -506,51 +506,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 v0 lore.figures.carian.rennala#queen
-    Rennala is the queen who keeps to the great library of the lake's academy.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
-    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
-    Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
-    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
-    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
-    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
-    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
-    shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
-    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
-    every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
-    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
-    wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
-    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
-    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 v0 lore.figures.carian.rennala#queen
+    Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -562,6 +526,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -576,8 +542,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic rumour s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic rumour s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -595,51 +595,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
-    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
-    Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
-    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
-    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
-    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
-    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
-    shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
-    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
-    every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
-    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
-    wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
-    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
-    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -651,6 +615,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -665,8 +631,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic rumour s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic rumour s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -684,51 +684,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
-    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
-    Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
-    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
-    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
-    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
-    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
-    shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
-    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
-    every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
-    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
-    wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
-    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
-    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -740,6 +704,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -754,8 +720,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic rumour s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic rumour s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -773,51 +773,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
-    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
-    Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
-    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
-    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
-    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
-    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
-    shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
-    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
-    every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
-    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
-    wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
-    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
-    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -829,6 +793,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -843,8 +809,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic rumour s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic rumour s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -859,42 +859,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
 
 == hyetta @ lake_no_rune
 = as @ fresh
-+ known topic fact s1 text lore.places.liurnia.manor
++ known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
++ known topic rumour s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
++ known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
     Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
     From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
     Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
++ known topic rumour s1 text lore.places.liurnia.highways
     A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
     The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
++ known topic rumour s1 text lore.places.liurnia.highways#west
     West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
     shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
     Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
     every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
     The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
     The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 
@@ -903,51 +903,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.liurnia.manor
-    Caria Manor stands on the heights in the north-west of Liurnia.
-+ known topic fact s1 text lore.places.liurnia.lift
-    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
-    brings both halves of its medallion.
-+ known topic fact s1 text lore.places.liurnia.shallows
-    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
-+ known topic fact s1 text lore.places.liurnia.shallows#gate_town
-    Academy Gate Town lies half under water at the foot of the academy's rock.
-+ known topic fact s1 text lore.places.liurnia.shallows#descent
-    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.shallows#lobsters
-    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
-+ known topic fact s1 text lore.places.liurnia.highways
-    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
-+ known topic fact s1 text lore.places.liurnia.highways#bellum
-    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
-+ known topic fact s1 text lore.places.liurnia.highways#west
-    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
-    shore.
-+ known topic fact s1 text lore.places.liurnia.highways#soldiers
-    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
-    every traveller for an enemy.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows
-    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
-    wronged another.
-+ known topic fact s1 text lore.places.liurnia.church_of_vows#wedding
-    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
-+ known topic fact s1 text lore.places.liurnia.albinauric_village
-    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
-+ known topic fact s1 text lore.places.liurnia.academy_ways
-    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
-+ known topic fact s1 text lore.places.liurnia.academy_ways#key
-    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 v1 lore.figures.carian.rennala#queen
+    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic rumour s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -959,6 +923,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
++ known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -973,8 +939,42 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s1 text lore.places.liurnia.manor
+    Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.lift
+    At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
+    brings both halves of its medallion.
++ known topic rumour s1 text lore.places.liurnia.shallows
+    Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
++ known topic rumour s1 text lore.places.liurnia.shallows#gate_town
+    Academy Gate Town lies half under water at the foot of the academy's rock.
++ known topic rumour s1 text lore.places.liurnia.shallows#descent
+    From the cliffs behind Stormveil Castle a path winds down to the south shore of Liurnia's lake.
++ known topic rumour s1 text lore.places.liurnia.shallows#lobsters
+    Great lobsters hunt in Liurnia's shallows, and can strike a traveller from far off with a jet of water.
++ known topic rumour s1 text lore.places.liurnia.highways
+    A highway follows the east shore of Liurnia's lake north from the cliffs behind Stormveil Castle.
++ known topic rumour s1 text lore.places.liurnia.highways#bellum
+    The Bellum Highway climbs from the north-east of Liurnia's lake to the Grand Lift of Dectus.
++ known topic rumour s1 text lore.places.liurnia.highways#west
+    West of Liurnia's lake the land rises to high ground, and the road to Caria Manor climbs from the lake's north-west
+    shore.
++ known topic rumour s1 text lore.places.liurnia.highways#soldiers
+    Soldiers in the academy's colours still hold the lake country's highway, its camps and its drowned towns, and take
+    every traveller for an enemy.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows
+    The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
+    wronged another.
++ known topic rumour s1 text lore.places.liurnia.church_of_vows#wedding
+    The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows.
++ known topic rumour s1 text lore.places.liurnia.albinauric_village
+    The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways
+    Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key
+    The academy's key is a piece of glintstone that answers to the seal on its gates.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
