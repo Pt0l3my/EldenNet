@@ -1,8 +1,8 @@
 # The library: peoples / giants (proposal 0006 §3; B8, the land's ways and works). Our own words, written from the
 # research note docs/authoring/lore/peoples/giants.md and never from the game's text. The trolls as the roads see them
 # are spoiler 0; whose side they took in the giants' war is spoiler 1 and waits until the journey is under way (one
-# Great Rune held). The road's own lines of them are places/stormhill's. Reviewed by Lore, as the owner delegated
-# (O194).
+# Great Rune held). The road's own lines of them are places/stormhill's. Each text has its `inside`, as it is told to
+# a troll (sheet I1). Reviewed by Lore, as the owner delegated (O194).
 schema = 1
 
 [[entry]]
@@ -15,13 +15,15 @@ see     = ["lore.places.stormhill.hill", "lore.peoples.soldiery.hosts"]
 src     = ["lore-note:peoples.giants.trolls"]
 content = "base"
 drafted = "assisted"
-review  = "B8-ways-and-works"
+review  = "I1-the-first-inside-texts"
 text    = "Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great carriages."
+inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your people in chains, yoked to their great carriages."
 
   [[entry.part]]
   id      = "wild"
   topics  = ["wild troll", "hill giant", "masterless giant"]
   text    = "Trolls that serve no one wander the hills and the high country, and are best seen from far off."
+  inside  = "Those of your people who serve no one wander the hills and the high country, and folk keep far from them."
 
   # Old history of the far north, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
@@ -30,3 +32,4 @@ text    = "Trolls are the lesser kin of the giants: vast and slow, kept in chain
   spoiler = 1
   topics  = ["giants' war", "war of the giants", "mountain giants"]
   text    = "The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served its hosts since."
+  inside  = "The giants of the mountains were destroyed in an old war. Your people took the Erdtree's side in it, and have served its hosts since."
