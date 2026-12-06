@@ -63,14 +63,14 @@ home = ["caelid"]
 news = "close"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
-ground = []                         # her home is not her ground: the land she cannot walk is heard (O203)
-heard  = ["caelid"]
+ground = []
+heard  = ["caelid"]                 # she cannot walk: the land beyond the church is hers only as told (O203)
 kinds  = ["folk"]
 
-[[belongs.tie]]                     # what she holds from where she lies: the rot country around her (P7, O203)
+[[belongs.tie]]                     # what she holds from where she lies: the rot country around her
 to = "lore.places.caelid.rot_country"
 
-[[belongs.tie]]                     # the town below the church
+[[belongs.tie]]                     # the church and the town below it
 to = "lore.places.caelid.sellia"
 
 [[belongs.tie]]                     # the rot, as one who has it
