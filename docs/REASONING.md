@@ -1108,6 +1108,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1083 | 2026-12-06 | F10 folded into F5's menu across the design; its pages come with GraceUI 0.4, not v0.6 | FACT | `#design` `#graceui` `#pages` |
 | 1084 | 2026-12-06 | B22 to B25's second readings: four kinds of point worth keeping as checks | METHOD | `#lore` `#review` `#spoilers` |
 | 1085 | 2026-12-06 | A lore file under the test fixtures shadows a shipped file of the same path | FACT | `#tests` `#fixtures` `#lore` |
+| 1086 | 2026-12-06 | GraceUI's requests S7.1.b to e audited: 7 held, 5 GraceUI's since G15 to G17, 2 stale, 8 folded | FACT | `#design` `#graceui` `#pages` `#roadmap` |
 
 ## Entries
 
@@ -15224,3 +15225,21 @@ WHY§883, WHY§885, S11.2.de
   `lore.places.snowfield.test_drift` sits.
 - Found when a persona's tie to a new entry in that path named no entry; the hidden field's entry went into
   `places/mountaintops.toml` instead. Drafted by the Lore session (its e87.2).
+
+### 1086. GraceUI's requests S7.1.b to e audited: 7 held, 5 GraceUI's since G15 to G17, 2 stale, 8 folded
+`2026-12-06` · FACT · `#design` `#graceui` `#pages` `#roadmap` · refs: S7.1.b to S7.1.e, DATA§3.1, ARCH§12.4
+- A read-only audit set 30 of GraceUI's requests (its eldennet-changes §3, §5 to §9) against EldenNet's design. Seven
+  were already held, mostly in PAGES; five had become GraceUI's own under G15, G17 and D84 (the menu's cost, the
+  server's criterion, the menu's fades and type sizes, the Deck's scale), and EldenNet's text now says whose they are.
+- Stale and fixed: the toasts' warning colour (GraceUI's ember, D25, in its notice tones) and the NPC types page's
+  order (each kind's own row first, as PAGES already had it).
+- Missing and folded: F11's dashboard address (DESIGN §14); the other overlays, GraceUI missing or half-copied and a
+  Setup axis in ARCH §12.4; GraceUI's folder in DESIGN §11.4; the release carrying GraceUI byte for byte (ARCH §2.5);
+  the bug report's versions (PAGES §4.6.8); and DATA §3.1's gaps 1, 2 and 8 (names at the title while Dormant, Away
+  from a last-seen point, Fell from the Tarnished's own audience and a `seen` bit). All are design only; their build
+  goes with S14.3.a.
+- Found on the way: ARCH §12.4 said "one hook library in the process", which another mod's hooking overlay in its own
+  row contradicts; it now says GraceUI's is the only one among GraceUI and its consumers (its invariant 16), and a
+  foreign one is logged and documented (D86). The matrix names no third-party overlay or vendor, only kinds.
+- Left: GraceUI's decisions that change EldenNet are still not recorded in DECISIONS.md, though its header promises
+  it (S7.1.d).

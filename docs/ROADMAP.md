@@ -405,7 +405,7 @@ O46 on 2026-11-16), and the research into the game's data that went ahead before
 
 Work beside the engine and the increments, and the owner's housekeeping.
 
-### S7.1 GraceUI's changes to EldenNet's design [next]
+### S7.1 GraceUI's changes to EldenNet's design [active]
 
 - refs: GraceUI:docs/eldennet-changes.md
 - S7.1.a The main menu on F5 through GraceUI, and the bridge (a UiPort in the core) [done]
@@ -418,19 +418,34 @@ Work beside the engine and the increments, and the owner's housekeeping.
     Folded on 2026-12-06 (WHY§1083): no section of DESIGN, ARCH, MEM or NPC names F10 as a key any more. NPC §10.6 is
     now the map from the old panel's sections to the menu's pages (PAGES §4.5, §4.6), and the toasts, the bug report,
     the probes, the editor, the choice panel and Forget name their pages.
-- b The local server's items left for EldenNet (eldennet-changes §3 items 2, 3, 4 and 6) [next]
-  - refs: G4, G9, G17, G30, GraceUI:DESIGN§7.2
+- b The local server's items left for EldenNet (eldennet-changes §3 items 2, 3, 4 and 6) [done]
+  - refs: G4, G9, G17, G30, GraceUI:DESIGN§7.2, WHY§1086
   - gives: C4's wording, the privacy scrub, F11's address commands and keys bound to their address. The server is
     GraceUI's since G17, our own small server since G30, and EldenNet's side of it (its space registered after its
     gate, its sensitive commands marked, the launcher's first screen) was folded with S7.8.c on 2026-11-15.
-- c Criteria, presentation and the compatibility matrix's rows [next]
-  - refs: ARCH§12.4
-- d GraceUI as its own mod in EldenNet's release, and the small fixes found on the way [next]
-  - refs: G2
-- e The roster list and the Playthrough projection [next]
-  - refs: G5, G8, DESIGN§7.8
+    Audited and folded on 2026-12-06 (WHY§1086): dormancy with live views paused, PV5's scrub and D61 were already in
+    PAGES; the cookie and request-line rules are GraceUI's since G17; F11's address with Copy address and Open in
+    browser is now in DESIGN §14, for when F11 takes input.
+- c Criteria, presentation and the compatibility matrix's rows [done]
+  - refs: ARCH§12.4, WHY§1086
+  - gives: folded on 2026-12-06 (WHY§1086). The menu's cost, the server's criterion, its fades, type sizes and the
+    Deck's scale are GraceUI's since G15, G17 and D84 (EldenNet's text now says whose); the toasts take GraceUI's
+    notice tones (NPC §10.1); ARCH §12.4 gains the other overlays, GraceUI missing or half-copied, a Setup axis and
+    the menu's keys in the input-leak runs, and no longer claims one hook library in the process.
+- d GraceUI as its own mod in EldenNet's release, and the small fixes found on the way [active]
+  - refs: G2, WHY§1086
+  - gives: folded on 2026-12-06 (WHY§1086): the GraceUI folder's row in DESIGN §11.4, the release carrying GraceUI's
+    release byte for byte and checking it (ARCH §2.5), the bug report's versions (PAGES §4.6.8) and the NPC types
+    page's order, each kind's own row first (DESIGN §7.6, NPC §4.7). Left: GraceUI's decisions that change EldenNet,
+    recorded in DECISIONS.md as its header promises.
+- e The roster list and the Playthrough projection [done]
+  - refs: G5, G8, DESIGN§7.8, WHY§1086
   - gives: the roster's first-meeting field came with O46's fold on 2026-11-16 (S6.2.b: `public.summary`, `public.role`
     and `subjects`), and its names at the title screen with DATA §3.1's gap 1; eldennet-changes §9 items 3 and 4 remain.
+    Folded on 2026-12-06 (WHY§1086): NpcName at the title while Dormant (DESIGN §4.4, ARCH §6.8, S2's case), the
+    index's `boss` key, and for the Playthrough page the last-seen point and `PersonaAway` (Away) and the Tarnished's
+    audience with a `seen` bit on stored events (Fell), closing DATA §3.1's gaps 1, 2 and 8 in the design. Built with
+    S14.3.a.
 
 ### S7.2 The profile editor pass [done]
 
@@ -3784,7 +3799,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 ### S14.3 GraceUI 0.5
 
 - S14.3.a History's World; Named NPCs for every persona and the roster's first bios; Playthrough's story lines and World now
-  - refs: G8, GraceUI:D67
+  - refs: G8, GraceUI:D67, WHY§1086
+  - gives: with it, what S7.1.e folded on 2026-12-06: the roster's names at the title screen, the Boss mark, and the
+    Playthrough page's Away and Fell from their records (MEM §2.2, §8.7; DESIGN §5.4, §6.5); until then Fallen shows
+    only for a met NPC perceived dead in the open journey.
 
 ### S14.4 v0.5's exit checks
 

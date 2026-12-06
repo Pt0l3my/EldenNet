@@ -1258,6 +1258,8 @@ bindings = [
 ]
 enabled = true
 test_only = true                               # never resolved in game; CI and scenarios only
+boss = false                                   # true: a named boss never shown calm before its fight; the roster
+                                               # tags it Boss and names it by its bar binding's name id (GraceUI D67)
 # A shipped lead looks like { param = 5xxxxxxxx, form = "default", expect_name_id = 0, verified = false }: inert until S1
 ```
 
@@ -1536,7 +1538,7 @@ bar = 0
 - **Slots.** `persona:<id>` (each persona, across forms), `character:<id>` (each shipped character, across all NPCs it binds), `mine:<id>` (each of the player's characters), `named:<param>` (any other named NPC once seen). Precedence: profile slot > `named:<param>` > type > live kind > base kind > shipped default.
 - **Defaults.** Character slots ship unset, so their type and kind defaults apply; a bound boss or invader keeps rules (a) and (b). The "inert" mark of §1.4's defaults table reads "no voice source in v1 unless a character profile binds the NPC".
 - **When the player writes a profile for a `named:<param>` NPC,** the editor copies that slot's allowances into the new `mine:` slot (one `settings.set` per key) and the `named:` row leaves the list.
-- **The page:** named slots first (personas, then character profiles, ours and the player's, then other seen named NPCs), each by runtime name; roster slots from the start (GraceUI G5, G8), the others once seen; a profile slot opens its profile in the editor. Boss rows still name no boss: a named boss appears only as its roster slot, by its first-meeting name.
+- **The page:** each kind in turn, its own row first (`[allow."<kind>"]`, the `named` kind's included, and `merchant`'s and `summon`'s), then its slots or types, then the locked `unknown` row (PAGES §4.6.4); for `named`, personas, then character profiles, ours and the player's, then other seen named NPCs, each by runtime name; roster slots from the start (GraceUI G5, G8), the others once seen; a profile slot opens its profile in the editor. Boss rows still name no boss: a named boss appears only as its roster slot, by its first-meeting name.
 
 ### 4.8 Profile lints
 
@@ -2915,7 +2917,7 @@ Positions are fractions of the back buffer (W × H). Sizes are pixels at 1080p a
 | **Bark label** | Label anchor (§10.3) | 2 × 32 chars | EB Garamond 24 px × distance step | `#E8E2D0` + shadow | None |
 | Edge chevron | Screen edge, 3% inset | 1 line | 20 px + "‹"/"›" | As labels | None |
 | **Bark feed** | Bottom-left: left 0.03 W, bottom 0.70 H (above the quick slots) | 0.30 W, 3 lines | EB Garamond 20 px | Name `#C8B27A`, text `#E8E2D0` | None |
-| **Toasts** (GraceUI notices) | Top-right: right 0.98 W, top 0.05 H, stacking down with an 8 px gap | 0.24 W, ≤ 3 lines | Noto Sans 18 px | 3 px accent: info `#C8B27A`, warning `#D2A24C`, error `#C98A80` | `#101010` α 0.85 |
+| **Toasts** (GraceUI notices) | Top-right: right 0.98 W, top 0.05 H, stacking down with an 8 px gap | 0.24 W, ≤ 3 lines | Noto Sans 18 px | 3 px accent in GraceUI's notice tones (GraceUI D25, D134): gold for information, ember `#DB9550` for a warning, always with an icon, rot for an error | GraceUI's notice ground |
 | Banner (L1) and pause badge (GraceUI notices) | Top-right, top 0.02 H | 1 line | Noto Sans 16 px | `#E8E2D0` α 0.8 | `#101010` α 0.6 |
 | Menu (F5; GraceUI's, G15) | GraceUI's layout | GraceUI's | GraceUI's faces | — | GraceUI's |
 | Debug (F11; a panel EldenNet builds on Dear ImGui's core, with no backend) | Right panel | 0.34 W × H | Noto Sans Mono 14 px | — | α 0.85 |
@@ -3018,7 +3020,7 @@ A change goes through EldenNet's one command path (GraceUI invariant 3), is writ
 
 ### 10.7 Scale and HDR
 
-- `ui_scale = (H / 1080) × ui.scale`, with `ui.scale` from 0.75 to 1.5, GraceUI's own setting since GraceUI D84, delivered with the host's display-changed event. *2026-11-20, O93:* GraceUI's default `ui.scale` is now 1.25 (its D177), and EldenNet's sizes stay as designed at that default: `ui_scale = (H / 1080) × ui.scale / 1.25`, 1.25 being GraceUI's default as the connect reports it. Font atlases are baked for the effective sizes at init and rebuilt only when the scale changes, when the menu closes (PAGES §4.5). The minimum body size is 16 px.
+- `ui_scale = (H / 1080) × ui.scale`, with `ui.scale` from 0.75 to 1.5, GraceUI's own setting since GraceUI D84, delivered with the host's display-changed event. *2026-11-20, O93:* GraceUI's default `ui.scale` is now 1.25 (its D177), and EldenNet's sizes stay as designed at that default: `ui_scale = (H / 1080) × ui.scale / 1.25`, 1.25 being GraceUI's default as the connect reports it. Font atlases are baked for the effective sizes at init and rebuilt only when the scale changes, when the menu closes (PAGES §4.5). The minimum body size is 16 px for prose and in-world surfaces (the developer view and GraceUI's menu, whose sizes are GraceUI's D23, excepted).
 - **HDR:** GraceUI's host detects it from the swapchain format and colour space when its overlay starts, and applies
   these rules to every panel (GraceUI §3.14). In HDR, colours are linearised and scaled by `paper_white_nits / 80`, with
   a default of 203 nits (the BT.2408 reference white) and an adjustable range of 80–400 (`ui.paper_white_nits`).

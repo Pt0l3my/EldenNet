@@ -420,6 +420,12 @@ The release job reads the release build's CMake cache and fails if any of `EN_PR
 symbols, `MH_*` and `ImGui_Impl*`; GraceUI's G15). GraceUI's release job checks its own pinned Dear ImGui and MinHook
 (DESIGN O25).
 
+Each release carries, in a staging folder, the `GraceUI` folder of the GraceUI release current at its date, byte for
+byte (GraceUI G2, D53, D83), which the launcher installs only where none or an older one is. The release job checks
+every file of it against that release's published `graceui.toml`, runs the handshake against it, and records its version
+in `graceui_pin.hpp` beside the floor, for System › Status's "the one this EldenNet came with" (PAGES §4.6.7); the
+release notes name it.
+
 ### 2.6 Build profile and target
 
 ```cmake
@@ -1553,7 +1559,7 @@ stateDiagram-v2
 ```
 
 - The level is recomputed by the core on every step from `ReadHealth`, provider health and settings.
-- **Dormant** is an orthogonal flag over L2–L4. It is set when the gate is false, while loading and at the title. While it is set, speech is dropped and the task reads only `session` and the lifecycle subset (DESIGN §4.4).
+- **Dormant** is an orthogonal flag over L2–L4. It is set when the gate is false, while loading and at the title. While it is set, speech is dropped and the task reads only `session` and the lifecycle subset (DESIGN §4.4); at the title, once phase A's `text` self-test has passed, it also resolves NpcName for the roster's name ids, reading no world object (DATA §3.1 gap 1).
 - **Not solo means dormant, in the task too** (decided 2026-11-16, WHY§167). The task cannot see the core's gate, so it
   also goes Dormant, reading only the session and the lifecycle, whenever its own reading says the session is not solo:
   a lobby other than None, a role other than Host, or not the player's own world. The core's gate stays the authority;
@@ -3131,12 +3137,13 @@ server and the cost caps wait for a later need (O140).
 | Build | 2.7.2.0 WW, 2.7.2.1 JP, an unknown build (simulated by removing the row) |
 | Platform | Windows 10, Windows 11, Proton (Steam Deck or desktop Linux) |
 | Load path | Launcher (early); player's me3 native (late); both (double load → mutex); delayed injector (very late) |
-| Other mods | Seamless Co-op (via the player's me3), Reforged, Convergence, a randomizer, the Steam overlay, another DInput-hooking overlay (S0-E) |
-| GraceUI (GraceUI G15, D83, D88) | Another GraceUI consumer loaded; GraceUI without EldenNet; two copies of GraceUI at two paths; GraceUI listed as a native in a loader; an older GraceUI over a newer one; an installed older major, inside and outside the carried release's support window; another mod's hooking overlay beside GraceUI's; another mod as a second world-state provider |
+| Other mods | Seamless Co-op (via the player's me3), Reforged, Convergence, a randomizer, the Steam overlay, another DInput-hooking overlay (S0-E); and, each with the menu open and closed and the dashboard on and off (GraceUI's eldennet-changes §6): a post-process injector with its own overlay, open and closed; a frame-rate on-screen display; a frame-generation or upscaler mod; a graphics driver's own frame generation; chat, game-bar and graphics-driver overlays |
+| GraceUI (GraceUI G15, D83, D88) | Another GraceUI consumer loaded; GraceUI without EldenNet; two copies of GraceUI at two paths; GraceUI listed as a native in a loader; an older GraceUI over a newer one; an installed older major, inside and outside the carried release's support window; GraceUI missing or half-copied; GraceUI for another ABI or protocol major; another mod's hooking overlay beside GraceUI's; another mod as a second world-state provider |
 | Display | SDR, HDR |
-| Expected | Known builds: L4 with all groups OK and no input leak. Unknown: L1 with zero task registrations and zero reads (C2). ERSC session: Dormant within one snapshot (C4). Double load: one active copy. GraceUI rows: one hook library in the process (GraceUI's); a second GraceUI idles; the launcher installs or explains; a failed connect is headless and logged |
+| Setup | Proton × the menu × IME × the Steam keyboard; the Deck in game mode (the menu only) and desktop mode (the dashboard too); HDR × the menu (GraceUI D26); a non-ASCII install folder and Windows user name; no firewall prompt for the loopback address, and one, once, when the home network is switched on (G9) |
+| Expected | Known builds: L4 with all groups OK and no input leak. Unknown: L1 with zero task registrations and zero reads (C2). ERSC session: Dormant within one snapshot (C4). Double load: one active copy. GraceUI rows: GraceUI's the only hook library of GraceUI and its consumers (its invariant 16), and another mod's own hooking overlay logged at install and documented as a pair that does not work (GraceUI D86); a second GraceUI idles; the launcher installs or explains; a failed connect is headless and logged. Other overlays: the menu draws and keeps input, and nothing reaches another overlay while the menu holds it; the menu is never dropped or blacked out on generated frames, or capture is released after 2 s without a render; Shift+Tab with the menu open releases capture cleanly (GraceUI D30's hand test); any other conflict is documented |
 
-Each increment runs the rows its own features touch, with that increment's expectations: from v0.1 the builds (the unknown one included), the load paths (double load included), ERSC through the player's me3, Reforged, Proton, the Steam overlay, another DInput-hooking overlay (the present hook, GraceUI's since its G15, S0-E), the GraceUI rows that need no input (one hook library, a second copy idling, a failed connect, the launcher's install), SDR and HDR; from v0.2 the input-leak axis, across every input holder; from v0.4 labels × HDR. The full matrix certifies v0.6.
+Each increment runs the rows its own features touch, with that increment's expectations: from v0.1 the builds (the unknown one included), the load paths (double load included), ERSC through the player's me3, Reforged, Proton, the Steam overlay, another DInput-hooking overlay (the present hook, GraceUI's since its G15, S0-E), the GraceUI rows that need no input (GraceUI's hooks alone, a second copy idling, a failed connect, the launcher's install), SDR and HDR; from v0.2 the input-leak axis, across every input holder, with the menu's F5, Esc and B, every exit path of GraceUI §5.1 and the other overlays above; from v0.4 labels × HDR. The full matrix certifies v0.6.
 
 ### 12.5 Patch drill
 
