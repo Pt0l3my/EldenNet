@@ -283,11 +283,12 @@ struct EventsForFold {  // MEM §9.2: every event of the journey, with every aud
 };
 // The pages' reads (S12.2; PAGES §4.6.4, §4.6.5): the DLL's own, from its own sequence numbers (kPageSeq up), never the
 // core's. Each answers PageRows of its kind: the journeys the file holds, a journey's conversations (newest first, at
-// most kPageConversations), one conversation's shown lines, a journey's memory cards, or the backups' count and times.
+// most kPageConversations), one conversation's shown lines, a journey's memory cards, the backups' count and times, or
+// the journey graph's moments (S14.3.b; PAGES §4.6.4: the newest kPageMoments, oldest first).
 struct PageQuery {
-  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups };
+  enum class What : std::uint8_t { Journeys, Conversations, Transcript, Memories, Backups, Graph };
   What what = What::Journeys;
-  std::uint16_t journey = 1;  // Conversations, Memories
+  std::uint16_t journey = 1;  // Conversations, Memories, Graph
   RowId conv = 0;             // Transcript
 };
 
@@ -466,8 +467,10 @@ struct PageRows {
   std::vector<MemoryCard> cards;               // by persona
   std::uint32_t backups = 0;
   std::vector<std::int64_t> backup_walls;  // newest first
+  std::vector<StoredEvent> moments;        // Graph: oldest first, without text or audience (events' moments_of)
 };
 inline constexpr std::size_t kPageConversations = 200;
+inline constexpr std::size_t kPageMoments = 3000;
 inline constexpr std::uint64_t kPageSeq = std::uint64_t{1} << 62;  // the pages' sequence numbers, above the core's
 
 }  // namespace db

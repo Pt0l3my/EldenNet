@@ -2,7 +2,7 @@
 // memory.hpp) from the store's page queries, sent to T9 from the pages' own sequence numbers (en-proto's kPageSeq up)
 // and answered in C8's results, and from the core (the open journey, who is perceived now, who is speaking); and the
 // space's requests: a forget goes to the core, which alone writes the store (CoreInput::Forget), and a transcript to
-// T9.
+// T9, as do the journey graph's moments (S14.3.b) once a view watches a journey's graph, read again with the rest.
 //
 // Read again when the file opens, after each forget the core sent, when a conversation ends, and every 5 s while the
 // file is open; only while it is open (never during the rollback choice). Chat and the memory job's words reach the
@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <variant>
 #include <vector>
@@ -35,6 +36,7 @@ struct MemoryLink {
   std::uint64_t refreshed = 0;                     // when the pages' data were last asked for (mono ms)
   bool talking = false;
   std::map<std::uint16_t, ov::JourneyFacts> journeys;  // being gathered
+  std::set<std::uint16_t> graphs;                      // the journeys whose graph a view has watched since it opened
   std::uint64_t read = 0;                          // answers taken, for the log
 };
 
@@ -69,6 +71,7 @@ void refresh(Shell& s, MemoryLink& m, std::uint64_t now) {
   m.refreshed = now;
   ask(s, m, db::PageQuery{db::PageQuery::What::Journeys});
   ask(s, m, db::PageQuery{db::PageQuery::What::Backups});
+  for (const std::uint16_t j : m.graphs) ask(s, m, db::PageQuery{db::PageQuery::What::Graph, j});
 }
 
 std::string name_of(const en::core::Core& core, const std::string& persona) {
@@ -151,6 +154,7 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         m.facts.revision = m.read + 1;
         m.journeys.clear();
         m.pending.clear();
+        m.graphs.clear();
       }
       m.open = false;
       m.talking = talking;
@@ -260,6 +264,20 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
         }
         break;
       }
+      case W::Graph: {
+        // Only a journey the file still holds: an answer for one forgotten since is dropped.
+        const auto it = m->journeys.find(q.journey);
+        if (it == m->journeys.end()) break;
+        it->second.moments.clear();
+        for (const en::proto::StoredEvent& e : rows->moments) {
+          if (auto mo = ov::moment_of(static_cast<std::uint64_t>(e.id), static_cast<std::uint64_t>(e.t_play_ms),
+                                      e.kind, e.subject, e.payload, e.seen)) {
+            it->second.moments.push_back(std::move(*mo));
+          }
+        }
+        it->second.moments_read = true;
+        break;
+      }
       case W::Backups:
         f.backups = rows->backups;
         f.backup_times.clear();
@@ -302,6 +320,12 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
           if (g_memory != nullptr && g_memory->open) {
             ask(s, *g_memory,
                 db::PageQuery{db::PageQuery::What::Transcript, r.journey, static_cast<en::proto::RowId>(r.conv)});
+          }
+          break;
+        case ov::MemoryRequest::Kind::Graph:
+          if (g_memory != nullptr && g_memory->open) {
+            g_memory->graphs.insert(r.journey);
+            ask(s, *g_memory, db::PageQuery{db::PageQuery::What::Graph, r.journey});
           }
           break;
       }

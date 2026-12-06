@@ -21,6 +21,14 @@
 //   `world_*`, `spoke_pt` or `verified:`, SP1), its keepsakes (each one witness's own, at most 8, the protected one
 //   marked), its memory work, and its Forget; and `memory.state`, the backups' count and times (no path) and whether a
 //   forget may go now. Private where they hold the memory job's words (PV4).
+// - **Characters › Journey** (`characters.journey`; S14.3.b, O210, PAGES §4.6.4): `journey.graph/<journey>`, the
+//   body GraceUI's graph component draws (protocol 1.28, D361): {nodes, links}. The nodes are the people met on the
+//   journey (SP4, SP5), each opening its `met` card, and the moments the store holds with them (MomentFacts): their
+//   talks with the Tarnished, the fights beside them, the deaths of theirs the Tarnished saw (SP7), and the great foes
+//   the Tarnished felled and saw fall. Each moment is linked to its people and threaded through the others in the
+//   order of play. Nothing is drawn for a person not met. Places, stories and the foes' names wait for the game's
+//   text and the authored story lines (S14.3.a). Nothing is published until the moments are read, and watching the
+//   topic asks the DLL for them. The newest moments are kept within GraceUI's 384 KiB.
 // - **Home's Nearby** (`nearby`): the met NPCs perceived now (SP7), by name as the game shows it, "speaking" while in a
 //   conversation, and the disposition word once a journal holds one; no distance, no number.
 // - **Commands** (the space's one command path): `memory.forget_npc` {key, confirm} and `memory.forget_journey`
@@ -51,6 +59,8 @@ inline constexpr std::string_view kMemoryStateTopic = "memory.state";
 inline constexpr std::string_view kNearbyTopic = "nearby";
 inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
+inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
+inline constexpr std::size_t kGraphBytes = 384 * 1024;  // GraceUI's limit for a graph's body as JSON (D361)
 
 struct KeepsakeFacts {
   std::string text;      // the memory job's words (PV4)
@@ -111,11 +121,33 @@ struct LocalTime {
 // "27 November 2026, 14:05": the day, the month's English name, the year, the 24-hour time; no zone (O148).
 [[nodiscard]] std::string time_words(const LocalTime& t);
 
+// A moment the journey graph draws (S14.3.b), from a stored event (en-store's moments_of): a talk with the Tarnished
+// (ConversationEnded), a fight beside them (FoughtBeside), a death of theirs the Tarnished saw (PersonaDied), or a
+// great foe felled that the Tarnished saw fall (BossFightEnded, won).
+struct MomentFacts {
+  enum class Kind : std::uint8_t { Talk, Beside, Fell, Felled };
+  Kind kind = Kind::Talk;
+  std::uint64_t id = 0;  // the event's, which names its node
+  std::uint64_t pt = 0;  // play time, ms
+  std::string persona;   // Talk, Beside, Fell: whose
+  std::uint32_t lines = 0;          // Talk: the lines shown, 0 when the event holds none
+  std::int64_t foe = 0;             // Beside: the foe's bar, by the game's name id; 0 for none
+  std::vector<std::int64_t> bars;   // Felled: its bars' name ids
+  bool by_player = false;           // Fell
+  bool operator==(const MomentFacts&) const = default;
+};
+// A stored event's moment, from its kind, subject, payload and `seen` alone (never its text); none for anything else,
+// and none for a death or a foe felled the Tarnished did not perceive (SP7).
+[[nodiscard]] std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::string_view kind,
+                                                   std::string_view subject, std::string_view payload, bool seen);
+
 struct JourneyFacts {
   std::uint16_t journey = 1;
   bool current = false;
   std::vector<MemberFacts> members;              // by name
   std::vector<ConversationFacts> conversations;  // newest first
+  std::vector<MomentFacts> moments;              // oldest first: the graph's, read while a view watches it
+  bool moments_read = false;
   bool operator==(const JourneyFacts&) const = default;
 };
 
@@ -133,9 +165,9 @@ struct MemoryFacts {
 
 // What a command or a watch asks the DLL for.
 struct MemoryRequest {
-  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript };
+  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph };
   Kind kind = Kind::Transcript;
-  std::uint16_t journey = 1;
+  std::uint16_t journey = 1;  // and Graph's journey
   std::string persona;    // ForgetNpc
   std::uint64_t conv = 0;  // Transcript
   bool operator==(const MemoryRequest&) const = default;
@@ -155,13 +187,15 @@ class MemoryPages {
   [[nodiscard]] static std::optional<std::pair<std::uint16_t, std::string>> member_key(std::string_view key);
   // One of the two forget commands: its error code and words, or "" with the request queued.
   std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts);
-  // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once.
+  // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once; and a watched
+  // `journey.graph/<journey>`, once while the file stays open (the DLL then reads it again at each refresh).
   void want(const std::set<std::string>& watched, const MemoryFacts* facts);
   [[nodiscard]] std::vector<MemoryRequest> take_requests();
 
  private:
   std::vector<MemoryRequest> requests_;
   std::set<std::uint64_t> asked_;
+  std::set<std::uint16_t> graphs_;
 };
 
 }  // namespace en::overlay

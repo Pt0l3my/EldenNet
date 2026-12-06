@@ -125,6 +125,10 @@ namespace events {
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> all_of(const Db& db, std::uint16_t journey);
 // A conversation's PlayerSaid and NpcSaid rows, oldest first, without their audiences: the transcript page's.
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> lines_of(const Db& db, proto::RowId conv);
+// The journey graph's moments (S14.3.b; PAGES §4.6.4), the newest `n`, oldest first, without their text or audiences:
+// every ConversationEnded and FoughtBeside, a BossFightEnded the Tarnished won and perceived, and a PersonaDied they
+// perceived (`seen`, SP7). What each draws is en-overlay's (memory.hpp's moment_of).
+[[nodiscard]] Result<std::vector<proto::StoredEvent>> moments_of(const Db& db, std::uint16_t journey, std::size_t n);
 // The events a cut removes, summarised (O144): turns, lines addressed to the Tarnished, witnessed events, stage
 // changes, with their newest items.
 [[nodiscard]] Result<void> summarise_cut(const Db& db, const CutPlan& plan, proto::db::RollbackSummary& out);

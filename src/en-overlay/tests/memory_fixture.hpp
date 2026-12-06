@@ -41,6 +41,14 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     first.members = {ferry, keeper};
     first.conversations = {ConversationFacts{7, "lantern_keeper", "Oswin the Lamplighter", 8800000, 8900000, "travel",
                                              6}};
+    // The journey graph's moments (S14.3.b): a fight beside the ferry's warden against a foe then felled, a talk with
+    // the lamplighter, and a seen death of someone never met, which no page draws (SP4, SP5).
+    MomentFacts beside{MomentFacts::Kind::Beside, 102, 4000000, "ferry_warden", 0, 7001, {}, false};
+    MomentFacts felled{MomentFacts::Kind::Felled, 103, 4100000, "", 0, 0, {7001, 7002}, false};
+    MomentFacts stranger{MomentFacts::Kind::Fell, 104, 5000000, "unmet_stranger", 0, 0, {}, false};
+    MomentFacts talk{MomentFacts::Kind::Talk, 105, 8900000, "lantern_keeper", 6, 0, {}, false};
+    first.moments = {beside, felled, stranger, talk};
+    first.moments_read = true;
     JourneyFacts second;
     second.journey = 2;
     second.current = true;

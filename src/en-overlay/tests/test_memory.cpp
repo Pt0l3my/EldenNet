@@ -203,3 +203,94 @@ TEST_CASE("memory pages: the member keys") {
   CHECK(MemoryPages::owns("journal/2.x"));
   CHECK_FALSE(MemoryPages::owns("journals/2"));
 }
+
+TEST_CASE("memory pages: a stored event's moment, from its kind, subject, payload and perception alone") {
+  const auto talk = moment_of(5, 61000, "ConversationEnded", "persona:kale", R"({"reason":"idle","committed":4})", false);
+  REQUIRE(talk);
+  CHECK(talk->kind == MomentFacts::Kind::Talk);
+  CHECK(talk->persona == "kale");
+  CHECK(talk->lines == 4);
+  CHECK(talk->pt == 61000);
+  const auto beside = moment_of(6, 0, "FoughtBeside", "persona:kale", R"({"boss":900})", false);
+  REQUIRE(beside);
+  CHECK(beside->foe == 900);
+  const auto fell = moment_of(7, 0, "PersonaDied", "persona:boc", R"({"by_player":true})", true);
+  REQUIRE(fell);
+  CHECK(fell->by_player);
+  CHECK_FALSE(moment_of(7, 0, "PersonaDied", "persona:boc", R"({"by_player":true})", false));  // unseen (SP7)
+  const auto felled = moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900,901],"outcome":"Victory"})", true);
+  REQUIRE(felled);
+  CHECK(felled->bars == std::vector<std::int64_t>{900, 901});
+  CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900],"outcome":"Victory"})", false));
+  CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900],"outcome":"Death"})", true));
+  CHECK_FALSE(moment_of(9, 0, "ConversationEnded", "player", "{}", false));  // no persona
+  CHECK_FALSE(moment_of(9, 0, "PersonaSeen", "persona:kale", "{}", true));  // not a kind the graph draws
+  const auto bad = moment_of(10, 0, "ConversationEnded", "persona:kale", "not json", false);
+  REQUIRE(bad);
+  CHECK(bad->lines == 0);
+}
+
+TEST_CASE("memory pages: the journey graph draws the people met and the moments with them, linked and threaded") {
+  const json g = MemoryPages::body("journey.graph/1", world());
+  REQUIRE(g.contains("nodes"));
+  std::vector<std::string> ids;
+  for (const json& n : g["nodes"]) ids.push_back(n["id"].get<std::string>());
+  // The people met, by name, then the moments in the order of play; the death of someone never met is not drawn.
+  CHECK(ids == std::vector<std::string>{"p/ferry_warden", "p/lantern_keeper", "e/102", "e/103", "e/105"});
+  CHECK(g["nodes"][0] == json{{"id", "p/ferry_warden"}, {"kind", "person"}, {"label", "Merrit of the Ferry"},
+                              {"t", 3000}, {"detail", "1.ferry_warden"}, {"tip", "Met once"}});
+  CHECK(g["nodes"][2] == json{{"id", "e/102"}, {"t", 4000}, {"kind", "beside"},
+                              {"label", "Fought beside Merrit of the Ferry"}});
+  CHECK(g["nodes"][3] == json{{"id", "e/103"}, {"t", 4100}, {"kind", "boss"}, {"label", "A great foe felled"}});
+  CHECK(g["nodes"][4] == json{{"id", "e/105"}, {"t", 8900}, {"kind", "talk"},
+                              {"label", "A talk with Oswin the Lamplighter"}, {"tip", "6 lines"}});
+  const json links = json::array({json{{"from", "e/102"}, {"to", "p/ferry_warden"}, {"kind", "with"}},
+                                  json{{"from", "e/102"}, {"to", "e/103"}, {"kind", "with"}},
+                                  json{{"from", "e/102"}, {"to", "e/103"}, {"kind", "thread"}},
+                                  json{{"from", "e/105"}, {"to", "p/lantern_keeper"}, {"kind", "with"}},
+                                  json{{"from", "e/103"}, {"to", "e/105"}, {"kind", "thread"}}});
+  CHECK(g["links"] == links);
+  CHECK(g.dump().find("unmet_stranger") == std::string::npos);
+  // The second journey's moments are not read yet: nothing is published, as with a journey not held.
+  CHECK(MemoryPages::body("journey.graph/2", world()) == json::object());
+  CHECK(MemoryPages::body("journey.graph/9", world()) == json::object());
+  CHECK(MemoryPages::body("journey.graph/1", nullptr) == json::object());
+  CHECK(MemoryPages::owns("journey.graph/1"));
+}
+
+TEST_CASE("memory pages: the journey graph keeps within GraceUI's limits, the newest moments kept") {
+  MemoryFacts f;
+  f.loaded = true;
+  JourneyFacts j;
+  j.journey = 1;
+  j.current = true;
+  j.moments_read = true;
+  MemberFacts m;
+  m.persona = "lantern_keeper";
+  m.name = std::string(80, 'n');  // a label is cut to 64 characters, an ellipsis last
+  m.met = 3;
+  j.members = {m};
+  for (std::uint64_t i = 1; i <= 6000; ++i) {
+    j.moments.push_back(MomentFacts{MomentFacts::Kind::Talk, i, i * 1000, "lantern_keeper", 12, 0, {}, false});
+  }
+  f.journeys = {j};
+  const json g = MemoryPages::body("journey.graph/1", &f);
+  CHECK(g.dump().size() <= kGraphBytes);
+  CHECK(g["nodes"].size() <= 4096);
+  CHECK(g["nodes"].size() > 1000);
+  CHECK(g["nodes"][0]["label"] == std::string(63, 'n') + "…");
+  CHECK(g["nodes"].back()["id"] == "e/6000");  // the newest kept
+  CHECK(g.dump().find("\"e/1\"") == std::string::npos);  // the oldest left out
+}
+
+TEST_CASE("memory pages: watching a journey's graph asks the DLL for its moments, once while the file is open") {
+  MemoryPages pages;
+  pages.want({"journey.graph/1", "journey.graph/9", "journey.graph/x"}, world());
+  CHECK(pages.take_requests() ==
+        std::vector<MemoryRequest>{MemoryRequest{MemoryRequest::Kind::Graph, 1, {}, 0}});  // a journey held alone
+  pages.want({"journey.graph/1"}, world());
+  CHECK(pages.take_requests().empty());
+  pages.want({}, nullptr);  // the file closed
+  pages.want({"journey.graph/1"}, world());
+  CHECK(pages.take_requests().size() == 1);
+}

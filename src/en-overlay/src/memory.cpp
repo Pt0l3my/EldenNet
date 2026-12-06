@@ -33,6 +33,102 @@ std::string key_of(std::uint16_t journey, const std::string& persona) {
 
 std::string times(std::uint32_t n) { return n == 1 ? "once" : std::to_string(n) + " times"; }
 
+// At most `most` characters, an ellipsis ending one that was longer.
+std::string cut(const std::string& s, std::size_t most) {
+  std::vector<std::size_t> starts;
+  for (std::size_t i = 0; i < s.size(); ++i) {
+    if ((static_cast<unsigned char>(s[i]) & 0xC0) != 0x80) starts.push_back(i);
+  }
+  if (starts.size() <= most || most == 0) return s;
+  return s.substr(0, starts[most - 1]) + "…";
+}
+
+// A persona's id as a graph's node id may hold it: 1 to 62 of a-z, 0-9 and '_'.
+bool graph_word(const std::string& s) {
+  if (s.empty() || s.size() > 62) return false;
+  return std::all_of(s.begin(), s.end(),
+                     [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
+}
+
+// The journey graph's body (S14.3.b; PAGES §4.6.4; GraceUI D361): the people met, then the moments with them in the
+// order of play, from `from` on. Each moment is linked to its person ("with") and to the moment before it (the
+// thread), and a fight beside someone to the great foe felled in it, by the foe's bar.
+json graph_from(const json& people, const std::vector<const MomentFacts*>& drawn,
+                const std::map<std::string, const MemberFacts*>& met, std::size_t from) {
+  json nodes = people;
+  json links = json::array();
+  std::string prev;
+  std::vector<std::pair<std::string, std::int64_t>> beside;  // fights beside not yet tied to a foe felled
+  for (std::size_t i = from; i < drawn.size(); ++i) {
+    const MomentFacts& m = *drawn[i];
+    const std::string id = "e/" + std::to_string(m.id);
+    const MemberFacts* who = m.kind == MomentFacts::Kind::Felled ? nullptr : met.at(m.persona);
+    const std::string name = who == nullptr ? std::string() : who->name.empty() ? "Someone you know" : who->name;
+    json n = {{"id", id}, {"t", m.pt / 1000}};
+    switch (m.kind) {
+      case MomentFacts::Kind::Talk:
+        n["kind"] = "talk";
+        n["label"] = cut("A talk with " + name, 64);
+        if (m.lines > 0) n["tip"] = m.lines == 1 ? std::string("1 line") : std::to_string(m.lines) + " lines";
+        break;
+      case MomentFacts::Kind::Beside:
+        n["kind"] = "beside";
+        n["label"] = cut("Fought beside " + name, 64);
+        if (m.foe != 0) beside.emplace_back(id, m.foe);
+        break;
+      case MomentFacts::Kind::Fell:
+        n["kind"] = "death";
+        n["label"] = cut(name + " fell", 64);
+        if (m.by_player) n["tip"] = "By your hand";
+        break;
+      case MomentFacts::Kind::Felled:
+        n["kind"] = "boss";
+        n["label"] = "A great foe felled";
+        std::erase_if(beside, [&](const std::pair<std::string, std::int64_t>& b) {
+          if (std::find(m.bars.begin(), m.bars.end(), b.second) == m.bars.end()) return false;
+          links.push_back(json{{"from", b.first}, {"to", id}, {"kind", "with"}});
+          return true;
+        });
+        break;
+    }
+    if (who != nullptr) links.push_back(json{{"from", id}, {"to", "p/" + m.persona}, {"kind", "with"}});
+    if (!prev.empty()) links.push_back(json{{"from", prev}, {"to", id}, {"kind", "thread"}});
+    prev = id;
+    nodes.push_back(std::move(n));
+  }
+  return json{{"nodes", std::move(nodes)}, {"links", std::move(links)}};
+}
+
+json journey_graph(const JourneyFacts& j) {
+  std::map<std::string, const MemberFacts*> met;
+  json people = json::array();
+  for (const MemberFacts& m : j.members) {
+    if (m.met == 0 || !graph_word(m.persona)) continue;  // only people met on this journey (SP4, SP5)
+    met.emplace(m.persona, &m);
+    people.push_back(json{{"id", "p/" + m.persona}, {"kind", "person"},
+                          {"label", cut(m.name.empty() ? "Someone you know" : m.name, 64)},
+                          {"t", m.first_met_pt.value_or(0) / 1000}, {"detail", key_of(j.journey, m.persona)},
+                          {"tip", "Met " + times(m.met)}});
+  }
+  if (met.empty()) return json::object();  // nobody met: nothing drawn (absence is silent)
+  std::vector<const MomentFacts*> drawn;
+  for (const MomentFacts& m : j.moments) {
+    if (m.kind == MomentFacts::Kind::Felled || met.count(m.persona) != 0) drawn.push_back(&m);
+  }
+  // Within GraceUI's limits (D361): 4,096 nodes and 384 KiB as JSON, the newest moments kept. Links stay well under
+  // their 16,384: at most three a moment.
+  constexpr std::size_t kNodes = 4096;
+  std::size_t from = drawn.size() + people.size() > kNodes ? drawn.size() + people.size() - kNodes : 0;
+  json body = graph_from(people, drawn, met, from);
+  for (std::size_t size = body.dump().size(); size > kGraphBytes && from < drawn.size();
+       size = body.dump().size()) {
+    const std::size_t each = std::max<std::size_t>(1, size / (drawn.size() - from + people.size()));
+    from = std::min(drawn.size(), from + (size - kGraphBytes) / each + 1);
+    body = graph_from(people, drawn, met, from);
+  }
+  return body;
+}
+
 
 // PAGES §4.6.4's status words, by precedence (SP7): perceived now, then a seen death, then a last-seen point reached
 // without them, then the last meeting.
@@ -136,10 +232,50 @@ std::optional<std::pair<std::uint16_t, std::string>> MemoryPages::member_key(std
   return std::pair<std::uint16_t, std::string>{static_cast<std::uint16_t>(*j), std::string(persona)};
 }
 
+std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::string_view kind,
+                                     std::string_view subject, std::string_view payload, bool seen) {
+  MomentFacts m;
+  m.id = id;
+  m.pt = pt;
+  const json p = json::parse(payload, nullptr, false);
+  const bool obj = p.is_object();
+  constexpr std::string_view kPersona = "persona:";
+  const bool persona = subject.size() > kPersona.size() && subject.substr(0, kPersona.size()) == kPersona;
+  if (persona) m.persona = std::string(subject.substr(kPersona.size()));
+  if (kind == "ConversationEnded" && persona) {
+    m.kind = MomentFacts::Kind::Talk;
+    if (obj && p.contains("committed") && p["committed"].is_number_unsigned()) {
+      m.lines = static_cast<std::uint32_t>(std::min<std::uint64_t>(p["committed"].get<std::uint64_t>(), 0xFFFFFFFFu));
+    }
+    return m;
+  }
+  if (kind == "FoughtBeside" && persona) {
+    m.kind = MomentFacts::Kind::Beside;
+    if (obj && p.contains("boss") && p["boss"].is_number_integer()) m.foe = p["boss"].get<std::int64_t>();
+    return m;
+  }
+  if (kind == "PersonaDied" && persona && seen) {  // a death the Tarnished perceived alone (SP7)
+    m.kind = MomentFacts::Kind::Fell;
+    m.by_player = obj && p.contains("by_player") && p["by_player"].is_boolean() && p["by_player"].get<bool>();
+    return m;
+  }
+  if (kind == "BossFightEnded" && seen && obj && p.contains("outcome") && p["outcome"] == "Victory") {
+    m.kind = MomentFacts::Kind::Felled;
+    m.persona.clear();
+    if (p.contains("bars") && p["bars"].is_array()) {
+      for (const json& b : p["bars"]) {
+        if (b.is_number_integer()) m.bars.push_back(b.get<std::int64_t>());
+      }
+    }
+    return m;
+  }
+  return std::nullopt;
+}
+
 bool MemoryPages::owns(std::string_view topic) noexcept {
   if (topic == kJourneysTopic || topic == kMemoryStateTopic || topic == kNearbyTopic) return true;
   for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kConversationsFamily, kConversationFamily,
-                                   kMemoriesFamily, kJournalFamily}) {
+                                   kMemoriesFamily, kJournalFamily, kJourneyGraphFamily}) {
     if (member_of(topic, f)) return true;
   }
   return false;
@@ -207,6 +343,12 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     return table(json::array({column("name", "Name"), column("status", "Status"), column("last_met", "Last met"),
                               column("met", "Times met")}),
                  std::move(rows));
+  }
+  if (const auto j = member_of(topic, kJourneyGraphFamily)) {
+    const auto n = digits(*j);
+    const JourneyFacts* jf = loaded && n && *n <= 0xFFFF ? f->journey(static_cast<std::uint16_t>(*n)) : nullptr;
+    if (jf == nullptr || !jf->moments_read) return json::object();  // not read yet: absence is silent
+    return journey_graph(*jf);
   }
   if (const auto key = member_of(topic, kMetFamily)) {
     const MemberFacts* m = loaded ? member(f, *key) : nullptr;
@@ -324,9 +466,18 @@ std::string MemoryPages::command(std::string_view name, const json& args, const 
 void MemoryPages::want(const std::set<std::string>& watched, const MemoryFacts* f) {
   if (f == nullptr || !f->loaded) {
     asked_.clear();
+    graphs_.clear();
     return;
   }
   for (const std::string& topic : watched) {
+    if (const auto g = member_of(topic, kJourneyGraphFamily)) {
+      const auto n = digits(*g);
+      if (n && *n != 0 && *n <= 0xFFFF && f->journey(static_cast<std::uint16_t>(*n)) != nullptr &&
+          graphs_.insert(static_cast<std::uint16_t>(*n)).second) {
+        requests_.push_back(MemoryRequest{MemoryRequest::Kind::Graph, static_cast<std::uint16_t>(*n), {}, 0});
+      }
+      continue;
+    }
     const auto id = member_of(topic, kConversationFamily);
     const auto n = id ? digits(*id) : std::nullopt;
     if (!n || f->transcripts.count(*n) != 0 || !asked_.insert(*n).second) continue;

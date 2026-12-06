@@ -2732,10 +2732,13 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
   memory_.want(watched_, facts.memory);
   for (const std::string& topic : watched_) {
     if (!MemoryPages::owns(topic)) continue;
+    if (const auto it = topics_.find(topic);  // the rate first: the journey graph's body is large to build
+        it != topics_.end() && !it->second.fresh && it->second.rev != 0 && now_ms - it->second.last_ms < 500) {
+      continue;
+    }
     json b = body(topic, facts);
     if (b.empty()) continue;
     Topic& t = topics_[topic];
-    if (!t.fresh && t.rev != 0 && now_ms - t.last_ms < 500) continue;
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;
     t.fresh = false;
