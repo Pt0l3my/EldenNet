@@ -944,6 +944,10 @@ void FG::ClockTask::run(const FrameInfo* frame) {
                 std::memcpy(digits, "12345678901234567", 17);
                 const char16_t wide_digits[] = u"98765432109876543";
                 std::memcpy(digits + 0x40, wide_digits, sizeof wide_digits);
+                // A path whose folder is named in a script the rule knows only from four units on (Arabic):
+                // three units, so that only the taking out of the whole run, from zero to zero, removes them.
+                const char16_t path[] = u"Games\\\u0627\u0644\u0633\\Saved";
+                std::memcpy(digits + 0x80, path, sizeof path);
                 std::memcpy(pane + 0x30, &digits, sizeof digits);
               }
               // The talk's own object: there only while the talk goes on, a new one for each talk.

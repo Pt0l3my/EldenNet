@@ -385,17 +385,63 @@ TEST_CASE(
   CHECK(field(one, 0x08) == 0);
   CHECK(field(one, 0x20) == q_and_more);
 
-  // What the taking out itself uncovers goes too: two units at an even byte and a third whose upper byte begins a
-  // run at an odd byte are no run at first; once the odd run is zeroed the three read as text, and a second round
-  // takes them.
+  // What stands against a run goes with it: two units at an even byte and a third whose upper byte begins a run
+  // at an odd byte are no run by themselves; the odd run is taken out whole, back to the zero before it, and they
+  // go with it (and whatever a taking out uncovers is taken by the next round).
   std::vector<std::byte> edge(0x40);
   put16(edge, 0x10, u"AB");
   edge[0x14] = std::byte{0x43};
   put16(edge, 0x15, u"DEF");
   const std::u16string nobody = u"Zed";
   const Tape::Scrubbed twice = Tape::scrub(edge, nobody, runs);
-  CHECK(twice.wide == 2);
+  CHECK(twice.wide >= 1);
   CHECK(std::all_of(edge.begin(), edge.end(), [](std::byte b) { return b == std::byte{0}; }));
+
+  // Fail closed on a script the rule does not know (Engine's K36): a run, once found, goes from the zero before it
+  // to the zero that ends it. A path whose folder is named in Georgian, which starts no run of its own, goes whole,
+  // as one run of its whole length.
+  std::vector<std::byte> path(0x200);
+  const std::u16string_view georgian = u"Games\\\u10D0\u10D1\u10D2\u10D3\u10D4\\Saved";
+  put16(path, 0x20, georgian);
+  // The same in plain bytes, the folder's name in bytes that do not print.
+  const std::string_view plain = "Games\\\xE1\x83\x90\xE1\x83\x91\\Saved";
+  std::memcpy(path.data() + 0x80, plain.data(), plain.size());
+  // A number that stands against a text with no zero between goes with it, and counts in its length.
+  const std::uint16_t against = 0x1234;
+  std::memcpy(path.data() + 0xDE, &against, 2);
+  put16(path, 0xE0, u"Open the gate");
+  // The scripts that start a run of their own from four units on: Thai, Arabic, Hebrew, Devanagari. (Thai's bytes
+  // also read as letters of the Latin ranges at the odd byte before them, and go by that rule first.) Three units
+  // alone are kept, as two of a Latin script are.
+  put16(path, 0x120, u"\u0E01\u0E02\u0E04\u0E07");
+  put16(path, 0x140, u"\u0627\u0644\u0633\u0644\u0627\u0645");
+  put16(path, 0x160, u"\u05E9\u05DC\u05D5\u05DD");
+  put16(path, 0x180, u"\u0928\u092E\u0938\u094D\u0924\u0947");
+  put16(path, 0x1A0, u"\u0627\u0644\u0633");
+  const std::uint32_t number_kept = 0xCAFE0001u;
+  std::memcpy(path.data() + 0x1C0, &number_kept, 4);
+  const Tape::Scrubbed whole = Tape::scrub(path, nobody, runs);
+  CHECK(std::all_of(path.begin(), path.begin() + 0x1A0, [](std::byte b) { return b == std::byte{0}; }));
+  CHECK(holds16(path, u"\u0627\u0644\u0633"));
+  CHECK(field(path, 0x1C0) == number_kept);
+  CHECK(whole.wide == 6);
+  CHECK(whole.narrow == 1);
+  REQUIRE(run(0x20) != nullptr);
+  CHECK(run(0x20)->length == georgian.size());
+  CHECK(run(0x20)->kind == 1);
+  REQUIRE(run(0x80) != nullptr);
+  CHECK(run(0x80)->length == plain.size());
+  CHECK(run(0x80)->kind == 0);
+  REQUIRE(run(0xDE) != nullptr);
+  CHECK(run(0xDE)->length == 14);
+  CHECK(run(0xE0) == nullptr);
+  REQUIRE(run(0x11F) != nullptr);
+  CHECK(run(0x11F)->kind == 1);
+  for (const std::uint16_t at : {0x140, 0x160, 0x180}) {
+    REQUIRE(run(at) != nullptr);
+    CHECK(run(at)->kind == 2);
+  }
+  CHECK(run(0x1A0) == nullptr);
 }
 
 TEST_CASE(

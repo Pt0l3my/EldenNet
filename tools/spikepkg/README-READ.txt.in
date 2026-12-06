@@ -66,14 +66,18 @@ the tape's first look (no time of day); which objects each look read; and how lo
 
 SO THE TAPE HOLDS NUMBERS OF THE GAME AS IT RAN, AND NUMBERS OF YOUR CHARACTER AMONG THEM: whatever stands in
 those objects, such as health, level, attributes, runes, WHERE YOU STAND, what you carry, and the game's own
-settings and counters as it keeps them. That is what "values too" comes to at this breadth, and it is more than
-the report has ever held, so I say it plainly here. If you would rather not, do not run this round, and tell me.
+settings and counters as it keeps them, THE SIZE OF ITS PICTURE ON YOUR SCREEN AND ITS GRAPHICS OPTIONS among
+them. That is what "values too" comes to at this breadth, and it is more than the report has ever held, so I say
+it plainly here. If you would rather not, do not run this round, and tell me.
 
 WHAT THE TAPE NEVER HOLDS. Before anything is compared or written, each copy is cleaned in memory:
   - TEXT, of every kind: three characters or more as the game stores them with a letter among them, six plain
-    bytes or more with three letters, four characters or more of the far-eastern scripts, at even and at odd
-    places. Each such run is set to zeros. So no line an NPC speaks, no name of the game's, no path, no device's
-    or user's name is on the tape. Of a text the tape keeps only WHERE it lay and HOW LONG it was.
+    bytes or more with three letters, four characters or more of the far-eastern scripts or of Arabic, Hebrew,
+    Thai or Devanagari, at even and at odd places. A run, once found, is taken out WHOLE: from the zero before
+    it to the zero that ends it, whatever stands between, so that a part in a script the rule does not know (a
+    folder's name in a path, say) goes with the part it knows. So no line an NPC speaks, no name of the game's,
+    no path, no device's or user's name is on the tape. Of a text the tape keeps only WHERE it lay and HOW LONG
+    it was.
   - YOUR CHARACTER'S NAME: zeroed wherever it stands, in either form, and no place or length of it is kept. No
     look is taken before EldenNet's reader has read the name in memory (to know what to take out), so if the
     name cannot be read, there is no tape at all.
@@ -574,9 +578,12 @@ What it does
     stores it, at even and then at odd bytes (three characters or more of the Latin, Greek and Cyrillic scripts,
     digits, common punctuation, spaces and line breaks, with a letter among them; or eight digits on end); text
     in plain bytes (six printable bytes or more with three letters; or eight digits on end); and text of the
-    far-eastern scripts as the game stores it (four characters or more, at even and at odd bytes). Each run is
-    set to zeros, and noted by its place, its length and which of the three kinds it was (256 runs an object at
-    most; the rest are zeroed and counted).
+    far-eastern scripts and of Hebrew, Arabic, Devanagari and Thai as the game stores it (four characters or
+    more, at even and at odd bytes). A run, once found, is taken whole: from the character after the zero
+    character before it to the zero character that ends it (in plain bytes, by single zero bytes), whatever
+    stands between, so that the rule fails closed on a script it does not know; a number that stands against a
+    text with no zero between goes with it. That whole stretch is set to zeros, and noted by its place, its
+    length and which of the three kinds it was (256 runs an object at most; the rest are zeroed and counted).
     Then the tape, in a file of its own: its head (the tape's mark and version; the game's image base and size;
     for each root EldenNet's own number for it, its place in the game's image and the sizes above), and records:
     a look (thousandths of a second since the tape's first look, or since your first confirmation where that
