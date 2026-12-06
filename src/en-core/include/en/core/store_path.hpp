@@ -137,6 +137,8 @@ class StorePath {
   [[nodiscard]] bool waiting_open() const noexcept { return waiting_open_; }
   [[nodiscard]] const std::optional<proto::db::RollbackSummary>& choice() const noexcept { return choice_; }
   [[nodiscard]] const std::map<std::string, proto::PersonaFacts>& facts() const noexcept { return facts_; }
+  // Moves whenever facts() may have changed (a fold, a refold, a forget, a close, a new journey).
+  [[nodiscard]] std::uint64_t facts_rev() const noexcept { return facts_rev_; }
   [[nodiscard]] std::uint16_t journey() const noexcept { return journey_; }
   [[nodiscard]] std::size_t held() const noexcept { return held_.size(); }
   [[nodiscard]] std::uint64_t dropped() const noexcept { return dropped_; }
@@ -203,6 +205,7 @@ class StorePath {
   std::uint16_t journey_ = 1;
   std::optional<proto::db::RollbackSummary> choice_;
   std::map<std::string, proto::PersonaFacts> facts_;  // the journey's, by profile id
+  std::uint64_t facts_rev_ = 0;
   std::optional<proto::FirstFrame> first_frame_;      // the journey's, as kept (or as this session wrote it)
   std::map<std::string, proto::Pt, std::less<>> forgotten_;  // the journey's latest Forget per persona ("": all)
   struct NotedFrame {

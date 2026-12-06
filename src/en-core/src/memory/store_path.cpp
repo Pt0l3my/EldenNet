@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <charconv>
+#include <cmath>
 #include <nlohmann/json.hpp>
 
 #include "en/augur/audience.hpp"
@@ -97,6 +98,18 @@ void bars_json(const proto::FixedVector<augur::BossRef, 3>& bars, json& j) {
   j["bars"] = a;
 }
 
+// Where the persona the event names stood (augur's spot), for its last-seen point (MEM §2.2): `at`, three numbers to
+// the centimetre in the block's own frame, and `at_block`, the block's packed id. Nothing when it was not present.
+void spot_json(const augur::Event& ev, json& j) {
+  if (!ev.spot) return;
+  json at = json::array();
+  for (const float v : ev.spot->pos) {
+    at.push_back(std::isfinite(v) ? std::round(static_cast<double>(v) * 100.0) / 100.0 : 0.0);
+  }
+  j["at"] = std::move(at);
+  j["at_block"] = ev.spot->block.packed;
+}
+
 // The stored payload of each P kind (MEM §1.1): ids and numbers, never a handle of the session.
 json payload_of(const augur::Event& ev, const Directory& cast, const KnowledgeView* known) {
   json j = json::object();
@@ -127,7 +140,9 @@ json payload_of(const augur::Event& ev, const Directory& cast, const KnowledgeVi
           [&](const augur::NativeTalkEnded& e) {
             j["held_ms"] = e.held_ms;
             if (e.persona) j["stage"] = stage_now(cast, known, e.persona->index);
+            if (e.persona) spot_json(ev, j);
           },
+          [&](const augur::PersonaSeen&) { spot_json(ev, j); },
           [&](const augur::StageChanged& e) {
             j["from"] = stage_id(cast, e.persona.index, e.from);
             j["to"] = stage_id(cast, e.persona.index, e.to);
@@ -235,6 +250,7 @@ void StorePath::close() {
   key_.reset();
   choice_.reset();
   facts_.clear();
+  ++facts_rev_;
   first_frame_.reset();
   forgotten_.clear();
   noted_frame_.reset();
@@ -272,6 +288,7 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
   latest = std::max(latest, at_pt);
   const auto gone = [&](const std::string& p) { return persona.empty() || p == persona; };
   std::erase_if(facts_, [&](const auto& kv) { return gone(kv.first); });
+  ++facts_rev_;
   std::erase_if(bundles_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(jobs_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(news_, [&](const auto& kv) { return gone(kv.first); });
@@ -403,6 +420,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
   if (r.seq == fold_seq_) {
     fold_seq_ = 0;
     facts_.clear();
+    ++facts_rev_;
     if (const auto* f = std::get_if<db::FoldEvents>(&r.result)) {
       for (proto::PersonaFacts& p : fold_all(f->events)) facts_[p.persona] = std::move(p);
     }
@@ -508,6 +526,7 @@ void StorePath::save_job(const proto::MemoryJob& job) {
 void StorePath::commit_journal(db::CommitJournal c) {
   if (mode_ != Mode::Open) return;
   const std::string persona = c.version.persona;
+  if (!c.facts.empty()) ++facts_rev_;
   for (const proto::FactRow& f : c.facts) {  // the verified facts, in RAM too
     proto::PersonaFacts& pf = facts_[persona];
     pf.persona = persona;
@@ -672,6 +691,7 @@ void StorePath::emit(Op& op) {
   if (next_journey) {
     journey_ = ev.journey;
     facts_.clear();
+    ++facts_rev_;
     bundles_.clear();
     first_frame_.reset();  // speaking up's inputs are the journey's own
     forgotten_.clear();
@@ -680,18 +700,32 @@ void StorePath::emit(Op& op) {
     reached_journey_ = journey_;
   }
   db::Append a;
+  // Each persona's facts the event moved, as rows; a key the fold cleared goes as a row with no value, which the store
+  // deletes (away_pt, MEM §2.2).
+  const auto put = [&](const proto::PersonaFacts& f, const std::vector<std::string>& keys) {
+    if (keys.empty()) return;
+    ++facts_rev_;
+    proto::PersonaFacts delta;
+    delta.persona = f.persona;
+    for (const std::string& k : keys) {
+      if (const proto::FactRow* row = find_fact(f, k)) {
+        delta.facts.push_back(*row);
+      } else {
+        delta.facts.push_back(proto::FactRow{k, std::string(), ev.id, ev.t_play_ms});
+      }
+    }
+    a.facts.push_back(std::move(delta));
+  };
   for (const auto& [persona, how] : augur::perceivers(ev, augur::VisCtx{ev.journey})) {
     if (ev.journey != journey_) continue;
     proto::PersonaFacts& f = facts_[persona];
     f.persona = persona;
-    const std::vector<std::string> keys = fold_fact(f, ev, how);
-    if (keys.empty()) continue;
-    proto::PersonaFacts delta;
-    delta.persona = persona;
-    for (const std::string& k : keys) {
-      if (const proto::FactRow* row = find_fact(f, k)) delta.facts.push_back(*row);
-    }
-    a.facts.push_back(std::move(delta));
+    put(f, fold_fact(f, ev, how));
+  }
+  if (const auto named = named_persona(ev); named && ev.journey == journey_) {
+    proto::PersonaFacts& f = facts_[*named];
+    f.persona = *named;
+    put(f, fold_named(f, ev));
   }
   a.event = std::move(ev);
   send(std::move(a), op.speech);
@@ -713,6 +747,7 @@ proto::StoredEvent StorePath::stored(const augur::Event& ev, const Directory& ca
   s.region = std::string(ev.place.region.view());
   if (ev.place.block.packed != 0) s.block = ev.place.block.packed;
   s.payload = payload_of(ev, cast, known).dump();
+  s.seen = ev.seen;  // the Tarnished's audience (DESIGN §5.4), frozen with the personas'
   augur::freeze_into(s, ev, [&](augur::PersonaId id) -> std::optional<std::string> {
     if (id.index >= cast.size()) return std::nullopt;
     return cast.persona(id.index).id;
@@ -806,6 +841,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
     p["known"] = c.known ? json::parse(*c.known, nullptr, false) : json(nullptr);
     if (p["known"].is_discarded()) p["known"] = nullptr;
     p["stage"] = idx ? stage_now(cast, known, static_cast<std::uint32_t>(*idx)) : std::string();
+    spot_json(*ev, p);
     op.event.payload = p.dump();
   }
   const proto::Pt at = op.event.t_play_ms;
