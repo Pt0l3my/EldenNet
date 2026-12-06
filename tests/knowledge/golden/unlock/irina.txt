@@ -313,6 +313,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -358,6 +361,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -403,6 +409,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -446,6 +455,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -487,6 +499,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -534,6 +549,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -577,6 +595,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -624,6 +645,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
@@ -668,6 +692,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner

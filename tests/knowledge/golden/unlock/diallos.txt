@@ -316,6 +316,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -368,6 +370,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -392,6 +397,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -444,6 +451,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -468,6 +478,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -515,6 +527,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -535,6 +550,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -579,6 +596,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -599,6 +619,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -653,6 +675,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -677,6 +702,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -721,6 +748,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -745,6 +775,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -799,6 +831,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
     There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -823,6 +858,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
 
@@ -888,5 +925,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.

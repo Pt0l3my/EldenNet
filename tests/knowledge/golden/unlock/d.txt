@@ -361,6 +361,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -450,6 +453,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -524,6 +529,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -567,6 +575,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -635,6 +646,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -642,6 +656,17 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -649,6 +674,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
 == d @ after_morgott
 = as @ fresh
@@ -716,6 +743,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -759,6 +789,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -827,6 +860,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -834,6 +870,17 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -841,6 +888,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
 == d @ after_radahn
 = as @ fresh
@@ -900,6 +949,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -943,6 +995,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1000,6 +1055,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -1007,6 +1065,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1014,6 +1077,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
 == d @ after_rykard
 = as @ fresh
@@ -1069,6 +1134,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1109,6 +1177,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1165,6 +1236,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -1172,6 +1246,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1179,6 +1258,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
 == d @ ashen
 = as @ fresh
@@ -1250,6 +1331,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1293,6 +1377,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1361,6 +1448,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -1368,6 +1458,19 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s3 text lore.powers.dragons.ancient#lord
+    It is said that before the Erdtree stood the Elden Lord was a dragon, the lord of the ancient dragons.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1375,6 +1478,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
 == d @ capital_reached
 = as @ fresh
@@ -1433,6 +1538,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Long ago Marika took Death out of the Elden Ring and had it kept under guard.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1473,6 +1581,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1532,6 +1643,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -1539,6 +1653,17 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1546,6 +1671,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
 == d @ erdtree_burned
 = as @ fresh
@@ -1617,6 +1744,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1660,6 +1790,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1728,6 +1861,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
++ known topic rumour s2 text lore.powers.blood.mother
+    The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
+    who wound her.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
@@ -1735,6 +1871,17 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
++ known topic rumour s2 text lore.powers.dragons.ancient#war
+    Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken
+    before.
++ known topic rumour s2 text lore.powers.dragons.ancient#cult
+    After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
+    shape taught them as a priestess.
++ known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
+    The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as
+    servant.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.
@@ -1742,6 +1889,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
++ known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
+    It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 
 == d @ lake_no_rune
 = as @ fresh
@@ -1797,6 +1946,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic fact s1 text lore.powers.golden_order.order#school
+    A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
+    single source, and that nothing is without its cause.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1888,6 +2040,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.ancient
+    The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
     In a few places the folk have gone mad, with a yellow flame burning in their eyes, and their gaze passes the madness
     on.

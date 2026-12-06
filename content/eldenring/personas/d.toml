@@ -68,6 +68,9 @@ news = "plain"                      # O30: code only, never rendered
 been   = ["roundtable"]
 kinds  = ["folk", "hunter", "death_wise", "faithful", "learned", "tarnished", "guided"]
 
+[[belongs.tie]]                     # the strict school's two principles: the Order he hunts for, a plain tie (B21)
+to = "lore.powers.golden_order.order#school"
+
 [[stages]]
 id = "by_the_village"
 when = "true"

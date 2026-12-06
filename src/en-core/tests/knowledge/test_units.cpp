@@ -230,6 +230,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b19 = e.id == "lore.figures.golden_lineage.malenia";
     // B20, the Night and what came of it: one new entry, and parts on older ones.
     const bool b20 = e.id == "lore.powers.death.sealed";
+    // B21, the outer powers and their followers: two new entries, and parts on older ones.
+    const bool b21 = e.id == "lore.powers.blood.mother" || e.id == "lore.powers.dragons.ancient";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
     const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
@@ -240,7 +242,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.figures.golden_lineage.godwyn" || e.id == "lore.figures.golden_lineage.malenia" ||
                       e.id == "lore.places.gelmir.mountain" || e.id == "lore.peoples.omens.horned" ||
                       e.id == "lore.powers.death.deathroot" || e.id == "lore.powers.death.sealed" ||
-                      e.id == "lore.things.wayside.walking_tombs";
+                      e.id == "lore.things.wayside.walking_tombs" || e.id == "lore.peoples.invaders.bloody_fingers" ||
+                      e.id == "lore.powers.blood.mother" || e.id == "lore.powers.rot.scarlet_rot" ||
+                      e.id == "lore.powers.dragons.ancient";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
@@ -250,6 +254,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
                     e.id == "lore.peoples.giants.trolls";
     const char* sheet = i1    ? "I1-the-first-inside-texts"
+                        : b21 ? "B21-the-outer-powers"
                         : b20 ? "B20-the-night-and-after"
                         : b19 ? "B19-the-queens-children"
                         : b18 ? "B18-the-middle-of-the-journey"
@@ -273,7 +278,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(e.review == sheet, e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     // An entry is level 1 at most, but for the ones named here, which have nothing to say below level 2.
-    const bool deep_entry = e.id == "lore.powers.death.sealed";
+    const bool deep_entry = e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother";
     CHECK_MESSAGE(e.spoiler <= (deep_entry ? 2 : 1), e.id);
     for (const KnPart& p : e.parts) {
       CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
@@ -320,9 +325,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.roundtable.hold", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.volcano_manor.house",
-                   "lore.places.weeping_peninsula.headland", "lore.powers.crucible.knights",
+                   "lore.places.weeping_peninsula.headland", "lore.powers.blood.mother",
+                   "lore.powers.crucible.knights",
                    "lore.powers.death.deathroot", "lore.powers.death.sealed",
-                   "lore.powers.dragons.communion",
+                   "lore.powers.dragons.communion", "lore.powers.dragons.ancient",
                    "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.frenzy.yellow_madness",
                    "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
