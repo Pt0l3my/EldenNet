@@ -1510,6 +1510,11 @@ blueprint turned out to have no UI.
 
 **Follows from.** GraceUI's G13, G19 and G20; O84; WHY§95.
 
+*Later (2026-12-06):* still from page data, but drawn by GraceUI's real browser view, not a small renderer of
+EldenNet's: GraceUI builds a showcase mode of its view (Grace's GR5) that reads EldenNet's page data and invented sample
+data into one private page, with G13's checks. What (a) gave up, a renderer to replace later, is no longer given up.
+The page data and samples stay EldenNet's (G20); only the drawing moved (WHY§1087).
+
 ## O88
 
 **Cloud by default, and a provider for every use** · *2026-11-16 · Decided by the owner*

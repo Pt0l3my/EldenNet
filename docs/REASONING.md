@@ -1109,6 +1109,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1084 | 2026-12-06 | B22 to B25's second readings: four kinds of point worth keeping as checks | METHOD | `#lore` `#review` `#spoilers` |
 | 1085 | 2026-12-06 | A lore file under the test fixtures shadows a shipped file of the same path | FACT | `#tests` `#fixtures` `#lore` |
 | 1086 | 2026-12-06 | GraceUI's requests S7.1.b to e audited: 7 held, 5 GraceUI's since G15 to G17, 2 stale, 8 folded | FACT | `#design` `#graceui` `#pages` `#roadmap` |
+| 1087 | 2026-12-06 | The interactive showcase is drawn by GraceUI's real view, not a small renderer of EldenNet's | DECIDED | `#showcase` `#graceui` `#pages` |
 
 ## Entries
 
@@ -15243,3 +15244,19 @@ WHY§883, WHY§885, S11.2.de
   foreign one is logged and documented (D86). The matrix names no third-party overlay or vendor, only kinds.
 - Left: GraceUI's decisions that change EldenNet are still not recorded in DECISIONS.md, though its header promises
   it (S7.1.d).
+
+### 1087. The interactive showcase is drawn by GraceUI's real view, not a small renderer of EldenNet's
+
+*2026-12-06 · DECIDED · `#showcase` `#graceui` `#pages` · refs O87, G13, G20, S7.7, docs/showcase/showcase.md*
+
+- O87 (a) built the showcase from page data with "a small renderer of the shared components" and named its cost: a
+  renderer the real browser view replaces later. By now the real view exists (Preact and Vite in GraceUI's `web/`), it
+  already draws EldenNet's pages in the en_pages_browser test from `space.toml` and an invented world fixture, and its
+  dev build swaps the game for fixtures.
+- So the small renderer would be thrown away before it shipped. Grace (GR5) builds a showcase mode of the real view in
+  GraceUI instead: one command takes a space's page folder and sample data and writes one self-contained page, with a
+  check for two widths, the console, CSP, off-origin requests, contrast and accessibility, and a bundle scan.
+- Not a new owner question: O87's decision, from page data with invented samples, tested headless and published
+  privately, stands; only the drawing moves, which removes what (a) gave up. O87 carries a dated note.
+- EldenNet still owns the page data and the samples (G20); the build reads them from `src/en-overlay/pages` and
+  `tests/pages/world`. GraceUI carries nothing of EldenNet's (G19, G20).

@@ -560,19 +560,27 @@ The owner asked on 2026-11-08 for a showcase of the menu to click through in the
 showcase; the Skyrizz session advised on how its own is built. The owner chose to wait for Min's blueprint,
 and decided the same day that it is part of EldenNet, not GraceUI (G13's later change).
 Min's engine arrived on 2026-11-15, with no UI, and EldenNet builds its own (O84), so the question was asked again
-(c): built from page data (O87).
+(c): built from page data (O87). On 2026-12-06 the drawing moved to GraceUI's real browser view, in a showcase build
+of GraceUI's (d), so no small renderer is written in EldenNet (O87's note, WHY§1087).
 
 - S7.7.a The owner decides how it is built (G13) [done]
   - refs: G13, GraceUI:DESIGN§2.5
   - gives: decided 2026-11-08: wait for the blueprint; how to build it is asked again once it has arrived.
-- b Build it in EldenNet from page data, test it in a headless browser and publish it privately, linked from the static showcase [next]
-  - needs: a, c
-  - refs: G13, O87, docs/showcase/showcase.md
+- b Build it from EldenNet's page data on GraceUI's showcase build, test it in a headless browser and publish it privately, linked from the static showcase [next]
+  - needs: a, c, d
+  - refs: G13, O87, WHY§1087, docs/showcase/showcase.md
+  - gives: the page built from `src/en-overlay/pages` and the invented `tests/pages/world` at increment 0.3, its
+    check passed, swept, published privately and linked.
 - c How it is built, asked again in EldenNet now that Min's engine has arrived, and the owner's answer (G13) [done]
   - needs: a
   - refs: G13, O84, O87, WHY§95
   - gives: decided 2026-11-16 (O87, as recommended): from page data, with invented sample data and a small renderer,
     tested in a headless browser and published privately.
+- d GraceUI's showcase build: its real view writes one self-contained page from a space's page folder and sample data, with a check [active]
+  - needs: c
+  - refs: O87, WHY§1087, G13, G19, G20
+  - gives: a build command and its check (two widths, the console, CSP, off-origin requests, contrast and
+    accessibility, a bundle scan) and a note on what a showcase build doesn't do; Grace builds it in GraceUI (GR5).
 
 ### S7.8 GraceUI as a UI framework for any mod
 
