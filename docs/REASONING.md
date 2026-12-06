@@ -14808,10 +14808,10 @@ WHY§883, WHY§885, S11.2.de
   and his pointed at whom he serves), and three beckons of Hyetta, Rya and Gowry that asked a favour (a seed line is
   shown at every stage, and the ask is the first stage's). No field holds a hidden loyalty or deed or a held-back
   name; Lore's O193 values stand; the smith stays "the smith" until S6 (O196). O203 leaves two tables as P7 has them.
-- Applied in d3286a77: each file names sheet P9; the persona index gains eight unbound rows (talk codes as metadata
-  only, no NpcParam row until S1 and S6); the type catalogue's faction words gain `carian` and `academy`. All
-  thirty-three shipped profiles name a review sheet. The unlock golden gains the eight's files and changes no other
-  line; the prompt goldens do not move, since no pilot or fixture is among the eight.
+- Applied in d3286a77, the tests' counts of the cast in 6477691c: each file names sheet P9; the persona index gains
+  eight unbound rows (talk codes as metadata only, no NpcParam row until S1 and S6); the faction words gain
+  `carian` and `academy`. All thirty-three shipped profiles name a review sheet. The unlock golden gains the eight's
+  files and changes no other line; the prompt goldens do not move, since no pilot or fixture is among the eight.
 - For S14.1.c, nothing now: in several of the eight the `seeks`, and the subjects and stirs that name the same thing
   (the key, the fruit, the necklace, the needle), are true of the first meeting only; with one stage each that is
   every stage there is. When the tracks come they move to the stage's road, and the base keeps what holds throughout.

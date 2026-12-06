@@ -3352,9 +3352,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Read field by field on Lore's P9 sheet the same day: four pass as written, four take one rewording each (the
     smith's second deflection must fit any question; three beckons asked a first stage's favour). The smith's table
     loses its race row and opens his tie to the trolls from inside (sheet I1's addition, WHY§1053). Landed with the
-    tag words `carian` and `academy` and eight unbound index rows (d3286a77; WHY§1052): thirty-three NPC files,
-    each naming a review sheet, and the release lint reports nothing. O203 decided as (a) the same day: the blind
-    girl's and the sick one's tables move their country to `heard` with the Lore session's build (WHY§1054).
+    tag words `carian` and `academy` and eight unbound index rows (d3286a77, the tests' counts 6477691c; WHY§1052):
+    thirty-three NPC files, each naming a review sheet, and the release lint reports nothing. O203 decided as (a) the
+    same day: the blind girl's and the sick one's tables move their country to `heard` with the Lore session's build
+    (WHY§1054).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
