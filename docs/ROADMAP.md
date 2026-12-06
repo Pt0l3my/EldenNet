@@ -3439,6 +3439,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     leads with no number yet. Lore's tracks.md §12 to §14 (docs/lore 1f8e9e6) add ten more, each second-read; the
     second readings' three recurring faults are WHY§1092. To settle when the tracks land: a tie opened by a stage's
     flag fails KN5, so a tie takes a spoiler key or its target's level (WHY§1091).
+    Lore's tracks.md §19 (docs/lore 0c059db) settles twenty owed points by page. One stage forgets the Tarnished: from
+    it on, the NPC's memory of them is left out of the prompt and nothing is erased (WHY§1109).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

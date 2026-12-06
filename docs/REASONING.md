@@ -1129,6 +1129,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1104 | 2026-12-06 | Playthrough becomes a 3D graph of the journey; the list stays as its details | DECIDED | `#pages` `#playthrough` `#graceui` |
 | 1105 | 2026-12-06 | Round 29 reads about five times as hard and keeps values in its report, by the owner's words | DECIDED | `#lodestar` `#probe` `#decisions` |
 | 1106 | 2026-12-06 | Round 29's tape: captured in game, compared offline, with no text, name or account id kept | DECIDED | `#lodestar` `#probe` `#gal` `#privacy` |
+| 1107 | 2026-12-06 | The wiki's pages can be read from here, sentence by sentence and without the readers' comments | FACT | `#lore` `#wiki` |
+| 1108 | 2026-12-06 | An `inside` text stays true after its holder's house or cause has ended | METHOD | `#lore` `#inside` |
+| 1109 | 2026-12-06 | A stage that forgets the Tarnished leaves out what the NPC remembers of them | DECIDED | `#memory` `#tracks` `#lore` |
 
 ## Entries
 
@@ -15521,3 +15524,33 @@ WHY§883, WHY§885, S11.2.de
     test: it finds the spirits in the manager's bytes by the near characters' handles and addresses, which the tape
     holds from another root;
   - it agrees on every look that has a spirit, and a summon and a dismissal were seen in the run (WHY§614's third).
+- Later (2026-12-06, K27): the account id's low half, the 32-bit account number, is zeroed wherever it is met after
+  the first match, with no value kept, and the report says whether one was found and at which look.
+
+### 1107. The wiki's pages can be read from here, sentence by sentence and without the readers' comments
+`2026-12-06` · FACT · `#lore` `#wiki` · refs: O209, Lore's message e95, docs/authoring/lore/primer/wiki/README.md
+- The wiki's host is allowed in this environment now. Lore's small script prints only the sentences of a page that
+  hold the words asked for and cuts off the readers' comments, so what it returns is the page's own text.
+- File F (twenty points the stage lines had left owed, about 41 page reads) was read that way. Files A to E were read
+  through search summaries, and are the weaker ground where they differ from F.
+- What goes into the repository from such a read is our own words, as before.
+
+### 1108. An `inside` text stays true after its holder's house or cause has ended
+`2026-12-06` · METHOD · `#lore` `#inside` · refs: Lore's message e95, sheet I2, docs/lore's reviews of I2
+- An oath or a service goes in the past ("you swore yourself to", "that has been your work"); what the holder still
+  is stays in the present.
+- A people's line that describes how they look to strangers loses that when it is written from inside.
+
+### 1109. A stage that forgets the Tarnished leaves out what the NPC remembers of them
+`2026-12-06` · DECIDED · `#memory` `#tracks` `#lore` · refs: MEM§4.1, MEM§7.1, MEM§7.5, O86, Lore's message e95
+- One NPC's last stage holds that they no longer know who the Tarnished is (Lore's tracks.md §19). Lore asked how
+  the engine keeps what their memory holds of the player from being told to them as their own from then on.
+- Decided: the stage carries a mark in its track's data. From that stage on, the conversation's memory of the
+  Tarnished (the journal, its facts, the keepsakes, the disposition and the lived version's lines about the player)
+  is left out of the prompt, and the disposition reads as at a first meeting.
+- Nothing is erased: the file keeps every memory, the pages show them as before, and forgetting stays the player's
+  act alone (MEM §9.5). What the conversation itself says stays in its own context.
+- Why not "tell it as something they cannot place": that hands the model the content and asks it not to know it,
+  which leaks (MEM §7.5) and is not positive grounding (O86, MEM §7.1). The stage's own line already says their
+  memory is failing, which gives the feeling without the content.
+- Built with that NPC's track (S14.1.c).
