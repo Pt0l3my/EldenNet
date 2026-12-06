@@ -1381,3 +1381,44 @@ for the owner before any text of his is drafted: how far a free conversation wit
 **Waiting on other parts:** the Engine session, to draft the two profiles from the notes; then Lore writes the
 tables in and reads the goldens.
 
+
+## 58. The wiki ruling: levels 2 and 3 written on research, the game check moved to alpha (2026-12-06)
+
+The owner ruled on 2026-12-06 that the Fextralife wiki is reliable enough to build the spoilers on until alpha
+testing, with everything researched to the depth it needs (the kit, §1, holds the words). What that changes: units
+of spoiler 2 and 3, the eight characters first met at level 2 and the stage tracks' knowledge are written now, on
+wiki research in our own words, and the check in the game (S6) moves to alpha testing. What it does not change:
+the flag catalogue's `verified` (the wiki gives a quest's steps, never a flag's id), so a unit of level 2 or more
+is written and tested against the fixture states and stays inert in the game until its flags are verified, which
+KN6 reports; and the rule of our own words, which holds for the wiki's sentences as for the game's.
+
+**The wiki check.** The wiki's host is not among those this session may fetch, so the research went by search
+limited to the wiki, read twice where a point mattered. Four passes: the royal house and the first road; the
+castle, the headland and the dead; the academy, the Manor, the north and the Hold; the lore and the world. The
+record is `docs/authoring/lore/primer/wiki/` (four files and a README on the method), with a new evidence label
+`W` (the kit, §2). The primer was corrected in dated lines, leaving earlier claims standing: thirty-nine
+characters' roads in `questlines.md` and a "Wiki check" section in five other files. The searches ran out before
+one subject was read (the peoples as told late) and a few points in each pass; each file's "Unsure" lists them.
+
+**B18, the middle of the journey.** The first batch at levels 2 and 3: four entries and fifteen parts (sheet
+`B18-the-middle-of-the-journey`), a hundred and four entries now. Reviewed by Lore and read by a second reader,
+whose points were all fixed. Three findings of method, each in the sheet:
+
+- ground met on the spot stays level 1; what the middle of the journey reveals waits for a world stage's news
+  where one proves it and is told as past, and otherwise opens with two Great Runes held (Lore's default, and a
+  question for the owner);
+- news of level 2 reaches no one at the Hold (no sky), and the news of the capital king's fall travels only in his
+  own country, so the Hold's own lines read the flag;
+- a line read at every later state is told so that it stays true when the world moves on (WHY§982 at level 2).
+
+**The eight first met at level 2.** Each has a note of its own (`docs/authoring/lore/npcs/`), with fields, a tried
+`[belongs]` table and its unit count: the preceptor 120, the archer 82, the elder 35, the castellan 138, the
+beast 53, the lady 49, the prisoner 31, the scholar 111.
+
+**Next, with nothing to wait for:** the searches left over; further batches at levels 2 and 3 (the demigods'
+fates, the Night and what was stolen, the outer powers, the late regions, the peoples as told late); `inside`
+texts for the made folk and the Manor's guests; the stage tracks' knowledge at level 2 and more in `tracks.md`.
+
+**Waiting on other parts:** the Engine session, for the eight profiles (then Lore writes the tables in and reads
+the goldens), for aliases of places reached and quest steps, and for the stage tracks (S14.1.c). At alpha testing:
+the flags (S6), the bosses' rows and the site within a region (S2).

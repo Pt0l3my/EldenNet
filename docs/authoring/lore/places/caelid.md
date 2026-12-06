@@ -82,3 +82,16 @@ question of a region's own ground is in `places/liurnia.md`, B16).
 
 Every level-1 entry here now opens on `runes >= 1` or on `region('caelid')`. The general's host is a part of the
 castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.redmanes`), text unchanged.
+
+### festival: the festival at the castle (B18)
+- **Held to be so:**
+  - [W s2, wiki/C jerren; wiki/D §3] A festival of arms was held at Redmane Castle: champions gathered to give the
+    general a warrior's death.
+- **Who would know it, and from when:** Whoever has the news of the general's fall (the world stage `general_fallen`);
+  told as past, since it opens only then.
+- **Versions:** none. A line for the festival while it is on needs a flag of its own (asked of the Engine session);
+  the castle has three states, its soldiers away during the festival (wiki/D §3).
+- **Leaves out:** what the general had become in words beyond the figure's own line; who fell beside him; the herald
+  by name (his profile's).
+- **Test questions:** whether the festival is still on; who called it.
+- **Lexicon:** Radahn.

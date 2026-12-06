@@ -20,3 +20,14 @@ Tarnished speak of it before its later changes; who sits there by name is each c
   later, and by whom; what happens to it when the Erdtree burns.
 - **Test questions:** where the Roundtable Hold is; who rules it; whether it is safe for ever.
 - **Lexicon:** Roundtable, Hold (a map name: O191).
+
+### burning: the Hold on fire (B18)
+- **Held to be so:**
+  - [W s2, wiki/D §5 step 5; wiki/C hewg] From the burning of the tree the Hold burns within, to the journey's end;
+    its smith and its spirit tuner go on serving.
+- **Who would know it, and from when:** The Hold as fact, the guided as hearsay, from the burning of the tree: by the
+  flag and not the news, since the Hold has no sky over it and news of level 2 reaches no one there.
+- **Versions:** none. Who is still in it, and why each stays, are their own profiles' stages.
+- **Leaves out:** who stays and who leaves; that it empties by stages after.
+- **Test questions:** whether the Hold can be saved; who is left there.
+- **Lexicon:** none new.

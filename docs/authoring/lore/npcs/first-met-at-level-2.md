@@ -115,3 +115,11 @@ Labels are the guide's (§2): F a fact of our research, GK general knowledge to 
   the Engine session's to say when the roster reaches him.
 - **The library needs:** the broken bridge, if the plateau's entries come to tell it (level 2).
 - **S6:** the follower's stages (the prayer-teacher's block), which carry him.
+
+## Later (2026-12-06): each of the eight has its own note
+
+After the owner's ruling of 2026-12-06 (the kit, §1) the eight no longer wait for S6: each has a research note of
+its own beside this file (`seluvis.md`, `latenna.md`, `albus.md`, `jerren.md`, `gurranq.md`, `tanith.md`,
+`dung_eater.md`, `goldmask.md`), written on the wiki check of that day, with its fields, its `[belongs]` table as
+tried and what it leaves out. Where a note and this file differ, the note holds: the wiki check corrected several
+points (`primer/wiki/README.md`). This file stays as the record of what our own documents held before it.
