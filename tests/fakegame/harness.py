@@ -1215,7 +1215,7 @@ def check_spike_recording(word):
 # The tester's panel in the observer's runs (the owner's request, 2026-11-23; observer_tasks.hpp): the run's tasks,
 # each line on the console under its own prefix, every task of the tester's confirmed (paced here) and stamped as a
 # Mark while the launcher holds the ring, and the run's folder saying that the panel was shown.
-OBSERVER_TASKS = {"s0e": (7, 5), "s0e_alone": (6, 4), "s4": (6, 5)}  # tasks, and those of the tester's
+OBSERVER_TASKS = {"s0e": (7, 5), "s0e_alone": (6, 4), "s4": (8, 7)}  # tasks, and those of the tester's
 OBSERVER_WHO = {"s0e": "Spike S0-E: ", "s0e_alone": "Spike S0-E (GraceUI alone): ", "s4": "Spike S4: "}
 
 
