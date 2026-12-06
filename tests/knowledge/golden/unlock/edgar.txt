@@ -1,0 +1,567 @@
+# The unlock golden (proposal 0006 9.4): the units open for each NPC at each fixture state, as
+# <block> <mode> <certainty> s<effective spoiler> <text|vN> <id>, each with its text below it, folded at 120
+# columns. Made by `eldennet-engine golden update --unlock`; read it, never edit it.
+# A line that starts with ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
+# shut for a stranger, and shown here as it stands when every memory term reads in its favour.
+
+== edgar @ after_godrick
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ after_mohg
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ after_morgott
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ after_radahn
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ after_rykard
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ ashen
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ erdtree_burned
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ fresh
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ lake_no_rune
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
+    The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+
+== edgar @ two_runes
+known topic fact s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic fact s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic fact s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic fact s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic fact s0 text lore.peoples.misbegotten.servants
+    The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
+known topic fact s0 text lore.peoples.misbegotten.servants#punishment
+    The misbegotten are held to be a punishment made flesh, and are treated so.
+known topic fact s0 text lore.peoples.soldiery.hosts
+    Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
+known topic fact s0 text lore.peoples.soldiery.hosts#masterless
+    Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.customs.war.hosts_at_war
+    The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
+known topic fact s0 text lore.customs.war.hosts_at_war#horns
+    A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.peoples.commoners.folk
+    Most ordinary folk lost their wits in the years since the Shattering: they wander, mourn or pray, and few can say
+    where they are going.
+known topic fact s0 text lore.peoples.demi_humans.packs
+    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+known topic fact s0 text lore.beasts.birds.birds
+    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.powers.erdtree.tree
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+known topic rumour s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.

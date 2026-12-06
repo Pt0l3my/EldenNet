@@ -8,6 +8,7 @@ schema = 1
 # The general, before and after the news of his fall: a reader gets the later version only when it has that news.
 [[entry]]
 id      = "lore.figures.redmane.radahn"
+audience = ["kind:warrior~rumour", "kind:far~rumour", "kind:learned~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["radahn", "red general", "great general", "the general"]

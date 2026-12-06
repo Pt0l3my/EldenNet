@@ -140,7 +140,7 @@ segment ink.faint      42,1021    8x4    r1 w2 ^
 segment ink.faint      42,1026    0x9    w2 v
 text    ink.mute       68,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
-text    ink.faint     353,  15   51x25   glyphs 6 "Search"
+text    ink.faint     353,  15  211x25   glyphs 22 "Search pages and settings"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
 fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
@@ -259,4 +259,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
-# 247 items, 7392 vertices, 21474 indices, 4 commands; check_draw_list: passes
+# 247 items, 7456 vertices, 21570 indices, 4 commands; check_draw_list: passes

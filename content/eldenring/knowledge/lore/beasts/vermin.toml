@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.vermin.vermin"
+audience = ["kind:lowly"]
 when    = ["true"]
 spoiler = 0
 topics  = ["rat", "vermin", "cellar"]
@@ -24,6 +25,7 @@ text    = "Rats as big as dogs run in packs in caves, cellars and catacombs."
 # B13: the scarabs, reviewed by Lore as the owner delegated (O194). Spoiler 0.
 [[entry]]
 id      = "lore.beasts.vermin.scarabs"
+audience = ["kind:wild", "kind:traveller"]
 when    = ["true"]
 spoiler = 0
 topics  = ["scarab", "dung beetle", "beetle"]

@@ -652,6 +652,14 @@ struct ActorRosterFields {    // from +0x08
   Actor* main_player;         // 0x40: null at the title and while loading
   std::uint64_t* summons;     // 0x48: the handles of the characters the player has summoned (--summon-span)
   std::uint64_t summon_count; // 0x50
+  // --far-lists (the twenty-seventh round), in the words after `players`: a list that holds the summon's address
+  // over its span and the invader's over its own; and two numbers that differ while a summon is out.
+  PlayerSlot* allies;         // 0x58
+  std::uint64_t spare3[20];   // 0x60
+  std::uint64_t far_a;        // 0x100 (0xD0 after `players`): 2 with a summon out, 0x40 without
+  std::uint64_t spare4[2];    // 0x108
+  std::uint64_t far_b;        // 0x118 (0xE8 after `players`): 5 with a summon out, 4 without
+  std::uint64_t spare5[4];    // 0x120
 };
 class ActorRosterImp {
  public:

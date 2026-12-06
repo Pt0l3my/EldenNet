@@ -178,9 +178,9 @@ std::vector<Token> lex(std::string_view s) {
 
 // Where a predicate is used: what it may name (W1: a world stage's `when` uses outcome flags and world() alone).
 // The knowledge files' criteria (proposal 0006 §4.4): the library's (flag, boss, stage, world, runes, journey; its
-// world() reads as knows() for the NPC that links it), a personal file's (flag, boss, stage, knows, region, runes,
-// journey, during, since), a `self` segment's (no region(): it is in the cached prefix) and a `news` segment's (no
-// knows(): it feeds known(P) itself).
+// world() reads as knows() for the NPC that links it; region() only in a `places.<key>` entry and only for that key,
+// O198), a personal file's (flag, boss, stage, knows, region, runes, journey, during, since), a `self` segment's (no
+// region(): it is in the cached prefix) and a `news` segment's (no knows(): it feeds known(P) itself).
 enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment };
 
 constexpr bool personal(Use u) { return u == Use::Segment || u == Use::SelfSegment || u == Use::NewsSegment; }
@@ -216,6 +216,8 @@ struct KnowledgeBuilder {
   std::vector<std::vector<std::size_t>> deps;                             // slot -> the slots it reads
   // The persona whose knowledge file is being compiled, for during() and since(); none for a character or the library.
   const KnowledgePersona* subject = nullptr;
+  // The region a library entry of `places` is filed under, while that entry is compiled (O198); empty otherwise.
+  std::string_view place = {};
 
   std::size_t new_slot() {
     k.programs_.emplace_back();
@@ -396,7 +398,9 @@ struct KnowledgeBuilder {
         if (!a) return;
         expect(Token::Kind::RParen, "a call is not closed");
         if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
-        if (use == Use::Library) fail(t.col, "the library reads no region()");
+        if (use == Use::Library && (place.empty() || *a != place)) {
+          fail(t.col, "the library reads region() only in a places entry, and only for that entry's own region");
+        }
         if (use == Use::SelfSegment) fail(t.col, "a self segment is in the cached prefix, and reads no region()");
         const auto i = region_index(*a);
         if (!i) {
@@ -1093,6 +1097,121 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         k.notes_.push_back(Note{ContentError{e.file, e.line, e.at + ".about: names no persona or character of the content"}, true});
       }
     }
+    // Proposal 0009 §2.3, the deriver: a character whose file has [belongs] is given every unit of the library whose
+    // audience it meets, by the best path, as segments made here. They are compiled, resolved, linted and shown in
+    // the golden as a file's own are; nothing is opened by it, since each unit keeps its own criteria.
+    for (NpcKnowledge& n : k.files_.npcs) {
+      if (!n.belongs.given) continue;
+      const Belongs& be = n.belongs;
+      std::vector<std::string> home;
+      for (const KnowledgePersona& p : k.personas_) {
+        if (p.id == n.npc) home = p.home;
+      }
+      for (const KnowledgePersona& p : k.characters_) {
+        if (p.id == n.npc) home = p.home;
+      }
+      struct Member {
+        Audience::Who who;
+        std::string word, as;
+        const Belonging* opens;  // its criteria, or none: always
+      };
+      std::vector<Member> members;
+      for (const Persona& p : pack.personas) {
+        if (p.id != n.npc) continue;
+        if (const auto it = p.tags.find("race"); it != p.tags.end()) members.push_back({Audience::Who::Race, it->second, {}, nullptr});
+        if (const auto it = p.tags.find("faction"); it != p.tags.end()) members.push_back({Audience::Who::Faction, it->second, {}, nullptr});
+      }
+      for (const std::string& w : be.kinds) members.push_back({Audience::Who::Kind, w, {}, nullptr});
+      const auto gate = [](const Belonging& m) { return m.when.given ? &m : nullptr; };
+      for (const Belonging& m : be.also) {
+        if (!m.race.empty()) members.push_back({Audience::Who::Race, m.race, {}, gate(m)});
+        if (!m.faction.empty()) members.push_back({Audience::Who::Faction, m.faction, {}, gate(m)});
+        if (!m.kind.empty()) members.push_back({Audience::Who::Kind, m.kind, {}, gate(m)});
+      }
+      for (const Belonging& m : be.ties) members.push_back({Audience::Who::Tie, m.to, m.as, gate(m)});
+      const auto has = [](const std::vector<std::string>& list, std::string_view w) { return std::find(list.begin(), list.end(), w) != list.end(); };
+      const bool wanders_far = has(be.kinds, "far");
+      const auto beside = [&](std::string_view region) {
+        for (const auto& [key, to] : k.files_.neighbours) {
+          if (key == region && std::any_of(to.begin(), to.end(), [&](const std::string& r) { return has(home, r); })) return true;
+          if (has(home, key) && has(to, region)) return true;
+        }
+        return false;
+      };
+      // The paths, the nearest first (§2.3): a tie, a faction, a people, home, been, a kind, a neighbour, all, far.
+      enum Rank : int { kTie, kFaction, kRace, kHome, kBeen, kKind, kNear, kAll, kFar };
+      struct Got {
+        Certainty certainty;
+        int rank;
+        const Belonging* opens;
+      };
+      struct Group {
+        Certainty certainty;
+        const Belonging* opens;
+        std::vector<std::string> refs;
+      };
+      std::vector<Group> groups;
+      for (const LoreEntry& e : k.files_.entries) {
+        if (e.about == n.npc) continue;  // its bio is its own account
+        for (const KnPart& part : e.parts) {
+          std::optional<Got> best;
+          // An always-open path goes before one behind a membership's criteria; then the surer; then the nearer.
+          const auto offer = [&](Certainty c, int rank, const Belonging* opens) {
+            const auto key = [](const Got& g) { return std::tuple(g.opens != nullptr, static_cast<int>(g.certainty), g.rank); };
+            const Got g{c, rank, opens};
+            if (!best || key(g) < key(*best)) best = g;
+          };
+          const bool place = e.category == "places";
+          if (place) {
+            if (has(home, e.subcategory)) offer(Certainty::Fact, kHome, nullptr);
+            else if (has(be.been, e.subcategory)) offer(Certainty::Fact, kBeen, nullptr);
+            else if (beside(e.subcategory)) offer(Certainty::Rumour, kNear, nullptr);
+          }
+          const std::vector<Audience>& audience = part.known_to.empty() ? e.known_to : part.known_to;
+          for (const Audience& a : audience) {
+            switch (a.who) {
+              case Audience::Who::All:
+                offer(a.certainty, kAll, nullptr);
+                break;
+              case Audience::Who::Home:
+                if (has(home, a.word)) offer(a.certainty, kHome, nullptr);
+                else if (has(be.been, a.word)) offer(a.certainty, kBeen, nullptr);
+                break;
+              default:
+                for (const Member& m : members) {
+                  if (m.who != a.who || m.word != a.word || (!a.as.empty() && m.as != a.as)) continue;
+                  const int rank = a.who == Audience::Who::Tie ? kTie : a.who == Audience::Who::Faction ? kFaction :
+                                   a.who == Audience::Who::Race ? kRace : kKind;
+                  offer(a.certainty, rank, m.opens);
+                }
+            }
+          }
+          const bool level0 = std::max(e.spoiler, part.spoiler) == 0;
+          if (!best && wanders_far && level0 && (place || !audience.empty())) offer(Certainty::Rumour, kFar, nullptr);
+          if (!best) continue;
+          auto g = std::find_if(groups.begin(), groups.end(), [&](const Group& x) { return x.certainty == best->certainty && x.opens == best->opens; });
+          if (g == groups.end()) g = groups.insert(groups.end(), Group{best->certainty, best->opens, {}});
+          g->refs.push_back(e.id + "#" + part.id);
+        }
+      }
+      for (std::size_t gi = 0; gi < groups.size(); ++gi) {
+        Group& g = groups[gi];
+        Segment seg;
+        seg.id = "derived." + std::to_string(gi);
+        seg.derived = true;
+        seg.certainty = g.certainty;
+        seg.line = be.line;
+        seg.at = g.opens != nullptr ? g.opens->at : std::string("belongs");
+        if (g.opens != nullptr) {
+          seg.when = g.opens->when;
+        } else {
+          seg.when.source = {"true"};
+          seg.when.line = be.line;
+        }
+        seg.link = std::move(g.refs);
+        n.segments.push_back(std::move(seg));
+      }
+    }
   }
   for (const Pending& pd : pending) b.compile(pd.slot, pd.when, pd.use, pd.file, pd.line, pd.key);
   std::vector<std::tuple<std::size_t, std::string, std::size_t, std::string>> where;
@@ -1116,9 +1235,11 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     }
   };
   for (LoreEntry& e : k.files_.entries) {
+    b.place = e.category == "places" ? std::string_view(e.subcategory) : std::string_view();
     criteria(e.when, Use::Library, e.file, e.at);
     parts(e.parts, Use::Library, e.file);
   }
+  b.place = {};
   for (NpcKnowledge& n : k.files_.npcs) {
     const auto own = std::find_if(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == n.npc; });
     b.subject = own != k.personas_.end() ? &*own : nullptr;
@@ -1170,7 +1291,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (std::size_t pi = 0; pi < seg.parts.size(); ++pi) link(seg.parts[pi].link, si, pi, seg.parts[pi].at, seg.parts[pi].line);
       seg.hides = resolve(seg.over);
     }
-    if (n.linked.size() > kLinkedUnitsMax) {
+    if (n.belongs.given && n.linked.size() > kDerivedUnitsMax) {
+      errors.add(n.file, 0, "is given more than " + std::to_string(kDerivedUnitsMax) + " units of the library by its [belongs]");
+    }
+    if (!n.belongs.given && n.linked.size() > kLinkedUnitsMax) {
       errors.add(n.file, 0, "links more than " + std::to_string(kLinkedUnitsMax) + " units of the library");
     }
   }
@@ -1309,7 +1433,8 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   const toml::table& t = parsed.table();
   for (auto&& [key, v] : t) {
     const std::string_view kk = key.str();
-    if (kk != "schema" && kk != "state" && kk != "journey" && kk != "flags" && kk != "blocks" && kk != "tracks") {
+    if (kk != "schema" && kk != "state" && kk != "journey" && kk != "region" && kk != "flags" && kk != "blocks" &&
+        kk != "tracks") {
       return proto::Unexpected{"an unknown key " + std::string(kk)};
     }
   }
@@ -1319,6 +1444,13 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   std::fill(fs.valid.begin(), fs.valid.end(), std::uint8_t{1});
   std::fill(fs.verified.begin(), fs.verified.end(), std::uint8_t{1});
   fs.journey = static_cast<std::uint8_t>(std::clamp<std::int64_t>(t["journey"].value_or(std::int64_t{1}), 1, 8));
+  // Where the Tarnished stands (O198): a region key of regions.toml. A state without one reads region() as Unknown.
+  if (t.contains("region")) {
+    const auto key = t["region"].value<std::string>();
+    const bool known = key && std::any_of(regions_.begin(), regions_.end(), [&](const Region& r) { return r.key == *key; });
+    if (!known) return proto::Unexpected{std::string("region: names no region of regions.toml")};
+    fs.region = *key;
+  }
   if (const toml::table* flags = t["flags"].as_table()) {
     for (auto&& [alias, v] : *flags) {
       const auto i = catalogue_.find(alias.str());
@@ -1385,9 +1517,13 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
 }
 
 FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
-                                std::uint8_t journey) const {
+                                std::uint8_t journey, std::string_view region) const {
   FlagState fs = unread();
   fs.journey = std::clamp<std::uint8_t>(journey, 1, 8);
+  // Where the Tarnished stands (O198), whatever the frame: a key regions.toml lacks is no place, and reads Unknown.
+  for (const Region& r : regions_) {
+    if (!region.empty() && r.key == region) fs.region = std::string(region);
+  }
   if (frame.watch_version != watch.version || watch.ids.empty()) return fs;
   fs.have_frame = true;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) fs.verified[i] = catalogue_.verified(i, realm) ? 1 : 0;
@@ -1730,6 +1866,12 @@ std::vector<std::size_t> Knowledge::stages_read(const Criteria& c, std::size_t i
     }
   }
   return std::vector<std::size_t>(out.begin(), out.end());
+}
+
+bool Knowledge::reads_region(const Criteria& c, std::size_t i) const {
+  if (i >= c.programs.size() || c.programs[i] >= programs_.size()) return false;
+  const auto& prog = programs_[c.programs[i]];
+  return std::any_of(prog.begin(), prog.end(), [](const KnowledgeOp& op) { return op.code == KnowledgeOp::Code::Region; });
 }
 
 const KnowledgePersona* Knowledge::subject_at(std::size_t subject) const noexcept {

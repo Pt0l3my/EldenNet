@@ -17,8 +17,9 @@ using namespace en::core::test;
 namespace {
 
 // The fixture states in the order the tool reads them: by file name.
-constexpr std::array<const char*, 9> kByName = {"after_godrick", "after_mohg",   "after_morgott",  "after_radahn", "after_rykard",
-                                                "ashen",         "erdtree_burned", "fresh",        "two_runes"};
+constexpr std::array<const char*, 10> kByName = {"after_godrick", "after_mohg",     "after_morgott", "after_radahn",
+                                                 "after_rykard",  "ashen",          "erdtree_burned", "fresh",
+                                                 "lake_no_rune",  "two_runes"};
 
 const std::string kBridge = "knowledge/lore/things/test_bridge.toml";
 const std::string kAge = "knowledge/lore/history/test_age.toml";
@@ -176,6 +177,13 @@ TEST_CASE("KN5: a level's spoiler is at least what its criteria read, and a spoi
                   joined(found));
     CHECK_MESSAGE(finds(found, {"KN5 error knowledge/npcs/test_stake.toml", "segment[1].link: a unit of spoiler 1 or more"}), joined(found));
   }
+  SUBCASE("the library's region() opens ground of spoiler 1 at most (O198)") {
+    const std::string drift = "knowledge/lore/places/snowfield.toml";
+    const std::vector<std::string> found = lint_with({{drift, "spoiler = 1", "spoiler = 2"}});
+    CHECK_MESSAGE(finds(found, {"KN5 error", drift, "entry[0].when[1]: region() opens library ground of spoiler 1 at most (O198)"}),
+                  joined(found));
+    CHECK_FALSE(finds(lint_with({}), {"(O198)"}));
+  }
 }
 
 TEST_CASE("KN6: at a release, a route at spoiler 2 or more on an unverified flag is reported inert") {
@@ -329,8 +337,18 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
   for (const UnitFinding& f : lint_units(*k, states)) {
     CHECK_MESSAGE(f.level == LintLevel::Report, describe(f));  // KN9: the profiles still without a file
   }
-  const std::string golden = unlock_golden(*k, states);
-  CHECK(golden == test_file("tests/knowledge/golden/unlock.txt"));
+  // One golden file per character, listed by an index in order by id, so that no one file grows with the roster.
+  CHECK(unlock_index(*k, "unlock") == test_file("tests/knowledge/golden/unlock.txt"));
+  std::string golden = unlock_golden(*k, states, std::vector<std::string>{"no_such_npc"});  // the header alone
+  const std::size_t header = golden.size();
+  const std::vector<std::string> covered = unlock_npcs(*k);
+  CHECK(std::is_sorted(covered.begin(), covered.end()));
+  for (const std::string& npc : covered) {
+    const std::string one = unlock_golden(*k, states, std::vector<std::string>{npc});
+    CHECK_MESSAGE(one == test_file("tests/knowledge/golden/unlock/" + npc + ".txt"), npc);
+    golden += one.substr(header);
+  }
+  CHECK(golden == unlock_golden(*k, states));  // the files together are the one golden, section for section
   // The pilot's two lines open where the news has reached him, and nowhere else: at `fresh` he has only what block 7
   // always gives him.
   CHECK(golden.find("== kale @ fresh\nknown always fact s0 text trade\n") != std::string::npos);

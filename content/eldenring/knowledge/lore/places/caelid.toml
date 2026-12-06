@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.caelid.rot_country"
+audience = ["heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["caelid", "red sky", "rot"]
@@ -26,3 +27,83 @@ text    = "East beyond the Mistwood lies Caelid, where the sky is red and the la
   id      = "fire"
   topics  = ["red soldiers", "soldiers in red", "burn"]
   text    = "Soldiers in red hold the roads of Caelid, and burn the rot back with fire."
+
+# B17 (the rot country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
+# (O194). All of it opens once the journey is under way (one Great Rune held), or while the Tarnished stands in Caelid
+# (O198); the castle's host is filed here for that. What flowered in the swamp, the dunes beyond the castle and the
+# festival held there are not here.
+[[entry]]
+id      = "lore.places.caelid.swamp"
+when    = ["runes >= 1", "region('caelid')"]
+spoiler = 1
+topics  = ["swamp of aeonia", "great swamp", "lake of rot", "heart of caelid"]
+see     = ["lore.places.caelid.rot_country", "lore.powers.rot.scarlet_rot"]
+src     = ["lore-note:places.caelid.swamp"]
+lexicon = ["Swamp", "Aeonia"]
+content = "base"
+drafted = "assisted"
+review  = "B17-the-rot-country-from-within"
+text    = "The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst."
+
+[[entry]]
+id      = "lore.places.caelid.sellia"
+when    = ["runes >= 1", "region('caelid')"]
+spoiler = 1
+topics  = ["sellia", "town of sorcery", "sealed town", "riddle"]
+see     = ["lore.places.caelid.swamp", "lore.powers.sorcery.glintstone"]
+src     = ["lore-note:places.caelid.sellia"]
+lexicon = ["Sellia", "Town", "Sorcery", "Church", "Plague"]
+content = "base"
+drafted = "assisted"
+review  = "B17-the-rot-country-from-within"
+text    = "Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said to answer to a riddle."
+
+  [[entry.part]]
+  id      = "church"
+  topics  = ["church of the plague", "church above the town"]
+  text    = "The Church of the Plague stands on the heights behind Sellia."
+
+[[entry]]
+id      = "lore.places.caelid.highway"
+when    = ["runes >= 1", "region('caelid')"]
+spoiler = 1
+topics  = ["highway", "south road", "road east", "great bridge"]
+see     = ["lore.places.caelid.rot_country", "lore.places.caelid.redmane_castle"]
+src     = ["lore-note:places.caelid.highway"]
+lexicon = ["Impassable", "Greatbridge"]
+content = "base"
+drafted = "assisted"
+review  = "B17-the-rot-country-from-within"
+text    = "A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable Greatbridge."
+
+[[entry]]
+id      = "lore.places.caelid.redmane_castle"
+when    = ["runes >= 1", "region('caelid')"]
+spoiler = 1
+topics  = ["redmane castle", "castle on the coast", "soldiers' castle"]
+see     = ["lore.places.caelid.highway", "lore.figures.redmane.radahn"]
+src     = ["lore-note:places.caelid.redmane_castle"]
+lexicon = ["Redmane", "Castle", "Impassable", "Greatbridge"]
+content = "base"
+drafted = "assisted"
+review  = "B17-the-rot-country-from-within"
+text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red hold it."
+
+  [[entry.part]]
+  id      = "host"
+  topics  = ["redmanes", "soldiers in red", "the general's host", "radahn's soldiers"]
+  lexicon = ["Redmanes", "Radahn"]
+  text    = "The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot since his battle there."
+
+[[entry]]
+id      = "lore.places.caelid.cathedral"
+when    = ["runes >= 1", "region('caelid')"]
+spoiler = 1
+topics  = ["cathedral of dragon communion", "dragon cathedral", "south coast"]
+see     = ["lore.powers.dragons.communion"]
+src     = ["lore-note:places.caelid.cathedral"]
+lexicon = ["Cathedral", "Dragon", "Communion"]
+content = "base"
+drafted = "assisted"
+review  = "B17-the-rot-country-from-within"
+text    = "The Cathedral of Dragon Communion stands in ruins on Caelid's south coast."

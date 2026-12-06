@@ -24,10 +24,12 @@ at 400000  model echo
 expect line trigger=greet_player speaker=keeper has=Well_met. count 1
 expect count 5 AutonomyTick
 expect line trigger=autonomy count 4
-expect line trigger=autonomy has=travellers within 89000..89500
-expect line trigger=autonomy has=the_crossroads within 209000..209500
+# Where the walk starts follows the persona's profile hash (NPC §4.6), so a change to the keeper's file moves it: since
+# O193's fields (2026-12-05) the oil comes first and the crossroads take the silent tick.
+expect line trigger=autonomy has=the_oil within 89000..89500
+expect line trigger=autonomy has=travellers within 209000..209500
 expect dropped why=silence trigger=autonomy count 1
-expect no line trigger=autonomy has=the_oil
-expect line trigger=autonomy has=travellers within 449000..449500
-expect line trigger=autonomy has=the_crossroads within 569000..569500
+expect no line trigger=autonomy has=the_crossroads
+expect line trigger=autonomy has=the_oil within 449000..449500
+expect line trigger=autonomy has=travellers within 569000..569500
 expect lines gap 100000 trigger=autonomy

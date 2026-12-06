@@ -1,0 +1,42 @@
+# Nepheli Loux's knowledge (proposal 0006 §4; MEM §12.2): what the character holds beyond the bio, at the one stage the
+# persona has so far (inside the castle). Our own words throughout, from the note
+# docs/authoring/lore/npcs/nepheli_loux.md. Reviewed by Lore, as the owner delegated (O194), on
+# docs/lore/reviews/P3-castle-and-headland.md. Links alone: only what is true of her at every step is here. Her
+# foster-father is named in no line; what she finds in the village and what she becomes wait for her stage track
+# (S14.1.c) and the check of flags in game (S14.1.d).
+schema = 1
+npc    = "nepheli_loux"
+drafted = "assisted"
+review  = "P3-castle-and-headland"
+
+# What a Tarnished of the hold knows.
+[[segment]]
+id        = "tarnished"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.powers.grace.tarnished#base", "lore.powers.grace.tarnished#claim",
+             "lore.powers.grace.guidance#base", "lore.powers.grace.guidance#rest", "lore.places.roundtable.hold#base",
+             "lore.places.roundtable.hold#peace", "lore.places.roundtable.hold#folk",
+             "lore.powers.fingers.two_fingers#base", "lore.powers.fingers.two_fingers#maidens",
+             "lore.things.flasks.tears#base", "lore.powers.ring_and_runes.ring#great_runes",
+             "lore.history.shattering.war#base", "lore.customs.oaths.signs"]
+
+# The castle she has fought her way into.
+[[segment]]
+id        = "castle"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lord",
+             "lore.figures.golden_lineage.godrick#lord", "lore.places.stormveil.within",
+             "lore.peoples.soldiery.hosts#base", "lore.customs.war.hosts_at_war#base",
+             "lore.beasts.birds.birds#warhawks", "lore.peoples.giants.trolls#base", "lore.places.stormhill.hill#base",
+             "lore.places.stormhill.hill#wolves"]
+
+# The land beyond the castle, as she has heard it.
+[[segment]]
+id        = "heard"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#road",
+             "lore.places.liurnia.lake_country#academy", "lore.places.caelid.rot_country#base"]

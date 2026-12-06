@@ -14,6 +14,7 @@
 //   and what a command changed applied (the log's detail now) and handed to T11 for settings.toml after 300 ms of
 //   quiet (D14). The space holds the log's lines from T1's first, through T11's tail, whether GraceUI answered or not.
 #include <algorithm>
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
@@ -405,14 +406,21 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
   }
 }
 
-// GraceUI's own font files, from the folder its graceui.dll was loaded from (Game\GraceUI\fonts\): the surfaces'
-// faces are GraceUI's (WHY§364 (2)), registered by EldenNet as its scaled faces, of the type connect chooses (O134:
-// EB Garamond Regular and Italic with Noto Sans Regular, or, with GraceUI's Plain text on, Noto Sans Regular and
+// GraceUI's own font files, from the folder of the graceui.dll that answers EldenNet (Game\GraceUI\fonts\): the
+// surfaces' faces are GraceUI's (WHY§364 (2)), registered by EldenNet as its scaled faces, of the type connect chooses
+// (O134: EB Garamond Regular and Italic with Noto Sans Regular, or, with GraceUI's Plain text on, Noto Sans Regular and
 // SemiBold), each read only when that type names it. Empty where GraceUI ships none: the italic below GraceUI 0.2.36
-// (D241), when the Tarnished's lines are drawn upright. No reader without GraceUI's folder.
-en::overlay::Surfaces::Fonts grace_fonts() {
-  HMODULE grace = GetModuleHandleW(L"graceui.dll");
-  if (grace == nullptr) return {};
+// (D241), when the Tarnished's lines are drawn upright. No reader without GraceUI's folder. The module is the one that
+// holds `table`'s connect, the copy EldenNet connects to, never another module of that name (an idle second copy,
+// D72; Grace's ABI review, point 8).
+en::overlay::Surfaces::Fonts grace_fonts(const GraceUiApi1* table) {
+  if (table == nullptr || table->connect == nullptr) return {};
+  HMODULE grace = nullptr;
+  if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                         reinterpret_cast<LPCWSTR>(reinterpret_cast<std::uintptr_t>(table->connect)), &grace) == 0 ||
+      grace == nullptr) {
+    return {};
+  }
   wchar_t path[MAX_PATH];
   const DWORD n = GetModuleFileNameW(grace, path, MAX_PATH);
   if (n == 0 || n >= MAX_PATH) return {};
@@ -472,7 +480,7 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
     if (!banner_path && found.api) {
       options.surfaces = true;
-      options.fonts = grace_fonts();
+      options.fonts = grace_fonts(found.api.table());
     }
     en::overlay::Report r;
     en::overlay::Overlay* o = en::overlay::Overlay::connect(found.api, options, r);
@@ -539,18 +547,24 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       // A test run's banner is a plain note; every other is a warning (boot.cpp's show_banner).
       const bool test_run = cs.banner && *cs.banner == en::core::BannerReason::SpikeRun;
       const GraceUiStatus st = o.banner(text, test_run ? GRACEUI_TONE_NORMAL : GRACEUI_TONE_WARNING);
-      if (cs.banner || link->banner_known) {
-        log(Line("notice").word("what", "banner").word("reason", cs.banner ? en::core::to_string(*cs.banner) : "none")
-                .num("status", st),
-            st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+      // Recorded only once GraceUI took it: a full answer is not shown, so the next tick posts it again (WHY§900), as
+      // the content notice below is. Overlay::banner keeps its text only on GRACEUI_OK, so the retry calls GraceUI.
+      if (st != GRACEUI_FULL) {
+        if (cs.banner || link->banner_known) {
+          log(Line("notice").word("what", "banner").word("reason", cs.banner ? en::core::to_string(*cs.banner) : "none")
+                  .num("status", st),
+              st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+        }
+        link->banner_known = true;
+        link->banner = cs.banner;
       }
-      link->banner_known = true;
-      link->banner = cs.banner;
     }
     if (cs.badge != link->badge) {
       const GraceUiStatus st = o.badge(cs.badge ? en::core::kBadgeMultiplayer : std::string_view());
-      log(Line("notice").word("what", "badge").flag("up", cs.badge).num("status", st));
-      link->badge = cs.badge;
+      if (st != GRACEUI_FULL) {  // likewise
+        log(Line("notice").word("what", "badge").flag("up", cs.badge).num("status", st));
+        link->badge = cs.badge;
+      }
     }
     // The content's first problem, once, for 15 s (NPC §4.7: the file, the key and the line, never the text).
     if (!s.content_notice.empty()) {

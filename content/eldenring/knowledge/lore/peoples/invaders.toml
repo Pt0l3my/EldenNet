@@ -8,6 +8,7 @@ schema = 1
 # Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.peoples.invaders.bloody_fingers"
+audience = ["kind:hunter", "kind:tarnished~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["bloody finger", "red phantom", "invader"]

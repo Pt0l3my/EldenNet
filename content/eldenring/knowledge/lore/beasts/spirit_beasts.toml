@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.spirit_beasts.spirits"
+audience = ["kind:spirit_wise", "kind:guide"]
 when    = ["true"]
 spoiler = 0
 topics  = ["jellyfish", "floating spirit", "drifting light"]

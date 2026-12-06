@@ -61,6 +61,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
 
 [[entry]]
 id      = "lore.places.limgrave.castle"
+audience = ["heard"]
 when    = ["true"]
 spoiler = 0
 topics  = ["castle", "cliffs", "storm"]
@@ -151,3 +152,23 @@ text    = "West of the road the land ends in cliffs, with a wet shore below them
   id      = "dens"
   topics  = ["shore cave", "demi-human", "dusk"]
   text    = "Demi-humans den in the shore caves and come up towards the road at dusk."
+
+# B15 (teachers and tokens): the drowned village in the north-east, where a hunter of the dead is met. Reviewed by Lore,
+# as the owner delegated (O194).
+[[entry]]
+id      = "lore.places.limgrave.summonwater"
+when    = ["true"]
+spoiler = 0
+topics  = ["summonwater", "drowned village", "ruined village", "village of the dead"]
+see     = ["lore.beasts.the_dead.risen"]
+src     = ["lore-note:places.limgrave.summonwater"]
+lexicon = ["Summonwater", "Village"]
+content = "base"
+drafted = "assisted"
+review  = "B15-teachers-and-tokens"
+text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there."
+
+  [[entry.part]]
+  id      = "boatman"
+  topics  = ["boatman", "boat", "horn"]
+  text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."

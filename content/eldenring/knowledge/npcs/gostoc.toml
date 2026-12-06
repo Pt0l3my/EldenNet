@@ -1,0 +1,41 @@
+# Gostoc's knowledge (proposal 0006 §4; MEM §12.2): what the character holds beyond the bio, at the one stage the
+# persona has so far (at the castle's main gate). Our own words throughout, from the note
+# docs/authoring/lore/npcs/gostoc.md. Reviewed by Lore, as the owner delegated (O194), on
+# docs/lore/reviews/P3-castle-and-headland.md. Links alone: only what is true of him at every step is here. That he robs
+# the fallen is a later truth for a segment of his own behind its stage; no line here holds it. What he does after his
+# lord falls waits for the check of flags in game (S14.1.d).
+schema = 1
+npc    = "gostoc"
+drafted = "assisted"
+review  = "P3-castle-and-headland"
+
+# The castle he serves in, its lord and its soldiery.
+[[segment]]
+id        = "castle"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lord",
+             "lore.places.limgrave.castle#warden", "lore.figures.golden_lineage.godrick#lord",
+             "lore.places.stormveil.within", "lore.beasts.birds.birds#warhawks", "lore.customs.war.hosts_at_war#base",
+             "lore.customs.war.hosts_at_war#horns", "lore.peoples.soldiery.hosts#base",
+             "lore.peoples.giants.trolls#base", "lore.places.stormhill.hill#base", "lore.places.stormhill.hill#giant",
+             "lore.places.stormhill.hill#carriages", "lore.places.limgrave.roads#soldiers"]
+
+# The ways past the castle, and those who come to try them.
+[[segment]]
+id        = "ways"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.places.liurnia.lake_country#road", "lore.places.liurnia.lake_country#cliff_path",
+             "lore.powers.grace.tarnished#base", "lore.powers.grace.tarnished#returning",
+             "lore.customs.trade.runes_as_coin#base", "lore.customs.trade.runes_as_coin#dropped",
+             "lore.history.shattering.war#base"]
+
+# What lies beyond the castle, as he has heard it.
+[[segment]]
+id        = "heard"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.liurnia.lake_country#base", "lore.places.liurnia.lake_country#academy",
+             "lore.places.roundtable.hold#base"]

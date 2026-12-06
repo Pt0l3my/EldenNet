@@ -1,0 +1,34 @@
+# Blaidd's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, at the one stage his persona has so
+# far (in the Mistwood). Our own words throughout, from the note docs/authoring/lore/npcs/blaidd.md. Reviewed by Lore,
+# as the owner delegated (O194), on docs/lore/reviews/P2-four-on-the-grassland.md. Links alone: whom he hunts and whom
+# he serves are his stages', behind his stage track (S14.1.c) and the check of flags in game (S14.1.d), and his hidden
+# loyalty is in no line here. He does not link the library's line of the howling in the Mistwood, which is told of him,
+# nor its line of the queen of the lake's academy, a stranger's account of his own house.
+schema = 1
+npc    = "blaidd"
+drafted = "assisted"
+review  = "P2-four-on-the-grassland"
+
+# What a far-travelled sword holds as fact: the Mistwood's beasts, the stone gaols, the hosts, the roads by night, the
+# war, what a Tarnished is; and the lake country, its academy and its craft.
+[[segment]]
+id        = "known"
+when      = ["true"]
+certainty = "fact"
+link      = ["lore.places.limgrave.east_woods#beasts", "lore.beasts.wolves_and_hounds.wolves",
+             "lore.beasts.bears.bears", "lore.customs.law.gaols", "lore.customs.war.hosts_at_war",
+             "lore.peoples.soldiery.hosts", "lore.customs.roads.night_roads", "lore.history.shattering.war#base",
+             "lore.powers.grace.tarnished#base", "lore.places.liurnia.lake_country#base",
+             "lore.places.liurnia.lake_country#academy", "lore.places.liurnia.lake_country#road",
+             "lore.powers.sorcery.glintstone#base", "lore.powers.moon_and_stars.stars#base",
+             "lore.places.raya_lucaria.academy"]
+
+# What he has heard on the grassland: the castle and its lord, the dragon, the rotted east.
+[[segment]]
+id        = "heard"
+when      = ["true"]
+certainty = "rumour"
+priority  = 40
+link      = ["lore.places.limgrave.castle#base", "lore.places.limgrave.castle#lord",
+             "lore.places.limgrave.roads#dragon", "lore.places.caelid.rot_country#base",
+             "lore.figures.golden_lineage.godrick#lord"]

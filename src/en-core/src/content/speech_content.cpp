@@ -146,8 +146,8 @@ void lint_identity_blocks(const ContentPack& pack, const DialoguePrompt& prompt,
       }
       if (*tokens > cap) {
         ContentError e{p.file, p.stages[i].line,
-                       at + ": block 2 (the stage's identity, the title, the role, summary and appearance) comes to " +
-                           "about " + std::to_string(*tokens) + " tokens, past its cap of " + std::to_string(cap)};
+                       at + ": block 2 (the stage's identity, the title, what it is, the role, summary and appearance) " +
+                           "comes to about " + std::to_string(*tokens) + " tokens, past its cap of " + std::to_string(cap)};
         (strict ? errors : warnings).push_back(std::move(e));
       }
       // Block 4, the voice, is never trimmed either (NPC §7.3): held to its cap as block 2 is, once (it has no stage).

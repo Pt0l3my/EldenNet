@@ -863,13 +863,13 @@ constexpr std::array<std::string_view, 3> kTreeMatch = {"start", "index", "addre
 constexpr std::array<std::string_view, 2> kSheetOf = {"save_data", "sheet"};
 // The scan by phases: what a target is, and the round's patterns (the twenty-second round's, in its order).
 constexpr std::array<std::string_view, 3> kPhaseTarget = {"static", "player", "part"};
-constexpr std::array<std::string_view, 13> kPhasePattern = {"menu_open",           "mounted",
+constexpr std::array<std::string_view, 14> kPhasePattern = {"menu_open",           "mounted",
                                                             "locked_on",           "loadings",
                                                             "place",               "mounted_elsewhere",
                                                             "locked_on_elsewhere", "menu_open_elsewhere",
                                                             "loadings_elsewhere",  "summoned",
                                                             "invaded",             "talking",
-                                                            "other"};
+                                                            "talking_to_first",    "other"};
 constexpr std::array<std::string_view, 7> kCheck = {"is",         "equal",   "with_player", "block",
                                                     "bits_equal", "changed", "bit_at_zero"};
 constexpr std::array<std::string_view, 9> kRefusal = {"unreadable",    "static_section", "static_alignment",
@@ -1026,12 +1026,24 @@ constexpr auto kKeys = std::to_array<Key>({
     O("camera_read"), U("fov_in_range"), U("fov_changes"), U("aspect_in_range"), U("aspect_changes"),
     O("player_set"), U("listed_looks"), AU("listed_looks_by"), AU("entries_by"), AU("most_by"), AU("self_by"),
     AU("others_by"), AU("same_class_by"), AO("set_kinds"), AU("set_places"), AO("ride_states"),
+    // The twenty-seventh round (in game). The camera's counts by span. The manager's other lists: places, counts
+    // and the types' own values; two of its words by their values. The talk: the number's values, counts of its
+    // matches, and the places and lengths of text; no character of any text.
+    AU("shaped_by"), AU("near_player_by"), AU("towards_by"), AU("fov_changes_by"),
+    O("lists_seek"), AU("passes_by"), AO("other_lists"), U("word"), AU("direct_by"),
+    AO("list_kinds"), AU("list_places"), AO("word_values"), U("more"), AU("addresses_by"), AO("value_kinds"),
+    O("talk"), U("talk_looks"), AU("talk_looks_by"), AU("line_by"), AU("number_by"), AO("talk_numbers"),
+    U("numbers_more"), AU("near_known_by"), AU("as_handle_by"), AU("as_handle_half_by"), AU("as_entity_by"),
+    AU("as_param_by"), U("line_searches"), U("line_searches_cut"), AU("line_searches_by"), U("line_searches_held"),
+    AU("line_searches_held_by"), U("deep_objects"),
+    AO("text_places"), U("inner"), U("length_changes"), U("to_end"), AU("length_by"), AU("lengths"),
+    U("texts_more"), U("sightings_lost"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 27, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 28, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2315,6 +2327,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     }
     w.end_array();
   };
+  // The near characters' types by value where no search for their lists is made (the twenty-seventh round).
+  if (!found.handles && !found.kinds.empty()) kinds("near_kinds", found.kinds);
   if (found.camera_read) {
     const CameraReadFound& f = *found.camera_read;
     w.begin_object("camera_read");
@@ -2323,6 +2337,12 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("fov_changes", f.fov_changes);
     w.number("aspect_in_range", f.aspect_in_range);
     w.number("aspect_changes", f.aspect_changes);
+    if (!f.shaped_by.empty()) {
+      numbers(w, "shaped_by", f.shaped_by);
+      numbers(w, "near_player_by", f.nearby_by);
+      numbers(w, "towards_by", f.towards_by);
+      numbers(w, "fov_changes_by", f.fov_changes_by);
+    }
     w.end_object();
   }
   if (found.player_set) {
@@ -2341,6 +2361,83 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.end_object();
   }
   if (!found.ride_states.empty()) kinds("ride_states", found.ride_states);
+  if (found.lists) {
+    const ListsFound& f = *found.lists;
+    w.begin_object("lists_seek");
+    w.number("passes", f.passes);
+    w.number("absent", f.absent);
+    numbers(w, "passes_by", f.passes_by);
+    w.begin_array("other_lists");
+    for (const ListTold& t : f.lists) {
+      w.begin_object();
+      w.number("word", t.word);
+      w.number("listed_looks", t.looks);
+      numbers(w, "listed_looks_by", t.looks_by);
+      numbers(w, "direct_by", t.direct_by);
+      numbers(w, "entries_by", t.entries_by);
+      numbers(w, "most_by", t.most_by);
+      numbers(w, "self_by", t.self_by);
+      numbers(w, "others_by", t.others_by);
+      numbers(w, "same_class_by", t.same_class_by);
+      kinds("list_kinds", t.kinds);
+      numbers(w, "list_places", t.places);
+      w.end_object();
+    }
+    w.end_array();
+    w.begin_array("word_values");
+    for (const ValueTold& v : f.values) {
+      w.begin_object();
+      w.number("word", v.word);
+      w.number("listed_looks", v.looks);
+      w.number("more", v.more);
+      numbers(w, "addresses_by", v.addresses_by);
+      kinds("value_kinds", v.values);
+      w.end_object();
+    }
+    w.end_array();
+    w.end_object();
+  }
+  if (found.talk) {
+    const TalkFound& f = *found.talk;
+    w.begin_object("talk");
+    w.number("talk_looks", f.looks);
+    numbers(w, "talk_looks_by", f.looks_by);
+    numbers(w, "line_by", f.line_by);
+    numbers(w, "number_by", f.number_by);
+    kinds("talk_numbers", f.numbers);
+    w.number("numbers_more", f.numbers_more);
+    numbers(w, "near_known_by", f.near_known_by);
+    numbers(w, "as_handle_by", f.as_handle_by);
+    numbers(w, "as_handle_half_by", f.as_handle_half_by);
+    numbers(w, "as_entity_by", f.as_entity_by);
+    numbers(w, "as_param_by", f.as_param_by);
+    w.number("line_searches", f.searches);
+    w.number("line_searches_cut", f.searches_cut);
+    numbers(w, "line_searches_by", f.searches_by);
+    w.number("line_searches_held", f.searches_held);
+    numbers(w, "line_searches_held_by", f.searches_held_by);
+    w.number("objects_copied", f.objects);
+    w.number("deep_objects", f.deep_objects);
+    w.begin_array("text_places");
+    for (const TextTold& t : f.texts) {
+      w.begin_object();
+      w.number("depth", t.depth);
+      w.number("via_word", t.via);
+      w.number("inner", t.inner);
+      w.number("offset", t.offset);
+      w.number("sightings", t.sightings);
+      w.number("length_changes", t.length_changes);
+      w.number("to_end", t.to_end);
+      numbers(w, "sightings_by", t.sightings_by);
+      numbers(w, "length_by", t.length_by);
+      numbers(w, "lengths", t.lengths);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("texts_more", f.texts_more);
+    w.number("sightings_lost", f.sightings_lost);
+    w.end_object();
+  }
 
   if (found.cost) {
     w.begin_object("cost");

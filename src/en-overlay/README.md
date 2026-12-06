@@ -9,11 +9,11 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 157cbf2, GraceUI
-0.2.82, ABI 1.11, protocol 1.23, whose uploads, on_present, pad_keyboard, set_hotkey_enabled and flows it does not
-use; built and tested against GraceUI 0.2.111, aff589f, whose ABI 1.12 adds a map's tiles, D298, 1.13 page keys,
-D306, and 1.14 a mod's lines in GraceUI's log, D323, each of which it takes only when it declares a map, registers its
-map key or writes to that log; its floor, 0.2.70, for
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 31c74ab, GraceUI
+0.2.126, ABI 1.15, protocol 1.26, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+and page keys, D306, it does not use; its log, D323, and its set_panel_bounds, D350 (one set of panels for the
+session, moved in place at each display), it calls behind their has_cap;
+built and tested against GraceUI 0.2.126, 31c74ab; its floor, 0.2.70, for
 the rail's icons (D277), with 0.2.67's memory pages' Forget that waits 1 s and their private topics (D274), with
 0.2.57's pc_only marks for Workshop (D264), which an older GraceUI does not read, 0.2.56's Copy (D263), 0.2.55's Logs'
 Level filter with its own
@@ -51,8 +51,11 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
    GraceUI loaded before EldenNet is found by its name, and GraceUI installed in the game's folder but not yet loaded is
    loaded by EldenNet (and found by its name if a loader loads it later).
 2. **`Overlay::connect`** as `eldennet` (its id and its space's), display name `EldenNet`, its version, its GraceUI floor
-   (0.2.70, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys`, and with the view
-   `panels textures`. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
+   (0.2.70, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
+   view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
+   Hotkeys page, D210), with the view `panels textures`, with the space `pages`, and with the surfaces `faces input
+   holder-events display pad-chords wake hotkey-by plain-text panel-bounds`. A notice's text past 512 bytes is cut on
+   a character's start. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
    through `notice` alone, D88); or a failed connect, `absent`, `too_old`, `duplicate_id`, `inactive` (the overlay
    could not start or turned itself off), `refused` or `not_yet`, which leave EldenNet headless (ARCH §10.3's "Overlay
    failed to install"): the DLL logs one line.
@@ -72,7 +75,19 @@ From then on EldenNet's core thread (T6) alone calls the rest, once per wake (at
 
 - **`banner(text)`**: one notice under EldenNet's key 1 with a duration of 0, its text replaced in place by a new text
   and withdrawn by an empty one; the same text again calls nothing. It works in the notice-only mode. **`badge(text)`**:
-  the pause badge, likewise under key 2.
+  the pause badge, likewise under key 2. A text is kept as shown only when GraceUI answers ok: `GRACEUI_FULL` (the
+  mod's four notices showing, D329) was not shown, so the same text again calls GraceUI, and the DLL records the
+  banner's reason and the badge only once GraceUI took them, posting them again at the next wake (WHY§900). The toasts
+  (below) and the content's notice do the same.
+- **`grace_log(level, text)`**: one line of EldenNet's in GraceUI's log (D323; ABI 1.14, the cap `log`, GraceUI
+  0.2.100), shown on GraceUI › Log (D328) as `eldennet <level>: <text>`. Fixed words and numbers only. `not_yet` from a
+  GraceUI without the cap and in the notice-only mode, where GraceUI's log is inactive (D88); no change of floor (the
+  slot is in ABI 1.11's table already). en-overlay
+  writes its own: at connect, what each part asked for came to (`connected: pages registered, conversation ready`),
+  the debug view's or the talk hotkey's key taken first, and the faces registered (or none, with GraceUI's answer);
+  on T6, at the start of a step, GraceUI's refusals of the view's and the surfaces' submits and panel calls, once at
+  the first and at most once a minute after it, with the session's count. A few lines a session, within GraceUI's 32
+  at once and 8 a second; never from a present callback (EldenNet opts in to none).
 - **`world(flags)`**: the claims (`world.hpp`), sent when they change.
 - **`step(status, space, facts, now)`**: `poll` (with a buffer for a space's frames) until GraceUI has nothing waiting,
   passing over every kind it does not use; each hotkey event names its presses since the last; an odd count of F11's
@@ -101,8 +116,8 @@ The view takes no input (D142): F11 shows it and hides it.
   under the marker's diamond, at (0.50 W, 0.68 H): no render feed yet). The fades are stepped at T6's pace (120 ms in, a
   120 ms cross-fade, 350 ms out), and a Speech page's first submitted frame, never transparent, is the one PageShown
   names (WHY§364 (3)). Toasts are GraceUI notices under EldenNet's keys 3 and 4, each id posted once and let go when the
-  model no longer lists it. The box's input mapping: Enter and the pad's A send, Esc and the pad's B close, Tab skips,
-  the rest goes to the editor; the holder's end by its reason; the opening key's own character within 100 ms
+  model no longer lists it; a toast GraceUI answered full frees its key and is posted again while listed (WHY§900).
+  The box's input mapping: Enter and the pad's A send, Esc and the pad's B close, Tab skips, the rest to the editor; the holder's end by its reason; the opening key's own character within 100 ms
   swallowed (NPC §5.1).
 - **Through GraceUI, on T6** (`chat.hpp`, Windows): at connect, in the registration window, the white texture and
   GRACEUI_FACE_SCALED faces of the type GraceUI's Plain text asks for at connect (O134; ABI 1.9's `plain_text` behind
@@ -120,7 +135,12 @@ The view takes no input (D142): F11 shows it and hides it.
   `wake_event`'s handle behind `has_cap("wake")`. Then, from poll: the talk hotkey opens (OpenChat, by the pad chord
   where GraceUI's `hotkey_by` says the chord alone pressed it, behind `has_cap("hotkey-by")`, 0.2.38's D243; by the key
   otherwise, and the key's own character swallowed only then), Tab skips, the display's event sizes the three panels
-  (made for it, at most one set per display), and a hotkey changed is described again. `Overlay::show(model, now)`,
+  (one set for the session, each moved in place with `set_panel_bounds` behind `has_cap("panel-bounds")`, ABI 1.15's
+  D350, the box even while it holds input; before it, or if GraceUI refuses the move, a new set for each display while
+  the mod's 16 panels last, none while the box holds input; the choice's and the lines' panels alike), and a hotkey
+  changed is described again. Each holder's events go to the grant they belong to, in grant order (D176's order: an
+  old holder's end before the next one's events), not to whatever holds now; GraceUI gone or inactive while a holder
+  holds tells the core the box or the choice closed (InputLost), once. `Overlay::show(model, now)`,
   after the core's step: each panel submitted at most every 100 ms (the box's first frame at once), shown once it holds
   a list; the box's own panel shown, then `request_input` with GRACEUI_INPUT_EVENTS for the keyboard and the pad (never
   the mouse, O113); granted, the holder's events go to the box's own headless Dear ImGui (the line's text, caret and
@@ -595,13 +615,19 @@ table in PAGES' columns, a time not known left out; nothing published without fa
 path or SteamID in any frame of either), and in the Linux builds the five fixture states'
 `tests/pages/<state>/topics.json` (EN_UPDATE_FIXTURES=1 writes them anew). In the
 Windows builds, under Wine, the connection against a fake GraceUI of our own (`tests/fake_grace.hpp`; graceui-sys has no
-C mock): ABI 1.11's table, answering as GraceUI 0.2.111 answers and checking as it checks (connect's answers, notices
-under keys, the registration window, hidden panels, hotkeys, poll's events by the event's size, the space's slots, and
-submit's draw-list checks: counts, bounds, ranges, indices, clip rectangles inside the panel, known textures, the
-stride). The cases: the space registered once for its views, or not without the cap or beside anti-cheat; watched
+C mock): ABI 1.15's table, answering as GraceUI 0.2.126 answers and checking as it checks (connect's answers, notices
+under keys with their UTF-8 text, durations and the inactive answer, the registration window, hidden panels and their
+moves in place, hotkeys, request_input's rules with one holder and its holder mail, unread events discarded at its end
+and its end before the next holder's, poll's events in GraceUI's order and by the event's size, each struct read and
+written as far as its size, the space's slots and their wake, answers within their deadlines, every slot inactive once
+the overlay turns itself off, and submit's draw-list checks: counts, bounds, ranges, indices, clip rectangles inside
+the panel, known textures, the stride). The cases: the space registered once for its views, or not without the cap or beside anti-cheat; watched
 topics published, each command answered once, nothing while unwatched; a frame too large kept; poll passing over the
 display's event and any later kind; connect's request; each
-failed connect headless; the banner replaced in place and withdrawn, the badge, a long text cut; the notice-only mode;
+failed connect headless; the banner replaced in place and withdrawn, the badge, a long text cut (on a character's
+start), a note's duration, a full answer not kept; an answer past its deadline refused, the draft's slow one kept; the
+view's and the Mark's hotkeys rebound; the fake's sized structs and a hidden panel's input not now; GraceUI's log at connect (behind the cap, not in the notice-only mode) and its refusals once a minute; the
+notice-only mode;
 the world-state claims sent on change, and none without the cap; the view (its atlas before any submit, a hidden panel,
 F11, a list before it shows, lists every step while open, hidden again, an even count of presses leaving it as it
 was); a view that cannot be made; the surfaces (`test_chat.cpp`: what connect registers, faces too late after warm-up,
@@ -609,8 +635,12 @@ Plain text's faces at connect and only their files read, the serif without the c
 Plain text in the session noted and nothing registered, older GraceUIs without the chord or the holder's events, the
 box opened with its input, typing with the swallowed
 character, the caret, Enter, the line's limit and a kept draft, Esc, danger, focus lost and the model's Shut keeping
-the draft, refused and not now, a page's PageShown and its fade at ten frames a second, Tab, toasts, the hint's key
-words and their change, a fault, the wait handle, and the own-initiative lines' panel: BarkShown on the first frame, the
+the draft, refused and not now, a page's PageShown and its fade at ten frames a second, Tab, toasts (one answered
+full posted again), the hint's key
+words and their change, a fault, the wait handle, one set of panels moved in place over forty displays and a new set
+per display without the cap, the rollback choice granted, answered and closed by danger, each holder's events in the
+window before a poll, GraceUI inactive while the box or the choice holds, a holder's unread events discarded, and the
+own-initiative lines' panel: BarkShown on the first frame, the
 feed's line without a render feed and a label with one, a late line dropped, the panel hidden once none is left); the
 Mark's hotkey and its presses; F11 or Pause taken by another mod, registered
 unbound with its id; GraceUI gone.

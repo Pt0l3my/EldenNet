@@ -6,6 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.customs.burial.rites"
+audience = ["kind:death_wise", "kind:faithful"]
 when    = ["true"]
 spoiler = 0
 topics  = ["burial", "buried", "funeral", "graveyard"]

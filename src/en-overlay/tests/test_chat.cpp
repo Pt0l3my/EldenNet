@@ -3,7 +3,10 @@
 // with their players' names and the chord, the wait handle), the box opened by the model with its input asked for,
 // typed in through the holder's events (the swallowed character, the caret, Enter, Esc), each way it closes (danger
 // keeping the draft, the model's Shut, refused and not now), pages and their PageShown, Tab, the toasts, the hint's key
-// words and their change, a fault, the wait handle's wake, and no input left with the box once it has closed.
+// words and their change, a fault, the wait handle's wake, and no input left with the box once it has closed; and
+// Grace's ABI review of 0.2.126: one set of panels moved in place at each display (ABI 1.15, D350) and a new set per
+// display without it, the rollback choice granted and answered, each holder's events routed by the grant they belong
+// to, the holders' close when GraceUI goes inactive, and a holder's unread events discarded at its end (D176).
 #include <doctest.h>
 
 #include <algorithm>
@@ -16,6 +19,7 @@
 #include <windows.h>
 
 #include "en/overlay/overlay.hpp"
+#include "en/overlay/surfaces.hpp"
 #include "fake_grace.hpp"
 
 using namespace en::overlay;
@@ -84,6 +88,26 @@ std::optional<T> find(const std::vector<proto::UiEvent>& events) {
   return std::nullopt;
 }
 
+// The rollback choice (MEM §9.1), in invented words.
+proto::ChoicePanel choice(std::uint32_t id) {
+  proto::ChoicePanel c;
+  c.id = id;
+  c.title = "Go back?";
+  c.lead = "What came after the lamp went out.";
+  c.answers = {"Forget it", "Keep it", "Start anew"};
+  return c;
+}
+
+// The display as the surfaces read it from GraceUI's event (the fake's faces baked at 1).
+surfaces::Display display_of(float width, float height, float content_scale) {
+  surfaces::Display d;
+  d.width = width;
+  d.height = height;
+  d.content_scale = content_scale;
+  d.faces_scale = 1.0f;
+  return d;
+}
+
 // A connected overlay with its surfaces, warmed up, its display known, the box opened by the talk key.
 struct Session {
   fake::Grace g;
@@ -91,8 +115,10 @@ struct Session {
   std::unique_ptr<Overlay> o;
   std::uint64_t now = 10'000;
   // `kept_talk`: a talk key the player chose in an earlier session, which GraceUI keeps (0: none, the default).
-  explicit Session(std::uint32_t kept_talk = 0) {
+  // `bounds`: GraceUI moves a panel in place (0.2.126's "panel-bounds", D350); false, a GraceUI before it.
+  explicit Session(std::uint32_t kept_talk = 0, bool bounds = true) {
     if (kept_talk != 0) g.kept_keys["talk"] = kept_talk;
+    if (!bounds) g.caps.erase(std::remove(g.caps.begin(), g.caps.end(), std::string("panel-bounds")), g.caps.end());
     o = connect(g, options(), r);
     g.warm_up();
     (void)o->step(status(), nullptr, nullptr, now);
@@ -116,8 +142,8 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   auto o = connect(g, options(), r);
   REQUIRE(o != nullptr);
   REQUIRE(o->surfaces() != nullptr);
-  CHECK(g.mod_caps == "notices world-state hotkeys panels textures faces input holder-events display pad-chords "
-                      "hotkey-bindings wake hotkey-by plain-text");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures faces input holder-events "
+                      "display pad-chords wake hotkey-by plain-text panel-bounds");
   CHECK(std::string(r.surfaces.state) == "ready");
   CHECK(g.textures.size() == 1);  // the white texture, in the registration window
   CHECK_FALSE(g.window_closed);
@@ -130,6 +156,12 @@ TEST_CASE("chat: connect registers the surfaces' texture, faces, hotkeys and wai
   CHECK(r.surfaces.type == surfaces::Type::Serif);
   CHECK(r.surfaces.plain_cap);
   CHECK(r.surfaces.files == 3);
+  // GraceUI's log (S13.2.l): the connect's outcome and the faces, in fixed words.
+  REQUIRE(g.log_lines.size() == 2);
+  CHECK(g.log_lines[0].first == GRACEUI_LOG_INFO);
+  CHECK(g.log_lines[0].second == "connected: conversation ready");
+  CHECK(g.log_lines[1].first == GRACEUI_LOG_INFO);
+  CHECK(g.log_lines[1].second == "faces: 3 of EldenNet's registered (serif, with the italic)");
   CHECK(r.surfaces.text == "EBGaramond-Regular");
   CHECK(r.surfaces.name == "EBGaramond-Regular");
   CHECK(r.surfaces.tarnished == "EBGaramond-Italic");
@@ -256,7 +288,7 @@ TEST_CASE("chat: Plain text on at connect (O134): Noto Sans Regular and SemiBold
 TEST_CASE("chat: the serif without the cap or with Plain text off, whatever else the answer holds") {
   SUBCASE("an older GraceUI (no plain-text cap): its answer's plain_text as graceui-sys zeroed it") {
     fake::Grace g;
-    g.caps.pop_back();  // "plain-text", 0.2.61's
+    g.caps.erase(std::find(g.caps.begin(), g.caps.end(), "plain-text"));  // 0.2.61's
     REQUIRE(std::find(g.caps.begin(), g.caps.end(), "plain-text") == g.caps.end());
     g.plain_text = 1;  // the fake writes it only with the cap, as GraceUI does
     Report r;
@@ -468,6 +500,7 @@ TEST_CASE("chat: danger ends the holder and keeps the draft; the model's Shut ke
   Session s;
   s.open();
   s.g.type("Wait for me");
+  (void)s.poll();  // typed and taken: what a holder has not taken when it ends is discarded (D176)
   s.g.end_input(GRACEUI_CLOSED_DANGER);
   s.now += 30;
   auto ev = s.poll();
@@ -671,6 +704,32 @@ TEST_CASE("chat: toasts as notices under EldenNet's keys, withdrawn when no long
   CHECK(s.g.notices.empty());
 }
 
+TEST_CASE("chat: a toast GraceUI answers full is posted again on the next show, once it is taken (WHY§900)") {
+  Session s;
+  // The banner, the badge and the content's notice showing: the first toast takes the mod's fourth notice (D329).
+  s.g.notices[1] = "the banner";
+  s.g.notices[2] = "the badge";
+  s.g.notices[5] = "the content's problem";
+  proto::UiModel m;
+  m.toasts = {{4, proto::ToastLevel::Info, "They have nothing to say to you."},
+              {5, proto::ToastLevel::Error, "No answer: the provider failed"}};
+  (void)s.show(m);
+  CHECK(s.g.notices.at(3) == "They have nothing to say to you.");
+  CHECK(s.g.notices.count(4) == 0);  // answered full
+  CHECK(s.g.notice_calls.size() == 2);
+  (void)s.show(m);
+  CHECK(s.g.notice_calls.size() == 3);  // posted again, full again
+  s.g.notices.erase(5);                 // the content's notice ran out
+  (void)s.show(m);
+  CHECK(s.g.notices.at(4) == "No answer: the provider failed");
+  (void)s.show(m);
+  CHECK(s.g.notice_calls.size() == 4);  // shown now: never posted again
+  m.toasts.clear();
+  (void)s.show(m);
+  CHECK(s.g.notices.count(3) == 0);
+  CHECK(s.g.notices.count(4) == 0);
+}
+
 TEST_CASE("chat: what pressed the talk hotkey (ABI 1.7): the chord alone opens by the chord, with no swallow") {
   // GraceUI 0.2.38's hotkey_by (D243). The chord: OpenChat by the pad chord, and a B typed at once is the player's.
   const auto typed_after = [](fake::Grace& g, std::unique_ptr<Overlay>& o, std::uint64_t& now, std::uint32_t by,
@@ -782,4 +841,255 @@ TEST_CASE("chat: the wait handle is set when something waits for the poll, and n
   CHECK(WaitForSingleObject(wake, 0) == WAIT_OBJECT_0);
   (void)s.poll();
   CHECK(WaitForSingleObject(wake, 0) == WAIT_TIMEOUT);
+  // A view's events for the space wake it too (the registry's, D212).
+  s.g.watch("status");
+  CHECK(WaitForSingleObject(wake, 0) == WAIT_OBJECT_0);
+  (void)s.g.command("settings.set", "{}");
+  CHECK(WaitForSingleObject(wake, 0) == WAIT_OBJECT_0);
+  s.g.display(2560, 1440, 1.333f);
+  CHECK(WaitForSingleObject(wake, 0) == WAIT_OBJECT_0);
+}
+
+// ---- Grace's ABI review of 0.2.126 (eldennet-changes §154).
+
+namespace {
+
+struct Size {
+  std::uint32_t width;
+  std::uint32_t height;
+  float content_scale;
+};
+constexpr Size kSizes[] = {{2560, 1440, 1.333f}, {1280, 800, 0.741f}, {3840, 2160, 2.0f}, {1920, 1080, 1.0f}};
+
+bool same_bounds(const GraceUiPanelDesc& a, const GraceUiPanelDesc& b) {
+  return a.anchor == b.anchor && a.x == b.x && a.y == b.y && a.width == b.width && a.height == b.height &&
+         a.layer == b.layer && a.flags == b.flags;
+}
+
+}  // namespace
+
+TEST_CASE("chat: one set of panels for the session, moved in place at each display, the box while it holds (D350)") {
+  // Point 1: forty changes of the display or the Menu's size, each read and drawn, take no panel; the box keeps its
+  // holder and its draft, and every list fits its panel's new bounds.
+  Session s;
+  s.open();
+  s.g.type("Half");
+  (void)s.poll();
+  const std::size_t made = s.g.panels.size();
+  const std::uint64_t box = s.g.holder_panel;
+  REQUIRE(made == 3);
+  std::uint32_t changes = 0;
+  for (int round = 0; round < 10; ++round) {
+    for (const Size& d : kSizes) {
+      s.g.display(d.width, d.height, d.content_scale);
+      ++changes;
+      s.now += 50;
+      CHECK(s.poll().empty());
+      CHECK(s.show(open_box()).empty());
+      CHECK(s.g.panels.size() == made);
+      CHECK(s.g.holding);
+      CHECK(s.g.holder_panel == box);
+      CHECK(same_bounds(s.g.panels.at(box).desc,
+                        surfaces::box_panel(display_of(static_cast<float>(d.width), static_cast<float>(d.height),
+                                                       d.content_scale))));
+    }
+  }
+  CHECK(s.g.bounds_calls == 3 * changes);  // the page's, the box's and the hint's
+  CHECK(s.g.bounds_refused == 0);
+  CHECK(s.g.refused_lists == 0);
+  CHECK(s.o->surfaces()->counts().refused == 0);
+  CHECK(s.g.panels.at(box).lists > changes);  // drawn again at each, for its new bounds
+  // A page shows on the same set.
+  proto::UiModel m = open_box();
+  m.page = speech(0);
+  CHECK(find<proto::UiEvent::PageShown>(s.show(m)).has_value());
+  CHECK(s.g.panels.size() == made);
+  // Still typed on, and the line sent whole.
+  s.g.type("way");
+  s.g.key(0x0D, true);
+  const auto sent = find<proto::UiEvent::Submit>(s.poll());
+  REQUIRE(sent);
+  CHECK(sent->text == "Halfway");
+}
+
+TEST_CASE("chat: without panel-bounds, a new set per display as before 0.2.126, and none while the box holds") {
+  Session s(0, false);
+  proto::UiModel m;
+  m.page = speech(0);
+  CHECK(find<proto::UiEvent::PageShown>(s.show(m)).has_value());
+  REQUIRE(s.g.panels.size() == 3);
+  // While the box holds input a new display waits: no new set, the holder kept.
+  s.open();
+  const std::uint64_t box = s.g.holder_panel;
+  s.g.display(2560, 1440, 1.333f);
+  s.now += 50;
+  (void)s.poll();
+  CHECK(s.show(open_box()).empty());
+  CHECK(s.g.panels.size() == 3);
+  CHECK(s.g.holder_panel == box);
+  // Given back, the next show makes the new display's set.
+  s.g.key(0x1B, true);
+  CHECK(find<proto::UiEvent::Close>(s.poll()).has_value());
+  (void)s.show(m);
+  CHECK(s.g.panels.size() == 6);
+  // Then a set per display, until the sixteenth panel: the old set kept, the refusal counted.
+  for (int round = 0; round < 3; ++round) {
+    for (const Size& d : kSizes) {
+      s.g.display(d.width, d.height, d.content_scale);
+      s.now += 50;
+      (void)s.poll();
+      m.page = speech(static_cast<std::uint8_t>(round * 4 + 1));
+      (void)s.show(m);
+    }
+  }
+  CHECK(s.g.bounds_calls == 0);
+  CHECK(s.g.panels.size() == GRACEUI_PANELS_PER_MOD);
+  CHECK(s.o->surfaces()->counts().refused >= 1);
+  CHECK(s.g.refused_lists == 0);
+}
+
+TEST_CASE("chat: the rollback choice granted on the modal layer, answered, and closed by danger (point 2)") {
+  Session s;
+  proto::UiModel m;
+  m.choice = choice(7);
+  CHECK(s.show(m).empty());
+  REQUIRE(s.g.holding);
+  CHECK(s.g.holder_kind == GRACEUI_HOLDER_MODAL);
+  CHECK(s.g.last_request.kind == GRACEUI_HOLDER_MODAL);
+  CHECK(s.g.last_request.flags == GRACEUI_INPUT_EVENTS);
+  const std::uint64_t modal = s.g.holder_panel;
+  const fake::Panel* panel = s.g.holder();
+  REQUIRE(panel != nullptr);
+  CHECK(panel->shown);
+  CHECK(panel->desc.layer == GRACEUI_LAYER_MODAL);
+  // One holder: the box's request while the choice holds is refused, naming EldenNet's own holder.
+  m.chat = open_box().chat;
+  auto closed = find<proto::UiEvent::Close>(s.show(m));
+  REQUIRE(closed);
+  CHECK(closed->reason == proto::CloseReason::Refused);
+  CHECK(closed->detail == "eldennet");
+  CHECK(s.g.holder_kind == GRACEUI_HOLDER_MODAL);
+  m.chat = proto::ChatBox{};
+  // Right moves the focus to "Keep it"; Enter answers it.
+  s.g.key(0x27, true);
+  s.g.key(0x27, false);
+  CHECK(s.poll().empty());
+  s.now += 100;
+  CHECK(s.show(m).empty());
+  s.g.key(0x0D, true);
+  auto chose = find<proto::UiEvent::Choose>(s.poll());
+  REQUIRE(chose);
+  CHECK(chose->panel == 7);
+  CHECK(chose->answer == proto::ChoiceAnswer::Keep);
+  // The core drops the choice: input given back, the panel hidden.
+  CHECK(s.show(proto::UiModel{}).empty());
+  CHECK_FALSE(s.g.holding);
+  CHECK_FALSE(s.g.panels.at(modal).shown);
+  CHECK(s.poll().empty());  // its `released` end, passed over
+  // Asked again, then danger: closed with no answer, for the core to ask at the next safe moment.
+  m.choice = choice(8);
+  CHECK(s.show(m).empty());
+  REQUIRE(s.g.holding);
+  s.g.end_input(GRACEUI_CLOSED_DANGER);
+  const auto ev = s.poll();
+  const auto lost = find<proto::UiEvent::ChoiceClosed>(ev);
+  REQUIRE(lost);
+  CHECK(lost->panel == 8);
+  CHECK(lost->reason == proto::CloseReason::InputLost);
+  CHECK_FALSE(find<proto::UiEvent::Close>(ev).has_value());
+}
+
+TEST_CASE("chat: each holder's events go to the grant they belong to, in the window before a poll (point 6)") {
+  SUBCASE("the box given back, the choice granted: the box's end does not close the choice") {
+    Session s;
+    s.open();
+    s.g.type("Not now");
+    (void)s.poll();
+    proto::UiModel m;  // the box closed by the model, then the choice, with no poll between
+    const auto shut = find<proto::UiEvent::Close>(s.show(m));
+    REQUIRE(shut);
+    CHECK(shut->reason == proto::CloseReason::Shut);
+    m.choice = choice(9);
+    CHECK(s.show(m).empty());
+    REQUIRE(s.g.holder_kind == GRACEUI_HOLDER_MODAL);
+    s.g.key(0x28, true);  // Down: "Keep it"
+    s.g.key(0x0D, true);
+    const auto ev = s.poll();
+    CHECK_FALSE(find<proto::UiEvent::ChoiceClosed>(ev).has_value());
+    CHECK_FALSE(find<proto::UiEvent::Close>(ev).has_value());
+    const auto chose = find<proto::UiEvent::Choose>(ev);
+    REQUIRE(chose);
+    CHECK(chose->panel == 9);
+    CHECK(chose->answer == proto::ChoiceAnswer::Keep);
+  }
+  SUBCASE("the choice given back and the box granted in the same show: the choice's end does not close the box") {
+    Session s;
+    proto::UiModel m;
+    m.choice = choice(10);
+    CHECK(s.show(m).empty());
+    REQUIRE(s.g.holder_kind == GRACEUI_HOLDER_MODAL);
+    s.g.press("talk");  // silent while the choice holds
+    CHECK(s.poll().empty());
+    CHECK(s.show(open_box()).empty());  // the choice dropped and the box opened by the core, in one show
+    REQUIRE(s.g.holding);
+    CHECK(s.g.holder_kind == GRACEUI_HOLDER_PANEL);
+    s.g.type("Still here");
+    s.g.key(0x0D, true);
+    const auto ev = s.poll();
+    CHECK_FALSE(find<proto::UiEvent::Close>(ev).has_value());
+    CHECK_FALSE(find<proto::UiEvent::ChoiceClosed>(ev).has_value());
+    const auto sent = find<proto::UiEvent::Submit>(ev);
+    REQUIRE(sent);
+    CHECK(sent->text == "Still here");
+    CHECK(s.g.holding);
+  }
+}
+
+TEST_CASE("chat: GraceUI inactive while a holder holds: the core told the box or the choice closed, once (point 5)") {
+  SUBCASE("the box") {
+    Session s;
+    s.open();
+    s.g.type("Mid-sentence");
+    (void)s.poll();
+    s.g.go_inactive();
+    CHECK(s.o->banner("EldenNet inactive") == GRACEUI_INACTIVE);  // notices too, outside the notice-only mode
+    Overlay::Step step = s.o->step(status(), nullptr, nullptr, s.now);
+    CHECK(step.lost);
+    const auto closed = find<proto::UiEvent::Close>(step.ui);
+    REQUIRE(closed);
+    CHECK(closed->reason == proto::CloseReason::InputLost);
+    CHECK(closed->draft == "Mid-sentence");
+    step = s.o->step(status(), nullptr, nullptr, s.now);
+    CHECK(step.lost);
+    CHECK(step.ui.empty());  // once
+    CHECK(s.show(open_box()).empty());
+    CHECK(s.g.notices.empty());
+  }
+  SUBCASE("the choice") {
+    Session s;
+    proto::UiModel m;
+    m.choice = choice(11);
+    CHECK(s.show(m).empty());
+    REQUIRE(s.g.holding);
+    s.g.go_inactive();
+    CHECK(s.o->world(GRACEUI_WORLD_DANGER) == GRACEUI_INACTIVE);  // found first by the world state's claim
+    const Overlay::Step step = s.o->step(status(), nullptr, nullptr, s.now);
+    CHECK(step.lost);
+    const auto closed = find<proto::UiEvent::ChoiceClosed>(step.ui);
+    REQUIRE(closed);
+    CHECK(closed->panel == 11);
+    CHECK(closed->reason == proto::CloseReason::InputLost);
+  }
+}
+
+TEST_CASE("chat: what the box has not taken when its holder ends is discarded, and its end comes (D176)") {
+  Session s;
+  s.open();
+  s.g.type("abc");  // never polled
+  s.g.end_input(GRACEUI_CLOSED_DANGER);
+  const auto closed = find<proto::UiEvent::Close>(s.poll());
+  REQUIRE(closed);
+  CHECK(closed->reason == proto::CloseReason::InputLost);
+  CHECK(closed->draft.empty());
+  CHECK(s.g.mail_discarded == 3);
 }

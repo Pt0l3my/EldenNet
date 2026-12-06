@@ -5,6 +5,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.grace.tarnished"
+audience = ["all"]
 when    = ["true"]
 spoiler = 0
 topics  = ["tarnished", "outlander", "outlanders", "exile"]
@@ -31,6 +32,7 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago,
 
 [[entry]]
 id      = "lore.powers.grace.guidance"
+audience = ["kind:tarnished", "kind:guided"]
 when    = ["true"]
 spoiler = 0
 topics  = ["grace", "guidance", "gold light"]

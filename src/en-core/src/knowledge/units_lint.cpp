@@ -148,15 +148,28 @@ struct UnitLint {
     if (has_word(words, "quest") || has_word(words, "quests")) add("KN8", LintLevel::Error, file, line, at + ".text: holds a banned word (W7)");
   }
 
+  // KN5 for the library's region() (O198): a place entry may open on its own region, and only ground of spoiler 1 at
+  // most: standing in a place never opens a reveal.
+  void own_region(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at) {
+    if (spoiler < 2) return;
+    for (std::size_t i = 0; i < c.programs.size(); ++i) {
+      if (k.reads_region(c, i)) {
+        add("KN5", LintLevel::Error, file, line,
+            at + ".when[" + std::to_string(i) + "]: region() opens library ground of spoiler 1 at most (O198)");
+      }
+    }
+  }
   // KN3, KN4, KN5's own criteria, KN6 and KN8 for the parts of one entry or segment, read by `reader`.
   void parts(const std::vector<KnPart>& ps, const Criteria& parent, std::uint8_t parent_spoiler, std::size_t reader, char kind,
              const std::vector<std::string>& lexicon, const std::string& file) {
     for (const KnPart& p : ps) {
       if (p.when.given) level(p.when, p.spoiler, file, p.line, p.at);
+      if (kind == 'l') own_region(p.when, std::max(parent_spoiler, p.spoiler), file, p.line, p.at);
       std::vector<std::string> part_lexicon = lexicon;
       part_lexicon.insert(part_lexicon.end(), p.lexicon.begin(), p.lexicon.end());
       for (const KnVersion& v : p.versions) {
         if (v.when.given) level(v.when, v.spoiler, file, v.line, v.at);
+        if (kind == 'l') own_region(v.when, std::max({parent_spoiler, p.spoiler, v.spoiler}), file, v.line, v.at);
         std::vector<std::string> lx = part_lexicon;
         lx.insert(lx.end(), v.lexicon.begin(), v.lexicon.end());
         wording(v.text, kind, lx, file, v.line, v.at);
@@ -225,6 +238,7 @@ struct UnitLint {
     const KnowledgeFiles& files = k.knowledge_files();
     for (const LoreEntry& e : files.entries) {
       level(e.when, e.spoiler, e.file, e.line, e.at);
+      own_region(e.when, e.spoiler, e.file, e.line, e.at);
       parts(e.parts, e.when, e.spoiler, Knowledge::kLand, 'l', e.lexicon, e.file);
     }
     // KN9: the census's ids no entry holds.
@@ -369,6 +383,30 @@ std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintStat
   }
   lint.run();
   return std::move(lint.out);
+}
+
+std::vector<std::string> unlock_npcs(const Knowledge& k, std::span<const std::string> only) {
+  std::vector<std::string> out;
+  for (const NpcKnowledge& n : k.knowledge_files().npcs) {
+    if (!k.subject(n.npc)) continue;
+    if (!only.empty() && std::find(only.begin(), only.end(), n.npc) == only.end()) continue;
+    out.push_back(n.npc);
+  }
+  std::sort(out.begin(), out.end());  // by id, so that the index never changes by order alone
+  return out;
+}
+
+std::string unlock_index(const Knowledge& k, std::string_view folder, std::span<const std::string> only) {
+  std::string out =
+      "# The unlock golden (proposal 0006 9.4), one file per character: each line below names a file beside this one,\n"
+      "# which lists the units open for that character at each fixture state. Made by\n"
+      "# `eldennet-engine golden update --unlock`; read them, never edit them.\n";
+  for (const std::string& npc : unlock_npcs(k, only)) {
+    out += "@ ";
+    out += folder;
+    out += "/" + npc + ".txt\n";
+  }
+  return out;
 }
 
 std::string unlock_golden(const Knowledge& k, std::span<const LintState> states, std::span<const std::string> only) {

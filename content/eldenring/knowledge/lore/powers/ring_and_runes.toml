@@ -7,6 +7,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.ring_and_runes.ring"
+audience = ["kind:learned", "kind:guided"]
 when    = ["true"]
 spoiler = 0
 topics  = ["elden ring", "world's order", "broken ring"]

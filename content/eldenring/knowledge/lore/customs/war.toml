@@ -5,6 +5,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.customs.war.hosts_at_war"
+audience = ["kind:warrior", "kind:soldier"]
 when    = ["true"]
 spoiler = 0
 topics  = ["siege", "barricade", "ballista", "defences"]

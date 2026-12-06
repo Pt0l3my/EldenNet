@@ -55,7 +55,7 @@ def main():
     # The fixtures: no error, no warning; the golden agrees.
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(fixtures))
     need(code == 0, "lint --knowledge, the fixtures: exit %d (%s)" % (code, err.strip()))
-    need("90 entries, 5 NPC files, 9 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
+    need("106 entries, 27 NPC files, 10 states: 0 errors, 0 warnings" in out, "lint --knowledge, the fixtures: the summary")
     need("KN9 report knowledge/npcs/x1_regal.toml:0: a profile has no knowledge file" in out,
          "lint --knowledge: KN9's report")
     only = ["--npc", "test_stake", "--npc", "test_tollwarden"]
@@ -64,7 +64,7 @@ def main():
 
     # The shipped content: no error; both its profiles have their files.
     code, out, err = run(a.engine, "lint", "--knowledge", content, "--states", states)
-    need(code == 0 and "85 entries, 3 NPC files, 9 states: 0 errors, 0 warnings" in out,
+    need(code == 0 and "100 entries, 25 NPC files, 10 states: 0 errors, 0 warnings" in out,
          "lint --knowledge, the shipped content: exit %d (%s)" % (code, err.strip()))
     shipped_golden = os.path.join(a.root, "tests", "knowledge", "golden", "unlock.txt")
     code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", shipped_golden)
@@ -95,6 +95,71 @@ def main():
     edit(os.path.join(broken, "knowledge", "npcs", "test_stake.toml"), 'certainty = "fact"', 'certainty = "certain"')
     code, out, err = run(a.engine, "lint", "--knowledge", content, *layers(broken))
     need(code == 1 and "error knowledge/npcs/test_stake.toml:" in out, "lint --knowledge, a broken file: exit %d" % code)
+
+    # One file per character (the shipped golden's form): the index lists a file for each NPC with a knowledge file;
+    # update keeps the form; a changed file, a file no character has and a character with no file all show as a diff.
+    with open(shipped_golden, encoding="utf-8") as f:
+        index = [line.rstrip("\n") for line in f if line.startswith("@ ")]
+    need("@ unlock/kale.txt" in index and len(index) == 25, "the shipped golden: an index of twenty-five files")
+    need(all(os.path.isfile(os.path.join(os.path.dirname(shipped_golden), line[2:])) for line in index),
+         "the shipped golden: a file the index names is missing")
+    per = os.path.join(a.work, "per", "unlock.txt")
+    os.makedirs(os.path.dirname(per))
+    code, out, err = run(a.engine, "golden", "update", "--per-npc", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and os.path.isfile(os.path.join(a.work, "per", "unlock", "kale.txt")),
+         "golden update --unlock --per-npc: exit %d (%s)" % (code, err.strip()))
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and "agrees" in out, "golden check --unlock, one file per character: exit %d" % code)
+    for name in sorted(os.listdir(os.path.join(a.work, "per", "unlock"))):
+        with open(os.path.join(a.work, "per", "unlock", name), encoding="utf-8") as f:
+            mine_text = f.read()
+        with open(os.path.join(os.path.dirname(shipped_golden), "unlock", name), encoding="utf-8") as f:
+            need(mine_text == f.read(), "the shipped golden: %s is not what update writes" % name)
+        need(all(len(line) <= 120 for line in mine_text.split("\n")), "the unlock golden: a line passes 120 columns")
+    kale = os.path.join(a.work, "per", "unlock", "kale.txt")
+    edit(kale, "known always fact s0 text trade\n", "known always rumour s0 text trade\n")
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 1 and "differs" in out and "- == kale @ after_godrick  known always rumour s0 text trade" in out,
+         "golden check --unlock, a changed file: exit %d" % code)
+    need("== boc @" not in out, "golden check --unlock, a changed file: another character's lines are in the diff")
+    with open(per, "a", encoding="utf-8", newline="\n") as f:
+        f.write("@ unlock/zz_ghost.txt\n")
+    ghost = os.path.join(a.work, "per", "unlock", "zz_ghost.txt")
+    keep = os.path.join(a.work, "per", "unlock", "notes.md")
+    for path in (ghost, keep):
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write("nobody's\n")
+    os.remove(os.path.join(a.work, "per", "unlock", "boc.txt"))
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 1 and "- @ unlock/zz_ghost.txt" in out, "golden check --unlock: a file no character has: exit %d" % code)
+    need("+ == boc @ fresh" in out, "golden check --unlock: a character with no file")
+    code, out, err = run(a.engine, "golden", "update", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0 and not os.path.exists(ghost) and os.path.isfile(keep),
+         "golden update --unlock: the file the old index named is removed, and nothing else")
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--golden", per)
+    need(code == 0, "golden check --unlock, after the update: exit %d" % code)
+    # An index names only files of its own shape, in order by id: another folder, a path upwards, an absolute path
+    # or a line out of order is refused with the line's number, by check and by update, and nothing is removed.
+    with open(per, encoding="utf-8") as f:
+        good = f.read()
+    victim = os.path.join(a.work, "per", "victim.txt")
+    with open(victim, "w", encoding="utf-8", newline="\n") as f:
+        f.write("not a golden\n")
+    for bad_line in ("@ unlock/../victim.txt", "@ ../per/victim.txt", "@ /tmp/victim.txt", "@ other/zz.txt",
+                     "@ unlock/Zed.txt", "@ unlock/alexander.txt", "unlock/zz.txt"):
+        with open(per, "w", encoding="utf-8", newline="\n") as f:
+            f.write(good + bad_line + "\n")
+        for verb in ("check", "update"):
+            code, out, err = run(a.engine, "golden", verb, "--unlock", content, "--states", states, "--golden", per)
+            need(code == 2 and ("line %d of the index" % (len(good.splitlines()) + 1)) in err, "golden %s --unlock, a bad index line (%s): exit %d"
+                 % (verb, bad_line, code))
+    need(os.path.isfile(victim), "golden update --unlock: a file outside the folder was removed")
+    with open(per, "w", encoding="utf-8", newline="\n") as f:
+        f.write(good)
+    code, out, err = run(a.engine, "golden", "check", "--unlock", content, "--states", states, "--npc", "kale",
+                         "--golden", per)
+    need(code == 1 and "- @ unlock/boc.txt" in out and "== kale @" not in out,
+         "golden check --unlock --npc: the golden covers the NPCs named and no others: exit %d" % code)
 
     # A changed criterion shows as a diff, by NPC, state and unit; update writes the new golden, which then agrees.
     later = os.path.join(a.work, "later")

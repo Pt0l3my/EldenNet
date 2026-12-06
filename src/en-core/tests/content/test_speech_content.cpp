@@ -177,7 +177,7 @@ TEST_CASE("block 2's content lint: an error for shipped content and a test perso
   CHECK(core.content_warnings().empty());
 }
 
-TEST_CASE("O193: block 2 says what the persona is and block 3 whom it serves, each only when set") {
+TEST_CASE("O193: block 2 says what it is, in the summary's place; block 3 whom it serves; each only when set") {
   // An invented persona with both fields, short enough for block 2's cap.
   std::string reed = kWordy;
   const auto cut = [&](const std::string& from, const std::string& to) {
@@ -217,10 +217,13 @@ TEST_CASE("O193: block 2 says what the persona is and block 3 whom it serves, ea
   CHECK(text.find("What you are: A fisher of the slow river, older than the weir.") != std::string::npos);
   CHECK(text.find("Whom you serve: the river and the reed-cutters who share it.") != std::string::npos);
   CHECK(text.find("it..") == std::string::npos);
-  // Unset: neither clause, nor any word of them.
+  // What it is stands in for the summary in block 2 (WHY§963): the stage's road and place say the rest.
+  CHECK(text.find("A patient fisher of the river bend.") == std::string::npos);
+  // Unset: neither clause, nor any word of them, and the summary is back.
   record["public"].erase("what_they_are");
   record["private"].erase("allegiance");
   text = text_of(record);
   CHECK(text.find("What you are:") == std::string::npos);
   CHECK(text.find("Whom you serve:") == std::string::npos);
+  CHECK(text.find("A patient fisher of the river bend.") != std::string::npos);
 }
