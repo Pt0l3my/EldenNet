@@ -32,7 +32,7 @@ src     = ["lore-note:powers.dragons.ancient"]
 content = "base"
 drafted = "assisted"
 review  = "B21-the-outer-powers"
-text    = "The ancient dragons were scaled in stone and wielded red lightning."
+text    = "The ancient dragons were scaled in stone and fought with red lightning."
 
   # The capital's own history (O207: two Great Runes and the capital reached). Level 2.
   [[entry.part]]
@@ -42,7 +42,7 @@ text    = "The ancient dragons were scaled in stone and wielded red lightning."
   spoiler = 2
   topics  = ["war with the dragons", "dragon fell on the capital", "walls broken"]
   lexicon = ["Leyndell"]
-  text    = "Long before the Shattering an ancient dragon fell on Leyndell, and it is told that only then were its walls ever broken."
+  text    = "Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken before."
 
   # The capital's own history (O207: two Great Runes and the capital reached). Level 2: it names no dragon and no
   # knight.
@@ -63,4 +63,4 @@ text    = "The ancient dragons were scaled in stone and wielded red lightning."
   spoiler = 3
   topics  = ["dragonlord", "lord before the erdtree", "age of the dragons"]
   lexicon = ["Lord"]
-  text    = "Before the Erdtree the ancient dragons had a lord of their own, who was Elden Lord in his age."
+  text    = "It is said that before the Erdtree stood the Elden Lord was a dragon, the lord of the ancient dragons."

@@ -34,4 +34,4 @@ text    = "Bloody fingers are Tarnished who cross into another's path as red pha
   when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
   topics  = ["lord of blood", "whom the bloody fingers serve", "dynasty of blood"]
-  text    = "The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it."
+  text    = "The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood in it."

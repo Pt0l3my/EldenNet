@@ -39,5 +39,5 @@ text    = "The scarlet rot is a sickness that takes land, beast and people alike
   audience = ["kind:learned~rumour"]
   when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
-  topics  = ["god of rot", "blind swordsman", "rot sealed away"]
-  text    = "It is told that the rot has a god of its own, and that a blind swordsman sealed it away long ago."
+  topics  = ["god of rot", "blind swordsman", "rot bound"]
+  text    = "It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago."

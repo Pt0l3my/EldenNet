@@ -52,4 +52,4 @@ text    = "The Two Fingers speak for the Greater Will, and the faithful among th
   when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
   topics  = ["chosen by the fingers", "to succeed a god", "shadow given by the fingers"]
-  text    = "The Fingers are said to choose a few who might one day take a god's place, and to give each a shadow to serve them."
+  text    = "The Fingers are said to choose a few who might one day take a god's place, and to give such a one a shadow as servant."

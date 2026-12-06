@@ -388,7 +388,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic fact s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -467,7 +468,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic fact s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -546,7 +548,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic fact s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -623,7 +626,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic fact s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -694,7 +698,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic fact s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -775,7 +780,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic fact s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -848,7 +854,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic fact s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers are sworn to a lord of blood, who promised them a dynasty of his own and a knighthood in it.
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
