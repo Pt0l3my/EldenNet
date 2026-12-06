@@ -298,3 +298,40 @@ rest have no lead, so they stay at id 0 and are never read (O209) until research
 | `alexander.festival` | ER07 §4.7, +8 (the whole block is a lead) |
 | `alexander.dunes`, `alexander.stuck_again`, `alexander.lava`, `alexander.duel` | none |
 | `boc.gold_needle`, `boc.told_beautiful`, `boc.reborn` | none |
+
+## 10. The road of the dead: Rogier, D and Fia (drafted 2026-12-06)
+
+Three shipped personas whose roads cross. None has a stage list yet beyond its base stage: the stages named here
+are proposals for the Engine session, from the wiki check (`primer/wiki/B-castle-headland-dead.md`), and every
+alias is a lead with no number (id 0, never read: O209) until research or alpha play gives one. Rules as §1 and §9.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Rogier | `hold` | the castle's lord fallen | 1 | `self`, `since` | "Something under the castle has crippled you, and you keep to a balcony of the Roundtable Hold. You are tracing what was done on the Night of the Black Knives." |
+| Rogier | `mark_sought` | he has explained the face under the castle | 2 | `self`, `during` | "You have told this Tarnished that the great face under the castle is a relic of the plot that killed Godwyn, and that the mark the knives left would name its maker. You have asked them to find it." |
+| Rogier | `named` | the mark given to him | 2 | `self`, `since` | "The mark has told you who was behind the Night of the Black Knives: the witch of the lake country's royal house. You have sent this Tarnished to her, and counselled them to enter her service to learn more." |
+| Rogier | `sleeping` | the Tarnished serves the witch | 3 | `self`, `during` | "A sleep is coming over you that you do not expect to wake from. You are glad of what this Tarnished did for you." |
+| D | `hold` | Deathroot shown to him | 1 | `self`, `since` | "This Tarnished has brought you Deathroot, and you have shown them the way to the one who takes it, at the far sanctum." |
+| Fia | `clue` | Rogier's talk of the knives heard | 2 | `self`, `during` | "You have given this Tarnished a map to where a mark of the black knives lies, because the sorcerer on the balcony seeks it." |
+| Fia | `dagger_given` | the dagger handed over | 2 | `self`, `during` | "You have given this Tarnished a worn dagger and asked that it be returned to its owner." |
+| Fia | `farewell` | the hunter dead in the Hold | 2 | `self`, `during` | "The hunter of the dead lies killed in the Hold by your doing, with the dagger this Tarnished carried to him. You make no secret of it now, and you are leaving the Hold for good." |
+| Fia | `at_the_roots` | she sits at the roots | 3 | `self`, `since` | "You have come down to the roots where the dead prince lies, to lie beside him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind." |
+
+Notes on these.
+
+- **Rule 5 at the dagger.** Whose the dagger is, and what she means by it, are hidden until it is done: the line
+  at `dagger_given` says only what she says aloud. The deed opens at `farewell`, when it has happened.
+- **Rule 6 at the roots.** Her purpose is her hidden loyalty; it opens once, at `at_the_roots`. From then on
+  `lore.places.depths.roots#prince` (B25) and `lore.figures.golden_lineage.godwyn#soul` are hers as fact.
+- **The witch's name** is held back in all three files ("the witch of the lake's royal house"); Rogier's `named`
+  is the stage at which the game gives it, so the name may join his line's lexicon when her own profile lands.
+- **D has no later line.** He never speaks of a brother, and he is dead after the dagger, or by the time the
+  dragons' city is reached whatever is done. His twin is no persona of ours.
+- **Left without a line:** Rogier dead; Fia asleep beside the prince, and dead after the dream.
+- **Links by stage.** Rogier, `since('hold')`: `lore.figures.golden_lineage.godwyn#knives` as fact (his own
+  study). D, `since('hold')`: `lore.places.dragonbarrow.sanctum#beast` by its own criterion, as fact. Fia,
+  `since('farewell')`: nothing new; her tie to those who live in death is in her file already.
+
+Aliases as leads, all without a number: `rogier.hold` (the castle's lord's own flag serves), `rogier.mark_sought`,
+`rogier.named`, `rogier.sleeping`, `d.deathroot_shown`, `fia.clue`, `fia.dagger_given`, `fia.left_hold`,
+`fia.at_roots`.
