@@ -46,7 +46,7 @@ when    = ["true"]
 news    = "w:castle_fallen"
 spoiler = 1
 lexicon = []
-text    = "Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead."
+text    = "Travellers off the castle road say the one who ruled the castle on the cliffs is dead, and the road north lies open."
 
 # ---- Block 7, always ----
 

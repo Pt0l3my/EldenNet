@@ -5,6 +5,11 @@ budget, each block against its cap and the trim) changes only with an entry here
 hash, which `eldennet-engine golden update <fixture>.prompt.json` prints; `golden check` fails without it, as a route's
 golden does (ARCH §8.12). Newest first. The fixtures' persona, names and lines are invented.
 
+- 2026-12-06 `pilot_late` fnv1a64:582d29499112a684: sheet A1's addendum (A2): the trader's own line for the castle's
+  fall follows the stage's new line and no longer says "masterless" (block 5b 171/200, 167 before; 1,810 tokens,
+  1,806 before).
+- 2026-12-06 `pilot_middle` fnv1a64:3c1cff8d46e8eff5: the same line (block 5b 159/200, 155 before; 1,886 tokens, 1,882
+  before).
 - 2026-12-06 `pilot_late` fnv1a64:c4fc9c6d72eb7de8: B18 (the middle of the journey): asked of the Mistwood after the
   star has fallen, the trader now holds where it fell, and as hearsay what its pit leads down to (block 7 295/1000,
   226 before; 1,806 tokens, 1,738 before).
