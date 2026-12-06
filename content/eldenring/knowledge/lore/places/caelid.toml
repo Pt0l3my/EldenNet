@@ -87,14 +87,14 @@ src     = ["lore-note:places.caelid.redmane_castle"]
 lexicon = ["Redmane", "Castle", "Impassable", "Greatbridge"]
 content = "base"
 drafted = "assisted"
-review  = "B17-the-rot-country-from-within"
+review  = "A1-the-late-state-audit"
 text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red hold it."
 
   [[entry.part]]
   id      = "host"
   topics  = ["redmanes", "soldiers in red", "the general's host", "radahn's soldiers"]
   lexicon = ["Redmanes", "Radahn"]
-  text    = "The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot since his battle there."
+  text    = "The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since his battle there."
 
   # B18: the festival, told as past once the general's fall is news. Level 2: it tells what was done to a demigod.
   [[entry.part]]

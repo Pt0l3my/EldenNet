@@ -15,14 +15,14 @@ see     = ["lore.history.shattering.war", "lore.customs.trade.runes_as_coin"]
 src     = ["lore-note:powers.ring_and_runes.ring"]
 content = "base"
 drafted = "assisted"
-review  = "B6-basics"
+review  = "A1-the-late-state-audit"
 text    = "The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered."
 
   [[entry.part]]
   id      = "great_runes"
   subjects = ["npc:enia"]
   topics  = ["great rune", "shard", "shardbearer"]
-  text    = "The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children."
+  text    = "The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the Ring was broken."
 
   # Tells what the road to the capital asks, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]

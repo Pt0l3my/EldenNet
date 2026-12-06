@@ -19,7 +19,7 @@ src     = ["lore-note:figures.carian.rennala"]
 lexicon = ["Rennala"]
 content = "base"
 drafted = "assisted"
-review  = "B10-the-queens-house"
+review  = "A1-the-late-state-audit"
 
   [[entry.part]]
   id      = "queen"
@@ -29,7 +29,7 @@ review  = "B10-the-queens-house"
     text    = "Rennala is the queen who keeps to the great library of the lake's academy."
     [[entry.part.version]]
     when    = ["world('queen_fallen')"]
-    text    = "Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall."
+    text    = "Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall."
 
   # B19: why she keeps to her library, as her own academy holds it and the lake country tells it. The champion is not
   # named (the held-back names' rule). Told so that it holds after her fall.

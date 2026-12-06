@@ -16,7 +16,7 @@ see     = ["lore.places.caelid.rot_country"]
 src     = ["lore-note:powers.rot.scarlet_rot"]
 content = "base"
 drafted = "assisted"
-review  = "B8-ways-and-works"
+review  = "A1-the-late-state-audit"
 text    = "The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does not heal."
 
   [[entry.part]]
@@ -30,7 +30,7 @@ text    = "The scarlet rot is a sickness that takes land, beast and people alike
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["rot began", "battle in caelid", "how caelid fell"]
-  text    = "The rot came on Caelid in one battle between two of the queen's children, and has spread ever since."
+  text    = "The rot came on Caelid in one battle between two of the demigods, and has spread ever since."
 
   # B21: the god of the rot, as the learned have heard it, once the journey is well on (O207: a line about no one
   # place, so the plateau). Level 2: where the seal lies and who serves the god are not here.
