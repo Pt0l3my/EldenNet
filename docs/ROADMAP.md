@@ -3920,6 +3920,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     guard flags, on the owner's PC; Lore's table by stage; the engine's format, reader and lint. A group its guards do
     not settle is never quoted, and a line guarded by another road's flag only if that guard held at the meeting. If
     Lodestar's tape shows a subtitle's id as it is shown, a step quotes exactly the lines seen, the table as the bound.
+    Lore's lines for the player were written the same day: all 34 chains, 190 lines, each with its title, second-read
+    against the `self` lines (tracks.md §20, docs/lore 89fe452; WHY§1123 to §1125). A chain's head bears the name the
+    player has been given so far (WHY§1125); changing it at the stage that gives the true name is part of this item.
 - S14.3.e Pictures for the journey's steps, captured in game when a step or event happens
   - needs: c
   - refs: O213, WHY§1122

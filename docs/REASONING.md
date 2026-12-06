@@ -1146,6 +1146,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1121 | 2026-12-06 | The journey graph becomes detached chains with rows of steps (O212): what the data and GraceUI each change | DECIDED | `#pages` `#graceui` `#spoilers` |
 | 1122 | 2026-12-06 | The journey's steps: a captured picture and a title, details on a click, the quoted subtitles bounded (O213) | DECIDED | `#pages` `#graceui` `#privacy` `#spoilers` |
 | 1123 | 2026-12-06 | The lines for the player become a chain's quest steps: which stages are steps, where ends go, and the titles | METHOD | `#pages` `#lore` `#spoilers` |
+| 1124 | 2026-12-06 | A line for the player fails in three ways a `self` line does not, each checked by name | METHOD | `#lore` `#journey` `#spoilers` |
+| 1125 | 2026-12-06 | A chain's head is a spoiler surface of its own: it bears the name the player has been given so far | METHOD | `#journey` `#spoilers` `#names` |
 
 ## Entries
 
@@ -15752,3 +15754,27 @@ PAGES§4.6.4
   stage's id. A title may recur across chains ("The end"), since a chain bears its person's name.
 - A line holds only if the player met the character while that stage was the one shown. Where a stage needs more (a
   stage that opens on one answer), the track's stage carries the condition, not the line.
+
+### 1124. A line for the player fails in three ways a `self` line does not, each checked by name
+`2026-12-06` · METHOD · `#lore` `#journey` `#spoilers` · refs: O213, WHY§1123, tracks.md §20 · from Lore's e107
+- From the second reading of Lore's lines for the player (tracks.md §20, all 34 chains, 190 lines; docs/lore 89fe452).
+  44 points in the 190 were of these three kinds or of titles, all taken but two that stand on the wiki's word.
+- A clause only some players saw: a helper who may or may not have been called, an answer given one way, a telling
+  that comes at a later visit. The line keeps only what every player who met the character at that stage was shown, or
+  the stage carries the condition (WHY§1123).
+- The character's own thought carried over as if shown: a plan, a reason, a reading of what went wrong, who shut a
+  door the player only heard shut. Writing from the `self` line invites it, so the second reader is given both lines
+  side by side and asked what crossed over.
+- Present tense left over from the `self` line. A line for the player is past tense, as seen.
+
+### 1125. A chain's head is a spoiler surface of its own: it bears the name the player has been given so far
+`2026-12-06` · METHOD · `#journey` `#spoilers` `#names` · refs: O212, SP2, SP3, WHY§945, tracks.md §20 notes · from
+Lore's e106 and e107
+- On the Journey page the lines under a chain can each be safe while the name over them is not. A character who gives
+  the player another name at the first meeting would be unmasked by a chain headed with her own name before the stage
+  that reveals it (the second reader's main finding).
+- So a chain's head follows the name the player has been given so far, as a held-back name does in a prompt, and
+  changes at the stage that gives the true one.
+- The engine's builder already holds to it: a chain's title is its person node's label, the persona's first-meeting
+  name (`display_name_fallback`, SP3's pre-reveal fallback), which for that character is the name she gave. It never
+  changes early. Changing it at the revealing stage is a later refinement, kept with S14.3.d.
