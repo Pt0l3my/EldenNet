@@ -15056,8 +15056,8 @@ WHY§883, WHY§885, S11.2.de
 - From the Lore session's B19. The royal omens' line (level 2), read beside the line on a king no one sees, would let
   a level-3 reveal be guessed, so it waits for that king's fall by the flag.
 - A new figure's entry can reach a character whose own road it would spoil. Each is read against the characters tied
-  to that figure before it lands, and kept from them by ties behind `false` in their tables (the swordswoman's
-  entry and the rot's bearer's table, B19).
+  to that figure before it lands, and kept from them by ties behind `false` in their tables (B19: the new figure's
+  entry and its two parts, kept from the one whose own road reveals who brought the rot).
 
 ### 1073. The wiki check's second run
 `2026-12-06` · FACT · `#lore` `#research` · refs: primer/wiki/E-leftovers.md, primer/peoples.md
