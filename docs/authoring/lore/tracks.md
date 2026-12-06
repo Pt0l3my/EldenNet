@@ -353,7 +353,7 @@ is safe at that stage (O191).
 | Nepheli | `village` | she stands below the village | 1 | `self`, `during` | "You stand under the bridge to the albinaurics' village, in the south-west of Liurnia. The village above has been put to the sword, and it has shaken you." |
 | Nepheli | `heartsick` | the killer dead, she is back in the Hold | 2 | `self`, `during` | "You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at the albinaurics' village was done at your father's direction." |
 | Nepheli | `restored` | the old king's ashes given to her | 2 | `self`, `since` | "This Tarnished brought you the ashes of a king of the storm's hawks, and your courage came back with them. You have left the Hold to make your own way." |
-| Nepheli | `lord_of_castle` | she sits in the castle's throne room | 3 | `self`, `since` | "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord." |
+| Nepheli | `lord_of_castle` | she sits in the castle's throne room | 3 | `self`, `during` | "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord." |
 | Gideon | `first_rune` | the first Great Rune held | 1 | `self`, `since` | "This Tarnished holds a Great Rune, and you count them worth your attention now. You are ready to tell them where the shardbearers you know of are to be found." |
 | Gideon | `ambush_excused` | his man's attack in the Hold is over | 2 | `self`, `since` | "Your man in the hall set on this Tarnished for the half of a secret token they carry. You put it down to his zeal, and you are ready to say where an albinauric woman hides, and what you know of the other half." |
 | Gideon | `daughter_cast_out` | Nepheli has told the Tarnished of it, in the lower hall | 2 | `self`, `since` | "The warrior you raised as a daughter has learnt that the albinaurics' village was put to the sword at your direction, and has lost her faith in you. You have told her she is no use to you while her feelings rule her." |
@@ -410,3 +410,163 @@ the killing, which the research hedges, and went stale once he was dead). Three 
 they went stale later (`capital_reached`, `found`, `snow`). Gideon's last line was reworded away from his own last
 speeches; the king's ashes are a hawk's; "medallion" became the library's "token". Roderika's later lines assume
 the smith lives: the wiki check treats neither as killable (`primer/wiki/E-leftovers.md`).
+
+## 12. The castle and the headland: Gostoc, Kenneth Haight, Irina, Edgar and Hyetta (drafted 2026-12-06)
+
+Five shipped personas first met in Limgrave, the storm castle and the Weeping Peninsula, from the wiki check
+(`primer/wiki/B-castle-headland-dead.md`). Stages are proposals, aliases leads with no number, rules as §1 and §9.
+A line says what the character is ready to do, never that it has already said it (§11's second reading).
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Gostoc | `trading` | the key taken from the dark room | 1 | `self`, `since` | "You shut this Tarnished in a dark room with one of the castle's knights, and laughed. They came out with the key, and you are ready to trade with them as if nothing had passed." |
+| Gostoc | `lord_dead` | the castle's lord fallen | 1 | `self`, `during` | "Your lord is dead. You stand where he fell and grind what is left of him under your heel: you never bore him any love, and you need not hide it now." |
+| Gostoc | `new_court` | he stands in the throne room | 3 | `self`, `during` | "The storm castle has a new lord, and you serve in her hall. You still have things to sell." |
+| Kenneth | `fort_retaken` | told at his ruin that the knight is beaten | 1 | `self`, `during` | "The knight who held your fort is beaten, and you are in this Tarnished's debt. You would have them pledge you their service." |
+| Kenneth | `at_fort` | he is back on his fort | 1 | `self`, `during` | "You are back in your fort. You cannot make anyone a knight yet: Limgrave has no true lord for you to serve, and you mean to find one." |
+| Kenneth | `new_court` | he stands in the throne room | 3 | `self`, `during` | "You have found Limgrave the lord you were looking for, and you stand behind her seat in the storm castle." |
+| Irina | `letter_taken` | the letter taken | 0 | `self`, `during` | "This Tarnished is carrying your letter to your father at the castle, and you wait by the road for word of him." |
+| Edgar | `letter_read` | the letter given to him | 0 | `self`, `during` | "This Tarnished brought you your daughter's letter. You cannot go to her yet: your duty is to keep the castle's sword out of the hands of the misbegotten who have risen." |
+| Edgar | `released` | the castle's beast dead | 1 | `self`, `during` | "The great misbegotten that held the castle is dead and the castle's sword is out of the misbegotten's reach, by this Tarnished's doing. You count yourself in their debt, and free at last to go to your daughter." |
+| Edgar | `bereaved` | he stands by her body | 1 | `self`, `during` | "Your daughter is dead by the road where she waited for you. You have sworn to be revenged for her." |
+| Hyetta | `following` | the first fruit given | 1 | `self`, `during` | "This Tarnished gave you the fruit you asked for. It lets you see a far light, and you are following that light across the lake country; you need more of the fruit to go on." |
+| Hyetta | `told` | told what the fruit is | 1 | `self`, `since` | "This Tarnished has told you what the fruit is: human eyes. It sickened you. Then you took it as the reason you can follow the light, and as the price of becoming a maiden of the Fingers." |
+| Hyetta | `another_fruit` | she is at Bellum Church | 1 | `self`, `during` | "The light has brought you to Bellum Church. The fruit you need here is of another kind, and only this Tarnished can bring it." |
+| Hyetta | `at_the_door` | she waits beneath the capital | 3 | `self`, `during` | "You wait before a door far beneath the capital. Beyond it are the Three Fingers, whose flame you are to serve as maiden. Whoever goes in to them must first lay aside all they wear." |
+| Hyetta | `maiden` | the flame taken | 3 | `self`, `since` | "This Tarnished has taken the flame from the Three Fingers, and you are maiden to its bearer. You have one last thing to say to this Tarnished, and then your part is done." |
+
+Notes on these.
+
+- **Rule 5 for Gostoc.** The dark room is a trap: it is in his prompt only `since('trading')`, when it has been
+  sprung and survived. That he takes a share of the runes of those who die in the castle is a hidden deed of the
+  same kind and is in no stage line; his profile keeps it or leaves it, the Engine's reading. His contempt for
+  his lord opens at `lord_dead` and not before.
+- **Rule 6 for Hyetta.** Whom she is to serve opens once, at `at_the_door`. Before it her lines say only "a far
+  light" and "a maiden of the Fingers", which is all she knows. She does not know what the fruit is until the
+  Tarnished tells her; no earlier line of hers, and no library line she holds, may say it.
+- **The likeness between Irina and Hyetta** is in neither's lines: the wiki states it and treats what it means
+  as unproven.
+- **The new court.** Gostoc's and Kenneth's last lines name only the lord, who must be there; each leaves the
+  other out, since neither needs the other.
+- **Left without a line:** Irina dead; Edgar as the avenger met in Liurnia (hostile, and past talk); Kenneth
+  still at his fort if the lord's road fails (`at_fort` goes on serving); Gostoc's lurking at fixed spots (a
+  matter of where he stands, not of what he knows).
+- **Owed from research:** what sets Hyetta's first appearance (Irina dead, or only spoken to: pages differ),
+  and whether Gostoc's shop needs a word at the gate first. Neither changes a line above.
+- **The flame of frenzy's own powers** are the subject kept back from B21 for the character whose road they are:
+  Hyetta's. The library's lines on the Three Fingers and the flame are written as a batch of their own (B26) to
+  open at her last two stages, and for those who hold them by their own ties.
+- **Links by stage.** Edgar, `since('letter_read')`: the rising at the castle as fact (his file has it). Hyetta,
+  `since('at_the_door')`: B26's lines as fact, by their own criteria.
+
+Aliases as leads, all without a number: `gostoc.key_taken`, `gostoc.in_court`, `kenneth.fort_retaken`,
+`kenneth.at_fort`, `kenneth.in_court`, `irina.letter_taken`, `edgar.letter_read`, `edgar.released`,
+`edgar.at_body`, `hyetta.first_fruit`, `hyetta.told`, `hyetta.at_bellum`, `hyetta.at_door`, `hyetta.maiden`. The
+castle's lord's own flag serves for `lord_dead`.
+
+Second reading of §12 (2026-12-06), seven points taken. Gostoc's shop is "ready to trade" (whether it needs a word
+at the gate first is unsure). Kenneth's `fort_retaken` opens when he is told, not when the knight falls. Edgar's
+line no longer makes the castle's beast the rising's leader. Hyetta's fourth place stays true after the fruit is
+given, and her last two lines say whose maiden she is: the flame's, then its bearer's. The three court lines
+(Gostoc, Kenneth, and Nepheli's in §11) are `during`, not `since`: the research says the lord dies if her father is
+killed and does not say whether his last fight counts. Owed from research before a stage follows them.
+
+## 13. The academy's people: Sellen, Thops and Miriel (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`). Stages are proposals, aliases leads with no
+number, rules as §1, §9 and the two second readings above. Her hunter is one of the six mid-game profiles still to
+be drafted; his own lines wait for it.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Sellen | `first_master` | told that the first master is found | 2 | `self`, `during` | "This Tarnished has found the first of your old masters, on the volcano. The second was sealed away in Caelid." |
+| Sellen | `true_body` | she asks the Tarnished to come to her body | 2 | `self`, `during` | "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall on the Weeping Peninsula, and cannot be freed. You want this Tarnished to carry your glintstone, which holds what you are, to a new body." |
+| Sellen | `new_body` | the stone set in the puppet | 2 | `self`, `during` | "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country." |
+| Sellen | `took_academy` | the Tarnished fought for her | 2 | `self`, `during` | "You have come back to the academy to take it. The hunter who came to stop you is dead, and you stand in its great library, where its queen sat." |
+| Sellen | `ruined` | after it, she is changed | 3 | `self`, `since` | "Your reaching went wrong. You are no longer a woman but a mass of sorcerers' heads grown together, at the side of the library. You can still teach." |
+| Thops | `key_given` | the second key given to him | 1 | `self`, `during` | "This Tarnished has given you a key to the academy of your own. You are going back to it, and to your studies." |
+
+Notes on these.
+
+- **Rule 6 for Sellen, twice.** That the teacher is a sending opens once, at `true_body`, which begins with her
+  own telling in the Limgrave cellar and holds at the body too; her base stage and
+  `first_master` say nothing of where her body is. That she means to take the academy opens once, at
+  `took_academy`: the notes say it comes out only at the library's door, so no earlier line holds it.
+- **Whose cellar the new body is in** is not in her line: the puppets are their maker's secret, and his profile is
+  one of the six still to come. The line says what the Tarnished sees there.
+- **`ruined` is level 3 by what it tells**, though no late gate bars it: it is the end of her road. Whether she is
+  given a voice at all in that state is the Engine's call when the track lands; the line is here so that, if she
+  is, the prompt does not describe a woman.
+- **Left without a line:** the second master found (it may come before or after her body, and the guides disagree);
+  the side entry from the witch's road (nothing moves); Sellen dead if the Tarnished fights for her hunter; Thops
+  dead at his desk.
+- **Miriel has no stages.** He does not move, and the notes hold no reaction of his to the capital's riddle or
+  its answer, so none is written; the book may be given to him without a line changing. Owed from research: his
+  own page, which no search returned.
+- **Owed from research:** what opens `true_body` (the general's fall on one page; unnamed on another).
+- **Links by stage.** Sellen, `since('true_body')`: nothing new. `since('first_master')`: the library's lines on
+  the old masters, if a batch writes them, as fact.
+
+Aliases as leads, all without a number: `sellen.first_master_told`, `sellen.at_body`, `sellen.in_puppet`,
+`sellen.took_academy`, `sellen.changed`, `thops.key_given`.
+
+Second reading of §13 (2026-12-06), four points taken. `first_master` keeps only what stays true once the second
+master is sent for and found. `true_body` opens at her asking, in the Limgrave cellar, so her prompt holds what
+she has just said. `new_body` no longer says she teaches there (that ends with the academy's queen's fall, which
+may come first). Thops goes back to his studies: his discovery is known only from what he is found with.
+
+## 14. The Manor's people: Rya, Diallos and Bernahl (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`, the Manor's road, rya, diallos;
+`B-castle-headland-dead.md`, bernahl). Patches is in §5 and §9; the Manor's lady is one of the six mid-game
+profiles still to be drafted. Stages are proposals, aliases leads with no number, rules as before.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Rya | `invited` | the necklace returned | 1 | `self`, `during` | "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house. You are going on ahead of them." |
+| Rya | `on_plateau` | she waits on the plateau | 2 | `self`, `during` | "You wait on the Altus Plateau, ready to carry this Tarnished to the Volcano Manor if they will come." |
+| Rya | `at_home` | the house joined | 2 | `self`, `during` | "You are at home in your room at the Volcano Manor, and this Tarnished is of the house now." |
+| Rya | `hidden_way` | she is ready to hint at it | 2 | `self`, `during` | "You are ready to hint to this Tarnished that the house has a hidden way." |
+| Rya | `true_shape` | she has shown what she is | 2 | `self`, `since` | "You have shown this Tarnished what you are: a serpent in a girl's shape, whose true name is Zorayas. Only your mistress and this Tarnished know it." |
+| Rya | `asks_death` | the thing from the altar given to her | 2 | `self`, `during` | "This Tarnished brought you what lay on the temple's altar, and from it you have learnt how you were born. You cannot bear it, and you want this Tarnished to end your life." |
+| Rya | `forgotten` | she wakes after the draught | 2 | `self`, `during` | "You drank what this Tarnished gave you, and slept. You have woken in the drawing room of a house that has emptied, and your mind is at rest." |
+| Diallos | `found_her` | he stands by his servant's body | 1 | `self`, `during` | "You have found your servant dead, here in the lake country. Someone killed her, and you have sworn to make them answer for it." |
+| Diallos | `learned` | back at the Hold | 1 | `self`, `during` | "You have learnt who killed your servant: the recusants. You are set on revenge." |
+| Diallos | `joined` | he sits in the Manor | 2 | `self`, `during` | "You came after the house that killed your servant, and it has talked you round: you are of the Volcano Manor now, and sit in its drawing room." |
+| Diallos | `jar_keeper` | he is in the jars' village | 2 | `self`, `during` | "You have left the Volcano Manor. You live in Jarburg now, among the living jars, and look after them." |
+| Diallos | `dying` | the village raided | 2 | `self`, `during` | "Poachers have raided Jarburg. You stood against them for the jars, and you are dying of your wounds." |
+| Bernahl | `at_manor` | the Tarnished has joined the house | 2 | `self`, `during` | "This Tarnished has joined the Volcano Manor and finds you there: you are one of its recusants, and no newcomer among them. You still trade in battle arts." |
+| Bernahl | `hunt_offered` | two of the house's requests done | 2 | `self`, `during` | "You have a hunt of your own for this Tarnished: two Tarnished in the capital, to be taken together, you and they against the pair." |
+| Bernahl | `hunt_done` | the hunt in the capital done | 2 | `self`, `during` | "You and this Tarnished have hunted two Tarnished in the capital, side by side." |
+| Bernahl | `lord_fallen` | the Manor's lord fallen | 2 | `self`, `during` | "The lord of the Volcano Manor is dead by this Tarnished's hand. You hold no grudge for it: the house is finished, and you mean to carry on its war against the Erdtree alone." |
+
+Notes on these.
+
+- **Rule 6 for Rya, twice over.** Her shape and her name open once, at `true_shape`; before it she is the girl the
+  Tarnished met, and the Manor is "your mistress's house" until the plateau, where the game names it. What the
+  thing from the altar told her is not in her line even at `asks_death`: it says only that she has learnt how she
+  was born, which is all she says of it.
+- **Rule 6 for Bernahl; rule 5 for his end.** His place among the recusants opens once, at `at_manor`; the shack
+  stage says nothing of the house (his tags keep no faction, for good). That he comes for the Tarnished in the
+  dragons' city is in no line: it is a trap until it is sprung, and then he is past talk.
+- **Diallos hides nothing**, so each line is what he says at that stage. `found_her` does not name the killers:
+  the notes have him learn of the recusants only back at the Hold. Whether the third request's target is his kin
+  is not told by the research (the same house name only), and is in no line.
+- **`asks_death` and `dying`** are hard matter said plainly and briefly, as the game has it; neither line dwells.
+- **Left without a line:** Rya killed, or spared and gone; Rya asleep (no talk); Diallos dead; Bernahl as the
+  invader; the Manor's requests themselves (the lady's, with her profile).
+- **Owed from research:** which request brings Rya's hint (one answer: the second); where she is found at the
+  last choice; when exactly Diallos leaves the Manor (the second letter accepted, or the lord's fall).
+- **Links by stage.** Bernahl, `since('at_manor')`: `lore.places.volcano_manor.house` and its parts as fact, by
+  their own criteria (now a stranger's account in his file). Rya, `since('at_home')`: the same. Diallos,
+  `since('joined')`: the house's line as fact; `since('jar_keeper')`: the jars' village lines as fact.
+
+Aliases as leads, all without a number: `rya.invited`, `rya.on_plateau`, `rya.at_home`, `rya.hint_ready`,
+`rya.true_shape`, `rya.asks_death`, `rya.forgotten`, `diallos.at_body`, `diallos.learned`, `diallos.joined`,
+`diallos.in_jarburg`, `diallos.dying`, `bernahl.at_manor`, `bernahl.hunt_offered`, `bernahl.hunt_done`. The Manor's
+lord's own flag serves for `lord_fallen`.
+
+Second reading of §14 (2026-12-06), five points taken. Rya only hints at the hidden way: where it is was the
+wiki's direction, not hers. Diallos's `learned` no longer glosses what the recusants are (the house's business,
+before the plateau). Rya's waking line does not tell her there was a grief. Bernahl's hunt line holds before and
+after his letter is handed over. "Your mistress" stands: her profile has the word.

@@ -21,3 +21,30 @@ first must leave out, and wait for their own batch and for flags verified in gam
 ### caravan (not written in B2)
 - [GK s3] The fate of the great caravan (primer: `peoples.merchants`). Opens only on flags verified in game, for
   NPCs with a reason to hold it; Kalé's later stages carry his own part (ER07 §4.2, §5).
+
+## B26 (2026-12-06): the great caravan
+
+The section left unwritten in B2, now written at level 3. Re-read on the wiki's page for the road traders on
+2026-12-06: the facts below come from what that page reports of their dress's own text, in our own wording.
+
+### road_traders#buried: what befell the caravan
+- **Held to be so:**
+  - [GK s3; W] The road traders were once one people travelling together, a great caravan. They were accused of
+    heresy, and the whole people were taken and buried alive far under the earth.
+- **Who would know it, and from when:** level 3, on the king's fall and the depths reached. The traders themselves,
+  from inside; the learned, as rumour.
+- **Leaves out:** who accused them and who buried them (not told); where under the earth (the primer says beneath
+  the capital; the wiki's page says only far underground, so the line says no more).
+
+### road_traders#curse: what the buried did
+- **Held to be so:**
+  - [GK s3; W] It is told that, buried, they despaired and called up the flame of frenzy.
+- **Versions:** the wiki's pages disagree about whether they were guilty before they were buried; "accused" and
+  "it is told" are the words to keep (primer, `powers.md`).
+- **Leaves out:** that some traders, pressed, show the flame themselves.
+- **Test questions:** why the merchants wander apart; what the settled folk hold against them.
+
+Later (2026-12-06, the second reading): "the whole people" is not said (traders are on every road): the traders are
+what is left of the caravan. The caravan's dead are met on the way down under the capital, which is why the two
+lines ask the depths reached though they name no place. The final texts are on the sheet
+(`docs/lore/reviews/B26-the-flame-and-the-caravan.md`).
