@@ -15,3 +15,23 @@ are `beasts/dragons`.
   dragons and their lightning (late, and general knowledge only).
 - **Test questions:** what dragon communion is; what it costs.
 - **Lexicon:** none.
+
+### ancient: the ancient dragons, the capital's war and cult, and their lord (B21)
+- **Held to be so:**
+  - [W s1, wiki/D §4 "Dragons and the dragon cult"] The ancient dragons are stone-scaled and wield red lightning.
+  - [W s2, the same; wiki/D §1 Godwyn] An ancient dragon fell on the capital; it is the one time on record that its
+    walls were broken. After that war the capital's knights took up the ancient dragons' lightning, and a dragon
+    took human shape to teach them as a priestess.
+  - [W s3, the same; primer `history.before_the_tree`, confirmed] Their lord was Elden Lord in an age before the
+    Erdtree.
+- **Who would know it, and from when:** The dragons themselves: hearsay to the learned and to those who fight, once
+  the journey is under way. The war and the cult: the capital as fact, its country, the learned and the soldiery as
+  hearsay; two Great Runes and the capital reached (O207: the capital's own history). The lord: hearsay to the
+  learned; level 3, the capital's king fallen and the dragons' city reached. The entry is `powers.dragons.ancient`,
+  its parts `#war`, `#cult`, `#lord`.
+- **Versions:** none; all told as past.
+- **Leaves out:** every dragon's name and the favoured knight's; who beat which dragon (the first of the dead's own
+  entry tells his part); where the lord is and what he waits for; the dragons' city as a place (a later batch); the
+  mounted sentinels' belief.
+- **Test questions:** the priestess's name; where the dragonlord is now.
+- **Lexicon:** Leyndell; Lord (in Elden Lord).

@@ -18,3 +18,14 @@ one named.
   underground; those who hold it sacred and what they want (levels 2 and 3); the one remedy a questline holds.
 - **Test questions:** who brought the rot; whether it can be cured.
 - **Lexicon:** none ("scarlet rot" is written small).
+
+### sealed: the god of the rot (B21)
+- **Held to be so:**
+  - [W s2, wiki/D §4 "The Scarlet Rot's god"] The rot has a god of its own. A blind swordsman sealed it away long ago.
+- **Who would know it, and from when:** The learned, as hearsay, and told as what is told; once the journey is well
+  on (O207: about no one place, so the plateau). The part is `scarlet_rot#sealed`.
+- **Versions:** none.
+- **Leaves out:** where the seal lies (far underground, under a lake of rot: a place of a later batch); who serves
+  the god and what they want (level 3, and one shipped character's secret); the swordsman's pupil.
+- **Test questions:** where the god is sealed; who serves it.
+- **Lexicon:** none.

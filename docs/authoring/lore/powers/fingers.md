@@ -37,3 +37,15 @@ later truth wait for their own batch.
 - **Leaves out:** the reader's counsel to burn the tree (her own stage's); why they are still (open lore).
 - **Test questions:** what the Fingers want now; whether they will speak again.
 - **Lexicon:** none new.
+
+### chosen: whom the Fingers choose (B21)
+- **Held to be so:**
+  - [W s2, wiki/D §4 "The Greater Will, the Two Fingers and the Finger Readers"] The Fingers pick candidates to
+    succeed the god, and give each a shadow.
+- **Who would know it, and from when:** The learned, as hearsay ("are said to"); once the journey is well on (O207:
+  about no one place, so the plateau). The part is `two_fingers#chosen`.
+- **Versions:** none.
+- **Leaves out:** every name of one chosen, then or now; what a shadow is and does when its charge turns from the
+  Fingers (level 3, and one shipped character's road); the game's word for the chosen.
+- **Test questions:** who has been chosen; what a shadow is.
+- **Lexicon:** none new.
