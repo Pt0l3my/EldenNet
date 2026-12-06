@@ -1480,5 +1480,15 @@ and one for the knight. Both `[belongs]` tables stand as tried.
 - The six other characters first met at level 2 are drafted by the Engine session after these two land; the seventh
   waits for the owner's answer to O208.
 
+## 62. Levels 2 and 3 on more than one condition (O207, 2026-12-06)
+
+The owner answered B18's question with neither choice alone: two Great Runes **and** the place reached, or the
+event seen; level 3 the same on the capital's king fallen. The Engine session built the record of regions stood in
+(`reached()`), the two floors and the lint's KN12; Lore moved the fifteen level-2 units of B18 to B20 that opened on
+the runes alone, each to its own place or to the plateau, and raised KN12 to an error. The fixture states say
+which regions have been stood in, and an eleventh state stands in the capital before its king falls. No text
+changed. O208 is decided too: the capital's prisoner takes a full voice bounded by his profile, behind his own
+safety probes.
+
 **Next, with nothing to wait for:** the outer powers and their followers (wiki/D §4); the late regions as places
 (wiki/D §6); the peoples told late (wiki/E); then the stage tracks' knowledge at level 2 and more in `tracks.md`.

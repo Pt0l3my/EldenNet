@@ -121,3 +121,29 @@ opens with one Great Rune held. B18 opens level-2 lines that no news proves with
 also what the capital's gate asks. The other choice is a flag for each place reached (the plateau, the capital,
 the Manor), which is more exact and needs each flag confirmed at alpha testing. Lore recommends the two runes now
 and the place flags added beside them as they are confirmed.
+
+## Later (2026-12-06): the owner's answer, and the units moved to it (O207)
+
+The owner answered the question above with neither choice alone: "I think this should be added more than one
+condition. That way we'd have better control over how far the player can progress before higher tier spoilers are
+unlocked", and then "Runes + place reached". So a level-2 line opens on two Great Runes held **and** the place it
+tells of reached (the plateau, for a line about no one place), or on its event seen alone; level 3 the same on the
+capital's king fallen (the kit, §1). "Reached" is our own record of the regions stood in, and reads no game flag.
+
+The five units of this batch that opened on the runes alone now read:
+
+| Unit | Opens on |
+|---|---|
+| `places.dragonbarrow.sanctum#beast` | two Great Runes and Dragonbarrow reached |
+| `places.liurnia.albinauric_village#fate` | two Great Runes and the lake country reached |
+| `places.leyndell.capital#king` | two Great Runes and the capital reached; its later version on the news of his fall alone |
+| `places.leyndell.capital#feared` | two Great Runes and the capital reached |
+| `places.volcano_manor.house#lord` | two Great Runes and the Manor reached; its later version on the news of his fall alone |
+
+The thirteen others wait for an event (a world stage's news or a flag) and stand as they were. No text changed.
+
+The fixture states now say which regions the Tarnished has stood in, and one state is new (the capital reached,
+its king not yet fallen), so the goldens show the floor: at two Great Runes with the plateau not reached, only the
+village's fate is open of all level 2; the capital's lines open with the capital, for the same characters as
+before (the unseen king 30, the one the city feared 11); the sanctum's keeper opens only where Dragonbarrow has
+been stood in. The lint's KN12 holds the rule, as an error.

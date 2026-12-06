@@ -69,3 +69,11 @@ The pick golden does not move.
 ## For the owner
 
 Nothing new.
+
+## Later (2026-12-06): moved to the owner's rule for level 2 (O207)
+
+B18's question is answered: a level-2 line opens on two Great Runes held and the place it tells of reached, the
+plateau for a line about no one place, or on its event seen alone (the kit, §1; sheet B18's Later section). The
+four level-2 units of this batch (`deathroot#spread`, `sealed`, `sealed#stolen`, `walking_tombs#within`) are about
+no one place, so each opens on two Great Runes and the plateau reached. No text changed, and each is held by the
+same eleven characters as before.
