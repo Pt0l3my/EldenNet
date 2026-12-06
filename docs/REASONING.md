@@ -1122,6 +1122,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1097 | 2026-12-06 | A fit that asks one value in every look of a side does not bear a tester's timing | METHOD | `#lodestar` `#probe` |
 | 1098 | 2026-12-06 | Twelve fields of the main player's vitals part follow the partner or the place | SPECULATION | `#lodestar` `#round28` |
 | 1099 | 2026-12-06 | Round 28's confirmations under WHY§614, and round 29's order | DECIDED | `#lodestar` `#probe` `#gal` |
+| 1100 | 2026-12-06 | A stage line never has a character know untold what the Tarnished did out of its sight | METHOD | `#lore` `#tracks` |
+| 1101 | 2026-12-06 | A lasting fact and a passing task under one stage are two segments, `since` and `during` | METHOD | `#lore` `#tracks` |
 
 ## Entries
 
@@ -15410,3 +15412,17 @@ WHY§883, WHY§885, S11.2.de
   summons' second path, who is spoken to (the engine matches the speaker by id to a profile, O45), a sign of talk
   taken from the game's own signals with tolerant fits that tell their disagreeing looks (WHY§1097), and the text
   block last. A talk or voice object found offline moves ahead of the sign of talk.
+
+### 1100. A stage line never has a character know untold what the Tarnished did out of its sight
+`2026-12-06` · METHOD · `#lore` `#tracks` · refs: Lore's message e93, tracks.md §12, §17 and §18 (docs/lore), WHY§1092
+- Such a stage opens at the telling: the line is written for the stage at which the character is told, not the one
+  at which the deed was done (two cases in §17 and one in §12 open this way).
+- Or the line states only what the character knows without the Tarnished: a character's first form, with nothing of
+  the Tarnished's road to it (§18).
+
+### 1101. A lasting fact and a passing task under one stage are two segments, `since` and `during`
+`2026-12-06` · METHOD · `#lore` `#tracks` · refs: Lore's message e93, tracks.md §18 (docs/lore), WHY§1100
+- One `since` line that holds both goes stale when the task ends. So the fact goes in a `since` segment and the task
+  in a `during` segment, under the same stage.
+- The engine allows it: a stage may be named by any number of segments each way, each with its own `when` (the
+  knowledge loader collects every `when` list of a file; there is no limit of one line per stage).
