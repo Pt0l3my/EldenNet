@@ -35,6 +35,19 @@ written from. Notes are never shipped and never reach a prompt.
   more ours to use than the game's. The wiki gives a quest's steps and their order, never a flag id, so what
   `verified` means does not change: a unit of spoiler 2 or more is written and tested against the fixture states,
   and opens in the game once alpha testing has seen its flags.
+- **Levels 2 and 3 open on more than one condition** (O207; owner, 2026-12-06: "I think this should be added more
+  than one condition. That way we'd have better control over how far the player can progress before higher tier
+  spoilers are unlocked."). A unit of spoiler 2 opens on two Great Runes held and the place it tells of reached:
+  `runes >= 2 && reached('<region>')`, with `reached('altus')` for a line about no one place. A unit of spoiler 3
+  opens on the capital's king fallen and its place reached: `flag('boss.morgott') && reached('<region>')`, with
+  `reached('mountaintops')` for a line about no one place. Either opens on its event seen alone (a boss's fall, a
+  world stage's news, an outcome flag): what the Tarnished has seen spoils nothing. `reached()` is our own record
+  of the regions the Tarnished has stood in this journey, and reads no game flag. `knowledge/floors.toml` holds the
+  two floors and KN12 refuses a unit that asks neither. The lint cannot tell a line's own place from another's, so
+  the review reads that. A line about a person is about no one place, even where it names one. A part with a later
+  version on the news lists both on the part (`["runes >= 2 && reached('x')", "world('y')"]`) and gives its first
+  version the floor, so the news opens the later version alone. In the research notes, "once the journey is well
+  on" means this floor at level 2; notes written before the rule say "two Great Runes held" for it.
 
 ## 2. Evidence labels
 
@@ -91,7 +104,7 @@ later notes agree with each other. A subcategory's note cites the primer's claim
    word (`wolves` for `wolf`, `fortress` for `castle`) go in `knowledge/aliases.toml`. A word that is said of other
    things all day is no topic either (`rest`, which found a line about grace in "the rest of the road"): use the
    phrase (`to rest`, `site of grace`).
-5. `eldennet-engine lint --knowledge` (KN1 to KN11), then read the unlock golden at each fixture state: the
+5. `eldennet-engine lint --knowledge` (KN1 to KN12), then read the unlock golden at each fixture state: the
    character's own file, `tests/knowledge/golden/unlock/<npc>.txt` (`golden update --unlock` writes it, and lists
    it in the index beside the folder). Its first section is the state at which the character holds the fewest
    lines, in full; each other state lists what it opens (`+`) and shuts (`-`) against that one.
