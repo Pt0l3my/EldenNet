@@ -95,3 +95,16 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
   record of the wording now.
 - **Lexicon:** the sites' names used, in each entry's own `lexicon`; a region's name in the public lexicon.
 - A name is a name only: nothing the map or a caption says about a place is used.
+
+### crater: where the star fell (B18)
+- **Held to be so:**
+  - [W s1, wiki/D §5 step 2] A star fell south of the Mistwood and left a great pit, marked on the map, with rubble
+    hanging over it.
+  - [W s2, wiki/D §5 step 2] The pit leads down to a city under the earth that could not be reached before.
+- **Who would know it, and from when:** Whoever has the news of the star (`star_fallen`). The pit: the grassland as
+  fact. What lies under it: hearsay to the grassland and the learned.
+- **Versions:** none.
+- **Leaves out:** the city's name and its people (level 3, with the older people's entry); what is hidden there; whose
+  road it serves.
+- **Test questions:** what is at the bottom; who lived there.
+- **Lexicon:** none new.

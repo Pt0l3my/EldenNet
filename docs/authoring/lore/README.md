@@ -28,6 +28,13 @@ written from. Notes are never shipped and never reach a prompt.
   the caps), then edited and accepted by a person, part by part and version by version.
 - **Nothing unlocks on general knowledge.** A claim labelled GK or LIKELY may shape what a text leaves out, and may be
   written into an entry, but its criteria unlock at spoiler 2 or more only on flags verified in game (O173, S6).
+- **The wiki is ground to build on until alpha testing** (owner, 2026-12-06: "Fextralife wiki database is pretty
+  reliable, should be okay to build upon for our spoilers until alpha testing. Just make sure you investigate and
+  research all lore, characters, quests, etc. to required depth."). A claim read on the Fextralife wiki is labelled
+  `W`, and texts of spoiler 2 and 3 are written from it now, in our own words as ever: the wiki's sentences are no
+  more ours to use than the game's. The wiki gives a quest's steps and their order, never a flag id, so what
+  `verified` means does not change: a unit of spoiler 2 or more is written and tested against the fixture states,
+  and opens in the game once alpha testing has seen its flags.
 
 ## 2. Evidence labels
 
@@ -38,6 +45,7 @@ Every claim in a note carries one, with its spoiler level.
 | `F` | FACT in our research documents (cite the section: `F ER07§4.2`) | Yes, by the flags that section verifies |
 | `L` | LIKELY: our documents hold it as likely, or two independent kinds of evidence agree | At spoiler 0 or 1 |
 | `GK` | General knowledge of the game: what a player who finished it would tell; unverified by us | At spoiler 0 or 1 |
+| `W` | Read on the Fextralife wiki (the note's header gives the date and how it was read); `W?` where two readings disagreed or one gave nothing | At any level; in game once its flags are verified |
 | `S` | SPECULATION, or lore the game leaves open | Never as fact: `belief` or `rumour`, or left out |
 
 Spoiler levels are the content's (MEM §5.1): **0** public (true to a stranger at the first grace), **1** early (the
@@ -69,8 +77,10 @@ later notes agree with each other. A subcategory's note cites the primer's claim
 1. Write the note; label every claim.
 2. Draft the entry from the note (the roster's method, DESIGN §7.8): `text` at most 300 characters, impersonal,
    standing alone; at most 8 parts and 4 versions to a part. **A unit is one short sentence, about 110 characters:**
-   block 7 has 280 tokens for the since-line, the cue, the stage's lines and up to seven knowledge lines together,
-   so the entry's own text says the one thing everybody knows and each further thing is a part, found by its topics.
+   block 7 held 280 tokens for the since-line, the cue, the stage's lines and the knowledge lines together when
+   this rule was set, and holds 1,000 for now (O204, 2026-12-06: room to develop in, to be trimmed back later), so
+   a unit stays this short: the entry's own text says the one thing everybody knows and each further thing is a
+   part, found by its topics.
 3. Set `when` and `spoiler` from the note's "who would know it" and "versions" lines. A library entry reads no
    region and no NPC: its `world('x')` means "the NPC that holds it has that news". **What is open at every state is
    spoiler 0** (KN5 refuses a linked unit of spoiler 1 or more whose chain has no criterion): a spoiler-1 unit names
@@ -169,7 +179,14 @@ nothing. A derived line never stands in every prompt: only a character's own tex
   `far` is the kind of one who trades or wanders widely: it takes as rumour every level-0 line no other path gives.
 
 **A character's `[belongs]`** says what it is, in closed words: its `ground` where that is not its home, where it
-has `been`, its `kinds`, a later membership (`also`), and its involvements (`tie`).
+has `been`, the countries it has only `heard` of, its `kinds`, a later membership (`also`), and its involvements
+(`tie`).
+
+- **`heard`** (O203) is for one who knows a country only as it was told: blind, bedridden, held, a child. It gives
+  what `been` would give, as rumour at best: the country's places by the place rule, and its residents' lines
+  (`home:<key>`). Write it only where the note says the character has not seen the country, and give `ground = []`
+  with it where the persona's home is that country, since the home would otherwise be its ground. It is not the
+  audience word `heard`, which is everyone.
 
 - A tie gives the thing it is a tie to. Write `inside = true` where the character is in the thing itself: a hidden
   loyalty (tracks rule 6), or a part that tells of its own kind as others see it. The account others give is then

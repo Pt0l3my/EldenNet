@@ -1323,3 +1323,102 @@ O203 (a country known only as told) is with the owner; the two tables it touches
 
 **Waiting on other parts:** the Engine session, to apply the wordings and land the eight with their goldens; then
 Lore reads the goldens against P7.
+
+## 55. The owner's answers to O203 and O204, built (2026-12-06)
+
+**O203, option (a).** `[belongs]` has a third list, `heard`: the countries a character knows only as it was told.
+It gives what `been` would give, never surer than rumour: the country's places by the place rule, and its
+residents' lines. A heard country is none of the character's ground, so a table whose persona is at home there
+gives `ground = []` too, and the checks refuse it otherwise. Hyetta's table takes the list and agrees with her note
+line for line. Millicent's note has two kinds of knowing, so her country is heard and what she holds from where
+she lies comes by four ties; her table too now agrees with her note (sheet P7's Later section has both).
+
+**O204: 1,000 tokens for now.** The owner set block 7's cap at 1,000 tokens as room to develop in, to be trimmed
+back and optimised later. The prompt's target and hard cap rose by the same 720 (3,520 and 4,220), so the wider
+block trims no history sooner. On the pilot's packs no line is trimmed any more: C11's block 7 is 177 tokens on
+average and 416 at most, C14's 274 and 503, with all 5.5 chosen lines kept where 3.4 were. One pilot prompt golden
+gains its four trimmed lines; the other five change in their header alone.
+
+The owner also asked for a roadmap page of Lore's own work, kept current at each milestone: it is an artifact
+private to the owner, and restates Lore's share of the roadmap in plain words without changing it.
+
+**Waiting on other parts:** the Engine session, to record both answers, to raise the context size the design
+assumes (the hard cap and a reply now pass 4,096 tokens), and to land the eight with the two changed tables.
+
+**Later:** trim block 7 back once the model-scored runs show what each line is worth.
+
+## 56. The eight landed; their goldens read against the trial (2026-12-06)
+
+The Engine session landed the lake's six and the rot country's two with P9's wordings and P7's tables; thirty-three
+characters ship. Lore changed Hyetta's and Millicent's tables to the `heard` list in their persona files, and read
+all eight unlock goldens against the trial (sheet P7's last section): each golden opens exactly the trial's units,
+at the trial's certainty, over the ten fixture states.
+
+Every character with a research note is now shipped, reviewed as a profile and read as derived knowledge.
+
+**Next, with nothing to wait for:** the notes, the library entries and the trial tables of the next batch of
+characters, ahead of their profiles, as the eight were done.
+
+**Waiting on other parts:** the stage tracks (S14.1.c) and the game (S6, S2), as before. By the owner's word to the
+Engine session, measuring and trimming block 7 waits until there is an alpha.
+
+## 57. Who is left, and two of them tried (2026-12-06)
+
+Ten named characters of the research's list have no note. Eight are first met at level 2 (the preceptor in his
+tower, the archer and the elder of the made folk, the castellan of the east, the beast in clergy's robes, the lady
+of the mountain's manor, the prisoner the capital feared, the silent scholar), so their profiles and the ground
+they stand on wait for S6, as the plan has held since part 22. Two are first met at level 1 and are done now, as
+notes with their `[belongs]` tables tried in a scratch layer: the child of the jars' village (35 units: its
+village, its people from inside, and what everyone knows; no kind and no country, since it has not left the
+village) and the young knight at the Roundtable (136 units by what he is: a noble, a knight, a Tarnished brought
+by grace). Neither needs a new library entry or a new word.
+
+Correction to part 56: "the next batch" is these two. The eight of level 2 get notes in words only, with no
+content, until S6: `docs/authoring/lore/npcs/first-met-at-level-2.md` holds what our documents say of each, what
+the library would need and what S6 must settle. One of them (the prisoner the capital feared) carries a question
+for the owner before any text of his is drafted: how far a free conversation with a hateful character may go.
+
+**Waiting on other parts:** the Engine session, to draft the two profiles from the notes; then Lore writes the
+tables in and reads the goldens.
+
+
+## 58. The wiki ruling: levels 2 and 3 written on research, the game check moved to alpha (2026-12-06)
+
+The owner ruled on 2026-12-06 that the Fextralife wiki is reliable enough to build the spoilers on until alpha
+testing, with everything researched to the depth it needs (the kit, §1, holds the words). What that changes: units
+of spoiler 2 and 3, the eight characters first met at level 2 and the stage tracks' knowledge are written now, on
+wiki research in our own words, and the check in the game (S6) moves to alpha testing. What it does not change:
+the flag catalogue's `verified` (the wiki gives a quest's steps, never a flag's id), so a unit of level 2 or more
+is written and tested against the fixture states and stays inert in the game until its flags are verified, which
+KN6 reports; and the rule of our own words, which holds for the wiki's sentences as for the game's.
+
+**The wiki check.** The wiki's host is not among those this session may fetch, so the research went by search
+limited to the wiki, read twice where a point mattered. Four passes: the royal house and the first road; the
+castle, the headland and the dead; the academy, the Manor, the north and the Hold; the lore and the world. The
+record is `docs/authoring/lore/primer/wiki/` (four files and a README on the method), with a new evidence label
+`W` (the kit, §2). The primer was corrected in dated lines, leaving earlier claims standing: thirty-nine
+characters' roads in `questlines.md` and a "Wiki check" section in five other files. The searches ran out before
+one subject was read (the peoples as told late) and a few points in each pass; each file's "Unsure" lists them.
+
+**B18, the middle of the journey.** The first batch at levels 2 and 3: four entries and fifteen parts (sheet
+`B18-the-middle-of-the-journey`), a hundred and four entries now. Reviewed by Lore and read by a second reader,
+whose points were all fixed. Three findings of method, each in the sheet:
+
+- ground met on the spot stays level 1; what the middle of the journey reveals waits for a world stage's news
+  where one proves it and is told as past, and otherwise opens with two Great Runes held (Lore's default, and a
+  question for the owner);
+- news of level 2 reaches no one at the Hold (no sky), and the news of the capital king's fall travels only in his
+  own country, so the Hold's own lines read the flag;
+- a line read at every later state is told so that it stays true when the world moves on (WHY§982 at level 2).
+
+**The eight first met at level 2.** Each has a note of its own (`docs/authoring/lore/npcs/`), with fields, a tried
+`[belongs]` table and its unit count: the preceptor 120, the archer 82, the elder 35, the castellan 138, the
+beast 53, the lady 49, the prisoner 31, the scholar 111.
+
+**Next, with nothing to wait for:** the searches left over; further batches at levels 2 and 3 (the demigods'
+fates, the Night and what was stolen, the outer powers, the late regions, the peoples as told late); `inside`
+texts for the made folk and the Manor's guests; the stage tracks' knowledge at level 2 and more in `tracks.md`.
+
+**Waiting on other parts:** the Engine session, for the eight profiles (then Lore writes the tables in and reads
+the goldens), for aliases of places reached and quest steps, and for the stage tracks (S14.1.c). At alpha testing:
+the flags (S6), the bosses' rows and the site within a region (S2).

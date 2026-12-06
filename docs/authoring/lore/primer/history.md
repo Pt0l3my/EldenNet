@@ -101,3 +101,28 @@ some time after it; the event itself reaches an NPC as news.
 The claims above at s3 are the top of the spoiler ladder (ER04 §6): Radagon and Marika; the Fell Omen and the
 capital's king; who Godfrey became in exile; Ranni's part in the Night; Rykard's serpent; Mohg and Miquella; Marika's
 fate. No text below s3 holds or hints at them, and a text at s3 opens only on flags verified in game.
+
+## Wiki check, 2026-12-06
+
+What the wiki check of this day corrected or added to the claims above (`wiki/D-lore-and-world.md`, read by search;
+`../README.md` §2 for the `W` label). The earlier claim stands above; where the two differ, this section is the one to
+write from.
+
+- [W s3] Corrects age_of_the_tree and "The reveals": the first lord's older name is not one taken in exile. It is who
+  he was before he was lord, and what he became again when the long march ended; he comes back as one of those called.
+- [W s3] Corrects night_of_knives: the princess's part in the Night need not be held as only likely, and it is not
+  true that no one says it: she says it herself, late in her own road. It stays level 3 and unknown to the land.
+- [W s1/s3] Corrects night_of_knives: that the queen's line answered with grief and rage is the tidy telling, which
+  the wiki's own pages doubt. Hold it as what folk say (s1); at s3 her motive for breaking the Ring is open, and three
+  readings stand. Whether she was the Night's victim or had a hand in it is disputed.
+- [W s3] Corrects before_the_tree: of the dusk-eyed queen the wiki holds only that she led the god-slayers and that
+  their flame lost its power over gods when Death was sealed. That Death was taken from her says more than it does.
+- [W s2] Deepens age_of_the_tree: two wars between the golden champion and the lake's house, and the peace made at the
+  church on the lake's heights. [W s2] Deepens shattering: the castle's lord was beaten by the blade of the far north
+  on her march south, and the castle is not his line's old seat.
+- [W s3] Deepens shattering: the burnt mountain's lord was opposed by his own knights when he gave himself up to what
+  lies beneath; the lady of his house alone stayed. [W s3] Corrects the roles in the hidden dynasty: see powers.md.
+- [W s2] The Greater Will turning from the demigods to the Tarnished: confirmed, with the war itself as the cause.
+- [W?] Not found: that the red soldiers keep the rot back with fire (the library holds it at level 0 from our own
+  documents; to be seen in game). Not checked: that the academy shut its gates and its knights turned on the royal
+  house; that the Night's killers were women; the giants' war.

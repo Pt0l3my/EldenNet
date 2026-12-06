@@ -18,3 +18,25 @@ are the burial customs' entry (`customs/burial`).
   it was golden (powers: crucible); whose sap and seeds are prized and why.
 - **Test questions:** how the Erdtree is entered; whether it can burn; what guards a Minor Erdtree.
 - **Lexicon:** Minor (with Erdtree, a map name: O191).
+
+### barred: the tree lets no one in (B18)
+- **Held to be so:**
+  - [W s2, wiki/D §5 step 3; GK for the manner of it] After the capital's king falls the way into the Erdtree is
+    refused, even to a Tarnished who has come to its foot.
+- **Who would know it, and from when:** The Hold as fact; the capital and the guided as hearsay; from the fall of the
+  capital's king, by the flag as above. Told as past, since the way opens at the journey's end.
+- **Versions:** none.
+- **Leaves out:** what would open it (the giants' flame, level 2 with the forge's entry to come; the price, level 3).
+- **Test questions:** how to get in; what bars it.
+- **Lexicon:** none new.
+
+### burning: the tree on fire (B18)
+- **Held to be so:**
+  - [W s2, wiki/D §5 step 5] From the burning the Erdtree, seen from everywhere, turns from gold to a smouldering red,
+    part aflame.
+- **Who would know it, and from when:** Everyone, from the news of it (`erdtree_burned`): it is seen from every
+  country.
+- **Versions:** none. The fall of embers over the whole land comes later, with the capital's ash (level 3).
+- **Leaves out:** who lit it and how; what it cost.
+- **Test questions:** who set the fire; whether the tree is dead.
+- **Lexicon:** none new.
