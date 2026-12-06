@@ -126,6 +126,7 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     r.register_id = string_at(p.record, {"register"});
     r.reply_words_max = p.record.value("reply_words_max", 40);
     r.news = string_at(p.record, {"awareness", "news"});
+    r.boss = index != nullptr && index->boss;  // the "Boss" tag (D67); the name stays the first-meeting one (SP3)
     if (const ec::ContentFile* f = file_at(st, ec::layer_path(p.id)); f != nullptr) {
       std::vector<ec::LayerFinding> read;
       const auto layer = ec::read_layer(*f, read);

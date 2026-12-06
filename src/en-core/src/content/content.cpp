@@ -149,7 +149,7 @@ constexpr Spec kEntitySpec{kEntity};
 constexpr std::array<Field, 3> kFlagBlock = {required(text("alias", 0, 32)), required(integer("base", 0, 0xFFFFFFFF)),
                                              boolean("verified")};
 constexpr Spec kFlagBlockSpec{kFlagBlock};
-constexpr std::array<Field, 8> kRow = {
+constexpr std::array<Field, 9> kRow = {
     required(text("id", 0, 32)),
     required(text("file", 0, 96)),
     integer("talk_code", 0, 0xFFFF),
@@ -158,6 +158,7 @@ constexpr std::array<Field, 8> kRow = {
     tables("entity_ids", 0, 16, &kEntitySpec),
     boolean("enabled"),
     boolean("test_only"),
+    boolean("boss"),
 };
 constexpr Spec kRowSpec{kRow};
 constexpr std::array<Field, 3> kAlias = {required(text("old", 0, 32)), required(text("new", 0, 32)),
@@ -260,6 +261,7 @@ std::vector<PersonaRow> read_index(const ContentFile& file, Errors& errors) {
       }
       r.enabled = t["enabled"].value_or(true);
       r.test_only = t["test_only"].value_or(false);
+      r.boss = t["boss"].value_or(false);
       if (!is_slug(r.id, 32)) errors.add(file.path, r.line, "persona.id: must be a slug of at most 32 characters");
       if (!ids.insert(r.id).second) errors.add(file.path, r.line, "persona.id: " + shown(r.id) + " is not unique");
       if (!is_persona_path(r.file)) errors.add(file.path, r.line, "persona.file: must be personas/<slug>.toml");

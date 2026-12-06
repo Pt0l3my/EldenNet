@@ -58,6 +58,7 @@ struct ProfileRow {
   std::string register_id = "formal";  // the shipped way of speaking (NPC §3.3's register)
   int reply_words_max = 40;            // the shipped longest reply
   std::string news;                    // awareness.news: close, plain or eager; empty when unset
+  bool boss = false;                   // the index row's `boss`: the list tags it "Boss" (PAGES §4.6.4; D67)
   // The player's own layer (NPC §4.7):
   bool layer = false;          // a layer file of the player's is loaded and merged
   std::uint32_t rev = 0;       // its revision; 0 with none
