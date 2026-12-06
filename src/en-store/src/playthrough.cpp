@@ -640,6 +640,14 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
                                 "SELECT 1 FROM events WHERE journey = ?1 AND kind = 'PersonaDied' AND seen = 1 "
                                 "AND subject = ?2 LIMIT 1");
       if (!fell) return Unexpected{fell.error()};
+      // The cited talk lines' conversations: each keepsake's "e:<id>" refs that name an event of this journey with a
+      // conversation, read from the journal's own JSON (valid by the table's CHECK).
+      auto cites = Stmt::prepare(pt.db,
+                                 "SELECT DISTINCT e.id, e.conv_id FROM json_each(?1) k, json_each(k.value, '$.refs') r "
+                                 "JOIN events e ON e.id = CAST(substr(r.value, 3) AS INTEGER) "
+                                 "WHERE r.type = 'text' AND r.value GLOB 'e:[0-9]*' "
+                                 "AND e.journey = ?2 AND e.conv_id IS NOT NULL ORDER BY e.id");
+      if (!cites) return Unexpected{cites.error()};
       for (const std::string& persona : personas) {
         proto::db::MemoryCard c;
         c.persona = persona;
@@ -649,6 +657,13 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
         auto j = newest_journal(pt.db, q.journey, persona);
         if (!j) return Unexpected{j.error()};
         c.journal = std::move(*j);
+        if (c.journal) {
+          cites->reset();
+          cites->bind(1, std::string_view(c.journal->keepsakes)).bind(2, std::int64_t{q.journey});
+          if (auto r = rows(*cites, [&](const Stmt& st) { c.cites.emplace_back(st.i64(0), st.i64(1)); }); !r) {
+            return Unexpected{r.error()};
+          }
+        }
         jobs->reset();
         jobs->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(persona));
         auto got = jobs->step();

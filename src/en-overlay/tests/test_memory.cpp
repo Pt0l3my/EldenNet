@@ -211,6 +211,11 @@ TEST_CASE("memory pages: a stored event's moment, from its kind, subject, payloa
   CHECK(talk->persona == "kale");
   CHECK(talk->lines == 4);
   CHECK(talk->pt == 61000);
+  CHECK(talk->conv == 0);  // the event names no conversation
+  const auto in_conv =
+      moment_of(5, 61000, "ConversationEnded", "persona:kale", R"({"reason":"idle","committed":4})", false, 31);
+  REQUIRE(in_conv);
+  CHECK(in_conv->conv == 31);
   const auto beside = moment_of(6, 0, "FoughtBeside", "persona:kale", R"({"boss":900})", false);
   REQUIRE(beside);
   CHECK(beside->foe == 900);
@@ -238,20 +243,21 @@ TEST_CASE("memory pages: the journey graph draws a chain for each person met and
   // The people met, by name, then the moments in the order of play; the death of someone never met is not drawn.
   CHECK(ids == std::vector<std::string>{"p/ferry_warden", "p/lantern_keeper", "e/102", "e/103", "e/105"});
   // The chains in the order of their first step: each person's from their first meeting, the foes' from the first felled.
+  // A chain's and its head's details are the person's card in the step family; the foes' chain takes the boss kind.
   CHECK(g["chains"] == json::array({json{{"id", "c/lantern_keeper"}, {"kind", "person"},
-                                         {"title", "Oswin the Lamplighter"}, {"detail", "1.lantern_keeper"}},
+                                         {"title", "Oswin the Lamplighter"}, {"detail", "1.p.lantern_keeper"}},
                                     json{{"id", "c/ferry_warden"}, {"kind", "person"}, {"title", "Merrit of the Ferry"},
-                                         {"detail", "1.ferry_warden"}},
-                                    json{{"id", "c/foes"}, {"kind", "foes"}, {"title", "Great foes felled"}}}));
+                                         {"detail", "1.p.ferry_warden"}},
+                                    json{{"id", "c/foes"}, {"kind", "boss"}, {"title", "Great foes felled"}}}));
   CHECK(g["nodes"][0] == json{{"id", "p/ferry_warden"}, {"kind", "person"}, {"label", "Merrit of the Ferry"},
-                              {"t", 3000}, {"chain", "c/ferry_warden"}, {"detail", "1.ferry_warden"},
+                              {"t", 3000}, {"chain", "c/ferry_warden"}, {"detail", "1.p.ferry_warden"},
                               {"tip", "Met once"}});
-  CHECK(g["nodes"][2] == json{{"id", "e/102"}, {"t", 4000}, {"chain", "c/ferry_warden"}, {"kind", "beside"},
-                              {"label", "Fought beside Merrit of the Ferry"}});
-  CHECK(g["nodes"][3] == json{{"id", "e/103"}, {"t", 4100}, {"chain", "c/foes"}, {"kind", "boss"},
-                              {"label", "A great foe felled"}});
-  CHECK(g["nodes"][4] == json{{"id", "e/105"}, {"t", 8900}, {"chain", "c/lantern_keeper"}, {"kind", "talk"},
-                              {"label", "A talk with Oswin the Lamplighter"}, {"tip", "6 lines"}});
+  CHECK(g["nodes"][2] == json{{"id", "e/102"}, {"t", 4000}, {"chain", "c/ferry_warden"}, {"detail", "1.e.102"},
+                              {"kind", "beside"}, {"label", "Fought beside Merrit of the Ferry"}});
+  CHECK(g["nodes"][3] == json{{"id", "e/103"}, {"t", 4100}, {"chain", "c/foes"}, {"detail", "1.e.103"},
+                              {"kind", "boss"}, {"label", "A great foe felled"}});
+  CHECK(g["nodes"][4] == json{{"id", "e/105"}, {"t", 8900}, {"chain", "c/lantern_keeper"}, {"detail", "1.e.105"},
+                              {"kind", "talk"}, {"label", "A talk with Oswin the Lamplighter"}, {"tip", "6 lines"}});
   // The one link between chains: the fight beside the warden to the foe felled in it. No thread, no person's links.
   CHECK(g["links"] == json::array({json{{"from", "e/102"}, {"to", "e/103"}, {"kind", "with"}}}));
   CHECK(g.dump().find("unmet_stranger") == std::string::npos);
@@ -384,11 +390,11 @@ TEST_CASE("memory pages: a run of talks with one person is one step, named by it
                                MomentFacts{MomentFacts::Kind::Talk, 50, 6500, "ferry_warden", 3, 0, {}, false});
   const json g = MemoryPages::body("journey.graph/1", &f);
   CHECK(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "p/ferry_warden", "e/1", "e/5", "e/6", "e/50"});
-  CHECK(g["nodes"][2] == json{{"id", "e/1"}, {"t", 1}, {"chain", "c/lantern_keeper"}, {"kind", "talk"},
-                              {"label", "Talks with Oswin the Lamplighter"}, {"tip", "4 talks"}});
+  CHECK(g["nodes"][2] == json{{"id", "e/1"}, {"t", 1}, {"chain", "c/lantern_keeper"}, {"detail", "1.e.1"},
+                              {"kind", "talk"}, {"label", "Talks with Oswin the Lamplighter"}, {"tip", "4 talks"}});
   CHECK(g["nodes"][4]["tip"] == "2 talks");
-  CHECK(g["nodes"][5] == json{{"id", "e/50"}, {"t", 6}, {"chain", "c/ferry_warden"}, {"kind", "talk"},
-                              {"label", "A talk with Merrit of the Ferry"}, {"tip", "3 lines"}});
+  CHECK(g["nodes"][5] == json{{"id", "e/50"}, {"t", 6}, {"chain", "c/ferry_warden"}, {"detail", "1.e.50"},
+                              {"kind", "talk"}, {"label", "A talk with Merrit of the Ferry"}, {"tip", "3 lines"}});
   // A run is never folded across pieces: 600 talks in a closed stretch are two steps, one in each of its parts, and the
   // open stretch's two talks a third, in the topic.
   std::vector<std::uint64_t> times;
@@ -404,6 +410,62 @@ TEST_CASE("memory pages: a run of talks with one person is one step, named by it
   CHECK(ids_of(part) == std::vector<std::string>{"e/1"});
   CHECK(part["nodes"][0]["tip"] == "500 talks");
   CHECK(MemoryPages::body("journey.graph_part/1.0.1", &long_run)["nodes"][0]["tip"] == "100 talks");
+}
+
+TEST_CASE("memory pages: a step's details: a person's card, a step's card, its talks, transcripts and memories") {
+  CHECK(MemoryPages::owns("journey.step/1.e.105"));
+  // A person's card, as the met card's items; nobody not met on the journey.
+  const json card = MemoryPages::body("journey.step/1.p.ferry_warden", world());
+  CHECK(card == json{{"card", MemoryPages::body("met/1.ferry_warden", world())}});
+  CHECK(MemoryPages::body("journey.step/2.p.ferry_warden", world()) == json::object());
+  // A step that is no talk: its card alone.
+  CHECK(MemoryPages::body("journey.step/1.e.103", world()) ==
+        json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "A great foe felled"}},
+                                                  json{{"label", "When"}, {"value", "At 1:08 of play"}}})}}}});
+  // A talk before its transcript is read: its card, its one talk, and the memory kept from its conversation.
+  MemoryFacts f = *world();
+  const json talk = MemoryPages::body("journey.step/1.e.105", &f);
+  CHECK(talk["card"]["items"][2] == json{{"label", "Of note"}, {"value", "6 lines"}});
+  CHECK(talk["talks"]["rows"] == json::array({json{{"id", "105"}, {"when", "2:28"}, {"lines", "6"}}}));
+  CHECK_FALSE(talk.contains("transcript"));
+  REQUIRE(talk.contains("memories"));
+  CHECK(talk["memories"]["rows"][0]["keepsake"] == "They asked whose lamp it was.");
+  // Opening it asks for its transcript, once; read, the lines are shown as they were.
+  MemoryPages pages;
+  pages.want({"journey.step/1.e.105"}, &f);
+  pages.want({"journey.step/1.e.105"}, &f);
+  CHECK(pages.take_requests() ==
+        std::vector<MemoryRequest>{MemoryRequest{MemoryRequest::Kind::Transcript, 1, {}, 7}});
+  f.transcripts[7] = {LineFacts{true, "", "Whose lamp is this?", 8800000},
+                      LineFacts{false, "Oswin the Lamplighter", "Mine, while it burns.", 8810000}};
+  const json read = MemoryPages::body("journey.step/1.e.105", &f);
+  REQUIRE(read.contains("transcript"));
+  CHECK(read["transcript"]["rows"][0] ==
+        json{{"id", "7.1"}, {"who", "You"}, {"line", "Whose lamp is this?"}, {"when", "2:26"}});
+  CHECK(read["transcript"]["rows"][1]["who"] == "Oswin the Lamplighter");
+  // No such step, a talk folded into an earlier one, another journey's, and keys of no step: nothing.
+  CHECK(MemoryPages::body("journey.step/1.e.999", &f) == json::object());
+  CHECK(MemoryPages::body("journey.step/1.e.104", &f) == json::object());  // the unmet stranger's death: not drawn
+  CHECK(MemoryPages::body("journey.step/9.e.105", &f) == json::object());
+  for (const char* bad : {"journey.step/1.x.105", "journey.step/1.e.", "journey.step/1.p.Bad Name", "journey.step/0.e.1",
+                          "journey.step/1e105"}) {
+    CHECK(MemoryPages::body(bad, &f) == json::object());
+  }
+  // A folded run: its card spans its talks; only the newest kStepTalks transcripts are asked and shown.
+  std::vector<std::uint64_t> times;
+  for (std::uint64_t i = 1; i <= kStepTalks + 2; ++i) times.push_back(i * 60000);
+  MemoryFacts run = moments_at(times, "Oswin the Lamplighter", MomentFacts::Kind::Talk);
+  for (MomentFacts& m : run.journeys[0].moments) m.conv = 100 + m.id;
+  const json folded = MemoryPages::body("journey.step/1.e.1", &run);
+  CHECK(folded["card"]["items"][1] == json{{"label", "When"}, {"value", "From 0:01 to 0:12 of play"}});
+  CHECK(folded["talks"]["rows"].size() == kStepTalks + 2);
+  CHECK(MemoryPages::body("journey.step/1.e.2", &run) == json::object());  // folded into the first
+  MemoryPages more;
+  more.want({"journey.step/1.e.1"}, &run);
+  const std::vector<MemoryRequest> asked = more.take_requests();
+  REQUIRE(asked.size() == kStepTalks);
+  CHECK(asked.front().conv == 103);  // the two oldest left out
+  CHECK(asked.back().conv == 100 + kStepTalks + 2);
 }
 
 TEST_CASE("memory pages: watching a journey's graph asks the DLL for its moments, once while the file is open") {

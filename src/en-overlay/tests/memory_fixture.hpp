@@ -31,7 +31,7 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     keeper.summary = "A traveller who asks after the lamp, and listens to the answer.";
     keeper.disposition = 1;
     keeper.written_pt = 9100000;
-    keeper.keepsakes = {KeepsakeFacts{"They asked whose lamp it was.", 0.8, false, "You", true, 900000}};
+    keeper.keepsakes = {KeepsakeFacts{"They asked whose lamp it was.", 0.8, false, "You", true, 900000, {7}}};
     MemberFacts ferry;
     ferry.persona = "ferry_warden";
     ferry.name = "Merrit of the Ferry";
@@ -46,7 +46,7 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     MomentFacts beside{MomentFacts::Kind::Beside, 102, 4000000, "ferry_warden", 0, 7001, {}, false};
     MomentFacts felled{MomentFacts::Kind::Felled, 103, 4100000, "", 0, 0, {7001, 7002}, false};
     MomentFacts stranger{MomentFacts::Kind::Fell, 104, 5000000, "unmet_stranger", 0, 0, {}, false};
-    MomentFacts talk{MomentFacts::Kind::Talk, 105, 8900000, "lantern_keeper", 6, 0, {}, false};
+    MomentFacts talk{MomentFacts::Kind::Talk, 105, 8900000, "lantern_keeper", 6, 0, {}, false, 7};
     first.moments = {beside, felled, stranger, talk};
     first.moments_read = true;
     JourneyFacts second;

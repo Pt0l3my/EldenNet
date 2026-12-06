@@ -730,8 +730,8 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   Rig rig;
   rig.open_at(kHour);
   const proto::RowId c1 = rig.conversation("kale", kHour + kMin);
-  rig.line(c1, "PlayerSaid", kHour + kMin + 1000, "Evening.", "kale");
-  rig.line(c1, "NpcSaid", kHour + kMin + 3000, "Evening yourself.", "kale");
+  const proto::EventId said = rig.line(c1, "PlayerSaid", kHour + kMin + 1000, "Evening.", "kale");
+  const proto::EventId reply = rig.line(c1, "NpcSaid", kHour + kMin + 3000, "Evening yourself.", "kale");
   db::Append fact;
   fact.event = event(rig.next++, "PersonaSeen", kHour + 2 * kMin, {{"lantern_keeper", How::Direct}});
   fact.event.subject = "persona:lantern_keeper";
@@ -769,6 +769,27 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   CHECK_FALSE(cards.cards[0].journal.has_value());
   CHECK(cards.cards[0].queued == 0);
   CHECK(page(db::PageQuery{db::PageQuery::What::Memories, 2}).cards.empty());  // another journey's: none
+  // A journal's keepsakes cite talk lines: each cited line's conversation comes with the card, once, by event id; a
+  // ref that names no event, another kind of ref and a ref of another kind of value are left out.
+  db::CommitJournal j;
+  j.version.persona = "kale";
+  j.version.version = 1;
+  j.version.as_of_pt = kHour + 5 * kMin;
+  j.version.upto_event_id = rig.next - 1;
+  j.version.keepsakes = "[{\"id\":\"k1\",\"refs\":[\"e:" + std::to_string(reply) + "\",\"e:" + std::to_string(said) +
+                        "\"]},{\"id\":\"k2\",\"refs\":[\"e:" + std::to_string(reply) +
+                        "\",\"e:999999\",\"u:lamp\",\"c:" + std::to_string(c1) + "\",7]},{\"id\":\"k3\"}]";
+  j.version.model_fp = j.version.prompt_hash = j.version.persona_hash = "x";
+  rig.ok(rig.send(j));
+  const db::PageRows cited = page(db::PageQuery{db::PageQuery::What::Memories, 1});
+  for (const db::MemoryCard& c : cited.cards) {
+    if (c.persona != "kale") {
+      CHECK(c.cites.empty());
+      continue;
+    }
+    REQUIRE(c.journal.has_value());
+    CHECK(c.cites == std::vector<std::pair<proto::EventId, proto::RowId>>{{said, c1}, {reply, c1}});
+  }
   // The backups: the start backup of the second open, by count and time alone.
   rig.ok(rig.send(db::Close{}));
   rig.open_at(kHour + 10 * kMin);
