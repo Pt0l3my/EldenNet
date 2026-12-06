@@ -664,8 +664,8 @@ Notes on these.
   talk, or the hidden snowfield reached: pages differ); Hewg's last two stages rest on one search.
 
 Aliases as leads, all without a number: `hewg.task_named`, `enia.second_rune`, `enia.refused`, `enia.silent`,
-`jar_bairn.asked`, `jar_bairn.keeper_come`, `jar_bairn.raided`, `jar_bairn.after_raid`, `jar_bairn.setting_out`. The world's own flags
-serve for the tree alight and the capital in ash.
+`jar_bairn.asked`, `jar_bairn.keeper_come`, `jar_bairn.raided`, `jar_bairn.after_raid`, `jar_bairn.setting_out`. The
+world's own flags serve for the tree alight and the capital in ash.
 
 Second reading of §16 (2026-12-06), six points taken. Hewg's charge stays for good, and his promise to this
 Tarnished is a segment of its own that closes when his memory goes. His `unbound` no longer says he has been
