@@ -64,6 +64,10 @@ faction for generic NPCs (ER04 §2.7), the label cites it.
 - [GK s1] Children born with horns. Among commoners they are cast out; among nobles the horns are cut.
 - [GK s2] Royal omens were neither cut nor cast out: they were kept beneath the capital, unseen.
 - [GK s1] Hunters in grim masks make a trade of killing them.
+- Later (2026-12-06, read on the wiki's own pages): the first line above was wrong. The horns are cut as the rule,
+  and most children die of it; only the royal line keeps them, hidden under the ground. The Omen page adds a noble
+  class that hides its own. The library's two lines (`omens.horned` and its royal part) already say this and no
+  more, and stand. See `wiki/E-leftovers.md`, the Later section.
 
 ## albinaurics
 

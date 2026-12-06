@@ -547,6 +547,55 @@ left out.
 - Whether Nepheli needs the talk with Gideon before the ashes (the wiki's pages disagree).
 - Whether the "first defence of the capital" is Gransax's attack.
 
+## Later (2026-12-06): the unsure points, read on the pages themselves
+
+The owner added the wiki's host to the environment, and a reader fetched the pages directly (45 fetches; a point
+marked "not found" was not in the sentences the reader was shown, which is less than "not on the page"). In our own
+words. "Told by an item" or "by a line" marks what the wiki holds only by quoting the game: the fact is ours to
+use, the words are not.
+
+- **Omen children: settled, with a finer split.** The two dolls' pages split the royal line from everyone else: an
+  Omen child has its horns cut as the rule, and most die of it; one born to the royal line keeps them and is shut
+  away under the ground for life, in secret. The Omen page alone adds a noble class between. Our primer's "commoners
+  cast out, nobles cut" was wrong. The library's two lines already say the settled part and no more (cut soon
+  after birth, many do not live; the royal house's kept theirs, hidden under the capital, at level 2), and stand.
+- **The Omenkillers' masters: not found.** Only a founder is told of: a perfumer of name who dulled his own feeling
+  with a draught to hunt Omen, and whose apron those after him wear. No commander or order. Perfumery was once kept
+  to the capital; perfumers were pressed into the war; the fallen ones serve themselves. Left out of the library.
+- **Albinaurics: partly.** Made by human hands, no maker named; their own legends give a first drop of dew, or
+  ripples. Sorcerers are called their worst enemies. What was done at their village rests on three characters'
+  lines only (the foster daughter, the all-knowing one, the old man in hiding); that the token was the aim is
+  implied, never stated. It stays the characters' own matter, as it is now.
+- **The Nox: partly.** That they are Numen is not found. They angered the power above, were sent under the earth and
+  wait there under a false sky for a lord of their own. The blade made in their city is told by an item to be the
+  proof of its treason; that the blade was the cause of the fall is the editors' reading, so our lines say the city
+  was cast down and give no cause. The dragonkin were born in that city and fell short of true dragons; who made
+  them, and whether on purpose, is not told.
+- **Demi-humans: partly.** Small, violent, of some wit, wilder at night; bands in caves under a chief or a queen, who
+  lose heart when the leader falls. Hints of dealings (a staff once given in peace; one lord's talk of renewing
+  ties). No statement of what they are held to be or how they are treated at large: the library says neither.
+- **Living jars: partly.** Brought to life by the flesh put in them, and what is inside is handed on from jar to
+  jar, so that dead warriors and their hopes pass along; poachers prey on them. No maker and no rite named. This
+  matches P10's two characters as landed.
+- **Misbegotten: not found, both points.** Held to be a punishment for touching the first life, and used as slaves
+  from birth (told by an item). They are at the Haligtree, some at prayer; no promise or welcome is stated. At the
+  southern castle the servants rose (a daughter's line); the lion-like one took the castle's sword and holds the
+  place, and no page says he led the rising. Our lines keep to "the servants rose".
+- **The festival's start: settled.** Any one of three: a grace touched on the plateau or the mountain (the Manor's
+  own do not count); the wolf told at the first river; the smith asked about the castle's keeper. The lift is not
+  the trigger. It ends with the general fallen, the keeper spoken to and a rest.
+- **The way to the Three Fingers: settled.** Two pages agree: the sewers open from a well in the capital before its
+  king falls; the way beyond the sewers' own boss is sealed until the king has fallen.
+- **Roderika and Hewg: partly.** Neither page says either can be killed; she is shielded where first met. Treated
+  as not killable: no line of ours plans for either's death.
+- **Corhyn and the tonic: settled, as the wiki has it.** The offer comes only at the bridge on the mountaintops,
+  when he doubts his master; he refuses it. Offered or not changes only where he is found at the end.
+- **Nepheli and the ashes: settled.** The ashes can be given at the Hold once both her talk and her foster father's
+  are run through, and before the black blade's keeper falls.
+- **"First defence of the capital": partly.** The dragon's assault is the one time on record that the walls fell,
+  and it began the war with the ancient dragons. The phrase "first defence" is on none of the pages read and is
+  not tied to that assault: the library does not use the phrase. B21's line of the dragon's fall stands.
+
 ## Pages
 
 All under https://eldenring.wiki.fextralife.com/
