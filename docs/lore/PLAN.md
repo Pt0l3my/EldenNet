@@ -1572,3 +1572,20 @@ session:** its merge of B22 to B25 (then B26 lands); the six mid-game drafts; th
 **Next, with nothing to wait for:** `inside` texts for the made folk and the recusants (sheet I2); library lines
 on demand. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c), with which all
 the stage lines land.
+
+## 67. `inside` texts for the made folk and the hunters; the owed points read by page (2026-12-06)
+
+- **Sheet I2 landed** on feat/lore: an `inside` beside each of the six texts of the albinaurics' entry and the
+  recusants', second-read (three changed). No new unit or tie and no golden moved: Bernahl's tie waits for his
+  stage, the two albinaurics' ties for their profiles. Green on Linux (56 tests) and on both Windows builds under
+  Wine (472 cases, 51735 assertions; clang-cl with no warning).
+- **The owed points** (`primer/wiki/F-owed-points.md`): the wiki's host is now reachable, so twenty single
+  points the stage lines had left owed were read from the pages themselves. Fifteen settled, three in part, two
+  not (the rule of the guide's first coming; what the needle changes for her). `tracks.md` §19 holds what it
+  changes: four lines changed or added and read again (the guide asks for the burning with the token; the witch
+  owns her part in the night to one sent by Rogier; the hunter knows who beat him; the smith no longer knows the
+  Tarnished), and a dozen stage triggers made firmer.
+- **For the Engine session:** a stage that forgets (Hewg's last) must not be told the player's history as its own.
+
+**Next, with nothing to wait for:** library lines as the drafts ask for them; the primer's `questlines.md` to
+carry F's corrections. **Waiting on the Engine session:** the six mid-game drafts; the stage tracks (S14.1.c).
