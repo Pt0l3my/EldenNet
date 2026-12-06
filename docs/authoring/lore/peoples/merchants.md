@@ -43,3 +43,8 @@ The section left unwritten in B2, now written at level 3. Re-read on the wiki's 
   "it is told" are the words to keep (primer, `powers.md`).
 - **Leaves out:** that some traders, pressed, show the flame themselves.
 - **Test questions:** why the merchants wander apart; what the settled folk hold against them.
+
+Later (2026-12-06, the second reading): "the whole people" is not said (traders are on every road): the traders are
+what is left of the caravan. The caravan's dead are met on the way down under the capital, which is why the two
+lines ask the depths reached though they name no place. The final texts are on the sheet
+(`docs/lore/reviews/B26-the-flame-and-the-caravan.md`).

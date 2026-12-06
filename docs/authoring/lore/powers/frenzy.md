@@ -49,3 +49,7 @@ only the facts are taken, in our own wording.
   bodies on the way down.
 - **Test questions:** where the flame of frenzy comes from; what lies under the capital's sewers.
 - **Lexicon:** Three Fingers.
+
+Later (2026-12-06, the second reading): the wording of all three lines was moved further from the pages' quoted
+texts, and the Three Fingers' line is held by the learned only, not by those the Fingers guide. The final texts are
+on the sheet (`docs/lore/reviews/B26-the-flame-and-the-caravan.md`).

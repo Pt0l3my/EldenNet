@@ -470,3 +470,41 @@ line no longer makes the castle's beast the rising's leader. Hyetta's fourth pla
 given, and her last two lines say whose maiden she is: the flame's, then its bearer's. The three court lines
 (Gostoc, Kenneth, and Nepheli's in §11) are `during`, not `since`: the research says the lord dies if her father is
 killed and does not say whether his last fight counts. Owed from research before a stage follows them.
+
+## 13. The academy's people: Sellen, Thops and Miriel (drafted 2026-12-06)
+
+From the wiki check (`primer/wiki/C-academy-manor-north-hold.md`). Stages are proposals, aliases leads with no
+number, rules as §1, §9 and the two second readings above. Her hunter is one of the six mid-game profiles still to
+be drafted; his own lines wait for it.
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Sellen | `first_master` | told that the first master is found | 2 | `self`, `during` | "This Tarnished has found the first of your old masters, on the volcano. You are ready to send them after the second, who is sealed in a hiding place in Caelid, and you have the means to break the seal." |
+| Sellen | `true_body` | the Tarnished stands before her chained body | 2 | `self`, `during` | "The teacher this Tarnished knew in the cellar was a sending of yours. This is your body: chained to a cellar wall on the Weeping Peninsula, and not to be freed. You want this Tarnished to carry your glintstone, which holds what you are, to a new body." |
+| Sellen | `new_body` | the stone set in the puppet | 2 | `self`, `during` | "You live again in a new body, a puppet's, in a hidden cellar behind the royal manor of the lake country, and you teach from there." |
+| Sellen | `took_academy` | the Tarnished fought for her | 2 | `self`, `during` | "You have come back to the academy to take it. The hunter who came to stop you is dead, and you stand in its great library, where its queen sat." |
+| Sellen | `ruined` | after it, she is changed | 3 | `self`, `since` | "Your reaching went wrong. You are no longer a woman but a mass of sorcerers' heads grown together, at the side of the library. You can still teach." |
+| Thops | `key_given` | the second key given to him | 1 | `self`, `during` | "This Tarnished has given you a key to the academy of your own. You are going back to it, and to the sorcery you have been working out." |
+
+Notes on these.
+
+- **Rule 6 for Sellen, twice.** That the teacher is a sending opens once, at `true_body`; her base stage and
+  `first_master` say nothing of where her body is. That she means to take the academy opens once, at
+  `took_academy`: the notes say it comes out only at the library's door, so no earlier line holds it.
+- **Whose cellar the new body is in** is not in her line: the puppets are their maker's secret, and his profile is
+  one of the six still to come. The line says what the Tarnished sees there.
+- **`ruined` is level 3 by what it tells**, though no late gate bars it: it is the end of her road. Whether she is
+  given a voice at all in that state is the Engine's call when the track lands; the line is here so that, if she
+  is, the prompt does not describe a woman.
+- **Left without a line:** the second master found (it may come before or after her body, and the guides disagree);
+  the side entry from the witch's road (nothing moves); Sellen dead if the Tarnished fights for her hunter; Thops
+  dead at his desk.
+- **Miriel has no stages.** He does not move, and the notes hold no reaction of his to the capital's riddle or
+  its answer, so none is written; the book may be given to him without a line changing. Owed from research: his
+  own page, which no search returned.
+- **Owed from research:** what opens `true_body` (the general's fall on one page; unnamed on another).
+- **Links by stage.** Sellen, `since('true_body')`: nothing new. `since('first_master')`: the library's lines on
+  the old masters, if a batch writes them, as fact.
+
+Aliases as leads, all without a number: `sellen.first_master_told`, `sellen.at_body`, `sellen.in_puppet`,
+`sellen.took_academy`, `sellen.changed`, `thops.key_given`.
