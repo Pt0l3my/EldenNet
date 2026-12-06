@@ -1483,6 +1483,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     in the report, kept on the owner's PC and Lodestar's scratch folder only; the guard on the reader's cost is
     superseded (WHY§1105). A tape captures in game and every comparison is made offline, with no text, name or
     account id kept (WHY§1106). Next: the build.
+    L5, round 29 (plan 11, the tape): built and verified at feat/lodestar 3530a986, package 0.1.0-lodestar.39,
+    merged into feat/engine. Its README read by the Engine session: nine points pass, two additions first (WHY§1112
+    to §1116). Then the owner's run; after it, the tape's check and offline work: the talk's fields, who is spoken
+    to, the line's place, the spirits' second reading (K27).
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]

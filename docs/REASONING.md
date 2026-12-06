@@ -1134,6 +1134,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1109 | 2026-12-06 | A stage that forgets the Tarnished leaves out what the NPC remembers of them | DECIDED | `#memory` `#tracks` `#lore` |
 | 1110 | 2026-12-06 | A low-level line that a late stage would make false is cured by wording, not by a version | METHOD | `#lore` `#audit` `#knowledge` |
 | 1111 | 2026-12-06 | The knowledge library was audited whole against every world stage, and one finding was wrong | FACT | `#lore` `#audit` |
+| 1112 | 2026-12-06 | A capture's pace is set by what one guarded reading costs, not by what the plan would like to read | METHOD | `#lodestar` `#probe` |
+| 1113 | 2026-12-06 | A capture under a cap keeps a share for what a pointer leads to later | METHOD | `#lodestar` `#probe` |
+| 1114 | 2026-12-06 | An id taken out by a half learned from its whole can be met after the half was already read elsewhere | FACT | `#lodestar` `#privacy` |
+| 1115 | 2026-12-06 | Round 29 sorts nothing while it runs; every comparison is made offline from the tape | DECIDED | `#lodestar` `#probe` |
+| 1116 | 2026-12-06 | Round 29's README read: its nine points pass, with two additions before the owner's run | DECIDED | `#lodestar` `#probe` `#privacy` |
 
 ## Entries
 
@@ -15577,3 +15582,42 @@ WHY§883, WHY§885, S11.2.de
   stayed as they were, and the per-character unlock goldens moved for 34 characters by those lines only.
 - One finding was wrong by the wiki's page (a castle is manned again once its festival ends), so an audit's findings
   are checked against their source before they are acted on.
+
+### 1112. A capture's pace is set by what one guarded reading costs, not by what the plan would like to read
+`2026-12-06` · METHOD · `#lodestar` `#probe` · refs: WHY§370, WHY§1106, Lodestar's message 146
+- Round 29's tape measures the cost of a reading from each look's time. It reads its key objects at every look and
+  the rest in turn, as many as about 80 ms pay for, in two rings.
+- Each look writes which targets it read, so the offline work can tell an unchanged target from an unread one.
+
+### 1113. A capture under a cap keeps a share for what a pointer leads to later
+`2026-12-06` · METHOD · `#lodestar` `#probe` · refs: Lodestar's message 146, WHY§1106
+- Where a capture follows pointers under a cap, what stands in memory at the start takes every share, and the object
+  the game makes when the watched event begins gets none.
+- Keep a share of the same size for what a pointer leads to later. Found on the fake game before the round was sent.
+
+### 1114. An id taken out by a half learned from its whole can be met after the half was already read elsewhere
+`2026-12-06` · FACT · `#lodestar` `#privacy` · refs: WHY§1106, Lodestar's message 146
+- Found by the fake game's case, not by reasoning: with only the first turn held, the invented account id was met a
+  second and a half later, after its lower half had gone to the file from another object.
+- So the tape holds its first 30 seconds in memory (up to two minutes, until the player's object is read) and begins
+  again when the id is met; what is learned later is counted, and the tape's checker runs before anything reads it.
+
+### 1115. Round 29 sorts nothing while it runs; every comparison is made offline from the tape
+`2026-12-06` · DECIDED · `#lodestar` `#probe` · refs: O211, WHY§1106, WHY§1095 to §1099
+- Round 28 lost two comparisons to sides chosen at run time. The tape only captures, and every comparison is made
+  offline, as often as it takes. Decided by Lodestar under O211 and K27.
+
+### 1116. Round 29's README read: its nine points pass, with two additions before the owner's run
+`2026-12-06` · DECIDED · `#lodestar` `#probe` `#privacy` · refs: O211, WHY§1106, WHY§1112 to §1115
+- Read by the Engine session against round 28's README. Passed as built:
+  - the tape holds the character's numbers and the game's settings and counters, told in capitals with a way out
+    ("do not run this round, and tell me"), which O211's "values too" covers;
+  - it begins at the save's load, after about a minute; 512 MiB at most, lean from 384; 25 MiB volumes;
+  - the pace of WHY§1112, the wider roots, the shares of WHY§1113, the hold of WHY§1114 and the noise rule of K30;
+  - the fake game's leads unplaced, and plan 11 in en-proto's watch.hpp and the launcher's tasks.
+- Two additions:
+  - The README names the screen's size and the graphics options among "the game's own settings", so the owner knows
+    them before choosing.
+  - The text rule fails closed on other scripts: a run once found is zeroed on to its terminating zero character and
+    back to the one before, so a path or name in a script the rule does not know cannot survive beside it; and
+    Arabic, Hebrew, Thai and Devanagari join the scripts a run may start in.
