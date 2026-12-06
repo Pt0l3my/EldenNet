@@ -1090,6 +1090,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1065 | 2026-12-06 | World news of spoiler 2 or more reaches no region without a sky, so the Hold's own matters read the flag | FACT | `#lore` `#knowledge` `#world` |
 | 1066 | 2026-12-06 | At level 2, ground met on the spot stays level 1; the rest opens on a world stage's news, else on two Great Runes | METHOD | `#lore` `#spoilers` |
 | 1067 | 2026-12-06 | A line read at every later state is told so that it stays true when the world moves on | METHOD | `#lore` `#review` |
+| 1068 | 2026-12-06 | Levels 2 and 3's leads catalogued as asked, two renamed and two bosses without match words | DECIDED | `#lore` `#flags` `#spoilers` |
 
 ## Entries
 
@@ -14982,3 +14983,16 @@ WHY§883, WHY§885, S11.2.de
   lord falls).
 - A line read at every later state is told so that it stays true when the world moves on: as past, or as what
   people tell. The rule of WHY§982 holds for levels 2 and 3 as for a profile's fields.
+
+### 1068. Levels 2 and 3's leads catalogued as asked, two renamed and two bosses without match words
+`2026-12-06` · DECIDED · `#lore` `#flags` `#spoilers` · refs: O206, O207, MEM§6.1, ER07, sheet B18
+- The eighteen leads the Lore session asked for with B18 are in the catalogue (engine 00915aa5): seven places
+  reached (ER07 §2.2's 130 to 140, Farum Azula's by elimination only; the plateau as `id = 0`), the festival's four
+  (9410 to 9413), the giants' forge (110), the frenzied flame (108) and four bosses (9131, 9120, 9114, 9115). Each is
+  `verified = false`, kind `outcome`, at the spoiler level Lore gave; the plateau's, which Lore left open, is 2.
+- Names: `reached.<place>` is a new family (MEM §6.1's dated note). The festival's flags join `story.<beat>` as
+  `story.festival_<state>` rather than a family of their own, and the sewers are `reached.leyndell_sewers`, since
+  other sewers exist.
+- The fire giant and the godskin pair carry no `match`: their names are a kind's, shared with other fights, so a
+  memory's mention could not be tied to these kills (the memory job offers `slew:<boss>` from `match`).
+- No content reads them yet, so the goldens and the release lint are unchanged (15 KN6 reports, B18's units).
