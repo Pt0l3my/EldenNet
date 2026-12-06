@@ -60,11 +60,16 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // the release tool's list (D349) and a panel moved or resized in place (D350, ABI 1.15): the headers are 0.2.126's
 // from here, so EldenNet connects at ABI 1.15, and calls set_panel_bounds behind has_cap("panel-bounds"), keeping
 // its earlier path (a new set of panels for a new display) with a GraceUI before 0.2.126, so the floor does not move
-// for it; the rest needs nothing of EldenNet's. What came after 0.2.22 but the pages is used only behind its has_cap,
+// for it; the rest needs nothing of EldenNet's; and at 0.2.132 (main 861679a) for a table column's tag (D360,
+// protocol 1.27), the roster's Boss chip after the name, which an older GraceUI leaves out without a word, so the
+// floor does not move for it, and the journey graph in both views (D361, D362, protocol 1.28), which EldenNet takes
+// with the Playthrough's graph (S14.3.b), the floor moving then; GraceUI's desktop of windows (0.2.129, G46, ABI 1.16)
+// EldenNet does not take, so the headers stay 0.2.126's and it connects at ABI 1.15. What came after 0.2.22 but the
+// pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 70};
-inline constexpr std::string_view kCommit = "31c74ab";  // GraceUI's main (D169 to D350), GraceUI 0.2.126
+inline constexpr std::string_view kCommit = "861679a";  // GraceUI's main (D169 to D362), GraceUI 0.2.132
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

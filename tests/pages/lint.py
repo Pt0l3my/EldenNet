@@ -6,8 +6,9 @@ eldennet-changes §19 item 2).
     python3 -I tests/pages/lint.py --graceui <a GraceUI checkout> src/en-overlay/pages/space.toml
 
 It runs `tools/pages/build.py --lint` of the GraceUI checkout given, once every file that lint reads is the pinned
-commit's, by its SHA-256 (the pins below, GraceUI 31c74ab, graceui_pin.hpp's kCommit; third_party/graceui-sys holds its
-ABI 1.15 headers, the minor EldenNet connects at, from the same commit). A checkout at another commit fails with the
+commit's, by its SHA-256 (the pins below, GraceUI 861679a, graceui_pin.hpp's kCommit; third_party/graceui-sys holds its
+ABI 1.15 headers, the minor EldenNet connects at, from 31c74ab: what came after in them is windows, not taken). A
+checkout at another commit fails with the
 file that differs: move the pins with kCommit. Standard library only.
 """
 import argparse
@@ -16,14 +17,14 @@ import pathlib
 import subprocess
 import sys
 
-COMMIT = "31c74ab"
+COMMIT = "861679a"
 PINS = {
-    "tools/pages/build.py": "5cbbd4df2d34025a060152daa0a25fe14a183c0e14737eef33493d9131ec3256",
+    "tools/pages/build.py": "38dae0d862572bc8f5161aea5805930b1c96e372dc0bf2683284f442f2bacf55",
     "tools/protocol/generate.py": "56f07e5cfa331497e5294ff6dc4d08b884a4b0381289c1cac93a4402df6b79f7",
-    "src/grace-protocol/protocol.toml": "3143a1b56c1cb2af14e598e4b89bb1aa429f13cba5d1beff95cdc11c0f84bd68",
+    "src/grace-protocol/protocol.toml": "f6c4f49671caaaa25ae44de2dffbb985543cff93aa19d062223e350a1b172779",
     # The built-in spaces, which the lint reads for the pages other spaces may link to ("graceui/<page>").
-    "src/grace-pages/spaces/graceui/space.toml": "e3bbc1b4360768f04ed640d67f9c2e25d341a54bfeb35d7d6311a3b3e7d8aa5b",
-    "src/grace-pages/spaces/demo/space.toml": "4f91abdc7c3bce5a9d9718b2ec05f41fd2e10c68153f58e435db1717a245eb8e",
+    "src/grace-pages/spaces/graceui/space.toml": "c7021daef72410ca0d71c632120a950124cf4d5e55d24bd75ef1aa2a589b1a05",
+    "src/grace-pages/spaces/demo/space.toml": "6ed3c1281e6aaf8ccfbeec55fa7114b21de6c3e37e6cd072f69a94628bdb1b51",
 }
 
 

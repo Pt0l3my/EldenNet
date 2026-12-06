@@ -13,7 +13,8 @@ It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendo
 0.2.126, ABI 1.15, protocol 1.26, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 and page keys, D306, it does not use; its log, D323, and its set_panel_bounds, D350 (one set of panels for the
 session, moved in place at each display), it calls behind their has_cap;
-built and tested against GraceUI 0.2.126, 31c74ab; its floor, 0.2.70, for
+built and tested against GraceUI 0.2.132, 861679a (the roster's Boss chip after the name, D360; the journey graph,
+D361 and D362, comes with S14.3.b); its floor, 0.2.70, for
 the rail's icons (D277), with 0.2.67's memory pages' Forget that waits 1 s and their private topics (D274), with
 0.2.57's pc_only marks for Workshop (D264), which an older GraceUI does not read, 0.2.56's Copy (D263), 0.2.55's Logs'
 Level filter with its own

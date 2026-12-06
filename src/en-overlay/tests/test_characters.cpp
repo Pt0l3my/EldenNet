@@ -135,7 +135,8 @@ TEST_CASE("characters: a boss row is tagged \"Boss\" by its name as the rows giv
   CharacterFacts f;
   f.rows.push_back(test::ferryman());
   const json plain = Characters::list_body(&f);
-  CHECK(plain["columns"].size() == 2);  // absence is silent: no tag column, no tag
+  CHECK(plain["columns"].size() == 2);  // absence is silent: no tag column, no tag, no chip on the name
+  CHECK_FALSE(plain["columns"][0].contains("tag"));
   CHECK_FALSE(plain["rows"][0].contains("tag"));
   ProfileRow reeve = test::ferryman();
   reeve.key = "persona.millreeve";
@@ -144,7 +145,9 @@ TEST_CASE("characters: a boss row is tagged \"Boss\" by its name as the rows giv
   f.rows.push_back(reeve);
   const json list = Characters::list_body(&f);
   REQUIRE(list["columns"].size() == 3);
-  CHECK(list["columns"][2] == json{{"id", "tag"}, {"label", "Tag"}});
+  // The chip after the name (D360), and the tag kept as a drawer's column for a filter.
+  CHECK(list["columns"][0] == json{{"id", "name"}, {"label", "Name"}, {"tag", "tag"}});
+  CHECK(list["columns"][2] == json{{"id", "tag"}, {"label", "Tag"}, {"drawer", true}});
   REQUIRE(list["rows"].size() == 2);
   CHECK_FALSE(list["rows"][0].contains("tag"));
   CHECK(list["rows"][1]["tag"] == "Boss");
