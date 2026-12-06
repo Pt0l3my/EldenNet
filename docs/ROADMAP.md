@@ -1470,6 +1470,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     README read by the Engine session on 2026-12-05 (WHY§1034): its four departures from the owner's words are each
     told and within the yes; the package may go (Lodestar sends it). Lodestar's drafts are WHY§1032 and §1033;
     feat/lodestar 4348854 merges into feat/engine after the current check.
+    Round 28 run and reviewed on 2026-12-06 (package 0.1.0-lodestar.38, one run of 404 s, fifteen marks of fifteen;
+    WHY§1095 to §1099): the subtitle's state read through the layout and confirmed; the spirits read through the
+    layout (251 looks of 252) and kept as leads until a second path in the same run; with the subtitles off a talk
+    shows only as the NPC's list after its lines; a sign of talk, who is spoken to and the line's text not settled.
+    Next: round 29, an offline look for the game's objects of talk and voice first (O111), then the spirits' second
+    path, who is spoken to, a sign of talk from the game's own signals and the text block, each put to the owner.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]

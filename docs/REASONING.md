@@ -1117,6 +1117,11 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1092 | 2026-12-06 | Stage lines' second readings: three faults that keep coming back | METHOD | `#lore` `#tracks` |
 | 1093 | 2026-12-06 | S14.3.a's folded items built: seen and Fell, the last-seen point and Away, the Boss mark | FACT | `#memory` `#augur` `#pages` |
 | 1094 | 2026-12-06 | The interactive showcase built on GraceUI's real view and published privately; the link waits for a share | FACT | `#showcase` `#graceui` |
+| 1095 | 2026-12-06 | Round 28: the summoned read through the layout; the one at the list's start is LIKELY the mount | FACT | `#lodestar` `#probe` `#round28` |
+| 1096 | 2026-12-06 | Round 28: a talk with the subtitles off shows only as the NPC's list, after its lines | FACT | `#lodestar` `#probe` `#round28` |
+| 1097 | 2026-12-06 | A fit that asks one value in every look of a side does not bear a tester's timing | METHOD | `#lodestar` `#probe` |
+| 1098 | 2026-12-06 | Twelve fields of the main player's vitals part follow the partner or the place | SPECULATION | `#lodestar` `#round28` |
+| 1099 | 2026-12-06 | Round 28's confirmations under WHY§614, and round 29's order | DECIDED | `#lodestar` `#probe` `#gal` |
 
 ## Entries
 
@@ -15346,3 +15351,62 @@ WHY§883, WHY§885, S11.2.de
   repository: a private page is no use to a public reader, and the link goes into the static showcase once the owner
   shares it. A showcase build has no space behind it: commands answer from the fixture transport's checks alone,
   and nothing it receives or keeps outlives the page (GraceUI web/README.md).
+
+### 1095. Round 28: the summoned read through the layout; the one at the list's start is LIKELY the mount
+`2026-12-06` · FACT · `#lodestar` `#probe` `#round28` · refs: Lodestar's message 139, WHY§1002, WHY§1099
+- Package 0.1.0-lodestar.38, one run of 404 s: fifteen marks of fifteen, report schema 29, lint clean, 3,897
+  readings with no fault; the reader's thread at work 177 of 404 s at most, 78 MiB at most. The game ended with
+  0xC0000005 in a system library after its window had gone, as in WHY§561.
+- EldenNet's reader read the summoned through the layout in 251 looks of 252, none refused, nothing listed that was
+  no character. Two characters of type 5 stood in the list's first two slots, and `summon_count` read 3, in exactly
+  the 38 looks with two spirits out, all within 30 m; none after the walk off.
+- A type-5 character at the list's start in 247 looks is not the main player: further than 30 m away in all 185 looks
+  in the hub and within 30 m in all 62 outside. By the look of it, the mount (LIKELY; `summons.head` stays a lead).
+- The owner pressed the mount instead of the summon once, dismounted, then called the spirits; the reader saw the
+  ride state set in four looks there.
+
+### 1096. Round 28: a talk with the subtitles off shows only as the NPC's list, after its lines
+`2026-12-06` · FACT · `#lodestar` `#probe` `#round28` · refs: Lodestar's message 139, WHY§1000, WHY§1005, WHY§1099
+- In the two talks without subtitles the menus' open kinds read nothing while the NPC spoke (4.6 s and 3.0 s), then
+  0x80004 for the list. Two runs now (rounds 27 and 28).
+- In the first 4 KiB of twelve named objects, the first 2 KiB of the main player and 1 KiB of thirty parts, only the
+  subtitle's own two bits move exactly with the subtitle (the open kinds' 0x20 and bit 1 of `subtitle_talk`, in 45
+  targets). A sign of speech that does not hang on the subtitles is not found, and the round could not have found one
+  (WHY§1097).
+- `subtitle_talk` read 0 until the session's first subtitle, 3 while a talk's subtitle was on screen and 1 from then
+  on, the talks without subtitles included; the talk's watch and the watch of listed fields read the same bytes the
+  same way on their own paths. `subtitle_event` read 0 throughout: no event's line in this run.
+- The line's text was not placed: 25 searches (nine inside the talks without subtitles) and 52 longer reads, none cut.
+  One lead: behind the menus' 0x8 then 0x10, five runs of text end to end in one search of the first talk and one of
+  the third, gone in every other and in both talks without subtitles.
+
+### 1097. A fit that asks one value in every look of a side does not bear a tester's timing
+`2026-12-06` · METHOD · `#lodestar` `#probe` · refs: Lodestar's message 139, WHY§1096
+- Round 28's two wider comparisons gave no fit by the design's fault: `talk_sign` kept the talks without subtitles on
+  its "without" side, where a true sign of a talk would stand; `marked` asks one value in every look of a side, and
+  two stands had something in their window (a talk's end pressed 5.7 s before the NPC's list closed; the main menu
+  opened 2.8 s after a talk's end, to turn the subtitles off).
+- From now on: take a side from what the game itself shows (a stand only while no bit of the open kinds stands),
+  drop looks in which a menu stands, and let a fit bear a few looks that disagree, telling how many.
+
+### 1098. Twelve fields of the main player's vitals part follow the partner or the place
+`2026-12-06` · SPECULATION · `#lodestar` `#round28` · refs: Lodestar's message 139, WHY§1002, WHY§1099
+- Twelve whole fields, all in the main player's vitals part (0x10, 0x60, 0x68, 0x70, 0xB0, 0xD0, 0x110, 0x238,
+  0x24C, 0x250, 0x3B0, 0x3B8), read one value in both talks with one NPC and another with the second; eleven agree
+  in the later talks, and ten stand where a pointer would. None is a near character's half handle, entity id, NPC
+  param id or half address. The tester walked between the NPCs, so they may be the place's.
+- Round 27's twenty fields for who is spoken to did not come back: those were the place's.
+
+### 1099. Round 28's confirmations under WHY§614, and round 29's order
+`2026-12-06` · DECIDED · `#lodestar` `#probe` `#gal` · refs: WHY§614, WHY§1095, WHY§1096, O45, Lodestar's message 139
+- `menus.subtitle_talk` is confirmed for this build: EldenNet's reader read it through the layout, two independent
+  paths in the same run agree, and the behaviour was seen (3 with a subtitle on screen, never in the talks without).
+- `characters.summon_list`, `characters.summon_count`, `summons.slots` and `summon_slot.chr` stay leads. WHY§614 asks
+  for a second, independent reading in the same run; round 27's was another run, and the owner's word witnesses the
+  behaviour, not a reading. Round 29 carries a second path for them. `summon_groups`, `summons.head` and
+  `subtitle_event` stay leads.
+- Round 29, in order: first an offline look in the owner's executable for the game's own objects of talk and voice
+  among the 217 statics (O111; class names in memory, never in a file); then, each put to the owner first, the
+  summons' second path, who is spoken to (the engine matches the speaker by id to a profile, O45), a sign of talk
+  taken from the game's own signals with tolerant fits that tell their disagreeing looks (WHY§1097), and the text
+  block last. A talk or voice object found offline moves ahead of the sign of talk.
