@@ -1086,6 +1086,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1061 | 2026-12-06 | A test tuned to a cap's boundary moves with the cap by the same number of tokens | METHOD | `#lore` `#tests` |
 | 1062 | 2026-12-06 | A table tried in a scratch layer before its profile exists predicts the landed golden unit for unit | FACT | `#lore` `#tests` `#0009` |
 | 1063 | 2026-12-06 | Spoiler levels 2 and 3 are written from wiki research now; their flags are checked in game at alpha testing | DECIDED | `#lore` `#spoilers` `#research` |
+| 1064 | 2026-12-06 | The wiki is checked by web search limited to it, each point read in two results, and claims so sourced labelled W | METHOD | `#lore` `#research` |
+| 1065 | 2026-12-06 | World news of spoiler 2 or more reaches no region without a sky, so the Hold's own matters read the flag | FACT | `#lore` `#knowledge` `#world` |
+| 1066 | 2026-12-06 | At level 2, ground met on the spot stays level 1; the rest opens on a world stage's news, else on two Great Runes | METHOD | `#lore` `#spoilers` |
+| 1067 | 2026-12-06 | A line read at every later state is told so that it stays true when the world moves on | METHOD | `#lore` `#review` |
 
 ## Entries
 
@@ -14946,3 +14950,35 @@ WHY§883, WHY§885, S11.2.de
   in-game check moves to alpha testing instead of blocking the writing.
 - The flag catalogue's `verified` keeps its meaning: the wiki gives a quest's steps, never a flag id, so a unit on an
   unverified alias is written, tested against fixture states and inert in the game until its flag is seen there.
+
+### 1064. The wiki is checked by web search limited to it, each point read in two results, and claims so sourced labelled W
+`2026-12-06` · METHOD · `#lore` `#research` · refs: WHY§1063, the kit §1 and §2, primer/wiki/README.md
+- Lore's draft 24. The wiki's host cannot be fetched from Lore's session, so the wiki check went by web search
+  limited to the wiki, four passes, each point that mattered read in two results.
+- Claims so sourced carry the label W with the date, beside F, L, GK and S; a search result is thinner than a page,
+  so each pass lists what it left unsure.
+- The wiki's sentences are no more ours to use than the game's: notes hold claims, texts are our own words.
+
+### 1065. World news of spoiler 2 or more reaches no region without a sky, so the Hold's own matters read the flag
+`2026-12-06` · FACT · `#lore` `#knowledge` `#world` · refs: knowledge.cpp's news paths, world/stages.toml, sheet B18
+- Lore's draft 25. News of spoiler 2 or more reaches no one whose region has no sky (the Hold, the underground),
+  and region-reach news of that level never spreads past its regions. So `world('capital_king_fallen')` and
+  `world('erdtree_burned')` open nothing for the Hold's own people.
+- A library line that is the Hold's own matter (the Fingers still, the tree barred, the Hold on fire) reads the flag
+  instead, with a comment saying why. If the Hold should hear such news, that is a change to the stages' reach, the
+  Engine's.
+
+### 1066. At level 2, ground met on the spot stays level 1; the rest opens on a world stage's news, else on two Great Runes
+`2026-12-06` · METHOD · `#lore` `#spoilers` · refs: O198, O173, O207, sheet B18
+- Lore's draft 26. At level 2, ground a stranger meets on the spot stays level 1 (one Great Rune, or standing in its
+  region).
+- What the middle of the journey reveals waits for a world stage's news where one proves it, and is told as past;
+  otherwise it opens with two Great Runes held, until the owner answers question A (O207).
+
+### 1067. A line read at every later state is told so that it stays true when the world moves on
+`2026-12-06` · METHOD · `#lore` `#review` · refs: WHY§982, WHY§974, the kit §4 step 6, sheet B18
+- Lore's draft 27. A second reader with none of Lore's reasoning found twelve points in nineteen units, most of one
+  kind: a line true when it opens and false later (a keeper who leaves, a way that opens at the end, a house whose
+  lord falls).
+- A line read at every later state is told so that it stays true when the world moves on: as past, or as what
+  people tell. The rule of WHY§982 holds for levels 2 and 3 as for a profile's fields.

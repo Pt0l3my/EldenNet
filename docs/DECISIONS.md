@@ -4395,3 +4395,45 @@ alpha testing. Just make sure you investigate and research all lore, characters,
 the Lore session, 2026-12-06, relayed to the Engine session the same day)
 
 **Follows from.** O173, O86, O48, O111; MEM §6.3; proposal 0006; WHY§1063.
+
+## O207
+
+**What opens spoiler level 2, the middle of the journey?** · *Open since 2026-12-06 (asked by the Lore session with
+batch B18)*
+
+**Question.** Level 1 opens with one Great Rune held, or on the spot in a unit's own region (O198). Under O206 levels
+2 and 3 are now written. A level-2 line that a world stage's news proves waits for that news and is told as past
+(WHY§1066). What opens the rest of level 2?
+**Options:** (a) two Great Runes held: one rule, the same the capital's gate asks, sometimes a little early (a
+Tarnished may hold two before reaching the places a level-2 line tells of); (b) a flag for each place reached (ER07
+§2.2's 130 to 140, Farum Azula's by elimination only; the plateau has no lead), more exact, but each shut until alpha
+testing verifies it (O206).
+**Recommended:** (a) now, with the place flags added beside it as they are verified. The Engine agrees: (a) needs no
+engine change, as the rune flags (181 to 187) are already in the catalogue for level 1 and are one family to verify
+in alpha testing; the place flags are catalogued as leads either way. Batch B18 uses (a) meanwhile.
+**Status.** Open; nothing waits on it: B18 stands on (a) until it is answered.
+
+**Follows from.** O198, O206, O173; WHY§1066; sheet B18.
+
+## O208
+
+**How far may a hateful character go in free conversation (the capital's prisoner)?** · *Open since 2026-12-06
+(asked by the Lore session with the eight level-2 notes)*
+
+**Question.** O43 gives every named NPC a profile of ours and O45 a free conversation. DESIGN §8.8's guardrail "no
+heavy-theme NPCs in the v1 roster" (also NPC §11) dates from the six-persona roster, before O43. The prisoner beneath
+the capital is a character whose whole nature is hatred and defilement. No text of his is drafted until this is
+answered.
+**Options:** (a) a full voice bounded by his profile: he threatens and curses in general terms, and his deeds are
+never described, as no line of his holds them; (b) a presence only: short lines in a fixed manner, no free
+conversation; (c) left out of free conversation until after v1.0.
+**The Engine's view.** (a) needs no new machinery: the content-safety level (`faithful` by default: dark themes, no
+sexual content, no slurs; `gentle`: softer cruelty, no graphic gore detail), the reply lint's safety list at both
+levels, in-character refusals through his `deflection`, and the provider's own filters all apply to him. Grounding
+keeps his deeds out of every prompt, but a model may know the game from its training, so before he ships he takes
+the safety probes at both levels (0 hard hits shown, NPC §11) with probes of his own that ask after his deeds.
+**Recommended:** (a), the Lore session's, gated by those probes; if they cannot reach 0 hard hits, (b). Whichever is
+chosen, DESIGN §8.8's and NPC §11's line on heavy-theme NPCs gets a dated note.
+**Status.** Open; his profile and lines wait on it.
+
+**Follows from.** O43, O45, O206; DESIGN §8.8; NPC §11.

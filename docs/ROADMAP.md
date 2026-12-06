@@ -3684,13 +3684,18 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     an event's from who is in it, its region and a fight's bars, a shown line's by its ref; wired in the core, and a
     reply's NpcSaid carries its turn's keys, end to end. Done: v1 stores the keys and nothing reads them yet.
 - l Spoiler levels 2 and 3 written from wiki research [active]
-  - refs: O206, O173, WHY§1063, docs/authoring/lore
+  - refs: O206, O173, O207, O208, WHY§1063, WHY§1064, WHY§1067, docs/authoring/lore
   - gives: the owner's ruling of 2026-12-06 (O206): the Lore session checks and deepens the primer's quest roads and
     the middle and late game's lore against the wiki, its claims labelled as wiki-sourced with their date, then writes
     the library entries at levels 2 and 3, the notes and tables of the eight first met at level 2 (b) and the stage
     tracks' knowledge at level 2 and above (c), in our own words. It sends the catalogue aliases its quest steps need
     (ER07's lead, or `id = 0`) and fixture states that set them, so the unlock goldens show the units opening. Each
     opens in game as alpha testing verifies its flag (d).
+    First batch B18 landed the same day (feat/lore 273a2ae, merged at 0c26ae46; WHY§1064 to §1067): four library
+    entries and fifteen parts (one unit at level 3, twelve at level 2), inert in game as O173 wants, and the eight's
+    notes and tables (docs/lore d54ae9c). Two questions for the owner came with it: what opens level 2 (O207; B18
+    uses two Great Runes meanwhile) and how far a hateful character may go (O208). Next: the demigods' fates, the
+    Night, the outer powers and the late regions.
 
 ### S14.2 The roster's first batch
 
