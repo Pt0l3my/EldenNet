@@ -337,6 +337,13 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
       if (auto r = put_first_frame(pt, put); !r) return Unexpected{r.error()};
     }
   }
+  // O207's latch (PutReached): a region first stood in after the cut was not yet reached, and a journey with no epoch
+  // left takes its own with it. Not counted among the rows removed.
+  if (auto r = run_counting(pt.db, "DELETE FROM meta WHERE k GLOB 'reached.*' AND (CAST(v AS INTEGER) > " + cut +
+                                       " OR CAST(substr(k, 9) AS INTEGER) NOT IN (SELECT journey FROM epochs))");
+      !r) {
+    return Unexpected{r.error()};
+  }
   // The facts are a cache of the events' fold: the core refolds them (WHY§689). Event ids are never reused: the
   // counter stays where it was.
   if (auto r = meta_set(pt.db, "facts_stale", "1"); !r) return Unexpected{r.error()};

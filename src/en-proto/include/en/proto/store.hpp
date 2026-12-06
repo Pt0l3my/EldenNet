@@ -253,6 +253,13 @@ struct PutFirstFrame {
   FirstFrame frame;
   bool replace = false;
 };
+// A region the Tarnished stood in (O207's latch for spoiler levels 2 and 3): kept in `meta` as
+// `reached.<journey>.<region>` with the play time it was first stood in. The first one written stands.
+struct PutReached {
+  std::uint16_t journey = 1;
+  std::string region;  // a key of regions.toml
+  Pt pt = 0;
+};
 struct Checkpoint {};  // a passive checkpoint: at rest and on loading screens (MEM §8.5)
 
 // Queries.
@@ -286,7 +293,7 @@ struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery>;
+                          db::EventsForFold, db::PageQuery, db::PutReached>;
   std::uint64_t seq = 0;
   Op op;
   // Speech (a PlayerSaid, or an NpcSaid page) takes the speech reserve of the spill ring (MEM §8.6).
@@ -382,6 +389,7 @@ struct Opened {
   bool facts_stale = false;       // the core refolds and sends PutFacts
   std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
   std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
+  std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
   std::vector<RowId> closed_conversations;  // closed by crash recovery (MEM §3.8)
   std::vector<MemoryJob> open_jobs;         // queued, running (now queued again), deferred or parked
 };

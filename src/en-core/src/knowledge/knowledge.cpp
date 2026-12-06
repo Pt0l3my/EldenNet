@@ -5,8 +5,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <map>
 #include <functional>
+#include <iterator>
 #include <set>
 #include <tuple>
 
@@ -182,9 +184,16 @@ std::vector<Token> lex(std::string_view s) {
 // world() reads as knows() for the NPC that links it; region() only in a `places.<key>` entry and only for that key,
 // O198), a personal file's (flag, boss, stage, knows, region, runes, journey, during, since), a `self` segment's (no
 // region(): it is in the cached prefix) and a `news` segment's (no knows(): it feeds known(P) itself).
-enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment };
+enum class Use : std::uint8_t { WorldStage, Step, PersonaStage, Tie, Library, Segment, SelfSegment, NewsSegment, Gate };
 
 constexpr bool personal(Use u) { return u == Use::Segment || u == Use::SelfSegment || u == Use::NewsSegment; }
+// W1's kind of criterion, saved in the game itself: a world stage's, and O207's gate of a region, which floors.toml
+// gives (outcome flags, runes and world() only).
+constexpr bool latched(Use u) { return u == Use::WorldStage || u == Use::Gate; }
+constexpr const char* w1_refusal(Use u) {
+  return u == Use::Gate ? "a gate's when uses outcome flags, runes and world() only (W1)"
+                        : "a world stage's when uses outcome flags and world() only (W1)";
+}
 
 // An alias (MEM §6.1): ^[a-z][a-z0-9_]*(\.[a-z0-9_]+){1,3}$, checked by hand (no static object: ARCH §3.1).
 bool is_alias(std::string_view s) {
@@ -294,7 +303,7 @@ struct KnowledgeBuilder {
       }
       if (t.text == "runes" || t.text == "journey") {
         const bool runes = t.text == "runes";
-        if (use == Use::WorldStage && !runes) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        if (latched(use) && !runes) fail(t.col, w1_refusal(use));
         if (!expect(Token::Kind::Ge, "runes and journey take >= and a number")) return;
         if (peek().kind != Token::Kind::Int) {
           fail(peek().col, "runes and journey take >= and a number");
@@ -398,7 +407,7 @@ struct KnowledgeBuilder {
         const auto a = string_arg();
         if (!a) return;
         expect(Token::Kind::RParen, "a call is not closed");
-        if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        if (latched(use)) fail(t.col, w1_refusal(use));
         if (use == Use::Library && (place.empty() || *a != place)) {
           fail(t.col, "the library reads region() only in a places entry, and only for that entry's own region");
         }
@@ -411,6 +420,21 @@ struct KnowledgeBuilder {
         prog.push_back(Op{Op::Code::Region, static_cast<std::uint32_t>(*i)});
         return;
       }
+      if (name == "reached") {
+        // O207's latch: a region the Tarnished has stood in this journey. It only grows, so a self segment in the
+        // cached prefix may read it (its prefix changes once per region at most), and any library entry may.
+        const auto a = string_arg();
+        if (!a) return;
+        expect(Token::Kind::RParen, "a call is not closed");
+        if (latched(use)) fail(t.col, w1_refusal(use));
+        const auto i = region_index(*a);
+        if (!i) {
+          fail(t.col, "reached() names no region of regions.toml");
+          return;
+        }
+        prog.push_back(Op{Op::Code::Reached, static_cast<std::uint32_t>(*i)});
+        return;
+      }
       if (name == "stage") {
         const auto a = string_arg();
         if (!a) return;
@@ -421,7 +445,7 @@ struct KnowledgeBuilder {
         }
         const std::string b = take().text;
         expect(Token::Kind::RParen, "a call is not closed");
-        if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        if (latched(use)) fail(t.col, w1_refusal(use));
         const auto it = stage_slot.find({*a, b});
         if (it == stage_slot.end()) {
           fail(t.col, "stage() names no persona's or track's stage");
@@ -446,7 +470,7 @@ struct KnowledgeBuilder {
       }
       if (peek().kind == Token::Kind::Not) {
         const Token& t = take();
-        if (use == Use::WorldStage) fail(t.col, "a world stage's when uses outcome flags and world() only (W1)");
+        if (latched(use)) fail(t.col, w1_refusal(use));
         ++negated;
         unary(depth + 1);
         --negated;
@@ -560,6 +584,23 @@ struct KnowledgeEval {
 
   Tri flag(std::size_t i) const { return fs.flag(i); }
 
+  // O207's latch: True once the region is reached; False for another while some region is, since then where the
+  // Tarnished has gone is being read; Unknown while none is. And the region's gate, the event that opens its part of
+  // the game, beside it: a gate whose flags are not all verified holds nothing yet (MEM §7.4).
+  Tri reached(std::uint32_t r) {
+    Tri stood = Tri::U;
+    if (r < fs.reached.size() && fs.reached[r] != 0) {
+      stood = Tri::T;
+    } else if (std::any_of(fs.reached.begin(), fs.reached.end(), [](std::uint8_t b) { return b != 0; })) {
+      stood = Tri::F;
+    }
+    if (stood == Tri::F || r >= regions.size() || !regions[r].gate) return stood;
+    const std::size_t gate = *regions[r].gate;
+    Tri open = run(gate);
+    if (open == Tri::T && !atoms_ok(gate)) open = Tri::U;
+    return kleene_and(stood, open);
+  }
+
   Tri runes(std::uint32_t n) const {
     if (n == 0) return Tri::T;
     const auto i = catalogue.find("runes.ge" + std::to_string(n));
@@ -593,6 +634,9 @@ struct KnowledgeEval {
           break;
         case KnowledgeOp::Code::Region:
           st.push_back(fs.region ? (*fs.region == regions[op.a].key ? Tri::T : Tri::F) : Tri::U);
+          break;
+        case KnowledgeOp::Code::Reached:
+          st.push_back(reached(op.a));
           break;
         case KnowledgeOp::Code::Stage:
           st.push_back(run(op.a));
@@ -837,7 +881,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (const auto* rs = (*t)["region"].as_array()) {
           for (std::size_t i = 0; i < rs->size(); ++i) {
             const toml::table& rt = *rs->get(i)->as_table();
-            Region r{rt["key"].value_or(std::string()), rt["sky"].value_or(false)};
+            Region r;
+            r.key = rt["key"].value_or(std::string());
+            r.sky = rt["sky"].value_or(false);
             if (!is_region(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: must be a region key");
             if (b.region_index(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: is not unique");
             k.regions_.push_back(std::move(r));
@@ -1130,6 +1176,32 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           errors.add(std::string(kBossBarsFile), 0,
                      "bar[" + std::to_string(i) + "].boss: names no boss alias of the catalogue");
         }
+      }
+      // knowledge/floors.toml: each floor's flags are aliases of the catalogue, and none a grace flag.
+      for (std::size_t i = 0; i < k.files_.floors.size(); ++i) {
+        const auto& floor = k.files_.floors[i];
+        for (const std::string& alias : floor.flags) {
+          if (!k.catalogue_.find(alias) || alias.rfind("grace.", 0) == 0) {
+            errors.add(std::string(kFloorsFile), floor.line, "floor[" + std::to_string(i) + "].flags: names no alias of the catalogue");
+          }
+        }
+        if (floor.runes > 0 && !k.catalogue_.find("runes.ge" + std::to_string(floor.runes))) {
+          errors.add(std::string(kFloorsFile), floor.line, "floor[" + std::to_string(i) + "].runes: needs its runes.ge alias in the catalogue");
+        }
+      }
+      // Its gates (O207): each names a region of regions.toml, and its when is compiled as a world stage's is.
+      for (std::size_t i = 0; i < k.files_.gates.size(); ++i) {
+        const KnowledgeFiles::Gate& gate = k.files_.gates[i];
+        const std::string at = "gate[" + std::to_string(i) + "]";
+        const auto r = std::find_if(k.regions_.begin(), k.regions_.end(), [&](const Region& x) { return x.key == gate.region; });
+        if (r == k.regions_.end()) {
+          errors.add(std::string(kFloorsFile), gate.line, at + ".region: names no region of regions.toml");
+          continue;
+        }
+        r->gated = true;
+        if (gate.when.empty()) continue;
+        r->gate = b.new_slot();
+        pending.push_back(Pending{*r->gate, gate.when, Use::Gate, std::string(kFloorsFile), gate.line, at + ".when"});
       }
     }
     // The races and factions an audience or a [belongs] names are words of identity/types.toml's [tags], as a
@@ -1544,6 +1616,7 @@ FlagState Knowledge::unread() const {
   fs.bits.assign(n, 0);
   fs.valid.assign(n, 0);
   fs.verified.assign(n, 0);
+  fs.reached.assign(regions_.size(), 0);
   return fs;
 }
 
@@ -1556,8 +1629,8 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   const toml::table& t = parsed.table();
   for (auto&& [key, v] : t) {
     const std::string_view kk = key.str();
-    if (kk != "schema" && kk != "state" && kk != "journey" && kk != "region" && kk != "flags" && kk != "blocks" &&
-        kk != "tracks") {
+    if (kk != "schema" && kk != "state" && kk != "journey" && kk != "region" && kk != "reached" && kk != "flags" &&
+        kk != "blocks" && kk != "tracks") {
       return proto::Unexpected{"an unknown key " + std::string(kk)};
     }
   }
@@ -1574,6 +1647,26 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
     if (!known) return proto::Unexpected{std::string("region: names no region of regions.toml")};
     fs.region = *key;
   }
+  // The regions stood in this journey (O207): `reached`, and the one stood in now. A state without either reads
+  // reached() as Unknown.
+  const auto reach = [&](std::string_view key) {
+    for (std::size_t r = 0; r < regions_.size(); ++r) {
+      if (regions_[r].key == key) {
+        fs.reached[r] = 1;
+        return true;
+      }
+    }
+    return false;
+  };
+  if (t.contains("reached")) {
+    const toml::array* rs = t["reached"].as_array();
+    if (rs == nullptr) return proto::Unexpected{std::string("reached: is not a list of region keys")};
+    for (const toml::node& r : *rs) {
+      const auto key = r.value<std::string>();
+      if (!key || !reach(*key)) return proto::Unexpected{std::string("reached: names no region of regions.toml")};
+    }
+  }
+  if (fs.region) reach(*fs.region);
   if (const toml::table* flags = t["flags"].as_table()) {
     for (auto&& [alias, v] : *flags) {
       const auto i = catalogue_.find(alias.str());
@@ -1640,12 +1733,18 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
 }
 
 FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
-                                std::uint8_t journey, std::string_view region) const {
+                                std::uint8_t journey, std::string_view region,
+                                std::span<const std::string> reached) const {
   FlagState fs = unread();
   fs.journey = std::clamp<std::uint8_t>(journey, 1, 8);
   // Where the Tarnished stands (O198), whatever the frame: a key regions.toml lacks is no place, and reads Unknown.
-  for (const Region& r : regions_) {
-    if (!region.empty() && r.key == region) fs.region = std::string(region);
+  // Where they have stood this journey (O207): the latch, and where they stand.
+  for (std::size_t r = 0; r < regions_.size(); ++r) {
+    if (!region.empty() && regions_[r].key == region) {
+      fs.region = std::string(region);
+      fs.reached[r] = 1;
+    }
+    if (std::find(reached.begin(), reached.end(), regions_[r].key) != reached.end()) fs.reached[r] = 1;
   }
   if (frame.watch_version != watch.version || watch.ids.empty()) return fs;
   fs.have_frame = true;
@@ -1972,6 +2071,9 @@ std::vector<std::size_t> Knowledge::flags_read(const Criteria& c, std::size_t i)
         case KnowledgeOp::Code::Knows:
           walk(stage_when_[op.a], depth + 1);
           break;
+        case KnowledgeOp::Code::Reached:  // its region's gate (O207)
+          if (op.a < regions_.size() && regions_[op.a].gate) walk(*regions_[op.a].gate, depth + 1);
+          break;
         default:
           break;
       }
@@ -1989,6 +2091,91 @@ std::vector<std::size_t> Knowledge::stages_read(const Criteria& c, std::size_t i
     }
   }
   return std::vector<std::size_t>(out.begin(), out.end());
+}
+
+std::vector<std::string> Knowledge::ungated(const Criteria& c, std::size_t i) const {
+  std::vector<std::string> out;
+  if (i >= c.programs.size() || c.programs[i] >= programs_.size()) return out;
+  for (const KnowledgeOp& op : programs_[c.programs[i]]) {
+    if (op.code != KnowledgeOp::Code::Reached || op.a >= regions_.size() || regions_[op.a].gated) continue;
+    if (std::find(out.begin(), out.end(), regions_[op.a].key) == out.end()) out.push_back(regions_[op.a].key);
+  }
+  return out;
+}
+
+Knowledge::Asks Knowledge::asks(const Criteria& c, std::size_t i) const {
+  // Postfix, as the evaluator runs it: each term what it asks for certain; `&&` both sides', `||` what both ask, `!`
+  // nothing. A world stage, a stage and a since() each are an event seen, and a world stage or a stage asks what its
+  // own `when` asks besides (W1: a world stage's reads outcome flags and world() alone).
+  std::function<Asks(std::size_t, int)> walk = [&](std::size_t slot, int depth) -> Asks {
+    if (slot >= programs_.size() || depth > 8) return {};
+    std::vector<Asks> st;
+    for (const KnowledgeOp& op : programs_[slot]) {
+      Asks a;
+      switch (op.code) {
+        case KnowledgeOp::Code::Flag: {
+          const CatalogueFlag& f = catalogue_.flags[op.a];
+          a.flags.push_back(op.a);
+          if (f.alias.rfind("runes.ge", 0) == 0) {
+            a.runes = static_cast<std::uint32_t>(std::atoi(f.alias.c_str() + 8));
+          } else {
+            a.event = f.outcome;
+          }
+          break;
+        }
+        case KnowledgeOp::Code::Runes:
+          a.runes = op.a;
+          break;
+        case KnowledgeOp::Code::Reached:
+          a.place = true;  // and its gate with it; region() is no place reached here, since it asks no gate
+          break;
+        case KnowledgeOp::Code::Stage:
+          a = walk(op.a, depth + 1);
+          a.event = true;
+          break;
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+          a = walk(stage_when_[op.a], depth + 1);
+          a.event = true;
+          break;
+        case KnowledgeOp::Code::During:
+        case KnowledgeOp::Code::Since:
+          a.event = true;
+          break;
+        case KnowledgeOp::Code::Not:
+          if (!st.empty()) st.back() = Asks{};
+          continue;
+        case KnowledgeOp::Code::And:
+        case KnowledgeOp::Code::Or: {
+          if (st.size() < 2) return {};
+          Asks b = std::move(st.back());
+          st.pop_back();
+          Asks& l = st.back();
+          std::vector<std::size_t> flags;
+          if (op.code == KnowledgeOp::Code::And) {
+            l.runes = std::max(l.runes, b.runes);
+            std::set_union(l.flags.begin(), l.flags.end(), b.flags.begin(), b.flags.end(), std::back_inserter(flags));
+            l.place = l.place || b.place;
+            l.event = l.event || b.event;
+          } else {
+            l.runes = std::min(l.runes, b.runes);
+            std::set_intersection(l.flags.begin(), l.flags.end(), b.flags.begin(), b.flags.end(),
+                                  std::back_inserter(flags));
+            l.place = l.place && b.place;
+            l.event = l.event && b.event;
+          }
+          l.flags = std::move(flags);
+          continue;
+        }
+        default:  // a constant, journey and a memory term ask nothing of the land
+          break;
+      }
+      st.push_back(std::move(a));
+    }
+    return st.size() == 1 ? std::move(st.back()) : Asks{};
+  };
+  if (i >= c.programs.size()) return {};
+  return walk(c.programs[i], 0);
 }
 
 bool Knowledge::reads_region(const Criteria& c, std::size_t i) const {

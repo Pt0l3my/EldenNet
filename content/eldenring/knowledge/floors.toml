@@ -1,0 +1,36 @@
+# O207 (the owner's decision of 2026-12-06): what every unit of spoiler 2 or 3 asks somewhere on its chain, besides
+# its own place reached (reached(), the playthrough's latch of the regions stood in) or its event seen (an outcome
+# flag, a boss, a stage, a world stage's news). With `event_opens`, its event seen opens it alone, as what the
+# Tarnished has seen spoils nothing. The lint's KN12 reports a unit that asks neither. A unit's floor is the highest
+# one at or below its spoiler.
+#
+# Level 2: two Great Runes held, as the capital's gate asks, and the place reached; or the event seen. A line about no
+# one place asks the plateau reached.
+# Level 3: the capital's king fallen, and the place reached; or the event seen. A line about no one place asks the
+# mountaintops reached.
+#
+#   [[floor]]
+#   spoiler     = <2 or 3>
+#   runes       = <Great Runes held, at least>
+#   flags       = ["<catalogue alias>", ...]
+#   event_opens = <true: its event seen opens it alone>
+#
+# A region's gate (the owner's addition of 2026-12-06): the event that opens its part of the game, a boss fallen or a
+# way opened. reached('<region>') holds only once the Tarnished has stood there and the gate has held, its flags
+# verified. A gate's when is a world stage's kind (W1: outcome flags, runes and world() only); `open` marks a part
+# open from the start. KN12 reports a reached() whose region has no gate here yet. The Lore session researches them.
+#
+#   [[gate]]
+#   region = "<key of regions.toml>"
+#   when   = "<criterion>"   # or: open = true
+schema = 1
+
+[[floor]]
+spoiler     = 2
+runes       = 2
+event_opens = true
+
+[[floor]]
+spoiler     = 3
+flags       = ["boss.morgott"]
+event_opens = true

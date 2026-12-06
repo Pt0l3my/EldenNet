@@ -105,6 +105,12 @@ class StorePath {
   // journey's, whichever is later); none when there is none.
   [[nodiscard]] const std::optional<proto::FirstFrame>& first_frame() const noexcept { return first_frame_; }
   [[nodiscard]] std::optional<proto::Pt> forgot_at(std::string_view persona) const;
+  // O207's latch: a region of regions.toml the Tarnished stands in, noted while in the world. Kept for the journey in
+  // RAM at once, and written once per journey and region to the file open on that journey (held while it opens; an
+  // open forgets what was noted before it, as close does). A later journey starts empty.
+  void note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt);
+  // The regions stood in this journey, sorted: the file's and this session's.
+  [[nodiscard]] const std::vector<std::string>& reached() const noexcept { return reached_; }
 
   // What a result means for the core: the world may go on (the open answered, whichever way), and what to toast.
   struct Effect {
@@ -205,6 +211,10 @@ class StorePath {
     bool replace = false;
   };
   std::optional<NotedFrame> noted_frame_;  // the session's, until the file open on its journey has taken it
+  std::vector<std::string> reached_;                                // O207: this journey's regions stood in, sorted
+  std::uint16_t reached_journey_ = 0;                               // the journey they are of; 0: none yet
+  std::vector<std::pair<std::string, proto::Pt>> unsent_reached_;  // noted while the file opens
+  void take_reached();                                              // writes them once the file is open
   void take_frame();                       // writes the noted frame if the open file wants it
   std::map<proto::ConvId, proto::RowId> convs_;
   std::map<std::pair<proto::ConvId, proto::ReplyId>, proto::EventId> replies_;  // each NpcSaid, for its pages

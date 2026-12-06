@@ -47,6 +47,7 @@ struct Playthrough {
 // The journey's first flag frame (MEM §12.14; WHY§847), in `meta` as `first_frame.<journey>` = "<pt> <0|1>": written
 // when the journey has none, or over it with `replace` (a JourneyChanged's frame).
 [[nodiscard]] Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f);
+[[nodiscard]] Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r);
 
 // ---- Queries ----
 
@@ -64,6 +65,8 @@ struct Playthrough {
 // which the fold takes as none: the motive fails closed); and the latest Forget of each persona in `forgotten` (an
 // empty persona: the whole journey), in persona order.
 [[nodiscard]] Result<std::optional<proto::FirstFrame>> first_frame(const Db& db, std::uint16_t journey);
+// The regions a journey's Tarnished stood in (PutReached), sorted.
+[[nodiscard]] Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey);
 [[nodiscard]] Result<std::vector<proto::ForgotRow>> forgotten_latest(const Db& db, std::uint16_t journey);
 
 // The block 6a tail's length: the last committed direct lines of the most recent ended conversation (MEM §4.2).

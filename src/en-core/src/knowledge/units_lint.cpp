@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <iterator>
 #include <set>
 
 #include "en/core/speech_lint.hpp"  // lint_words
@@ -57,6 +58,19 @@ std::vector<std::string> proper_words(std::string_view text, bool from_start = f
   return out;
 }
 
+// O207's floors: what a chain asks is what each of its levels asks (`&&`); a level asks what every one of its criteria
+// asks (`||`); a level without criteria asks nothing.
+void ask_both(Knowledge::Asks& a, const Knowledge::Asks& b) {
+  std::vector<std::size_t> flags;
+  std::set_union(a.flags.begin(), a.flags.end(), b.flags.begin(), b.flags.end(), std::back_inserter(flags));
+  a = {std::max(a.runes, b.runes), std::move(flags), a.place || b.place, a.event || b.event};
+}
+void ask_either(Knowledge::Asks& a, const Knowledge::Asks& b) {
+  std::vector<std::size_t> flags;
+  std::set_intersection(a.flags.begin(), a.flags.end(), b.flags.begin(), b.flags.end(), std::back_inserter(flags));
+  a = {std::min(a.runes, b.runes), std::move(flags), a.place && b.place, a.event && b.event};
+}
+
 struct UnitLint {
   const Knowledge& k;
   std::span<const LintState> states;
@@ -92,6 +106,13 @@ struct UnitLint {
   // KN5 (its own criteria) and KN6, for one level.
   void level(const Criteria& c, std::uint8_t spoiler, const std::string& file, std::size_t line, const std::string& at) {
     if (spoiler < most(c)) add("KN5", LintLevel::Error, file, line, at + ".spoiler: lower than the flags and world stages its criteria read");
+    // KN12 (O207): a place reached asks the event that opens its part of the game, from knowledge/floors.toml.
+    for (std::size_t i = 0; i < c.programs.size(); ++i) {
+      for (const std::string& region : k.ungated(c, i)) {
+        add("KN12", LintLevel::Report, file, line,
+            at + ".when[" + std::to_string(i) + "]: reached('" + region + "') waits for its gate in knowledge/floors.toml (O207)");
+      }
+    }
     if (!options.release || spoiler < 2) return;
     for (std::size_t i = 0; i < c.programs.size(); ++i) {
       for (const std::size_t f : k.flags_read(c, i)) {
@@ -100,6 +121,51 @@ struct UnitLint {
         add("KN6", LintLevel::Report, file, line, at + ".when[" + std::to_string(i) + "]: inert until its flags are verified in game");
         break;
       }
+    }
+  }
+
+  // KN12 (O207): a unit of spoiler 2 or more opens on its level's floor (knowledge/floors.toml) and its own place
+  // reached or its event seen, asked somewhere on its chain; where the floor says so, its event seen opens it alone.
+  // Reported where the unit's spoiler is set: at its part, or at a version that raises it.
+  const KnowledgeFiles::Floor* floor_of(std::uint8_t spoiler) const {
+    const KnowledgeFiles::Floor* best = nullptr;
+    for (const auto& f : k.knowledge_files().floors) {
+      if (f.spoiler <= spoiler && (best == nullptr || f.spoiler > best->spoiler)) best = &f;
+    }
+    return best;
+  }
+  Knowledge::Asks level_asks(const Criteria& c) const {
+    if (!c.given || c.programs.empty()) return {};
+    Knowledge::Asks out = k.asks(c, 0);
+    for (std::size_t i = 1; i < c.programs.size(); ++i) ask_either(out, k.asks(c, i));
+    return out;
+  }
+  void floors(const Criteria& parent, const KnPart& p, const std::string& file) {
+    if (k.knowledge_files().floors.empty()) return;
+    Knowledge::Asks chain = level_asks(parent);
+    ask_both(chain, level_asks(p.when));
+    for (const KnVersion& v : p.versions) {
+      const KnowledgeFiles::Floor* floor = floor_of(v.spoiler);
+      if (floor == nullptr) continue;
+      Knowledge::Asks a = chain;
+      ask_both(a, level_asks(v.when));
+      if (floor->event_opens && a.event) continue;
+      std::vector<std::string> lacks;
+      if (a.runes < floor->runes) lacks.push_back("runes >= " + std::to_string(floor->runes));
+      for (const std::string& alias : floor->flags) {
+        const auto f = k.catalogue().find(alias);
+        if (!f || !std::binary_search(a.flags.begin(), a.flags.end(), *f)) lacks.push_back("flag('" + alias + "')");
+      }
+      if (!a.place && !a.event) lacks.emplace_back("a place reached or an event seen");
+      if (lacks.empty()) continue;
+      std::string words;
+      for (const std::string& l : lacks) words += (words.empty() ? "" : ", ") + l;
+      const bool raised = v.spoiler > p.spoiler;
+      add("KN12", LintLevel::Report, file, raised ? v.line : p.line,
+          (raised ? v.at : p.at) + ": spoiler " + std::to_string(v.spoiler) +
+              (floor->event_opens ? " opens on its floor with its place reached, or on its event seen"
+                                  : " opens on its floor with its place reached or its event seen") +
+              " (O207); its chain lacks " + words);
     }
   }
 
@@ -170,6 +236,7 @@ struct UnitLint {
              const std::vector<std::string>& lexicon, const std::string& file) {
     for (const KnPart& p : ps) {
       if (p.when.given) level(p.when, p.spoiler, file, p.line, p.at);
+      if (kind != 'n') floors(parent, p, file);
       if (kind == 'l') own_region(p.when, std::max(parent_spoiler, p.spoiler), file, p.line, p.at);
       std::vector<std::string> part_lexicon = lexicon;
       part_lexicon.insert(part_lexicon.end(), p.lexicon.begin(), p.lexicon.end());

@@ -94,6 +94,11 @@ struct Catalogue {
 struct Region {
   std::string key;
   bool sky = false;
+  // O207's gate (knowledge/floors.toml): the program of the event that opens this part of the game, which reached()
+  // asks beside the latch. None when the gate is `open` (the part is open from the start) or not set; `gated` tells
+  // the two apart, for the lint.
+  std::optional<std::size_t> gate;
+  bool gated = false;
 };
 
 enum class Reach : std::uint8_t { Everywhere, Region, Linked };
@@ -157,6 +162,9 @@ struct FlagState {
   std::uint8_t journey = 1;              // the journey (NG+ cycle), 1 to 8
   std::optional<std::string> region;     // the Tarnished's region key: the snapshot's place (O198); none until the
                                          // place group maps blocks to regions.toml's keys (S2)
+  std::vector<std::uint8_t> reached;     // per region of regions.toml: 1 once the Tarnished has stood in it this
+                                         // journey (O207's latch, kept with the playthrough); reached() reads
+                                         // Unknown while none is set, as nothing has been read of where they went
 
   [[nodiscard]] Tri flag(std::size_t i) const noexcept;
   friend bool operator==(const FlagState&, const FlagState&) = default;
@@ -236,13 +244,13 @@ struct KnowledgeView {
 // What Knowledge compiles (knowledge.cpp): a predicate as a program in postfix order, and each persona's stages and ties.
 struct KnowledgeOp {
   enum class Code : std::uint8_t {
-    Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since, Recall
+    Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since, Recall, Reached
   };
   Code code = Code::Const;
-  std::uint32_t a = 0;  // Const: 0 or 1; Flag: the alias; Runes, Journey: n; Region: the region; Stage: its program;
-                        // World, Knows: the world stage; During, Since: a stage of the file's own persona; Recall: n
-                        // in its low 24 bits, which count in the next two (kRecallWhich), and bit 26 set when the
-                        // term stands under an odd number of `!`
+  std::uint32_t a = 0;  // Const: 0 or 1; Flag: the alias; Runes, Journey: n; Region, Reached: the region; Stage: its
+                        // program; World, Knows: the world stage; During, Since: a stage of the file's own persona;
+                        // Recall: n in its low 24 bits, which count in the next two (kRecallWhich), and bit 26 set
+                        // when the term stands under an odd number of `!`
 };
 inline constexpr std::uint32_t kRecallCountMask = 0xFFFFFF;
 inline constexpr std::uint32_t kRecallWhichShift = 24;
@@ -498,20 +506,35 @@ class Knowledge {
   [[nodiscard]] std::vector<std::size_t> stages_read(const Criteria& c, std::size_t i) const;
   // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
   [[nodiscard]] bool reads_region(const Criteria& c, std::size_t i) const;
+  // What one criterion asks for certain, whatever else holds (O207's floors): the most Great Runes, the flags that
+  // must be set, whether a place reached (reached(), which asks its region's gate) and whether an event seen (an
+  // outcome flag, a boss, a stage, a world stage's news). An `||` keeps what both sides ask; a `!` asks nothing.
+  struct Asks {
+    std::uint32_t runes = 0;
+    std::vector<std::size_t> flags;  // catalogue flags, sorted
+    bool place = false;
+    bool event = false;
+  };
+  [[nodiscard]] Asks asks(const Criteria& c, std::size_t i) const;
+  // The regions one criterion names in reached() whose gate knowledge/floors.toml does not set yet (O207).
+  [[nodiscard]] std::vector<std::string> ungated(const Criteria& c, std::size_t i) const;
 
   // A flag state with no frame: every alias Unknown.
   [[nodiscard]] FlagState unread() const;
   // A fixture state (MEM §7.8; tests/fixtures/flagstates/): `[flags]` aliases set true, `[blocks]` offsets set and
   // cleared in a catalogue block (a block the catalogue lacks is a persona of a later version, and is left), `[tracks]`
   // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false. An alias the
-  // catalogue lacks is an error.
+  // catalogue lacks is an error. `reached` lists the regions stood in this journey (O207), `region` among them.
   [[nodiscard]] proto::Expected<FlagState, std::string> fixture(std::string_view toml) const;
   // The watch list for a realm (WatchList), and the flag state a FlagFrame gives against it: an alias not watched is
   // Unknown; a frame of another version leaves nothing read. `region` is where the Tarnished stands, the snapshot's
-  // region key (O198): kept only when it names a region of regions.toml, else region() reads Unknown.
+  // region key (O198): kept only when it names a region of regions.toml, else region() reads Unknown. `reached` are
+  // the regions the Tarnished has stood in this journey (O207's latch), `region` among them; a key regions.toml lacks
+  // is left out.
   [[nodiscard]] WatchList watch(Realm realm, std::uint32_t version) const;
   [[nodiscard]] FlagState from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
-                                     std::uint8_t journey, std::string_view region = {}) const;
+                                     std::uint8_t journey, std::string_view region = {},
+                                     std::span<const std::string> reached = {}) const;
 
   [[nodiscard]] WorldView derive(const FlagState& fs) const;
   [[nodiscard]] std::size_t active_stage(std::size_t persona, const FlagState& fs) const;
