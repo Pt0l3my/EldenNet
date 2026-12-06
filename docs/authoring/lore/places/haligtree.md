@@ -1,0 +1,23 @@
+# Research note: places / haligtree
+
+For `knowledge/lore/places/haligtree.toml` (B25, the far places). The northern tree and the city at its trunk, as a
+place. Ids are `lore-note:places.haligtree.<section>`. Rests on the wiki check of 2026-12-06
+(`primer/wiki/D-lore-and-world.md` §6, "Miquella's Haligtree and Elphael"; `primer/wiki/E-leftovers.md`, "The
+Haligtree's inhabitants"). The place bears its maker's name on the map, so the name is used here, at level 3 and
+with the place reached (O191; kit §1, the land's great figures).
+
+### tree: the Haligtree, its state, and its knights (B25)
+- **Held to be so:**
+  - [W s3, wiki/E, two agree; wiki/D §6] Miquella, Malenia's twin, raised the tree to shelter those without
+    grace. A fortress-city braces its trunk.
+  - [W s3, wiki/E, one result] The tree is rotted and its lord is gone; its soldiers wait for him.
+  - [W s3, wiki/D §6] The knights who hold the city fought Radahn's host beside Malenia, and keep faith knowing the
+    rot will have them in the end.
+- **Who would know it, and from when:** Its own people as fact, the learned as hearsay. Level 3: the capital's king
+  fallen and the Haligtree reached (O207). The entry is `places.haligtree.tree`, its parts `#state` and `#knights`.
+- **Versions:** none: all three hold after the one at the roots has fallen ("its lord" is the brother, who stays
+  gone).
+- **Leaves out:** that the tree was meant to make its raiser a god, and what it was watered with (one result);
+  where its lord went and who took him (level 3, another road); who waits at the roots; the city's name.
+- **Test questions:** where the tree's lord is; who is at its roots.
+- **Lexicon:** Miquella, Haligtree (the map's name); Malenia, Radahn, Caelid.
