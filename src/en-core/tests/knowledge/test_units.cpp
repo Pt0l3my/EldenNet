@@ -228,8 +228,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
                     in(".misbegotten.") || in(".shattering.");
     const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
-    // The four peoples whose entries carry `inside` texts: read whole again on sheet I1.
-    const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.");
+    // The peoples whose entries carry `inside` texts: read whole again on sheet I1 (the trolls with its addition).
+    const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
+                    e.id == "lore.peoples.giants.trolls";
     const char* sheet = i1    ? "I1-the-first-inside-texts"
                         : b17 ? "B17-the-rot-country-from-within"
                         : b16 ? "B16-the-lake-country-from-within"
