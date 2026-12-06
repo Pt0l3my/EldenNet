@@ -335,3 +335,69 @@ Notes on these.
 Aliases as leads, all without a number: `rogier.hold` (the castle's lord's own flag serves), `rogier.mark_sought`,
 `rogier.named`, `rogier.sleeping`, `d.deathroot_shown`, `fia.clue`, `fia.dagger_given`, `fia.left_hold`,
 `fia.at_roots`.
+
+## 11. The Hold's people: Roderika, Nepheli, Gideon and Corhyn (drafted 2026-12-06)
+
+Four shipped personas who start in or pass through the Roundtable Hold. As in §10 the stages are proposals for the
+Engine session, from the wiki check (`primer/wiki/B-castle-headland-dead.md`, `C-academy-manor-north-hold.md`), and
+every alias is a lead with no number (O209). Rules as §1 and §9. A stage implies its place, so a map name in a line
+is safe at that stage (O191).
+
+| Persona | Proposed stage | What sets it | Level | Segment | Text |
+|---|---|---|---|---|---|
+| Roderika | `hold_idle` | she has come to the Hold | 1 | `self`, `during` | "You have come to the Roundtable Hold and sit by its fire, with no trade and no notion yet of what you are for." |
+| Roderika | `tuner` | the smith has agreed to teach her | 1 | `self`, `since` | "The Hold's smith agreed to teach you, and you are the Hold's spirit tuner now: you strengthen the ashes that Tarnished bring you." |
+| Roderika | `tree_burning` | the great tree set alight | 3 | `self`, `during` | "The Erdtree is burning, and the Hold with it. You have asked this Tarnished to persuade the smith to leave." |
+| Roderika | `failing_hold` | the capital in ash | 3 | `self`, `since` | "The Hold is failing. The smith is forgetting things, this Tarnished among them, and will work himself to nothing. You have decided that his wish to stay is his to keep, and you stay with him." |
+| Nepheli | `hold_after_castle` | the storm castle's lord fallen | 1 | `self`, `during` | "The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake country next." |
+| Nepheli | `village` | she stands below the village | 1 | `self`, `during` | "You stand under the bridge to the albinaurics' village, in the south-west of Liurnia. Everyone in the village has been killed, and it has shaken you. One of the masked killers who hunt omens still walks it." |
+| Nepheli | `heartsick` | the killer dead, she is back in the Hold | 2 | `self`, `during` | "You sit in the lower hall of the Roundtable Hold with the heart gone out of you. You have learnt that the killing at the albinaurics' village was done at your father's direction, and he has cast you off." |
+| Nepheli | `restored` | the old king's ashes given to her | 2 | `self`, `since` | "This Tarnished brought you the ashes of an old king of the storm, and your courage came back with them. You have left the Hold to make your own way." |
+| Nepheli | `lord_of_castle` | she sits in the castle's throne room | 3 | `self`, `since` | "After the capital's king fell you took the storm castle's empty seat, and you hold it as its lord." |
+| Gideon | `first_rune` | the first Great Rune held | 1 | `self`, `since` | "This Tarnished holds a Great Rune. You have told them where the shardbearers you know of are to be found, and you count them worth your attention now." |
+| Gideon | `ambush_excused` | his man's attack in the Hold is over | 2 | `self`, `since` | "Your man in the hall set on this Tarnished for the half of a medallion they carry. You have made your excuses for his zeal, and told them where an albinauric woman hides who knows the way to the other half." |
+| Gideon | `daughter_cast_out` | Nepheli is back from the village | 2 | `self`, `since` | "The warrior you raised as a daughter has learnt that the albinaurics' village was put to the sword at your direction, and has lost her faith in you. You have told her she is no use to you while her feelings rule her." |
+| Gideon | `capital_reached` | the capital reached | 2 | `self`, `since` | "This Tarnished has reached the capital. You have named for them the shardbearers who keep hidden, and you pay well for word of them." |
+| Gideon | `hall_lost` | the great tree set alight | 3 | `self`, `during` | "The Erdtree burns and the Hold burns with it. You accept that the hall is finished." |
+| Gideon | `bars_the_way` | he stands in the ashen capital | 3 | `self`, `since` | "You have left the Hold and stand in the ashen capital to bar this Tarnished's way. You have concluded that the throne is not to be taken: as you read the queen's will, the Tarnished were meant to strive without end, and no mortal can bring down a god." |
+| Corhyn | `seeking` | he has left the Hold for the plateau | 2 | `self`, `during` | "You have left the Roundtable Hold for the Altus Plateau, and you are looking for the scholar Goldmask." |
+| Corhyn | `found` | told where the scholar stands | 2 | `self`, `since` | "This Tarnished told you where Goldmask stands, on a broken bridge in the north of the plateau. You have joined him and are proud to serve him. He does not speak." |
+| Corhyn | `capital` | the two stand in Leyndell | 2 | `self`, `during` | "You stand with Goldmask on a height in Leyndell. He is caught on a riddle of the Golden Order and will not move on until it is answered." |
+| Corhyn | `riddle_answered` | the Tarnished has told the scholar the answer | 2 | `self`, `during` | "This Tarnished has told your master the answer to his riddle, and it has troubled you. You are bound with him for the Mountaintops of the Giants." |
+| Corhyn | `snow` | the two stand on the Mountaintops | 3 | `self`, `since` | "You have followed Goldmask to a bridge on the Mountaintops of the Giants. You fear he has come to doubt the Golden Order itself, and you cannot understand why he makes for the giants' forbidden peak." |
+
+Notes on these.
+
+- **Rule 5, three times.** Gideon's man is never in Gideon's prompt before he has struck: `ambush_excused` opens
+  only when the attack is over. The draught the lake's preceptor would have Nepheli drink is in neither her file
+  nor Gideon's at any stage: Gideon's offer of that choice is the trap's own moment. And nothing in Corhyn's lines
+  says what the answer to the riddle is.
+- **Rule 6 for Gideon, twice.** His part in the village opens once, at `daughter_cast_out`, when Nepheli herself
+  has said it to the Tarnished; from then on his kept-back ties to `lore.peoples.albinaurics.made_folk` and to the
+  village's own lines (`lore.places.liurnia.albinauric_village`) may open, as fact, and the kept-back tie to
+  `lore.places.mountaintops.hidden_field` (B25) may open with `ambush_excused` or stay shut: the Engine's call
+  when the track lands. His conclusion about the throne opens once, at
+  `bars_the_way`, and is in no earlier line.
+- **The wiki hedges on the village.** One page gives a theory that the killer there was used to frame him, and
+  another wavers between "his man" and "himself" (`C-academy-manor-north-hold.md`, his primer check). The lines
+  follow Nepheli's own page, which says he was the mind behind it, and say "at your direction", never "by your
+  hand".
+- **Nepheli's first stage does not say she fought.** She may be met first in the Hold, so `hold_after_castle`
+  says only what is true either way. Her companions in the throne room are left out of `lord_of_castle` for the
+  same reason: neither is needed for her to be there.
+- **Left without a line:** Nepheli gone from the Hold unfinished, a puppet, or dead with Gideon; Roderika's
+  keepsake (optional, and no stage of her road hangs on it) and her word on the Hold's prisoner each time he
+  returns (his own turn: O208); Corhyn after the snow. The notes do not say whether he speaks in the ash, and
+  the scholar is dead there: owed from research before a line is written. Goldmask has seen fields only.
+- **The riddle's answer** is a library matter, not Corhyn's line: if a unit holds it by then, he has it
+  `since('riddle_answered')` by that unit's own criterion, as something he was told and does not wish to believe.
+- **Links by stage.** Roderika, `since('tuner')`: nothing new. Nepheli, `since('village')`:
+  `lore.places.liurnia.albinauric_village` and its parts as fact (she has stood in it; rule 4 is why her own line
+  there is level 1 though the library's line on the village's fate is level 2). Corhyn, `since('found')`: nothing
+  new; his faith's lines are in his file already.
+
+Aliases as leads, all without a number: `roderika.in_hold`, `roderika.tuner`, `nepheli.in_hold` (the castle's
+lord's own flag may serve), `nepheli.at_village`, `nepheli.heartsick`, `nepheli.restored`, `nepheli.lord`,
+`gideon.ambush_done`, `gideon.cast_out` (the same moment as `nepheli.heartsick`), `corhyn.left_hold`,
+`corhyn.found_master`, `corhyn.in_capital`, `corhyn.riddle_answered`, `corhyn.in_snow`. The world's own flags serve
+for the rest (the first Great Rune, the capital reached, the tree alight, the capital in ash).
