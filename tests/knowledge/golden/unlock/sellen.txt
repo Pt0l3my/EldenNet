@@ -328,6 +328,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
@@ -403,6 +405,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic fact s1 text lore.places.liurnia.lift
@@ -437,6 +441,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
@@ -476,16 +482,24 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
     since his battle there.
++ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -512,6 +526,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic fact s1 text lore.places.liurnia.lift
@@ -546,6 +562,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
@@ -585,16 +603,24 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
     since his battle there.
++ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -621,6 +647,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic fact s1 text lore.places.liurnia.lift
@@ -655,6 +683,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
@@ -694,16 +724,24 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
     since his battle there.
++ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -764,6 +802,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
@@ -809,10 +849,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -839,6 +883,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic fact s1 text lore.places.liurnia.lift
@@ -873,6 +919,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
@@ -912,16 +962,24 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
     since his battle there.
++ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -948,6 +1006,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic fact s1 text lore.places.liurnia.lift
@@ -982,6 +1042,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
@@ -1021,16 +1085,24 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the host of the general Radahn, and they have held Caelid against the rot
     since his battle there.
++ known topic rumour s2 text lore.places.caelid.redmane_castle#festival
+    A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.limgrave.east_woods#below
+    The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -1081,6 +1153,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -1132,6 +1206,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Bridges reach the academy's rock from the south and from the east, and each ends at a sealed gate.
 + known topic fact s1 text lore.places.liurnia.academy_ways#key
     The academy's key is a piece of glintstone that answers to the seal on its gates.
++ known topic fact s1 text lore.places.liurnia.three_sisters
+    The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
@@ -1177,10 +1253,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
++ known topic rumour s2 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where

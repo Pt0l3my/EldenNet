@@ -37,3 +37,13 @@ text    = "Tarnished still on the road gather at the Roundtable Hold. No road le
   spoiler = 1
   topics  = ["audience", "fingers' errand", "hunt the shardbearers"]
   text    = "The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the rest."
+
+  # B18: from the burning of the tree, by the flag and not the news: the Hold has no sky over it, and news of this
+  # level reaches no one there, while the fire is the Hold's own matter. Hearsay to the guided. Level 2.
+  [[entry.part]]
+  id      = "burning"
+  audience = ["home:roundtable", "kind:guided~rumour"]
+  when    = ["flag('story.erdtree_burned')"]
+  spoiler = 2
+  topics  = ["hold burning", "fire in the hold", "hold on fire"]
+  text    = "The Roundtable Hold has burned from within since the Erdtree began to burn."

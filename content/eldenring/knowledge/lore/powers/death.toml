@@ -1,0 +1,24 @@
+# The library: powers / death (proposal 0006 §3; B18, the middle of the journey). Our own words, written from the
+# research note docs/authoring/lore/powers/death.md and never from the game's text. Deathroot as those who hunt the dead
+# know it: spoiler 1, once the journey is under way. Where it comes from is spoiler 3 and is not here. Reviewed by Lore,
+# as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.powers.death.deathroot"
+audience = ["kind:death_wise", "kind:learned~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["deathroot", "root of death"]
+see     = ["lore.beasts.the_dead.risen"]
+src     = ["lore-note:powers.death.deathroot"]
+lexicon = ["Deathroot"]
+content = "base"
+drafted = "assisted"
+review  = "B18-the-middle-of-the-journey"
+text    = "Deathroot is a growth found where the dead will not lie still."
+
+  [[entry.part]]
+  id      = "hunters"
+  topics  = ["hunting deathroot", "gather deathroot"]
+  text    = "Those who hunt the dead seek out Deathroot wherever it is found."

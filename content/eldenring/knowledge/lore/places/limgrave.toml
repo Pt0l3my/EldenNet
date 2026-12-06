@@ -61,6 +61,22 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   topics  = ["the well", "a well", "old well"]
   text    = "An old well in the Mistwood goes down further than a well should."
 
+  # B18: where the star came down, told once that is news. What the pit leads to is level 2.
+  [[entry.part]]
+  id      = "crater"
+  when    = ["world('star_fallen')"]
+  spoiler = 1
+  topics  = ["crater", "fallen star", "where the star fell", "great pit"]
+  text    = "A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it."
+
+  [[entry.part]]
+  id      = "below"
+  audience = ["home:limgrave~rumour", "kind:learned~rumour"]
+  when    = ["world('star_fallen')"]
+  spoiler = 2
+  topics  = ["under the pit", "city under the earth", "bottom of the pit"]
+  text    = "The pit the fallen star left goes down to a city under the earth that no road reached before."
+
 [[entry]]
 id      = "lore.places.limgrave.castle"
 audience = ["home:stormhill", "home:stormveil", "home:limgrave~rumour", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]

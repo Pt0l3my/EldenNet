@@ -223,6 +223,15 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.places.liurnia.albinauric_village" || e.id == "lore.places.liurnia.jarburg" ||
                      e.id == "lore.places.liurnia.academy_ways";
     const bool b17 = in(".places.caelid.") && e.id != "lore.places.caelid.rot_country";
+    // B18, the middle of the journey: the first batch at levels 2 and 3, on the wiki check (owner, 2026-12-06).
+    const bool b18 = e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.liurnia.three_sisters" ||
+                     in(".volcano_manor.") || in(".powers.death.");
+    // The entries B18 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is a part.
+    const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
+                      e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.leyndell.capital" ||
+                      e.id == "lore.places.limgrave.east_woods" || e.id == "lore.places.liurnia.albinauric_village" ||
+                      e.id == "lore.places.roundtable.hold" || e.id == "lore.places.volcano_manor.house" ||
+                      e.id == "lore.powers.erdtree.tree" || e.id == "lore.powers.fingers.two_fingers";
     const bool n1 = in(".stormhill.") || (in(".places.limgrave.") && e.id != "lore.places.limgrave.shore");
     const bool b3 = in(".demi_humans.") || in(".jars.") || in(".fingers.") || e.id == "lore.places.limgrave.shore";
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
@@ -232,6 +241,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
                     e.id == "lore.peoples.giants.trolls";
     const char* sheet = i1    ? "I1-the-first-inside-texts"
+                        : b18 ? "B18-the-middle-of-the-journey"
                         : b17 ? "B17-the-rot-country-from-within"
                         : b16 ? "B16-the-lake-country-from-within"
                         : b15 ? "B15-teachers-and-tokens"
@@ -253,7 +263,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(!e.src.empty(), e.id);
     CHECK_MESSAGE(e.spoiler <= 1, e.id);
     for (const KnPart& p : e.parts) {
-      CHECK_MESSAGE(p.spoiler <= 1, e.id);
+      CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
       for (const KnVersion& v : p.versions) CHECK_MESSAGE(v.text.size() <= 300, e.id);
     }
   }
@@ -282,6 +292,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",
                    "lore.places.caelid.highway", "lore.places.caelid.redmane_castle",
                    "lore.places.caelid.cathedral", "lore.places.dragonbarrow.heights",
+                   "lore.places.dragonbarrow.sanctum",
                    "lore.places.gelmir.mountain", "lore.places.leyndell.capital",
                    "lore.places.limgrave.roads", "lore.places.limgrave.east_woods", "lore.places.limgrave.castle",
                    "lore.places.limgrave.church", "lore.places.limgrave.river", "lore.places.limgrave.shore",
@@ -290,10 +301,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
                    "lore.places.liurnia.jarburg", "lore.places.liurnia.academy_ways",
+                   "lore.places.liurnia.three_sisters",
                    "lore.places.raya_lucaria.academy",
                    "lore.places.roundtable.hold", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
+                   "lore.places.volcano_manor.house",
                    "lore.places.weeping_peninsula.headland", "lore.powers.crucible.knights",
+                   "lore.powers.death.deathroot",
                    "lore.powers.dragons.communion",
                    "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers", "lore.powers.frenzy.yellow_madness",
                    "lore.powers.golden_order.order",
