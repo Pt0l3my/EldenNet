@@ -66,3 +66,8 @@ kinds = ["learned", "faithful"]
 
 Tried in a scratch layer on 2026-12-06, at altus (home: altus): 111 units. A learned man's knowledge with no voice to
 use it: the table matters only if he takes a profile.
+
+Later (2026-12-06): the Engine session rules that he takes none: a character with no voice is tier F (DESIGN §7.1,
+§7.8; O61) and has the seen fields only (a brief, the display name, a pronoun, an allegiance, a home), drafted with
+the roster index (S14.2.b). So of this note only "What they are, and whom they serve" is used, and the table above
+stays a trial.
