@@ -1076,6 +1076,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1051 | 2026-12-06 | The pilot read field by field (sheet P8): three wordings for details no note holds | DECIDED | #lore #personas |
 | 1052 | 2026-12-06 | The next eight read field by field (sheet P9): four pass, four reworded; a deflection fits any question | DECIDED | #lore #personas |
 | 1053 | 2026-12-06 | The trolls told from inside (sheet I1): a race row in `[belongs]` only where the race tag is empty | FACT | #lore #knowledge #0009 |
+| 1054 | 2026-12-06 | O203 and O204 decided: `heard` in [belongs]; block 7 at 1,000 tokens for now, trimmed back later | DECIDED | #lore #knowledge #prompt #0009 #0010 |
+| 1055 | 2026-12-06 | With the hard cap at 4,220 a model server needs a context of 8,192; nothing in EldenNet reads or names it yet | LIKELY | #prompt #llm #setup |
 
 ## Entries
 
@@ -14822,3 +14824,30 @@ WHY§883, WHY§885, S11.2.de
   because a stand-in has no tags. Hewg keeps his row until S1 gives him his tag.
 - In the unlock golden the smith holds the three lines from inside: two at every fixture state, the third at every
   state with a Great Rune held, as for anyone. Lore's count by `explain` rises from 159 to 162 units.
+
+### 1054. O203 and O204 decided: `heard` in [belongs]; block 7 at 1,000 tokens for now, trimmed back later
+`2026-12-06` · DECIDED · `#lore` `#knowledge` `#prompt` `#0009` `#0010` · refs: O203, O204, S14.1.j, NPC§7.3
+- The owner answered both to the Lore session, which relayed the words. O203: "go with option a", a third list,
+  `heard`, whose countries' places are given as rumour. O204, wider than any option put: "raise token cap to 1k for
+  now", while a new NPC's prompt without extra memories stays "around a few thousand tokens", to "trim back later
+  and optimise"; "for now make sure we have enough window to work with during development".
+- The Lore session builds both on its branch, after merging feat/engine. O204 is three numbers in
+  dialogue_prompt.hpp: block 7 from 280 to 1,000, the target from 2,800 to 3,520 and the hard cap from 3,500 to
+  4,220. The last two rise by the same 720, so the wider block does not make the target trim the history sooner.
+  The caps sum to 4,210 (static_assert and test_renderer.cpp). O203 is `heard` in the reader, the deriver, the
+  checks and the explain tool. Of the eight landed in d3286a77, two tables change with it (the blind girl's and
+  the sick one's).
+- The Engine session folds the new caps into NPC §7.3, DESIGN §8.3 and MEM §5.5 and §12.6 when the code merges, and
+  keeps a roadmap line to trim block 7 and the caps back once the model runs show what the lines are worth.
+
+### 1055. With the hard cap at 4,220 a model server needs a context of 8,192; nothing in EldenNet reads or names it yet
+`2026-12-06` · LIKELY · `#prompt` `#llm` `#setup` · refs: O204, WHY§1054, S14.1.j, engine probe.cpp
+- The hard cap and a reply's `max_tokens` of 140 come to 4,360 tokens, past a 4,096-token context. Before O204 the
+  sum was 3,640, inside it. A local server whose context is smaller cuts or refuses the prompt. The design names no
+  model context anywhere (checked: docs/design, DECISIONS), and the engine neither sets one nor reads one. Its probe
+  takes llama.cpp's `/props` only to tell the server's flavour, and Ollama's warm-up sends `keep_alive` alone.
+- LIKELY, from the servers' own documentation as remembered, not re-read today: llama.cpp's context is the server's
+  `-c` setting, shown in `/props` as `default_generation_settings.n_ctx`; Ollama's is `num_ctx`, per request or in the
+  model file, with a default that has changed between versions. To check before the setup wizard's text is written.
+- For now the setup guidance names 8,192. A later engine change reads the context where the server shows it (llama.cpp's
+  `n_ctx`) and warns when it is under the hard cap plus `max_tokens`, and sets `num_ctx` for Ollama (roadmap S14.1.j).

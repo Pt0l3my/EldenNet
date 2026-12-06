@@ -3353,7 +3353,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     smith's second deflection must fit any question; three beckons asked a first stage's favour). The smith's table
     loses its race row and opens his tie to the trolls from inside (sheet I1's addition, WHY§1053). Landed with the
     tag words `carian` and `academy` and eight unbound index rows (d3286a77; WHY§1052): thirty-three NPC files,
-    each naming a review sheet, and the release lint reports nothing.
+    each naming a review sheet, and the release lint reports nothing. O203 decided as (a) the same day: the blind
+    girl's and the sick one's tables move their country to `heard` with the Lore session's build (WHY§1054).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3552,7 +3553,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O197, O199, O200, O201, O202, docs/proposals/0009-derived-knowledge.md, docs/proposals/0010-the-pick.md,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
     WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
-    WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204
+    WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204, O203, WHY§1054, WHY§1055
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3630,6 +3631,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     line takes that line's subjects (WHY§1049). No shipped prompt or golden moves. Lore's measure of block 7 agrees
     with WHY§1042, and with the cap lifted C14 would keep 5.5 lines at 274 tokens on average (WHY§1050): the cap,
     not the count, binds O201's ten. Put to the owner as O204 (room for the ten), recommended (a).
+    O204 decided by the owner on 2026-12-06, wider than any option put: block 7 at 1,000 tokens for now, the target
+    3,520 and the hard cap 4,220 (each raised by the same 720), built by the Lore session; O203 decided as (a), a
+    `heard` list, built with it (WHY§1054). The design's figures (NPC §7.3, DESIGN §8.3, MEM §5.5, §12.6) follow when
+    the code merges. Prompt and reply then need a model context of 8,192 for now (WHY§1055).
+    Later, by the owner's "trim back later and optimise": trim block 7 and the caps once the model runs show what the
+    lines are worth; and the engine reads the server's context where it is shown (llama.cpp's `n_ctx`), warns when it
+    is under the hard cap and the reply, and sets Ollama's `num_ctx` (WHY§1055).
 - k The journal's next schema: a keepsake's `emotion` and `tags` (the model's), and its `type`, `actors`, `place` and `keys` (code's), each talk line stored with its turn's resolved keys [done]
   - needs: j
   - refs: O202, MEM§2.3, MEM§4.5, WHY§1014, WHY§1031, WHY§1047
