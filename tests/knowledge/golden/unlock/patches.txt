@@ -301,6 +301,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -311,6 +313,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -357,6 +362,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -369,6 +376,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -421,6 +431,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -433,6 +445,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -485,6 +500,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -497,6 +514,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -549,6 +569,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -559,6 +581,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -607,6 +632,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -621,6 +648,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -673,6 +703,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -687,6 +719,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -742,6 +777,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -752,6 +789,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
+    Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
+    Deathroot.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.

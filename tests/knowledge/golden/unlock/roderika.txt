@@ -282,12 +282,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -318,12 +322,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -339,6 +347,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -358,12 +368,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -379,6 +393,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -398,12 +414,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -419,6 +439,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -438,12 +460,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -459,6 +485,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
@@ -476,6 +504,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -484,6 +514,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -499,6 +531,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -518,6 +552,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -526,6 +562,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -541,6 +579,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.limgrave.east_woods#crater
@@ -563,12 +603,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
     its hosts since.
@@ -584,6 +628,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
++ known topic rumour s2 text lore.places.leyndell.capital#walls
+    The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.places.roundtable.hold#errand

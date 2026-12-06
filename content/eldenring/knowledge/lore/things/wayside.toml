@@ -67,6 +67,15 @@ drafted = "assisted"
 review  = "B13-things-by-the-wayside"
 text    = "Great stone tombs walk the land on legs of their own, tolling a bell as they go."
 
+  # B20: what they carry, as those who know the dead hold it, once the journey is well on. Level 2. No names.
+  [[entry.part]]
+  id      = "within"
+  audience = ["kind:death_wise", "kind:learned~rumour"]
+  when    = ["runes >= 2"]
+  spoiler = 2
+  topics  = ["what the tombs carry", "soulless demigod", "headless knights"]
+  text    = "The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice, to go with their lords into death."
+
 # B14: the winds that lift a rider. Reviewed by Lore, as the owner delegated (O194).
 [[entry]]
 id      = "lore.things.wayside.updraughts"
