@@ -3371,6 +3371,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Since O206 (2026-12-06) they no longer wait: Lore writes their notes with fields and tables from wiki research, and
     the Engine session drafts their profiles from them, in road order; each stays inert in game until alpha testing
     verifies its flags (WHY§1063). The silent scholar among them keeps the seen fields only (DESIGN §7.8).
+    The jar child and the young knight landed on sheet P10 the same day (engine d027920c; WHY§1074): seven rewordings, the
+    jar child's own word of address replaced by "kin" and its pronoun by "they", with the prose that names it after
+    it. Thirty-five characters are shipped. Since O209 (2026-12-06) nothing here waits for a check in game.
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3391,6 +3394,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Planned, not waiting (audit of 2026-12-05): no S6 package exists for the owner to run; S6 waits on S10.1.c and m.
     O206 (2026-12-06): that content no longer waits for S6 to be written, only to open in game; S6's check runs in
     alpha testing, with MEM §6.3's workflow, and until a flag is verified its units stay inert (WHY§1063).
+    O209 (2026-12-06): nothing waits for S6 now. The game reads every researched id, verified or not (S14.1.n), and
+    S6's workflow records a check in alpha testing without gating anything.
 - e Proposal 0006 step 1: the knowledge files' formats, criteria, units, news segments, lints and unlock golden [done]
   - refs: O171, O172, O173, O180, WHY§834, WHY§835, WHY§836, WHY§837
   - gives: K1 to K6 on invented fixtures (a toll bridge library and two NPCs' files): `eldennet-engine lint
@@ -3690,7 +3695,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the library entries at levels 2 and 3, the notes and tables of the eight first met at level 2 (b) and the stage
     tracks' knowledge at level 2 and above (c), in our own words. It sends the catalogue aliases its quest steps need
     (ER07's lead, or `id = 0`) and fixture states that set them, so the unlock goldens show the units opening. Each
-    opens in game as alpha testing verifies its flag (d).
+    opens in game on its flag's researched id (O209, n); alpha testing corrects a wrong one (d).
     First batch B18 landed the same day (feat/lore 273a2ae, merged at 0c26ae46; WHY§1064 to §1067): four library
     entries and fifteen parts (one unit at level 3, twelve at level 2), inert in game as O173 wants, and the eight's
     notes and tables (docs/lore d54ae9c). Two questions for the owner came with it: what opens level 2 (O207; B18
@@ -3698,6 +3703,36 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Night, the outer powers and the late regions.
     The eighteen leads it asked for (places reached, the festival, two story beats, four bosses) are catalogued,
     every one unverified (engine 00915aa5; WHY§1068); the quest steps' aliases come with the tracks' level-2 knowledge.
+    O207 decided the same day: each level opens on several conditions together (S14.1.m); B18's units move to it.
+    B19 (the queen's children) and B20 (the Night and what came of it) landed the same day (feat/lore 34712bf,
+    merged at f525fc11; WHY§1072, §1073): B18 to B20 make 6 entries and 32 parts, the first entry whose own level is
+    2 among them. The wiki check is complete in two runs (docs/lore e47ca9c). Notes and tables are written for the
+    eight first met at level 2. Next: the outer powers, the late regions, the peoples told late.
+    O209 (2026-12-06): these units open in game on their flags' researched ids, verified or not (S14.1.n); only a
+    lead with no id yet stays inert.
+- m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
+  - needs: l
+  - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070
+  - gives: the owner's ruling of 2026-12-06 (O207): level 2 opens on two Great Runes and the line's own place reached,
+    level 3 on the capital's king fallen and its own place reached, and either on its event seen. Built by the Engine
+    session the same day (engine 327d2575; WHY§1069): a latch of the regions the Tarnished has stood in, kept per
+    journey with the playthrough and taken back by a rollback; a `reached('<region>')` criterion; the floors in
+    `knowledge/floors.toml`; and KN12, which checks every unit of level 2 or 3 against its floor. Left: the Lore
+    session moves B18's five reported units to the rule, and KN12 becomes an error with that move. Later, the
+    Workshop may show the regions reached, and the catalogue's first-visit flags may stand beside the latch once
+    verified.
+    Amended the same day (O207's later note): a place counts as reached only with its gate, the event that opens that
+    part of the game. The gates' machinery is built (engine 38224ced; WHY§1070): a `[[gate]]` per region in
+    `knowledge/floors.toml`, asked by `reached()`, and KN12 reports a region with no gate yet. Left: the Lore session
+    researches each region's gate, with the aliases it needs.
+- n O209: the game reads every researched flag id, verified in game or not [done]
+  - needs: l
+  - refs: O209, O206, O173, MEM§6.3, MEM§7.4, WHY§1071
+  - gives: the owner's ruling of 2026-12-06: no step of verification stands between the research and the game.
+    The catalogue's read rule now takes every alias with an id from research; `verified = true` and its evidence
+    record a check in game and gate nothing; a lead with no id (`id = 0`) is never read, and KN6 reports only those
+    units inert; a test alias stays in the eval's realm. Built by the Engine session the same day (engine d5c271a1). A wrong
+    id found in alpha play is corrected in the catalogue, a data-only update.
 
 ### S14.2 The roster's first batch
 

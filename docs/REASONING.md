@@ -1091,6 +1091,12 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1066 | 2026-12-06 | At level 2, ground met on the spot stays level 1; the rest opens on a world stage's news, else on two Great Runes | METHOD | `#lore` `#spoilers` |
 | 1067 | 2026-12-06 | A line read at every later state is told so that it stays true when the world moves on | METHOD | `#lore` `#review` |
 | 1068 | 2026-12-06 | Levels 2 and 3's leads catalogued as asked, two renamed and two bosses without match words | DECIDED | `#lore` `#flags` `#spoilers` |
+| 1069 | 2026-12-06 | O207 built: a latch of the regions stood in, `reached()`, and the floor each level asks | DECIDED | `#knowledge` `#spoilers` `#store` |
+| 1070 | 2026-12-06 | O207's gates: a place reached asks the event that opens its part of the game | DECIDED | `#knowledge` `#spoilers` |
+| 1071 | 2026-12-06 | O209: no verification step between the research and the game | DECIDED | `#knowledge` `#spoilers` `#flags` |
+| 1072 | 2026-12-06 | A line safe alone can be unsafe beside another | METHOD | `#lore` `#spoilers` `#review` |
+| 1073 | 2026-12-06 | The wiki check's second run | FACT | `#lore` `#research` |
+| 1074 | 2026-12-06 | A pronoun change carries to the prose the model reads | METHOD | `#personas` `#review` |
 
 ## Entries
 
@@ -14996,3 +15002,75 @@ WHY§883, WHY§885, S11.2.de
 - The fire giant and the godskin pair carry no `match`: their names are a kind's, shared with other fights, so a
   memory's mention could not be tied to these kills (the memory job offers `slew:<boss>` from `match`).
 - No content reads them yet, so the goldens and the release lint are unchanged (15 KN6 reports, B18's units).
+
+### 1069. O207 built: a latch of the regions stood in, `reached()`, and the floor each level asks
+`2026-12-06` · DECIDED · `#knowledge` `#spoilers` `#store` · refs: O207, O198, MEM§6.5, S14.1.m, WHY§1068
+- The rule as built (engine 327d2575, `knowledge/floors.toml`): level 2 opens on two Great Runes and the place
+  reached, or the event seen; level 3 on the capital's king fallen (`boss.morgott`) and the place reached, or the
+  event seen. The event alone opens both, since what the Tarnished has seen spoils nothing (O207's note).
+- The latch: the core notes each region a player in the world stands in, from the flag frames, and the store keeps it
+  as `meta.reached.<journey>.<region>` with its first pt. Notes made while the store opens are held and sent once it
+  is open; a rollback takes back the later ones and those of journeys cut away; a new journey starts empty.
+- `reached('r')` reads `T`, `F` while another region is reached, and `U` while none is, so a new store or a
+  mid-game install opens nothing until the first frame in the world. The region read now counts as reached.
+- What a unit asks for certain (`Knowledge::asks`): AND unites both sides, OR keeps what both ask, NOT gives
+  nothing. A world stage, `knows()`, `stage()`, `during()`, `since()` and an outcome flag are events; the
+  `runes.geN` aliases are runes.
+- KN12 walks entry, part and version (the library and the `known` and `self` segments, not news) and reports at the
+  unit that lacks. It reports 5 on B18's shipped units for now, and becomes an error once Lore moves them.
+- The lint cannot tell a line's own place from another: the reviewers check that the place in `reached()` is the
+  line's own. Not yet: Tools › Workshop does not show the regions reached, and no one reads the first-visit flags.
+
+### 1070. O207's gates: a place reached asks the event that opens its part of the game
+`2026-12-06` · DECIDED · `#knowledge` `#spoilers` · refs: O207, MEM§6.5, S14.1.m, WHY§1069
+- The owner added a third condition the same day (O207's later note), read as all three together: the runes or the
+  king, the place reached, and the event that opens that part of the game. The line's own event still opens it alone.
+- Built as one gate per region in `knowledge/floors.toml`, asked by `reached()` itself (engine 38224ced). A gate
+  is fixed in one place, and the rule for lines about no one place (the plateau, the mountaintops) takes its gate too.
+  Two other shapes were rejected. A gate term repeated in every criterion and linted is more to write, and it drifts.
+  A gate as a world stage would mix in news, since stages carry news lines and a gate tells nothing.
+- A gate's `when` is W1's kind, kept in the game's own flags, so it is a second witness beside our own region reading:
+  a misread region opens nothing without it. An unverified gate reads `U`, as an unverified world stage does, and KN6
+  walks into its flags. A part open from the start says `open = true`; a region with no gate yet asks the latch alone,
+  and KN12 reports it.
+- `region()`, standing there now, no longer counts as a place reached for KN12, since it asks no gate.
+- Left: the Lore session researches each region's gate and asks for the aliases it needs, unverified until tested.
+
+### 1071. O209: no verification step between the research and the game
+`2026-12-06` · DECIDED · `#knowledge` `#spoilers` `#flags` · refs: O209, O206, O173, MEM§6.3, MEM§7.4, S14.1.n
+- The Lore session put the owner's word that a hand test of every quest would take years (its question C). Four
+  ways were put; the owner refused the first and ruled for none: the content rests on the wiki research, and that is
+  all. The wiki gives no flag ids, so the ids the criteria read are the catalogue's researched ones (ER07).
+- Built as one change of the catalogue's read rule (engine d5c271a1): the game reads every alias with an id, verified or
+  not. `verified = true` and its evidence stay as the record of a check in game (MEM §6.3), gating nothing. MEM
+  §7.4's rule keeps its shape (every atom, each criterion on its own) and now shuts only on a flag with no id, a
+  test alias outside the eval's realm, or a read the game marked invalid. KN6 reports only those units inert.
+- Before it no alias of the catalogue was verified, so no flag was read in game at all; every flag-based unit was
+  inert there, levels 0 and 1 included. The read path itself was proved in the S6 spike recordings and on the
+  fixtures; reads stay guarded, and a wrong id is corrected in the catalogue as a data-only update.
+- Rejected: keeping the gate and adding a cheaper route to it (a label checked in the player's files, a recorder in
+  ordinary play). Each still waits on work before anything opens, which is what the owner ruled out.
+
+### 1072. A line safe alone can be unsafe beside another
+`2026-12-06` · METHOD · `#lore` `#spoilers` `#review` · refs: sheet B19, tracks rule 6, WHY§982
+- From the Lore session's B19. The royal omens' line (level 2), read beside the line on a king no one sees, would let
+  a level-3 reveal be guessed, so it waits for that king's fall by the flag.
+- A new figure's entry can reach a character whose own road it would spoil. Each is read against the characters tied
+  to that figure before it lands, and kept from them by ties behind `false` in their tables (B19: the new figure's
+  entry and its two parts, kept from the one whose own road reveals who brought the rot).
+
+### 1073. The wiki check's second run
+`2026-12-06` · FACT · `#lore` `#research` · refs: primer/wiki/E-leftovers.md, primer/peoples.md
+- From the Lore session: sixty searches settle the peoples told late and seventeen single points.
+- Not settled, and held out of every text: which class cuts an Omen child's horns; what demi-humans and living jars
+  are held to be; who commands the Omen hunters. No profile names that class until the game shows it.
+- Settled and of use: the capital turns to ash at the black blade's fall and not at the forge (two results); the
+  made folk's village fell to the Hold's master's people (level 3); the Hold's master is the warrior's adoptive
+  father, not her guardian (two results).
+
+### 1074. A pronoun change carries to the prose the model reads
+`2026-12-06` · METHOD · `#personas` `#review` · refs: sheet P10, S14.1.b, WHY§974
+- Sheet P10 changed the jar child's `pronouns` from "it" to "they". Five prose fields the model reads (honesty,
+  claims, a tie, cadence, deflection) named the child "it"; they now say "they", so the field and the prose agree
+  (engine d027920c). Comments and the values "a child of its kind" (a jar's kind) and Lore's own `what_they_are` are unchanged.
+- Rule kept: a review that changes a pronoun names the prose fields that follow it, or the landing does and says so.

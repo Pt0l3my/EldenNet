@@ -937,6 +937,14 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
 
 - **v1.0 scale:** the library grows by subcategory, from our own research notes (`docs/authoring/lore/`); the state of the land is in `world/stages.toml` (§12.4). An NPC's own file holds a few segments of its own and its links; a file expands to at most 128 linked units (O192; 64 before 2026-12-04).
 - **Checks:** `eldennet-engine lint --knowledge` runs KN1 to KN11 over both layers at the fixture flag states, and `golden --unlock` compares the units open for each NPC at each state with a committed file a reviewer reads (proposal 0006 §9.3, §9.4). A release refuses text whose `review` is empty or `pending` (KN10).
+  *Since 2026-12-06 (O207; WHY§1069):* KN12 checks each unit of spoiler 2 or 3 against its floor in
+  `knowledge/floors.toml`, along the chain from entry to part to version, in the library and in an NPC's `known` and
+  `self` segments: level 2 asks two Great Runes held and its place reached, or its event seen (an outcome flag, a boss,
+  a stage, a world stage); level 3 asks the capital's king fallen and its place reached, or its event seen. A line
+  about no one place asks the plateau reached at level 2 and the mountaintops at level 3. KN12 reports for now, and
+  becomes an error once sheet B18's units have moved to the rule. Since O207's later note, only `reached()` is a
+  place reached (it brings its gate; `region()` does not), and KN12 also reports a `reached()` whose region has no
+  gate in `knowledge/floors.toml` yet.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);
@@ -1054,6 +1062,9 @@ note = "Kalé's vanilla talk about the howling has happened."
 
 A grace-family check (10 sampled graces rise when lit) verifies the derived family as a whole. World awareness adds the S6 items of §12.12, including the NG+ recording that sets each alias's `ng` and the played-observation records that `played` ties cite.
 
+*Note (2026-12-06, O209).* This workflow stays for alpha testing, but nothing waits on it: the game reads a researched
+id whether or not it has been through these steps, and a `verified` alias only records that it has.
+
 ### 6.4 Restrictive-only gating
 
 Every consumer declares a **mode**: `Unlock` accepts only `T`; `Restrict` applies unless the value is `F`. So `U` always resolves toward hiding (DESIGN §10.4; J2 G11).
@@ -1101,9 +1112,21 @@ ws        = { " " | "\t" } ;
 
   | File | Terms |
   |---|---|
-  | The library | `flag()`, `boss()`, `stage()`, `world()` (read as `knows()` for the NPC, never under `!`), `runes`, `journey` |
-  | An NPC's own file | `flag()`, `boss()`, `stage()`, `knows()`, `region()` (never in a `self` segment, which is in the cached prefix), `runes`, `journey`, `during()`, `since()`; and in `known` and `self` segments the four memory terms |
+  | The library | `flag()`, `boss()`, `stage()`, `world()` (read as `knows()` for the NPC, never under `!`), `reached()`, `runes`, `journey` |
+  | An NPC's own file | `flag()`, `boss()`, `stage()`, `knows()`, `region()` (never in a `self` segment, which is in the cached prefix), `reached()`, `runes`, `journey`, `during()`, `since()`; and in `known` and `self` segments the four memory terms |
 
+- **`reached('r')`** (O207, built 2026-12-06; WHY§1069) reads the playthrough's latch of the regions the Tarnished
+  has stood in this journey, by their keys in `regions.toml`: `T` once r is among them, `F` while another is and r is
+  not, `U` while none is (a new store, or a mid-game install before its first frame in the world). The region read now
+  counts as reached. The core notes each region from the flag frames of a player in the world; the store keeps it as
+  `meta.reached.<journey>.<region>` with the first pt (the first write stands), a new journey starts empty, and a
+  rollback takes back the later ones (§9). It is no flag, so it may stand in a `self` segment: it only grows, and a
+  new region is rare. A world stage's `when` refuses it (W1). The catalogue's `reached.<place>` flags, the game's
+  first visits (§6.1), are a second witness once verified; nothing reads them yet.
+  *Amended the same day (O207's later note; WHY§1070):* `reached('r')` also asks r's gate, the event that opens its
+  part of the game, from `knowledge/floors.toml`'s `[[gate]]` (a when of W1's kind, or `open`): `T` once stood there
+  with the gate `T` and its flags verified, `F` when either is `F`, else `U`. A region whose gate is not set yet asks
+  the latch alone, and KN12 reports it.
 - **`during('s')` and `since('s')`** read a persona's own track: `during` while s is the stage whose content the prompt shows (the active stage, or the one a stage that only restricts inherits from), `since` while that stage is s or one after it in file order. Both read what NPC §3.2's strict rule has settled, so an unverified stage is never during or since. Naming a stage here makes it a stage that shows something of its own (§6.4), so a stage may exist only to open knowledge.
 - **Memory terms** (proposal 0008; O188 to O190): `met >= n`, `attacked >= n`, `beside >= n` and `saw_fall >= n` read four facts the engine folds from what the NPC perceived (§2.2: `met_count`, `times_attacked`, `fought_beside`, `seen_player_die`), never anything a model wrote. They stand only in a `known` or `self` segment of an NPC's own file. They are read once, when a conversation opens, and held to its last line; an own line reads them as they stand. With no memory to read (memory off, the save's choice unanswered, after Forget, a new journey) every count is 0: the NPC meets a stranger. **A memory term only narrows and never answers for a spoiler:** every lint reads it in the unit's favour (plainly it holds; under `!` it fails), so KN5 takes a chain of memory terms alone for no criterion, and the unlock golden lists a stranger's reading and then, under `~`, what only a memory opens. The set is closed: a new term needs a decision and a fact already in §2.2.
 
@@ -1199,6 +1222,12 @@ true would pass even if `b` were unverified. In the knowledge files a `when` is 
 list passes this rule on its own** (O173): one with an unverified flag never opens, and another in the list still
 may. The spoiler that counts is the unit's effective one, the highest along its chain. A memory term (§6.5) reads no
 flag and changes nothing here.
+
+*Note (2026-12-06, O209).* "Verified" here now means read: the game reads every catalogued id from research, confirmed
+in game or not, so the rule shuts a criterion only on a flag with no id (`id = 0`), a test alias outside the eval's
+realm, or a read the game marked invalid. `verified = true` and its evidence (§6.3) record a check in game and gate
+nothing; alpha testing corrects a wrong id in the catalogue. The rule's shape (every atom, each criterion on its own)
+stands.
 
 ### 7.5 Anti-priming, and review when written
 

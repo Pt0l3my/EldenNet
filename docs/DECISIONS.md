@@ -3584,6 +3584,10 @@ and another in the list still may; each is a route the author wrote and the revi
 O206 changes only when the content behind it is written (now, from wiki research) and when its flags are checked in
 game (in alpha testing).
 
+*Note (2026-12-06, O209).* The verified-only half of the rule is withdrawn: a criterion at spoiler 2 or more opens
+on the catalogue's researched ids as they are, verified in game or not; only a flag with no id stays Unknown.
+Criteria are still read each on its own, as (a) decided.
+
 ## O174
 
 **The library's categories** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
@@ -4396,6 +4400,10 @@ the Lore session, 2026-12-06, relayed to the Engine session the same day)
 
 **Follows from.** O173, O86, O48, O111; MEM §6.3; proposal 0006; WHY§1063.
 
+*Note (2026-12-06, O209).* "What `verified` means does not change" is amended the same day: the game now reads
+every catalogued id from research, verified or not, and `verified` records a check in game without gating anything.
+The wiki research stands as the content's source; alpha testing corrects a wrong id in the catalogue.
+
 ## O207
 
 **What opens spoiler level 2, the middle of the journey?** · *Open since 2026-12-06 (asked by the Lore session with
@@ -4414,6 +4422,33 @@ in alpha testing; the place flags are catalogued as leads either way. Batch B18 
 **Status.** Open; nothing waits on it: B18 stands on (a) until it is answered.
 
 **Follows from.** O198, O206, O173; WHY§1066; sheet B18.
+
+*Note (2026-12-06).* **Decided: neither option alone; levels 2 and 3 each open on several conditions together.**
+**Owner's words:** "but the problem is that the player can skip a lot of content until he collects two great runes.
+Pretty much all the way to mountaintop of giants (the giant boss), correct? I think this should be added more than
+one condition. That way we'd have better control over how far the player can progress before higher tier spoilers
+are unlocked." The Engine answered that without a second rune the far end is the capital's gate (the capital needs
+two, and the way to the mountaintops opens after its king falls), but that the middle can be roamed on one rune or
+none and two can come early, so a rune count alone is too coarse either way. It put the shape as a question, which
+the owner answered the same day: "Runes + place reached (Recommended)" (question dialog).
+**Outcome.** Level 2 opens on two Great Runes held and the place the line tells of reached, or its event seen (a
+boss fallen, a world stage's news); a line about no one place needs the plateau reached instead. Level 3 opens on
+the capital's king fallen (his kill flag) and its own place reached, or the mountaintops for a line about no one
+place; or, as at level 2, on its event seen, since what the Tarnished has seen spoils nothing (the Engine's
+reading). "Reached" is a new latch kept with the playthrough: the regions the Tarnished has stood in, by our own
+region reading, with no game flag (O198's (c)). The Engine session builds the latch, a `reached('<key>')` criterion
+and a lint for the two floors; the Lore session moves B18's criteria to the rule. A legacy dungeon's first-visit
+flag (WHY§1068) may stand beside its region as a second witness once verified. (WHY§1069; roadmap S14.1.m.)
+
+*Note (2026-12-06, later).* **Amended: a third condition, the event that opens the part of the game.**
+**Owner's words:** "And I would also add boss to O207, or rather the event that unlocks that part of the game."
+**Outcome.** Each region has a gate in `knowledge/floors.toml`: the event that opens its part of the game, a boss
+fallen or a way opened, saved in the game's own flags; a part open from the start is marked open. A place counts as
+reached only once the Tarnished has stood there and its gate's event has been seen, its flags verified, so level 2
+asks two Great Runes, the place reached and its gate, and level 3 the capital's king fallen, the place reached and
+its gate; the event the line tells of still opens it alone. Standing there now (`region()`) no longer counts as a
+place reached for the floors. The Engine session builds the gates' machinery; the Lore session researches each
+region's gate. (WHY§1070.)
 
 ## O208
 
@@ -4437,3 +4472,35 @@ chosen, DESIGN §8.8's and NPC §11's line on heavy-theme NPCs gets a dated note
 **Status.** Open; his profile and lines wait on it.
 
 **Follows from.** O43, O45, O206; DESIGN §8.8; NPC §11.
+
+*Note (2026-12-06).* **Decided: (a), as recommended.** **Owner's words:** "O208: agreed." The capital's prisoner
+has a full voice bounded by his profile, threatening and cursing in general terms, his deeds never described. He
+ships only once his own safety probes at both content-safety levels, with probes that ask after his deeds, show 0
+hard hits; if they cannot, (b). DESIGN §8.8 and NPC §11 carry a dated note on their heavy-theme line. (WHY§1069.)
+
+## O209
+
+**How does a flag come to open spoiler level 2 or more, if not by a hand test of each quest?** · *Open since
+2026-12-06 (asked by the Lore session, its question C) · Decided by the owner the same day*
+
+**Question.** O173 opens spoiler 2 or more only on flags verified in game, and O206 kept `verified` as it was, so a
+lead stays Unknown in game until a scripted test sees it change (MEM §6.3). The owner, to the Lore session: "Besides,
+I can't test every single NPCs and their quests through multiple tests, that would take months or possibly years."
+**Options put:** (a) a lead whose meaning a research dataset's own label gives, checked in the player's own files by
+our devkit, plus a recorder in Developer mode that confirms the rest during ordinary play, hand tests kept for the
+main story's world stages (recommended); (b) the label alone, plus the recorder (the Lore session's); (c) the
+recorder alone; (d) every lead opens.
+
+**Decision.** None of the four as put: no step of verification stands between the research and the game. The content
+rests on the wiki research (O206). The wiki gives no flag ids, so the ids a criterion reads are the catalogue's
+researched ids (ER07), and the game reads each one as it is, whether or not alpha testing has confirmed it; in effect
+(d) for every lead with an id. `verified = true` with its evidence still records a flag confirmed in game (MEM §6.3),
+a record now and no longer a gate. A lead with no id yet (`id = 0`) is never read, and KN6 still reports its units
+inert. A test alias (`ci:` evidence) stays in the eval's realm. A wrong id found in alpha play is corrected in the
+catalogue, a data-only update.
+
+**Owner's words.** "I just said that testing every quests and ourcomes and how they affect eqch other would take
+possibly years for me alone. So I told Lore to use the large database that already has that info on fextralife
+wiki, and that's about it." (question dialog, 2026-12-06; the options' first, a label-and-file check, refused.)
+
+**Follows from.** O206, O173, O48, O111; MEM §6.3, §7.4; ER07; WHY§1071.
