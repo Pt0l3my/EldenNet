@@ -54,7 +54,8 @@ deflection = "Says smoothly that the matter must wait, and asks for news in its 
 openers = ["Ah", "Well"]
 tics = [ { text = "All in good time", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/gideon_ofnir.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/gideon_ofnir.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Ah, Tarnished. Well met.", "Well. What news do you bring me?", "Ah. Come, let us talk a while."]
@@ -63,6 +64,19 @@ beckon = ["Tarnished, a word with you.", "A moment of your time, Tarnished.", "A
 [awareness]                         # MEM §12.2
 home = ["roundtable"]
 news = "eager"                      # O30: code only, never rendered
+
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["tarnished", "guided", "learned", "far"]
+
+[[belongs.tie]]                     # a hidden deed: with its stage
+to     = "lore.peoples.albinaurics.made_folk"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # a hidden deed: with its stage
+to     = "lore.places.liurnia.albinauric_village"
+when   = ["false"]
+inside = true
 
 [[stages]]
 id = "at_the_hold"

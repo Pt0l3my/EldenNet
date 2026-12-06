@@ -54,7 +54,8 @@ deflection = "Turns kindly back to the faith and its teaching."
 openers = ["Ah", "Welcome"]
 tics = [ { text = "Faith will see us through", max_per_conversation = 1 } ]
 
-# What he knows beyond this file goes in knowledge/npcs/corhyn.toml (proposal 0006), written by the Lore session.
+# The lore he holds is derived from [belongs] below (proposal 0009); words of his own alone would go in
+# knowledge/npcs/corhyn.toml (proposal 0006), written by the Lore session.
 
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Welcome, friend. Have you come to learn?", "Ah, a Tarnished. Be welcome.", "Good day to you, Tarnished."]
@@ -63,6 +64,9 @@ beckon = ["Friend, a moment?", "Tarnished, a word, if you would.", "A moment of 
 [awareness]                         # MEM §12.2
 home = ["roundtable"]
 news = "plain"                      # O30: code only, never rendered
+
+[belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
+kinds  = ["faithful", "learned", "teacher", "tarnished", "guided"]
 
 [[stages]]
 id = "at_the_hold"

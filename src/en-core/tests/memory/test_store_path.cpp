@@ -24,6 +24,7 @@
 using namespace en;
 using namespace en::core;
 using namespace en::core::test;
+using nlohmann::json;
 namespace db = proto::db;
 namespace fs = std::filesystem;
 
@@ -119,8 +120,15 @@ struct Session {
     }
   }
   Outputs feed_result(proto::DbResult r) { return feed(CoreInput{std::move(r)}); }
+  std::string region;  // where the two stand, as the core's own key; empty: no place read
   proto::WorldSnapshot snap() const {
-    return with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    proto::WorldSnapshot w = with_keeper(test::world(t, static_cast<std::uint64_t>(play0 + static_cast<proto::Pt>(t))));
+    if (!region.empty()) {
+      proto::Place place;
+      place.region = proto::RegionKey::from(region).value();
+      w.place = place;
+    }
+    return w;
   }
   void world(int snapshots) {
     for (int i = 0; i < snapshots; ++i) {
@@ -236,6 +244,8 @@ TEST_CASE("store path: the world waits for Opened; speech goes out in its step; 
   CHECK(one(*d, "SELECT text FROM events WHERE kind = 'PlayerSaid'") == "Is the lamp yours?");
   CHECK(one(*d, "SELECT text FROM events WHERE kind = 'NpcSaid'") == "Hm. It keeps me as I keep it.");
   CHECK(one(*d, "SELECT json_array_length(payload, '$.pages') FROM events WHERE kind = 'NpcSaid'") == "2");
+  // Nothing of the talk or of the place was a subject key, so the reply stores none.
+  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "");
   // The end carries the core's own word, its counts and the stage. The persona perceived it directly, so its meeting
   // is folded (the audience rows are en-store's own to read: MEM §1.3's grep).
   CHECK(one(*d, "SELECT json_extract(payload, '$.reason') FROM events WHERE kind = 'ConversationEnded'") == "travel");
@@ -248,6 +258,24 @@ TEST_CASE("store path: the world waits for Opened; speech goes out in its step; 
                 "WHERE json_extract(c.value, '$.unit') = 'crossroads' AND json_extract(c.value, '$.certainty') = 'fact'") ==
         "1");
   CHECK(one(*d, "SELECT instr(shown_context, 'Four roads') FROM conversations") == "0");
+}
+
+TEST_CASE("store path: a turn's keys reach its reply's NpcSaid through the core (O202; proposal 0010 §2.3)") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.region = "limgrave";
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.state().gate_open);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  s.world(4);
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  // The knowledge model's keys for the turn's situation: here the region the two stand in. The speaker is no key.
+  CHECK(one(*d, "SELECT json_extract(payload, '$.keys') FROM events WHERE kind = 'NpcSaid'") == "[\"region:limgrave\"]");
 }
 
 TEST_CASE("store path: a knowledge line the talk touches is chosen from the Tarnished's line, and recorded as shown") {
@@ -385,6 +413,61 @@ TEST_CASE("store path: other writes are coalesced and go out within 250 ms; spee
   CHECK(std::holds_alternative<db::ConvOpen>(out[1].op));
   CHECK(std::get<db::ConvOpen>(out[1].op).row.id == 1);
   CHECK(std::holds_alternative<db::Bundle>(out[2].op));  // MEM §4.1: the persona's bundle, for the first turn
+}
+
+TEST_CASE("store path: a reply's NpcSaid carries its turn's keys (O202; MEM §2.3), and none when the turn had none") {
+  StorePath p;
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::Opened{}});
+  out.clear();
+  p.pump(0, out);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  auto pack = load_content(content_with_overrides());
+  REQUIRE(pack.has_value());
+  Predicates predicates;
+  const Directory cast = Directory::build(std::move(*pack), Realm::Eval, predicates);
+  const auto keeper = cast.find("lantern_keeper");
+  REQUIRE(keeper.has_value());
+  const augur::ActorRef partner{augur::ActorRef::Kind::Persona, proto::ChrHandle{}, static_cast<std::uint32_t>(*keeper),
+                                0};
+  const auto said = [&](std::vector<std::string> keys, proto::ReplyId reply) {
+    Commit c;
+    c.kind = Commit::Kind::NpcSaid;
+    c.conv = 1;
+    c.reply = reply;
+    c.persona = "lantern_keeper";
+    c.text = "Hm.";
+    c.keys = std::move(keys);
+    augur::NpcSaid e;
+    e.speaker = partner;
+    e.to = augur::ActorRef::player();
+    e.text = std::make_shared<const std::string>(c.text);
+    e.conv = 1;
+    e.pages = 1;
+    augur::Event ev;
+    ev.kind = std::move(e);
+    ev.event_class = augur::Class::P;
+    ev.subject = partner;
+    ev.object = augur::ActorRef::player();
+    ev.t_play_ms = 611000;
+    out.clear();
+    p.commit(c, &ev, cast, nullptr, 611000);
+    p.pump(300, out);
+    for (const proto::DbRequest& r : out) {
+      if (const auto* a = std::get_if<db::Append>(&r.op)) return json::parse(a->event.payload);
+    }
+    return json();
+  };
+  const json with = said({"q:lamp", "npc:wren"}, 1);
+  REQUIRE(with.is_object());
+  CHECK(with["keys"] == json::array({"q:lamp", "npc:wren"}));
+  const json without = said({}, 2);
+  REQUIRE(without.is_object());
+  CHECK_FALSE(without.contains("keys"));
 }
 
 TEST_CASE("store path: a lock at open is retried three times, then the world goes on with memory off and a toast") {

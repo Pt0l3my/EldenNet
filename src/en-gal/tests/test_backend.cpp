@@ -1073,3 +1073,142 @@ TEST_CASE("backend: the flags group alone reads through a layout that places the
   (void)backend.snapshot(gt, whole);
   CHECK_FALSE(whole.flags.has_value());
 }
+
+TEST_CASE("backend: the summoned are read through the layout only where asked, and a refused read ends the look") {
+  // The world's leads alone, with the twenty-eighth round's: the roster's pointer to the list of the summoned and
+  // the two counts beside it; the list, a character at its start and three places after it; and the two bytes of
+  // the subtitles' state in the menus' object. All at this fake world's own places.
+  WorldOptions wo;
+  wo.far_roster = true;
+  FakeWorld w(wo);
+  w.world();
+  std::string layout = w.layout;
+  const auto change = [&](const std::string& old, const std::string& now) {
+    const std::size_t at = layout.find(old);
+    REQUIRE(at != std::string::npos);
+    REQUIRE(layout.find(old, at + 1) == std::string::npos);
+    layout.replace(at, old.size(), now);
+  };
+  const std::string set_len = "player_set_len = { off = 0x10040, ty = \"u32\", far = true, group = \"session\" }\n";
+  change(set_len, set_len + "summon_list = { off = 0x10048, ty = \"ptr\", far = true, group = \"world\" }\n"
+                            "summon_groups = { off = 0x10050, ty = \"u32\", far = true, group = \"world\" }\n"
+                            "summon_count = { off = 0x10054, ty = \"u32\", far = true, group = \"world\" }\n");
+  const std::string kinds = "open_kinds = { off = 0x18, ty = \"u32\", group = \"ui\" }";
+  change(kinds, kinds + ", subtitle_talk = { off = 0x1C, ty = \"u8\", group = \"ui\" }, "
+                        "subtitle_event = { off = 0x1D, ty = \"u8\", group = \"ui\" }");
+  layout += "\n[class.summons]\ncopy_size = 0x60\nstatus = \"confirmed\"\n[class.summons.fields]\n"
+            "head = { off = 0x0, ty = \"ptr\", group = \"world\" }\n"
+            "slots = { off = 0x20, ty = \"array\", elem = \"summon_slot\", len = 3, stride = 0x10, group = \"world\" }\n"
+            "\n[class.summon_slot]\nstride = 0x10\nstatus = \"confirmed\"\n[class.summon_slot.fields]\n"
+            "chr = { off = 0x0, ty = \"ptr\", group = \"world\" }\n";
+  auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  DiscoveryOptions options;
+  options.frame = FrameProvider::OwnThread;
+  options.partial = true;
+  const auto d = discover(*w.sys, *gated, w.patterns, layout, options);
+  if (!d.has_value()) {
+    for (const auto& e : d.error()) MESSAGE(e.where << ": " << e.problem);
+  }
+  REQUIRE(d.has_value());
+  ErBackend backend(*w.sys, *d);
+  const auto gt = en::proto::GameThread::issue();
+  (void)backend.first_tick(gt, false);
+  using WA = ErBackend::WorldAlone;
+  REQUIRE(w.npcs.size() >= 3);
+  const std::uint64_t roster = w.instance("characters"), menus = w.instance("menus");
+  const std::uint64_t list = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(roster + 0x10048, list);
+  w.mem.put<std::uint32_t>(roster + 0x10050, 1);
+  w.mem.put<std::uint32_t>(roster + 0x10054, 1);
+  w.mem.put<std::uint64_t>(list + 0x0, w.npcs[0]);
+  // Not asked: nothing of it is read, though the layout binds it: as many copies as a backend on a layout without
+  // these leads takes. The subtitles' bytes are the menus' own copy.
+  w.mem.put<std::uint8_t>(menus + 0x1C, 3);
+  w.mem.put<std::uint8_t>(menus + 0x1D, 1);
+  const std::uint64_t reads_before = backend.reader().total_copies();
+  const WA plain = backend.world_alone(gt);
+  const std::uint64_t plain_reads = backend.reader().total_copies() - reads_before;
+  {
+    const auto bare = discover(*w.sys, *gated, w.patterns, w.layout, options);
+    REQUIRE(bare.has_value());
+    ErBackend without(*w.sys, *bare);
+    (void)without.first_tick(gt, false);
+    const std::uint64_t before = without.reader().total_copies();
+    (void)without.world_alone(gt);
+    CHECK(without.reader().total_copies() - before == plain_reads);
+  }
+  CHECK_FALSE(plain.summons.has_value());
+  REQUIRE(plain.subtitle_talk.has_value());
+  CHECK(*plain.subtitle_talk == 3);
+  REQUIRE(plain.subtitle_event.has_value());
+  CHECK(*plain.subtitle_event == 1);
+  // Asked: the list with the one at its start, and the two counts.
+  backend.set_summons(true);
+  const std::uint64_t asked_before = backend.reader().total_copies();
+  const WA none = backend.world_alone(gt);
+  CHECK(backend.reader().total_copies() - asked_before > plain_reads);
+  REQUIRE(none.summons.has_value());
+  CHECK(none.summons->list);
+  CHECK_FALSE(none.summons->failed);
+  REQUIRE(none.summons->groups.has_value());
+  CHECK(*none.summons->groups == 1);
+  REQUIRE(none.summons->count.has_value());
+  CHECK(*none.summons->count == 1);
+  CHECK(none.summons->slots_set == 0);
+  REQUIRE(none.summons->n == 1);
+  CHECK(none.summons->ones[0].head);
+  CHECK(none.summons->ones[0].handle == w.mem.get<std::uint64_t>(w.npcs[0] + 0x8));
+  CHECK(none.summons->ones[0].has_type);
+  CHECK(none.summons->ones[0].pos.has_value());
+  // Two summoned in the places after it.
+  w.mem.put<std::uint64_t>(list + 0x20, w.npcs[1]);
+  w.mem.put<std::uint64_t>(list + 0x40, w.npcs[2]);
+  w.mem.put<std::uint32_t>(roster + 0x10050, 2);
+  w.mem.put<std::uint32_t>(roster + 0x10054, 3);
+  const WA two = backend.world_alone(gt);
+  REQUIRE(two.summons.has_value());
+  CHECK(*two.summons->groups == 2);
+  CHECK(*two.summons->count == 3);
+  CHECK(two.summons->slots_set == 2);
+  CHECK(two.summons->not_chr == 0);
+  REQUIRE(two.summons->n == 3);
+  CHECK(two.summons->ones[0].head);
+  CHECK_FALSE(two.summons->ones[1].head);
+  CHECK(two.summons->ones[1].handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
+  CHECK(two.summons->ones[2].handle == w.mem.get<std::uint64_t>(w.npcs[2] + 0x8));
+  CHECK(two.summons->ones[2].pos.has_value());
+  // Something listed that is no character is counted, and the look goes on.
+  const std::uint64_t other = w.mem.alloc(0x100);
+  w.mem.put<std::uint64_t>(other, 0x1234);
+  w.mem.put<std::uint64_t>(list + 0x20, other);
+  const WA odd = backend.world_alone(gt);
+  REQUIRE(odd.summons.has_value());
+  CHECK(odd.summons->not_chr == 1);
+  CHECK_FALSE(odd.summons->failed);
+  CHECK(odd.summons->n == 2);
+  // An address that cannot be read: the look ends there, and says so.
+  w.mem.put<std::uint64_t>(list + 0x20, 0x0000'7000'0000'1000ull);
+  const WA refused = backend.world_alone(gt);
+  REQUIRE(refused.summons.has_value());
+  CHECK(refused.summons->failed);
+  CHECK(refused.summons->n == 1);  // the one at the start; the place after the refused one was not read
+  CHECK(refused.summons->slots_set == 2);
+  // No list: the counts alone. A pointer that is no address of an object: no walk.
+  w.mem.put<std::uint64_t>(roster + 0x10048, 0);
+  const WA gone = backend.world_alone(gt);
+  REQUIRE(gone.summons.has_value());
+  CHECK_FALSE(gone.summons->list);
+  CHECK_FALSE(gone.summons->failed);
+  CHECK(gone.summons->n == 0);
+  CHECK(*gone.summons->count == 3);
+  w.mem.put<std::uint64_t>(roster + 0x10048, list + 4);
+  const WA bent = backend.world_alone(gt);
+  REQUIRE(bent.summons.has_value());
+  CHECK_FALSE(bent.summons->list);
+  CHECK(bent.summons->n == 0);
+  // The rest of the world's leads reads as it does without.
+  CHECK(bent.lacks == plain.lacks);
+  CHECK(bent.state == plain.state);
+  CHECK(bent.pos.has_value());
+}

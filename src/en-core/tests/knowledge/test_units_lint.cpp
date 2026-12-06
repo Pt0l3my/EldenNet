@@ -257,6 +257,16 @@ TEST_CASE("KN7: at most four always units open at a state, and the open self uni
 
 TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal; no banned word") {
   const std::string ford = "where the gully's bank fell in";
+  SUBCASE("a library text's `inside` speaks to the one inside, and is linted as a text is (proposal 0009)") {
+    const std::string base = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+    const std::vector<std::string> told = lint_with({{kBridge, base, base + "inside  = \"You keep its gate, and the toll is yours.\"\n"}});
+    CHECK_FALSE_MESSAGE(finds(told, {"KN8"}), joined(told));
+    const std::vector<std::string> flat = lint_with({{kBridge, base, base + "inside  = \"The keeper holds its gate.\"\n"}});
+    CHECK_MESSAGE(finds(flat, {"KN8 error", "entry[0].inside: speaks to the one inside, in the second person"}), joined(flat));
+    const std::vector<std::string> named = lint_with({{kBridge, base, base + "inside  = \"You keep the Harrow gate.\"\n"}});
+    CHECK_MESSAGE(finds(named, {"KN8 error", "entry[0].inside: a capitalised word is in neither its lexicon nor the public one"}),
+                  joined(named));
+  }
   SUBCASE("a capitalised word needs its lexicon, or the public one") {
     const std::vector<std::string> found = lint_with({{kBridge, ford, "where the Harrow bank fell in"}});
     CHECK_MESSAGE(finds(found, {"KN8 error", "entry[1].text: a capitalised word is in neither its lexicon nor the public one"}),
@@ -351,9 +361,19 @@ TEST_CASE("M1: the shipped content lints clean, and its unlock golden is the com
   CHECK(golden == unlock_golden(*k, states));  // the files together are the one golden, section for section
   // The pilot's two lines open where the news has reached him, and nowhere else: at `fresh` he has only what block 7
   // always gives him.
+  // `fresh` is the state at which he holds the fewest, so it stands in full and the others against it.
+  const auto section = [&](const std::string& head) {
+    const auto from = golden.find("== " + head + "\n");
+    REQUIRE_MESSAGE(from != std::string::npos, head);
+    const auto to = golden.find("\n== ", from + 1);
+    return golden.substr(from, to == std::string::npos ? std::string::npos : to - from);
+  };
   CHECK(golden.find("== kale @ fresh\nknown always fact s0 text trade\n") != std::string::npos);
-  CHECK(golden.find("== kale @ after_godrick\nnews - rumour s1 text castle\n") != std::string::npos);
-  CHECK(golden.find("== kale @ after_radahn\nnews - fact s1 text star\n") != std::string::npos);
+  CHECK(section("kale @ fresh").find("news ") == std::string::npos);
+  CHECK(section("kale @ after_godrick").find("= as @ fresh\n") != std::string::npos);
+  CHECK(section("kale @ after_godrick").find("\n+ news - rumour s1 text castle\n") != std::string::npos);
+  CHECK(section("kale @ after_godrick").find("text star\n") == std::string::npos);
+  CHECK(section("kale @ after_radahn").find("\n+ news - fact s1 text star\n") != std::string::npos);
 }
 
 TEST_CASE("The unlock golden: the committed file is what the engine gives, and a changed criterion shows as a diff") {

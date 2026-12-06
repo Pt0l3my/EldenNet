@@ -6,27 +6,31 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.jars.living_jars"
-audience = ["kind:warrior~rumour"]
+audience = ["race:living_jar", "kind:warrior~rumour", "kind:folk~rumour"]
+subjects = ["npc:alexander"]
 when    = ["true"]
 spoiler = 0
 topics  = ["living jar", "jar", "clay"]
 src     = ["lore-note:peoples.jars.living_jars"]
 content = "base"
 drafted = "assisted"
-review  = "B3-first-meetings"
+review  = "I1-the-first-inside-texts"
 text    = "Living jars are great clay vessels that walk and fight, and some of them talk."
+inside  = "You are a living jar: a great vessel of clay that walks and fights."
 
   [[entry.part]]
   id      = "warriors"
   topics  = ["warrior jar", "champion", "great warriors"]
   text    = "Living jars seek out battle, and honour great warriors."
+  inside  = "Your kind seeks out battle, and honours great warriors."
 
   [[entry.part]]
   id      = "filled"
   when    = ["runes >= 1"]
   spoiler = 1
-  topics  = ["filled", "remains", "innards"]
+  topics  = ["filled", "remains", "innards", "inside a jar", "inside the jar", "what a jar holds"]
   text    = "A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each."
+  inside  = "You carry the remains of fallen warriors within you, and are the stronger for each."
 
   [[entry.part]]
   id      = "poachers"
@@ -34,3 +38,4 @@ text    = "Living jars are great clay vessels that walk and fight, and some of t
   spoiler = 1
   topics  = ["poacher", "smash", "jar hunter"]
   text    = "Poachers break living jars for what is inside them."
+  inside  = "Poachers break your kind open for what you carry within."

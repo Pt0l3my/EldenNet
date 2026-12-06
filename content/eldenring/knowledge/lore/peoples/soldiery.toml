@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.soldiery.hosts"
-audience = ["kind:warrior", "kind:soldier", "kind:noble", "kind:robber"]
+audience = ["kind:folk", "kind:warrior", "kind:soldier", "kind:noble", "kind:robber"]
 when    = ["true"]
 spoiler = 0
 topics  = ["soldiers", "colours", "host"]

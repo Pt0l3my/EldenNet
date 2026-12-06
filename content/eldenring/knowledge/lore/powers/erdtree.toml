@@ -6,7 +6,8 @@ schema = 1
 
 [[entry]]
 id      = "lore.powers.erdtree.tree"
-audience = ["kind:faithful", "kind:noble", "kind:learned", "heard"]
+audience = ["all"]
+subjects = ["w:erdtree_burned"]
 when    = ["true"]
 spoiler = 0
 topics  = ["erdtree", "golden tree", "great tree"]

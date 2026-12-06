@@ -6,27 +6,32 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.merchants.road_traders"
-audience = ["kind:traveller~rumour", "kind:settled~rumour"]
+audience = ["faction:merchants", "kind:trader", "kind:folk~rumour"]
+subjects = ["npc:kale"]
 when    = ["true"]
 spoiler = 0
 topics  = ["merchant", "merchants", "trader", "traders", "nomad", "nomads"]
 src     = ["lore-note:peoples.merchants.road_traders"]
 content = "base"
 drafted = "assisted"
-review  = "B2-grassland"
+review  = "I1-the-first-inside-texts"
 text    = "Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes."
+inside  = "You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes."
 
   [[entry.part]]
   id      = "people"
   topics  = ["dress", "music", "kin"]
   text    = "The road traders are one people, alike in dress and in their music, and they say little of themselves."
+  inside  = "Your people are one people, alike in dress and in music, and say little of themselves to others."
 
   [[entry.part]]
   id      = "routes"
   topics  = ["routes", "regions"]
   text    = "The road traders are found wherever a road reaches, and seem to know each other's routes."
+  inside  = "Your people trade wherever a road reaches."
 
   [[entry.part]]
   id      = "welcome"
   topics  = ["welcome", "distrust", "settled"]
   text    = "Settled folk do not welcome the road traders, and the traders do not ask to be welcomed."
+  inside  = "Settled folk do not welcome your people, and your people do not ask to be welcomed."

@@ -7,7 +7,8 @@ schema = 1
 
 [[entry]]
 id      = "lore.places.liurnia.lake_country"
-audience = ["heard"]
+audience = ["home:liurnia", "kind:sorcery", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+subjects = ["region:raya_lucaria"]
 when    = ["true"]
 spoiler = 0
 topics  = ["liurnia", "lake country", "beyond the castle"]
@@ -26,6 +27,7 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
 
   [[entry.part]]
   id      = "road"
+  audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["road north", "into liurnia", "through the castle"]
   text    = "The only road into Liurnia runs through Stormveil Castle."
 
@@ -33,6 +35,7 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   # someone it has met before (a memory criterion, proposal 0008), as Kalé's does.
   [[entry.part]]
   id      = "cliff_path"
+  audience = ["home:liurnia", "home:stormveil", "kind:folk~rumour", "kind:guided~rumour", "kind:learned~rumour"]
   topics  = ["cliff path", "pass the castle", "around the castle", "another way"]
   text    = "A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by."
 
@@ -54,6 +57,7 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
 
 [[entry]]
 id      = "lore.places.liurnia.lift"
+audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]
 when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["grand lift", "great lift", "dectus", "medallion"]
@@ -158,6 +162,7 @@ text    = "The Village of the Albinaurics lies under the cliffs at the south-wes
 
 [[entry]]
 id      = "lore.places.liurnia.jarburg"
+audience = ["home:liurnia~rumour"]    # a hidden village: hearsay even to its own country (sheet P7)
 when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
 topics  = ["jarburg", "village of jars", "jar village"]
@@ -191,5 +196,6 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 
   [[entry.part]]
   id      = "key_where"
+  audience = ["home:liurnia~rumour", "home:raya_lucaria~rumour"]    # "is said to lie": hearsay to those who live there
   topics  = ["where a key lies", "islet", "sleeping dragon"]
   text    = "A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps."

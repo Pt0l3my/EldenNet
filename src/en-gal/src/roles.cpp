@@ -37,7 +37,8 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "character_parts", "vitals", "motion",     "reaction",    "grip",        "save_data",  "settings",
     "player_data", "item_id",    "game_state", "field_area",  "session",     "hud",        "boss_bar",
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
-    "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row"};
+    "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
+    "summons",     "summon_slot"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -146,6 +147,19 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::ParamTable, "row_size", Kind::Int, kParams, true},
     {Cls::ParamRow, "id", Kind::Int, kParams, false},
     {Cls::ParamRow, "data", Kind::Ptr, kParams, false},
+    // The state of the subtitle of a talk's line and of an event's line (the twenty-seventh round; Engine's names,
+    // WHY§1005): a byte each, leads. What a value says is the layout's to note, a build at a time.
+    {Cls::Menus, "subtitle_talk", Kind::Int, kUi, true},
+    {Cls::Menus, "subtitle_event", Kind::Int, kUi, true},
+    // The player's summoned spirits (the twenty-seventh round's leads, read through the layout from the
+    // twenty-eighth): the manager's pointer to their list and the two counts beside it; in the list's object the
+    // character at its start and the slots after it; in a slot the character.
+    {Cls::Characters, "summon_list", Kind::Ptr, kWorld, true},
+    {Cls::Characters, "summon_groups", Kind::Int, kWorld, true},
+    {Cls::Characters, "summon_count", Kind::Int, kWorld, true},
+    {Cls::Summons, "head", Kind::Ptr, kWorld, true},
+    {Cls::Summons, "slots", Kind::Array, kWorld, true},
+    {Cls::SummonSlot, "chr", Kind::Ptr, kWorld, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

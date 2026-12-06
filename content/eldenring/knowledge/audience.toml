@@ -1,9 +1,10 @@
 # Proposal 0009 §2.2: the kinds a profile and an audience may name, and which regions lie beside which (either
 # way round). Our own words; a kind is added here with the first entry or profile that uses it.
 schema = 1
-kinds  = ["warrior", "soldier", "hunter", "wild", "traveller", "far", "trader",
-          "crafter", "noble", "settled", "faithful", "learned", "sorcery", "tarnished",
-          "guided", "teacher", "death_wise", "spirit_wise", "robber", "lowly", "guide"]
+kinds  = ["folk", "warrior", "soldier", "hunter", "wild", "traveller", "far",
+          "trader", "crafter", "noble", "settled", "faithful", "learned", "sorcery",
+          "tarnished", "guided", "teacher", "death_wise", "spirit_wise", "robber", "lowly",
+          "guide"]
 
 [[near]]
 region = "limgrave"

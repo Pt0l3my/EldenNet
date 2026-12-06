@@ -8,6 +8,7 @@
 #include "en/augur/audience.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/situation.hpp"  // actor_key
 #include "en/proto/blake3.hpp"
 
 namespace en::core {
@@ -77,20 +78,6 @@ std::vector<std::uint8_t> utf16le(std::string_view s) {
     i += n;
   }
   return out;
-}
-
-std::string actor_key(const augur::ActorRef& a, const Directory& cast) {
-  switch (a.kind) {
-    case augur::ActorRef::Kind::Player:
-      return "player";
-    case augur::ActorRef::Kind::Persona:
-      return a.id < cast.size() ? "persona:" + cast.persona(a.id).id : "mute";
-    case augur::ActorRef::Kind::Card:
-      return "card:" + std::to_string(a.id) + "/" + std::to_string(a.variant);
-    case augur::ActorRef::Kind::Mute:
-      return "mute";
-  }
-  return "mute";
 }
 
 std::string stage_id(const Directory& cast, std::uint32_t persona, std::size_t stage) {
@@ -763,6 +750,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
       // it whole: MEM §9.6's T1, which the core-level oracle found at 0).
       if (p["pages"].is_array() && !p["pages"].empty()) p["pages"][0]["end"] = sql_length(c.text);
       if (!c.cue.empty()) p["cue"] = c.cue;
+      if (!c.keys.empty()) p["keys"] = c.keys;  // the turn's subject keys (O202; MEM §2.3)
       if (!c.scope.empty()) p["scope"] = c.scope;  // an own line's spoken key (spoke_pt)
       op.event.payload = p.dump();
     }

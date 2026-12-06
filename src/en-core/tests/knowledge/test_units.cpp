@@ -228,7 +228,11 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b4 = in(".weeping_peninsula.") || in(".soldiery.") || in(".commoners.") || in(".nobles.") ||
                     in(".misbegotten.") || in(".shattering.");
     const bool b5 = in(".beasts.") || in(".liurnia.") || in(".caelid.");
-    const char* sheet = b17  ? "B17-the-rot-country-from-within"
+    // The peoples whose entries carry `inside` texts: read whole again on sheet I1 (the trolls with its addition).
+    const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
+                    e.id == "lore.peoples.giants.trolls";
+    const char* sheet = i1    ? "I1-the-first-inside-texts"
+                        : b17 ? "B17-the-rot-country-from-within"
                         : b16 ? "B16-the-lake-country-from-within"
                         : b15 ? "B15-teachers-and-tokens"
                         : b14 ? "B14-arts-and-signs"
@@ -303,22 +307,25 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
-  // Twenty-five files, by path: P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four
-  // (Alexander, Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2).
+  // Thirty-three files, by path: P9's eight (the lake's six and the rot country's two), P5's nine (Melina to Corhyn),
+  // P3's nine (the castle and the headland), P2's four (Alexander, Blaidd, Patches, Varré), Boc's (P1), the pilot's and
+  // the Lantern-Keeper's (M2).
   std::vector<std::string> names;
   for (const NpcKnowledge& n : k->knowledge_files().npcs) names.push_back(n.npc);
-  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "corhyn", "d", "edgar", "enia", "fia",
-                                          "gideon_ofnir", "gostoc", "hewg", "irina", "kale", "kenneth_haight",
-                                          "lantern_keeper", "melina", "nepheli_loux", "patches", "ranni", "roderika",
-                                          "rogier", "sellen", "varre", "yura"});
+  CHECK(names == std::vector<std::string>{"alexander", "bernahl", "blaidd", "boc", "boggart", "corhyn", "d", "edgar",
+                                          "enia", "fia", "gideon_ofnir", "gostoc", "gowry", "hewg", "hyetta", "iji",
+                                          "irina", "kale", "kenneth_haight", "lantern_keeper", "melina", "millicent",
+                                          "miriel", "nepheli_loux", "patches", "ranni", "roderika", "rogier", "rya",
+                                          "sellen", "thops", "varre", "yura"});
   const auto file = [&](std::string_view npc) -> const NpcKnowledge& {
     const auto& all = k->knowledge_files().npcs;
     const auto it = std::find_if(all.begin(), all.end(), [&](const NpcKnowledge& n) { return n.npc == npc; });
     REQUIRE_MESSAGE(it != all.end(), npc);
     return *it;
   };
-  // P2's four, P3's nine and P5's nine: links alone but for Alexander's one line of his people from inside, at spoiler 1 behind
-  // the first Great Rune; no always-line, no news of their own, and each reviewed on its sheet.
+  // P2's four, P3's nine and P5's nine: lore derived from the persona's `[belongs]` alone (proposal 0009; none has a
+  // file of its own left, Alexander's one line of his people from inside being the library's `inside` since sheet
+  // I1); no always-line, no news of their own, and each reviewed on its sheet.
   const auto links_alone = [&](std::string_view npc, std::string_view sheet) {
     const NpcKnowledge& n = file(npc);
     CHECK_MESSAGE(n.review == sheet, n.npc);
@@ -326,7 +333,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     for (const Segment& s : n.segments) {
       CHECK_MESSAGE(s.block == UnitBlock::Known, n.npc);
       CHECK_MESSAGE(s.mode == UnitMode::Topic, n.npc);
-      CHECK_MESSAGE((s.parts.empty() || (n.npc == "alexander" && s.id == "within" && s.spoiler == 1)), n.npc);
+      CHECK_MESSAGE(s.derived, n.npc);
     }
   };
   for (const char* npc : {"alexander", "blaidd", "patches", "varre"}) links_alone(npc, "P2-four-on-the-grassland");
@@ -337,14 +344,18 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   for (const char* npc : {"melina", "ranni", "d", "sellen", "fia", "hewg", "enia", "gideon_ofnir", "corhyn"}) {
     links_alone(npc, "P5-the-second-nine");
   }
-  // Boc's first file (P1): his craft always, his kin in his own words, and links only; no news of his own yet.
+  // Boc's first file (P1): his craft always; the rest is derived from his persona's `[belongs]` (proposal 0009), his
+  // kin among it from inside (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
   CHECK(boc.review == "P1-boc");
-  REQUIRE(boc.segments.size() == 4);
+  REQUIRE(boc.segments.size() > 1);
   CHECK(boc.segments[0].id == "craft");
-  CHECK(boc.segments[1].id == "kin");
-  for (const Segment& s : boc.segments) CHECK(s.block != UnitBlock::News);
+  for (std::size_t i = 0; i < boc.segments.size(); ++i) {
+    CHECK(boc.segments[i].block != UnitBlock::News);
+    CHECK(boc.segments[i].derived == (i >= 1));
+  }
+  CHECK(std::any_of(boc.segments.begin(), boc.segments.end(), [](const Segment& s) { return s.inside; }));
   const NpcKnowledge& kale = file("kale");
   CHECK(kale.npc == "kale");
   REQUIRE(kale.segments.size() >= 2);

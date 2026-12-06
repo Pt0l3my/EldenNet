@@ -6,7 +6,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.beasts.the_dead.risen"
-audience = ["kind:death_wise", "kind:spirit_wise"]
+audience = ["kind:death_wise", "kind:spirit_wise", "kind:warrior", "kind:traveller", "kind:trader", "kind:faithful~rumour", "kind:folk~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["skeleton", "walking dead", "undead"]
@@ -25,6 +25,7 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
   # Names them as the faith does, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "live_in_death"
+  audience = ["kind:death_wise", "kind:learned~rumour"]
   when    = ["runes >= 1"]
   spoiler = 1
   topics  = ["live in death", "deathless", "risen dead"]

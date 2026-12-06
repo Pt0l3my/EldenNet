@@ -976,10 +976,10 @@ std::uint32_t TalkSeek::text_run(std::span<const std::byte> bytes, std::size_t a
 }
 
 struct TalkSeek::Impl {
-  enum class Phase : std::uint8_t { Idle, Own, Objects, Deep };
+  enum class Phase : std::uint8_t { Idle, Own, Objects, Deep, Long };
 
   Options o;
-  std::vector<std::byte> head, own, object, deep;
+  std::vector<std::byte> head, own, object, deep, longer;
   std::atomic<std::uint32_t> marks{0};
   std::uint64_t due_us = 0, rest_until_us = 0;
   // The near characters' ids, as the reader handed them last.
@@ -995,6 +995,14 @@ struct TalkSeek::Impl {
     std::uint32_t via = 0, inner = 0;
   };
   std::vector<Ref> objects, deeps;  // kMaxObjects, kMaxDeep reserved
+  // The runs of this search that their copy's end cut: where each began, and the place it is noted under.
+  struct Cut {
+    std::uint64_t at = 0;
+    std::uint32_t depth = 0, via = 0, inner = 0, offset = 0;
+  };
+  std::vector<Cut> cuts;  // kMaxLong reserved
+  std::size_t cut_now = 0;
+  bool marked_search = false;  // this search began without the bit, in a span the round names
   std::size_t object_now = 0, deep_now = 0;
   std::uint32_t objects_read = 0, deeps_read = 0;  // of them, those something was read of
   std::uint32_t pass = 0;  // the search's number, from 1
@@ -1013,12 +1021,14 @@ struct TalkSeek::Impl {
     own.resize(kOwnSpan);
     object.resize(kObjectSpan);
     deep.resize(kDeepSpan);
+    longer.resize(kLongSpan);
+    cuts.reserve(kMaxLong);
     objects.reserve(kMaxObjects);
     deeps.reserve(kMaxDeep);
     places.reserve(kMaxTexts);
     for (auto* by : {&told.looks_by, &told.line_by, &told.number_by, &told.near_known_by, &told.as_handle_by,
                      &told.as_handle_half_by, &told.as_entity_by, &told.as_param_by, &told.searches_by,
-                     &told.searches_held_by}) {
+                     &told.searches_held_by, &told.searches_marked_by}) {
       by->assign(kSpans, 0);
     }
     told.numbers.reserve(kMaxNumbers);
@@ -1084,8 +1094,10 @@ struct TalkSeek::Impl {
     return line ? 2 : 1;
   }
 
-  // Text in what was just read, by its shape: each run's place and length noted, and nothing of it kept.
-  void texts_in(std::span<const std::byte> bytes, std::uint32_t depth, std::uint32_t via, std::uint32_t inner) {
+  // Text in what was just read (from `base` on), by its shape: each run's place and length noted, and nothing of
+  // it kept. A run the copy's end cut is put down for one longer read at its place.
+  void texts_in(std::span<const std::byte> bytes, std::uint64_t base, std::uint32_t depth, std::uint32_t via,
+                std::uint32_t inner) {
     std::size_t runs = 0;
     for (std::size_t at = 0; at + 8 <= bytes.size() && runs < kRunsAnObject;) {
       bool to_end = false;
@@ -1095,8 +1107,45 @@ struct TalkSeek::Impl {
         continue;
       }
       note(depth, via, inner, static_cast<std::uint32_t>(at), units, to_end);
+      if (to_end && o.long_reads) {
+        if (cuts.size() < kMaxLong) {
+          cuts.push_back(Cut{base + at, depth, via, inner, static_cast<std::uint32_t>(at)});
+        } else {
+          const std::lock_guard lock(mutex);
+          ++told.long_more;
+        }
+      }
       ++runs;
       at += std::size_t{units} * 2 + 2;
+    }
+  }
+
+  // The longer read at a cut run's place, judged: the run's length where it ends within the read (0: the read's
+  // end cut it as well). The place is the one the cut run was noted under; no sighting is counted again.
+  void note_long(const Cut& c, std::uint32_t units) {
+    const std::uint32_t span = span_now();
+    const std::lock_guard lock(mutex);
+    ++told.long_reads;
+    told.long_cut += units == 0 ? 1 : 0;
+    for (Place& p : places) {
+      TextTold& t = p.told;
+      if (t.depth != c.depth || t.via != c.via || t.inner != c.inner || t.offset != c.offset) continue;
+      ++t.long_reads;
+      t.long_cut += units == 0 ? 1 : 0;
+      if (units == 0 || units == passed_over) return;
+      length_of(p, units, span);
+      return;
+    }
+  }
+
+  void length_of(Place& place, std::uint32_t units, std::uint32_t span) {
+    TextTold& t = place.told;
+    t.length_by[span] = units;
+    if (place.last_pass != 0 && place.last_length != units) ++t.length_changes;
+    place.last_length = units;
+    place.last_pass = pass;
+    if (std::find(t.lengths.begin(), t.lengths.end(), units) == t.lengths.end() && t.lengths.size() < kMaxLengths) {
+      t.lengths.push_back(units);
     }
   }
 
@@ -1134,13 +1183,7 @@ struct TalkSeek::Impl {
       ++t.to_end;
       return;
     }
-    t.length_by[span] = units;
-    if (place->last_pass != 0 && place->last_length != units) ++t.length_changes;
-    place->last_length = units;
-    place->last_pass = pass;
-    if (std::find(t.lengths.begin(), t.lengths.end(), units) == t.lengths.end() && t.lengths.size() < kMaxLengths) {
-      t.lengths.push_back(units);
-    }
+    length_of(*place, units, span);
   }
 
   // The addresses in what was just read that lead on: outside the image, not the menus' object, each once.
@@ -1175,6 +1218,9 @@ struct TalkSeek::Impl {
     }
     phase = Phase::Idle;
   }
+
+  // Whether the search runs in the span now whatever the bit says (the round's word).
+  [[nodiscard]] bool span_searched() const { return ((o.search_spans >> span_now()) & 1u) != 0; }
 };
 
 TalkSeek::TalkSeek(Options options) : impl_(std::make_unique<Impl>(options)) {}
@@ -1208,22 +1254,33 @@ void TalkSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
   if (count) m.due_us = now_us + kEveryUs;
   const int line = m.look(gt, reader, count, now_us, spent);
   if (spent) return;
+  // The search runs while the bit stands, or, by the round's word, through a span it names (a search goes on
+  // while what began it lasts: one begun by the bit ends with the bit).
+  const bool by_span = m.span_searched();
+  const bool wanted = line == 2 || by_span;
   if (m.passed_over == 0) {
     // Fail closed: no search before the reader has counted the name's units, and none goes on without the count.
     // The look at a standing line that is held back so is counted.
     if (m.phase != Phase::Idle) m.end_search(true);
-    if (line == 2 && count) m.held();
+    if (wanted && count) m.held();
     return;
   }
   if (m.phase == Phase::Idle) {
-    if (line != 2 || now_us < m.rest_until_us) return;
+    if (!wanted || now_us < m.rest_until_us) return;
     m.objects.clear();
     m.deeps.clear();
-    m.object_now = m.deep_now = 0;
+    m.cuts.clear();
+    m.object_now = m.deep_now = m.cut_now = 0;
     m.objects_read = m.deeps_read = 0;
     ++m.pass;
+    m.marked_search = line != 2;
+    if (m.marked_search) {
+      const std::uint32_t span = m.span_now();
+      const std::lock_guard lock(m.mutex);
+      ++m.told.searches_marked_by[span];
+    }
     m.phase = Phase::Own;
-  } else if (line != 2) {
+  } else if (m.marked_search ? !by_span : line != 2) {
     m.rest_until_us = now_us + kSearchRestUs;
     m.end_search(true);
     return;
@@ -1241,7 +1298,7 @@ void TalkSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
           return;
         }
         const std::span<const std::byte> bytes(m.own.data(), got);
-        m.texts_in(bytes, 0, 0, 0);
+        m.texts_in(bytes, m.menus_at, 0, 0, 0);
         m.refs_in(bytes, m.objects, kMaxObjects, 0, true);
         m.phase = Phase::Objects;
         break;
@@ -1258,15 +1315,14 @@ void TalkSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
         if (got == 0) break;
         ++m.objects_read;
         const std::span<const std::byte> bytes(m.object.data(), got);
-        m.texts_in(bytes, 1, r.via, 0);
+        m.texts_in(bytes, r.at, 1, r.via, 0);
         m.refs_in(bytes, m.deeps, kMaxDeep, r.via, false);
         break;
       }
       case Phase::Deep: {
         if (m.deep_now >= m.deeps.size()) {
-          m.rest_until_us = now_us + kSearchRestUs;
-          m.end_search(false);
-          return;
+          m.phase = Phase::Long;
+          break;
         }
         const Impl::Ref r = m.deeps[m.deep_now];
         const std::uint32_t got = copy(gt, reader, r.at, m.deep, kDeepSpan, 0x20, spent);
@@ -1274,7 +1330,27 @@ void TalkSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uin
         ++m.deep_now;
         if (got == 0) break;
         ++m.deeps_read;
-        m.texts_in(std::span<const std::byte>(m.deep.data(), got), 2, r.via, r.inner);
+        m.texts_in(std::span<const std::byte>(m.deep.data(), got), r.at, 2, r.via, r.inner);
+        break;
+      }
+      case Phase::Long: {
+        if (m.cut_now >= m.cuts.size()) {
+          m.rest_until_us = now_us + kSearchRestUs;
+          m.end_search(false);
+          return;
+        }
+        const Impl::Cut c = m.cuts[m.cut_now];
+        const std::uint64_t from = c.at & ~std::uint64_t{7};  // a copy begins at a multiple of eight
+        const std::uint32_t got = copy(gt, reader, from, m.longer, kLongSpan, 0x20, spent);
+        if (spent) return;
+        ++m.cut_now;
+        if (got == 0) break;
+        bool to_end = false;
+        const std::uint32_t units = TalkSeek::text_run(std::span<const std::byte>(m.longer.data(), got),
+                                                       static_cast<std::size_t>(c.at - from), to_end);
+        // A run that no longer reads as text there (the line changed between the two reads) is not judged.
+        if (units != 0) m.note_long(c, to_end ? 0 : units);
+        std::fill(m.longer.begin(), m.longer.begin() + got, std::byte{0});
         break;
       }
     }

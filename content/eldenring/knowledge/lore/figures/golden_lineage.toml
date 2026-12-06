@@ -8,7 +8,7 @@ schema = 1
 
 [[entry]]
 id      = "lore.figures.golden_lineage.marika"
-audience = ["kind:learned", "kind:faithful"]
+audience = ["all"]
 when    = ["true"]
 spoiler = 0
 topics  = ["marika", "the queen", "queen marika"]
@@ -34,7 +34,8 @@ text    = "Marika is the name of the queen who bore the Elden Ring."
 # when it has that news. The name alone at first; what he holds and how he came there are not here.
 [[entry]]
 id      = "lore.figures.golden_lineage.godrick"
-audience = ["kind:soldier", "kind:noble", "kind:learned", "kind:guided", "heard"]
+audience = ["kind:soldier", "kind:noble", "kind:learned", "home:stormveil", "home:stormhill", "kind:guided~rumour", "kind:folk~rumour"]
+subjects = ["boss:godrick", "w:castle_fallen", "region:stormveil", "region:stormhill"]
 when    = ["true"]
 spoiler = 0
 topics  = ["godrick", "lord of stormveil", "lord of the castle"]

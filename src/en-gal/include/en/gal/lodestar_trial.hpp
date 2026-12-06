@@ -1004,12 +1004,17 @@ class ListsSeek {
 // read again at each step of it, and it stops where the bit is gone. Text is known by its shape (text_run below)
 // and dropped where it is found: its place and its length are kept, and the length is told only of a place that
 // had more than one. Everything is allocated when it is made.
+// The twenty-eighth round's two additions. The search also runs, whatever the bit says, in the spans the round
+// names (a talk held with the subtitles off, between the tester's two marks). And where a copy's end cut a run of
+// text, the run's place is read once more when the search has gone through its objects, kLongSpan bytes at most
+// (kMaxLong such reads a search): a run that ends within them gives its length as any other does; one that the
+// longer read's end cuts as well gives none. The longer read is wiped as soon as it is judged.
 class TalkSeek {
  public:
   static constexpr std::size_t kMaxNear = 48, kMaxNumbers = 8, kMaxTexts = 192, kToldTexts = 96, kMaxObjects = 256,
-                               kMaxDeep = 1024, kMaxLengths = 8, kRunsAnObject = 6;
+                               kMaxDeep = 1024, kMaxLengths = 8, kRunsAnObject = 6, kMaxLong = 16;
   static constexpr std::uint32_t kSpans = 16, kHead = 0x100, kOwnSpan = 0x2000, kObjectSpan = 0x400,
-                                 kDeepSpan = 0x100, kStepCopies = 96;
+                                 kDeepSpan = 0x100, kStepCopies = 96, kLongSpan = 0x800;
   static constexpr std::uint64_t kEveryUs = 250'000, kSearchRestUs = 500'000, kNearFreshUs = 3'000'000;
   struct Near {
     std::uint64_t handle = 0;
@@ -1023,6 +1028,8 @@ class TalkSeek {
     std::uint32_t kinds_at = 0;    // in its object, below kHead: the open kinds
     std::uint32_t line_bit = 0;    //   their bit that stands while a line is spoken (0: no text is searched for)
     std::uint32_t number_at = 0;   //   and the talk's number, at a multiple of 8
+    std::uint32_t search_spans = 0;  // a bit a span (by the marks passed) in which the search runs without the bit
+    bool long_reads = false;         // a run the copy's end cut is read once more at its place
   };
   explicit TalkSeek(Options options);
   ~TalkSeek();
@@ -1042,6 +1049,76 @@ class TalkSeek {
   [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;      // the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
   [[nodiscard]] TalkFound found() const;
+
+ private:
+  struct Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
+// The follow (lodestar.hpp's FollowFound; the twenty-eighth round). Every kEveryUs, in the spans the round names,
+// one look, made whole within one step: the menus' first kHead bytes; the main player's address and its parts';
+// every target's bytes (a static's object, the main player's, or one of its parts); and the menus' first bytes
+// again. A look in which the two readings of the menus' bytes disagree on the subtitle or on the talk's sign, or
+// that the reader's share cut, is dropped. The looks wait in a ring of kRing: one is folded in when kRing - 1
+// later ones have been taken (two seconds), so that it is known whether the sign held on either side of it and
+// whether the tester's mark of the talk's end came within two seconds after it. Everything is allocated when it
+// is made; a look's bytes are overwritten kRing looks later, and nothing of them is told.
+class FollowSeek {
+ public:
+  static constexpr std::size_t kMaxTargets = 63, kMaxParts = 32, kMaxTalks = 8, kMaxNear = 48, kRing = 5,
+                               kListed = 2048, kMaxCandidates = 64;
+  static constexpr std::uint32_t kSpans = 16, kHead = 0x100, kMaxSpan = 0x1000, kLeastSpan = 0x40, kLeastLooks = 2;
+  static constexpr std::uint64_t kEveryUs = 500'000, kQuietFromUs = 2'000'000, kQuietToUs = 7'500'000,
+                                 kAfterLastUs = 10'500'000, kPublishUs = 5'000'000;
+  enum : std::uint32_t { kStatic = 0, kPlayer = 1, kPart = 2 };
+  enum : std::uint32_t { kSubtitle = 0, kSign = 1, kMarked = 2, kPartner = 3, kPatterns = 4 };
+  enum : std::uint32_t { kAsHandle = 1, kAsEntity = 2, kAsParam = 4, kAsAddress = 8 };
+
+  struct Target {
+    std::uint32_t kind = kStatic;
+    std::uint32_t id = 0;        // the catalogue's number, where the static has one
+    std::uint32_t rva = 0;       // kStatic: the static
+    std::uint32_t part = 0;      // kPart: the part's place in the holder, in words (0 to kMaxParts - 1)
+    std::uint32_t span = 0x400;  // bytes copied, a multiple of 4 up to kMaxSpan; shortened where memory ends sooner
+  };
+  struct Talk {
+    std::uint32_t span = 0;      // the span (by the marks passed) between the tester's two marks of it
+    std::uint32_t who = 0;       // 0 the one NPC, 1 the other
+  };
+  struct Near {
+    std::uint64_t handle = 0, at = 0;
+    std::uint32_t entity = 0, param = 0;
+  };
+  struct Options {
+    const ByteSource* image = nullptr;
+    std::uint32_t manager_slot = 0;       // the characters manager's static
+    std::uint32_t main_player_word = 0;   // in the manager's object
+    std::uint32_t parts_at = 0;           // in a character: the holder of its parts (0: no part is copied)
+    std::uint32_t menus_slot = 0;         // the menus' static
+    std::uint32_t kinds_at = 0;           // in its object, below kHead: the open kinds
+    std::uint32_t sign_bits = 0;          //   their bits that are the talk's sign
+    std::array<std::uint32_t, 2> subtitle_at{};  // the two bytes of the subtitles' state, below kHead (0: none)
+    std::uint32_t subtitle_shown = 0;     //   and the value that says one is shown
+    std::vector<Target> targets;          // kMaxTargets at most
+    std::vector<Talk> talks;              // kMaxTalks at most; the partner's pattern is judged on the first three
+    std::uint32_t quiet_spans = 0;        // a bit a span whose first seconds are a stand
+    std::uint32_t first_span = 1;         // looks are taken from this span on
+    std::uint32_t last_span = 1;          //   to kAfterLastUs after the mark that begins this one
+    // The span of the first talk held without subtitles (0: none). The subtitle's two sides are folded up to the
+    // end of the stand before it (kQuietToUs after that span's mark: the tester begins the talk before its own
+    // mark); once they are closed, their fits are learned and counted look by look.
+    std::uint32_t learn_span = 0;
+  };
+  explicit FollowSeek(Options options);
+  ~FollowSeek();
+  FollowSeek(const FollowSeek&) = delete;
+  FollowSeek& operator=(const FollowSeek&) = delete;
+
+  void mark(std::uint64_t now_us) noexcept;                           // the next span begins; one thread
+  void nearby(std::span<const Near> now_near);                        // the stepping thread's
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;        // the stepping thread's
+  void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
+  [[nodiscard]] FollowFound found() const;
 
  private:
   struct Impl;

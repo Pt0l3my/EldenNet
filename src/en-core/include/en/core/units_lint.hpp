@@ -65,7 +65,9 @@ struct UnitLintOptions {
                                                   const UnitLintOptions& options = {});
 
 // The unlock golden (0006 §9.4; MEM §7.8): per NPC with a knowledge file and fixture state, the open units with their
-// block, mode, certainty, effective spoiler, the version given, their id and their text. Made by
+// block, mode, certainty, effective spoiler, the version given, their id and their text. A character's first section
+// is the state at which the fewest units are open, in full; each other state lists what differs from it (`+` open
+// here and not there, `-` open there and not here), so a file does not hold every line once for every state. Made by
 // `eldennet-engine golden update --unlock`, read by the reviewer and committed; a later change shows as a diff.
 // `only`: the NPCs it covers, by id (empty: every NPC with a knowledge file), so that a test content's golden does
 // not move with the shipped content it is laid over.

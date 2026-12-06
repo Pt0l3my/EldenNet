@@ -9,6 +9,7 @@ schema = 1
 [[entry]]
 id      = "lore.peoples.invaders.bloody_fingers"
 audience = ["kind:hunter", "kind:tarnished~rumour"]
+subjects = ["npc:yura"]
 when    = ["runes >= 1"]
 spoiler = 1
 topics  = ["bloody finger", "red phantom", "invader"]

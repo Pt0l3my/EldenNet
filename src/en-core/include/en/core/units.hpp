@@ -27,6 +27,7 @@
 #include <utility>
 #include <vector>
 
+#include "en/core/belongs.hpp"  // Criteria, and what a character is (proposal 0009 §2.1)
 #include "en/core/content.hpp"
 
 namespace en::core {
@@ -34,13 +35,16 @@ namespace en::core {
 inline constexpr std::string_view kLoreDir = "knowledge/lore/";
 inline constexpr std::string_view kNpcKnowledgeDir = "knowledge/npcs/";
 inline constexpr std::string_view kAudienceFile = "knowledge/audience.toml";  // proposal 0009: kinds and neighbours
+inline constexpr std::string_view kBossBarsFile = "knowledge/bosses.toml";  // proposal 0010 §2.3: a bar to its boss
 inline constexpr std::size_t kNpcKnowledgeMaxBytes = 16 * 1024;  // 0006 §4.1
 inline constexpr std::size_t kSegmentsMax = 48;
 inline constexpr std::size_t kPartsMax = 8;      // 0006 §3.2: to an entry or a segment, its own text among them
 inline constexpr std::size_t kVersionsMax = 4;
-inline constexpr std::size_t kCriteriaMax = 4;
 inline constexpr std::size_t kLinkedUnitsMax = 128;  // 0006 §5, O192: what one NPC's file links by hand
 inline constexpr std::size_t kDerivedUnitsMax = 512;  // proposal 0009: what the deriver gives one character
+// The deriver groups what it gives by certainty and by the membership that opens it, one segment a group: so a file
+// gains at most this many, beside the kSegmentsMax of its own that the reader allows.
+inline constexpr std::size_t kDerivedSegmentsMax = 3 * (1 + kAlsoMax + kTieMax);
 inline constexpr std::size_t kAlwaysOpenMax = 4;    // MEM §5.4's lint, over units
 inline constexpr std::size_t kSelfWordsMax = 80;    // 0006 §5: the open `self` units together
 
@@ -68,22 +72,16 @@ struct Audience {
   friend bool operator==(const Audience&, const Audience&) = default;
 };
 [[nodiscard]] std::optional<Audience> parse_audience(std::string_view selector);
-
-// One level's `when`: a list of predicates (MEM §6.5), any one of which opens the level in Unlock mode.
-struct Criteria {
-  std::vector<std::string> source;     // as written; never rendered
-  std::vector<std::size_t> programs;   // Knowledge's compiled programs, one per criterion, once it has built
-  // Per criterion: the highest spoiler of the flags it reads positively (never under `!`) and of the world stages it
-  // names (MEM §5.1's rule for a spoiler).
-  std::vector<std::uint8_t> reads;
-  bool given = false;                  // the file set it: a part without one takes ["true"]
-  std::size_t line = 0;
-};
+// A subject key's head, or empty: "npc", "region", "boss", "w" or "q", before a slug.
+[[nodiscard]] std::string_view subject_head(std::string_view key);
+[[nodiscard]] std::string to_string(const Audience& a);  // the selector as written, without its certainty
 
 struct KnVersion {
   Criteria when;
   std::uint8_t spoiler = 0;  // at least its part's
   std::string text;
+  std::string inside;        // a library text only: the same told to one who is in it (proposal 0009 §2.3), in the
+                             // second person; given in the text's place where an involvement from inside opens it
   std::vector<std::string> lexicon;
   std::size_t line = 0;
   std::string at;  // its key in its file ("entry[0].part[1].version[2]"), for errors
@@ -102,6 +100,7 @@ struct KnPart {
   bool silent = false;       // `silent = true`: a state with no version holding is meant (KN4)
   std::vector<std::string> link;  // a segment's part only: library references
   std::vector<Audience> known_to;  // an entry's part only: its `audience`, narrower than its entry's
+  std::vector<std::string> subjects;  // an entry's part only: what it is about beyond its entry's subjects
   std::size_t line = 0;
   std::string at;  // its key in its file; its parent's for `base`
 };
@@ -119,6 +118,10 @@ struct LoreEntry {
   std::vector<std::int64_t> ids;  // numbers from the census or the devkit, for coverage (KN9)
   std::string about;              // figures only: the profile it tells of, which never links it
   std::vector<Audience> known_to;  // its `audience` (proposal 0009): who takes it by rule ("audience" in code is Augur's word)
+  // What it is about (proposal 0010 §2.1), for the pick: "npc:<profile>", "region:<key>", "boss:<alias>",
+  // "w:<world stage>", "q:<track>". Its own id, a place's region and a figure's profile need no word; other entries
+  // it bears on are its `see`.
+  std::vector<std::string> subjects;
   bool dlc = false;               // content = "dlc"
   std::string drafted, review;    // provenance (PL12)
   std::vector<KnPart> parts;      // never empty
@@ -153,6 +156,7 @@ struct Segment {
   std::optional<NewsRef> news;     // news only
   std::string over;                // known only: the library unit it stands in for while it is open (O180)
   bool derived = false;            // made by the deriver (proposal 0009), not read from the file
+  bool inside = false;             // derived by an involvement from inside: its lines give their `inside` texts
   std::vector<std::pair<std::size_t, std::size_t>> hides;  // `over`, resolved by Knowledge: (entry, part) pairs
   std::size_t line = 0;
   std::string at;                  // "segment[i]", its key in its file
@@ -171,19 +175,16 @@ struct LinkedUnit {
   friend bool operator==(const LinkedUnit&, const LinkedUnit&) = default;
 };
 
-// What a character is, beyond its persona's tags and home (proposal 0009 §2.1): the deriver's input.
-struct Belonging {
-  std::string race, faction, kind;  // `also`: one membership
-  std::string to, as;               // `tie`: an involvement with a subject, and the part taken in it
-  Criteria when;                    // ["true"] where the file gives none
-  std::string at;                   // "belongs.also[i]" or "belongs.tie[i]"
-};
-struct Belongs {
-  bool given = false;               // the file has the table: its knowledge is derived, and it links nothing by hand
-  std::vector<std::string> been;    // regions known at first hand, beyond the home region
-  std::vector<std::string> kinds;   // callings and standing, of knowledge/audience.toml's list
-  std::vector<Belonging> also, ties;
-  std::size_t line = 0;
+// Why the deriver gave a unit (proposal 0009 §2.3; `eldennet-engine explain` prints it). A unit has one path that is
+// always open, or none, and one more for each membership that opens a surer copy of it.
+struct DerivedPath {
+  std::size_t entry = 0;      // in KnowledgeFiles::entries
+  std::size_t lore_part = 0;  // in that entry's parts
+  Certainty certainty{};
+  std::string by;             // the selector met ("kind:warrior"), or "ground", "been", "near", "far"
+  std::string gate;           // the membership whose criteria open it ("belongs.tie[0]"); empty: always
+
+  friend bool operator==(const DerivedPath&, const DerivedPath&) = default;
 };
 
 struct NpcKnowledge {
@@ -192,7 +193,8 @@ struct NpcKnowledge {
   std::string drafted, review;  // provenance (PL12), for the whole file: every segment is the NPC's own
   std::vector<Segment> segments;
   std::vector<LinkedUnit> linked;  // by segment, in the links' order; built by Knowledge
-  Belongs belongs;
+  Belongs belongs;  // the profile's: the persona file's, or a character's own here (belongs.hpp)
+  std::vector<DerivedPath> paths;  // why each derived unit is held, in the library's order; built by Knowledge
 };
 
 // A library reference, split: `lore.<category>.<subcategory>.<slug>` and, after `#`, a part.
@@ -207,9 +209,14 @@ struct KnowledgeFiles {
   std::vector<NpcKnowledge> npcs;  // by path
   std::vector<std::string> kinds;  // knowledge/audience.toml: the closed list of kinds
   std::vector<std::pair<std::string, std::vector<std::string>>> neighbours;  // [[near]]: each region's neighbours
+  std::vector<std::pair<std::int32_t, std::string>> bars;  // knowledge/bosses.toml: a boss bar's name id, its boss
 
   [[nodiscard]] const LoreEntry* entry(std::string_view id) const noexcept;
   [[nodiscard]] const NpcKnowledge* npc(std::string_view id) const noexcept;
 };
+
+// What a library unit is about (proposal 0010 §2.1): its entry's id, a place's region, a figure's profile, and its
+// entry's and its part's keys.
+[[nodiscard]] std::vector<std::string> unit_subjects(const LoreEntry& entry, const KnPart& part);
 
 }  // namespace en::core

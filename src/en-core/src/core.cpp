@@ -527,7 +527,13 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
     batch.push_back(std::move(ev));
   }
   stage_moves_.clear();
+  const std::size_t from = out.events.size();
   bus_.run(std::move(batch), now, augur_, view_, out.events);
+  // What each persona perceived lately (proposal 0010 §2.2 point 4), from this step's events; nothing outlives a world.
+  if (content_loaded_) {
+    for (std::size_t i = from; i < out.events.size(); ++i) recent_.note(out.events[i], directory_);
+  }
+  if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) recent_.clear();
 }
 
 Outputs Core::step(CoreInput input, Mono now) {
@@ -833,7 +839,14 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   if (content_loaded_) {
     w.world_model = &knowledge_;
     w.flags = &flags_;
+    // A turn's keys, stored with its reply for the memory job (O202; proposal 0010 §2.3: the knowledge model's).
+    w.turn_keys = [this](std::size_t persona, const FlagState& fs, const WorldView& view, const TurnTalk& talk,
+                         std::span<const Seen> seen, const Recall& recall) {
+      return knowledge_.turn_keys(persona, fs, view, talk, seen, recall);
+    };
   }
+  w.recent = &recent_;
+  w.knowledge_lines = behaviour_.knowledge.lines;
   // Target rule 0 (NPC §5.9): an own line the Tarnished may answer, within its 10 s.
   if (const auto& a = barks_.own().answer(); a && at < a->until) {
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
@@ -1102,6 +1115,14 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
     if (!sh.empty()) ctx.new_world.push_back(std::string("(") + word + ") " + sh);
   }
   ctx.knowledge = &knowledge_;
+  // The evidence's keys (O202): an event's from who is in it, where it was and a fight's bars; a shown line's by its
+  // ref. The persona whose memory it is is no key of its own.
+  ctx.event_keys = [this, self = r.job.persona](const proto::StoredEvent& e) {
+    return knowledge_.event_keys(self, e.subject, e.object, e.region, stored_bars(e.payload));
+  };
+  ctx.context_keys = [this](std::string_view persona, std::string_view ref) {
+    return knowledge_.context_keys(persona, ref);
+  };
   ctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
   memory_run_->input = assemble_input(r, ctx);
   send_memory(at, out);

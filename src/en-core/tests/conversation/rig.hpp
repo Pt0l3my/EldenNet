@@ -234,6 +234,8 @@ class Rig {
   std::vector<EndReason> ended;
   std::vector<std::string> toasts;  // every text that has been up
 
+  [[nodiscard]] const Directory& cast() const noexcept { return cast_; }
+
  private:
   Predicates predicates_;
   Directory cast_;
