@@ -1,6 +1,6 @@
 # Research note: places / mountaintops
 
-For `knowledge/lore/places/mountaintops.toml` (B22). The far north-east, as a place. Ids are
+For `knowledge/lore/places/mountaintops.toml` (B22, B25). The far north-east, as a place. Ids are
 `lore-note:places.mountaintops.<section>`. Rests on the primer's `regions.mountaintops` and on the wiki check of
 2026-12-06 (`primer/wiki/D-lore-and-world.md` §5 step 4 and §6; `primer/wiki/E-leftovers.md` for the last giant).
 The giants' war is `peoples/giants`'.
@@ -18,7 +18,8 @@ The giants' war is `peoples/giants`'.
   Great Runes and the capital reached (O207: the road leaves the capital). The forge: the mountaintops as fact, the
   learned as hearsay; two Great Runes and the mountaintops reached. The entry is `places.mountaintops.snows`, its
   parts `#way` and `#forge`.
-- **Versions:** none. The forge's line is told as past ("was left to keep"), so it holds once the giant has fallen.
+- **Versions:** none. The forge's line is told as past ("kept the flame"), so it holds once the giant has fallen.
+  Since the second reading it says the place only: who set him there is `giants.trolls#bound`, at level 3.
 - **Leaves out:** that the way east is barred until the capital's king falls, and the token given then (level 2 of
   another line's telling: the tree barred); what the flame is wanted for and its price (level 3); who bound the
   giant; the frozen lake, the castle in the north and the hidden snowfield (a later batch).
@@ -35,3 +36,20 @@ The giants' war is `peoples/giants`'.
 - **Leaves out:** the castle's commander and what he guards; the dragon; the ruins of the giants' old foes
   (`peoples/giants` has the knights).
 - **Lexicon:** Mountaintops, Marika.
+
+### hidden_field: the hidden snowfield and its town (B25)
+- **Held to be so:**
+  - [W s3, wiki/D §6] A hidden snowfield on the low ground west of the Mountaintops. The same great lift reaches
+    it, raised with a second, secret token in place of the first.
+  - [W s3, wiki/D §6] In its north stands an empty town whose seal bars the way beyond.
+- **Who would know it, and from when:** Its own people as fact, the learned as hearsay. Level 3: the capital's king
+  fallen and the snowfield reached (O207). The entry is `places.mountaintops.hidden_field`, its part `#town`.
+- **Versions:** none: the town stays empty, and "sealed against the way beyond" is told of the town, not of the
+  seal's state.
+- **Leaves out:** where the token's halves are and who keeps them; how the seal is broken and what hunts there;
+  where the way beyond leads (the tree's own lines); the gate of light to the palace of blood.
+- **Test questions:** how to reach it; what lies past the town.
+- **Lexicon:** Consecrated, Snowfield, Mountaintops (the map's names).
+- **Where it stands:** in this file, since the same lift reaches it, and a test fixture already holds the file name
+  the region's own key would give (`places/snowfield.toml`). Rests on `primer/wiki/D-lore-and-world.md` §6, "The
+  Consecrated Snowfield".

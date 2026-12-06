@@ -55,3 +55,8 @@ Ids are `lore-note:places.underground.<section>`. Places are named as the map na
 - **Leaves out:** the palace's name, which holds its lord's; the ways in; who lies in the mausoleum (level 3).
 - **Test questions:** the lord's name; how to reach it; who sleeps there.
 - **Lexicon:** none.
+
+Later (2026-12-06, the second readings): the folk by the first river are told without their horns, which beside the
+Crucible's line would claim a mark no note holds; the cities are "old cities" and who built them is
+`peoples/ancients`' alone; the second city bears no name, since the first well already counts as the underground
+reached; the palace opens only on its lord's fall, as hearsay to hunters.

@@ -21,3 +21,7 @@ with the place reached (O191; kit §1, the land's great figures).
   where its lord went and who took him (level 3, another road); who waits at the roots; the city's name.
 - **Test questions:** where the tree's lord is; who is at its roots.
 - **Lexicon:** Miquella, Haligtree (the map's name); Malenia, Radahn, Caelid.
+
+Later (2026-12-06, the second reading): no line names the tree's raiser as anyone's kin, or names his sister:
+beside the level-2 line of the knight who carried her to "her brother's haven" that would tell who waits at the
+roots. The knights are "veterans of the war in Caelid".

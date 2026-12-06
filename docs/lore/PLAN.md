@@ -1503,3 +1503,27 @@ Reviewed by Lore and read by a second reader (eleven points, ten acted on).
 
 **Next, with nothing to wait for:** the late regions as places
 (wiki/D §6); the peoples told late (wiki/E); then the stage tracks' knowledge at level 2 and more in `tracks.md`.
+
+## 64. The wiki's unsure points re-read; the plateau's gate; B22 to B25 (2026-12-06)
+
+- **The wiki read directly.** The owner added the wiki's host to the environment. The thirteen points recorded as
+  unsure were re-read on its own pages (`primer/wiki/E-leftovers.md`, the Later section): seven settled, the rest
+  recorded as not told and left out of the library. No line already written changed.
+- **The gates.** The owner chose to leave the plateau without a gate ("Choice a is fine"). The 21 gates were
+  re-read on the pages and stand; the Engine session put them in (`knowledge/floors.toml`).
+- **B22 to B25**, written, second-read twice and landed together: the late regions as places (sheet
+  `B22-the-late-regions`), the peoples told late (`B23-the-peoples-told-late`), the orders (`B24-the-orders`) and
+  the far places (`B25-the-far-places`). Seven entries and thirty-four parts, forty-one units; a hundred and
+  sixteen entries in seventy-two files. The second reader's record is on B22's sheet: forty-three points taken.
+  Four ties keep a line from a character or give one from inside. Three late test states now reach the depths,
+  the snowfield and the Haligtree.
+- **The stage tracks at levels 2 and 3** (`tracks.md` §9 and §10): the first five personas' later stages drafted as
+  texts, now that O206 and O209 end the wait for an in-game check, with three corrections to their stage lists for
+  the Engine session; and proposed stages with their lines for Rogier, D and Fia.
+- **For the Engine session:** the regions `depths` and `underground` are coarser than three of the lines that lean
+  on them (B22's sheet).
+
+**Next, with nothing to wait for:** the stage lines for the other shipped characters' roads (`tracks.md`), from the
+wiki check; `inside` texts for the made folk and the Manor's guests; the flame of frenzy's own powers and the
+merchants' fate, with the one character whose road they are. **Waiting on the Engine session:** the six mid-game
+drafts to read field by field; the stage tracks (S14.1.c).

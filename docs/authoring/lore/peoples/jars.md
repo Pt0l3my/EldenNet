@@ -30,3 +30,6 @@ does.
 - **Leaves out:** what the jars are for and who made them (not told); the village's fate (two characters' road).
 - **Test questions:** who made the first jar.
 - **Lexicon:** none.
+
+Later (2026-12-06, the second reading): `handed_on` is level 2, on two Great Runes and the plateau reached: it looks
+ahead to the end of a jar's road. The jars hold it from inside.

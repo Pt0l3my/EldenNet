@@ -70,3 +70,7 @@ knowledge, which is no source by itself: each line keeps to what a traveller see
   the poaching).
 - **Test questions:** none of weight.
 - **Lexicon:** Shattering (public).
+
+Later (2026-12-06, the second readings): the queen's line is told to those wise in death only, names her by no
+title, and calls her conqueror "a servant of Marika's", not a shadow. The monks' watch is kept from the guide by a
+tie. For the beast-priest, when his profile is drafted: see `npcs/gurranq.md`.

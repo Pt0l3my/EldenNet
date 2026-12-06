@@ -21,3 +21,8 @@ the roots' own events itself.
   road); the walking tomb; what the death in him has done to the land (`powers/death` has it).
 - **Test questions:** who tends the body; how to get there.
 - **Lexicon:** Deeproot, Depths (the map's name); Godwyn.
+
+Later (2026-12-06, the second readings): all three lines ask the star fallen besides the depths reached, and the
+alternative on the king's fall alone is gone: with the sewers counted in the region it would open for one who had
+never seen the roots. No flag yet says the roots themselves were stood in; a finer region, or such a flag, would
+let the lines ask it.

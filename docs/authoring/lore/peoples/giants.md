@@ -37,3 +37,6 @@ haulers) are `places/stormhill`'s, which call them giants as the road does.
   3, the guide's matter); the knights' name (the game's); the giant's release.
 - **Test questions:** what the flame is for; how the last giant can be freed.
 - **Lexicon:** Godfrey, Marika (as the library has them).
+
+Later (2026-12-06, the second readings): the troll smith holds the war's leader from inside, by a tie; the other
+three lines are not told from inside. The god is "a dark god": the game's epithet is not used.

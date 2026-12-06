@@ -22,3 +22,7 @@ places are `places/underground`'s; the horned folk of the rivers are told there 
   stock (not told); the star-beast and the city it razed (level 3, one road); the assassins said to come of them.
 - **Test questions:** what they did to be sent below; what the blade is; who their lord will be.
 - **Lexicon:** Greater, Will (the power's name, as `powers/fingers` already has it).
+
+Later (2026-12-06, the second readings): told to sorcerers only, as hearsay (the learned at large had no reason to
+know it), and kept from the witch whose errand runs through those cities, by a tie. The lord is "a ruler of their
+own": the game's title for him is not used.
