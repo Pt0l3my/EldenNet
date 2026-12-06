@@ -3361,6 +3361,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     thirty-three NPC files, each naming a review sheet, and the release lint reports nothing. O203 decided as (a) the
     same day: the blind girl's and the sick one's tables move their country to `heard` with the Lore session's build
     (WHY§1054).
+    Their tables moved so the same day (1785993d; WHY§1058).
     Still to come: news awareness, the test questions and the world stages.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
@@ -3560,7 +3561,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     WHY§1006, WHY§1007, WHY§1008, WHY§1009, WHY§1010, WHY§1011, WHY§1012, WHY§1013, WHY§1014, WHY§1015, WHY§1016,
     WHY§1017, WHY§1018, WHY§1019, WHY§1020, WHY§1035, WHY§1036, WHY§1037, WHY§1038, WHY§1039, WHY§1040,
     WHY§1041, WHY§1042, WHY§1043, WHY§1045, WHY§1048, WHY§1049, WHY§1050, O204, O203, WHY§1054, WHY§1055,
-    O205, WHY§1056, WHY§1057
+    O205, WHY§1056, WHY§1057, WHY§1058, WHY§1059, WHY§1060, WHY§1061
   - gives: the owner's direction of 2026-12-05 (O197): knowledge built by a smart system from each profile's
     involvements (faction, history, quests, ties) and each library entry's audience. O199 decided the same day: the
     deriver runs in the engine at load. O200 and O201 answered: one mechanism and no remainder (no hand links,
@@ -3642,6 +3643,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     3,520 and the hard cap 4,220 (each raised by the same 720), built by the Lore session; O203 decided as (a), a
     `heard` list, built with it (WHY§1054). The design's figures (NPC §7.3, DESIGN §8.3, MEM §5.5, §12.6) follow when
     the code merges. Prompt and reply then need a model context of 8,192 for now (WHY§1055).
+    Both built by the Lore session the same day (feat/lore e3fb73e, merged at f4462071; WHY§1058, WHY§1059): `heard`
+    gives what `been` would, never surer than rumour, and block 7's 1,000 with the target and the hard cap. The two
+    tables landed as sheet P7 gives them (1785993d), the unlock golden moving for those two alone. Block 7 is at most
+    503 tokens over the pilot's 86 prompts, and no topic line is trimmed (WHY§1060); the model-scored C11 and C14 rerun
+    is owed. The design's figures carry dated notes (NPC §7.3 and §4.5, DESIGN §8.3, MEM §5.5 and §12.6).
     Later, by the owner's "trim back later and optimise": trim block 7 and the caps once the model runs show what the
     lines are worth, and not before EldenNet has an alpha (owner, the same day: "we are not at a stage to look at
     optimising prompt token count"). The engine change once planned here (read the server's context, warn, set Ollama's

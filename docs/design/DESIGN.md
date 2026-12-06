@@ -1394,6 +1394,10 @@ Waiting in part for our own engine's design (O84): see §7.8's deferred list.
 
 Input target ≤ 2,800 tokens, hard cap 3,500, `max_tokens` 140. The caps sum to 3,460 (block 4 carries a profile's `instructions`); a typical mid-game prompt is about 2,525. The cached prefix is ≤ 1,460 tokens. Trim in this order: oldest history, lowest-weight keepsakes (never the protected one), lowest-priority topic entries, nearby others; blocks 1–5b are never trimmed, nor are block 7's since-line (≤ 55 tokens) and reaction cue (≤ 35). Earlier turns stay in history as bare dialogue, so it stays byte-stable. A world change re-renders block 5b at the next turn, as a stage change does (NPC §3.2).
 
+*Since 2026-12-06 (O204; WHY§1054):* block 7 at ≤ 1,000 tokens for now, the target 3,520 and the hard cap 4,220; the
+caps sum to 4,210 (NPC §7.3). On the pilot's packs block 7 is 177 to 274 tokens on average and at most 503
+(WHY§1060). The server's context is the player's to set (O205); trimming back waits until there is an alpha.
+
 A profiled NPC's lived layer (§7.8) renders in block 8, after the disposition, in at most 100 of its 450 tokens, and
 the lowest-weight keepsakes give way to it. Block 3 leaves out what it supersedes: the `private.seeks` entry an aim
 replaces and the first-meeting tie of a person it has a `towards` entry for. So it never grows cache B or the caps' sum

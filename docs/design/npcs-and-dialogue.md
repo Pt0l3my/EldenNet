@@ -1335,7 +1335,7 @@ listed and never converses, a voiceless one never speaks, and one of a speaking 
    never identity, `public`, `private`, stages, awareness, knowledge, `forbid`, `never`, ties, `stirs`, `companion`,
    seeds, `match`, bindings, `speech`, `lexicon` or `scripted`. Voice notes go in `instructions`.
 
-**How a profile feeds each prompt** (within the 3,500 hard cap and the 120-token task cap):
+**How a profile feeds each prompt** (within the hard cap, 3,500 until O204 and 4,220 since, and the 120-token task cap):
 
 | Prompt | Persona | Character profile | Kind profile (card) |
 |---|---|---|---|
@@ -1994,6 +1994,12 @@ Input target ≤ 2,800 tokens and hard cap 3,500 (the caps above sum to 3,460; a
 the two say much the same, the stage's road and place say where the persona is and what it is doing, and block 2
 keeps its 120 tokens. The summary stays the public paragraph of the pages and of others' views. A titled persona keeps
 its appearance short (Boc's block 2 was 117 tokens before O193).
+
+*Since 2026-12-06 (O204; WHY§1054):* block 7's cap is 1,000 tokens for now (280 before), as room for the pick's ten
+lines; the target rose from 2,800 to 3,520 and the hard cap from 3,500 to 4,220, by the same 720, so the wider block
+trims no history sooner. The caps sum to 4,210 (§4.5; 3,490 before, with block 6 at 840 and block 11 at 130 since
+O181). The hard cap and `max_tokens` come to 4,360; the server's context is the player's to set (O205). Trimming back
+waits until EldenNet has an alpha (O204's later note).
 
 **Skeleton** (section labels are ours and end in a colon; `[…]` lines are message markers; `{{ }}` marks fields):
 

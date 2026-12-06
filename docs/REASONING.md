@@ -1080,6 +1080,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1055 | 2026-12-06 | With the hard cap at 4,220 a model server needs a context of 8,192; nothing in EldenNet reads or names it yet | LIKELY | #prompt #llm #setup |
 | 1056 | 2026-12-06 | Ollama's OpenAI-style route cannot set the context size; its default is 4k under 24 GiB of video memory | FACT | `#llm` `#setup` |
 | 1057 | 2026-12-06 | O205: EldenNet handles no context limits; a server that cannot hold the prompt gives the player its plain error | DECIDED | `#llm` `#setup` `#prompt` |
+| 1058 | 2026-12-06 | A country known only as told is a third list of [belongs], `heard` | DECIDED | `#lore` `#knowledge` `#0009` |
+| 1059 | 2026-12-06 | Block 7 at 1,000 tokens for now; the target and the hard cap rose by the same 720 | DECIDED | `#lore` `#prompt` `#0010` |
+| 1060 | 2026-12-06 | With room, the pick's lines cost little: block 7 at most 503 tokens over 86 pilot prompts | FACT | `#lore` `#prompt` `#measure` |
+| 1061 | 2026-12-06 | A test tuned to a cap's boundary moves with the cap by the same number of tokens | METHOD | `#lore` `#tests` |
 
 ## Entries
 
@@ -14884,3 +14888,40 @@ WHY§883, WHY§885, S11.2.de
 - The owner, later the same day, on O204's trimming: token use is to be kept low without large losses of quality or
   coherence, but "we don't even have an alpha. So we are not at a stage to look at optimising prompt token count and
   testing." Measuring and trimming the prompt wait until there is an alpha; until then block 7 and the caps stand.
+
+### 1058. A country known only as told is a third list of [belongs], `heard`
+`2026-12-06` · DECIDED · `#lore` `#knowledge` `#0009` · refs: O203, proposal 0009 §2.1, sheet P7, WHY§1054
+- Lore's draft 18. `heard = ["<region>"]` gives what `been` would give, never surer than rumour: the region's places by
+  the place rule, and its residents' lines at the weaker of the line's certainty and rumour. No neighbour's rumour
+  comes of it. Refused: a region that is no region, one that is also the table's ground or been, and `heard` of the
+  persona's home where the table gives no `ground`. Built by Lore at feat/lore e3fb73e (merged at f4462071).
+- A character with two kinds of knowing (bedridden in a country: fact for what is around the bed, hearsay for the
+  rest) takes the country as heard and what is held at first hand by ties, which give fact.
+- The two tables landed in the engine as sheet P7's later section gives them (1785993d): the blind girl keeps her 140
+  units, about 27 of the lake country's turned from fact to rumour; the sick one has 115 (131 before), the sixteen
+  gone being neighbouring countries' rumours, with four ties for what she holds where she lies. The unlock golden
+  moved for these two alone.
+
+### 1059. Block 7 at 1,000 tokens for now; the target and the hard cap rose by the same 720
+`2026-12-06` · DECIDED · `#lore` `#prompt` `#0010` · refs: O204, O205, proposal 0010 §2.4, WHY§1057, f4462071
+- Lore's draft 19. Block 7's cap is 1,000 tokens for now, by the owner's word, as room to develop in. The target (2,800
+  to 3,520) and the hard cap (3,500 to 4,220) rose by the same 720, so the wider block changes nothing else: the target
+  trim starts where it did relative to the other blocks, and the caps' sum, 4,210, stays within the hard cap.
+- Trimming back waits until EldenNet has an alpha (the owner, later the same day; WHY§1057). The design's figures
+  carry dated notes: NPC §7.3 and §4.5, DESIGN §8.3, MEM §5.5 and §12.6.
+
+### 1060. With room, the pick's lines cost little: block 7 at most 503 tokens over 86 pilot prompts
+`2026-12-06` · FACT · `#lore` `#prompt` `#measure` · refs: O204, WHY§1042, WHY§1050, C11 and C14 packs at e3fb73e
+- Lore's draft 20. Over the pilot's 86 prompts block 7 is 177 tokens on average and 416 at most in C11, 274 and 503 in
+  C14: about half the new cap at most. No topic line is trimmed in either, and C14 keeps all 5.5 lines chosen on
+  average (3.4 under 280). Ten lines of about 110 characters are near 235 tokens; the rest is the since-line, the cue
+  and the stage's lines.
+- The prompts of both sets changed again (the lines no longer trimmed), so the model-scored rerun is still owed before
+  their numbers are quoted.
+
+### 1061. A test tuned to a cap's boundary moves with the cap by the same number of tokens
+`2026-12-06` · METHOD · `#lore` `#tests` · refs: O204, test_renderer.cpp, test_probes.cpp
+- Lore's draft 21. The renderer's trim cases kept their assertions and took more history, enough to cross the raised
+  target and hard cap where they crossed the old ones (their sizes 4,600 to 5,725, 6,000 to 7,200 and 4,050 to 5,175),
+  so each still tests the same boundary; block 7's own case holds two lines of about 352 tokens under 1,000. A test
+  is moved with its cap, not rewritten.
