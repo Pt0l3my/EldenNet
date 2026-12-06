@@ -2691,6 +2691,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     version under Wine; the launcher's 72 tests; the seven package cases (A4 on its second try, WHY§1082); report.py
     on each case's spikes folder, with no verdict failed; GraceUI's spike, desktop, typing, input and menu scenarios
     on the same build (menu-mouse on a 1920 by 1080 screen); and the sweep. Waiting on the owner's run B.
+- du A table column's tag, and the journey graph's two halves, pinned (GraceUI 0.2.130 to 0.2.132) [done]
+  - refs: GraceUI:D360, GraceUI:D361, GraceUI:D362, O210
+  - gives: GraceUI's D360 (eldennet-changes §160, protocol 1.27): a column's `tag` shows a row's member as a chip
+    after its words; EldenNet's roster now shows the Boss tag after the name and keeps it as a drawer column for the
+    filters. D361 and D362 (§161 and §162, protocol 1.28 and unchanged): the `graph` component, drawn in 3D in the
+    browser and in game from the same page data, the journey graph's two halves for S14.3.b. Pinned on 2026-12-06 at
+    GraceUI's main 861679a (0.2.132) in feat/engine ccb183c: the floor stays where it was until the graph's page data
+    lands, and the vendored headers stay 0.2.126's at ABI 1.15, since the desktop's windows (ABI 1.16, dt) are not
+    taken. The GCC build passed, 59 of 59 tests with the page lint, the preview and the browser check against that
+    GraceUI; the Windows toolchains wait for the next full check.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3852,6 +3862,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     under SP1 to SP7).
     The owner added the look the same day (O210's note): glow, and nodes, links and space with substance and body,
     within GraceUI's invariants 6, 10, 11, 13 and 14 (PAGES§4.6.4).
+    GraceUI's halves landed the same day (S11.2.du): the browser's in 0.2.131 (D361, protocol 1.28) and the game's in
+    0.2.132 (D362), with GraceUI's own Graphs setting (Full or Plain). Proposal 0020 §8's questions were answered
+    (K37): people open their `met` detail, the rest a card; seven kinds of node and five of link; regions as groups;
+    a play-time range. A long journey may pass the 384 KiB limit, and GraceUI chooses between a drawn thread and a
+    body in parts. EldenNet pinned 0.2.132 in feat/engine ccb183c; its page data comes next (the `[[graph]]`
+    declaration at minor 28, the block on the Playthrough page, the nodes and links from the store).
 
 ### S14.4 v0.5's exit checks
 
