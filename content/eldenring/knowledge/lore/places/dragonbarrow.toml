@@ -29,7 +29,7 @@ src     = ["lore-note:places.dragonbarrow.sanctum"]
 lexicon = ["Bestial", "Sanctum", "Dragonbarrow"]
 content = "base"
 drafted = "assisted"
-review  = "B18-the-middle-of-the-journey"
+review  = "A1-the-late-state-audit"
 text    = "The Bestial Sanctum stands at the far end of Dragonbarrow."
 
   # Its keeper, as the hunters of the dead tell of him, so that it holds after he has gone from it; told once the
@@ -41,4 +41,4 @@ text    = "The Bestial Sanctum stands at the far end of Dragonbarrow."
   spoiler = 2
   topics  = ["beast in robes", "keeper of the sanctum", "beast clergyman"]
   lexicon = ["Deathroot"]
-  text    = "Those who hunt the dead tell of a great beast in a churchman's robes at the Bestial Sanctum, hungry for Deathroot."
+  text    = "Those who hunt the dead have long told of a great beast in a churchman's robes at the Bestial Sanctum, hungry for Deathroot."

@@ -65,7 +65,7 @@ known topic fact s0 text lore.customs.trade.wayside#no_markets
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    Marika's children are called demigods.
+    The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.history.shattering.war
@@ -115,7 +115,8 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
-    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
+    Ring was broken.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
 known topic fact s0 text lore.things.crafts.smithing
@@ -194,12 +195,12 @@ known topic rumour s0 text lore.places.caelid.rot_country#beasts
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
 known topic rumour s0 text lore.places.limgrave.castle
-    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
     him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden bars the bridge to Stormveil Castle against all comers.
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -212,9 +213,9 @@ known topic rumour s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
     academy's key.
 known topic rumour s0 text lore.places.roundtable.hold
-    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
-    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+    No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic rumour s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
 known topic rumour s0 text lore.powers.grace.guidance
@@ -264,8 +265,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -283,7 +284,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -327,15 +328,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -350,7 +351,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -369,8 +370,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -390,7 +391,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -436,15 +437,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -459,7 +460,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -478,8 +479,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -499,7 +500,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -545,15 +546,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -587,8 +588,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -606,7 +607,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -652,15 +653,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -675,7 +676,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -694,8 +695,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -713,7 +714,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -759,15 +760,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -784,7 +785,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -803,8 +804,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -824,7 +825,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -870,15 +871,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -893,7 +894,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -912,8 +913,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -933,7 +934,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -979,15 +980,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -1004,7 +1005,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -1023,8 +1024,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1044,7 +1045,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 v0 lore.places.leyndell.capital#king
     Leyndell has long been kept by a king no one sees, who held it through the Shattering.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -1090,15 +1091,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -1156,7 +1157,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -1175,8 +1176,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were destroyed in an old war. The trolls took the Erdtree's side in it, and have served
-    its hosts since.
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1194,7 +1195,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
@@ -1240,14 +1241,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.liurnia.three_sisters
     The Three Sisters are three towers on a high shelf of land behind Caria Manor.
 + known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
     A strict school of the Golden Order reasons the faith out from two principles: that everything tends back to a
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.

@@ -16,8 +16,8 @@ src     = ["lore-note:powers.fingers.two_fingers"]
 lexicon = ["Two", "Fingers", "Greater", "Will"]
 content = "base"
 drafted = "assisted"
-review  = "B3-first-meetings"
-text    = "The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them."
+review  = "A1-the-late-state-audit"
+text    = "The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance."
 
   [[entry.part]]
   id      = "readers"
@@ -42,7 +42,7 @@ text    = "The Two Fingers speak for the Greater Will, and the faithful among th
   when    = ["flag('boss.morgott')"]
   spoiler = 2
   topics  = ["fingers gone still", "fingers silent", "no word from the fingers"]
-  text    = "The Two Fingers have gone still, and their reader says they may not stir again for a very long time."
+  text    = "The Two Fingers have gone still, and their reader has said they may not stir again for a very long time."
 
   # B21: whom the Fingers choose, as the learned have heard it, once the journey is well on (O207: a line about no one
   # place, so the plateau). Level 2: it names no one chosen and no shadow.

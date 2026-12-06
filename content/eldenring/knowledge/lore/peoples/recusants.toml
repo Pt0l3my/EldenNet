@@ -18,11 +18,11 @@ lexicon = ["Recusants", "Volcano", "Manor"]
 content = "base"
 drafted = "assisted"
 review  = "I2-the-made-folk-and-the-hunters"
-text    = "Recusants are Tarnished who have turned on their own kind and hunt them, sworn to the Volcano Manor."
+text    = "Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano Manor."
 inside  = "You are a recusant: you turned on your own kind, the Tarnished, and hunt them. You swore yourself to the Volcano Manor."
 
   [[entry.part]]
   id      = "letters"
   topics  = ["manor's letter", "quarry", "bounty"]
-  text    = "A recusant is sent after a quarry by letter, and is rewarded when it is done."
-  inside  = "A recusant is sent after a quarry by letter, and rewarded when it is done. That has been your work."
+  text    = "It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is done."
+  inside  = "It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is done. That has been your work."

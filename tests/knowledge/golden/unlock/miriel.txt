@@ -37,7 +37,7 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    Marika's children are called demigods.
+    The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
@@ -92,7 +92,8 @@ known topic fact s0 text lore.powers.moon_and_stars.stars
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
-    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
+    Ring was broken.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
@@ -116,12 +117,12 @@ known topic rumour s0 text lore.places.caelid.rot_country#beasts
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
 known topic rumour s0 text lore.places.limgrave.castle
-    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road ends at it.
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
     The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
     him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden bars the bridge to Stormveil Castle against all comers.
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 known topic rumour s0 text lore.places.stormveil.within
     Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
     them.
@@ -129,7 +130,7 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the
     cliff.
 known topic rumour s0 text lore.powers.fingers.two_fingers
-    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished take their guidance from them.
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic rumour s0 text lore.powers.fingers.two_fingers#readers
     Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
 known topic rumour s0 text lore.powers.fingers.two_fingers#maidens
@@ -268,7 +269,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -307,7 +308,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 
 == miriel @ after_mohg
 = as @ fresh
@@ -317,7 +318,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -396,7 +397,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -490,7 +491,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
@@ -568,7 +569,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -583,7 +584,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -662,7 +663,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -735,7 +736,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
@@ -804,7 +805,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -895,7 +896,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -955,7 +956,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
@@ -1016,7 +1017,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1031,7 +1032,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1107,7 +1108,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1165,7 +1166,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
@@ -1226,7 +1227,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1241,7 +1242,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1322,7 +1323,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1375,7 +1376,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s3 text lore.peoples.giants.trolls#bound
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
-    The giants are said to have had their fire from a dark god, thought to dwell in the last of them.
+    The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s3 text lore.peoples.merchants.road_traders#buried
@@ -1434,7 +1435,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
@@ -1525,7 +1526,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1540,7 +1541,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1619,7 +1620,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v0 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1682,7 +1683,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.leyndell.capital#below
     Beneath Leyndell run old sewers, and omens are met in them.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
@@ -1751,7 +1752,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1766,7 +1767,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1847,7 +1848,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her to her brother's haven.
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1900,7 +1901,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s3 text lore.peoples.giants.trolls#bound
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
-    The giants are said to have had their fire from a dark god, thought to dwell in the last of them.
+    The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s3 text lore.peoples.merchants.road_traders#buried
@@ -1947,7 +1948,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
@@ -2036,7 +2037,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -2094,7 +2095,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
-    Rennala, the queen who kept to the great library of the lake's academy, has been brought low in her own hall.
+    Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2206,7 +2207,7 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle is masterless: its lord, of the old golden line, is dead, and the road north through it lies open.
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
@@ -2247,4 +2248,4 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
-    The rot came on Caelid in one battle between two of the queen's children, and has spread ever since.
+    The rot came on Caelid in one battle between two of the demigods, and has spread ever since.

@@ -33,7 +33,7 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
-    Marika's children are called demigods.
+    The children of Marika's house, and their line, are called demigods.
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.history.shattering.war
@@ -43,9 +43,9 @@ known topic fact s0 text lore.history.shattering.war#wake
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.places.roundtable.hold
-    Tarnished still on the road gather at the Roundtable Hold. No road leads there: grace brings them.
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
-    No blood may be shed in the Roundtable Hold, and rivals sit at one table there.
+    No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic fact s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
 known topic fact s0 text lore.powers.erdtree.tree
@@ -68,7 +68,8 @@ known topic fact s0 text lore.powers.grace.tarnished#hunters
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
-    The great shards of the Elden Ring are called Great Runes, and each is held by one of the queen's children.
+    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
+    Ring was broken.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#miners
@@ -91,74 +92,74 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == hewg @ after_godrick
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 
 == hewg @ after_mohg
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 
 == hewg @ after_morgott
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 
 == hewg @ after_radahn
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 
 == hewg @ after_rykard
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 
 == hewg @ ashen
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 
 == hewg @ capital_reached
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 
 == hewg @ erdtree_burned
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader says they may not stir again for a very long time.
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 
 == hewg @ lake_no_rune
 = as @ fresh
@@ -166,5 +167,5 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == hewg @ two_runes
 = as @ fresh
 + known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold receive only a Tarnished who holds a Great Rune, and send them after the
-    rest.
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
