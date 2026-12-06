@@ -3441,6 +3441,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     flag fails KN5, so a tie takes a spoiler key or its target's level (WHY§1091).
     Lore's tracks.md §19 (docs/lore 0c059db) settles twenty owed points by page. One stage forgets the Tarnished: from
     it on, the NPC's memory of them is left out of the prompt and nothing is erased (WHY§1109).
+    Lore's sheet A1 the same day (engine 4ecefd7): an audit of the whole library against every world stage rewords
+    21 lines so each stays true late, and two of the world stages' own lines follow (4f89a2e; WHY§1110, §1111).
 - d All of spike S6, in game
   - refs: O173, O206, WHY§905, WHY§1063
   - gives: the flags and stages read in game, confirmed on a real install. The shipped knowledge reads three game

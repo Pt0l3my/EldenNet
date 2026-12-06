@@ -1132,6 +1132,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1107 | 2026-12-06 | The wiki's pages can be read from here, sentence by sentence and without the readers' comments | FACT | `#lore` `#wiki` |
 | 1108 | 2026-12-06 | An `inside` text stays true after its holder's house or cause has ended | METHOD | `#lore` `#inside` |
 | 1109 | 2026-12-06 | A stage that forgets the Tarnished leaves out what the NPC remembers of them | DECIDED | `#memory` `#tracks` `#lore` |
+| 1110 | 2026-12-06 | A low-level line that a late stage would make false is cured by wording, not by a version | METHOD | `#lore` `#audit` `#knowledge` |
+| 1111 | 2026-12-06 | The knowledge library was audited whole against every world stage, and one finding was wrong | FACT | `#lore` `#audit` |
 
 ## Entries
 
@@ -15554,3 +15556,24 @@ WHY§883, WHY§885, S11.2.de
   which leaks (MEM §7.5) and is not positive grounding (O86, MEM §7.1). The stage's own line already says their
   memory is failing, which gives the feeling without the content.
 - Built with that NPC's track (S14.1.c).
+
+### 1110. A low-level line that a late stage would make false is cured by wording, not by a version
+`2026-12-06` · METHOD · `#lore` `#audit` `#knowledge` · refs: KN5, Lore's message e98, sheet A1
+- KN5 keeps a line from reading a stage above its own level, so a line of level 0 or 1 cannot take a later version
+  for a late stage. It is worded to stay true at every stage instead.
+- The wording that serves is the perfect with "long" ("have long gathered", "has long barred"): it reads as still
+  going on at the start of the journey and stays true at its end. A bare perfect reads as finished at the start.
+- Where a sibling part tells the late state, the low line keeps only the place and the name.
+- Applied the same day to two lines of the world stages' own file, the Engine's (`castle_fallen`, `queen_fallen`):
+  "masterless" can go stale when the castle gains a new ruler late, so the line says its ruler is dead and the road
+  through it lies open; "kept to the great library" read as if she had left it, so it says "keeps". "Master" joins
+  the castle's topics, so the probes' screen still catches a reply that says the castle has lost its master
+  (feat/engine 4f89a2e).
+
+### 1111. The knowledge library was audited whole against every world stage, and one finding was wrong
+`2026-12-06` · FACT · `#lore` `#audit` · refs: Lore's message e98, sheet A1, WHY§1110
+- An independent reader checked all 319 library lines against every world stage: 14 firm findings of late truth,
+  one of level, and two pairs of lines at odds. 21 lines were reworded (sheet A1); levels, conditions, ids and ties
+  stayed as they were, and the per-character unlock goldens moved for 34 characters by those lines only.
+- One finding was wrong by the wiki's page (a castle is manned again once its festival ends), so an audit's findings
+  are checked against their source before they are acted on.
