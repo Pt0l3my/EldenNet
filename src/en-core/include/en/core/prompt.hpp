@@ -138,7 +138,7 @@ struct RenderedPrompt {
 enum class PromptRefusal : std::uint8_t {
   NoRecord,  // the context holds no record
   Template,  // a template failed: an unknown name, a null printed, a condition that is no boolean, a missing part
-  OverCap,   // past the hard cap of 3,500 tokens after every trim (§7.3)
+  OverCap,   // past the hard cap (4,220 tokens since O204) after every trim (§7.3)
 };
 
 struct PromptError {

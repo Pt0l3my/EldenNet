@@ -55,11 +55,11 @@ The templates are `prompts/dialogue/NN_*.j2|md`, one per block: `01` to `05`, `0
 part refuses the load. Each block is rendered alone (a block that renders nothing is left out), and the blocks'
 messages are merged by role, keeping their breakpoints: cache A after block 1, one after block 5, cache B after 5b
 (left out with 5b when it is empty). `report()` gives each block's estimate against its cap and what the trim took;
-the trim and the budgets are dialogue_prompt.hpp's, whose cap table sums to 3,490 (`kBlockCapsSum`, within the 3,500
-hard cap). Engine's ruling on the two blocks whose fields could pass their caps (WHY§388):
+the trim and the budgets are dialogue_prompt.hpp's, whose cap table sums to 4,210 (`kBlockCapsSum`, within the 4,220
+hard cap; 3,490 and 3,500 until O204). Engine's ruling on the two blocks whose fields could pass their caps (WHY§388):
 
-- **Block 7** is trimmed to its 280 tokens by the knowledge lines the talk chose, the last first (NPC §7.3, priority
-  3); past the 2,800 target the same lines go after block 6's history and block 8's keepsakes and before the nearby
+- **Block 7** is trimmed to its 1,000 tokens (280 until O204) by the knowledge lines the talk chose, the last first (NPC §7.3, priority
+  3); past the 3,520 target the same lines go after block 6's history and block 8's keepsakes and before the nearby
   others. Its since-line, cue and `always` lines are never trimmed. `RenderedPrompt::topics_trimmed` says how many
   went, so the conversation records as shown only what the prompt held.
 - **Block 2** stays at 120 tokens and is never trimmed, though identity, role, summary and appearance at their schema
