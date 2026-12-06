@@ -94,3 +94,17 @@ still).
 - The unlock goldens move for 34 characters, by these lines only; the pick's golden and the fixtures' do not.
 - No persona is touched; no prompt golden moves.
 - Linux tests, and both Windows builds under Wine: see the release message and PLAN part 68.
+
+## Added the same day: Kalé's own line (A2)
+
+The Engine session took the two stage lines named above and changed them (the castle's line no longer says
+"masterless"; the queen "keeps" to her library). Kalé's own line for the castle's fall
+(`knowledge/npcs/kale.toml`, segment `castle`) repeated the stage's old wording, and follows it:
+
+| Before | After |
+| --- | --- |
+| Travellers off the castle road say the castle on the cliffs is masterless: the one who ruled it is dead. | Travellers off the castle road say the one who ruled the castle on the cliffs is dead, and the road north lies open. |
+
+Same level, condition and block. It names no lord and no castle by name, as before (the stage's own rule), and
+stays true if the castle gains a new lord late. What quoted the old line moves with it: two talk scenarios, the
+pilot's two prompt goldens, one literal in the knowledge test, and his unlock golden.

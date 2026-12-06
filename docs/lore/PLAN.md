@@ -1606,6 +1606,8 @@ carry F's corrections. **Waiting on the Engine session:** the six mid-game draft
 - **The method kept from it:** a low line that a late stage would make false is cured by wording (the perfect
   with "long"), not by a version, because a line cannot read a stage above its own level.
 - **For the Engine session:** two of the world's own stage lines have the same faults (sheet A1's last note).
+- **A2, the same day.** The Engine session changed its two stage lines, and Kalé's own line for the castle's
+  fall follows the new one (no "masterless"), with the scenarios, prompt goldens and test literal that quote it.
 
 **Next, with nothing to wait for:** library lines as the drafts ask for them. **Waiting on the Engine session:**
 the six mid-game drafts; the stage tracks (S14.1.c).
