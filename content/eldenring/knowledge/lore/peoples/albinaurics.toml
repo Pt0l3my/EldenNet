@@ -2,6 +2,7 @@
 # from the research note docs/authoring/lore/peoples/albinaurics.md and never from the game's text. Everything here is
 # spoiler 1 and waits until the journey is under way (one Great Rune held). What they seek is spoiler 2 and opens on O207's rule (two
 # Great Runes held and the plateau reached; B23). What was done to their village is places/liurnia's. Reviewed by Lore, as the owner delegated (O194).
+# Sheet I2 adds the `inside` texts, for the albinaurics with a profile (their ties come with their drafts).
 schema = 1
 
 [[entry]]
@@ -16,19 +17,22 @@ src     = ["lore-note:peoples.albinaurics.made_folk"]
 lexicon = ["Albinaurics", "Albinauric"]
 content = "base"
 drafted = "assisted"
-review  = "B9-peoples-apart"
+review  = "I2-the-made-folk-and-the-hunters"
 text    = "Albinaurics are people made by hand, not born. The older kind lose the use of their legs."
+inside  = "You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their legs."
 
   [[entry.part]]
   id      = "scorned"
   topics  = ["living rightly", "lifeless", "not truly alive"]
   text    = "The Golden Order counts no albinauric as living rightly."
+  inside  = "The Golden Order counts none of your people as living rightly."
 
   # B23: the second kind, as they are met. Level 1, with the entry.
   [[entry.part]]
   id      = "younger"
   topics  = ["second kind", "younger albinauric", "frog-headed"]
   text    = "The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep the use of their legs."
+  inside  = "The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs."
 
   # B23: what they seek (O207: about no one place, so two Great Runes and the plateau reached). Level 2: it names no
   # tree and no way.
@@ -39,3 +43,4 @@ text    = "Albinaurics are people made by hand, not born. The older kind lose th
   spoiler = 2
   topics  = ["albinaurics' haven", "promised land", "what albinaurics seek"]
   text    = "Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it."
+  inside  = "Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it."
