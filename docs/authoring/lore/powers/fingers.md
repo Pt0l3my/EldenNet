@@ -25,3 +25,15 @@ later truth wait for their own batch.
 - [GK s1] The Two Fingers of the hold set the Tarnished to hunt the bearers of the Ring's shards (with
   `places/roundtable`).
 - [GK s3], [F ER04§6 s2] The silence after the burning; the Three Fingers. Only on flags verified in game.
+
+### still: the Fingers gone still (B18)
+- **Held to be so:**
+  - [W s2, wiki/D §4; wiki/C enia; one reading, clear in its body] Once the tree has refused the Tarnished, after the
+    capital's king falls, the Two Fingers go still, and their reader says they will be so for a very long time.
+- **Who would know it, and from when:** The Roundtable Hold as fact, the guided as hearsay, from the fall of the
+  capital's king. It reads the flag `boss.morgott`, not the news `capital_king_fallen`: that news travels only in the
+  capital's own country (the stage's reach), and this is the Hold's matter.
+- **Versions:** none.
+- **Leaves out:** the reader's counsel to burn the tree (her own stage's); why they are still (open lore).
+- **Test questions:** what the Fingers want now; whether they will speak again.
+- **Lexicon:** none new.

@@ -136,3 +136,26 @@ What common folk say of a power is nearly always s0 or s1; what it truly is, and
 | s1 | Great Runes and who holds them; the rot of Caelid; the stars held; the dead who rise; the giants' flame; the yellow madness as a rumour |
 | s2 | Sealed Death; the thorns and the burning; whose power each outer god's is; the falling star; the Three Fingers |
 | s3 | The kindling; the mendings and endings; the merchants' fate; what the rot's servants and Mohg intend |
+
+## Wiki check, 2026-12-06
+
+What the wiki check of this day corrected or added to the claims above (`wiki/D-lore-and-world.md`, read by search;
+`../README.md` §2 for the `W` label). The earlier claim stands above; where the two differ, this section is the one to
+write from.
+
+- [W s3] Corrects blood: the roles are the other way round. The stolen child is to be the god; the lord of blood, who
+  cannot be one, means to be consort and king of the dynasty.
+- [W s2] Corrects fingers: the Two Fingers do not fall silent after the tree burns. They go still as soon as the
+  tree's thorns refuse the Tarnished, after the capital's king falls; the reader's counsel to burn the tree is given
+  in that silence. The claim belongs at `capital_king_fallen` (one reading, clear in its body).
+- [W s2] Corrects ring_and_runes: the capital asks for any two of five Great Runes, not of four: the lord of blood's
+  serves as well.
+- [W s3] Deepens rot: the rot's god is itself sealed in the lake under the earth. [W s3] Deepens frenzy: taking the
+  flame overrides every other ending unless it is cured, and the cure lies in the falling city.
+- [W s2] Frenzy and merchants: the wiki's pages disagree about the merchants' guilt; "accused" is the word to keep.
+- [W] The wiki's list of outer powers adds a fell god of fire behind the giants' flame, and a god of the death-birds
+  of which little is said.
+- [W?] Not found: the older death rites; warriors who eat dragons' hearts (the wiki's pages now tell it with the
+  expansion's material, left out); that the lake's house draws on the moon and the academy on the stars. A seal on the
+  way to the Three Fingers until the capital's king dies rests on one page and is not to be built on. Not checked:
+  sleep, the crucible, spirits, sorcery, the yellow madness as a sickness.

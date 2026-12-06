@@ -16,3 +16,36 @@ map names them (O191).
   (level 2).
 - **Test questions:** where the capital is; who rules it; what the dragon is.
 - **Lexicon:** Leyndell; Altus, Plateau.
+
+### king: the unseen king (B18)
+- **Held to be so:**
+  - [W s2, wiki/D §1 and §6] Leyndell is kept in order by a king no one sees, who held it through the Shattering.
+  - [W s2, wiki/D §5 step 3] He falls at the Erdtree's foot; the game gives his name at his fall.
+- **Who would know it, and from when:** Once the journey is well on (two Great Runes held): the capital's own country,
+  and hearsay to folk, guides, the guided and the learned. The later version with the news of his fall.
+- **Versions:** before and after `capital_king_fallen`.
+- **Leaves out:** what he was, and the other name he hunted under (level 3: the held-back names' rule keeps both
+  apart).
+- **Test questions:** who the king is; why no one sees him.
+- **Lexicon:** Morgott (the later version only).
+
+### feared: the one the city feared (B18)
+- **Held to be so:**
+  - [F ER04§2.2 s2] Folk say only that the capital feared him. [W s2, wiki/B dung_eater] His body was held in a cell
+    beneath the city.
+- **Who would know it, and from when:** Once the journey is well on: the capital as fact, the learned as hearsay. Told
+  as past, so that it holds whether he is still held, freed or dead.
+- **Versions:** none.
+- **Leaves out:** every deed of his (the primer's content note); what he wants; his name.
+- **Test questions:** what he did; where he is now.
+- **Lexicon:** none.
+
+### ash: the city in ash (B18)
+- **Held to be so:**
+  - [W s3, wiki/D §5 step 7; one page explicit, one implying] After the black blade falls the old city is buried in
+    ash: its ways are gone and little of it can be walked as it was. Not at the burning: until then the city stands.
+- **Who would know it, and from when:** Whoever has the news (`capital_ashen`).
+- **Versions:** none.
+- **Leaves out:** why (what was loosed); who stands in the ash.
+- **Test questions:** what happened to the capital; whether its people live.
+- **Lexicon:** none new.

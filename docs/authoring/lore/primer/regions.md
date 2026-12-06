@@ -151,3 +151,22 @@ opening state; what changes later is the playthrough note's and the world stages
 A text about one region is linked by those who live there or travel through it. For others, the rule of thumb for
 the "who would know it" line (kit §3): its neighbours hold it as rumour; merchants and other travellers hold the
 roads of every region up to the capital at s1; nobody outside a legacy dungeon holds what is inside it.
+
+## Wiki check, 2026-12-06
+
+What the wiki check of this day corrected or added to the claims above (`wiki/D-lore-and-world.md`, read by search;
+`../README.md` §2 for the `W` label). The earlier claim stands above; where the two differ, this section is the one to
+write from.
+
+- [W s3] Corrects roundtable: "it empties and burns as the journey ends" is two events. It burns from the forge on; it
+  empties by stages after.
+- [W s2] Adds to gelmir: the burnt mountain also lies north of the lake country, which is where the road out of the
+  Manor's cellars comes out. [W s2] volcano_manor: the lord's state is shown to those who earn an audience.
+- [W s2] leyndell: the gate asks for two Great Runes. [W?] That the dead dragon still lies across the city was not
+  returned; nor "the dead buried under them" for the depths.
+- [W s3] farum_azula: reached only from the forge. [W s3] mountaintops: the first ruins met there are an old
+  hero-people's.
+- [W s3] snowfield: the unseen killers of the Night still guard the seal of the town before the far tree.
+- [W s2] dragonbarrow: the sanctum is reached by a gate in the eastern grassland, north of a church there, or
+  overland.
+- [W?] Not checked: the plateau's windmill villages and old battlefields; what garrisons the plateau.

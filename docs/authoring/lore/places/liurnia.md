@@ -129,3 +129,25 @@ the place they are seen from, texts unchanged:
 
 What stays behind progress alone, standing by the lake or not: the queen's name (`figures/carian`), the old war
 (`history/age_of_the_tree`) and the moon's sorcery (`powers/moon_and_stars`). They are not places.
+
+### three_sisters: the towers behind the manor (B18)
+- **Held to be so:**
+  - [the map, O191; W s1, wiki/A seluvis, ranni] Behind Caria Manor three towers stand on a high shelf of land, called
+    the Three Sisters.
+- **Who would know it, and from when:** The lake country, once the journey is under way or where the Tarnished stands.
+- **Versions:** none.
+- **Leaves out:** who lives in each (level 2: the princess's household is her own track's); the ruin between two of
+  them and what is under it (level 3).
+- **Test questions:** who lives in the towers; how to reach them.
+- **Lexicon:** Three, Sisters.
+
+### albinauric_village_fate: what befell the village (B18)
+- **Held to be so:**
+  - [F ER04§2.2 s2; W s2, wiki/C albus, latenna] The village has been put to the sword; an elder hides in what is
+    left.
+- **Who would know it, and from when:** Once the journey is well on: hearsay to the lake country and the learned. The
+  part is `albinauric_village#fate`.
+- **Versions:** none.
+- **Leaves out:** who did it and what was sought (level 3); the elder and the archer (their own profiles').
+- **Test questions:** who killed them; whether anyone lives.
+- **Lexicon:** none new.

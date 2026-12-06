@@ -14,3 +14,16 @@ For `knowledge/lore/places/dragonbarrow.toml` (B11, the lands further on). Rests
   dragon and her brood by name; the beast-priest's hall (questlines).
 - **Test questions:** where the dragons are; what lies north of Caelid.
 - **Lexicon:** Dragonbarrow.
+
+### sanctum: the hall at the far end (B18)
+- **Held to be so:**
+  - [the map, O191; W s1, wiki/D §6] The Bestial Sanctum stands at the far end of Dragonbarrow.
+  - [F ER04§2.2 s2; W s2, wiki/B gurranq] A great beast in clergy's robes keeps it and hungers for Deathroot.
+- **Who would know it, and from when:** The hall: Dragonbarrow's people and its neighbours, once the journey is under
+  way or where the Tarnished stands. Its keeper: those who know the dead, as fact, and Dragonbarrow as hearsay, once
+  the journey is well on; told as what those who hunt the dead tell, so that it holds after he has gone from the
+  hall (wiki/B gurranq).
+- **Versions:** none.
+- **Leaves out:** who the beast is (level 3; no hint); what he gives for the roots; that he turns on the giver once.
+- **Test questions:** who the beast is; why he eats it.
+- **Lexicon:** Bestial, Sanctum; Deathroot.

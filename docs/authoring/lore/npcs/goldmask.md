@@ -1,0 +1,68 @@
+# Research note: Goldmask's knowledge
+
+For the character's `[belongs]` table (proposal 0009), written by Lore into the persona file once a profile exists
+(the Engine session's). Rests on the primer's `questlines.corhyn and goldmask` and on the wiki check of 2026-12-06
+(`primer/wiki/C`). Ids are `lore-note:npcs.goldmask.<section>`. First met at level 2: by the owner's ruling of
+2026-12-06 the note is written on wiki research, and what it opens in game waits for alpha testing.
+
+## What our documents hold
+
+- [GK s2; W s2] A silent scholar found at the end of a broken bridge at the north of the Altus Plateau, whom the
+  prayer-teacher of the Roundtable leaves the Hold to follow. He never speaks.
+- [W s3] He does not reason the secret out: he is stuck on a riddle in the capital until the Tarnished uncovers the
+  answer and tells him. He ends dead in the ash with a rune of a perfected Order. If the tree burns with the riddle
+  unsolved he is lost, and his rune with him.
+
+## What they are, and whom they serve (O193)
+
+The first meeting only, as F1's rules have it (`docs/lore/reviews/F1-what-they-are.md`): what a stranger sees and is
+told, no pronoun, nothing a later stage reveals.
+
+- `what_they_are` (23 words): A silent scholar of the Golden Order standing at the end of a broken bridge on the Altus
+  Plateau, who answers no one.
+- `allegiance` (8 words): the Golden Order, as a scholar of it
+- `tags`: race human; no faction
+- What holds them: The primer and wiki/C for the bridge, the silence and the scholar.
+
+## What the character can hold
+
+A line here must be true of the character at every stage, and held as surely at each. Own lines are drafts in words
+for the character's knowledge file, to be written once the profile exists.
+
+### Own lines
+
+- None: he does not speak. What he concludes reaches the Tarnished only through his follower's words, which are the
+  follower's stages.
+
+### Held as fact
+
+What the learned and the faithful hold, and the plateau as his ground. It is there for the pick and for memories; no
+reply of his uses it.
+
+### Heard (rumour)
+
+The capital below the plateau, as the plateau hears of it.
+
+### Leaves out
+
+- The secret, and what he makes of it (level 3).
+
+### Waits (for the stage track; in game, for alpha testing)
+
+- Whether a silent character takes a profile at all, or a generic card with a fixed manner: the Engine session's to
+  say.
+- The follower's stages carry him: the bridge, the capital, the snows, the ash.
+
+### Test questions (C9 and the review)
+
+What he is thinking; what the riddle is; why he does not speak.
+
+## The table (proposal 0009), as tried
+
+```toml
+[belongs]
+kinds = ["learned", "faithful"]
+```
+
+Tried in a scratch layer on 2026-12-06, at altus (home: altus): 111 units. A learned man's knowledge with no voice to
+use it: the table matters only if he takes a profile.

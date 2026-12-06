@@ -86,3 +86,35 @@ Every row is [GK] but where questlines.md cites a label; it says when a road *ca
 [L ER04§4.3] A finished journey can be begun again with its number raised. World stages and roads start over;
 only the journey number tells an NPC's file that this is not the first time (`journey >= 2`), and by O86 an NPC
 holds nothing of an earlier journey unless a text opened on that number says so.
+
+## Wiki check, 2026-12-06
+
+What the wiki check of this day corrected or added to the claims above (`wiki/D-lore-and-world.md`, read by search;
+`../README.md` §2 for the `W` label). The earlier claim stands above; where the two differ, this section is the one to
+write from.
+
+- [W s2] Corrects "The capital asks for two Great Runes": any two of five. `capital_king_fallen` implies two of
+  `castle_fallen`, `queen_fallen`, `general_fallen`, `manor_lord_fallen`, `blood_lord_fallen`; the general's and the
+  lord of blood's alone is the wiki's shortest road, so a fixture state with only those two is possible. One page adds
+  that the gate does not open to one who has never been to the Roundtable.
+- [W s3] Corrects "After the burning the capital as it was is gone": it is gone after the black blade falls, not at
+  the burning. Between the forge and that fall the capital stands as it was. Re-key the line to `capital_ashen`. (One
+  page explicit, another implying it.)
+- [W s3] Corrects "Roads of the named", row `erdtree_burned`: split it. At `erdtree_burned` the Roundtable burns
+  within, its smith and its tuner still serving, and the deathbed companion is at the roots whether or not she was
+  ever spoken to; at `capital_ashen` the hall's leader has left it and stands in the city.
+- [W s2] Corrects "Side roads", the second river: its eternal city and the lake of rot are not on the princess's road
+  only. A way leads from the north-west of the roots to the river's main reach (two readings agree). And the roots lie
+  down from the capital's depths, not up: by that road the roots, the second city and the lake of rot need neither the
+  general nor the princess, only the capital.
+- [W s2] Corrects "Roads of the named", the festival: the red castle has three states. Before the festival and after
+  it the castle is its soldiers'; during it they are away. [W? s2] What begins the festival: three pages give three
+  wordings (the plateau reached is the usual one); the flag needs the game.
+- [W s2] Deepens the ways to the plateau: four. The great lift with both halves of its medallion; the mine and the
+  precipice west of it; being carried off from the academy to the Manor's cellars; or up through the first eternal
+  city and the roots.
+- [W s2] The star: a crater south of the Mistwood, marked on the map, with rubble hanging over it; the red castle back
+  to its soldiers. It is not on the required road.
+- [W s3] The endings are six: the Ring mended as it is; three by a rune of someone's making (the silent scholar's, the
+  deathbed companion's, the capital's prisoner's); the princess's; the flame's.
+- [W?] Not checked: a Great Rune dull until restored at its tower; "A new journey".
