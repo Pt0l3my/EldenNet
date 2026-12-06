@@ -2701,6 +2701,17 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     lands, and the vendored headers stay 0.2.126's at ABI 1.15, since the desktop's windows (ABI 1.16, dt) are not
     taken. The GCC build passed, 59 of 59 tests with the page lint, the preview and the browser check against that
     GraceUI; the Windows toolchains wait for the next full check.
+- dv A graph's body in parts, a scoped graph and six icons, pinned; the floor moves to 0.2.133 [done]
+  - refs: GraceUI:D363, GraceUI:D364, GraceUI:D365, WHY§1120
+  - gives: GraceUI's D363 to D365 (eldennet-changes §163, protocol 1.29): a graph's topic names its parts, each a
+    member of a family of its own, with the node and link limits counted across bodies and each body within 256 KiB
+    (D361's 384 KiB corrected); a family topic drawn on a scoped page; the person, pin, swords, candle, flame and
+    broken icons. Pinned on 2026-12-06 at GraceUI's main dfda08d (0.2.133) in feat/engine 05a2ad5, with the
+    journey graph's page (S14.3.b): its family topic on a scoped page and its icons are refused by an older
+    registration, so the floor moves from 0.2.70 to 0.2.133 and the page data's minor to 29, and the launcher's
+    graceui.toml fixture is the one 0.2.133's writer writes. The vendored headers stay 0.2.126's at ABI 1.15. The GCC
+    build passed, 59 of 59 tests with the page lint, the preview and the browser check against that GraceUI; the
+    Windows toolchains wait for the next full check.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3876,6 +3887,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     watches the graph. Places, stories and the foes' names wait for S14.3.a's seam. The page is Characters › Journey,
     scoped (WHY§1118). GraceUI's 0.2.133 sends a long journey's body in parts and draws a scoped graph (GR18, protocol
     1.29); EldenNet declares the page and pins it once that version merges.
+    Declared and pinned the same day (S11.2.dv, WHY§1120; engine 05a2ad5): Characters › Journey at minor 29, its
+    graph of people and moments in the topic and in parts by ten-hour stretch, the floor at 0.2.133. An invented
+    journey of 120 hours sends 2,090 nodes in 407 KB across the topic and 11 parts. The in-game check waits for the
+    Windows toolchains and the owner's run.
 
 ### S14.4 v0.5's exit checks
 

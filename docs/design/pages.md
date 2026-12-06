@@ -563,6 +563,10 @@ named boss (EldenNet O43, as updated; D67).
   - **Rules:** the rules above hold for every node and link. Nothing not reached is drawn, greyed or counted. A
     story never shows what is left or comes next. Positions carry no meaning beyond time and links, so where a node
     sits tells nothing the page does not show. The graph is GraceUI's component, under its invariants 2, 10 and 14.
+  - **Parts** (2026-12-06, WHY§1120): a long journey comes in parts (GraceUI 0.2.133, D363), one for each run of 500
+    moments in each ten-hour stretch of play time. A closed stretch's parts never change, save the oldest's once its
+    first moments are left out; the newest run rides in the topic with the people. Past the store's read or
+    GraceUI's limits the oldest moments are left out, never the newest.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole

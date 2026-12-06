@@ -1142,6 +1142,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1117 | 2026-12-06 | The journey graph's first body: people met and the moments with them; places, stories and foes' names wait | DECIDED | `#pages` `#spoilers` `#graceui` |
 | 1118 | 2026-12-06 | The journey graph gets a page of its own, Characters › Journey, because a master page's sections are its row's detail | DECIDED | `#pages` `#graceui` |
 | 1119 | 2026-12-06 | The journey graph is read from the store only once a view watches it, then with the five-second refresh | METHOD | `#pages` `#store` `#perf` |
+| 1120 | 2026-12-06 | A long journey's graph comes in parts by ten-hour stretch and run of 500 moments, the newest run in the topic | METHOD | `#pages` `#graceui` `#perf` |
 
 ## Entries
 
@@ -15670,3 +15671,23 @@ WHY§883, WHY§885, S11.2.de
   to build.
 - The body keeps within GraceUI's node and byte limits by keeping the newest moments; GraceUI 0.2.133's body in parts
   (GR18) replaces the cut once EldenNet pins it.
+- Later (2026-12-06): parts replace the cut (WHY§1120, engine 05a2ad5); the store's 3,000 newest moments stay the
+  read's limit.
+
+### 1120. A long journey's graph comes in parts by ten-hour stretch and run of 500 moments, the newest run in the topic
+`2026-12-06` · METHOD · `#pages` `#graceui` `#perf` · refs: WHY§1117, WHY§1119, GraceUI:D363, GraceUI:D364, GraceUI:D365,
+PAGES§4.6.4
+- GraceUI 0.2.133 (protocol 1.29) lets a graph's topic name its parts, each a member of a family of its own. The 4,096
+  nodes and 16,384 links count across all bodies, each body stays within 256 KiB, and links may cross bodies.
+- EldenNet keys a part by journey, ten-hour stretch of play time and run of 500 moments (`<journey>.<stretch>.<run>`).
+  A closed stretch's parts never change, so a view fetches each once. Only the newest stretch's last run, still
+  growing, rides in the topic with the people met. The exception is the oldest stretch once the store's read (its
+  newest 3,000 moments) or GraceUI's limits leave its first moments out: its runs then start later with each new
+  moment, and its parts are sent again. That costs a few parts per refresh on a very long journey, which is accepted.
+- Past 4,096 nodes or 64 parts the oldest moments are left out, never the newest. The thread and the fought-beside
+  links reckon across pieces, so a part's first moment links back to the one before it.
+- Measured on an invented journey of 120 hours, 60 people and 2,030 moments: the topic holds 239 nodes in 44 KB, and
+  11 parts of 30 to 37 KB each bring the whole to 2,090 nodes, 4,025 links and 407 KB. At 300 hours and 5,075 moments
+  the node limit leaves the oldest out (4,096 nodes in 24 bodies), though the store reads only the newest 3,000.
+- The page's family topic on a scoped page and its icons need 0.2.133, which an older registration refuses, so the
+  floor moves to 0.2.133 with it and the page data's minor to 29 (engine 05a2ad5).
