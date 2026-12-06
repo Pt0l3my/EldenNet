@@ -1479,6 +1479,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The offline look done the same day (WHY§1102): objects of talk, sound and lips found among the statics, leads
     only; round 29's shape agreed with three changes and a guard on the reader's cost (WHY§1103). Next: the owner's
     words on each new reading, then the build.
+    The owner's words the same day (O211): every reading about five times as hard, stutter accepted, and the values
+    in the report, kept on the owner's PC and Lodestar's scratch folder only; the guard on the reader's cost is
+    superseded (WHY§1105). A tape captures in game and every comparison is made offline, with no text, name or
+    account id kept (WHY§1106). Next: the build.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]

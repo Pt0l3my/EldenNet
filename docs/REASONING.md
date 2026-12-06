@@ -1127,6 +1127,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1102 | 2026-12-06 | An offline look finds objects of talk, sound and lips among the statics that round 28 did not copy | LIKELY | `#lodestar` `#probe` `#gal` |
 | 1103 | 2026-12-06 | Round 29's shape: the new targets, four lead names and a guard on the reader's cost | DECIDED | `#lodestar` `#probe` |
 | 1104 | 2026-12-06 | Playthrough becomes a 3D graph of the journey; the list stays as its details | DECIDED | `#pages` `#playthrough` `#graceui` |
+| 1105 | 2026-12-06 | Round 29 reads about five times as hard and keeps values in its report, by the owner's words | DECIDED | `#lodestar` `#probe` `#decisions` |
+| 1106 | 2026-12-06 | Round 29's tape: captured in game, compared offline, with no text, name or account id kept | DECIDED | `#lodestar` `#probe` `#gal` `#privacy` |
 
 ## Entries
 
@@ -15477,3 +15479,45 @@ WHY§883, WHY§885, S11.2.de
 - Why the graph is GraceUI's component and not EldenNet's: both views draw it, and GraceUI's invariants decide how
   (no looping animation, 14; the present thread's budget, 10; absence is silent, 2). EldenNet supplies the nodes and
   links as page data.
+
+### 1105. Round 29 reads about five times as hard and keeps values in its report, by the owner's words
+`2026-12-06` · DECIDED · `#lodestar` `#probe` `#decisions` · refs: O211, WHY§1103, O111, Lodestar's message 143
+- The owner, asked by Lodestar about round 29's readings, answered twice in their own words instead of an option: no
+  more caution about limits, five times what is comfortable, stutter accepted, "make sure the data gets captured".
+  Then yes to values in the report, which stays on the owner's PC and Lodestar's scratch folder (O211).
+- Read-only towards the game stands: the follow-up question said nothing is written into the game, and the owner
+  chose it. "Read or write" is the round's reading of memory and the writing of its report.
+- WHY§1103's guard on the reader's cost is superseded, and so is its "no id, no value" for the report. The record,
+  the files and the messages still keep to places, counts and our own labels.
+- WHY§1103 also asked that each new reading and kind of number go to the owner as its own question. The counts of
+  agreeing looks and the lengths by look were not asked apart, and need not be: the answer to reading 1 covers
+  "scans and monitoring", and the yes to values covers the numbers. After the owner's words on asking too much, a
+  further question on the same round would have repeated what they named as the fault.
+- The lesson for later rounds: when the owner sets a standing level for a round ("5x"), it covers that round's
+  readings, and Lodestar asks again only for something of a new kind (a write, a new file leaving the PC, a person).
+
+### 1106. Round 29's tape: captured in game, compared offline, with no text, name or account id kept
+`2026-12-06` · DECIDED · `#lodestar` `#probe` `#gal` `#privacy` · refs: O211, WHY§614, WHY§1103, WHY§1105
+- Agreed as Lodestar proposed (its message 143): plan 10 runs again unchanged; beside it plan 11, "the tape", in a
+  file of its own, only captures, and every comparison is made offline from what it wrote. That is round 28's lesson:
+  its online sorting needed a third run, and a tape cannot be sorted wrongly.
+- The scrub before anything is kept, with one addition:
+  - every run of UTF-16 or ASCII text zeroed, its place and length kept;
+  - any stretch equal to the character's name zeroed without a length, and no look before the name is read;
+  - added: any 8-byte stretch whose high half is Steam's prefix for a personal account (0x01100001) zeroed and
+    counted without its value, since the player's own account id sits in the game's memory (PV rules).
+  - The tape's checker fails on any text run and on any such stretch, before anything else reads the tape.
+- Five times is on volume, never on safety: every copy guarded, a refused address put off and counted, the reader on
+  its own thread. A crash would repeat the run, which the owner's words aim to avoid. Each step's start and length go
+  on the tape, so the offline side knows the real spacing when the game stutters.
+- The tape holds values, so it keeps the report's rule: the owner's PC and Lodestar's scratch folder only. Before the
+  build, Lodestar checks that it fits the way the owner uploads it.
+- Names: in gal/ids.toml (from 1016) and the layout (static, lead), not gal/leads.toml as WHY§1103 said, since that
+  file keys statics by a class name we do not take. A lead whose placement fails at start is noted, and never stops
+  EldenNet's start or the round.
+- The spirits' agreement counted offline is WHY§614's second, independent reading in the same run, if:
+  - the plain bytes come from the tape's own copies, not through the reader's code;
+  - the offline decoder is written apart from the reader and does not use the layout's offsets for the fields under
+    test: it finds the spirits in the manager's bytes by the near characters' handles and addresses, which the tape
+    holds from another root;
+  - it agrees on every look that has a spirit, and a summon and a dismissal were seen in the run (WHY§614's third).

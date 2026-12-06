@@ -4554,6 +4554,51 @@ browser first", "Stories as they are seen", "Notable ones, filter for more").
 
 **Follows from.** O87, PAGES §4.6.4 and §4.8 (SP1 to SP7); GraceUI's invariants 2, 10 and 14; WHY§1104.
 
+## O211
+
+**The twenty-ninth read round: every reading about five times as hard, and the values in the report** ·
+*2026-12-06 · Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-ninth read-only round (relayed in its message
+143), after round 28 (WHY§1095 to §1099) and the offline look (WHY§1102), in the shape WHY§1103 agreed: the round's
+tasks; reading 1, a second, plain read of the spirits; reading 2, ten more objects and one step behind the talk
+object; reading 3, one step behind the twelve fields. After the owner's answers, one question more: whether the report
+may hold the values found, not only places and counts.
+
+**Decision.**
+- **The tasks:** round 28's 25 again, their wording mended.
+- **All three readings, about five times as hard:** more often, more memory, further steps and longer lists, the
+  game's stutter accepted. Reading 2 as recommended; readings 1 and 3 in the owner's own words.
+- **Values in the report:** the numbers found (the fields that change with a talk, the ids of near characters, the
+  length of every run of text at every look). The report and anything beside it that holds values stay on the owner's
+  PC and in the owner's upload to the Lodestar session's scratch folder, never in a repository or a message. The
+  record, the files and the messages keep to places, counts and our own labels (O111).
+- **What stands:**
+  - Read-only towards the game: nothing is written into it. "Read or write" in the owner's words is read as the
+    round's reading of memory and the writing of its report; the question that followed said nothing is written into
+    the game, and the owner chose yes to it.
+  - Never written anywhere: game text (only its lengths), the character's name, class names, and nothing personal
+    about the owner or the PC (PV1 to PV8).
+- **What it supersedes:** WHY§1103's guard on the reader's cost (drop the four unnamed objects past about half again
+  round 28's cost) and its "no id, no value" for the report. The fake game's cost figure still goes in the README.
+- **Not asked apart:** the counts of agreeing looks and the lengths by look; the owner's answer to reading 1 ("same
+  goes for scans and monitoring") and the yes to values cover both (WHY§1105).
+
+**Owner's words.**
+1. The tasks, the option "Yes, same tasks (Recommended)".
+2. Reading 1, written in place of an option: "just make it read or write without limits, you keep getting insufficient
+   results because you worry about limits. I couldn't care less how the game runs with stutters as long as we get the
+   job done. THat's far better than having to repeat the same thing over and over. Set your limits 5x higher than what
+   you are comfortable with, same goes for scans and monitoring, just make them more intensive and make sure the data
+   gets captured."
+3. Reading 2, the option "Yes, all ten (Recommended)".
+4. Reading 3, written in place of an option: "again, set limits 5x higher and get the job done".
+5. The values, the option "Yes, values too (Recommended)", which read: "The report holds the numbers themselves, so
+   one run can settle what a field is instead of three. The report stays between your PC and my scratch folder, never
+   a repository or a message; the record keeps to places, counts and our own labels."
+
+**Follows from.** O111, O195, WHY§614, WHY§1095 to §1099, §1102 and §1103; WHY§1105 and §1106.
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in
