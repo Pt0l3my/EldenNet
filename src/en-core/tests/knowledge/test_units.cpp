@@ -267,7 +267,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // The peoples whose entries carry `inside` texts: read whole again on sheet I1 (the trolls with its addition).
     const bool i1 = in(".demi_humans.") || in(".jars.") || in(".merchants.") || in(".misbegotten.") ||
                     e.id == "lore.peoples.giants.trolls";
-    const char* sheet = i1    ? "I1-the-first-inside-texts"
+    // Sheet I2: the albinaurics' entry and the recusants', read whole again with their `inside` texts.
+    const bool i2 = e.id == "lore.peoples.albinaurics.made_folk" || e.id == "lore.peoples.recusants.hunters_of_kin";
+    const char* sheet = i2    ? "I2-the-made-folk-and-the-hunters"
+                        : i1  ? "I1-the-first-inside-texts"
                         : b26 ? "B26-the-flame-and-the-caravan"
                         : b25 ? "B25-the-far-places"
                         : b24 ? "B24-the-orders"
