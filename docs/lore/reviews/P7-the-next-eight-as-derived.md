@@ -187,3 +187,9 @@ to     = "lore.powers.rot.scarlet_rot#coming"
 when   = ["false"]
 inside = true
 ```
+
+## Later (2026-12-06): the smith's table, after his profile was read (P9)
+
+Two changes to `iji`'s table: the `also` row for his race goes, since his persona's race tag says it (the trial
+needed the row only because a stand-in has no tags); and his tie to his own people opens (`when = ["true"]`), now
+that the trolls' entry has its `inside` texts (sheet I1's addition). He holds 162 units, 159 before.
