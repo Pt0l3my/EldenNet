@@ -2712,6 +2712,16 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     graceui.toml fixture is the one 0.2.133's writer writes. The vendored headers stay 0.2.126's at ABI 1.15. The GCC
     build passed, 59 of 59 tests with the page lint, the preview and the browser check against that GraceUI; the
     Windows toolchains wait for the next full check.
+- dw A long journey's parts paced to a tab and drawn to their end in game, links faint at rest, pinned [done]
+  - refs: GraceUI:D366, GraceUI:D367, WHY§1120
+  - gives: GraceUI's D366 and D367 (eldennet-changes §164, no protocol change), from K43's figures: a tab is sent a
+    part's state only while its send queue has room, so the 300-hour case's 809 KB no longer closes it; in game every
+    node is at least a dot and the long journey is drawn from its start to its last moment within the page's share of
+    vertices; links are faint at rest, whole for the node hovered or chosen; the focus, the open card and the camera's
+    anchor are kept by a node's id when a body changes. Pinned on 2026-12-06 at GraceUI's main 6516e16 (0.2.134) in
+    feat/engine 431aa1b; the floor stays 0.2.133, parts stay at 500 moments at most, and the Journey page's preview
+    golden moved by its one link, now faint. The GCC build passed, 59 of 59 tests with the page lint, the preview and
+    the browser check against that GraceUI; the Windows toolchains wait for the next full check.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
