@@ -17,3 +17,16 @@ search word only: no line uses it.
   where she keeps, not what she rules); what broke her, her consort and her children (level 2).
 - **Test questions:** who the queen of the academy is; whether she has been seen.
 - **Lexicon:** Rennala.
+
+### rennala_left: why she keeps to her library (B19)
+- **Held to be so:**
+  - [W s1, wiki/D §1 Rennala and Radagon] The champion she wed went back to the capital to become the queen's second
+    consort. She broke of it, and keeps to the academy's great library; after her fall she stays there, harmless.
+- **Who would know it, and from when:** Her academy as fact; the lake country, sorcerers and the learned as hearsay;
+  once the journey is under way. The part is `rennala#left`.
+- **Versions:** none; worded so that it holds before and after her fall.
+- **Leaves out:** the champion's name (held back: it is part of a level-3 reveal; the queen he left for is named,
+  as her name is public); what he left with her; her rite and
+  the pale scholars it made (level 2, with the academy's entries to come); their children by name.
+- **Test questions:** who her husband was; what she does in the library.
+- **Lexicon:** none new.

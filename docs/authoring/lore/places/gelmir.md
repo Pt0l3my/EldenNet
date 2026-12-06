@@ -14,3 +14,14 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 - **Leaves out:** whose war it was and against whom (level 2); the house on the mountain and its lord (level 2 and 3).
 - **Test questions:** what happened on the mountain; who lives there.
 - **Lexicon:** Mount, Gelmir; Altus, Plateau.
+
+### war: whose war it was (B19)
+- **Held to be so:**
+  - [W s2, wiki/D §1 Rykard; wiki/D §6 Mt. Gelmir] The capital made war on the house on the mountain in the
+    Shattering, after its lord turned on the Golden Order; the wiki holds it the most dreadful battle of that war.
+- **Who would know it, and from when:** The mountain and the house as fact; the plateau, soldiers and the learned as
+  hearsay; once the journey is well on. The part is `mountain#war`.
+- **Versions:** none; told as past.
+- **Leaves out:** why the lord turned and what he became (level 3); who led the capital's host.
+- **Test questions:** who won; why the capital attacked.
+- **Lexicon:** Volcano, Manor.
