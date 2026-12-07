@@ -4019,7 +4019,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     takes `journey_on = "seen"` and stands at its first sighting (PersonaSeen) rather than a meeting; and a body found
     waits on research into how it reads (asked of Lodestar, K73).
     Later (2026-12-07): Lore moved the first 35 lines into the persona files (e111; feat/lore 1f163dc, merged into
-    feat/engine) and accepted K72 with a fourth kind; all three built (engine 5c73917 (feat/vision); WHY§1138): `journey_on = "seen"`
+    feat/engine) and accepted K72 with a fourth kind; all three built (engine 5c73917, feat/engine; WHY§1138): `journey_on = "seen"`
     (the first sighting, or a meeting if first), `journey_on = "event"` (the first change into the stage in play, for a
     `when` that reads only the Tarnished's own act or a scene they are in, Lore's rule held in review), and
     `journey_fell` on the fell step's details; PersonaDied and PersonaSeen record the stage, and seen and event steps
