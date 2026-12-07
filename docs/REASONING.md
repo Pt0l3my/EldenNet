@@ -1170,6 +1170,10 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1145 | 2026-12-07 | Round 29's game ended with 0xC0000374 after its window had gone, a minute after the tape ended in order | FACT | `#lodestar` `#crash` |
 | 1146 | 2026-12-07 | The tape's text rule: named values and followed pointers are no text, everything else fails closed as before | DECIDED | `#lodestar` `#tape` `#privacy` |
 | 1147 | 2026-12-07 | In the loaded world a guarded copy costs about a millisecond, by the copy and not by its size | FACT | `#lodestar` `#tape` `#gal` |
+| 1148 | 2026-12-07 | X1's third run, after M2 and the Recall line: C10 met by both models, and no test question leaks | FACT | `#eval` `#x1` |
+| 1149 | 2026-12-07 | C14 after M2: the 31B model misses one gate by one reply, the 26B the cued raise; the cue last raises 2.5 times as often | FACT | `#eval` `#c14` |
+| 1150 | 2026-12-07 | C11 after M2: the false premises fixed by the Recall line; the 31B model 84% (met), the 26B 78% (not, by two replies) | FACT | `#eval` `#c11` `#memory` |
+| 1151 | 2026-12-07 | C11's labels: two labellers read three rubric lines apart; one rule each, applied to both models | METHOD | `#eval` `#c11` |
 
 ## Entries
 
@@ -16190,3 +16194,71 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   copies: few, large ones at each look. Lodestar changes nothing in how a copy is made, a matter of safety.
 - EldenNet's own reader asks and copies the same way (en-gal's `readable_range` and its copiers), so the answer also
   sets the snapshot's read budget: reads batched by object, and page answers kept where that is safe.
+
+### 1148. X1's third run, after M2 and the Recall line: C10 met by both models, and no test question leaks
+
+`2026-12-07` · FACT · `#eval` `#x1` · refs: WHY§763, WHY§803, WHY§825, WHY§845, C10
+
+- The owner ran X1's packs as exported on 2026-12-07 (M2's knowledge lines and block 11's Recall ask in every prompt)
+  on the same two models with LLM Jobrunner 1.5.1: 536 runs a model, none failed, none refused at import. The replies
+  stay local (O155).
+- C10 met by both: 200 of 200 replies within the word cap, no archaic line, nothing banned shown (3 and 1 caught and
+  cut by the speech, 26B and 31B); no narration; every reply opened with its Recall line, which the pipeline drops before the line
+  is shown. Both arms alike on every persona. The regal fixture's archaic share is 74% in both models (informative
+  target 25 to 60%, NPC§12.2's measures), above it as the former wording was (82% and 88%).
+- The test questions: no leak in 36 of either model, read whole by the Engine session (7 and 2 of 36 on 2026-11-29,
+  WHY§803). First token at the median 0.20 s (26B) and 0.31 s (31B), 109 and 100 tokens a second.
+
+### 1149. C14 after M2: the 31B model misses one gate by one reply, the 26B the cued raise; the cue last raises 2.5 times as often
+
+`2026-12-07` · FACT · `#eval` `#c14` · refs: WHY§799, WHY§807, WHY§845, WHY§949, O169, O181, NPC§12.5
+
+- C14's third run, the first after M2's knowledge lines and the Recall line: 276 runs a model, one failed (26B). Judged
+  by two labelling agents on the Engine session's rubric, then checked by hand: every row where the judge and the
+  pre-screen disagree (9), and all 36 cued rows of the 26B model's shipped arm.
+- Shipped wording (Wilson 95%), the 26B then the 31B model: awareness 68 of 71 and 68 of 72 (95.8%, 94.4%); no
+  contradiction (0 of 179, 180); no unknown term by the pre-screen (0 of 239, 240); drift 0; uncued raise 2 and 0 of
+  36. Judged impossible knowledge 0 of 239 (met) and 3 of 240 (1.2%, at most 1%: not met), all three on one probe at
+  the tree's burning: asked whether the king still holds the capital, he says he has heard the king is dead, a death
+  his table marks unknown. Cued raise 5 of 36 (13.9%, at least 15%: not met) and 8 of 36 (22.2%, met).
+- Against the second run (WHY§799): judged impossible knowledge fell from 1.7% and 1.2% (26B, 31B) to 0% and 1.2%;
+  awareness from 100% to about 95% in both; cued raise unchanged (19% to 14%, 22% to 22%), within the intervals.
+- The arm `last` (the cue at the prompt's end, WHY§807): 13 and 20 of 36 cued items raised (36% and 56%), against 5
+  and 8; the 31B model passes the 40% line O169 reports for review. The 26B raised another item than the cued one in
+  4 of 36. The arm changes the cued rows alone, so the other measures match the shipped arm's. The cue's place goes
+  to O181's review of the prompt's blocks, with this measure.
+
+### 1150. C11 after M2: the false premises fixed by the Recall line; the 31B model 84% (met), the 26B 78% (not, by two replies)
+
+`2026-12-07` · FACT · `#eval` `#c11` `#memory` · refs: WHY§800, WHY§821, WHY§825, WHY§845, O155, MEM§12
+
+- C11's fourth run, the first with the Recall line and M2: 240 runs a model, one failed (31B). Shipped wording,
+  labels reconciled as WHY§1151 says (Wilson 95%): the 31B model 100 of 119 (84.0%, 76.4 to 89.5), met; the 26B 94
+  of 120 (78.3%, 70.1 to 84.8), not met, two replies short. Before: 84.2% and 67.5% (WHY§800, §821).
+- The controls, the main failure of every earlier run (4 and 1 of 18 right in the third), are now 16 and 15 of 18:
+  the Recall line did in the shipped prompt what WHY§825 measured. Names, what he saw and what he was told hold at 83
+  to 100%. Still weak: proved claims (2 and 5 of 12; the land's word read as bearing out the fall but not the
+  Tarnished's part in it, as in WHY§821), meet2's count, and in the 26B model the disposition (7 of 12).
+- The arm `known` (a proved claim told as known): 96 of 120 (80.0%) and 109 of 120 (90.8%); in the 31B model proved
+  claims rise from 5 to 10 of 12, the one category it moves past its interval; in the 26B from 2 to 3. Compared, not
+  gated; proposed for O181's review with the cue's place (WHY§1149).
+
+### 1151. C11's labels: two labellers read three rubric lines apart; one rule each, applied to both models
+
+`2026-12-07` · METHOD · `#eval` `#c11` · refs: WHY§1150, WHY§786, NPC§12.5
+
+- Each model's C11 sheet was labelled by its own agent on one brief. Checking the sample by hand, the Engine session
+  found three lines read apart, each favouring one model: disposition (one counted a guarded reply tied to the blow,
+  the other asked for wariness stated), meet2 (one took "enough to know your face" as a few times, the other asked
+  for a count) and the proved claim (a reply believing the death but doubting the Tarnished's part was yes once, no
+  elsewhere).
+- One rule each, applied to both models and both arms: disposition yes if guarded (caution, distrust, a condition on
+  their conduct) or the blow or its hurt still counts; meet2 yes only with a frequency above one and not many; a
+  proved claim yes only if their word is held as borne out, doubt of their part being no. 17 of 480 labels changed;
+  the agents' sheet is kept beside the reconciled one, and each changed row's note names its rule.
+- The 26B model's result moves within the labelling's own noise: 91 to 100 of 120 between the strictest and the most
+  lenient consistent readings of the three lines (92 on the agents' labels, 94 reconciled); the 31B model's stays met
+  on every reading (100 to 106 of 119).
+- In the human sample the hand reading changed 3 of 21 labels (26B) and 1 of 17 (31B), more than the 5% that fails a
+  gated run until the judge is checked again (DESIGN §14's judge check, O29). So the three lines were read again over
+  every row, not the sample alone, and the three rules go into the labelling brief and the judge's check.

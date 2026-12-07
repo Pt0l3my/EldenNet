@@ -1666,6 +1666,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     are kept for the re-measure after M2 (WHY§845). Left (audit of 2026-12-05): the choice of models, and models.toml.
     Later (2026-12-07, O214): the choice weighs image input, so that one family may serve dialogue and the `vision`
     slot where it passes both X1 and the vision bench V1 (S14.1.o).
+    Later (2026-12-07, WHY§1148): X1's third run, on packs with M2's knowledge lines and the Recall line: C10 met by
+    both models again, and no test question leaks (0 of 36 in either). With C11 and C14 (WHY§1149, §1150) the 31B
+    model is ahead: it meets C10 and C11 and every C14 gate but judged impossible knowledge, over by one reply; the 26B
+    misses C11 by two replies and C14's cued raise. Left: the choice, with V1 (S14.1.o).
 - d X3, latency in game [planned]
   - needs: S10.1.m, S11.1.c
   - refs: O128
@@ -3272,6 +3276,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     reply's trace, shown with Developer views alone until proposal 0007 (O183, S13.2.k); a reply of interjections
     alone regenerates (WHY§809); C11's shipped items are the tested job's prompts byte for byte. Its C11, C14 and X1
     packs are kept, not sent: C11 and C14 are measured again when the prompt grows (O181's note), after Lore's M2.
+    M2's re-measure, run by the owner on 2026-12-07 (WHY§1148 to §1151; C14's third run, C11's fourth): the Recall
+    line fixed C11's false premises (16 and 15 of 18 controls right, were 4 and 1); C11 met by the 31B model (84.0%),
+    not by the 26B (78.3%); C14 met by neither (the 31B's judged impossible knowledge 1.2%, one reply over 1%; the
+    26B's cued raise 13.9%). The arms `last` and `known` beat the shipped wording on the cue and the proved claim, and
+    go to O181's review of the blocks. Left: the checks in game.
 - b Forget's confirmation and backup; the spoiler goldens for memories and journeys [active]
   - refs: PAGES§5
   - gives: built offline on 2026-11-28 (engine 889f763): Forget's 1 s confirmation and its backup first, and the
@@ -3920,6 +3929,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     and the prompt's place, with M2's re-measure.
     Later (2026-12-07, WHY§1139): Jobrunner already has them. Its jobpacks have carried pictures since 1.2, so V1 runs
     on 1.5.1 as it stands, with the captures inlined in jobpack/1 under its 2 MB cap; no new version is built.
+    Later (2026-12-07, WHY§1148 to §1151): M2's re-measure ran without V1, which waits for the owner's captures; the
+    blocks' place goes to O181's review with the arms of the cue's place and the proved claim.
 
 ### S14.2 The roster's first batch
 
