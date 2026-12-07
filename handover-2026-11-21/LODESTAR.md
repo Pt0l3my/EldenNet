@@ -112,7 +112,7 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    second, five talks of five), and the subtitles' start shows only with the subtitles on (0x20F0, 0x3030,
    noise at 0x1D98 and 0x1E30). **No sign of speech without subtitles** in the eight targets read at every
    look; the rest came round once in 20 s, and from those single readings come the leads: a word in the
-   player's part 23 (0x168) and behind part 25 that reads one higher in a talk, and the objects behind the
+   player's part 16 (0x168) and behind part 18 that reads one higher in a talk, and the objects behind the
    statics at 0x3D75498, 0x3D75558, 0x3D6D2E8, 0x3D8B348 and 0x3D8B4A0. **The next tape**: the rule leaves
    alone a pointer into readable memory and the fields the layout names as numbers; those leads and the menus'
    object at every look and far fewer targets; the summoned always among the near characters' records; then
