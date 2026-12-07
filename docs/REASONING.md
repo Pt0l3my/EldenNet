@@ -1169,6 +1169,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1144 | 2026-12-07 | A tape that times something holds few targets, each read at every look; a wide tape only finds where to look | METHOD | `#lodestar` `#tape` |
 | 1145 | 2026-12-07 | Round 29's game ended with 0xC0000374 after its window had gone, a minute after the tape ended in order | FACT | `#lodestar` `#crash` |
 | 1146 | 2026-12-07 | The tape's text rule: named values and followed pointers are no text, everything else fails closed as before | DECIDED | `#lodestar` `#tape` `#privacy` |
+| 1147 | 2026-12-07 | In the loaded world a guarded copy costs about a millisecond, by the copy and not by its size | FACT | `#lodestar` `#tape` `#gal` |
 
 ## Entries
 
@@ -16132,6 +16133,8 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   look of it, a count that a talk adds one to. Also leads: the objects behind the statics at 0x3D75498 (the same
   behind 0x3D70A78), 0x3D75558, 0x3D6D2E8, 0x3D8B348 and 0x3D8B4A0.
 - To be read at every look in the next tape.
+- Later (2026-12-07, Lodestar's 153): read parts 16 and 18 of the main player where this entry says 23 and 25; those were
+  the tape's root numbers.
 
 ### 1144. A tape that times something holds few targets, each read at every look; a wide tape only finds where to look
 
@@ -16171,3 +16174,19 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   every look, the near records always holding the summoned, under this rule. The field of view by the picture's edge
   (K74) goes with it if it adds only minutes, Lodestar's call; the body left by a quest (K73, K76), by the first route
   Lore found, goes alone in round 31, since it takes the owner the better part of an hour.
+
+### 1147. In the loaded world a guarded copy costs about a millisecond, by the copy and not by its size
+
+`2026-12-07` · FACT · `#lodestar` `#tape` `#gal` · refs: Lodestar's message 153, K82; WHY§1144; en-gal `native_sys.cpp`
+
+- In round 29 the tape's readings cost about a millisecond each in the loaded world (0.2 to 1 ms), against about 60
+  microseconds in the fake game and 3 microseconds for the trial's copies at the title screen. The cost goes by the
+  copy, not its size: a look of 115 copies, most of 8 bytes, took 26 ms; the usual look made about 110 copies in
+  100 ms. The text rule's own work is 20 to 45 nanoseconds a byte (measured off game on invented bytes), a tenth of a
+  look's time at most.
+- A copy asks Windows about the pages, then has Windows copy them; it never touches a guard page and raises nothing.
+  Which half waits, and whether on the game's own use of its address space, is not known. Round 30 times the two
+  halves apart, with the reading thread's processor time beside its busy time. Until then a tape is paced by its
+  copies: few, large ones at each look. Lodestar changes nothing in how a copy is made, a matter of safety.
+- EldenNet's own reader asks and copies the same way (en-gal's `readable_range` and its copiers), so the answer also
+  sets the snapshot's read budget: reads batched by object, and page answers kept where that is safe.
