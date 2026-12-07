@@ -4014,6 +4014,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     details; a base stage's line is the person's card's (PAGES §4.6.4, NPC §3.1). Left: Lore moves the lines into the
     persona files by script, its exception grown by those two keys (e110, K71); the quotations, after DataPiler's ids;
     the head's true name; and the found-dead step.
+    Proposed to Lore the same day (K72): a death the Tarnished saw shows a line on the stage current at the death
+    (`journey_fell`) in the fell step's details, so an early death never shows the quest's end; a stage shown by sight
+    takes `journey_on = "seen"` and stands at its first sighting (PersonaSeen) rather than a meeting; and a body found
+    waits on research into how it reads (asked of Lodestar, K73).
 - S14.3.e Pictures for the journey's steps, captured in game when a step or event happens
   - needs: c
   - refs: O213, WHY§1122
@@ -4056,6 +4060,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     moments whose pictures the store recorded, and a step's node names the key of its first such moment as its
     `image`, at protocol 1.31 with the floor at 0.2.137. Left: a crop around the NPC once the engine has its box on the
     screen (the camera's matrix, as vision's crops, proposal 0011 §3.4).
+    Later (2026-12-07, WHY§1137): the box rests on `view.fov`, still a lead, so the crop waits on its meaning (asked of
+    Lodestar, K73, or S1's label over a head); until then the pictures take the whole frame.
 
 ### S14.4 v0.5's exit checks
 

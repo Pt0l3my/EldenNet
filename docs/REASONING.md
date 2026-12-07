@@ -1159,6 +1159,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1134 | 2026-12-07 | The menus scenario's loading-screen check failed once in the boot span: a look between two of the first load's frames sees a rise | FACT | `#tests` `#windows` `#reader` |
 | 1135 | 2026-12-07 | A picture travels as a message part, refused off the vision slot by en-llm itself, and never kept in Payloads | DECIDED | `#llm` `#vision` `#privacy` |
 | 1136 | 2026-12-07 | A quest step stands before the meeting it was seen at, from the stage that meeting recorded, and takes its picture | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
+| 1137 | 2026-12-07 | The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead | DECIDED | `#journey` `#pictures` `#camera` `#method` |
 
 ## Entries
 
@@ -15997,3 +15998,17 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
 - Edge: the store reads a journey's newest 3,000 moments, so a stage first met before them stands at the oldest
   meeting at that stage still read, which is still a meeting while the stage was current. If that meeting lies in a
   closed part a view already holds, the step shows there only once the view reads that part again.
+
+### 1137. The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead
+`2026-12-07` · DECIDED · `#journey` `#pictures` `#camera` `#method` · refs: S14.3.e, WHY§960, WHY§812, O48, proposal 0011 §3.4
+- What the crop needs is in hand but one part: GraceUI takes a crop in fractions of the frame (at least a sixteenth a
+  side); the camera's view and matrix are confirmed (WHY§960); a persona's position is its tracker's in augur's world
+  model, found by its index; and en-overlay's `project` already maps a point to the screen for the barks.
+- The one part missing is `view.fov`, still a lead (WHY§960): its range holds, but nothing has given its meaning or
+  told whether it is vertical. Both the box's size and its centre rest on it, so a wrong reading would cut the NPC out
+  of their own picture, which is worse than the whole frame. The barks rest on the same reading, but a label off by a
+  little is moved again at the next frame, where a picture is kept.
+- So no crop is built on the lead (O48): the pictures take the whole frame until Lodestar's check of round 26 or S1's
+  label over a head gives the field of view's meaning (asked in K73). The crop is then a small change: the box of a
+  persona's feet and a standing height, padded, clamped to GraceUI's sixteenth, and the whole frame when the centre is
+  off the screen.
