@@ -3932,7 +3932,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (merged at 38e09959, WHY§1093): the events' `seen` bit (migration 0002) and Fell from a seen death, the last-seen
     point, PersonaAway and Away, and the index's `boss` key with Named NPCs' Boss tag. Left: names at the title,
     which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
-- S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [next]
+- S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [done]
   - refs: O210, WHY§1104, PAGES§4.6.4
   - gives: the owner's ask of 2026-12-06 (O210, the recommended option on all three points). The people met, the
     places reached, the stories seen and the notable events seen, as linked nodes. Play time runs along one axis.
@@ -3960,6 +3960,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Windows toolchains and the owner's run.
     On seeing an invented journey drawn the same day, the owner asked for order instead of one cluster (O212): the
     links and the layout move to S14.3.c, and what was built here (the page, the parts, the store's read) is its base.
+    Closed at the roadmap's audit of 2026-12-07: what it built is S14.3.c's base, and the rest went elsewhere: the
+    places and the foes' names to S14.3.a's seam, the stories to S14.3.d's quest steps. The view in game is checked
+    when the owner first runs the menu in game, with the rest of GraceUI 0.5's pages.
 - S14.3.c The journey as detached chains, with a row of numbered steps for each below the view [done]
   - needs: b
   - refs: O212, WHY§1121, PAGES§4.6.4
