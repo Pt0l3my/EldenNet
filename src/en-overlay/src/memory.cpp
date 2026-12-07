@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <charconv>
 
+#include "en/overlay/pictures.hpp"
+
 namespace en::overlay {
 
 using nlohmann::json;
@@ -178,12 +180,18 @@ std::string name_in(const GraphPlan& g, const MomentFacts& m) {
   return who->name.empty() ? "Someone you know" : who->name;
 }
 
-// A step's node: named by its first moment, its chain's, its label and tip, and its details' key in the step family.
+// A step's node: named by its first moment, its chain's, its label and tip, its details' key in the step family, and
+// the picture of its first moment that has one (GraceUI D370, protocol 1.31; S14.3.e), keyed as it was captured.
 json step_node(const GraphPlan& g, const std::vector<std::size_t>& step) {
   const MomentFacts& m = *g.drawn[step.front()];
   const std::string name = name_in(g, m);
   json n = {{"id", "e/" + std::to_string(m.id)}, {"t", m.pt / 1000}, {"chain", chain_of(m)},
             {"detail", moment_step(g.journey, m.id)}};
+  for (const std::size_t i : step) {
+    if (!g.drawn[i]->pictured) continue;
+    n["image"] = Pictures::key(g.journey, static_cast<proto::EventId>(g.drawn[i]->id));
+    break;
+  }
   switch (m.kind) {
     case MomentFacts::Kind::Talk:
       n["kind"] = "talk";

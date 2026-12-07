@@ -33,8 +33,9 @@ PAGES_JSON = ROOT / "src" / "en-overlay" / "pages" / "pages.json"
 SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 30  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.30's chains and private detail
-#                     family (D368), the Journey's chains and steps (S14.3.c; GraceUI 0.2.135, the floor since); 1.29's
+PROTOCOL_MINOR = 31  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.31's node image (D370), a
+#                     step's picture (S14.3.e; GraceUI 0.2.137, the floor since); 1.30's chains and private detail
+#                     family (D368), the Journey's chains and steps (S14.3.c; GraceUI 0.2.135); 1.29's
 #                     graph in parts, scoped graph and six icons (D363 to D365) and 1.28's graphs (D361), the journey
 #                     graph's (S14.3.b); 1.22's category icons (D277), 1.21's confirm_after_ms and private
 #                     topics (D274), 1.20's pages and topics on this PC alone (pc_only, D264), on 1.19's report preview's share (D263), 1.18's filter's own

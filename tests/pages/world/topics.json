@@ -1764,6 +1764,7 @@
         "chain": "c/foes",
         "detail": "1.e.103",
         "id": "e/103",
+        "image": "j1.s103",
         "kind": "boss",
         "label": "A great foe felled",
         "t": 4100
@@ -1772,6 +1773,7 @@
         "chain": "c/lantern_keeper",
         "detail": "1.e.105",
         "id": "e/105",
+        "image": "j1.s105",
         "kind": "talk",
         "label": "A talk with Oswin the Lamplighter",
         "t": 8900,

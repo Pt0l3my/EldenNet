@@ -306,6 +306,8 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           if (auto mo = ov::moment_of(static_cast<std::uint64_t>(e.id), static_cast<std::uint64_t>(e.t_play_ms),
                                       e.kind, e.subject, e.payload, e.seen,
                                       static_cast<std::uint64_t>(e.conv_id.value_or(0)))) {
+            // Recorded only once its capture ended ok (WHY§1129), so a step names only a key GraceUI took (D370).
+            mo->pictured = std::binary_search(rows->pictured.begin(), rows->pictured.end(), e.id);
             it->second.moments.push_back(std::move(*mo));
           }
         }

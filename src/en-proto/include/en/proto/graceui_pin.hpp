@@ -2,8 +2,8 @@
 // The GraceUI release EldenNet is built against (part 12; GraceUI D74, D83, D88): the ABI major it speaks and the
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
 // (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
-// one before where it changed them only for what EldenNet does not take (0.2.136's, ABI 1.17, at the pin;
-// graceui_test.h, the fake game's alone, at the pin).
+// one before where it changed them only for what EldenNet does not take (0.2.137's, ABI 1.17, at the pin, unchanged
+// since 0.2.136; graceui_test.h, the fake game's alone, at the pin).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -11,9 +11,10 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.135 (D368, protocol 1.30), since the Journey's chains (S14.3.c): a graph's chains and their rows, and
-// the steps' details in a private detail family, which an older registration refuses; its register_pages refuses page
-// data of a newer minor (EldenNet's is its floor's, 30). It holds what the floor held before: 0.2.133's journey graph
+// GraceUI 0.2.137 (D370, protocol 1.31), since the journey's pictures (S14.3.e): a graph's node names its picture's
+// key as its `image`, which an older registration refuses; its register_pages refuses page data of a newer minor
+// (EldenNet's is its floor's, 31). It holds what the floor held before: 0.2.135's chains (D368, protocol 1.30), a
+// graph's chains and their rows and the steps' details in a private detail family; 0.2.133's journey graph
 // (D361 to D365, protocol 1.29), its parts, its icons and a family topic drawn on a scoped page; 0.2.70's
 // rail icons (D277, protocol 1.22; the owner's O149), which an older registration refuses; 0.2.67's memory pages
 // (D274, protocol 1.21): History › Memories' Forget, whose second press counts only after 1 s (`confirm_after_ms`,
@@ -75,13 +76,14 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // step opening its details in the private step family (S14.3.c, WHY§1126), which an older GraceUI refuses as page
 // data of a newer minor (D264), the floor moving to it; and at 0.2.136 (main 1d1c1be) for the pictures' capture (ABI
 // 1.17): the headers are 0.2.136's from here, so EldenNet connects at ABI 1.17 and asks a capture behind
-// has_cap("pictures"), taking no pictures from an older GraceUI, so the floor does not move for it; GraceUI's desktop
+// has_cap("pictures"), taking no pictures from an older GraceUI, so the floor does not move for it; and at 0.2.137 (main 36d9117) for a step's picture in the
+// graph (D370, D371, protocol 1.31), the floor moving to it, its quotation block (D372) not taken; GraceUI's desktop
 // of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 135};
-inline constexpr std::string_view kCommit = "1d1c1be";  // GraceUI's main (D169 to D369), GraceUI 0.2.136
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 137};
+inline constexpr std::string_view kCommit = "36d9117";  // GraceUI's main (D169 to D372), GraceUI 0.2.137
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

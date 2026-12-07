@@ -83,16 +83,16 @@ endif()
 
 # GraceUI's graceui-sys (its C helper, C++ wrapper and headless Dear ImGui helper), the ABI header it includes, and
 # graceui_test.h, the test build's exports, which the fake game reads in the tests alone: all five vendored unmodified
-# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 1d1c1be (0.2.136;
-# graceui_pin.hpp's kCommit), and the five files are its own (S14.3.e). graceui.h is 1d1c1be's (last changed at
+# with GraceUI's licence (third_party/graceui-sys, THIRD_PARTY.md). GraceUI is pinned at 36d9117 (0.2.137;
+# graceui_pin.hpp's kCommit), and the five files are its own (S14.3.e). graceui.h is 36d9117's (last changed at
 # 5930c8f, 0.2.136, ABI 1.17, D369), for the pictures' capture (cap "pictures"), which EldenNet asks behind has_cap:
 # an older GraceUI has no such slot and EldenNet takes no pictures, so the floor does not move. It also declares ABI
 # 1.12's map tiles (D298), 1.13's page keys (D306), 1.14's log (D323), 1.15's set_panel_bounds (D350) and 1.16's
 # desktop of windows (G46), which EldenNet does not take; so EldenNet connects at ABI 1.17, and a space with no maps
-# registers as before. graceui_sys.hpp and graceui_imgui.hpp are 1d1c1be's (both last changed at 16d1084, 0.2.129,
+# registers as before. graceui_sys.hpp and graceui_imgui.hpp are 36d9117's (both last changed at 16d1084, 0.2.129,
 # G46: the windows' wrappers and a window's events, unused; and the ImGui helper's pointer in the layout's units,
 # D351, which a panel at scale 1 reads as before). graceui_sys.h is unchanged since beca859. graceui_test.h is
-# 1d1c1be's (last changed at 16d1084), taken with each pin: since 0.2.91 (D315) the test build's sized exports fill
+# 36d9117's (last changed at 6e405eb, 0.2.137, the menu's picture counters, D371), taken with each pin: since 0.2.91 (D315) the test build's sized exports fill
 # as far as the caller's size reaches, so an older one would read every field it knows.
 # Each file is checked against its SHA-256 here, so that an edit is caught when the build is configured.
 foreach(pin IN ITEMS
@@ -101,7 +101,7 @@ foreach(pin IN ITEMS
     "graceui_sys.h|ceb0caa996291b1d60b0e3b5e7f3d61dda0b1b50db6126d4333a9353dfdd1e0e"
     "graceui_sys.hpp|33e9392a502eddc98882732a4f648f23da514bfffeeb7d8f0e1d4b65af9c3019"
     "graceui_imgui.hpp|52180b6cc5348f563c3e17bb8770ca0a007a491d794bce14bf70f1b543e3f4bb"
-    "graceui_test.h|0b32b3bebe786d8ccec966f76bb9ef1cee3c484689917495da8d1a05cff4a690")
+    "graceui_test.h|1d6eb7072bf27e896a11718fa22b0cc5c44a58b7701652926896defdbf74bb37")
   string(REPLACE "|" ";" pin "${pin}")
   list(GET pin 0 _en_path)
   list(GET pin 1 _en_sha256)

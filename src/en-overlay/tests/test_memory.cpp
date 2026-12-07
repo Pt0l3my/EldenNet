@@ -255,9 +255,10 @@ TEST_CASE("memory pages: the journey graph draws a chain for each person met and
   CHECK(g["nodes"][2] == json{{"id", "e/102"}, {"t", 4000}, {"chain", "c/ferry_warden"}, {"detail", "1.e.102"},
                               {"kind", "beside"}, {"label", "Fought beside Merrit of the Ferry"}});
   CHECK(g["nodes"][3] == json{{"id", "e/103"}, {"t", 4100}, {"chain", "c/foes"}, {"detail", "1.e.103"},
-                              {"kind", "boss"}, {"label", "A great foe felled"}});
+                              {"image", "j1.s103"}, {"kind", "boss"}, {"label", "A great foe felled"}});
   CHECK(g["nodes"][4] == json{{"id", "e/105"}, {"t", 8900}, {"chain", "c/lantern_keeper"}, {"detail", "1.e.105"},
-                              {"kind", "talk"}, {"label", "A talk with Oswin the Lamplighter"}, {"tip", "6 lines"}});
+                              {"image", "j1.s105"}, {"kind", "talk"}, {"label", "A talk with Oswin the Lamplighter"},
+                              {"tip", "6 lines"}});
   // The one link between chains: the fight beside the warden to the foe felled in it. No thread, no person's links.
   CHECK(g["links"] == json::array({json{{"from", "e/102"}, {"to", "e/103"}, {"kind", "with"}}}));
   CHECK(g.dump().find("unmet_stranger") == std::string::npos);
@@ -366,10 +367,11 @@ TEST_CASE("memory pages: a long journey's graph comes in parts, each closed stre
 
 TEST_CASE("memory pages: the journey graph keeps within GraceUI's limits, the newest moments kept") {
   // 6,000 moments in one stretch, with a name longer than a label: 4,096 nodes across the bodies, each body within
-  // 256 KiB, the labels cut to 64 characters with an ellipsis last.
+  // 256 KiB with every step's picture named, the labels cut to 64 characters with an ellipsis last.
   std::vector<std::uint64_t> times;
   for (std::uint64_t i = 1; i <= 6000; ++i) times.push_back(i * 1000);
-  const MemoryFacts f = moments_at(times, std::string(80, 'n'));
+  MemoryFacts f = moments_at(times, std::string(80, 'n'));
+  for (MomentFacts& m : f.journeys[0].moments) m.pictured = true;  // and every step with its picture
   const json g = MemoryPages::body("journey.graph/1", &f);
   REQUIRE(g.contains("parts"));
   std::size_t nodes = g["nodes"].size();
@@ -383,6 +385,7 @@ TEST_CASE("memory pages: the journey graph keeps within GraceUI's limits, the ne
   CHECK(g["parts"].size() == 8);
   CHECK(g["nodes"][0]["label"] == std::string(63, 'n') + "…");
   CHECK(g["nodes"].back()["id"] == "e/6000");  // the newest kept
+  CHECK(g["nodes"].back()["image"] == "j1.s6000");
   CHECK(MemoryPages::body("journey.graph_part/1.0.0", &f)["nodes"][0]["id"] == "e/1906");  // the oldest left out
   // At most 64 parts: one moment in each of 70 stretches leaves the oldest five out.
   std::vector<std::uint64_t> sparse;
@@ -431,6 +434,31 @@ TEST_CASE("memory pages: a run of talks with one person is one step, named by it
   CHECK(ids_of(part) == std::vector<std::string>{"e/1"});
   CHECK(part["nodes"][0]["tip"] == "500 talks");
   CHECK(MemoryPages::body("journey.graph_part/1.0.1", &long_run)["nodes"][0]["tip"] == "100 talks");
+}
+
+TEST_CASE("memory pages: a step names the picture of its first moment that has one, keyed as it was captured") {
+  // Four talks folded into one step, the first without a picture (its capture ended otherwise) and the second and
+  // third with one; a fight beside with none; a fight beside in another journey with one.
+  MemoryFacts f = moments_at({1000, 2000, 3000, 4000, 5000}, "Oswin the Lamplighter", MomentFacts::Kind::Talk);
+  f.journeys[0].moments[4].kind = MomentFacts::Kind::Beside;
+  f.journeys[0].moments[1].pictured = true;
+  f.journeys[0].moments[2].pictured = true;
+  const json g = MemoryPages::body("journey.graph/1", &f);
+  REQUIRE(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "e/1", "e/5"});
+  CHECK(g["nodes"][1]["image"] == "j1.s2");
+  CHECK_FALSE(g["nodes"][2].contains("image"));  // not captured, or not ok: its body
+  CHECK_FALSE(g["nodes"][0].contains("image"));  // a person's node wears none
+  // The step's card is the same with or without its picture.
+  f.journeys[0].moments[1].pictured = false;
+  f.journeys[0].moments[2].pictured = false;
+  const json bare = MemoryPages::body("journey.step/1.e.1", &f);
+  f.journeys[0].moments[1].pictured = true;
+  CHECK(MemoryPages::body("journey.step/1.e.1", &f) == bare);
+  // Another journey's key names its own journey.
+  MemoryFacts other = moments_at({1000});
+  other.journeys[0].journey = 3;
+  other.journeys[0].moments[0].pictured = true;
+  CHECK(MemoryPages::body("journey.graph/3", &other)["nodes"][1]["image"] == "j3.s1");
 }
 
 TEST_CASE("memory pages: a step's details: a person's card, a step's card, its talks, transcripts and memories") {

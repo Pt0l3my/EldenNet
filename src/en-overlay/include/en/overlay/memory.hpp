@@ -150,6 +150,7 @@ struct MomentFacts {
   std::vector<std::int64_t> bars;   // Felled: its bars' name ids
   bool by_player = false;           // Fell
   std::uint64_t conv = 0;           // Talk: its conversation's id, 0 when the event names none
+  bool pictured = false;            // a picture GraceUI took at this moment is kept (S14.3.e; GraceUI D370)
   bool operator==(const MomentFacts&) const = default;
 };
 // A stored event's moment, from its kind, subject, payload and `seen` alone (never its text); none for anything else,

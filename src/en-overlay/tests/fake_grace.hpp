@@ -1,6 +1,6 @@
 #pragma once
 // A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.17's table, as graceui.h declares it at
-// GraceUI 1d1c1be (0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
+// GraceUI 36d9117 (0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
 // space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
 // and refused; 1.10's pad_keyboard, D276, 1.11's set_hotkey_enabled, D280, and 0.2.83's 1.12, a map's tiles, D298,

@@ -9,13 +9,14 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 1d1c1be, GraceUI
-0.2.136, ABI 1.17, protocol 1.30, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 36d9117, GraceUI
+0.2.137, ABI 1.17, protocol 1.31, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 page keys, D306, and desktop of windows, G46, it does not use; its log, D323, its set_panel_bounds, D350 (one set of
 panels for the session, moved in place at each display), and its pictures, D369, it calls behind their has_cap;
-built and tested against GraceUI 0.2.136, 1d1c1be; its floor,
-0.2.135, for the Journey's chains (D368, protocol 1.30: chains, their rows and a private detail family for the steps'
-details, which an older registration refuses), with 0.2.133's journey graph (D361 to D365: its parts, its icons and a
+built and tested against GraceUI 0.2.137, 36d9117; its floor,
+0.2.137, for a step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
+registration refuses), with 0.2.135's Journey chains (D368, protocol 1.30: chains, their rows and a private detail
+family for the steps' details), with 0.2.133's journey graph (D361 to D365: its parts, its icons and a
 family topic on a scoped page), with 0.2.70's rail icons (D277), with 0.2.67's memory pages'
 Forget that waits 1 s and their private topics (D274), with
 0.2.57's pc_only marks for Workshop (D264), which an older GraceUI does not read, 0.2.56's Copy (D263), 0.2.55's Logs'
@@ -54,7 +55,7 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
    GraceUI loaded before EldenNet is found by its name, and GraceUI installed in the game's folder but not yet loaded is
    loaded by EldenNet (and found by its name if a loader loads it later).
 2. **`Overlay::connect`** as `eldennet` (its id and its space's), display name `EldenNet`, its version, its GraceUI floor
-   (0.2.135, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
+   (0.2.137, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
    view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
    Hotkeys page, D210), with the view `panels textures`, with the space `pages`, and with the surfaces `faces input
    holder-events display pad-chords wake hotkey-by plain-text panel-bounds`. A notice's text past 512 bytes is cut on
@@ -599,6 +600,11 @@ frame, GR31a); a journey's forget (the core's `db::Forget` with no persona) dele
 rollback leave theirs to the journey's, since one key may be another's prefix. A picture taken goes to the core as
 `CoreInput::Picture`, which alone writes the store's record (`db::PutPicture`: the moment and the picture's size, no
 pixels and no path). The log holds counts and statuses alone, never a key.
+
+A step shows its picture from GraceUI 0.2.137 (D370, D371, protocol 1.31, the floor since): `MomentFacts::pictured` is
+set from the store's recorded pictures (`PageRows::pictured`, read with the graph's moments), and a step's node names
+the key of its first moment with one as its `image`, so only a capture that ended ok is named. The browser on this PC
+draws it as the node's face and in the step's row; the game's menu, the newest 210 at the page's opening.
 
 ## Tests
 
