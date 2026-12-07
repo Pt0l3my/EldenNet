@@ -61,7 +61,9 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
       "voice.deflection", "voice.tics",        "subjects",         "stirs",               "instructions",
       "address_forms",    "title",  // the title renders in block 2 (O196)
       "public.what_they_are", "private.allegiance"};  // blocks 2 and 3 (O193)
-  constexpr std::array<std::string_view, 5> kStageFacing = {"identity", "where", "mood", "gist", "road"};
+  // A stage's Journey line and title are the player's to read (S14.3.d), held to the same words as the rest.
+  constexpr std::array<std::string_view, 7> kStageFacing = {"identity", "where", "mood", "gist", "road", "journey",
+                                                            "journey_title"};
   constexpr std::array<std::string_view, 5> kNoQuotes = {"voice.cadence", "voice.diction", "voice.deflection",
                                                          "private.claims", "instructions"};
   constexpr std::array<std::string_view, 7> kEffectFields = {"voice.cadence",      "voice.diction",  "voice.deflection",

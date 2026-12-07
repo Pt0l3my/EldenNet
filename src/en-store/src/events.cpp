@@ -374,6 +374,7 @@ Result<std::vector<StoredEvent>> moments_of(const Db& db, std::uint16_t journey,
   auto s = Stmt::prepare(db, "SELECT " + std::string(kColumns) +
                                  " FROM events e WHERE e.journey = ?1 AND (e.kind IN ('ConversationEnded', "
                                  "'FoughtBeside') OR (e.kind = 'PersonaDied' AND e.seen = 1) OR "
+                                 "(e.kind = 'NativeTalkEnded' AND e.subject LIKE 'persona:%') OR "
                                  "(e.kind = 'BossFightEnded' AND e.seen = 1 AND "
                                  "json_extract(e.payload, '$.outcome') = 'Victory')) "
                                  "ORDER BY e.t_play_ms DESC, e.id DESC LIMIT ?2");

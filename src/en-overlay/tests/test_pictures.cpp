@@ -49,6 +49,8 @@ TEST_CASE("pictures: the moments the Journey draws ask a capture, keyed by journ
   CHECK_FALSE(p.want(event(46, "BossFightEnded", "", R"({"bars":[900],"outcome":"Death"})", true), 60000));
   CHECK_FALSE(p.want(event(47, "PersonaApproached", "persona:ferry_warden", "{}"), 60000));
   CHECK_FALSE(p.want(event(48, "NpcSaid", "persona:ferry_warden", "{}"), 60000));
+  // A native talk is a meeting, never a step of its own: a quest step seen at it has no picture of its own (S14.3.d).
+  CHECK_FALSE(p.want(event(50, "NativeTalkEnded", "persona:ferry_warden", R"({"held_ms":900,"stage":"base"})"), 60000));
   // No id yet, or no journey.
   CHECK_FALSE(p.want(talk(0), 60000));
   CHECK_FALSE(p.want(talk(49, 0), 60000));

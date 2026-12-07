@@ -233,6 +233,105 @@ TEST_CASE("memory pages: a stored event's moment, from its kind, subject, payloa
   const auto bad = moment_of(10, 0, "ConversationEnded", "persona:kale", "not json", false);
   REQUIRE(bad);
   CHECK(bad->lines == 0);
+  CHECK_FALSE(bad->meeting);
+}
+
+TEST_CASE("memory pages: a talk is a meeting by MEM's rule, a native talk always, each with the stage it recorded") {
+  // A line of the NPC's committed: the conversation's lines less the Tarnished's (en-core's facts).
+  const auto met = moment_of(5, 0, "ConversationEnded", "persona:kale",
+                             R"({"committed":4,"player_lines":3,"stage":"door"})", false);
+  REQUIRE(met);
+  CHECK(met->meeting);
+  CHECK(met->stage == "door");
+  const auto silent = moment_of(6, 0, "ConversationEnded", "persona:kale",
+                                R"({"committed":2,"player_lines":2,"stage":"door"})", false);
+  REQUIRE(silent);
+  CHECK_FALSE(silent->meeting);
+  CHECK(silent->stage == "door");
+  const auto native = moment_of(7, 0, "NativeTalkEnded", "persona:kale", R"({"held_ms":900,"stage":"base"})", false);
+  REQUIRE(native);
+  CHECK(native->kind == MomentFacts::Kind::Native);
+  CHECK(native->meeting);
+  CHECK(native->stage == "base");
+  CHECK_FALSE(moment_of(8, 0, "NativeTalkEnded", "npc:12", R"({"held_ms":900})", false));  // no persona
+  const auto odd = moment_of(9, 0, "ConversationEnded", "persona:kale", R"({"committed":"4","stage":7})", false);
+  REQUIRE(odd);
+  CHECK_FALSE(odd->meeting);
+  CHECK(odd->stage.empty());
+}
+
+namespace {
+
+MomentFacts moment(MomentFacts::Kind kind, std::uint64_t id, std::string persona, std::string stage, bool meeting) {
+  MomentFacts m;
+  m.kind = kind;
+  m.id = id;
+  m.pt = id * 60000;
+  m.persona = std::move(persona);
+  m.stage = std::move(stage);
+  m.meeting = meeting;
+  return m;
+}
+
+// Invented Journey lines: the lamplighter's base stage and their door; the warden's stage has none.
+std::optional<StageLine> invented_lines(std::string_view persona, std::string_view stage) {
+  if (persona == "lantern_keeper" && stage == "base") return StageLine{"A lamp by the road", "They met by a lamp.", true};
+  if (persona == "lantern_keeper" && stage == "door") return StageLine{"The shut door", "The lamplighter found it shut."};
+  if (persona == "lantern_keeper" && stage == "blank") return StageLine{"", "No title."};
+  return std::nullopt;
+}
+
+using K = MomentFacts::Kind;
+
+std::vector<MomentFacts> stage_moments() {
+  std::vector<MomentFacts> v = {
+      moment(K::Native, 1, "lantern_keeper", "base", true),  // the first meeting, in the game's own dialogue
+      moment(K::Talk, 2, "lantern_keeper", "base", true),
+      moment(K::Talk, 3, "lantern_keeper", "door", false),   // no line of theirs: not a meeting
+      moment(K::Talk, 4, "lantern_keeper", "door", true),
+      moment(K::Beside, 5, "lantern_keeper", "", false),
+      moment(K::Talk, 6, "lantern_keeper", "door", true),    // the stage met already
+      moment(K::Talk, 7, "ferry_warden", "base", true),      // no Journey line
+      moment(K::Talk, 8, "lantern_keeper", "blank", true),   // a line with no title shows nothing
+  };
+  v[3].pictured = true;
+  return v;
+}
+
+}  // namespace
+
+TEST_CASE("memory pages: a quest step comes before the first meeting at a stage with a Journey line, never otherwise") {
+  std::vector<MomentFacts> v = stage_moments();
+  add_quest_steps(v, invented_lines);
+  std::vector<std::pair<K, std::uint64_t>> got;
+  for (const MomentFacts& m : v) got.emplace_back(m.kind, m.id);
+  // The native talk is gone, its stage's step kept; the door's step before the meeting it was seen at.
+  CHECK(got == std::vector<std::pair<K, std::uint64_t>>{{K::Stage, 1}, {K::Talk, 2}, {K::Talk, 3}, {K::Stage, 4},
+                                                        {K::Talk, 4}, {K::Beside, 5}, {K::Talk, 6}, {K::Talk, 7},
+                                                        {K::Talk, 8}});
+  CHECK(v[0].title == "A lamp by the road");
+  CHECK(v[0].line == "They met by a lamp.");
+  CHECK(v[0].base);  // the base stage's: the person's card, never a step (WHY§1123)
+  CHECK_FALSE(v[3].base);
+  CHECK(v[0].pt == 60000);
+  CHECK(v[0].persona == "lantern_keeper");
+  // The meeting's picture is the quest step's, not shown twice.
+  CHECK(v[3].pictured);
+  CHECK_FALSE(v[4].pictured);
+  CHECK(v[3].title == "The shut door");
+  // A base stage's line takes no picture: its meeting keeps its own.
+  std::vector<MomentFacts> first = {moment(K::Talk, 2, "lantern_keeper", "base", true)};
+  first[0].pictured = true;
+  add_quest_steps(first, invented_lines);
+  REQUIRE(first.size() == 2);
+  CHECK_FALSE(first[0].pictured);
+  CHECK(first[1].pictured);
+  // No lines at all: the native talks go, nothing is added.
+  std::vector<MomentFacts> none = stage_moments();
+  add_quest_steps(none, StageLines());
+  CHECK(none.size() == 7);
+  CHECK(std::none_of(none.begin(), none.end(),
+                     [](const MomentFacts& m) { return m.kind == K::Native || m.kind == K::Stage; }));
 }
 
 TEST_CASE("memory pages: the journey graph draws a chain for each person met and one of the foes felled") {
@@ -527,4 +626,43 @@ TEST_CASE("memory pages: watching a journey's graph asks the DLL for its moments
   pages.want({}, nullptr);  // the file closed
   pages.want({"journey.graph/1"}, world());
   CHECK(pages.take_requests().size() == 1);
+}
+
+TEST_CASE("memory pages: a quest step is a step of its own in its person's chain, its line on a click") {
+  MemoryFacts f = moments_at({});
+  f.journeys[0].moments = stage_moments();
+  add_quest_steps(f.journeys[0].moments, invented_lines);
+  const json g = MemoryPages::body("journey.graph/1", &f);
+  // The base stage's line is no step (WHY§1123); the door's step ends the run of talks, and the door's talks start
+  // their own.
+  REQUIRE(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "e/2", "q/4", "e/4", "e/5", "e/6"});
+  CHECK(g["nodes"][2] == json{{"id", "q/4"}, {"t", 240}, {"chain", "c/lantern_keeper"}, {"detail", "1.q.4"},
+                              {"image", "j1.s4"}, {"kind", "quest"}, {"label", "The shut door"}});
+  CHECK_FALSE(g["nodes"][3].contains("image"));
+  CHECK(g["nodes"][1]["tip"] == "2 talks");  // talks 2 and 3, at the base stage and the door's first, unmet
+  CHECK(g["nodes"][5]["tip"] == "2 talks");  // talks 6 and 8: a stage with no title adds no step to end the run
+  // The base stage's line is the first meeting's, in the details of the chain's head.
+  const json head = MemoryPages::body("journey.step/1.p.lantern_keeper", &f);
+  CHECK(head["card"]["items"].back() == json{{"label", "First meeting"}, {"value", "They met by a lamp."}});
+  CHECK(MemoryPages::body("journey.step/1.q.1", &f) == json::object());
+  // Its details: its card with its line for the player.
+  CHECK(MemoryPages::body("journey.step/1.q.4", &f) ==
+        json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "The shut door"}},
+                                                  json{{"label", "When"}, {"value", "At 0:04 of play"}},
+                                                  json{{"label", "What happened"},
+                                                       {"value", "The lamplighter found it shut."}}})}}}});
+  // The talk at the same event is its own step, by its own key; a quest key of no quest step names nothing.
+  CHECK(MemoryPages::body("journey.step/1.e.4", &f).contains("talks"));
+  CHECK(MemoryPages::body("journey.step/1.q.2", &f) == json::object());
+  CHECK(MemoryPages::body("journey.step/1.q.", &f) == json::object());
+  // Never met at the base stage: no first meeting's line.
+  MemoryFacts later = moments_at({});
+  later.journeys[0].moments = {moment(K::Talk, 4, "lantern_keeper", "door", true)};
+  add_quest_steps(later.journeys[0].moments, invented_lines);
+  const json late = MemoryPages::body("journey.step/1.p.lantern_keeper", &later);
+  CHECK(late.dump().find("First meeting") == std::string::npos);
+  // A native talk added by hand, never through add_quest_steps, is never drawn.
+  MemoryFacts raw = moments_at({});
+  raw.journeys[0].moments = {moment(K::Native, 1, "lantern_keeper", "base", true)};
+  CHECK(ids_of(MemoryPages::body("journey.graph/1", &raw)) == std::vector<std::string>{"p/lantern_keeper"});
 }

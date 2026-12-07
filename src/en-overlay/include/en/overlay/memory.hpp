@@ -39,6 +39,7 @@
 //   Watching `conversation/<id>` asks the DLL for that transcript.
 // - **Words.** Every word a player reads here is a draft for the owner's review (v0.3's words file lists them).
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -140,7 +141,9 @@ struct LocalTime {
 // (ConversationEnded), a fight beside them (FoughtBeside), a death of theirs the Tarnished saw (PersonaDied), or a
 // great foe felled that the Tarnished saw fall (BossFightEnded, won).
 struct MomentFacts {
-  enum class Kind : std::uint8_t { Talk, Beside, Fell, Felled };
+  // Stage: a quest step (S14.3.d), made by add_quest_steps from a meeting. Native: a talk in the game's own dialogue,
+  // a meeting that is never drawn itself (add_quest_steps drops it, and the plan never draws one).
+  enum class Kind : std::uint8_t { Talk, Beside, Fell, Felled, Stage, Native };
   Kind kind = Kind::Talk;
   std::uint64_t id = 0;  // the event's, which names its node
   std::uint64_t pt = 0;  // play time, ms
@@ -151,13 +154,34 @@ struct MomentFacts {
   bool by_player = false;           // Fell
   std::uint64_t conv = 0;           // Talk: its conversation's id, 0 when the event names none
   bool pictured = false;            // a picture GraceUI took at this moment is kept (S14.3.e; GraceUI D370)
+  // Talk, Native: whether it was a meeting by MEM's rule (a talk with a line of the NPC's committed; a native talk
+  // always), and the NPC's stage then, as the event recorded it. Stage: the stage its step shows.
+  bool meeting = false;
+  std::string stage{};
+  std::string title{}, line{};      // Stage: the Journey's title and line for the player (Lore's, O213)
+  bool base = false;                // Stage: the base stage's, shown on the person's card, never a step (WHY§1123)
   bool operator==(const MomentFacts&) const = default;
 };
 // A stored event's moment, from its kind, subject, payload and `seen` alone (never its text); none for anything else,
-// and none for a death or a foe felled the Tarnished did not perceive (SP7).
+// and none for a death or a foe felled the Tarnished did not perceive (SP7). A native talk (NativeTalkEnded) is a
+// moment of kind Native, for add_quest_steps alone.
 [[nodiscard]] std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::string_view kind,
                                                    std::string_view subject, std::string_view payload, bool seen,
                                                    std::uint64_t conv = 0);
+
+// A stage's Journey line as the content gives it (S14.3.d; O213): its title and its line for the player, and whether
+// the stage is the persona's base stage, whose line is the first meeting's (WHY§1123).
+struct StageLine {
+  std::string title, line;
+  bool base = false;
+};
+using StageLines = std::function<std::optional<StageLine>(std::string_view persona, std::string_view stage)>;
+// Quest steps (S14.3.d): before the first meeting, in `moments` (oldest first), at which a person's stage was one whose
+// Journey line `lines` gives, a moment of kind Stage keyed by that meeting's event, with its title, line and picture;
+// then the Native moments are dropped. A stage is shown only as met (O213's rule 3: the Tarnished met the NPC while it
+// was theirs), never from a stage change alone. A base stage's moment is marked `base` and takes no picture: the plan
+// shows its line on the person's card, never as a step (WHY§1123).
+void add_quest_steps(std::vector<MomentFacts>& moments, const StageLines& lines);
 
 struct JourneyFacts {
   std::uint16_t journey = 1;

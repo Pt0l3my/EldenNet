@@ -606,6 +606,14 @@ set from the store's recorded pictures (`PageRows::pictured`, read with the grap
 the key of its first moment with one as its `image`, so only a capture that ended ok is named. The browser on this PC
 draws it as the node's face and in the step's row; the game's menu, the newest 210 at the page's opening.
 
+Quest steps (S14.3.d; O213; WHY§1136): `moment_of` keeps each meeting's stage as the event recorded it (a talk is a
+meeting when its committed lines less the Tarnished's are at least one; a `NativeTalkEnded`, a moment of kind `Native`,
+always is), and `add_quest_steps` puts a `Stage` moment before the first meeting at each person's stage whose Journey
+line the content gives (the persona's `journey` and `journey_title`, looked up by the DLL), with that meeting's
+picture, then drops the native talks. Its node is `q/<event>` of the `quest` kind, its details `<journey>.q.<event>`:
+its card with its line. It ends a run of talks. A base stage's moment (`base`) is no step: its line is the person's
+card's First meeting, and its meeting keeps its picture (WHY§1123). A native talk never asks a capture.
+
 ## Tests
 
 `en_overlay_tests` (doctest): in every build, the Characters pages (`test_characters.cpp`: the page data with its

@@ -304,7 +304,8 @@ TEST_CASE("the resolved record holds what may be rendered, and none of what neve
   const nlohmann::json& s = r["stage"];
   CHECK(s["where"] == "beside the lamp at the crossroads");
   CHECK(s["road"].get<std::string>().rfind("You tend one lamp", 0) == 0);
-  for (const char* never : {"id", "at", "forbid", "when", "beckon", "beckon_src", "approach", "state", "chat"}) {
+  for (const char* never : {"id", "at", "forbid", "when", "beckon", "beckon_src", "approach", "state", "chat",
+                           "journey", "journey_title"}) {
     CAPTURE(never);
     CHECK_FALSE(s.contains(never));
   }
@@ -471,6 +472,38 @@ TEST_CASE("a stage inherits road, at and hears; chat and the rest never") {
   CHECK(p.resolved(9)["stage"]["gist"] == "You have met before.");  // past the last: the last
   CHECK(p.forbid_at(1).empty());                   // forbid never inherits
   CHECK(p.origin == ContentOrigin::Shipped);
+}
+
+TEST_CASE("a stage's Journey line and title: read as a pair, a stage of its own, and never in a prompt (S14.3.d)") {
+  const std::string journeyed = with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
+                                     "state = \"asleep\"\njourney = \"The netmender spoke of the ford.\"\n"
+                                     "journey_title = \"By the ford\"");
+  const auto files = pack_of(kIndex, journeyed.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.stages[1].journey == "The netmender spoke of the ford.");
+  CHECK(p.stages[1].journey_title == "By the ford");
+  CHECK(p.stages[1].shows);  // its line alone makes it a stage of its own: never active on an Unknown `when`
+  CHECK(p.stages[0].journey.empty());
+  const nlohmann::json r = p.resolved(1);
+  CHECK(r.dump().find("netmender") == std::string::npos);  // the player's line, never the prompt's
+  CHECK_FALSE(r["stage"].contains("journey"));
+  CHECK_FALSE(r["stage"].contains("journey_title"));
+  // Both or neither.
+  const std::string half = with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney = \"A line.\"");
+  CHECK(has(errors_of(kIndex, half.c_str()), "stages[1].journey: needs journey_title, and journey_title needs journey"));
+  const std::string title = with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney_title = \"A title\"");
+  CHECK(has(errors_of(kIndex, title.c_str()), "stages[1].journey: needs journey_title"));
+  // Their caps: 48 words and 5.
+  std::string long_line;
+  for (int i = 0; i < 49; ++i) long_line += i == 0 ? "word" : " word";
+  const std::string longer = with(kWren, "state = \"asleep\"",
+                                  "state = \"asleep\"\njourney = \"" + long_line + "\"\njourney_title = \"A title\"");
+  CHECK(has(errors_of(kIndex, longer.c_str()), "stages[1].journey: is longer than 48 words"));
+  const std::string wordy = with(kWren, "state = \"asleep\"",
+                                 "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"one two three four five six\"");
+  CHECK(has(errors_of(kIndex, wordy.c_str()), "stages[1].journey_title: is longer than 5 words"));
 }
 
 TEST_CASE("the overrides replace a shipped file whole and add their own") {

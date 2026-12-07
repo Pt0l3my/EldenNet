@@ -819,6 +819,9 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   const proto::EventId ended =
       put("ConversationEnded", kHour + 5 * kMin, "persona:kale", R"({"reason":"walked_away","committed":4})", false,
           "An invented text, never read by the graph.");
+  // A native talk with a persona: a meeting, for the quest steps (S14.3.d).
+  const proto::EventId native =
+      put("NativeTalkEnded", kHour + 5 * kMin + 500, "persona:kale", R"({"held_ms":900,"stage":"base"})", false);
   const proto::EventId fell = put("PersonaDied", kHour + 6 * kMin, "persona:boc", R"({"by_player":false})", true);
   const proto::EventId beside = put("FoughtBeside", kHour + 7 * kMin, "persona:kale", R"({"boss":123})", false);
   const proto::EventId won = put("BossFightEnded", kHour + 8 * kMin, "", R"({"bars":[123],"outcome":"Victory"})", true);
@@ -826,6 +829,7 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   put("BossFightEnded", kHour + 9 * kMin + 1, "", R"({"bars":[789],"outcome":"Victory"})", false);  // not perceived
   put("PersonaDied", kHour + 10 * kMin, "persona:edgar", R"({"by_player":false})", false);         // not perceived
   put("PersonaSeen", kHour + 11 * kMin, "persona:kale", "{}", false);                              // not drawn
+  put("NativeTalkEnded", kHour + 11 * kMin + 1, "npc:4711", R"({"held_ms":900})", false);         // no persona
   const proto::RowId c = rig.conversation("kale", kHour + 12 * kMin);
   rig.line(c, "NpcSaid", kHour + 12 * kMin + 1000, "An invented line.", "kale");                      // not drawn
   const auto moments = [&](std::uint16_t journey) {
@@ -837,10 +841,11 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   const std::vector<proto::StoredEvent> m = moments(1);
   std::vector<proto::EventId> ids;
   for (const proto::StoredEvent& e : m) ids.push_back(e.id);
-  CHECK(ids == std::vector<proto::EventId>{ended, fell, beside, won});  // oldest first
-  REQUIRE(m.size() == 4);
+  CHECK(ids == std::vector<proto::EventId>{ended, native, fell, beside, won});  // oldest first
+  REQUIRE(m.size() == 5);
   CHECK(m[0].payload == R"({"reason":"walked_away","committed":4})");
-  CHECK(m[1].subject == "persona:boc");
+  CHECK(m[1].payload == R"({"held_ms":900,"stage":"base"})");
+  CHECK(m[2].subject == "persona:boc");
   for (const proto::StoredEvent& e : m) {
     CHECK_FALSE(e.text.has_value());  // no chat or model text (PV4)
     CHECK(e.audience.empty());

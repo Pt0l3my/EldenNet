@@ -31,8 +31,9 @@ std::optional<Pictures::Ask> Pictures::want(const proto::StoredEvent& ev, std::u
   const auto pt = static_cast<std::uint64_t>(ev.t_play_ms);
   if (pt + kFreshMs < play_ms) return std::nullopt;  // held while the file opened: a later frame would stand for it
   const std::uint64_t conv = ev.conv_id && *ev.conv_id > 0 ? static_cast<std::uint64_t>(*ev.conv_id) : 0;
-  if (!moment_of(static_cast<std::uint64_t>(ev.id), pt, ev.kind, ev.subject, ev.payload, ev.seen, conv)) {
-    return std::nullopt;  // nothing the Journey draws
+  const auto m = moment_of(static_cast<std::uint64_t>(ev.id), pt, ev.kind, ev.subject, ev.payload, ev.seen, conv);
+  if (!m || m->kind == MomentFacts::Kind::Native) {
+    return std::nullopt;  // nothing the Journey draws (a native talk is never a step of its own)
   }
   const auto n = held(ev.journey);
   if (!n || *n >= limit_) return std::nullopt;  // unread, or at the limit: no more for this journey

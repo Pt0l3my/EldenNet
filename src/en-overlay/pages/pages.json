@@ -2292,6 +2292,11 @@
           "icon": "candle"
         },
         {
+          "id": "quest",
+          "name": "Quest steps",
+          "icon": "book"
+        },
+        {
           "id": "talk",
           "name": "Talks",
           "icon": "chat"
