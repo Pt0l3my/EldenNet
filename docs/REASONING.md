@@ -16178,6 +16178,10 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   every look, the near records always holding the summoned, under this rule. The field of view by the picture's edge
   (K74) goes with it if it adds only minutes, Lodestar's call; the body left by a quest (K73, K76), by the first route
   Lore found, goes alone in round 31, since it takes the owner the better part of an hour.
+- Later (2026-12-07, Lodestar's 154, after K82): the region test tightened as built: a region whose number reads as
+  text (a unit the rule counts as text, or two printing ASCII bytes) sends the word to the page test. All eight regions
+  of round 29's targets, and the image's, have such numbers, so in this game rule (i) is the page test everywhere
+  outside the image; the named fields (ii) carry the spirits' list and the field of view.
 
 ### 1147. In the loaded world a guarded copy costs about a millisecond, by the copy and not by its size
 
