@@ -1500,6 +1500,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-06, Lodestar's 147 and 148): both additions made at feat/lodestar 2b0a12a8 (merged into feat/engine
     a80a83b, its record into design/v1-proposal cc97849), and package 0.1.0-lodestar.39 built there went to the owner
     the same day. Left: the owner's run and upload.
+    Round 29 (the tape, package 39) run and reviewed on 2026-12-07 (Lodestar's 152; WHY§1140 to §1146): fifteen marks of
+    fifteen, the tape read (81 MiB, 2,014 looks) and its checker mended (stale fields over noise counted as mixtures,
+    feat/lodestar 28464616). The text rule was found too wide: the summon list and the field of view were lost to it,
+    so the spirits' second reading and the field of view on foot are still owed. Every talk's end and the subtitles'
+    start were timed in the menus' object; no sign yet of speech without subtitles, leads named. The rule is narrowed
+    (WHY§1146). Next: round 30, a narrow tape under it; then round 31, the body left by a quest.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]

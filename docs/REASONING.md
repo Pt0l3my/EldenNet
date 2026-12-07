@@ -1162,6 +1162,13 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1137 | 2026-12-07 | The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead | DECIDED | `#journey` `#pictures` `#camera` `#method` |
 | 1138 | 2026-12-07 | A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
 | 1139 | 2026-12-07 | Jobrunner has taken pictures in jobpacks since 1.2, so V1 runs on 1.5.1 and O215 needs no new version | FACT | `#jobrunner` `#vision` `#eval` |
+| 1140 | 2026-12-07 | A field the tape gives up as noise keeps its last value, so the checker counted 117 stale mixtures as text | FACT | `#lodestar` `#tape` `#checker` |
+| 1141 | 2026-12-07 | The tape's text rule takes pointers and numbers for text: round 29 lost the summon list and the field of view to it | FACT | `#lodestar` `#tape` `#privacy` |
+| 1142 | 2026-12-07 | In the menus' object a talk's end and the subtitles' start can be timed | FACT | `#lodestar` `#menus` `#talk` |
+| 1143 | 2026-12-07 | A word that a talk seems to add one to, with or without subtitles, is a lead for speech | SPECULATION | `#lodestar` `#speech` |
+| 1144 | 2026-12-07 | A tape that times something holds few targets, each read at every look; a wide tape only finds where to look | METHOD | `#lodestar` `#tape` |
+| 1145 | 2026-12-07 | Round 29's game ended with 0xC0000374 after its window had gone, a minute after the tape ended in order | FACT | `#lodestar` `#crash` |
+| 1146 | 2026-12-07 | The tape's text rule: named values and followed pointers are no text, everything else fails closed as before | DECIDED | `#lodestar` `#tape` `#privacy` |
 
 ## Entries
 
@@ -16082,3 +16089,85 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   URLs, each jobpack under the 2 MB default, and the import matches a result's picture by its SHA-256. Proposal 0011
   §7's jobpack/2, with the pictures beside the jobpack, is not built. It would change only where the bytes sit. And
   with the pictures inline, no version can send a run without them, which was the reason for its new number.
+
+### 1140. A field the tape gives up as noise keeps its last value, so the checker counted 117 stale mixtures as text
+
+`2026-12-07` · FACT · `#lodestar` `#tape` `#checker` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616; WHY§1106
+
+- A field the tape gives up as noise keeps its last written value, so bytes rebuilt from the tape mix two looks
+  there. In round 29's tape the checker took 117 such mixtures for far-eastern text, in the menus' object and in
+  `sound`; with those fields out, none was left. Lodestar counted only which fields each lay over before anything
+  else read the tape.
+- The checker now counts a run over a stale field as `mixed`, no finding, and tests the look where a field turns to
+  noise whole (feat/lodestar 28464616, six unit tests). The tape passes with 117 mixtures and no finding.
+
+### 1141. The tape's text rule takes pointers and numbers for text: round 29 lost the summon list and the field of view to it
+
+`2026-12-07` · FACT · `#lodestar` `#tape` `#privacy` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616; WHY§1106, K36
+
+- Far-eastern runs were taken out of 7,207 of the 16,384 targets, Latin runs out of 5,414 and plain-byte runs out of
+  5,232. Most are no text. A user-space pointer's upper units lie in the far-eastern ranges, four such units on end are
+  common, and the whole-run clause (K36) then widens each run to its zeros, taking its neighbours.
+- Lost to it in round 29: a run of 18 or 19 units from 0x10FA3 of the characters manager, from the loading screens on,
+  took out `summon_list` and `summon_groups` in every look; a run of 14 bytes from 0x4E of the view took out
+  `view.fov` in every reading. So the spirits' second reading and the field of view on foot are still owed.
+
+### 1142. In the menus' object a talk's end and the subtitles' start can be timed
+
+`2026-12-07` · FACT · `#lodestar` `#menus` `#talk` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616
+
+- One run, five talks, the menus' object read at every look. A talk's end shows in five of five: 0x10, 0x18 and 0x20
+  go to nothing for about a second, and 0x394 reads all ones in the same moments, never in a stand. The subtitles'
+  start shows only with subtitles on: 0x20F0 goes from 1 to 0 at 0.9, 0.3 and 0.6 s before the owner's presses, with
+  0x3030; 0x1D98 and 0x1E30 are noise at each line. `subtitle_talk` read as before, the third round to say so.
+- LIKELY: 0x10 is a pointer to what is shown when no list is open.
+
+### 1143. A word that a talk seems to add one to, with or without subtitles, is a lead for speech
+
+`2026-12-07` · SPECULATION · `#lodestar` `#speech` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616
+
+- No sign of speech without subtitles in the eight targets read at every look. From single readings about 20 s
+  apart (twelve readings), leads only: a word in the player's part 23 (0x168) and in two objects behind part 25 (0x28)
+  read one higher in every reading taken in a talk, three and four talks, one without subtitles among each. By the
+  look of it, a count that a talk adds one to. Also leads: the objects behind the statics at 0x3D75498 (the same
+  behind 0x3D70A78), 0x3D75558, 0x3D6D2E8, 0x3D8B348 and 0x3D8B4A0.
+- To be read at every look in the next tape.
+
+### 1144. A tape that times something holds few targets, each read at every look; a wide tape only finds where to look
+
+`2026-12-07` · METHOD · `#lodestar` `#tape` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616
+
+- A ring of sixteen thousand targets came round once in 143 looks in the game, so a talk of five seconds got one
+  reading or none. A tape that is to time a thing must hold few targets and read each at every look; a wide tape
+  only finds where to look.
+
+### 1145. Round 29's game ended with 0xC0000374 after its window had gone, a minute after the tape ended in order
+
+`2026-12-07` · FACT · `#lodestar` `#crash` · refs: Lodestar's message 152; its record, "The twenty-ninth round in game"; feat/lodestar 28464616; WHY§561, WHY§562, O115
+
+- One run: the game ended with 0xC0000374 (a heap found corrupt) after its window had gone (the launcher's
+  `after_window` 1), with the reader's faults 0 and the tape ended in order a minute before. It is not the 0xC0000005
+  of WHY§561; its cause is not known.
+- Engine's reading: most likely the quit faults' family of WHY§561 and §562, in the game's teardown, which ntdll
+  reports either way, since nothing of ours ran at that moment. But a stray write by the tape's own buffers would also
+  show only at a later heap call, so it is not ruled out. One calm line in Lodestar's report; and from round 30 a guard
+  word at each end of the tape's own buffers, checked when the tape ends and counted in the report (0 expected), which
+  tells the two apart at no cost to the game.
+
+### 1146. The tape's text rule: named values and followed pointers are no text, everything else fails closed as before
+
+`2026-12-07` · DECIDED · `#lodestar` `#tape` `#privacy` · refs: Lodestar's message 152, K81; O211, WHY§1106, WHY§1141
+
+- Ruled by the Engine session on Lodestar's proposal; O211 stands: values may be on the tape, text never.
+  - A field the build's layout names as a number or a pointer, in an object the round reached through the layout, is
+    a value: no text and no part of a run.
+  - An aligned 8-byte word is a pointer, no text and no part of a run, only if all four hold: its top 16 bits are zero;
+    the address it holds is 8-aligned; the tape reads that address; and the address lies in the game's image or in a
+    region where the tape already holds a root or an object it followed. A run going out to its zeros (K36) stops at
+    such a word. The region test is the one text cannot meet but by a chance too small to count.
+  - Everything else as now, failing closed. The name rule and the account-id rule run first and are not changed by
+    either exemption.
+- Round 30, a narrow tape: the menus' object, the leads of WHY§1143, the stretch with its list and the view, each at
+  every look, the near records always holding the summoned, under this rule. The field of view by the picture's edge
+  (K74) goes with it if it adds only minutes, Lodestar's call; the body left by a quest (K73, K76), by the first route
+  Lore found, goes alone in round 31, since it takes the owner the better part of an hour.
