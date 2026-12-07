@@ -1157,6 +1157,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1132 | 2026-12-07 | A step names its picture from the store's record, its first moment that has one; the floor at 0.2.137 | METHOD | `#journey` `#graceui` `#pictures` |
 | 1133 | 2026-12-07 | Vision designed on OmniSight's logic: a job of its own whose kept descriptions the prompts read; the groundwork now, the build within alpha | DECIDED | `#vision` `#llm` `#privacy` `#spoilers` |
 | 1134 | 2026-12-07 | The menus scenario's loading-screen check failed once in the boot span: a look between two of the first load's frames sees a rise | FACT | `#tests` `#windows` `#reader` |
+| 1135 | 2026-12-07 | A picture travels as a message part, refused off the vision slot by en-llm itself, and never kept in Payloads | DECIDED | `#llm` `#vision` `#privacy` |
 
 ## Entries
 
@@ -15956,3 +15957,20 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
 - The fake game's first load, as after the death, counts its loading screens a frame at a time, so the reader's look
   between two of its frames may see a rise of one. The check left the death's span out of the rises but not the boot
   span; it now leaves both out (engine 6c01652), and the travels' two rises are still required.
+
+### 1135. A picture travels as a message part, refused off the vision slot by en-llm itself, and never kept in Payloads
+`2026-12-07` · DECIDED · `#llm` `#vision` `#privacy` · refs: S14.1.o, O214, O183, WHY§1133
+- Proposal 0011 §4 item 5 built (engine 9f302b8, feat/vision and feat/engine): en-proto's `Part` may be a picture (its JPEG or PNG
+  bytes; its text empty, never marked), so a picture keeps its place among a message's text and crosses the core's
+  thread and the recordings as any part does (base64 under `image` in its JSON form, a codec of our own). en-llm sends
+  it as OpenAI's `image_url` part with a data URL, which every flavour's chat endpoint takes, and a message holding one
+  always goes as parts, whatever the provider's cache marks.
+- Rejected: a picture beside the messages (a field of the request), which loses its place in the text and needs a
+  second path through the body; and a link to a picture, which would have a provider fetch from the player's PC.
+- The rule that the dialogue model never sees a picture (0011 §1) is held in en-llm rather than left to callers: a
+  picture only in a user message of a request named on `vision`, JPEG or PNG, at most four of at most 4 MiB each; the
+  service refuses anything else as Invalid and the client throws, so the `chat` tool keeps it too. AI › Payloads (O183)
+  keeps such a body with each picture's data replaced by its type and size (0011 §3.9). The decision hash mixes a
+  picture's bytes and hashes a part without one as before.
+- `vision` stays a reserved slot, falling through to dialogue's models and budget until S15.1.e gives it its own, and
+  the prompt's token estimate counts no picture: the vision job's budget meets both when it is built.

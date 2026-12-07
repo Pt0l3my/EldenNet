@@ -3882,7 +3882,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     id found in alpha play is corrected in the catalogue, a data-only update.
 - o Vision's groundwork: the job designed on OmniSight's logic, a picture's bytes from GraceUI, the bench V1 beside
     X1's model choice, the prompt's place for what is seen [active]
-  - refs: O214, O88, O181, WHY§1133
+  - refs: O214, O215, O88, O181, WHY§1133, WHY§1135
   - gives: the owner's direction of 2026-12-07 (O214): vision is a model job of its own on the `vision` slot, its
     descriptions kept once per thing seen and put into the prompts, as SkyrimNet's OmniSight does; the groundwork now,
     the build within alpha (S15.1.e). Proposal 0011 holds the design. Left: GraceUI's picture bytes for the mod that
@@ -3895,6 +3895,13 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     10 s, never kept, counted or shown; behind has_cap("picture-bytes") and a connect at minor 18; the Pictures switch
     stops it too, and GraceUI › Installed mods counts each mod's reads. EldenNet pins it with the vision build
     (S15.1.e), or earlier with another change.
+    The LLM client's image parts done the same day (engine 9f302b8, feat/engine; WHY§1135): a message part may be a
+    picture, sent as OpenAI's image part with a data URL, only in a user message on the `vision` slot (at most four of
+    4 MiB each; refused elsewhere by the service and by the client), and kept by AI › Payloads as its type and size
+    only; tested against the fake server and through libcurl and WinHTTP to a server on 127.0.0.1, on the three
+    toolchains (GCC 59 of 59; MinGW and clang-cl with every unit program under Wine). V1 runs through LLM Jobrunner once
+    it gains image parts (O215, decided the same day; proposal 0011 §7 is the brief for whoever changes it). Left: V1
+    and the prompt's place, with M2's re-measure.
 
 ### S14.2 The roster's first batch
 
