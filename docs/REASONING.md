@@ -15864,3 +15864,6 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   forgotten.
 - **The whole frame first.** The engine has no NPC's box on the screen yet, so captures take the whole frame; a crop
   around the NPC waits for one, clamped to a sixteenth of the frame or more and inside it, as D369 asks.
+- Later (2026-12-07, Grace's GR31a): a mod has three captures waiting at most, so a burst of events meets
+  GRACEUI_BUSY at once; that moment's picture is dropped, never asked again, since a retry would capture a later frame.
+  GR31 confirmed that a node should name `image` only once its capture ended `ok`, which the store's record gives.

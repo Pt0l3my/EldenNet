@@ -3982,6 +3982,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     own setting is a count of pictures per journey, at whose limit the journey takes no more (the oldest no longer
     give way); the playthrough's store records each picture taken, for the count and for a node's `image`; captures
     take the whole frame until the engine has an NPC's box on the screen.
+    Begun on 2026-12-07 (feat/pictures): graceui-sys's headers at 1d1c1be (ABI 1.17), and the store's `pictures`
+    (migration 0003, db::PutPicture, a journey's count and the graph's pictured moments). The path still to build:
+    the shell reads the step's stored events (the core's db::Append requests) through the graph's own rule
+    (memory.hpp's moment_of) and queues each moment it would draw, by journey and event, for T6; T6 asks a capture
+    behind has_cap("pictures") while the journey is under its limit, keyed `j<journey>.s<event>`, drops the picture
+    on GRACEUI_BUSY (no retry: a later frame would stand for it, GR31a), keeps ticket to moment, and on an `ok` end
+    sends a memory request that the DLL writes as db::PutPicture; a journey's forget calls forget_pictures with
+    `j<journey>.`; the limit is a setting of the Journey page's; and at GraceUI 0.2.137 (protocol 1.31, D370, D371)
+    a node names `image` for its first moment when that moment has a picture.
 
 ### S14.4 v0.5's exit checks
 
