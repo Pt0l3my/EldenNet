@@ -135,7 +135,7 @@ report, or shown outside its page (PV1 to PV8).
    captures, kept on the owner's PC and never in the repository, scored for what is right, length, and names, story or
    HUD text that leaked; run on the owner's servers through LLM Jobrunner, in the same round as M2's re-measure where it
    can. X1's open choice of models weighs image input, so that one family may serve dialogue and vision where it passes
-   both.
+   both. *2026-12-07:* Jobrunner 1.4 takes text only; the owner decided that it gains image parts (O215, §7).
 4. **The prompt's place for what is seen** (§3.7), in O181's review and M2's re-measure.
 5. **The LLM client's image parts** (the OpenAI-compatible message content with an image), tested against the mock
    server.
@@ -151,5 +151,35 @@ model as the presets' `vision`. Items and readable texts follow the devkit's ren
 - **O214** (2026-12-07, decided): vision is a job of its own on the `vision` slot, its descriptions injected into the
   prompts as OmniSight's are; the groundwork now and the build within alpha, after the alpha build's first
   conversations in game; a player's pictures go to the provider the player chose, asked once before a cloud send.
+- **O215** (2026-12-07, decided): V1 runs through LLM Jobrunner once it gains image parts (§7); EldenNet's eval
+  exports its jobpacks and keeps no live path of its own for V1.
 - Provisional until V1 and the build: the slot's budgets, the word counts of §3.2, the pacing interval of §3.3 and the
   1,280 px cap.
+
+## 7. V1 through Jobrunner (O215)
+
+V1 runs as X1 did: EldenNet's eval exports its items as jobpacks, the owner runs them in LLM Jobrunner on the owner's
+own servers, and the eval imports Jobrunner's `results.jsonl` to score them. Jobrunner 1.4 takes a message's content
+as text only and a jobpack of at most 2 MB (WHY§680), so the owner decided that it gains image parts (O215,
+2026-12-07). What EldenNet asks of it, for whoever changes it (Jobrunner's own maintainers decide its form; this is
+what V1 needs):
+1. **A new format number** (jobpack/2), so that a Jobrunner that predates it refuses a V1 jobpack rather than sending
+   it without its pictures.
+2. **Pictures beside the jobpack, named in a user message's parts.** A user message's `content` may be an array of
+   parts: OpenAI's text part, `{"type": "text", "text": ...}`, and a picture part naming a file in a `pictures` folder
+   beside the jobpack (or in its zip), such as `{"type": "picture", "file": "v1-place-003.jpg"}`. A name is short and
+   plain (letters, digits and hyphens, then `.jpg` or `.png`), never a path; each file is a JPEG or PNG by its first
+   bytes, at most 4 MiB, at most four to a message. The 2 MB cap stays on the JSON alone.
+3. **Sent inline.** When it sends a run, Jobrunner replaces each picture part with OpenAI's image part,
+   `{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,..."}}`, in its place among the text, which
+   every OpenAI-compatible server takes (llama.cpp with its projector loaded, Ollama, LM Studio, vLLM). A server or
+   model that cannot see answers with an error, which is that run's error.
+4. **Results without pictures.** Where the results keep a run's messages, a picture part stays as the jobpack wrote it
+   (its file name), never its bytes; nothing else in a result line changes, so EldenNet's import reads them as it reads
+   X1's.
+5. **Nothing of a picture leaves the PC but to the owner's own servers**: no log, cache or upload of its bytes.
+
+EldenNet's half, once Jobrunner's form is settled: the set (`tests/v1/`: the kinds of §3.2, each with its prompt),
+exported with the owner's captures taken from a folder on the owner's PC that the export names (never from or into the
+repository), and the import that counts length, names, story and HUD text that leaked, with the Engine session's
+reading of what is right, as X1's questions were read (O142).

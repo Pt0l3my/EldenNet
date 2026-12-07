@@ -4750,6 +4750,35 @@ picture descriptions into dialogue prompt."; and "Player's choice, asked once (R
 **Follows from.** O88, O84, O86, O181, O213, O139 to O142 (X1, run on the owner's servers); GraceUI's D369; PV1 to
 PV8; proposal 0011.
 
+## O215
+
+**How does V1, the vision bench, reach the owner's models, since Jobrunner takes text only?** · *Open since
+2026-12-07 · Decided by the owner the same day*
+
+**Question.** O214 has V1 run on the owner's servers through LLM Jobrunner, in the same round as M2's re-measure
+(proposal 0011 §4 item 3), as X1 (O140) and C11's and C14's sets (O155) did. Jobrunner 1.4's jobpack/1, as our mirror
+of its checks reads it (WHY§680), takes a message's content as text only and a jobpack of at most 2 MB, so it cannot
+carry a picture (a capture at 1,280 px is a few hundred kilobytes, a third more in base64). EldenNet's own client sends
+pictures since S14.1.o's image parts (WHY§1135). **Options:** (a) EldenNet's eval runs V1 itself on the owner's PC
+(`eldennet-engine eval --set tests/v1/v1.toml --live`), each item through EldenNet's own client to the owner's own
+servers named in a providers file there, the captures read from a folder on the PC and never packed or uploaded, with
+the same local report and numbers-only summary as X1's: the live path O140 left "for a later need" (recommended: it
+changes no other tool, and it measures the very path the vision job takes in game); (b) Jobrunner gains image parts
+(OpenAI's content parts, with the pictures beside the jobpack or a larger cap), and V1 runs as X1 did; (c) (a) now,
+and (b) whenever Jobrunner has them.
+
+**Decision.** (b): Jobrunner gains image parts, and V1 runs through it as X1 did, on the owner's own servers.
+EldenNet's eval exports V1 as jobpacks in the form Jobrunner takes them and imports its results; it keeps no live path
+of its own for V1. What EldenNet asks of Jobrunner is written as a brief for whoever changes it (proposal 0011 §7):
+OpenAI's content parts in a user message, each picture a file beside the jobpack that Jobrunner inlines when it sends,
+results that name a picture by its file and never carry its bytes. Until Jobrunner has them, V1 waits; the rest of the
+groundwork does not.
+
+**Owner's words.** "Jobrunner gains images" (question dialog, 2026-12-07; the recommended option, EldenNet's own live
+path, not taken).
+
+**Follows from.** O214, O140, O155; proposal 0011 §4; WHY§680, WHY§1135.
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in
