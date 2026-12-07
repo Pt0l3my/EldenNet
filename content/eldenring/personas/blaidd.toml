@@ -105,3 +105,5 @@ road = "You wait in the misty woods of the grassland's east, hunting a man who i
 where = "in the misty woods of the grassland's east"
 mood = "watchful, guarded with strangers"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The howl in the wood"
+journey = "He leapt down from the ruin where he had been howling, and said he was hunting a man."

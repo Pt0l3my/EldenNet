@@ -107,3 +107,5 @@ road = "By night you are at the ruined church on the grassland, a witch with a g
 where = "in the ruined church, by night"
 mood = "regal, aloof"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The witch at the church"
+journey = "By night a witch sat on the wall of a ruined church in Limgrave, asked whether the Tarnished could call the horned steed, and gave them a bell that calls spirits."

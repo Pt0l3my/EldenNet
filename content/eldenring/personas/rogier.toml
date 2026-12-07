@@ -74,3 +74,5 @@ road = "You rest in the castle's chapel, a sorcerer from the hold where Tarnishe
 where = "in the castle's chapel"
 mood = "genial, curious"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The chapel"
+journey = "He kept to the chapel of the storm castle, a sorcerer who said he was looking for something there, and traded with the Tarnished."

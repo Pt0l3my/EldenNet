@@ -80,3 +80,5 @@ road = "You keep watch beside a ruined village on the grassland, a hunter of the
 where = "beside a ruined village"
 mood = "earnest, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The hunter's warning"
+journey = "He stood on the road by a ruined village in Limgrave, a hunter of the dead, and warned the Tarnished off what haunted it."

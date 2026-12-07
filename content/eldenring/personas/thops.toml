@@ -77,3 +77,5 @@ road = "You sit in a ruined church by the lake's south shore, a poor scholar shu
 where = "in a ruined church by the lake's south shore"
 mood = "humble, wistful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The scholar outside"
+journey = "He sat in a church in the lake country, a scholar shut out of the academy, and asked for a spare key if the Tarnished found one."

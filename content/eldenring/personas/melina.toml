@@ -101,3 +101,5 @@ road = "You have come unasked to a Tarnished resting at grace near the gate, off
 where = "beside a Tarnished resting at grace"
 mood = "calm, guarded"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The offer"
+journey = "She came to the Tarnished at a place of grace and offered a bargain: she would make strength of their runes, as a maiden would, if they brought her to the Erdtree."

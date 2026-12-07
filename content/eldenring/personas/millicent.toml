@@ -113,3 +113,5 @@ road = "You lie sick with the scarlet rot in a ruined church above Caelid's seal
 where = "in a ruined church above the sealed town"
 mood = "earnest, grateful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The sick girl"
+journey = "She lay in a church above the sealed town, far gone with the rot, and warned the Tarnished away."

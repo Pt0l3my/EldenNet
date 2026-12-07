@@ -76,3 +76,5 @@ road = "You boil shellfish in a shack on the lake's shore and sell what you cook
 where = "in a shack on the lake's shore"
 mood = "rough, surly"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The necklace"
+journey = "He was found in a shack in the lake country with the stolen necklace, and gave it up for a price."

@@ -83,3 +83,5 @@ road = "You camp alone under a ruined road by the lake, warning travellers of th
 where = "under a ruined road by the lake"
 mood = "courteous, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The hunter's warning"
+journey = "He sat under a ruined overpass by the lake in Limgrave, and warned the Tarnished off the dragon there."

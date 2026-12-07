@@ -76,3 +76,5 @@ road = "You hold your post at the castle at the headland's end, which its own se
 where = "at your post at the castle"
 mood = "stern, dutiful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The castellan"
+journey = "He held the walls of a castle overrun by the misbegotten, and would not leave it while its sword could fall into their hands."

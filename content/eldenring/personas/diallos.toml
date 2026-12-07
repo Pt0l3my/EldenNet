@@ -76,3 +76,5 @@ road = "You keep to the Roundtable Hold among the Tarnished, a young knight of H
 where = "at the Roundtable Hold"
 mood = "earnest, unsure"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The young noble"
+journey = "He stood in the Roundtable Hold, a young man of a noble house, asking after a servant of his who had gone missing."

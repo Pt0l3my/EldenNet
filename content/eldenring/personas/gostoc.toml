@@ -77,3 +77,5 @@ road = "You keep the castle's main gate, playing the humble servant, and offer a
 where = "by the castle's main gate"
 mood = "fawning, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The gatekeeper"
+journey = "He stood by the storm castle's gate, and advised the Tarnished to take the side way in rather than the main gate."

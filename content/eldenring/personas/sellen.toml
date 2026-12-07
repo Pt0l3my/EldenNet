@@ -81,3 +81,5 @@ road = "You teach sorcery from a cellar under ruins on the grassland, cast out b
 where = "in a cellar under ruins on the grassland"
 mood = "brisk, ambitious"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The teacher"
+journey = "She sat in a cellar under a ruin in Limgrave, a sorceress, and took the Tarnished as a pupil."

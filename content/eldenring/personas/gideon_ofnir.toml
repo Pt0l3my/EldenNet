@@ -92,3 +92,5 @@ road = "You lead the Roundtable Hold, gathering news of the lands from the Tarni
 where = "at the Roundtable Hold"
 mood = "polished, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The study"
+journey = "He kept a study in the Roundtable Hold, and had little time for a Tarnished without a Great Rune."

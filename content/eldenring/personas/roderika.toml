@@ -79,3 +79,5 @@ road = "You sit alone in a shack by the road below the castle, grieving for the 
 where = "in a shack by the road below the castle"
 mood = "grieving, fearful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The shack"
+journey = "She sat alone in a shack on the storm hill, her companions gone ahead to the castle, and had not the heart to follow them."

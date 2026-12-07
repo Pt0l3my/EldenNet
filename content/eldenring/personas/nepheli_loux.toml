@@ -75,3 +75,5 @@ road = "You are inside the castle, a Tarnished of the hold and a great man's war
 where = "inside the castle"
 mood = "steady, sparing of words"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "In the castle"
+journey = "She was met in the storm castle, a warrior come to bring down its lord, and offered to fight beside the Tarnished."
