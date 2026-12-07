@@ -1174,6 +1174,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1149 | 2026-12-07 | C14 after M2: the 31B model misses one gate by one reply, the 26B the cued raise; the cue last raises 2.5 times as often | FACT | `#eval` `#c14` |
 | 1150 | 2026-12-07 | C11 after M2: the false premises fixed by the Recall line; the 31B model 84% (met), the 26B 78% (not, by two replies) | FACT | `#eval` `#c11` `#memory` |
 | 1151 | 2026-12-07 | C11's labels: two labellers read three rubric lines apart; one rule each, applied to both models | METHOD | `#eval` `#c11` |
+| 1152 | 2026-12-07 | Jobrunner 1.6 takes jobpacks from a folder or an archive, opened in memory under caps by a 7z reader of ours | FACT | `#jobrunner` `#eval` |
 
 ## Entries
 
@@ -16266,3 +16267,23 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
 - In the human sample the hand reading changed 3 of 21 labels (26B) and 1 of 17 (31B), more than the 5% that fails a
   gated run until the judge is checked again (DESIGN §14's judge check, O29). So the three lines were read again over
   every row, not the sample alone, and the three rules go into the labelling brief and the judge's check.
+
+### 1152. Jobrunner 1.6 takes jobpacks from a folder or an archive, opened in memory under caps by a 7z reader of ours
+
+`2026-12-07` · FACT · `#jobrunner` `#eval` · refs: WHY§1139, WHY§763, O215
+
+- Asked by the owner on 2026-12-07 ("make the drop zone and add file feature accept folder and compressed files (zip,
+  7z, etc) containing correct job files"); built the same day on `chore/jobrunner` in the owner's private repository,
+  never this one, by an agent on the Engine session's brief, then reviewed, built and packed by the Engine session.
+- A folder (dropped, or by a new Choose folder) is walked in the page, 8 levels and 500 files at most. An archive is
+  posted whole (128 MB at most, refused before its body is read) and opened in memory by its first bytes: zip
+  (stored, deflate, bzip2, LZMA), 7z by a reader of our own from the format (Copy, LZMA, LZMA2, Deflate, BZip2; every
+  other coder and any encryption refused by name), tar (plain, gzip, bzip2, xz) and one job file compressed alone.
+  Each `.json` or `.jsonl` inside goes through the checks a file dropped alone does; at most 10,000 files, 512 MB
+  unpacked and 200 job files a drop; nothing is written to disk, used as a path or logged. A release zip and a
+  results zip are refused with what to do instead.
+- Checked: 207 unit tests (25 new, with 32,536 damaged archives giving only refusals or the right jobs), the drop
+  zone in Chromium (18 checks, `tools/e2e`, not in a release), the launcher at 1.6.0.0 by BUILD.md's checks, and a
+  copy of 1.5.1 that checks the zip, installs it from its Update endpoints and comes up as 1.6 with no file differing.
+- The two encrypted 7z fixtures are built by the test from the format rather than kept: the privacy sweep cannot
+  read inside an encrypted archive, so it refuses one, and hiding it from the sweep would be a bypass.

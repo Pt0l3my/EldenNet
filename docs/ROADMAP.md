@@ -543,6 +543,12 @@ Work beside the engine and the increments, and the owner's housekeeping.
     sent back the 1.5.1 release zip; it is kept on the branch `chore/jobrunner` of the owner's private repository,
     never in this public one, and later versions are built from there (WHY§1139). Its browser checks were never in a
     release and are gone.
+- i Version 1.6: jobpacks from a folder, or from a zip, 7z or tar archive, in the drop zone [done]
+  - needs: h
+  - gives: asked by the owner on 2026-12-07 and delivered as a release zip the same day, built on `chore/jobrunner`
+    (WHY§1152): folders walked in the page, archives opened in memory by their first bytes under caps, with a 7z reader
+    of our own; 207 unit tests, browser checks again in `tools/e2e` (the drop zone's, not in a release), and 1.5.1
+    installs it from its Update pop-up.
 
 ### S7.5 GitHub [waiting]
 
