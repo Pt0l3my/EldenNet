@@ -1156,6 +1156,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1131 | 2026-12-07 | Two clang-cl failures found once the Windows suites ran here: an address cast outside en-gal's sys, and a race in the fake game's hub | FACT | `#build` `#windows` `#tests` |
 | 1132 | 2026-12-07 | A step names its picture from the store's record, its first moment that has one; the floor at 0.2.137 | METHOD | `#journey` `#graceui` `#pictures` |
 | 1133 | 2026-12-07 | Vision designed on OmniSight's logic: a job of its own whose kept descriptions the prompts read; the groundwork now, the build within alpha | DECIDED | `#vision` `#llm` `#privacy` `#spoilers` |
+| 1134 | 2026-12-07 | The menus scenario's loading-screen check failed once in the boot span: a look between two of the first load's frames sees a rise | FACT | `#tests` `#windows` `#reader` |
 
 ## Entries
 
@@ -15946,3 +15947,12 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   names keep coming from EldenNet's own facts (O86).
 - **Privacy.** The player's provider, asked once before the first picture goes to a cloud one (O214 (b)); the frame is
   GraceUI's, taken before other overlays draw; no picture or description in a log or a report (PV1 to PV8).
+
+### 1134. The menus scenario's loading-screen check failed once in the boot span: a look between two of the first load's frames sees a rise
+`2026-12-07` · FACT · `#tests` `#windows` `#reader` · refs: S11.2.dy, WHY§1131
+- clang-cl's full run at engine 1b7b5fe (the GraceUI 0.2.137 pin, which touches no reader code) failed
+  `fakegame.launcher-eldennet-read-menus` on "the reader on the count of loading screens": span 0 rose by one beside
+  the two travels' rises; the same scenario had passed at ca43d0a and passed again on a re-run.
+- The fake game's first load, as after the death, counts its loading screens a frame at a time, so the reader's look
+  between two of its frames may see a rise of one. The check left the death's span out of the rises but not the boot
+  span; it now leaves both out (engine 6c01652), and the travels' two rises are still required.

@@ -2745,6 +2745,18 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     suite with them; clang-cl's full suite was under way, its two older failures mended (WHY§1131). It passed the
     same day (151 of 161; the other ten are the unit programs ctest cannot start directly, each passed under Wine), and
     feat/engine moved to ca43d0a.
+- dy A step's picture in the graph and a quotation block, pinned; the floor moves to 0.2.137 [done]
+  - refs: GraceUI:D370, GraceUI:D371, GraceUI:D372, WHY§1132, WHY§1134
+  - gives: GraceUI's D370 to D372 (eldennet-changes §167, protocol 1.31): a graph's node may name `image`, a picture
+    key of the mod's, worn as its face in the browser on this PC and in its step's row, fetched from GraceUI's store
+    by a route of its own; in game the newest 210 composed into one texture at the page's opening (G47); and a
+    document's quotation block. Pinned on 2026-12-07 at GraceUI's main 36d9117 (0.2.137) in feat/engine 1b7b5fe
+    (6c01652 with WHY§1134's check), with a step's picture (S14.3.e): a node's `image` is refused below protocol 1.31,
+    so the floor moves from 0.2.135 to
+    0.2.137 and the page data's minor to 31; graceui_test.h is 0.2.137's, the lint's pins and the launcher's
+    graceui.toml fixture move with the commit, graceui.h is unchanged (ABI 1.17). The quotation is not taken yet. The
+    three toolchains passed (GCC 59 of 59 with the page lint, the preview and the browser check against that GraceUI;
+    MinGW and clang-cl with their unit programs under Wine; one scenario's check mended, WHY§1134).
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3877,6 +3889,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     captured them (asked of the Grace session); V1, image-capable models describing the owner's own captures, run on
     the owner's servers with M2's re-measure where it can; the blocks' place and budgets for what is seen, in O181's
     review and that re-measure; the LLM client's image parts against the mock server.
+    GraceUI's half done the same day (Grace's GR32; GraceUI 0.2.138, main 056b0f3, D373, eldennet-changes §168, ABI
+    1.18, no protocol change): `capture` with GRACEUI_CAPTURE_BYTES and a `longest_side` (64 to 2,048, 1,280 when
+    unset, clamped to the crop's own size, never scaled up) hands the mod a JPEG it takes with `take_capture` within
+    10 s, never kept, counted or shown; behind has_cap("picture-bytes") and a connect at minor 18; the Pictures switch
+    stops it too, and GraceUI › Installed mods counts each mod's reads. EldenNet pins it with the vision build
+    (S15.1.e), or earlier with another change.
 
 ### S14.2 The roster's first batch
 
@@ -4018,6 +4036,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     300 by default), in the Journey page's Pictures section, whose words name GraceUI's switch. Left: a node's `image`
     at GraceUI 0.2.137 (protocol 1.31, D370, D371), and a crop around the NPC once the engine has its box on the
     screen.
+    A step's picture added the same day (engine 1b7b5fe; WHY§1132; S11.2.dy): the memory pages' read marks the
+    moments whose pictures the store recorded, and a step's node names the key of its first such moment as its
+    `image`, at protocol 1.31 with the floor at 0.2.137. Left: a crop around the NPC once the engine has its box on the
+    screen (the camera's matrix, as vision's crops, proposal 0011 §3.4).
 
 ### S14.4 v0.5's exit checks
 
