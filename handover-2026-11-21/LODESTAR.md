@@ -98,6 +98,24 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The thirtieth round, built and with the owner** (2026-12-07; package 0.1.0-lodestar.40, plan 12 "the
+   narrow tape", report schema 31, tape schema 2, engine 920c981b; the record's "What was changed for the
+   thirtieth round"; Engine's K81 to K84, WHY§1146, WHY§1153 to WHY§1155). No voice plan beside
+   it: the tape is the round. 26 tasks, 15 marks: four talks (the smith and the second NPC, subtitles on, then
+   off), the smith cut in half by a side edge and by the top or bottom edge (K74; the owner says which), then
+   the spirits as before. At every step of the reader (thirty a second): the menus' object, `talk_world`, the
+   summon stretch, the view, the player with parts 16 and 18 and its position, the five speech leads (statics
+   1020 to 1024) and four slots for the nearest characters; the rest in turn. Three faults found and mended
+   before the run: a restless field was dropped for good (now sampled every tenth look and once at rest, named
+   fields never noise), the slots could stay with the characters met at the load (the two nearest always
+   seated), and the pace gave fifteen looks a second (now thirty). The text rule spares pointers and named
+   fields (K81, K82). Verified on every toolchain (136 of 136; Debug 14 of 14). The twenty-ninth round's upload,
+   its derived files and the copy of the executable are deleted (O111). **When the upload comes**: `tape.py
+   check` and `tape.py spared` first, then offline: the spirits' second reading, the field of view from the
+   view and the smith's position at marks 10 and 11, the speech leads through the four talks, the two halves'
+   times (asking and copying) for Engine; then the owner's page, the record's "in game" section, log drafts to
+   Engine, and Engine's harness change with the next merge of feat/engine. **After it**, asked of the owner
+   first: a body left by a quest (K73, K76).
    **The twenty-ninth round, reviewed** (2026-12-07; the record's "The twenty-ninth round in game"; engine
    2846461 for the checker): fifteen marks of fifteen, 388 s, no fault of the reader; the game ended with
    0xC0000374 after its window had gone, another code than before and not explained. The tape: 81 MiB, 2,014
