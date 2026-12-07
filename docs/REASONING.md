@@ -16012,3 +16012,9 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   label over a head gives the field of view's meaning (asked in K73). The crop is then a small change: the box of a
   persona's feet and a standing height, padded, clamped to GraceUI's sixteenth, and the whole frame when the centre is
   off the screen.
+- Later (2026-12-07, Lodestar's 150): still a lead. In rounds 26 and 27 it stayed in a field of view's range in every
+  look; round 27 counted 12 changes, 11 of them while riding, so it likely widens at a gallop and rests on foot, but
+  its axis and unit are unknown, and 0x54 beside it is not the aspect. Lodestar's task (b) for a round after 29 turns
+  the camera until a still NPC leaves the picture by the side and by the top, set against `on_screen` and the
+  confirmed matrix; it settles the axis with confirmed fields alone (asked in K74). On bodies: a character killed while
+  loaded stays the same character with its dead bit set, but whether a body a quest leaves is one is not yet known.
