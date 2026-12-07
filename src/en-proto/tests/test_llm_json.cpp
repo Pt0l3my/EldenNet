@@ -3,8 +3,11 @@
 // message that names the path and the problem, never a value. All data is invented.
 #include <doctest.h>
 
+#include <optional>
 #include <string>
+#include <utility>
 
+#include "en/proto/base64.hpp"
 #include "en/proto/json.hpp"
 #include "en/proto/llm.hpp"
 
@@ -316,4 +319,59 @@ TEST_CASE("malformed JSON is refused, naming the path and the problem") {
   // From text: past the caps or not JSON at all, before any field is read.
   CHECK_THROWS_WITH_AS(read_json<LlmEvent>("{\"kind\": "), "the text is not valid JSON", ProtoError);
   CHECK_THROWS_AS(read_json<LlmEvent>(R"({"kind": "Delta", "text": 5})"), ProtoError);
+}
+
+// ---- Pictures (proposal 0011, O214): base64, a picture's part and its JSON form ----
+
+TEST_CASE("base64: RFC 4648's vectors, every byte, and only the one canonical spelling") {
+  const std::pair<const char*, const char*> vectors[] = {{"", ""},         {"f", "Zg=="},         {"fo", "Zm8="},
+                                                         {"foo", "Zm9v"},  {"foob", "Zm9vYg=="},  {"fooba", "Zm9vYmE="},
+                                                         {"foobar", "Zm9vYmFy"}};
+  for (const auto& [plain, coded] : vectors) {
+    CHECK(base64_encode(plain) == coded);
+    CHECK(base64_decode(coded) == std::optional<std::string>(plain));
+  }
+  std::string every;
+  for (int i = 0; i < 256; ++i) every.push_back(static_cast<char>(i));
+  for (std::size_t n = 0; n <= every.size(); n += 37) CHECK(base64_decode(base64_encode(every.substr(0, n))) == every.substr(0, n));
+  CHECK(base64_decode(base64_encode(every)) == every);
+  for (const char* bad : {"Zg=", "Zg", "Zh==", "Zm9=", "Z===", "====", "Zg==Zg==", "Zm9v\n", "Zm-v", "Zm9v Zm9v"}) {
+    INFO(bad);
+    CHECK_FALSE(base64_decode(bad).has_value());
+  }
+}
+
+TEST_CASE("a picture's part: its type from its first bytes, kept by normalise, marks only on text, and its JSON form") {
+  const std::string jpeg = std::string("\xFF\xD8\xFF\xE0", 4) + "invented bytes" + std::string("\xFF\xD9", 2);
+  const std::string png = std::string("\x89PNG\r\n\x1A\n", 8) + "invented bytes";
+  CHECK(picture_type(jpeg) == "image/jpeg");
+  CHECK(picture_type(png) == "image/png");
+  CHECK(picture_type("GIF89a").empty());
+  CHECK(picture_type("").empty());
+
+  Message m = Message::user_with_picture("What is in view?", jpeg);
+  REQUIRE(m.parts.size() == 2);
+  CHECK(m.has_picture());
+  CHECK(m.joined() == "What is in view?");  // a picture adds no text
+  CHECK_FALSE(Message::user("Plain.").has_picture());
+
+  // A picture stays, its own mark moves to the text before it, and an empty part after it marks that text too.
+  Message marked{Role::User, {Part{"Before.", false}, Part::picture(png), Part{"", true}}};
+  marked.parts[1].cache_break = true;
+  normalise(marked);
+  REQUIRE(marked.parts.size() == 2);
+  CHECK(marked.parts[0].cache_break);
+  CHECK(marked.parts[1].is_picture());
+  CHECK_FALSE(marked.parts[1].cache_break);
+  CHECK_FALSE(Message{Role::User, {Part::picture(png)}}.has_cache_break());
+
+  // The JSON form: base64 under "image", only for a picture, and read back byte for byte.
+  round_trip(Part::picture(jpeg));
+  round_trip(m);
+  const json j = Part::picture(png);
+  CHECK(j["image"] == base64_encode(png));
+  CHECK(j["text"] == "");
+  CHECK_FALSE(json(Part{"Text.", false}).contains("image"));
+  CHECK(refusal<Part>(json{{"text", ""}, {"image", "not base64!"}}).find("image") != std::string::npos);
+  CHECK(refusal<Part>(json{{"text", ""}, {"image", "not base64!"}}).find("not base64!") == std::string::npos);
 }

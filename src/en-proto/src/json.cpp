@@ -7,6 +7,7 @@
 #include <limits>
 #include <utility>
 
+#include "en/proto/base64.hpp"
 #include "en/proto/llm.hpp"
 #include "json_read.hpp"
 
@@ -221,7 +222,12 @@ void read(const json& j, const At& at, EventKind& out) { read_enum(j, at, kEvent
 
 void read(const json& j, const At& at, Part& out) {
   out = Part{};
-  Fields(j, at)("text", out.text)("cache_break", out.cache_break).done();
+  std::string image;
+  Fields(j, at)("text", out.text)("cache_break", out.cache_break)("image", image).done();
+  if (image.empty()) return;
+  std::optional<std::string> bytes = base64_decode(image);
+  if (!bytes || bytes->empty()) fail(At{&at, "image", 0}, "must be a picture's bytes in base64");
+  out.image = std::move(*bytes);
 }
 
 void read(const json& j, const At& at, Message& out) {
@@ -376,7 +382,11 @@ json or_null(const std::optional<T>& value) {
   return value ? json(*value) : json(nullptr);
 }
 
-json write(const Part& v) { return {{"text", v.text}, {"cache_break", v.cache_break}}; }
+json write(const Part& v) {
+  json j = {{"text", v.text}, {"cache_break", v.cache_break}};
+  if (v.is_picture()) j["image"] = base64_encode(v.image);  // only a picture's part has the field
+  return j;
+}
 
 json write(const Message& v) { return {{"role", to_string(v.role)}, {"parts", list(v.parts)}}; }
 

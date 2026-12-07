@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -29,7 +30,7 @@ inline constexpr std::string_view kDecisions = "decisions";
 // features arrive, but no request uses them yet; one that names them falls through to dialogue, as an unknown name
 // does.
 inline constexpr std::string_view kActions = "actions";  // NPC actions, after v1 (O31 to O42)
-inline constexpr std::string_view kVision = "vision";    // letting an NPC see the screen; not designed yet
+inline constexpr std::string_view kVision = "vision";    // letting an NPC see the screen (proposal 0011, O214)
 
 // ---- Messages, as en-prompt hands them over (NPC §7.1's markers), with their cache marks ----
 
@@ -38,12 +39,26 @@ enum class Role { System, User, Assistant };
 // A piece of a message's text. `cache_break` marks a cache breakpoint after it: `[system cache=A]` ends with one,
 // and so do block 5 and block 5b (NPC §7.1). Providers with explicit cache control get the marks; the rest get the
 // same text, in the same order, and nothing else.
+//
+// A part may instead be a picture (proposal 0011, O214): `image` holds its encoded bytes, JPEG as GraceUI's capture
+// hands them (its D373) or PNG, and its text is empty and its mark ignored. Only the vision job sends one, in a user
+// message on the `vision` slot (en-llm refuses it anywhere else), so the dialogue model never sees a picture (0011 §1).
+// Its bytes go to the provider and nowhere else: never logged, counted as text or put in a report (0011 §3.9).
 struct Part {
   std::string text;
   bool cache_break = false;
+  std::string image;
+
+  Part() = default;
+  Part(std::string text_, bool cache_break_ = false) : text(std::move(text_)), cache_break(cache_break_) {}
+  static Part picture(std::string bytes);
+  bool is_picture() const { return !image.empty(); }
 
   bool operator==(const Part&) const = default;
 };
+
+// A picture's media type from its first bytes: "image/jpeg", "image/png", or empty for anything else.
+std::string_view picture_type(std::string_view bytes);
 
 struct Message {
   Role role = Role::User;
@@ -52,16 +67,20 @@ struct Message {
   static Message system(std::string text, bool cache_break = false);
   static Message user(std::string text);
   static Message assistant(std::string text);
+  // A user message with its text and then one picture (Part::picture).
+  static Message user_with_picture(std::string text, std::string picture);
 
-  // The parts joined exactly as they are. A part that starts a new paragraph carries its own blank line, as
+  // The text parts joined exactly as they are (a picture adds nothing). A part that starts a new paragraph carries its own blank line, as
   // en-prompt's parts do (NPC §7.1), so the model reads the same words whether the parts travel apart or joined.
   std::string joined() const;
   bool has_cache_break() const;
+  bool has_picture() const;
 
   bool operator==(const Message&) const = default;
 };
 
-// Drops empty parts, moving an empty part's mark to the part before it, since providers refuse empty text blocks.
+// Drops empty parts, moving an empty part's mark to the part before it, since providers refuse empty text blocks. A
+// picture is kept, and its mark moves the same way: a breakpoint is only ever set on text.
 void normalise(Message& message);
 
 // ---- Chat requests and their results ----
@@ -364,7 +383,7 @@ const char* to_string(EventKind kind);           // as the enum: Started, Delta,
 // ---- JSON forms (json.cpp) ----
 //
 // Every field is written, under its own name in snake_case (a duration as "<name>_ms", in milliseconds), an absent
-// optional as null. Reading is strict about what is there: an object with only known fields, each of its own type, and
+// optional as null; a part's `image` only for a picture, in base64 (base64.hpp). Reading is strict about what is there: an object with only known fields, each of its own type, and
 // enums by the names above; a field left out keeps its default. LlmRequest holds exactly one of "chat" and
 // "decision". Anything else throws ProtoError (json.hpp), naming the path and the problem. Numbers are finite: a
 // NaN or an infinity has no JSON form.
