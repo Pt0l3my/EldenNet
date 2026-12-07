@@ -1152,6 +1152,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1127 | 2026-12-06 | The roadmap's check reads GraceUI's local checkout: move it with the pin, and push only on the checks' exit codes | METHOD | `#tools` `#roadmap` `#graceui` |
 | 1128 | 2026-12-06 | The step family's members: three shapes in one family, and a person's card only where its key fits | DECIDED | `#pages` `#journey` `#graceui` |
 | 1129 | 2026-12-06 | The journey's pictures on EldenNet's side: GraceUI's switch is the one off switch, a count per journey that stops at its limit, the whole frame first | DECIDED | `#journey` `#graceui` `#pictures` `#privacy` |
+| 1130 | 2026-12-07 | The journey's pictures built: asked at the store's hand-off, recorded through the core, counted with what waits | METHOD | `#journey` `#graceui` `#pictures` `#privacy` |
+| 1131 | 2026-12-07 | Two clang-cl failures found once the Windows suites ran here: an address cast outside en-gal's sys, and a race in the fake game's hub | FACT | `#build` `#windows` `#tests` |
 
 ## Entries
 
@@ -15867,3 +15869,39 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
 - Later (2026-12-07, Grace's GR31a): a mod has three captures waiting at most, so a burst of events meets
   GRACEUI_BUSY at once; that moment's picture is dropped, never asked again, since a retry would capture a later frame.
   GR31 confirmed that a node should name `image` only once its capture ended `ok`, which the store's record gives.
+
+### 1130. The journey's pictures built: asked at the store's hand-off, recorded through the core, counted with what waits
+`2026-12-07` · METHOD · `#journey` `#graceui` `#pictures` `#privacy` · refs: S14.3.e, WHY§1129, GraceUI:D369
+- **Where a capture is asked.** In the DLL on T6, after each step of the core and before its store requests go: each
+  `db::Append` is read through the graph's own rule (en-overlay's `moment_of`), so the moments that ask a picture are
+  the ones the Journey draws. The event's id is the store path's, set before the request goes, so the key
+  `j<journey>.s<event>` names the row the store will hold.
+- **Fresh moments only.** The store path holds events while the file opens or the rollback choice waits, and sends them
+  later; a capture then would stand for a later frame. A moment asks a picture only while its play time is within 3 s of
+  the newest snapshot's.
+- **The count.** The store's count as the memory pages last read it (every 5 s while the file is open), with the
+  captures waiting and those taken since that read; a journey whose count is unread asks nothing. A read that missed a
+  record still on its way lets a journey pass its limit by the few pictures of one read's interval at most, and the
+  next read puts it right.
+- **Recorded through the core.** A picture taken goes back to the core as `CoreInput::Picture`, and the core's store
+  path sends `db::PutPicture`, since the core alone writes the store (MEM §9.5's rule for the forget too); it sends
+  none for any journey but the open one.
+- **The setting.** `journey.pictures`, 10 to 2000, 300 by default (about 30 MiB), in a Pictures section of the Journey
+  page, at once, set at this PC alone (sensitive, as `debug.record_sessions` is: what is written to this PC's disk). The
+  section names GraceUI's switch on its Installed mods page. The pages' numbers were written to `settings.toml` as
+  floating-point numbers, which a whole-number key refuses; a whole number is now written as an integer, which the
+  number keys (`range.*`) read alike.
+- **Forget.** A journey's forget deletes its pictures by its prefix when the core sends the store's forget (`db::Forget`
+  with no persona). A journey forgotten while GraceUI is absent leaves its files unnamed and unshown, as an NPC's forget
+  and a rollback leave theirs (WHY§1129).
+
+### 1131. Two clang-cl failures found once the Windows suites ran here: an address cast outside en-gal's sys, and a race in the fake game's hub
+`2026-12-07` · FACT · `#build` `#windows` `#tests` · refs: S11.2.dx, ARCH§2.4
+- `eldennet_dll_checks`, which only the clang-cl build runs, has refused `win/overlay.cpp` since 2026-12-05 (Grace's ABI
+  review): its lookup of GraceUI's folder cast the table's `connect` with `reinterpret_cast` for `GetModuleHandleExW`.
+  ARCH §2.4 keeps such casts in en-gal's sys; `module_path` and `address_of_function` there now make it, and the DLL
+  holds none again.
+- `fakegame.register-fault` passed in one run and failed in the next. The hub took any registration as the game's own
+  while a flag set by the game's main thread was up, so EldenNet's self-test, registering from its own thread at that
+  moment, was never faulted. The flag is now the registering thread's own (`thread_local`).
+- The GCC build runs neither check, so a milestone needs all three toolchains' full runs.

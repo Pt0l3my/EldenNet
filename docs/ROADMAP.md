@@ -2735,6 +2735,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     is the one 0.2.136's writer writes. The vendored headers stay 0.2.126's at ABI 1.15 until the pictures are taken
     (S14.3.e). The GCC build passed, 59 of 59 tests with the page lint, the preview and the browser check against
     that GraceUI; the Windows toolchains wait for the next full check.
+    Later (2026-12-07, S14.3.e): the vendored headers moved to 1d1c1be's (ABI 1.17) for the pictures. At engine
+    ca43d0a GCC passed, and MinGW and clang-cl built with no warning, their programs passing under Wine and MinGW's
+    suite with them; clang-cl's full suite was under way, its two older failures mended (WHY§1131).
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3991,6 +3994,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     sends a memory request that the DLL writes as db::PutPicture; a journey's forget calls forget_pictures with
     `j<journey>.`; the limit is a setting of the Journey page's; and at GraceUI 0.2.137 (protocol 1.31, D370, D371)
     a node names `image` for its first moment when that moment has a picture.
+    Built on 2026-12-07 (feat/pictures, engine ca43d0a; WHY§1130): en-overlay's `Pictures` holds the rules (a moment
+    the Journey draws, fresh within 3 s of play, under its journey's limit, counted from the store's count with the
+    captures waiting and taken since), the overlay asks GraceUI and reads each capture's end, the DLL asks from the
+    core's db::Append requests and deletes a journey's pictures with the core's db::Forget, and a picture taken goes to
+    the core (CoreInput::Picture), which alone writes db::PutPicture. The setting is `journey.pictures` (10 to 2000,
+    300 by default), in the Journey page's Pictures section, whose words name GraceUI's switch. Left: a node's `image`
+    at GraceUI 0.2.137 (protocol 1.31, D370, D371), and a crop around the NPC once the engine has its box on the
+    screen.
 
 ### S14.4 v0.5's exit checks
 

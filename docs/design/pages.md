@@ -594,6 +594,10 @@ named boss (EldenNet O43, as updated; D67).
     the Status card: The step chosen (a step's card, or a person's Status card), Talks, What was said and What they
     kept, each with neutral words where the member has nothing for it (SP5). A person whose card's key would not fit a
     topic's name opens nothing.
+    Pictures built on 2026-12-07 (S14.3.e, WHY§1130): the setting is `journey.pictures` (Pictures per journey, 10 to
+    2000, 300 by default, set at this PC alone), in a Pictures section of the page below the step's sections, whose
+    words name GraceUI's switch on its Installed mods page, the one way to turn pictures off. A step shows its picture
+    from GraceUI 0.2.137 (protocol 1.31).
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole
