@@ -53,8 +53,9 @@ WHAT IS NEW ON THE TAPE, all of it values of the game as it ran, as you allowed 
   - ADDRESSES. A number that is an address of the game's memory is kept even where its bytes happen to read as
     letters. The last tape took such numbers out as text and so lost the objects behind them. The test is strict
     (Engine's ruling): the number is aligned, its top sixteen bits are zero, the tape can read memory there, and
-    it points into the game's own image or to a page on which the tape already holds an object. Whatever fails
-    the test is taken out as text, as before.
+    it points into the game's own image, or into a stretch of 4 GiB of the game's memory where the tape already
+    reads an object and a read at it succeeds; where that stretch's own number could read as letters, only to a
+    page on which the tape already holds an object. Whatever fails the test is taken out as text, as before.
   - THE FIELDS THE TABLE NAMES: the pointer to the list of your spirits and the two counts beside it; the camera's
     matrix and field of view; a near character's handle and the word with its on-screen bit; your position and
     that of each of the four near characters. These are numbers by the table of places and are kept as they are.
@@ -209,7 +210,8 @@ The steps
 3. When the round is ready, the panel's first task turns grey. From then on follow the panel. Its tasks, in order:
 
       1. Wait at the title screen               (the round does this one itself)
-      2. Go to the smith in the Roundtable Hold load your usual character, subtitles on, and walk up to the
+      2. Go to the smith in the Roundtable Hold
+                                                load your usual character, subtitles on, and walk up to the
                                                 smith, close enough to talk, but do not talk yet; once about a
                                                 minute has passed since the load, press Pause
       3. Stand still, 8 s                       hands off the keyboard and the mouse
