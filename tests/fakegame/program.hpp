@@ -125,6 +125,11 @@ struct Options {
   // only while a talk goes on, an object of the talk's own (a new one for each talk) that holds the entity id of
   // who is spoken to at 0x08 and counts the talk's lines at 0x10. All of it for the tape's guards and its reader.
   bool tape = false;
+  // The narrow tape (the thirtieth round), with tape: a block at an address whose upper half reads as text (two
+  // far-eastern units), pointed to twice from the desk: at 0xC0 with zeros before it, and at 0xD0 straight after
+  // four bytes that read as two far-eastern units, so that the text rule would take that pointer out with them.
+  // The tape is to spare it, since it holds an object on the page it points into (the one behind 0xC0).
+  bool tape_page = false;
   bool wide_sheet = false;             // the save ledger and the hero sheet each lie at the start of 68 KiB of memory
                                        // full of small numbers, as an object of the game's lies among others: the
                                        // sheet scan then tells as many numbers as it does in the game

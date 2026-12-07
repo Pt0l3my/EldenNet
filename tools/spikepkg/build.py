@@ -411,10 +411,10 @@ def find(a):
     return pack(files, "EldenNet-Find", a.out, label)
 
 
-# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 10, the
-# voice (the twenty-eighth round: five talks from one spot, two of them without subtitles, and the spirits read
-# through the layout).
-READ_PLAN = 11
+# The read round's plan this package's read.cmd names (the launcher's --read-plan; watch.hpp's kPlan*): 12, the
+# narrow tape (the thirtieth round: four talks, two of them without subtitles, the smith at two edges of the
+# picture, and the spirits; the tape alone, few things read whole at every look).
+READ_PLAN = 12
 
 
 def read_cmd(label):

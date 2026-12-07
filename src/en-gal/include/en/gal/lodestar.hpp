@@ -1350,6 +1350,8 @@ struct TapeFound {
   std::uint64_t refused = 0;        // copies refused (the address did not read)
   std::uint64_t changes = 0;        // fields' changes kept, with their values
   std::uint64_t changes_noise = 0;  // changes of fields past the noise's count: not kept
+  std::uint64_t noise_sampled = 0;  // of those, in a target read at every look: written all the same, one in ten
+  std::uint64_t noise_rested = 0;   // values written when a noise field of such a target came to rest
   std::uint32_t noisy_fields = 0;   // fields that changed more often than the noise's count
   std::uint64_t noise_turns = 0;       // a noise field's stops and starts, told by the look alone
   std::uint64_t noise_turns_more = 0;  // those past a field's share: not told
@@ -1376,6 +1378,20 @@ struct TapeFound {
   bool done = false;                // the tape ended
   std::uint32_t look_us_most = 0;   // the longest look, and all looks together, in the reader's own time
   std::uint64_t look_us_total = 0;
+  // The thirtieth round's.
+  std::uint64_t spared_words = 0;   // words spared as pointers (sightings), and the readings made to ask
+  std::uint64_t spare_probes = 0;
+  std::uint64_t spared_by_page = 0; // words asked about in a region whose number reads as text, and on a held page
+  std::uint64_t spare_waits = 0;    // copies whose words could not all be asked about in their look
+  std::uint32_t arenas = 0;         // regions the tape has read a target in
+  std::uint32_t kept_fields = 0;    // fields the round named as numbers or pointers
+  std::uint64_t guard_words = 0;    // guard words round the tape's own buffers at the last test, and how many of
+  std::uint32_t guards_broken = 0;  //   them did not hold their value (the most at any test)
+  std::uint32_t guard_tests = 0;
+  std::uint64_t copy_us = 0;        // the copies alone, by the caller's clock; and the text rule's work
+  std::uint64_t scrub_us = 0;
+  std::uint64_t always_readings = 0;  // readings made because their root is read at every look
+  std::uint32_t slot_changes = 0;   // times a near slot took another character
 };
 
 // The player's summoned spirits through the layout (the twenty-eighth round), frame by frame of the reader: by the
@@ -1420,6 +1436,9 @@ struct CostFound {
   std::uint32_t own_mb_end = 0;      // at this report
   std::uint64_t reader_busy_ms = 0;  // the reader thread's steps, begin to end, summed
   std::uint64_t session_s = 0;       // since the round began
+  // The searches' copies (the thirtieth round; WHY§1147): how many were asked for, and what the two halves of a
+  // copy took, all together and at the most: the asking (what Windows says of the pages), and the copy itself.
+  std::uint64_t asked = 0, ask_us = 0, copy_us = 0, ask_most_us = 0, copy_most_us = 0;
 };
 
 struct Found {

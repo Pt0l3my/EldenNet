@@ -950,6 +950,27 @@ void FG::ClockTask::run(const FrameInfo* frame) {
                 std::memcpy(digits + 0x80, path, sizeof path);
                 std::memcpy(pane + 0x30, &digits, sizeof digits);
               }
+              if (t.tape_page) {
+                // --tape-page: a block where the address itself reads as text, pointed to twice from the desk.
+                static char* paged = nullptr;
+                static bool asked = false;
+                if (!asked) {
+                  asked = true;
+                  auto* const block = static_cast<char*>(
+                      VirtualAlloc(reinterpret_cast<void*>(std::uintptr_t{0x4E2D'4E01'0000ull}), 0x10000,
+                                   MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+                  if (block != nullptr) {
+                    paged = block + 0x4E08;
+                    const std::uint32_t seven = 7;
+                    std::memcpy(paged + 0x10, &seven, sizeof seven);
+                    char* const desk_bytes = static_cast<char*>(static_cast<void*>(menu));
+                    const std::uint32_t units = 0x4E00'4E00u;
+                    std::memcpy(desk_bytes + 0xC0, &paged, sizeof paged);
+                    std::memcpy(desk_bytes + 0xCC, &units, sizeof units);
+                    std::memcpy(desk_bytes + 0xD0, &paged, sizeof paged);
+                  }
+                }
+              }
               // The talk's own object: there only while the talk goes on, a new one for each talk.
               static char* talk_obj = nullptr;
               static std::size_t talk_obj_n = 0;

@@ -49,7 +49,8 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
   CHECK(kPlanTalk == 9);
   CHECK(kPlanVoice == 10);
   CHECK(kPlanTape == 11);
-  CHECK(kPlanCount == 12);
+  CHECK(kPlanNarrow == 12);
+  CHECK(kPlanCount == 13);
 }
 
 TEST_CASE("watch block: what the round gathered, two bits a mark, in the room the plan's word left") {

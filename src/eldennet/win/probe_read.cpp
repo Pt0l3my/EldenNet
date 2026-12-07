@@ -216,6 +216,11 @@ constexpr std::uint32_t kTapeHotSpan = 12;
 // Nothing of the tape goes to its file before this long after its first look, nor before the main player's object
 // was read: an account id met by then begins the tape again, so that its lower half is on no byte written.
 constexpr std::uint64_t kTapeHoldUs = 30'000'000;
+// The thirtieth round's tape: a look at every step of the reader's thread (its tick is a thirtieth of a second: a
+// look "every 50 ms" would be taken at every second step, fifteen a second), and 30 ms of readings a look, those
+// made at every look paid from it first.
+constexpr std::uint64_t kNarrowEveryUs = 30'000;
+constexpr std::uint32_t kNarrowLookUs = 30'000;
 // Our own number (2.7.2.0, the twenty-seventh round's lead): what a subtitle's state byte reads while it is shown.
 constexpr std::uint32_t kSubtitleShown = 3;
 constexpr std::uint32_t kListsValueA = 0xD0, kListsValueB = 0xE8;
@@ -277,6 +282,8 @@ class AskFirstCopier final : public en::gal::Copier {
   [[nodiscard]] en::gal::CopyOutcome copy(std::uint64_t address, std::span<std::byte> dst) noexcept override {
     namespace probe = en::gal::probe;
     asked_.fetch_add(1, std::memory_order_relaxed);
+    // The two halves timed apart (the thirtieth round; WHY§1147): the asking, and the copy.
+    const std::uint64_t began = sys_.now_us();
     const std::uint64_t end = address + dst.size();
     std::uint64_t at = address;
     for (int regions = 0; at < end; ++regions) {
@@ -285,14 +292,22 @@ class AskFirstCopier final : public en::gal::Copier {
       if (l != probe::Liveness::Live) {
         (l == probe::Liveness::NotCommitted ? gone_ : access_).fetch_add(1, std::memory_order_relaxed);
         std::fill(dst.begin(), dst.end(), std::byte{0});
+        note(ask_us_, ask_most_, sys_.now_us() - began);
         return {false, 0xC0000005u};
       }
       at = r->base + r->size;
     }
+    const std::uint64_t asked = sys_.now_us();
+    note(ask_us_, ask_most_, asked - began);
     const en::gal::CopyOutcome done = sys_.copier_of(en::gal::CopyKind::Rpm).copy(address, dst);
+    note(copy_us_, copy_most_, sys_.now_us() - asked);
     if (!done.copied) failed_.fetch_add(1, std::memory_order_relaxed);
     return done;
   }
+  [[nodiscard]] std::uint64_t ask_us() const noexcept { return ask_us_.load(std::memory_order_relaxed); }
+  [[nodiscard]] std::uint64_t copy_us() const noexcept { return copy_us_.load(std::memory_order_relaxed); }
+  [[nodiscard]] std::uint64_t ask_most_us() const noexcept { return ask_most_.load(std::memory_order_relaxed); }
+  [[nodiscard]] std::uint64_t copy_most_us() const noexcept { return copy_most_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t asked() const noexcept { return asked_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t refused_gone() const noexcept { return gone_.load(std::memory_order_relaxed); }
   [[nodiscard]] std::uint64_t refused_access() const noexcept { return access_.load(std::memory_order_relaxed); }
@@ -300,7 +315,12 @@ class AskFirstCopier final : public en::gal::Copier {
   [[nodiscard]] std::uint64_t refused() const noexcept { return refused_gone() + refused_access(); }
 
  private:
+  static void note(std::atomic<std::uint64_t>& total, std::atomic<std::uint64_t>& most, std::uint64_t us) noexcept {
+    total.fetch_add(us, std::memory_order_relaxed);
+    if (us > most.load(std::memory_order_relaxed)) most.store(us, std::memory_order_relaxed);
+  }
   en::gal::NativeSys& sys_;
+  std::atomic<std::uint64_t> ask_us_{0}, copy_us_{0}, ask_most_{0}, copy_most_{0};
   std::atomic<std::uint64_t> asked_{0};
   std::atomic<std::uint64_t> gone_{0};
   std::atomic<std::uint64_t> access_{0};
@@ -600,6 +620,7 @@ class Body final : public en::gal::TaskBody {
         world_at_us_ = frame.qpc_now_us;
         world_fields_now_ = world_fields_.load(std::memory_order_acquire) && !world_fields_now_;
         backend->set_summons(world_summons_.load(std::memory_order_acquire));
+        backend->set_walk(world_walk_.load(std::memory_order_acquire));
         world_frame(backend->world_alone(gt, world_fields_now_));
 
       }
@@ -686,6 +707,8 @@ class Body final : public en::gal::TaskBody {
   void set_world_fields(bool on) noexcept { world_fields_.store(on, std::memory_order_release); }
   // The summoned spirits' list through the layout: read only in the plan that asks for it.
   void set_world_summons(bool on) noexcept { world_summons_.store(on, std::memory_order_release); }
+  // How many of the near list's elements the backend walks (the narrow tape's plan asks for all it may).
+  void set_world_walk(std::uint32_t entries) noexcept { world_walk_.store(entries, std::memory_order_release); }
   // Whether the scans with a step to themselves leave every other step to the searches that share one.
   void set_fair(bool on) noexcept { fair_.store(on, std::memory_order_release); }
   // What the world reader's frames gave so far, for T1 (a copy, under the lock T2 only ever tries).
@@ -903,7 +926,9 @@ class Body final : public en::gal::TaskBody {
         std::array<lodestar::TapeSeek::Near, lodestar::TapeSeek::kMaxNear> nears{};
         std::size_t near_n = 0;
         for (std::uint32_t i = 0; i < a.near_one_n && near_n < nears.size(); ++i) {
-          nears[near_n++] = {a.near_ones[i].handle, a.near_ones[i].at, a.near_ones[i].entity, a.near_ones[i].param};
+          const auto& one = a.near_ones[i];
+          nears[near_n++] = {one.handle, one.at, one.entity, one.param, one.distance,
+                             static_cast<std::uint8_t>((one.on_screen ? 1u : 0u) | (one.dead ? 2u : 0u))};
         }
         tape->nearby(std::span<const lodestar::TapeSeek::Near>(nears.data(), near_n));
       }
@@ -1212,6 +1237,7 @@ class Body final : public en::gal::TaskBody {
   std::uint64_t world_at_us_ = 0;
   std::atomic<bool> world_fields_{false};
   std::atomic<bool> world_summons_{false};
+  std::atomic<std::uint32_t> world_walk_{en::gal::kWalkEntries};
   std::atomic<bool> fair_{false};
   bool yield_turn_ = false;
   std::optional<std::uint32_t> world_level_prev_, world_name_prev_;  // this thread's alone, never told
@@ -1367,10 +1393,11 @@ class Round {
     trial_->set_stage(en::gal::roles::info(en::gal::roles::Item::Characters).id);
     add_named();
     // The tape's plan copies far more a step than any other (the owner's words of 2026-12-06, O211): its own budget.
-    body_ = plan_ == w::kPlanTape ? new Body(*s_.sys, *trial_, en::gal::ReadBudget{131072, 96u << 20})
+    body_ = tape_plan() ? new Body(*s_.sys, *trial_, en::gal::ReadBudget{131072, 96u << 20})
                                   : new Body(*s_.sys, *trial_);
     body_->set_world_fields(plan_ != w::kPlanRounds);
     body_->set_world_summons(voice_plan());
+    if (plan_ == w::kPlanNarrow) body_->set_world_walk(en::gal::kWalkMost);
     body_->set_fair(watch_like());
     began_us_ = s_.sys->now_us();
     own_start_ = own_bytes();
@@ -1827,6 +1854,11 @@ class Round {
   void make_voice() {
     if (seeks_tried_ || body_ == nullptr || discovery_ == nullptr) return;
     seeks_tried_ = true;
+    // The narrow tape's plan has neither the talk's search nor the follow: their copies are the tape's now.
+    if (plan_ == w::kPlanNarrow) {
+      log(Line("read").word("stage", "voice").flag("talk", false).flag("follow", false).flag("narrow", true));
+      return;
+    }
     namespace roles = en::gal::roles;
     const std::uint64_t base = s_.sys->module_base();
     const auto menus = discovery_->address(roles::Item::Menus);
@@ -1954,6 +1986,26 @@ class Round {
       o.roots.push_back({Tape::kStatic, id, r, 0, 0, span, depth, share});
       return true;
     };
+    if (plan_ == w::kPlanNarrow) {
+      narrow_roots(o, player, root);
+      o.first_span = 0;
+      o.last_span = kTapeLastSpan;
+      o.hold_us = kTapeHoldUs;
+      o.every_us = kNarrowEveryUs;
+      o.look_us = kNarrowLookUs;
+      o.pay_always = true;
+      o.spare_pointers = true;
+      o.clock = [](void* self) { return static_cast<en::gal::NativeSys*>(self)->now_us(); };
+      o.clock_self = s_.sys;
+      const std::size_t roots = o.roots.size(), keeps = o.keep.size();
+      std::uint32_t hot = 0;
+      for (const Tape::Root& r : o.roots) hot += r.hot != 0 ? 1 : 0;
+      tape_ = new Tape(std::move(o));  // lives for the process
+      body_->set_tape(tape_);
+      log(Line("read").word("stage", "tape").flag("made", true).flag("narrow", true).num("roots", roots)
+              .num("hot", hot).num("named", keeps));
+      return;
+    }
     if (const auto menus = discovery_->address(roles::Item::Menus); menus && *menus >= base) {
       (void)root(roles::info(roles::Item::Menus).id, *menus - base, 0x4000, 2, 4096);
     }
@@ -2015,6 +2067,133 @@ class Round {
     body_->set_tape(tape_);
     log(Line("read").word("stage", "tape").flag("made", true).num("roots", roots).num("leads", leads)
             .num("others", others));
+  }
+
+  // The thirtieth round's tape (plan 12, "the narrow tape"; the owner's words of 2026-12-07, Engine's K81 and K82).
+  // Round 29's tape read sixteen thousand targets in turn, each once in some twenty seconds, because a copy in the
+  // loaded world costs by the copy and not by the byte (WHY§1147). This one reads few things, whole, at every look
+  // (twenty looks a second where the copies allow it):
+  //   the stretch of the characters manager with the summon fields, the list behind it and what the list holds;
+  //   the view behind the camera's pointer (the matrix and the field of view);
+  //   the main player's parts 16 and 18, and what stands behind part 18's pointers at 0x40 and 0xA0 (round 29's
+  //     leads for speech: fields there read one more in each talk, the muted ones too);
+  //   the five lead statics of round 29 (speech_a to speech_e), 4 KiB each, and what stands behind 0x30 of the
+  //     first and 0x148 of the second;
+  //   the four nearest characters (their first bytes, with the on-screen bit) and each one's motion part (its
+  //     position); of the nearest, its parts 16 and 18 as well.
+  // The menus' object, the talk's lead and the main player's object are read themselves at every look, and what
+  // stands behind them in turn. Everything else of round 29's roots is read in turn with the time that is left,
+  // the object alone, nothing behind it.
+  // The fields the layout names as numbers or pointers in those roots are named to the tape (ruling b, ii): the
+  // rule takes no text out of them.
+  template <class RootFn>
+  void narrow_roots(lodestar::TapeSeek::Options& o, bool player, const RootFn& root) {
+    namespace roles = en::gal::roles;
+    using Tape = lodestar::TapeSeek;
+    const std::uint64_t base = s_.sys->module_base();
+    const std::uint32_t hot = Tape::kHotAlways;
+    const auto field = [&](roles::Fld f) { return discovery_->bound().field(f); };
+    const auto keep = [&](std::size_t at, const en::gal::FieldLayout* f, std::uint32_t from, std::uint32_t least) {
+      if (f == nullptr || f->off < from) return;
+      o.keep.push_back({static_cast<std::uint32_t>(at), f->off - from, std::max<std::uint32_t>(f->size, least)});
+    };
+    const auto hot_last = [&] { o.roots.back().hot = hot; };
+    if (const auto menus = discovery_->address(roles::Item::Menus); menus && *menus >= base) {
+      (void)root(roles::info(roles::Item::Menus).id, *menus - base, 0x4000, 1, 512);
+    }
+    const en::gal::FieldLayout* motion = field(roles::Fld::PartsMotion);
+    const std::uint32_t motion_part = motion != nullptr ? motion->off / 8 : 0xFFFF'FFFFu;
+    std::uint32_t leads = 0;
+    const auto lead = [&](std::string_view label, std::uint32_t span, std::uint32_t depth, std::uint32_t share,
+                          bool every) -> const en::gal::ItemEntry* {
+      const en::gal::ItemEntry* item = discovery_->layout().find_item(label);
+      const bool ok = item != nullptr && item->kind == en::gal::IdKind::Static && item->rva % 8 == 0 &&
+                      root(item->id, item->rva, span, depth, share);
+      leads += ok ? 1 : 0;
+      if (!ok) {
+        log(Line("read").word("stage", "tape_lead").word("label", label).flag("placed", false));
+        return nullptr;
+      }
+      if (every) hot_last();
+      return item;
+    };
+    (void)lead("talk_world", 0x4000, 1, 512, false);
+    // The stretch, with the list and the listed, and the layout's three fields in it named.
+    if (player) {
+      std::uint32_t low = 0xFFFF'FFFFu;
+      for (const roles::Fld f : {roles::Fld::SummonList, roles::Fld::SummonGroups, roles::Fld::SummonCount}) {
+        if (const en::gal::FieldLayout* at = field(f)) low = std::min(low, at->off);
+      }
+      if (low != 0xFFFF'FFFFu) {
+        const std::uint32_t from = (low & ~0xFFu) >= 0x100 ? (low & ~0xFFu) - 0x100 : 0;
+        o.roots.push_back({Tape::kStretch, roles::info(roles::Item::Characters).id, o.manager_slot, 0, from, 0x300, 2,
+                           64, hot});
+        keep(o.roots.size() - 1, field(roles::Fld::SummonList), from, 8);
+        keep(o.roots.size() - 1, field(roles::Fld::SummonGroups), from, 4);
+        keep(o.roots.size() - 1, field(roles::Fld::SummonCount), from, 4);
+      }
+    }
+    // The view behind the camera's pointer.
+    const auto camera = discovery_->address(roles::Item::Camera);
+    if (const en::gal::FieldLayout* view = field(roles::Fld::View); camera && *camera >= base && view != nullptr) {
+      o.roots.push_back({Tape::kBehind, roles::info(roles::Item::Camera).id,
+                         static_cast<std::uint32_t>(*camera - base), 0, view->off, 0x100, 0, 0, hot});
+      keep(o.roots.size() - 1, field(roles::Fld::ViewMatrix), 0, 64);
+      keep(o.roots.size() - 1, field(roles::Fld::ViewFov), 0, 4);
+    }
+    if (player) {
+      o.roots.push_back({Tape::kPlayer, 0, 0, 0, 0, 0x2000, 1, 512, 0});
+      if (o.parts_at != 0) {
+        o.roots.push_back({Tape::kPart, 0, 0, 16, 0, 0x1000, 0, 0, hot});
+        o.roots.push_back({Tape::kPart, 0, 0, 18, 0, 0x1000, 0, 0, hot});
+        o.roots.push_back({Tape::kPartBehind, 0, 0, 18, 0x40, 0x800, 0, 0, hot});
+        o.roots.push_back({Tape::kPartBehind, 0, 0, 18, 0xA0, 0x800, 0, 0, hot});
+        // The part with the main player's position, its first bytes: where the player stands, at every look.
+        if (motion_part < Tape::kMaxParts && motion_part != 16 && motion_part != 18) {
+          o.roots.push_back({Tape::kPart, 0, 0, motion_part, 0, 0x100, 0, 0, hot});
+          keep(o.roots.size() - 1, field(roles::Fld::Pos), 0, 12);
+        }
+      }
+    }
+    // The five lead statics, and what stands behind a pointer of the first two.
+    for (const std::string_view label : {"speech_a", "speech_b", "speech_c", "speech_d", "speech_e"}) {
+      const en::gal::ItemEntry* item = lead(label, 0x1000, 0, 0, true);
+      const std::uint32_t behind = label == "speech_a" ? 0x30u : label == "speech_b" ? 0x148u : 0u;
+      if (item != nullptr && behind != 0 && o.roots.size() < Tape::kMaxRoots) {
+        o.roots.push_back({Tape::kBehind, item->id, static_cast<std::uint32_t>(item->rva), 0, behind, 0x800, 0, 0, hot});
+      }
+    }
+    // The nearest characters: each one's first bytes, its motion part and its parts 16 and 18 (the main player's
+    // moved with the talks; the one spoken to has a slot, since the two nearest always have one).
+    for (std::uint32_t slot = 0; player && o.parts_at != 0 && slot < Tape::kNearSlots; ++slot) {
+      o.roots.push_back({Tape::kNearOne, 0, 0, slot, 0, 0x400, 0, 0, hot});
+      keep(o.roots.size() - 1, field(roles::Fld::ChrHandle), 0, 8);
+      if (const en::gal::FieldLayout* screen = field(roles::Fld::ChrOnScreen)) {
+        o.keep.push_back({static_cast<std::uint32_t>(o.roots.size() - 1), screen->off & ~3u, 4});
+      }
+      if (motion_part < Tape::kMaxParts) {
+        o.roots.push_back({Tape::kNearPart, 0, 0, slot, motion_part, 0x100, 0, 0, hot});
+        keep(o.roots.size() - 1, field(roles::Fld::Pos), 0, 12);
+      }
+      o.roots.push_back({Tape::kNearPart, 0, 0, slot, 16, 0x400, 0, 0, hot});
+      o.roots.push_back({Tape::kNearPart, 0, 0, slot, 18, 0x400, 0, 0, hot});
+    }
+    // Everything else of round 29's roots, the object alone, in turn: the other three leads, the main player's
+    // other parts, the named managers, the other items and every other static the round saw.
+    for (const std::string_view label : {"sound_world", "sound", "lips"}) (void)lead(label, 0x1000, 0, 0, false);
+    for (std::uint32_t i = 0; player && o.parts_at != 0 && i < Tape::kMaxParts && o.roots.size() < Tape::kMaxRoots; ++i) {
+      if (i != 16 && i != 18 && i != motion_part) o.roots.push_back({Tape::kPart, 0, 0, i, 0, 0x1000, 0, 0, 0});
+    }
+    for (const lodestar::ManagerFound& m : held_.managers) {
+      if (m.status == en::gal::derive::Status::Derived) (void)root(m.id, m.rva, 0x1000, 0, 0);
+    }
+    for (const roles::Item item : {roles::Item::WorldClock, roles::Item::SaveData, roles::Item::GameState}) {
+      if (const auto at = discovery_->address(item); at && *at >= base) {
+        (void)root(roles::info(item).id, *at - base, 0x1000, 0, 0);
+      }
+    }
+    for (const lodestar::NewStatic& n : held_.held) (void)root(0, n.rva, 0x1000, 0, 0);
+    log(Line("read").word("stage", "tape_narrow").num("leads", leads).num("named", o.keep.size()));
   }
 
   // The marks the tape has not had yet, each with its time, each once: the tape is made at the save's loading or
@@ -2562,8 +2741,15 @@ class Round {
       const lodestar::SummonsFound summons = body_->summons_read();
       const std::uint32_t m = marks_seen_;
       if (m >= 1 && by(f.calls_by, 1) != 0) say(1, at(1).loaded && at(1).player);  // the load
+      const lodestar::TapeFound taped = tape_ != nullptr ? tape_->found() : lodestar::TapeFound{};
       for (std::uint32_t mark = 2; mark <= 11; ++mark) {
         if (m < mark + 1) break;
+        if (plan_ == w::kPlanNarrow) {
+          // The narrow tape (the thirtieth round) has no follow and no talk's watch: a span is good when the tape
+          // took looks in it.
+          say(mark, by(taped.looks_by, mark) != 0);
+          continue;
+        }
         const bool talk = ((kVoiceQuiet >> mark) & 1u) == 0;
         say(mark, talk ? by(follow.looks_by, mark) != 0 && by(told.looks_by, mark) != 0 : by(follow.quiet_by, mark) != 0);
       }
@@ -3462,7 +3648,7 @@ class Round {
     if (voice_plan() && !seeks_tried_ && marks_seen_ >= kSurveyMark) {
       // Discovery was not through at the first mark: the marks gone by are handed on with their times.
       make_voice();
-      if (plan_ == w::kPlanTape) make_tape();
+      if (tape_plan()) make_tape();
       for (std::uint32_t m = 0; m < marks_seen_; ++m) {
         if (talk_ != nullptr) talk_->mark();
         if (follow_ != nullptr) follow_->mark(marks_kept_[m]);
@@ -3612,6 +3798,11 @@ class Round {
       cost.own_mb_end = mb(own);
       cost.reader_busy_ms = body_->busy_ms();
       cost.session_s = (s_.sys->now_us() - began_us_) / 1'000'000;
+      cost.asked = body_->asks().asked();
+      cost.ask_us = body_->asks().ask_us();
+      cost.copy_us = body_->asks().copy_us();
+      cost.ask_most_us = body_->asks().ask_most_us();
+      cost.copy_most_us = body_->asks().copy_most_us();
       found_.cost = cost;
     }
     auto text = lodestar::write_report(found_);
@@ -3765,7 +3956,7 @@ class Round {
         if (searching_) slot_searches();
         // The tape's plan: the tape from the moment the save is loaded and the round has named once (the statics
         // it follows), with the marks gone by; at the first mark at the latest (below).
-        if (plan_ == w::kPlanTape && tape_ == nullptr && !tape_tried_ && trial_->found().world_readings != 0 &&
+        if (tape_plan() && tape_ == nullptr && !tape_tried_ && trial_->found().world_readings != 0 &&
             held_.passes != 0) {
           make_tape();
           tape_marks();
@@ -3812,7 +4003,7 @@ class Round {
           if (voice_plan()) {
             if (marks_seen_ == kSurveyMark) {
               make_voice();
-              if (plan_ == w::kPlanTape) make_tape();
+              if (tape_plan()) make_tape();
             }
             if (talk_ != nullptr) talk_->mark();
             if (follow_ != nullptr) follow_->mark(marks_kept_.back());
@@ -3948,7 +4139,8 @@ class Round {
   [[nodiscard]] bool watch_like() const noexcept { return plan_ == w::kPlanStay || scan_like(); }
   // The plans with the scan by phases (the tour, the states twice).
   // The voice's round, or the tape's, which is the voice's again with the tape beside it.
-  [[nodiscard]] bool voice_plan() const noexcept { return plan_ == w::kPlanVoice || plan_ == w::kPlanTape; }
+  [[nodiscard]] bool tape_plan() const noexcept { return plan_ == w::kPlanTape || plan_ == w::kPlanNarrow; }
+  [[nodiscard]] bool voice_plan() const noexcept { return plan_ == w::kPlanVoice || tape_plan(); }
   [[nodiscard]] bool scan_like() const noexcept {
     return plan_ == w::kPlanTour || plan_ == w::kPlanTwice || plan_ == w::kPlanMenus || plan_ == w::kPlanCamera ||
            plan_ == w::kPlanSets || plan_ == w::kPlanTalk;

@@ -15,9 +15,25 @@ import tape  # noqa: E402
 EAST = 0x30A130A0  # two units of the far-eastern ranges at even bytes, and nothing the rule knows at odd ones
 
 
-def head(span=64):
-    roots = struct.pack("<8I", 0, 1010, 0, 0, 0, span, 0, 64)
-    return tape.MAGIC + struct.pack("<IIQQI", tape.SCHEMA, 36 + len(roots), 0x140000000, 0x1000, 1) + roots
+def head(span=64, schema=2):
+    roots = struct.pack("<8I", 0, 1010, 0, 0, 0, span, 0, 64) + (struct.pack("<I", 0xFFFF) if schema >= 2 else b"")
+    return tape.MAGIC + struct.pack("<IIQQI", schema, 36 + len(roots), 0x140000000, 0x1000, 1) + roots
+
+
+def arena(region):
+    return struct.pack("<BH", tape.ARENA, region)
+
+
+def keep(offset, size, root=0):
+    return struct.pack("<BHHH", tape.KEEP, root, offset, size)
+
+
+def spared(words, k=0):
+    return struct.pack("<BHH", tape.SPARED, k, len(words)) + b"".join(struct.pack("<H", w) for w in words)
+
+
+def near(ones):
+    return struct.pack("<BB", tape.NEAR, len(ones)) + b"".join(struct.pack("<QQIIfB", *one) for one in ones)
 
 
 def look(ms):
@@ -82,6 +98,112 @@ class Checker(unittest.TestCase):
         findings, counts = tape.check(data)
         self.assertEqual(counts["found"], 1)
         self.assertEqual(findings[0][4], 3)
+
+
+class Spared(unittest.TestCase):
+    """The thirtieth round's rule (schema 2): named fields and spared pointers are no text and no part of a run."""
+
+    POINTER = 0x000000104E2A30C0  # its two low units read as far-eastern; region 0x10, no text unit
+
+    def pointer_fields(self, value=None):
+        value = self.POINTER if value is None else value
+        return [(4, value & 0xFFFFFFFF), (5, value >> 32)]
+
+    def test_a_tape_of_the_first_schema_still_reads(self):
+        data = head(schema=1) + look(0) + at() + changes([(2, EAST), (3, EAST)]) + end(100)
+        _, counts = tape.check(data)
+        self.assertEqual(counts["found"], 1)
+
+    def test_a_spared_pointer_after_far_eastern_units_is_no_finding(self):
+        # Two units before the word and the word's own two: a run of four without the sparing.
+        fields = [(3, EAST)] + self.pointer_fields()
+        bare = head() + look(0) + at() + changes(fields) + end(100)
+        self.assertEqual(tape.check(bare)[1]["found"], 1)
+        data = head() + arena(0x10) + look(0) + at() + changes(fields) + spared([2]) + end(100)
+        table = {}
+        findings, counts = tape.check(data, spared=table)
+        self.assertEqual(findings, [])
+        self.assertEqual((counts["spared_words"], counts["spared_targets"], counts["arenas"]), (1, 1, 1))
+        self.assertEqual(table, {0: (1, 0, 0)})
+
+    def test_a_spared_word_in_no_known_region_is_a_finding(self):
+        fields = [(3, EAST)] + self.pointer_fields()
+        data = head() + look(0) + at() + changes(fields) + spared([2]) + end(100)
+        findings, _ = tape.check(data)
+        self.assertEqual(findings, [(1, 0, 16, 8, 4)])
+
+    def test_a_spared_word_that_is_no_multiple_of_eight_or_too_high_is_a_finding(self):
+        for value in (self.POINTER + 4, self.POINTER | (1 << 48)):
+            data = head() + arena(0x10) + look(0) + at() + changes(self.pointer_fields(value)) + spared([2]) + end(100)
+            findings, _ = tape.check(data)
+            self.assertEqual([f[4] for f in findings], [4])
+
+    def test_a_spared_word_in_the_image_needs_no_region(self):
+        value = 0x140000000 + 0xF08  # in the head's image
+        fields = [(3, EAST), (4, value & 0xFFFFFFFF), (5, value >> 32)]
+        data = head() + look(0) + at() + changes(fields) + spared([2]) + end(100)
+        self.assertEqual(tape.check(data)[0], [])
+
+    def test_text_beside_a_spared_word_is_still_a_finding(self):
+        fields = [(2, EAST), (3, EAST)] + self.pointer_fields()
+        data = head() + arena(0x10) + look(0) + at() + changes(fields) + spared([2]) + end(100)
+        findings, _ = tape.check(data)
+        self.assertEqual(findings, [(1, 0, 8, 4, 2)])
+
+    def test_a_named_field_is_no_part_of_a_run(self):
+        ascii4 = int.from_bytes(b"Erty", "little")
+        fields = [(2, ascii4), (3, ascii4)]
+        # Eight letters: a finding as ASCII (and as far-eastern units, which two letters often read as).
+        self.assertGreaterEqual(tape.check(head() + look(0) + at() + changes(fields) + end(100))[1]["found"], 1)
+        table = {}
+        data = head() + keep(8, 4) + look(0) + at() + changes(fields) + end(100)
+        findings, counts = tape.check(data, spared=table)
+        self.assertEqual(findings, [])  # four letters alone are no run
+        self.assertEqual(counts["kept_fields"], 1)
+        self.assertEqual(table, {0: (0, 0, 1)})
+        # The field beside it is not named: six letters there are a finding still.
+        more = head() + keep(8, 4) + look(0) + at() + changes([(2, ascii4), (3, ascii4), (4, ascii4)]) + end(100)
+        self.assertGreaterEqual(tape.check(more)[1]["found"], 1)
+
+    def test_the_account_prefix_is_found_in_a_named_field_and_in_a_spared_word(self):
+        prefix = 0x01100001
+        data = head() + keep(8, 8) + look(0) + at() + changes([(3, prefix)]) + end(100)
+        self.assertEqual([f[4] for f in tape.check(data)[0]], [3])
+
+    def test_a_new_address_forgets_the_spared_words(self):
+        fields = [(3, EAST)] + self.pointer_fields()
+        data = (head() + arena(0x10) + look(0) + at() + changes(fields) + spared([2]) + look(100) +
+                at(address=0x7FF000002000) + changes(fields) + end(200))
+        self.assertEqual(tape.check(data)[1]["found"], 1)
+
+    def test_in_a_region_whose_number_reads_as_text_the_word_must_point_into_a_held_page(self):
+        value = 0x0000004100003600  # region 0x41: the letter A as a unit
+        fields = [(4, value & 0xFFFFFFFF), (5, value >> 32)]
+        self.assertTrue(tape.text_unit(0x41) and tape.text_unit(0x7FF4) and tape.text_unit(0x4141))
+        self.assertTrue(tape.text_unit(0x1E5))
+        self.assertFalse(tape.text_unit(0x10) or tape.text_unit(0x1) or tape.text_unit(0))
+        data = head() + arena(0x41) + look(0) + at() + changes(fields) + spared([2]) + end(100)
+        self.assertEqual([f[4] for f in tape.check(data)[0]], [4])
+        # A second target on that page: the word is spared by the held page, and counted so.
+        second = struct.pack("<BHHH", tape.TARGET, 1, 0, 0) + at(k=1, address=0x4100003000, got=0x800)
+        table = {}
+        data = head() + arena(0x41) + look(0) + second + at() + changes(fields) + spared([2]) + end(100)
+        findings, counts = tape.check(data, spared=table)
+        self.assertEqual(findings, [])
+        self.assertEqual(counts["spared_by_page"], 1)
+        self.assertEqual(table, {0: (1, 1, 0)})
+        # Once that target is gone, a word told spared again is a finding.
+        gone = at(k=1, address=0, got=0)
+        data = (head() + arena(0x41) + look(0) + second + at() + changes(fields) + spared([2]) + look(100) + gone +
+                spared([2]) + end(200))
+        self.assertEqual([f[4] for f in tape.check(data)[0]], [4])
+
+    def test_the_near_record_of_the_second_schema_reads(self):
+        ones = [(0x1100000001, 0x7FF000003000, 7001, 30000001, 2.5, 1), (0x1100000002, 0x7FF000004000, 0, 0, -1.0, 2)]
+        records = list(tape.Tape(head() + near(ones) + end(100)).records())
+        self.assertEqual(records[0][0], tape.NEAR)
+        self.assertEqual(records[0][1][0][4:], (2.5, 1))
+        self.assertEqual(records[1][0], tape.END)
 
 
 if __name__ == "__main__":

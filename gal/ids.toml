@@ -180,6 +180,46 @@ means = "A slot found offline by our keyword 'lip': a lead for a speaker's lips 
 needs = "world"
 required = false
 
+[[id]]
+n = 1020
+label = "speech_a"
+kind = "static"
+means = "A slot whose object held a field that read one value in stands and another in talks on the twenty-ninth round's tape: a lead for whether an NPC speaks."
+needs = "world"
+required = false
+
+[[id]]
+n = 1021
+label = "speech_b"
+kind = "static"
+means = "A slot whose object held a field that read one value in stands and another in talks on the twenty-ninth round's tape: a lead for whether an NPC speaks."
+needs = "world"
+required = false
+
+[[id]]
+n = 1022
+label = "speech_c"
+kind = "static"
+means = "A slot whose object held a field that read one value in stands and another in talks on the twenty-ninth round's tape: a lead for whether an NPC speaks."
+needs = "world"
+required = false
+
+[[id]]
+n = 1023
+label = "speech_d"
+kind = "static"
+means = "A slot whose object held a field that read one value in stands and another in talks on the twenty-ninth round's tape: a lead for whether an NPC speaks."
+needs = "world"
+required = false
+
+[[id]]
+n = 1024
+label = "speech_e"
+kind = "static"
+means = "A slot whose object held a field that read one value in stands and another in talks on the twenty-ninth round's tape: a lead for whether an NPC speaks."
+needs = "world"
+required = false
+
 # ---- Functions ----
 
 [[id]]

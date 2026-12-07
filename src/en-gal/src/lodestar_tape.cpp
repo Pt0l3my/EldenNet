@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bitset>
 #include <cstring>
 #include <mutex>
 #include <unordered_map>
@@ -54,6 +55,14 @@ bool far_east(std::uint16_t u) {
          (u >= 0x0900 && u <= 0x097F) || (u >= 0x0E00 && u <= 0x0E7F) || (u >= 0xFB1D && u <= 0xFDFF) ||
          (u >= 0xFE70 && u <= 0xFEFF);
 }
+// A region's number (address >> 32) that reads as text: a unit the rule counts as text, or two bytes of ASCII
+// that print. An address in such a region could be a string's last characters (Engine's K82).
+bool text_unit(std::uint32_t u) {
+  const auto unit = static_cast<std::uint16_t>(u);
+  const std::uint32_t lo = u & 0xFF, hi = (u >> 8) & 0xFF;
+  return wide_letter(unit) || wide_other(unit) || far_east(unit) ||
+         (lo >= 0x20 && lo <= 0x7E && hi >= 0x20 && hi <= 0x7E);
+}
 // A run, once found, is taken out whole (fail closed on a script the rule does not know; K36): back to the unit
 // after the zero before it and on to the zero that ends it. A path whose folder is named in another script goes
 // with the part the rule knew.
@@ -88,16 +97,18 @@ constexpr std::uint16_t kNone = 0xFFFF;
 
 }  // namespace
 
-TapeSeek::Scrubbed TapeSeek::scrub(std::span<std::byte> bytes, std::span<const char16_t> name, std::vector<Run>& runs,
-                                   Accounts* accounts) {
-  Scrubbed done;
-  runs.clear();
+namespace {
+
+// The rule's passes on bytes as they stand, made again until one whole round takes nothing out.
+// `first_only`: the account id and the name alone, once.
+void take_out(std::span<std::byte> bytes, std::span<const char16_t> name, std::vector<TapeSeek::Run>& runs,
+              TapeSeek::Accounts* accounts, TapeSeek::Scrubbed& done, int rounds, bool first_only = false) {
+  using Scrubbed = TapeSeek::Scrubbed;
+  constexpr std::uint32_t kAccountPrefix = TapeSeek::kAccountPrefix, kLeastAccount = TapeSeek::kLeastAccount;
+  constexpr std::size_t kMaxAccounts = TapeSeek::kMaxAccounts, kMaxRuns = TapeSeek::kMaxRuns,
+                        kMaxName = TapeSeek::kMaxName;
   const std::size_t size = bytes.size();
-  // The passes below are made again until one whole round takes nothing out:
-  // zeroing a stretch can leave a byte beside it that reads as text, or as the
-  // account's prefix, with its new neighbours. So what is left holds no run by
-  // any of these rules, which is what the tape's checker tests.
-  for (int round = 0; round < 8; ++round) {
+  for (int round = 0; round < rounds; ++round) {
     const Scrubbed before = done;
     // The account id before anything else: eight bytes by the prefix of their
     // upper half, at any byte; then the lower halves learned so far, wherever
@@ -135,7 +146,7 @@ TapeSeek::Scrubbed TapeSeek::scrub(std::span<std::byte> bytes, std::span<const c
     }
     const auto note = [&](std::size_t offset, std::size_t length, std::uint8_t kind) {
       if (runs.size() < kMaxRuns) {
-        runs.push_back({static_cast<std::uint16_t>(offset),
+        runs.push_back(TapeSeek::Run{static_cast<std::uint16_t>(offset),
                         static_cast<std::uint16_t>(std::min<std::size_t>(length, 0xFFFF)), kind});
       } else {
         ++done.more;
@@ -181,6 +192,7 @@ TapeSeek::Scrubbed TapeSeek::scrub(std::span<std::byte> bytes, std::span<const c
         }
       }
     }
+    if (first_only) return;
     // UTF-16, at even bytes and then at odd ones: three units or more of text
     // with a letter among them.
     for (std::size_t phase = 0; phase < 2; ++phase) {
@@ -251,8 +263,97 @@ TapeSeek::Scrubbed TapeSeek::scrub(std::span<std::byte> bytes, std::span<const c
       break;
     }
   }
-  std::sort(runs.begin(), runs.end(),
-            [](const Run& a, const Run& b) { return a.offset != b.offset ? a.offset < b.offset : a.kind < b.kind; });
+}
+
+}  // namespace
+
+TapeSeek::Scrubbed TapeSeek::scrub(std::span<std::byte> bytes, std::span<const char16_t> name, std::vector<Run>& runs,
+                                   Accounts* accounts, Spare* spare) {
+  Scrubbed done;
+  runs.clear();
+  const auto sorted = [&runs] {
+    std::sort(runs.begin(), runs.end(),
+              [](const Run& a, const Run& b) { return a.offset != b.offset ? a.offset < b.offset : a.kind < b.kind; });
+  };
+  // The passes are made again until one whole round takes nothing out:
+  // zeroing a stretch can leave a byte beside it that reads as text, or as the
+  // account's prefix, with its new neighbours. So what is left holds no run by
+  // any of these rules, which is what the tape's checker tests.
+  if (spare == nullptr) {
+    take_out(bytes, name, runs, accounts, done, 8);
+    sorted();
+    return done;
+  }
+  // With something to spare (Engine's ruling K81). The name and the account id first, on the copy as read: no
+  // field and no pointer is spared from those. Then the rule on a copy in which the named fields and the words
+  // spared so far are zeros (so a run going out to its zeros stops at them, and they are no part of one); a word
+  // that the rule took out and that is a pointer is spared, and the rule is made again from the same bytes, until a
+  // try spares nothing new (kSpareTries at most: what a last try would still spare stays taken out).
+  const std::size_t size = bytes.size();
+  spare->words.clear();
+  spare->waits = false;
+  for (int again = 0; again < 4; ++again) {
+    const Scrubbed before = done;
+    take_out(bytes, name, runs, accounts, done, 1, true);
+    if (done.name == before.name && done.account == before.account && done.account_low == before.account_low) break;
+  }
+  spare->base.assign(bytes.begin(), bytes.end());
+  spare->state.assign(size / 8, 0);  // 1: spared; 2: asked, and no pointer; 4: of a named field
+  for (const Keep& keep : spare->fields) {
+    if (keep.size == 0 || keep.offset >= size) continue;
+    const std::size_t to = std::min<std::size_t>(size, std::size_t{keep.offset} + keep.size);
+    for (std::size_t w = keep.offset / 8; w * 8 < to && w < spare->state.size(); ++w) spare->state[w] |= 4;
+  }
+  const Scrubbed after_first = done;
+  for (std::uint32_t attempt = 0;; ++attempt) {
+    spare->work = spare->base;
+    const std::span<std::byte> work(spare->work);
+    for (const Keep& keep : spare->fields) {
+      if (keep.size == 0 || keep.offset >= size) continue;
+      zero(work, keep.offset, std::min<std::size_t>(size, std::size_t{keep.offset} + keep.size));
+    }
+    for (std::size_t w = 0; w < spare->state.size(); ++w) {
+      if ((spare->state[w] & 1) != 0) zero(work, w * 8, w * 8 + 8);
+    }
+    done = after_first;
+    runs.clear();
+    take_out(work, name, runs, accounts, done, 8);
+    bool more = false;
+    for (std::size_t w = 0; attempt + 1 < kSpareTries && spare->pointer != nullptr && w < spare->state.size(); ++w) {
+      if (spare->state[w] != 0) continue;
+      const std::uint64_t value = word64(spare->base, w * 8);
+      if (value == 0 || word64(work, w * 8) == value) continue;  // nothing there, or the rule left it alone
+      if ((value >> 48) != 0 || value % 8 != 0) {
+        spare->state[w] = 2;
+        continue;
+      }
+      if (spare->pointer(spare->self, value)) {
+        spare->state[w] = 1;
+        more = true;
+      } else {
+        spare->state[w] = 2;
+      }
+    }
+    if (!more) break;
+  }
+  // What is left: the rule's result, with the named fields and the spared words as the first passes left them.
+  std::copy(spare->work.begin(), spare->work.end(), bytes.begin());
+  for (const Keep& keep : spare->fields) {
+    if (keep.size == 0 || keep.offset >= size) continue;
+    const std::size_t to = std::min<std::size_t>(size, std::size_t{keep.offset} + keep.size);
+    std::copy(spare->base.begin() + keep.offset, spare->base.begin() + static_cast<std::ptrdiff_t>(to),
+              bytes.begin() + keep.offset);
+  }
+  for (std::size_t w = 0; w < spare->state.size(); ++w) {
+    if ((spare->state[w] & 1) == 0) continue;
+    std::copy(spare->base.begin() + static_cast<std::ptrdiff_t>(w * 8),
+              spare->base.begin() + static_cast<std::ptrdiff_t>(w * 8 + 8),
+              bytes.begin() + static_cast<std::ptrdiff_t>(w * 8));
+    spare->words.push_back(static_cast<std::uint16_t>(w));
+  }
+  std::fill(spare->base.begin(), spare->base.end(), std::byte{0});
+  std::fill(spare->work.begin(), spare->work.end(), std::byte{0});
+  sorted();
   return done;
 }
 
@@ -281,13 +382,18 @@ struct TapeSeek::Impl {
     std::uint32_t last_pass = kNoPass;  // the pass in which it was read last
     bool retry = false;            // a word of it holds an address that has no target yet
     bool restless = false;
-    std::vector<std::byte> prev;      // its bytes as last written, text taken out
-    std::vector<std::uint8_t> count;  // by field: changes written (past kNoise: it is noise, and told)
-    std::vector<std::uint8_t> heat;   // by field: up at a change, down at a look without
-    std::vector<std::uint8_t> quiet;  // by field, once it is noise: looks on end without a change (kAtRest: told)
-    std::vector<std::uint8_t> turns;  // by field: its stops and starts told
-    std::vector<std::uint8_t> bad;    // by word: reads refused behind it
+    // Its own buffers, one after the other in `slab`, a guard word before each and after the last (Engine's K81).
+    std::vector<std::byte> slab;
+    std::span<std::byte> prev;      // its bytes as last written, text taken out
+    std::span<std::uint8_t> count;  // by field: changes written (past kNoise: it is noise, and told)
+    std::span<std::uint8_t> heat;   // by field: up at a change, down at a look without
+    std::span<std::uint8_t> quiet;  // by field, once it is noise: looks on end without a change (kAtRest: told)
+    std::span<std::uint8_t> turns;  // by field: its stops and starts told
+    std::span<std::uint8_t> bad;    // by word: reads refused behind it
     std::vector<Run> runs;            // as last written
+    std::vector<std::uint16_t> spared;  // the words spared as pointers, as last written
+    std::uint64_t told_at = 0;          // its address and length as the tape's last record of them said: the pages
+    std::uint32_t told_got = 0;         //   it holds, for the rule and for the checker alike
     std::vector<std::uint16_t> kids;
     bool late = false;  // made from the later share: what stands behind it is later too
   };
@@ -319,8 +425,31 @@ struct TapeSeek::Impl {
   std::unordered_map<std::uint32_t, std::uint16_t> child_of;  // parent << 16 | word
   std::unordered_map<std::uint64_t, std::uint16_t> read_at;   // this look: address to target
   std::vector<std::pair<std::uint16_t, std::uint64_t>> queue;
-  std::vector<std::byte> cur;
+  std::vector<std::byte> cur;  // a guard word, kMaxSpan bytes, a guard word
   std::vector<Run> runs;
+  // The thirtieth round's.
+  Spare spare;
+  std::vector<std::vector<Keep>> keeps_of;                    // by root
+  std::bitset<0x10000> arena;                                 // the regions (address >> 32) a target was read in
+  std::vector<std::uint16_t> arenas;                          //   in the order they were learned
+  struct Page {
+    std::uint32_t tick = 0;
+    bool reads = false;
+  };
+  std::unordered_map<std::uint64_t, Page> pages;              // by address >> 12: whether a reading there went well
+  std::unordered_map<std::uint64_t, std::uint32_t> held;      // by address >> 12: the targets the tape's records hold there
+  std::uint32_t probes_now = 0;                               // this look: readings made to ask about a word
+  const proto::GameThread* now_gt = nullptr;                  // while a look is made
+  GuardedReader* now_reader = nullptr;
+  std::uint32_t always_now = 0, always_last = 0;              // readings made at every look: this look, the last
+  struct Slot {
+    std::uint64_t handle = 0, at = 0;
+    std::array<std::uint64_t, kMaxParts> part{};
+    std::uint64_t parts_of = 0;    // the character whose parts these are (0: none read)
+    std::uint32_t parts_tick = 0;  //   and the look that read them
+  };
+  std::array<Slot, kNearSlots> slots{};
+  std::array<bool, kNearSlots> slot_parts{};                  // a root asks for a part of this slot's character
   std::array<char16_t, kMaxName> name{};
   std::size_t name_n = 0;
   Accounts accounts;
@@ -351,15 +480,30 @@ struct TapeSeek::Impl {
     read_at.reserve(kMaxTargets * 2);
     queue.reserve(kMaxTargets);
     read_list.reserve(kMaxTargets);
-    cur.assign(kMaxSpan, std::byte{0});
+    cur.assign(kMaxSpan + 16, std::byte{0});
+    std::memcpy(cur.data(), &kGuard, 8);
+    std::memcpy(cur.data() + 8 + kMaxSpan, &kGuard, 8);
     runs.reserve(kMaxRuns);
+    keeps_of.assign(o.roots.size(), {});
     for (std::uint32_t r = 0; r < o.roots.size(); ++r) {
       Root& root = o.roots[r];
       has_player = has_player || root.kind == kPlayer;
       root.span = std::clamp<std::uint32_t>(root.span & ~7u, kLeastSpan, kMaxSpan);
-      root.part = std::min<std::uint32_t>(root.part, kMaxParts - 1);
+      if (root.kind == kNearOne || root.kind == kNearPart) {
+        root.part = std::min<std::uint32_t>(root.part, kNearSlots - 1);
+        root.offset = std::min<std::uint32_t>(root.offset, kMaxParts - 1);
+        slot_parts[root.part] = slot_parts[root.part] || root.kind == kNearPart;
+      } else {
+        root.part = std::min<std::uint32_t>(root.part, kMaxParts - 1);
+      }
       add(r, root.depth, root.span, kNone, 0);
     }
+    for (const Keep& keep : o.keep) {
+      if (keep.root >= o.roots.size() || keep.size == 0 || keep.offset >= o.roots[keep.root].span) continue;
+      keeps_of[keep.root].push_back(keep);
+      ++f.kept_fields;
+    }
+    pages.reserve(1u << 12);
     f.looks_by.assign(kSpans, 0);
     f.roots = static_cast<std::uint32_t>(o.roots.size());
     f.targets = static_cast<std::uint32_t>(targets.size());
@@ -368,14 +512,23 @@ struct TapeSeek::Impl {
     const char magic[8] = {'E', 'N', 'T', 'A', 'P', 'E', 0, 1};
     h.raw(magic, 8);
     h.u32(kSchema);
-    h.u32(static_cast<std::uint32_t>(8 + 4 + 4 + 8 + 8 + 4 + o.roots.size() * 32));
+    h.u32(static_cast<std::uint32_t>(8 + 4 + 4 + 8 + 8 + 4 + o.roots.size() * 36));
     h.u64(o.image_base);
     h.u64(o.image_size);
     h.u32(static_cast<std::uint32_t>(o.roots.size()));
     for (const Root& root : o.roots) {
       for (const std::uint32_t v :
-           {root.kind, root.id, root.rva, root.part, root.offset, root.span, root.depth, root.share}) {
+           {root.kind, root.id, root.rva, root.part, root.offset, root.span, root.depth, root.share, root.hot}) {
         h.u32(v);
+      }
+    }
+    // The named fields, straight after the head: they hold for the whole tape, whatever begins again.
+    for (const std::vector<Keep>& keeps : keeps_of) {
+      for (const Keep& keep : keeps) {
+        h.u8(kKeep);
+        h.u16(keep.root);
+        h.u16(keep.offset);
+        h.u16(keep.size);
       }
     }
     pending = std::move(h.bytes);
@@ -391,13 +544,31 @@ struct TapeSeek::Impl {
     t.span = span;
     t.parent = parent;
     t.word = word;
-    t.prev.assign(span, std::byte{0});
-    t.count.assign(span / 4, 0);
-    t.heat.assign(span / 4, 0);
-    t.quiet.assign(span / 4, 0);
-    t.turns.assign(span / 4, 0);
-    if (depth != 0) t.bad.assign(span / 8, 0);
-    if (!(parent == kNone && core(o.roots[root]))) ++members[ring(t)];
+    // One piece of memory for its buffers, a guard word before each and after the last.
+    const std::size_t fields = (std::size_t{span} / 4 + 7) & ~std::size_t{7};
+    const std::size_t words = depth != 0 ? (std::size_t{span} / 8 + 7) & ~std::size_t{7} : 0;
+    t.slab.assign(8 + span + 8 + 4 * (fields + 8) + (words != 0 ? words + 8 : 0), std::byte{0});
+    std::size_t at = 0;
+    const auto guard = [&] {
+      std::memcpy(t.slab.data() + at, &kGuard, 8);
+      at += 8;
+    };
+    const auto bytes8 = [&](std::size_t room, std::size_t used) {
+      const std::span<std::uint8_t> part(reinterpret_cast<std::uint8_t*>(t.slab.data() + at), used);
+      at += room;
+      guard();
+      return part;
+    };
+    guard();
+    t.prev = std::span<std::byte>(t.slab.data() + at, span);
+    at += span;
+    guard();
+    t.count = bytes8(fields, span / 4);
+    t.heat = bytes8(fields, span / 4);
+    t.quiet = bytes8(fields, span / 4);
+    t.turns = bytes8(fields, span / 4);
+    if (words != 0) t.bad = bytes8(words, span / 8);
+    if (!(parent == kNone && core(o.roots[root])) && o.roots[root].hot != kHotAlways) ++members[ring(t)];
     targets.push_back(std::move(t));
     return static_cast<std::uint16_t>(targets.size() - 1);
   }
@@ -411,12 +582,118 @@ struct TapeSeek::Impl {
   bool read(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t address, std::span<std::byte> into) {
     if (!plausible(address)) return false;
     ++f.copies;
-    if (reader.copy_into(gt, proto::Group::Session, address, into, 8).has_value()) {
+    const std::uint64_t began = clock();
+    const bool copied = reader.copy_into(gt, proto::Group::Session, address, into, 8).has_value();
+    f.copy_us += clock() - began;
+    if (copied) {
       f.bytes_read += into.size();
       return true;
     }
     ++f.refused;
     return false;
+  }
+  [[nodiscard]] std::uint64_t clock() const { return o.clock != nullptr ? o.clock(o.clock_self) : 0; }
+  [[nodiscard]] std::span<std::byte> buf() { return std::span<std::byte>(cur).subspan(8, kMaxSpan); }
+
+  // The pages a target holds by the tape's records (its last address record): what the checker knows too.
+  void hold(Target& t, std::uint64_t address, std::uint32_t got) {
+    const auto each = [&](std::uint64_t at, std::uint32_t n, bool add) {
+      if (at == 0 || n == 0) return;
+      for (std::uint64_t page = at >> 12; page <= (at + n - 1) >> 12; ++page) {
+        if (add) {
+          ++held[page];
+        } else if (const auto it = held.find(page); it != held.end() && --it->second == 0) {
+          held.erase(it);
+        }
+      }
+    };
+    each(t.told_at, t.told_got, false);
+    t.told_at = address;
+    t.told_got = got;
+    each(address, got, true);
+  }
+  // A region the tape has read a target in, and the pages that reading went through.
+  void learn(std::uint64_t address, std::uint32_t got) {
+    const std::uint64_t region = address >> 32;
+    if (region < arena.size() && !arena.test(region)) {
+      arena.set(region);
+      arenas.push_back(static_cast<std::uint16_t>(region));
+      ++f.arenas;
+      out.u8(kArena);
+      out.u16(static_cast<std::uint32_t>(region));
+      ++epoch;  // the rule's state: what was taken out before may be spared now
+    }
+    if (pages.size() >= (1u << 16)) pages.clear();
+    for (std::uint64_t page = address >> 12; page <= (address + got - 1) >> 12; ++page) pages[page] = {tick, true};
+  }
+  // Whether a word that the rule would take out is a pointer (Engine's ruling K81; the caller has seen to its
+  // upper 16 bits and its alignment): in the image, where the tape's reading of the image reads there; or in a
+  // region the tape knows, where a reading of 8 bytes there goes well (remembered by page for kPageLooks looks).
+  [[nodiscard]] bool pointer(std::uint64_t value) {
+    if (value >= o.image_base && value - o.image_base < o.image_size) {
+      std::array<std::byte, 8> raw{};
+      return o.image != nullptr && value - o.image_base + 8 <= o.image_size &&
+             o.image->read(static_cast<std::uint32_t>(value - o.image_base), raw);
+    }
+    if ((value >> 32) >= arena.size() || !arena.test(value >> 32) || !plausible(value)) return false;
+    // A region whose number reads as text (Engine's K82): only where the tape holds a target on that page.
+    if (text_unit(static_cast<std::uint32_t>(value >> 32))) {
+      const bool on_held = held.contains(value >> 12);
+      f.spared_by_page += on_held ? 1 : 0;
+      if (!on_held) spare.waits = true;  // the tape may hold a target there by the copy's next reading
+      return on_held;
+    }
+    if (const auto known = pages.find(value >> 12); known != pages.end() && tick - known->second.tick < kPageLooks) {
+      return known->second.reads;
+    }
+    if (now_gt == nullptr || now_reader == nullptr || now_reader->spent() || probes_now >= kSpareProbes) {
+      spare.waits = true;
+      return false;
+    }
+    ++probes_now;
+    ++f.spare_probes;
+    std::array<std::byte, 8> raw{};
+    const bool reads = read(*now_gt, *now_reader, value, raw);
+    if (!reads && now_reader->spent()) {
+      spare.waits = true;
+      return false;
+    }
+    pages[value >> 12] = {tick, reads};
+    return reads;
+  }
+  static bool pointer_of(void* self, std::uint64_t value) { return static_cast<Impl*>(self)->pointer(value); }
+
+  // The guard words round the tape's own buffers (the copy's, and each target's): how many there are and how many
+  // do not hold their value. The lists that grow (the records, the queue) have no end to guard.
+  void test_guards() {
+    std::uint64_t words = 0;
+    std::uint32_t broken = 0;
+    const auto test = [&](const std::byte* at) {
+      std::uint64_t v = 0;
+      std::memcpy(&v, at, 8);
+      ++words;
+      broken += v != kGuard ? 1 : 0;
+    };
+    test(cur.data());
+    test(cur.data() + 8 + kMaxSpan);
+    for (const Target& t : targets) {
+      std::size_t at = 0;
+      const std::size_t fields = (std::size_t{t.span} / 4 + 7) & ~std::size_t{7};
+      const std::size_t words_room = t.bad.empty() ? 0 : (std::size_t{t.span} / 8 + 7) & ~std::size_t{7};
+      test(t.slab.data());
+      at = 8 + t.span;
+      test(t.slab.data() + at);
+      at += 8;
+      for (int i = 0; i < 4; ++i) {
+        at += fields;
+        test(t.slab.data() + at);
+        at += 8;
+      }
+      if (words_room != 0) test(t.slab.data() + at + words_room);
+    }
+    f.guard_words = words;
+    f.guards_broken = std::max(f.guards_broken, broken);
+    ++f.guard_tests;
   }
 
   // The name, read for this look: whether there is one to take out.
@@ -458,6 +735,7 @@ struct TapeSeek::Impl {
     t.got = got;
     t.alias = alias;
     if (t.restless && t.moves > kNoise) return;  // even its address is noise by now
+    hold(t, address, got);
     out.u8(kAt);
     out.u16(k);
     out.u64(address);
@@ -471,6 +749,7 @@ struct TapeSeek::Impl {
     at_record(k, 0, 0, kNone);
     std::fill(t.prev.begin(), t.prev.end(), std::byte{0});
     t.runs.clear();
+    t.spared.clear();
   }
 
   void visit(const proto::GameThread& gt, GuardedReader& reader, std::uint16_t k, std::uint64_t address) {
@@ -485,13 +764,17 @@ struct TapeSeek::Impl {
       if (targets[k].at != address) {
         std::fill(targets[k].prev.begin(), targets[k].prev.end(), std::byte{0});
         targets[k].runs.clear();
+        targets[k].spared.clear();
       }
       at_record(k, address, 0, other->second);
       return;
     }
     if (targets[k].off_until > tick) return;
     // Whether it is read at this look: always, or in its turn while the look's time lasts.
-    if (Target& t = targets[k]; !always(t)) {
+    if (Target& t = targets[k]; always(t)) {
+      ++always_now;
+      ++f.always_readings;
+    } else {
       const std::uint32_t r = ring(t);
       const bool due = t.last_pass != pass_no[r];
       if (!due || used[r] >= allowed[r]) {
@@ -510,7 +793,7 @@ struct TapeSeek::Impl {
     read_list.push_back(k);
     std::uint32_t got = 0;
     for (std::uint32_t n = targets[k].span; n >= kLeastSpan; n /= 2) {
-      if (read(gt, reader, address, std::span<std::byte>(cur).first(n))) {
+      if (read(gt, reader, address, buf().first(n))) {
         got = n;
         break;
       }
@@ -525,13 +808,15 @@ struct TapeSeek::Impl {
       if (t.at != address) {
         std::fill(t.prev.begin(), t.prev.end(), std::byte{0});
         t.runs.clear();
+        t.spared.clear();
       }
       at_record(k, address, 0, kNone);
       return;
     }
     if (read_at.size() >= kMaxTargets * 4) read_at.clear();
     read_at[address] = k;
-    const std::span<std::byte> bytes = std::span<std::byte>(cur).first(got);
+    const std::span<std::byte> bytes = buf().first(got);
+    if (o.spare_pointers) learn(address, got);
     // Bytes that are what they were at the last whole visit, under the same rule: nothing changed, so nothing is
     // taken out, compared or written. Only the hash of the copy is kept from look to look, never the copy.
     const std::uint64_t hash = hash_of(bytes);
@@ -552,7 +837,21 @@ struct TapeSeek::Impl {
       }
       return;
     }
-    const Scrubbed s = scrub(bytes, std::span<const char16_t>(name.data(), name_n), runs, &accounts);
+    const bool sparing = o.spare_pointers || (targets[k].parent == kNone && !keeps_of[targets[k].root].empty());
+    if (sparing) {
+      spare.fields = targets[k].parent == kNone ? std::span<const Keep>(keeps_of[targets[k].root])
+                                                : std::span<const Keep>();
+      spare.pointer = o.spare_pointers ? &Impl::pointer_of : nullptr;
+      spare.self = this;
+    }
+    const std::uint64_t scrub_began = clock();
+    const Scrubbed s = scrub(bytes, std::span<const char16_t>(name.data(), name_n), runs, &accounts,
+                             sparing ? &spare : nullptr);
+    f.scrub_us += clock() - scrub_began;
+    if (sparing) {
+      f.spared_words += spare.words.size();
+      f.spare_waits += spare.waits ? 1 : 0;
+    }
     f.wide_runs += s.wide;
     f.narrow_runs += s.narrow;
     f.name_hits += s.name;
@@ -568,7 +867,10 @@ struct TapeSeek::Impl {
         t.move_heat += kMoveUp;
         std::fill(t.prev.begin(), t.prev.end(), std::byte{0});
         t.runs.clear();
-        if (!t.restless && (t.moves > kRestless || t.move_heat >= kMoveHot)) {
+        t.spared.clear();
+        // A near slot's character is another whenever the nearest change: that is no restlessness.
+        const bool wanders = o.roots[t.root].kind == kNearOne || o.roots[t.root].kind == kNearPart;
+        if (!t.restless && !wanders && (t.moves > kRestless || t.move_heat >= kMoveHot)) {
           t.restless = true;
           ++f.restless;
           out.u8(kRestlessNow);
@@ -579,9 +881,17 @@ struct TapeSeek::Impl {
       }
       at_record(k, address, got, kNone);
       t.raw_hash = hash;
-      t.raw_epoch = epoch;
+      // A word that could not be asked about in this look: the copy is taken up again at its next reading.
+      t.raw_epoch = sparing && spare.waits ? kNoEpoch : epoch;
       ++t.wholes;
       if (t.restless) return;
+      // The words spared as pointers are told after the fields' values, whenever the set or a spared word's
+      // value changed: the checker tests each value as it stands then.
+      bool spared_now = sparing && spare.words != t.spared;
+      for (std::size_t i = 0; sparing && !spared_now && i < spare.words.size(); ++i) {
+        const std::size_t at = std::size_t{spare.words[i]} * 8;
+        spared_now = std::memcmp(bytes.data() + at, t.prev.data() + at, 8) != 0;
+      }
       // The looks passed over as unchanged cool every field at once.
       if (t.calm != 0) {
         for (std::uint8_t& heat : t.heat) heat = heat > t.calm ? static_cast<std::uint8_t>(heat - t.calm) : 0;
@@ -596,9 +906,27 @@ struct TapeSeek::Impl {
       // A field that is noise: where it stops changing (kStill looks on end without a change) and where it starts
       // again, by the look alone (Engine, 2026-12-06: a field that ticks only while a talk is open still shows when
       // the talk began and ended). kMaxTurns of them a field; the rest counted.
+      // A target read at every look keeps its noise in sight (the thirtieth round: the camera's matrix and a
+      // character's position change at nearly every look, and their values are what the round is for): a field
+      // the layout names is never noise; any other is noise by its heat alone, and from then on its value is
+      // written at every kSampleEvery-th look in which it changed, and once more when it comes to rest.
+      const bool sampled = always(t);
+      const auto put = [&](std::uint32_t field) {
+        if (n == 0) {
+          out.u8(kChanges);
+          out.u16(k);
+          out.u16(0);
+        }
+        out.u16(field);
+        out.raw(bytes.data() + field * 4, 4);
+        ++n;
+      };
       for (std::uint32_t field = 0; field < got / 4; ++field) {
         if (std::memcmp(bytes.data() + field * 4, t.prev.data() + field * 4, 4) == 0) {
-          rests(t, field);
+          if (rests(t, field) && sampled) {
+            put(field);
+            ++f.noise_rested;
+          }
           continue;
         }
         std::memcpy(t.prev.data() + field * 4, bytes.data() + field * 4, 4);
@@ -609,19 +937,17 @@ struct TapeSeek::Impl {
             turn(t, field, fresh_stirs);
           }
           t.quiet[field] = 0;
+          if (sampled && (tick + field) % kSampleEvery == 0) {
+            put(field);
+            ++f.noise_sampled;
+          }
           continue;
         }
-        if (n == 0) {
-          out.u8(kChanges);
-          out.u16(k);
-          out.u16(0);
-        }
-        out.u16(field);
-        out.raw(bytes.data() + field * 4, 4);
-        ++n;
+        put(field);
         ++f.changes;
+        if (named(t, field)) continue;
         t.heat[field] = static_cast<std::uint8_t>(std::min<std::uint32_t>(t.heat[field] + kHeatUp, 255));
-        if (++t.count[field] >= kNoise || t.heat[field] >= kHot) {
+        if ((!sampled && ++t.count[field] >= kNoise) || t.heat[field] >= kHot) {
           t.count[field] = kNoise + 1;
           t.quiet[field] = 0;
           ++t.moving;
@@ -650,6 +976,13 @@ struct TapeSeek::Impl {
           out.u16(r.length);
           out.u8(r.kind);
         }
+      }
+      if (spared_now) {
+        t.spared = spare.words;
+        out.u8(kSpared);
+        out.u16(k);
+        out.u16(static_cast<std::uint32_t>(t.spared.size()));
+        for (const std::uint16_t w : t.spared) out.u16(w);
       }
     }
     // What its pointers lead to. `cur` is done with before the first of them is
@@ -747,13 +1080,24 @@ struct TapeSeek::Impl {
     list.push_back(static_cast<std::uint16_t>(field));
   }
   // A field that did not change at this look.
-  void rests(Target& t, std::uint32_t field) {
+  // (True where a field that is noise came to rest with this look.)
+  bool rests(Target& t, std::uint32_t field) {
     if (t.heat[field] != 0) --t.heat[field];
     if (t.count[field] > kNoise && t.quiet[field] != kAtRest && ++t.quiet[field] >= kStill) {
       t.quiet[field] = kAtRest;
       --t.moving;
       turn(t, field, fresh_still);
+      return true;
     }
+    return false;
+  }
+  // A field of a root that the layout names: never noise.
+  [[nodiscard]] bool named(const Target& t, std::uint32_t field) const {
+    if (t.parent != kNone) return false;
+    for (const Keep& keep : keeps_of[t.root]) {
+      if (field * 4 + 4 > keep.offset && field * 4 < keep.offset + keep.size) return true;
+    }
+    return false;
   }
   void tell_turns(std::uint16_t k) {
     for (const std::uint16_t field : fresh_still) {
@@ -772,7 +1116,27 @@ struct TapeSeek::Impl {
   // A target passed over as unchanged that still has noise fields in motion: each of its fields rests.
   void unchanged(std::uint16_t k, std::uint32_t got) {
     Target& t = targets[k];
-    for (std::uint32_t field = 0; field < got / 4; ++field) rests(t, field);
+    // A noise field of a target read at every look that comes to rest here: its value, as it has stood since its
+    // last change (the copy is what it was, so `prev` holds it).
+    const bool sampled = always(t);
+    const std::size_t count_at = out.bytes.size();
+    std::uint32_t n = 0;
+    for (std::uint32_t field = 0; field < got / 4; ++field) {
+      if (!rests(t, field) || !sampled) continue;
+      if (n == 0) {
+        out.u8(kChanges);
+        out.u16(k);
+        out.u16(0);
+      }
+      out.u16(field);
+      out.raw(t.prev.data() + field * 4, 4);
+      ++n;
+      ++f.noise_rested;
+    }
+    if (n != 0) {
+      const auto n16 = static_cast<std::uint16_t>(n);
+      std::memcpy(out.bytes.data() + count_at + 3, &n16, 2);
+    }
     tell_turns(k);
   }
 
@@ -795,6 +1159,70 @@ struct TapeSeek::Impl {
       out.u64(nears[i].at);
       out.u32(nears[i].entity);
       out.u32(nears[i].param);
+      out.raw(&nears[i].distance, 4);
+      out.u8(nears[i].flags);
+    }
+  }
+  // The near slots: the nearest characters by the list's distance. One that has a slot keeps it while it is still
+  // told and among the kNearSlots + kNearFirst nearest; the kNearFirst nearest always have one; a free slot takes
+  // the nearest that has none.
+  void seat() {
+    std::array<std::uint16_t, kMaxNear> order{};
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < near_n; ++i) {
+      if (nears[i].at != 0 && nears[i].handle != 0 && nears[i].distance >= 0.0f) order[n++] = static_cast<std::uint16_t>(i);
+    }
+    std::stable_sort(order.begin(), order.begin() + static_cast<std::ptrdiff_t>(n),
+                     [&](std::uint16_t a, std::uint16_t b) { return nears[a].distance < nears[b].distance; });
+    const std::size_t keep = std::min<std::size_t>(n, kNearSlots + kNearFirst);
+    std::array<bool, kMaxNear> seated{};
+    std::array<std::size_t, kNearSlots> rank{};  // by slot: its character's place among the nearest
+    const auto take = [&](std::size_t s, std::size_t r) {
+      slots[s] = {};
+      slots[s].handle = nears[order[r]].handle;
+      slots[s].at = nears[order[r]].at;
+      rank[s] = r;
+      seated[order[r]] = true;
+      ++f.slot_changes;
+    };
+    for (std::size_t s = 0; s < kNearSlots; ++s) {
+      Slot& slot = slots[s];
+      bool stays = false;
+      for (std::size_t r = 0; slot.handle != 0 && r < keep; ++r) {
+        const Near& one = nears[order[r]];
+        if (one.handle != slot.handle || seated[order[r]]) continue;
+        slot.at = one.at;
+        seated[order[r]] = true;
+        rank[s] = r;
+        stays = true;
+        break;
+      }
+      if (!stays) slot = {};
+    }
+    // The kNearFirst nearest always have a slot (the one the tester talks to, the summoned beside the player):
+    // where none is free, the slot whose character stands furthest gives way.
+    for (std::size_t r = 0; r < std::min<std::size_t>(n, kNearFirst); ++r) {
+      if (seated[order[r]]) continue;
+      std::size_t to = kNearSlots;
+      for (std::size_t s = 0; s < kNearSlots && to == kNearSlots; ++s) {
+        if (slots[s].handle == 0) to = s;
+      }
+      if (to == kNearSlots) {
+        to = 0;
+        for (std::size_t s = 1; s < kNearSlots; ++s) {
+          if (rank[s] > rank[to]) to = s;
+        }
+        seated[order[rank[to]]] = false;
+      }
+      take(to, r);
+    }
+    for (std::size_t s = 0; s < kNearSlots; ++s) {
+      if (slots[s].handle != 0) continue;
+      for (std::size_t r = 0; r < n; ++r) {
+        if (seated[order[r]]) continue;
+        take(s, r);
+        break;
+      }
     }
   }
   void tell_summons() {
@@ -830,6 +1258,7 @@ struct TapeSeek::Impl {
   }
 
   void end(std::uint64_t now_us, std::uint32_t why) {
+    test_guards();
     tell_marks();
     out.u8(kEnd);
     out.u32(ms(now_us));
@@ -843,6 +1272,7 @@ struct TapeSeek::Impl {
   // stands behind the stretch (the summoned, while the tester is at the spirit's spot).
   [[nodiscard]] bool always(const Target& t) const {
     const Root& root = o.roots[t.root];
+    if (((root.hot >> span_now()) & 1u) != 0) return true;
     if (t.parent == kNone) return core(root);
     return root.kind == kStretch && span_now() >= o.hot_span;
   }
@@ -860,9 +1290,16 @@ struct TapeSeek::Impl {
       out.u16(targets[k].parent);
       out.u16(targets[k].word);
     }
+    for (const std::uint16_t region : arenas) {
+      out.u8(kArena);
+      out.u16(region);
+    }
     for (Target& t : targets) {
       std::fill(t.prev.begin(), t.prev.end(), std::byte{0});
       t.runs.clear();
+      t.spared.clear();
+      t.told_at = 0;
+      t.told_got = 0;
       t.at = 0;
       t.got = 0;
       t.alias = kNone;
@@ -889,6 +1326,7 @@ struct TapeSeek::Impl {
       }
     }
     read_at.clear();
+    held.clear();
     marks_told = 0;
     if (near_told) tell_near();
     if (summons_told) tell_summons();
@@ -902,7 +1340,9 @@ struct TapeSeek::Impl {
 
   // The roots that are followed to the tape's end: the menus' and the leads', the stretch, the main player and its
   // first part. The others rest once three quarters of the tape are written (kLean), so that the tape lasts.
-  [[nodiscard]] static bool core(const Root& root) { return root.kind == kStretch || root.share >= kCoreShare; }
+  [[nodiscard]] static bool core(const Root& root) {
+    return root.kind == kStretch || root.share >= kCoreShare || root.hot != 0;
+  }
 
   void look(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us) {
     tell_marks();
@@ -940,7 +1380,14 @@ struct TapeSeek::Impl {
     waiting = {};
     // The look's readings in turn, by what a reading cost: three quarters for the core ring and a quarter for the
     // rest, and what one ring cannot use (it has fewer targets, with some to spare for new ones) goes to the other.
-    const std::uint32_t all = std::clamp<std::uint32_t>(kLookUs / std::max<std::uint32_t>(cost_us, 1), kLeastTurn, 0xFFFF);
+    std::uint32_t all = std::clamp<std::uint32_t>(o.look_us / std::max<std::uint32_t>(cost_us, 1), kLeastTurn, 0xFFFF);
+    // Where the round says so, the readings made at every look are paid from the look's time as well: what the
+    // last look made of them is taken off, and the readings in turn keep kLeastRing.
+    if (o.pay_always) all = std::max<std::uint32_t>(all > always_last ? all - always_last : 0, kLeastRing);
+    always_now = 0;
+    probes_now = 0;
+    now_gt = &gt;
+    now_reader = &reader;
     allowed = {all - all / 4, all / 4};
     for (const std::size_t r : {std::size_t{0}, std::size_t{1}}) {
       const std::uint32_t needs = members[r] + kLeastTurn;
@@ -966,6 +1413,30 @@ struct TapeSeek::Impl {
         }
       }
     }
+    // The near slots' characters' parts, where a root asks for one: the holder's words, as for the main player.
+    // A character's parts stay where they are: the holder is read when the slot's character is another, and
+    // again every kPartsEvery looks.
+    for (std::size_t slot = 0; slot < kNearSlots; ++slot) {
+      Slot& one = slots[slot];
+      if (!slot_parts[slot] || one.at == 0 || o.parts_at == 0) {
+        one.part.fill(0);
+        one.parts_of = 0;
+        continue;
+      }
+      if (one.parts_of == one.at && tick - one.parts_tick < kPartsEvery) continue;
+      one.part.fill(0);
+      one.parts_of = 0;
+      std::array<std::byte, 8> raw{};
+      if (!read(gt, reader, one.at + o.parts_at, raw) || !plausible(word64(raw, 0))) continue;
+      std::array<std::byte, kMaxParts * 8> holder{};
+      if (!read(gt, reader, word64(raw, 0), holder)) continue;
+      for (std::size_t i = 0; i < kMaxParts; ++i) {
+        const std::uint64_t at = word64(holder, i * 8);
+        one.part[i] = plausible(at) ? at : 0;
+      }
+      one.parts_of = one.at;
+      one.parts_tick = tick;
+    }
     read_at.clear();
     queue.clear();
     for (std::uint32_t r = 0; r < o.roots.size(); ++r) {
@@ -980,9 +1451,31 @@ struct TapeSeek::Impl {
           at = slot_value(o.image, root.rva);
           at = at != 0 ? at + (root.offset & ~7u) : 0;
           break;
+        case kBehind: {
+          std::array<std::byte, 8> raw{};
+          const std::uint64_t holder = slot_value(o.image, root.rva);
+          if (holder != 0 && read(gt, reader, holder + (root.offset & ~7u), raw) && plausible(word64(raw, 0))) {
+            at = word64(raw, 0);
+          }
+          break;
+        }
         case kPlayer:
           at = player;
           break;
+        case kNearOne:
+          at = slots[root.part].at;
+          break;
+        case kNearPart:
+          at = slots[root.part].part[root.offset];
+          break;
+        case kPartBehind: {
+          std::array<std::byte, 8> raw{};
+          const std::uint64_t holder = part[root.part];
+          if (holder != 0 && read(gt, reader, holder + (root.offset & ~7u), raw) && plausible(word64(raw, 0))) {
+            at = word64(raw, 0);
+          }
+          break;
+        }
         default:
           at = part[root.part];
           break;
@@ -995,6 +1488,10 @@ struct TapeSeek::Impl {
       visit(gt, reader, k, at);
     }
     if (i < queue.size() || reader.spent()) ++f.cut;  // the reader's share ran out before the look's end
+    always_last = always_now;
+    now_gt = nullptr;
+    now_reader = nullptr;
+    if (tick % kGuardEvery == 0) test_guards();
     for (std::size_t r = 0; !player_read && r < o.roots.size(); ++r) {
       player_read = o.roots[r].kind == kPlayer && targets[r].got != 0;
     }
@@ -1048,15 +1545,13 @@ void TapeSeek::nearby(std::span<const Near> now_near) {
   if (!m.active()) return;
   const std::size_t n = std::min(now_near.size(), m.nears.size());
   bool same = m.near_told && n == m.near_n;
-  for (std::size_t i = 0; same && i < n; ++i) {
-    same = m.nears[i].handle == now_near[i].handle && m.nears[i].at == now_near[i].at &&
-           m.nears[i].entity == now_near[i].entity && m.nears[i].param == now_near[i].param;
-  }
+  for (std::size_t i = 0; same && i < n; ++i) same = m.nears[i] == now_near[i];
   if (same) return;
   std::copy_n(now_near.begin(), n, m.nears.begin());
   m.near_n = n;
   m.near_told = true;
   m.tell_near();
+  m.seat();
 }
 
 void TapeSeek::summons(const Summons& now) {
@@ -1080,7 +1575,7 @@ bool TapeSeek::due(std::uint64_t now_us) const noexcept {
 void TapeSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us) {
   Impl& m = *impl_;
   if (!m.active()) return;
-  m.due_us = now_us + kEveryUs;
+  m.due_us = now_us + m.o.every_us;
   const std::uint32_t marks = m.marks.load(std::memory_order_acquire);
   // The tape's clock begins at the first mark, or at its first step where that comes before any mark.
   if (m.made_us == 0) m.made_us = marks != 0 ? m.mark_us[0].load(std::memory_order_acquire) : now_us;

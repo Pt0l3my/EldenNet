@@ -8,6 +8,7 @@
 // or with the session not solo, only the session and the lifecycle subset (Dormant). Everything it needs is allocated
 // when it is made: nothing on the game thread allocates or frees (R6), and the watch lists the core sends are handed
 // back, never freed here (C5).
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -33,6 +34,8 @@ inline constexpr std::uint32_t kFlagKnownSet = 100;  // phase B: this flag is se
 inline constexpr std::uint32_t kFlagTreeDepth = 64;
 inline constexpr std::uint32_t kMinTextTables = 20;
 inline constexpr std::uint32_t kWalkEntries = 48;
+// The most that world_alone walks where a round asks for more than kWalkEntries (set_walk; the thirtieth round).
+inline constexpr std::uint32_t kWalkMost = 128;
 // The near list's bounds that make sense: no more than a megabyte of elements (ARCH §6.6 #4; WHY§572).
 inline constexpr std::uint64_t kMaxNearListBytes = 0x10'0000;
 inline constexpr std::uint32_t kPhaseATicks = 8;
@@ -240,8 +243,13 @@ class ErBackend final : public proto::GameBackend {
       bool has_type = false;
       std::uint32_t entity = 0;
       std::uint32_t param = 0;
+      // What the walk reads at the same place and otherwise only counts (the thirtieth round): the list's distance
+      // (negative: none), and the character's on-screen and dead bits.
+      float distance = -1.0f;
+      bool on_screen = false;
+      bool dead = false;
     };
-    static constexpr std::size_t kNearOnes = 48;
+    static constexpr std::size_t kNearOnes = kWalkMost;
     std::array<NearOne, kNearOnes> near_ones{};
     std::uint32_t near_one_n = 0;
     // The save data's count of deaths, where the layout binds it, in every call that reads the save data's object.
@@ -258,6 +266,8 @@ class ErBackend final : public proto::GameBackend {
   // The summoned spirits' list is read by world_alone only where the caller asks for it (a round's plan): the
   // layout binding its leads is not enough, so that a run that does not use them takes no reads for them.
   void set_summons(bool on) noexcept { summons_ = on; }
+  // How many of the near list's elements world_alone walks (kWalkEntries unless a round asks; kWalkMost at most).
+  void set_walk(std::uint32_t entries) noexcept { walk_ = std::clamp<std::uint32_t>(entries, 1, kWalkMost); }
   [[nodiscard]] ReadMode last_mode() const noexcept { return mode_; }
   [[nodiscard]] const GroupBook& book() const noexcept { return book_; }
   [[nodiscard]] GuardedReader& reader() noexcept { return reader_; }
@@ -362,6 +372,7 @@ class ErBackend final : public proto::GameBackend {
   bool throttled_ = false;
   bool flag_frame_due_ = false;
   bool summons_ = false;
+  std::uint32_t walk_ = kWalkEntries;
   ReadMode mode_ = ReadMode::Dormant;
   std::uint32_t phase_a_ticks_ = 0;
   bool phase_a_done_ = false;

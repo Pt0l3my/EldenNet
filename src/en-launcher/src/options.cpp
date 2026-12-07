@@ -125,7 +125,7 @@ proto::Expected<Options, std::string> parse_options(const std::vector<std::strin
           ok = proto::Unexpected{
               std::string("--read-plan is 0 (the rounds up to the seventeenth), 1 (the survey), 2 (the sheet), 3 "
                           "(the stay), 4 (the tour), 5 (the states twice), 6 (the menus), 7 (the camera), 8 (the sets), 9 "
-                          "(the talk), 10 (the voice) or 11 (the tape)")};
+                          "(the talk), 10 (the voice), 11 (the tape) or 12 (the narrow tape)")};
         }
       }
     } else if (arg == "--read-pace-s") {
@@ -279,7 +279,8 @@ std::string usage_text() {
          "                       Pause key confirms the task under way (--read-pace-s S: the tests' pace;\n"
          "                       --read-plan N: which tasks, 0 the rounds up to the seventeenth, 1 the survey,\n"
          "                       2 the sheet, 3 the stay, 4 the tour, 5 the states twice, 6 the menus,\n"
-         "                       7 the camera, 8 the sets, 9 the talk, 10 the voice, 11 the tape)\n"
+         "                       7 the camera, 8 the sets, 9 the talk, 10 the voice, 11 the tape,\n"
+         "                       12 the narrow tape)\n"
          "  --spike s0a|s0b|s0c|s0d|s0d-crash  [--runs N] [--run-timeout S]   the S0 spikes: each run's folder\n"
          "                       spikes\\<word>-<n> holds EldenNet's report of it, and a panel beside the game lists\n"
          "                       the tester's tasks (--spike-pace-s S: the tests' pace)\n"

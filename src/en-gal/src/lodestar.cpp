@@ -1058,18 +1058,24 @@ constexpr auto kKeys = std::to_array<Key>({
     // (lodestar_trial.hpp's TapeSeek gives its format): the fields that changed, with their values, text taken out.
     O("tape"), U("tape_looks"), U("tape_held"), AU("tape_looks_by"), U("roots"), U("tape_targets"),
     U("targets_more"), U("tape_copies"), U("bytes_read"), U("tape_refused"), U("tape_changes"), U("changes_noise"),
+    U("noise_sampled"), U("noise_rested"),
     U("noisy_fields"), U("noise_turns"), U("noise_turns_more"), U("targets_late"), U("tape_skipped"),
     U("tape_cut"), U("lean_look"), B("first_again"), U("tape_passes"), U("passes_rest"), U("accounts_late"),
     U("tape_readings"), U("read_us"),
     U("tape_restless"), U("wide_runs"), U("narrow_runs"),
     U("name_hits"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
     B("tape_full"), B("tape_done"), U("look_us_most"), U("look_ms_total"),
+    // The thirtieth round (in game): what the tape's rule spared, its guard words, and what its copies and its
+    // rule cost; and, under cost, the two halves of the searches' copies (the asking, the copy), timed apart.
+    U("spared_words"), U("spare_probes"), U("spared_by_page"), U("spare_waits"), U("arenas"), U("kept_fields"), 
+    U("guard_words"), U("guards_broken"), U("guard_tests"), U("tape_copy_ms"), U("scrub_ms"), U("always_readings"), U("slot_changes"),
     // What the round itself cost: EldenNet's own figures.
     O("cost"), U("own_mb_start"), U("own_mb_most"), U("own_mb_end"), U("reader_busy_ms"), U("session_s"),
+    U("ask_ms"), U("copy_ms"), U("ask_most_us"), U("copy_most_us"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 30, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 31, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2568,6 +2574,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("tape_refused", f.refused);
     w.number("tape_changes", f.changes);
     w.number("changes_noise", f.changes_noise);
+    w.number("noise_sampled", f.noise_sampled);
+    w.number("noise_rested", f.noise_rested);
     w.number("noisy_fields", f.noisy_fields);
     w.number("noise_turns", f.noise_turns);
     w.number("noise_turns_more", f.noise_turns_more);
@@ -2594,6 +2602,19 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.boolean("tape_done", f.done);
     w.number("look_us_most", f.look_us_most);
     w.number("look_ms_total", f.look_us_total / 1000);
+    w.number("spared_words", f.spared_words);
+    w.number("spare_probes", f.spare_probes);
+    w.number("spared_by_page", f.spared_by_page);
+    w.number("spare_waits", f.spare_waits);
+    w.number("arenas", f.arenas);
+    w.number("kept_fields", f.kept_fields);
+    w.number("guard_words", f.guard_words);
+    w.number("guards_broken", f.guards_broken);
+    w.number("guard_tests", f.guard_tests);
+    w.number("tape_copy_ms", f.copy_us / 1000);
+    w.number("scrub_ms", f.scrub_us / 1000);
+    w.number("always_readings", f.always_readings);
+    w.number("slot_changes", f.slot_changes);
     w.end_object();
   }
 
@@ -2604,6 +2625,11 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("own_mb_end", found.cost->own_mb_end);
     w.number("reader_busy_ms", found.cost->reader_busy_ms);
     w.number("session_s", found.cost->session_s);
+    w.number("asked", found.cost->asked);
+    w.number("ask_ms", found.cost->ask_us / 1000);
+    w.number("copy_ms", found.cost->copy_us / 1000);
+    w.number("ask_most_us", found.cost->ask_most_us);
+    w.number("copy_most_us", found.cost->copy_most_us);
     w.end_object();
   }
   w.begin_object("table");

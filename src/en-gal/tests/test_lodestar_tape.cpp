@@ -46,6 +46,8 @@ struct Replay {
     std::uint32_t got = 0, moves = 0, ats = 0;
     std::vector<std::uint32_t> fields;
     std::vector<Tape::Run> runs;
+    std::vector<std::uint16_t> spared;                 // the words spared as pointers, as last told
+    std::vector<std::vector<std::uint16_t>> spared_told;
     std::vector<std::vector<Tape::Run>> runs_told;
     std::vector<std::uint16_t> noisy;
     std::vector<std::pair<std::uint16_t, std::size_t>> still, stirs;  // the field, the looks so far
@@ -59,6 +61,8 @@ struct Replay {
   std::vector<std::uint8_t> look_spans;
   std::vector<std::vector<Tape::Near>> nears;
   std::vector<Tape::Summons> summons;
+  std::vector<std::uint16_t> arenas;
+  std::vector<Tape::Keep> keeps;
   std::uint64_t image_base = 0, image_size = 0;
   bool ended = false, bad = false;
   std::uint32_t why = 0;
@@ -91,7 +95,8 @@ struct Replay {
     for (std::size_t r = 0; r < n_roots && !bad; ++r) {
       Tape::Root root;
       for (std::uint32_t* v :
-           {&root.kind, &root.id, &root.rva, &root.part, &root.offset, &root.span, &root.depth, &root.share}) {
+           {&root.kind, &root.id, &root.rva, &root.part, &root.offset, &root.span, &root.depth, &root.share,
+            &root.hot}) {
         *v = static_cast<std::uint32_t>(u(4));
       }
       roots.push_back(root);
@@ -135,6 +140,7 @@ struct Replay {
           if (at != t.at) {
             std::fill(t.fields.begin(), t.fields.end(), 0);
             t.runs.clear();
+            t.spared.clear();
             ++t.moves;
           }
           ++t.ats;
@@ -185,6 +191,9 @@ struct Replay {
             n.at = u(8);
             n.entity = static_cast<std::uint32_t>(u(4));
             n.param = static_cast<std::uint32_t>(u(4));
+            const auto raw = static_cast<std::uint32_t>(u(4));
+            std::memcpy(&n.distance, &raw, 4);
+            n.flags = static_cast<std::uint8_t>(u(1));
           }
           nears.push_back(std::move(now));
           break;
@@ -224,6 +233,30 @@ struct Replay {
         case Tape::kLean:
           lean_at = look_ms.size();
           break;
+        case Tape::kArena:
+          arenas.push_back(static_cast<std::uint16_t>(u(2)));
+          break;
+        case Tape::kKeep: {
+          Tape::Keep keep;
+          keep.root = static_cast<std::uint32_t>(u(2));
+          keep.offset = static_cast<std::uint32_t>(u(2));
+          keep.size = static_cast<std::uint32_t>(u(2));
+          if (keep.root >= roots.size()) bad = true;
+          keeps.push_back(keep);
+          break;
+        }
+        case Tape::kSpared: {
+          const std::size_t k = u(2), n = u(2);
+          std::vector<std::uint16_t> words;
+          for (std::size_t c = 0; c < n; ++c) words.push_back(static_cast<std::uint16_t>(u(2)));
+          if (k >= targets.size()) {
+            bad = true;
+          } else {
+            targets[k].spared = words;
+            targets[k].spared_told.push_back(std::move(words));
+          }
+          break;
+        }
         case Tape::kRead: {
           const std::size_t n = u(2);
           std::vector<std::uint16_t> seen;
@@ -998,16 +1031,16 @@ TEST_CASE("in game: the tape is held in memory until the main player's object wa
   run(15);
   CHECK(seek.found().looks == 15);
   CHECK(seek.found().accounts == 0);
-  CHECK(tape.size() <= 8 + 28 + 2 * 32);  // the head at most: both rings have been round, and the tape is held
+  CHECK(tape.size() <= 8 + 28 + 2 * 36);  // the head at most: both rings have been round, and the tape is held
   w.mem.put<std::uint64_t>(manager + 0x40, hero);
   run(1);
   CHECK(seek.found().first_again);
   CHECK(seek.found().looks == 0);
   seek.mark(now);
   run(20);
-  CHECK(tape.size() <= 8 + 28 + 2 * 32);  // 3.6 s: still held
+  CHECK(tape.size() <= 8 + 28 + 2 * 36);  // 3.6 s: still held
   run(20);
-  CHECK(tape.size() > 8 + 28 + 2 * 32);  // 5.6 s, and the player's object was read: handed over
+  CHECK(tape.size() > 8 + 28 + 2 * 36);  // 5.6 s, and the player's object was read: handed over
   seek.mark(now);
   run(30);
   const lodestar::TapeFound f = seek.found();
@@ -1055,8 +1088,402 @@ TEST_CASE("in game: the tape is held in memory until the main player's object wa
     reader2.begin_tick();
     if (lone.due(now)) lone.step(gt, reader2, now);
     got += lone.drain().size();
-    if (got > 8 + 28 + 2 * 32) handed = i;
+    if (got > 8 + 28 + 2 * 36) handed = i;
   }
   CHECK(handed >= 40);
   CHECK(handed <= 42);
+}
+
+// ---- The thirtieth round's (Engine's ruling K81, WHY§1146) ----
+
+TEST_CASE("the tape's rule spares a named field and a word that is a pointer, and nothing of the name or the account") {
+  std::vector<std::byte> bytes(0x200);
+  // A number that reads as ASCII between two more such: the named field is the middle four bytes.
+  std::memcpy(bytes.data() + 0x4E, "qwErtyuiopasdf", 14);
+  // Four far-eastern units, then a word that holds an address and reads as two more.
+  const char16_t east[] = {0x4E00, 0x4E01, 0x4E02, 0x4E03};
+  std::memcpy(bytes.data() + 0x100, east, 8);
+  const std::uint64_t pointer = 0x0000'0001'4E2A'30C0ull, odd = 0x0000'0001'4E2A'30C4ull, far = 0x0000'0009'4E2A'30C0ull;
+  std::memcpy(bytes.data() + 0x108, &pointer, 8);
+  // The same again where the word's value is no multiple of 8, and where its region is not known.
+  std::memcpy(bytes.data() + 0x140, east, 8);
+  std::memcpy(bytes.data() + 0x148, &odd, 8);
+  std::memcpy(bytes.data() + 0x180, east, 8);
+  std::memcpy(bytes.data() + 0x188, &far, 8);
+  // A pointer that the rule leaves alone anyway is never asked about.
+  const std::uint64_t plain = 0x0000'0001'0000'1000ull;
+  std::memcpy(bytes.data() + 0x1C0, &plain, 8);
+  // The name inside a named field, and the account id: neither is spared.
+  put16(bytes, 0x20, u"Zed");
+  const std::uint64_t id = (std::uint64_t{Tape::kAccountPrefix} << 32) | 0x03C4B5A6u;
+  std::memcpy(bytes.data() + 0x30, &id, 8);
+  const std::vector<Tape::Keep> keeps = {{0, 0x50, 4}, {0, 0x20, 8}, {0, 0x30, 8}};
+  struct Asked {
+    std::vector<std::uint64_t> values;
+  } asked;
+  Tape::Spare spare;
+  spare.fields = keeps;
+  spare.self = &asked;
+  spare.pointer = [](void* self, std::uint64_t value) {
+    static_cast<Asked*>(self)->values.push_back(value);
+    return (value >> 32) == 1;
+  };
+  std::vector<Tape::Run> runs;
+  Tape::Accounts accounts;
+  const std::u16string name = u"Zed";
+  const std::vector<std::byte> before = bytes;
+  const Tape::Scrubbed s = Tape::scrub(bytes, name, runs, &accounts, &spare);
+  // The named field holds its bytes; what stood round it and was text is gone.
+  CHECK(std::memcmp(bytes.data() + 0x50, "Erty", 4) == 0);
+  CHECK_FALSE(holds8(bytes, "uiopasdf"));
+  // The pointer is spared, and told; the far-eastern units before it are not.
+  CHECK(std::memcmp(bytes.data() + 0x108, &pointer, 8) == 0);
+  CHECK(field(bytes, 0x100) == 0);
+  CHECK(field(bytes, 0x104) == 0);
+  REQUIRE(spare.words.size() == 1);
+  CHECK(spare.words[0] == 0x108 / 8);
+  // No multiple of 8: never asked about, and taken out. A region not known: asked about, and taken out.
+  CHECK(field(bytes, 0x148) == 0);
+  CHECK(field(bytes, 0x188) == 0);
+  CHECK(std::find(asked.values.begin(), asked.values.end(), odd) == asked.values.end());
+  CHECK(std::find(asked.values.begin(), asked.values.end(), far) != asked.values.end());
+  CHECK(std::find(asked.values.begin(), asked.values.end(), plain) == asked.values.end());
+  CHECK(std::memcmp(bytes.data() + 0x1C0, &plain, 8) == 0);
+  // The name and the account id went first, named field or not.
+  CHECK(s.name >= 1);
+  CHECK(s.account == 1);
+  CHECK_FALSE(holds16(bytes, u"Zed"));
+  CHECK(field(bytes, 0x30) == 0);
+  CHECK(field(bytes, 0x34) == 0);
+  CHECK_FALSE(spare.waits);
+  // What the checker does: with the named fields and the spared words zeroed, the rule finds nothing more.
+  std::vector<std::byte> again = bytes;
+  for (const Tape::Keep& keep : keeps) std::fill_n(again.begin() + keep.offset, keep.size, std::byte{0});
+  for (const std::uint16_t w : spare.words) std::fill_n(again.begin() + w * 8, 8, std::byte{0});
+  std::vector<Tape::Run> none;
+  const Tape::Scrubbed t = Tape::scrub(again, name, none);
+  CHECK(t.wide + t.narrow + t.name + t.account + t.account_low == 0);
+  // Without anything to spare the rule is what it was: all of it goes.
+  std::vector<std::byte> plainly = before;
+  (void)Tape::scrub(plainly, name, none, &accounts);
+  CHECK(field(plainly, 0x50) == 0);
+  CHECK(field(plainly, 0x108) == 0);
+}
+
+TEST_CASE("in game: the thirtieth round's tape spares pointers, reads its hot roots whole at every look, follows the "
+          "nearest characters and guards its buffers") {
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t save = w.mem.alloc(0x100), sheet = w.mem.alloc(0x200);
+  // The list is pointed to a little way in, so that the pointer's low unit is not zero wherever the heap put it.
+  const std::uint64_t menus = w.mem.alloc(0x400), list = w.mem.alloc(0x1000) + 0x600, listed = w.mem.alloc(0x800);
+  const std::uint64_t camera = w.mem.alloc(0x100), view = w.mem.alloc(0x100);
+  const std::uint64_t manager = w.mem.alloc(0x100), hero = w.mem.alloc(0x800), hero_holder = w.mem.alloc(0x100);
+  const std::uint64_t lead = w.mem.alloc(0x400), behind_lead = w.mem.alloc(0x800);
+  const std::u16string name = u"Wanderer";
+  w.mem.put<std::uint64_t>(w.at("st_save_data"), save);
+  w.mem.put<std::uint64_t>(save + 0x10, sheet);
+  w.mem.put_utf16(sheet + 0x9C, name);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), menus);
+  w.mem.put<std::uint64_t>(w.at("st_camera"), camera);
+  w.mem.put<std::uint64_t>(w.at("st_characters"), manager);
+  w.mem.put<std::uint64_t>(w.at("st_hud"), lead);
+  w.mem.put<std::uint64_t>(manager + 0x40, hero);
+  w.mem.put<std::uint64_t>(hero + 0x30, hero_holder);
+  // The menus' object: four far-eastern units, and straight after them the pointer to a list. Under the old rule
+  // the pointer went with the run, and the list was never followed.
+  const char16_t east[] = {0x4E00, 0x4E01, 0x4E02, 0x4E03};
+  for (std::size_t i = 0; i < 4; ++i) w.mem.put<std::uint16_t>(menus + 0x100 + i * 2, east[i]);
+  // A run goes out to the zero that ends it: that is in the pointer's upper half.
+  w.mem.put<std::uint64_t>(menus + 0x108, list);
+  w.mem.put<std::uint32_t>(list + 0x10, 3);
+  w.mem.put<std::uint64_t>(list + 0x20, listed);
+  w.mem.put<std::uint32_t>(listed + 0x18, 41);
+  // A count the layout names, in the middle of bytes that read as ASCII.
+  for (std::size_t i = 0; i < 14; ++i) w.mem.put<std::uint8_t>(menus + 0x4E + i, static_cast<std::uint8_t>('a' + i));
+  // The view behind the camera's pointer: a number at 0x50.
+  w.mem.put<std::uint64_t>(camera + 0x08, view);
+  w.mem.put<float>(view + 0x50, 0.75f);
+  // A lead static with one object behind it.
+  w.mem.put<std::uint64_t>(lead + 0x30, behind_lead);
+  w.mem.put<std::uint32_t>(behind_lead + 0x28, 4);
+  // Five characters near, each with a holder of parts and a part at the holder's third word.
+  struct Chr {
+    std::uint64_t at = 0, holder = 0, part = 0;
+  };
+  std::array<Chr, 6> chrs{};
+  for (std::size_t i = 0; i < chrs.size(); ++i) {
+    chrs[i] = {w.mem.alloc(0x400), w.mem.alloc(0x100), w.mem.alloc(0x100)};
+    w.mem.put<std::uint64_t>(chrs[i].at + 0x30, chrs[i].holder);
+    w.mem.put<std::uint64_t>(chrs[i].holder + 3 * 8, chrs[i].part);
+    w.mem.put<std::uint32_t>(chrs[i].at + 0x1C4, static_cast<std::uint32_t>(0x100 + i));
+    w.mem.put<float>(chrs[i].part + 0x70, static_cast<float>(10 * (i + 1)));
+  }
+  Tape::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.manager_slot = rva(w.at("st_characters"));
+  o.main_player_word = 0x40;
+  o.parts_at = 0x30;
+  o.save_slot = rva(w.at("st_save_data"));
+  o.sheet_word = 0x10;
+  o.name_at = 0x9C;
+  o.name_units = 16;
+  const std::uint32_t hot = Tape::kHotAlways;
+  o.roots = {{Tape::kStatic, 1010, rva(w.at("st_menus")), 0, 0, 0x400, 2, 8, hot},           // 0
+             {Tape::kBehind, 1013, rva(w.at("st_camera")), 0, 0x08, 0x100, 0, 0, hot},       // 1
+             {Tape::kStatic, 1020, rva(w.at("st_hud")), 0, 0, 0x400, 1, 4, hot},             // 2
+             {Tape::kNearOne, 0, 0, 0, 0, 0x400, 0, 0, hot},                                 // 3
+             {Tape::kNearPart, 0, 0, 0, 3, 0x100, 0, 0, hot},                                // 4
+             {Tape::kNearOne, 0, 0, 1, 0, 0x400, 0, 0, hot},                                 // 5
+             {Tape::kPlayer, 0, 0, 0, 0, 0x800, 0, 0, 0}};                                   // 6
+  o.keep = {{0, 0x50, 4}, {1, 0x50, 8}, {9, 0, 4}};  // the last names no root: dropped
+  o.spare_pointers = true;
+  o.pay_always = true;
+  o.every_us = 50'000;
+  o.look_us = 40'000;
+  o.first_span = 1;
+  o.last_span = 2;
+  struct Clock {
+    std::uint64_t now = 0;
+  } clock;
+  o.clock_self = &clock;
+  o.clock = [](void* self) { return static_cast<Clock*>(self)->now += 3; };
+  Tape seek(o);
+  GuardedReader reader(*w.sys, ReadBudget{4096, 8u << 20});
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 70'000'000;
+  std::vector<std::byte> tape;
+  std::uint32_t counter = 0;
+  // Two numbers move at every look: one in a field of the view that the layout names, one in the lead's object.
+  const auto run = [&](int twentieths, bool moving = true) {
+    for (int i = 0; i < twentieths; ++i) {
+      now += 50'000;
+      if (moving) {
+        w.mem.put<std::uint32_t>(behind_lead + 0x40, ++counter);
+        w.mem.put<std::uint32_t>(view + 0x54, counter);
+      }
+      reader.begin_tick();
+      if (seek.due(now)) {
+        seek.step(gt, reader, now);
+        seek.took(900);
+      }
+      const std::vector<std::byte> more = seek.drain();
+      tape.insert(tape.end(), more.begin(), more.end());
+    }
+  };
+  const auto near_of = [&](std::size_t i, float distance, std::uint8_t flags = 0) {
+    Tape::Near n;
+    n.handle = 0x0000'0011'0000'0000ull + i + 1;
+    n.at = chrs[i].at;
+    n.entity = static_cast<std::uint32_t>(7000 + i);
+    n.param = static_cast<std::uint32_t>(30000000 + i);
+    n.distance = distance;
+    n.flags = flags;
+    return n;
+  };
+  seek.mark(now);
+  // Told in the list's order, which is not by distance: the third is the nearest, then the first.
+  std::vector<Tape::Near> nears = {near_of(0, 4.0f, 1), near_of(1, 9.0f), near_of(2, 1.5f, 1), near_of(3, 30.0f, 2),
+                                   near_of(4, 12.0f)};
+  seek.nearby(nears);
+  run(40);
+  const std::uint32_t looks_first = seek.found().looks;
+  // The nearest walks off to the fourth place of five: it keeps its slot. Then it is told no more: the slot goes
+  // to the nearest that has none.
+  nears[2].distance = 11.0f;
+  seek.nearby(nears);
+  run(20);
+  nears.erase(nears.begin() + 2);
+  seek.nearby(nears);
+  run(20);
+  // A sixth comes nearest of all while every slot is held by one of the five: the two nearest always have a slot,
+  // and the slot whose character stands furthest gives way.
+  nears.push_back(near_of(5, 0.5f, 1));
+  seek.nearby(nears);
+  run(20);
+  seek.mark(now);
+  // (The tape ends two seconds after its last mark: the numbers come to rest before that.)
+  run(25);
+  run(35, false);
+
+  const lodestar::TapeFound f = seek.found();
+  CHECK(f.done);
+  CHECK(f.looks >= 95);
+  CHECK(looks_first >= 38);  // twenty looks a second
+  CHECK(f.cut == 0);
+  CHECK(f.kept_fields == 2);
+  CHECK(f.arenas >= 1);
+  CHECK(f.spared_words >= 1);
+  CHECK(f.guard_tests >= 1);
+  CHECK(f.guard_words >= 2 + 7 * 7);
+  CHECK(f.guards_broken == 0);
+  CHECK(f.copy_us > 0);
+  CHECK(f.scrub_us > 0);
+  CHECK(f.always_readings > f.looks * 6);
+  CHECK(f.slot_changes == 6);  // four slots filled, one filled again, one given up to the nearest
+  CHECK(f.tape_bytes == tape.size());
+
+  const Replay r(tape);
+  REQUIRE_FALSE(r.bad);
+  REQUIRE(r.ended);
+  REQUIRE(r.roots.size() == 7);
+  CHECK(r.roots[0].hot == hot);
+  CHECK(r.roots[6].hot == 0);
+  REQUIRE(r.keeps.size() == 2);
+  CHECK(r.keeps[0].root == 0);
+  CHECK(r.keeps[0].offset == 0x50);
+  CHECK(r.keeps[1].root == 1);
+  REQUIRE_FALSE(r.arenas.empty());
+  CHECK(std::find(r.arenas.begin(), r.arenas.end(), static_cast<std::uint16_t>(menus >> 32)) != r.arenas.end());
+  // The pointer after the far-eastern units is spared and followed: the list and what it lists are on the tape.
+  const Replay::Target& root = r.targets[0];
+  CHECK(root.fields[0x100 / 4] == 0);
+  const std::uint64_t kept = std::uint64_t{root.fields[0x108 / 4]} | (std::uint64_t{root.fields[0x10C / 4]} << 32);
+  CHECK(kept == list);
+  REQUIRE(root.spared.size() == 1);
+  CHECK(root.spared[0] == 0x108 / 8);
+  const std::size_t list_k = r.child(0, 0x108 / 8);
+  REQUIRE(list_k < r.targets.size());
+  CHECK(r.targets[list_k].fields[0x10 / 4] == 3);
+  const std::size_t listed_k = r.child(list_k, 0x20 / 8);
+  REQUIRE(listed_k < r.targets.size());
+  CHECK(r.targets[listed_k].fields[0x18 / 4] == 41);
+  // The named count keeps its bytes; the letters round it are gone.
+  std::uint32_t count = 0;
+  std::memcpy(&count, "cdef", 4);
+  CHECK(root.fields[0x50 / 4] == count);
+  CHECK(root.fields[0x54 / 4] == 0);
+  CHECK(root.fields[0x58 / 4] == 0);
+  // The view behind the camera's pointer, with its number.
+  CHECK(r.targets[1].at == view);
+  float fov = 0;
+  std::memcpy(&fov, &r.targets[1].fields[0x50 / 4], 4);
+  CHECK(fov == doctest::Approx(0.75f));
+  // A hot root and all behind it are read at every look: the lead's object, whose counter moves at every look.
+  const std::size_t behind_k = r.child(2, 0x30 / 8);
+  REQUIRE(behind_k < r.targets.size());
+  CHECK(r.targets[behind_k].read_at.size() + 2 >= r.look_ms.size());
+  CHECK(r.targets[2].read_at.size() == r.look_ms.size());
+  CHECK(r.targets[list_k].read_at.size() + 2 >= r.look_ms.size());
+  // A number that moves at every look. In a field the layout names it is never noise: every value is on the tape.
+  // Elsewhere in a target read at every look it is noise after two dozen changes on end, and from then on one
+  // value in ten is written, and the value it comes to rest at.
+  const Replay::Target& seen = r.targets[1];
+  CHECK(seen.noisy.empty());
+  REQUIRE(seen.values.count(0x54 / 4) == 1);
+  CHECK(seen.values.at(0x54 / 4).size() + 3 >= counter);
+  CHECK(seen.fields[0x54 / 4] == counter);
+  const Replay::Target& ticking = r.targets[behind_k];
+  REQUIRE(ticking.noisy.size() == 1);
+  CHECK(ticking.noisy[0] == 0x40 / 4);
+  REQUIRE(ticking.values.count(0x40 / 4) == 1);
+  CHECK(ticking.values.at(0x40 / 4).size() >= 24 + 8);
+  CHECK(ticking.values.at(0x40 / 4).size() <= 24 + 16);
+  CHECK(ticking.fields[0x40 / 4] == counter);
+  CHECK(f.noise_sampled >= 8);
+  CHECK(f.noise_rested == 1);
+  // The near slots: the nearest first (the third told), then the first told; the nearest keeps its slot when it
+  // is fourth of five, and gives it up when it is told no more.
+  CHECK(r.targets[3].moves == 3);
+  CHECK(r.targets[3].at == chrs[5].at);  // the furthest (the only one without a slot before) gave way to the nearest
+  CHECK(r.targets[5].at == chrs[0].at);
+  CHECK(r.targets[5].moves == 1);
+  CHECK_FALSE(r.targets[3].restless);
+  CHECK(r.targets[4].at == chrs[5].part);
+  float pos = 0;
+  std::memcpy(&pos, &r.targets[4].fields[0x70 / 4], 4);
+  CHECK(pos == doctest::Approx(60.0f));
+  CHECK(r.targets[3].fields[0x1C4 / 4] == 0x105);
+  // The near record: all told, with the distance and the bits.
+  REQUIRE(r.nears.size() == 4);
+  REQUIRE(r.nears[0].size() == 5);
+  CHECK(r.nears[0][2].distance == doctest::Approx(1.5f));
+  CHECK(r.nears[0][2].flags == 1);
+  CHECK(r.nears[0][3].flags == 2);
+  CHECK(r.nears[2].size() == 4);
+  CHECK(r.nears[3].size() == 5);
+  // No text and no name anywhere.
+  CHECK_FALSE(holds8(tape, "ghijklmn"));
+  CHECK_FALSE(holds16(tape, u"Wander"));
+}
+
+TEST_CASE("in game: in a region whose number reads as text a word is spared only where the tape holds a target on "
+          "the page it points into") {
+  FakeWorld w;
+  w.world();
+  const auto rva = [&](std::uint64_t at) { return static_cast<std::uint32_t>(at - w.base); };
+  const std::uint64_t save = w.mem.alloc(0x100), sheet = w.mem.alloc(0x200);
+  const std::u16string name = u"Wanderer";
+  w.mem.put<std::uint64_t>(w.at("st_save_data"), save);
+  w.mem.put<std::uint64_t>(save + 0x10, sheet);
+  w.mem.put_utf16(sheet + 0x9C, name);
+  // Objects in the region 0x41 (the letter A as a unit): a string that ends "..A" and a NUL could be an address
+  // there.
+  const std::uint64_t root_at = 0x0000'0041'0000'1000ull, unheld = 0x0000'0041'0000'3600ull,
+                      held = 0x0000'0041'0000'5000ull;
+  w.mem.map(root_at, std::vector<std::byte>(0x400));
+  w.mem.map(unheld & ~0xFFFull, std::vector<std::byte>(0x1000));
+  w.mem.map(held, std::vector<std::byte>(0x1000));
+  w.mem.put<std::uint64_t>(w.at("st_menus"), root_at);
+  const char16_t east[] = {0x4E00, 0x4E01, 0x4E02, 0x4E03};
+  for (std::size_t i = 0; i < 4; ++i) {
+    w.mem.put<std::uint16_t>(root_at + 0x100 + i * 2, east[i]);
+    w.mem.put<std::uint16_t>(root_at + 0x300 + i * 2, east[i]);
+  }
+  w.mem.put<std::uint64_t>(root_at + 0x108, unheld);       // after a run, to a page the tape holds nothing on
+  w.mem.put<std::uint64_t>(root_at + 0x200, held);         // a pointer the rule leaves alone: followed, and held
+  w.mem.put<std::uint64_t>(root_at + 0x308, held + 0x610); // after a run, into the held object's page
+  w.mem.put<std::uint32_t>(held + 0x20, 5);
+  Tape::Options o;
+  o.image = &w.sys->image();
+  o.image_base = w.base;
+  o.image_size = w.sys->image().size();
+  o.save_slot = rva(w.at("st_save_data"));
+  o.sheet_word = 0x10;
+  o.name_at = 0x9C;
+  o.name_units = 16;
+  o.roots = {{Tape::kStatic, 1010, rva(w.at("st_menus")), 0, 0, 0x400, 1, 8, Tape::kHotAlways}};
+  o.spare_pointers = true;
+  o.first_span = 1;
+  o.last_span = 2;
+  Tape seek(o);
+  GuardedReader reader(*w.sys, ReadBudget{4096, 8u << 20});
+  const auto gt = en::proto::GameThread::issue();
+  std::uint64_t now = 70'000'000;
+  std::vector<std::byte> tape;
+  const auto run = [&](int tenths) {
+    for (int i = 0; i < tenths; ++i) {
+      now += 100'000;
+      reader.begin_tick();
+      if (seek.due(now)) {
+        seek.step(gt, reader, now);
+        seek.took(900);
+      }
+      const std::vector<std::byte> more = seek.drain();
+      tape.insert(tape.end(), more.begin(), more.end());
+    }
+  };
+  seek.mark(now);
+  run(30);
+  seek.mark(now);
+  run(40);
+  const lodestar::TapeFound f = seek.found();
+  CHECK(f.done);
+  CHECK(f.spared_by_page >= 1);
+  CHECK(f.spare_probes == 0);  // nothing is read to ask in such a region
+  CHECK(f.spare_waits >= 1);   // the word to the page that is not held is asked about again at each reading
+  const Replay r(tape);
+  REQUIRE_FALSE(r.bad);
+  REQUIRE(r.targets[0].spared.size() == 1);
+  CHECK(r.targets[0].spared[0] == 0x308 / 8);
+  CHECK(r.targets[0].fields[0x108 / 4] == 0);  // the run went out to the zero unit in the middle of the word
+  const std::uint64_t kept = std::uint64_t{r.targets[0].fields[0x308 / 4]} |
+                             (std::uint64_t{r.targets[0].fields[0x30C / 4]} << 32);
+  CHECK(kept == held + 0x610);
+  CHECK(r.child(0, 0x108 / 8) == r.targets.size());  // never followed
+  REQUIRE(r.child(0, 0x200 / 8) < r.targets.size());
+  CHECK(r.targets[r.child(0, 0x200 / 8)].fields[0x20 / 4] == 5);
 }
