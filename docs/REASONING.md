@@ -1161,6 +1161,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1136 | 2026-12-07 | A quest step stands before the meeting it was seen at, from the stage that meeting recorded, and takes its picture | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
 | 1137 | 2026-12-07 | The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead | DECIDED | `#journey` `#pictures` `#camera` `#method` |
 | 1138 | 2026-12-07 | A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
+| 1139 | 2026-12-07 | Jobrunner has taken pictures in jobpacks since 1.2, so V1 runs on 1.5.1 and O215 needs no new version | FACT | `#jobrunner` `#vision` `#eval` |
 
 ## Entries
 
@@ -10343,6 +10344,8 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
   every exported jobpack and tests itself on eight faulty files.
 - Jobrunner's own code was not imported or run. Importing it runs its module code, and CLAUDE.md never runs an
   outside copy.
+- Later (2026-12-07, WHY§1139): the copy took only what X1's export writes, text content. Jobrunner itself has
+  taken picture parts since 1.2, and V1's export adds their rules to the copy.
 
 ### 681. graceui-sys zeroes the answer and the event, so an older GraceUI leaves plain_text 0
 
@@ -16051,3 +16054,31 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   on the core's thread for a picture.
 - Bodies found (kind 3) wait on Lodestar's run: a body is perceived only if it is the character itself, readable by
   its handle (WHY§1137's Later line).
+
+### 1139. Jobrunner has taken pictures in jobpacks since 1.2, so V1 runs on 1.5.1 and O215 needs no new version
+
+`2026-12-07` · FACT · `#jobrunner` `#vision` `#eval` · refs: O215, proposal 0011 §7, WHY§680, handover-2026-11-07/jobrunner/request-jobrunner.md, roadmap S7.4.g, S7.4.h, S14.1.o
+
+- Jobrunner's source from 1.3 to 1.5.1 lived only in a session's local git and was lost with its container. The owner
+  kept the 1.5.1 release zip and sent it back. Every file matches its manifest, and its `llm_jobrunner.py` is the one
+  the owner runs. It is now kept on the branch `chore/jobrunner` of the owner's private repository (9b060cf), never in
+  this public one, with a `.gitignore` for what the tool writes when it runs (settings, keys, results and logs). Its
+  182 tests pass, 3 skipped (DPAPI on Windows alone; the checks against an older copy). Its browser checks
+  (`tools/e2e`) were never in a release and are lost.
+- Its README and code settle O215's premise. A jobpack's message has taken OpenAI's content parts, `image_url` among
+  them, since 1.2, as the first request asked:
+  - each picture is a PNG or JPEG data URL, checked by its bytes, at most 4096 × 4096 and 8 MB;
+  - it goes only to a server whose model takes pictures, and a `"*"` item with one goes to those alone;
+  - a result line names it by its type, size and SHA-256, never its bytes (the 1.2 review's item 15), and the results
+    zip holds only `results.jsonl` and `summary.json`;
+  - the payload log shortens it to its size, and the job's folder keeps the jobpack, on the PC;
+  - a cloud card gets one only if the jobpack names it or the owner ticked it for `"*"`, and the owner agreed at the
+    spending guard.
+- Its own Check servers sends a picture in a jobpack item, and its tests run that end to end against a stand-in vision
+  server. Only the file cap limits a jobpack: 2 MB by default, a setting from 1 to 64.
+- "Text only" in O215's question came from our mirror of its checks (WHY§680), which copied only what X1's export
+  writes. Jobrunner never had that limit.
+- So V1 runs on 1.5.1 as it stands. EldenNet's export writes jobpack/1 items with the owner's captures inlined as data
+  URLs, each jobpack under the 2 MB default, and the import matches a result's picture by its SHA-256. Proposal 0011
+  §7's jobpack/2, with the pictures beside the jobpack, is not built. It would change only where the bytes sit. And
+  with the pictures inline, no version can send a run without them, which was the reason for its new number.

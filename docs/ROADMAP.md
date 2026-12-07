@@ -533,6 +533,16 @@ Work beside the engine and the increments, and the owner's housekeeping.
   - needs: e
   - gives: dropped on 2026-11-16 by the owner, who has no use for the cloud providers now: "you can remove that
     jobrunner cloud one, not interested in that now". The feature stays in 1.4, untried on Windows.
+- g Versions 1.5 and 1.5.1: a server's kind (Text or Decision) and jobpack tasks routed by kind, a job's Tasks, Retry and Run again [done]
+  - needs: e
+  - gives: delivered as release zips on 2026-11-29; the owner ran X1, C11 and C14 on it (WHY§763, WHY§777). Its
+    jobpacks carry pictures, as every version's since 1.2 have, so V1 needs no new version (O215's note, WHY§1139).
+- h Its source kept where a container's end cannot lose it [done]
+  - needs: g
+  - gives: 1.3 to 1.5.1 lived only in a session's local git and were lost with its container. On 2026-12-07 the owner
+    sent back the 1.5.1 release zip; it is kept on the branch `chore/jobrunner` of the owner's private repository,
+    never in this public one, and later versions are built from there (WHY§1139). Its browser checks were never in a
+    release and are gone.
 
 ### S7.5 GitHub [waiting]
 
@@ -3902,6 +3912,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     toolchains (GCC 59 of 59; MinGW and clang-cl with every unit program under Wine). V1 runs through LLM Jobrunner once
     it gains image parts (O215, decided the same day; proposal 0011 §7 is the brief for whoever changes it). Left: V1
     and the prompt's place, with M2's re-measure.
+    Later (2026-12-07, WHY§1139): Jobrunner already has them. Its jobpacks have carried pictures since 1.2, so V1 runs
+    on 1.5.1 as it stands, with the captures inlined in jobpack/1 under its 2 MB cap; no new version is built.
 
 ### S14.2 The roster's first batch
 

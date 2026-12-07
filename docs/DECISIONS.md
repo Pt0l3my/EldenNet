@@ -4779,6 +4779,13 @@ path, not taken).
 
 **Follows from.** O214, O140, O155; proposal 0011 §4; WHY§680, WHY§1135.
 
+**Note (2026-12-07), Jobrunner had them already.** Its 1.5.1 source, back from the owner's own copy, takes OpenAI's
+content parts with pictures in a jobpack's messages, as the first request asked (since 1.2): PNG or JPEG data URLs,
+sent only to servers whose model takes pictures and named in its results by type, size and SHA-256, never by
+their bytes. The text-only limit was our mirror's, not Jobrunner's. So the decision stands with no new version:
+V1 runs on 1.5.1 as it is, EldenNet's export inlines the captures in jobpack/1 under its 2 MB cap, and proposal
+0011 §7's jobpack/2 is not built (WHY§1139).
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in

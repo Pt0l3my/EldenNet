@@ -135,7 +135,8 @@ report, or shown outside its page (PV1 to PV8).
    captures, kept on the owner's PC and never in the repository, scored for what is right, length, and names, story or
    HUD text that leaked; run on the owner's servers through LLM Jobrunner, in the same round as M2's re-measure where it
    can. X1's open choice of models weighs image input, so that one family may serve dialogue and vision where it passes
-   both. *2026-12-07:* Jobrunner 1.4 takes text only; the owner decided that it gains image parts (O215, §7).
+   both. *2026-12-07:* Jobrunner 1.4 takes text only; the owner decided that it gains image parts (O215, §7). *Later the same day:*
+   it had them already, since 1.2 (§7's Later note, WHY§1139).
 4. **The prompt's place for what is seen** (§3.7), in O181's review and M2's re-measure.
 5. **The LLM client's image parts** (the OpenAI-compatible message content with an image), tested against the mock
    server.
@@ -152,7 +153,7 @@ model as the presets' `vision`. Items and readable texts follow the devkit's ren
   prompts as OmniSight's are; the groundwork now and the build within alpha, after the alpha build's first
   conversations in game; a player's pictures go to the provider the player chose, asked once before a cloud send.
 - **O215** (2026-12-07, decided): V1 runs through LLM Jobrunner once it gains image parts (§7); EldenNet's eval
-  exports its jobpacks and keeps no live path of its own for V1.
+  exports its jobpacks and keeps no live path of its own for V1. Jobrunner had them already, so V1 runs on 1.5.1 (WHY§1139).
 - Provisional until V1 and the build: the slot's budgets, the word counts of §3.2, the pacing interval of §3.3 and the
   1,280 px cap.
 
@@ -183,3 +184,9 @@ EldenNet's half, once Jobrunner's form is settled: the set (`tests/v1/`: the kin
 exported with the owner's captures taken from a folder on the owner's PC that the export names (never from or into the
 repository), and the import that counts length, names, story and HUD text that leaked, with the Engine session's
 reading of what is right, as X1's questions were read (O142).
+
+**Later, 2026-12-07 (WHY§1139).** Jobrunner already takes what V1 needs. Its jobpacks have carried picture parts since
+1.2: inline data URLs, sent in place, named in results by their type, size and SHA-256. A cloud card takes one only as
+the owner allows. Items 2 and 3's file beside the jobpack, and so item 1's new number, are not built. V1's
+jobpacks are jobpack/1 with the captures inlined, each under the 2 MB cap, and its import matches a picture by its
+SHA-256. Items 4 and 5 hold as written.
