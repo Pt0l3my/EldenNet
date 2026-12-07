@@ -1160,6 +1160,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1135 | 2026-12-07 | A picture travels as a message part, refused off the vision slot by en-llm itself, and never kept in Payloads | DECIDED | `#llm` `#vision` `#privacy` |
 | 1136 | 2026-12-07 | A quest step stands before the meeting it was seen at, from the stage that meeting recorded, and takes its picture | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
 | 1137 | 2026-12-07 | The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead | DECIDED | `#journey` `#pictures` `#camera` `#method` |
+| 1138 | 2026-12-07 | A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
 
 ## Entries
 
@@ -15998,6 +15999,9 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
 - Edge: the store reads a journey's newest 3,000 moments, so a stage first met before them stands at the oldest
   meeting at that stage still read, which is still a meeting while the stage was current. If that meeting lies in a
   closed part a view already holds, the step shows there only once the view reads that part again.
+- Later (2026-12-07, WHY§1138): the rejection of steps from `StageChanged` is narrowed. A stage marked `journey_on =
+  "event"` stands at its change, but only where its `when` reads the Tarnished's own act or a scene they are in, which
+  is still "as seen"; every other stage keeps the meeting (or, with `seen`, a sighting).
 
 ### 1137. The NPC's crop waits on the field of view: a box on the screen rests on `view.fov`, still a lead
 `2026-12-07` · DECIDED · `#journey` `#pictures` `#camera` `#method` · refs: S14.3.e, WHY§960, WHY§812, O48, proposal 0011 §3.4
@@ -16018,3 +16022,32 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   the camera until a still NPC leaves the picture by the side and by the top, set against `on_screen` and the
   confirmed matrix; it settles the axis with confirmed fields alone (asked in K74). On bodies: a character killed while
   loaded stays the same character with its dead bit set, but whether a body a quest leaves is one is not yet known.
+
+### 1138. A quest step can stand at a sighting or at a stage change the Tarnished made, and a death at a stage can carry its line
+`2026-12-07` · DECIDED · `#journey` `#pages` `#content` `#spoilers` · refs: S14.3.d, O213, WHY§1136, WHY§1137, NPC§3.1, PAGES§4.6.4, MEM§1.1
+- Lore's rows held some ends and stages that no talk shows: a death the Tarnished saw, a stage shown by sight (a
+  tower door, a long sleep), a scene of the Tarnished's own, and a body found. Proposed in K72, accepted with a fourth
+  kind in Lore's e111, built at engine 5c73917 (feat/vision).
+- `journey_on = "seen"`: the step stands at the first sighting while the stage is current (PersonaSeen: within 10 m for
+  2 s), or at a meeting if one comes first. A sighting re-arms only beyond 30 m or after a load, so a stage that turns
+  current while the Tarnished stands near waits for the next. The default stays the meeting: a talk stage's line
+  holds what was said, and a sighting would run ahead of the talk.
+- `journey_on = "event"`: the step stands at the first change into the stage recorded in play. Lore's rule, held in
+  review because the engine cannot read what a `when` means: such a stage's `when` reads only an act of the
+  Tarnished's own or a scene they are in, never a flag set out of their sight. None stands for a stage already current
+  at the journey's first flag frame (no StageChanged is made before it).
+- `journey_fell` (no title): the line on the chain's fell step, shown only for a death the Tarnished perceived (SP7)
+  and never a step of its own. The dead bit and the flags are read apart, so a stage the game moves on the death can
+  be current a moment before the dead bit rises: the fell line is the recorded stage's or, when it has none and the
+  move into it came within 10 s before the death, the line of the stage it moved from. Rejected: recording the stage
+  of the step before (it would miss a flag read after the dead bit) and a window on both sides at write time (it
+  would need the future).
+- What the store gives: PersonaDied and PersonaSeen record the persona's stage; the moments add every StageChanged of
+  a persona and the first PersonaSeen per persona and recorded stage, by `min(id)` grouped in one pass (ids follow
+  play time in a journey, a rollback included). An older PersonaSeen with no stage stands no step.
+- Pictures (O213: taken when its step happens): a sighting or a change asks one only when its stage's step stands
+  there, once a session for each, whatever GraceUI answers. A later session's first sighting at the same stage takes
+  one more that no step shows, within the journey's limit; checking the store at each sighting was rejected as a read
+  on the core's thread for a picture.
+- Bodies found (kind 3) wait on Lodestar's run: a body is perceived only if it is the character itself, readable by
+  its handle (WHY§1137's Later line).

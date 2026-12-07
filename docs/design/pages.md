@@ -607,6 +607,11 @@ named boss (EldenNet O43, as updated; D67).
     meeting's, shown on the person's card (First meeting) once they were met at that stage (WHY§1123). Where the
     store's read leaves that meeting out, the step stands at the oldest meeting at that stage still read. The
     quotations wait for their ids.
+    Sightings, stage changes and the fell line built the same day (K72, WHY§1138): a stage with `journey_on = "seen"`
+    stands at the first sighting while it is current (or a meeting, if one comes first), one with `journey_on =
+    "event"` at the first change into it recorded in play, a stage whose `when` reads only the Tarnished's own act or
+    a scene they are in; each takes the picture captured there, asked once a session. A stage's `journey_fell` is the
+    line in the details of the chain's fell step when the person died at that stage and the Tarnished perceived it.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole
