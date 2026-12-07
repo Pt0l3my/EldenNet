@@ -854,6 +854,54 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   CHECK((*newest)[1].id == won);
 }
 
+TEST_CASE("store: the journey's pictures: one a moment of the journey, counted, read with its moments, gone with it") {
+  // S14.3.e, WHY§1129: GraceUI keeps the files; the store keeps which moments have one, and their size.
+  Rig rig;
+  rig.open_at(kHour);
+  const auto put = [&](std::string kind, proto::Pt t, std::string subject, std::string payload) {
+    db::Append a;
+    a.event = event(rig.next, std::move(kind), t);
+    a.event.subject = std::move(subject);
+    a.event.payload = std::move(payload);
+    a.event.seen = true;
+    const proto::EventId id = rig.next++;
+    rig.ok(rig.send(a));
+    return id;
+  };
+  const proto::EventId beside = put("FoughtBeside", kHour + 7 * kMin, "persona:kale", R"({"boss":123})");
+  const proto::EventId won = put("BossFightEnded", kHour + 8 * kMin, "", R"({"bars":[123],"outcome":"Victory"})");
+  rig.ok(rig.send(db::PutPicture{1, beside, 512, 288}));
+  rig.ok(rig.send(db::PutPicture{1, won, 512, 320}));
+  rig.ok(rig.send(db::PutPicture{1, won, 512, 288}));            // taken again: its size replaced
+  rig.ok(rig.send(db::PutPicture{2, beside, 512, 288}));         // not that journey's event: never written
+  rig.ok(rig.send(db::PutPicture{1, won + 50, 512, 288}));       // no such event
+  rig.ok(rig.send(db::PutPicture{1, beside, 0, 288}));           // no size: never written (the first one stays)
+  rig.ok(rig.send(db::PutPicture{1, beside, 513, 288}));         // past GraceUI's 512
+  const auto page = [&](db::PageQuery q) {
+    const proto::DbResult r = rig.send(q);
+    const auto* rows = std::get_if<db::PageRows>(&r.result);
+    REQUIRE(rows != nullptr);
+    return *rows;
+  };
+  CHECK(page(db::PageQuery{db::PageQuery::What::Graph, 1}).pictured == std::vector<proto::EventId>{beside, won});
+  CHECK(page(db::PageQuery{db::PageQuery::What::Graph, 2}).pictured.empty());
+  const db::PageRows journeys = page(db::PageQuery{db::PageQuery::What::Journeys});
+  REQUIRE(journeys.journeys.size() == 1);
+  CHECK(journeys.journeys[0].pictures == 2);
+  {  // the statement finished before the forget's backup and write
+    auto size = Stmt::prepare(rig.store.playthrough()->db, "SELECT width, height FROM pictures WHERE event_id = ?1");
+    REQUIRE(size.has_value());
+    size->bind(1, won);
+    REQUIRE(size->step().value_or(false));
+    CHECK(size->i64(0) == 512);
+    CHECK(size->i64(1) == 288);
+  }
+  // The journey forgotten: its events go, and their pictures with them.
+  rig.ok(rig.send(db::Forget{1, "", kHour + 20 * kMin}));
+  CHECK(page(db::PageQuery{db::PageQuery::What::Journeys}).journeys[0].pictures == 0);
+  CHECK(page(db::PageQuery{db::PageQuery::What::Graph, 1}).pictured.empty());
+}
+
 // MEM §9.6's oracle, at the store: a file trimmed at a cut holds exactly what a replay of the same requests up to the
 // cut holds, row for row, in `events` (every column) and `event_audience`, by both paths: the silent trim (a gap of at
 // most 5 min) and Forget after the choice (an older save); and in `conversations`, every one started before the cut,

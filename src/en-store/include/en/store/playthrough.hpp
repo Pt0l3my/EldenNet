@@ -48,6 +48,8 @@ struct Playthrough {
 // when the journey has none, or over it with `replace` (a JourneyChanged's frame).
 [[nodiscard]] Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f);
 [[nodiscard]] Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r);
+// A picture taken for a moment (S14.3.e): written only for an event of that journey and a size within 1 to 512.
+[[nodiscard]] Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p);
 
 // ---- Queries ----
 

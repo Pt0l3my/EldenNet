@@ -264,6 +264,14 @@ struct PutReached {
   std::string region;  // a key of regions.toml
   Pt pt = 0;
 };
+// A picture GraceUI took for a moment (S14.3.e; WHY§1129; GraceUI D369): its size in pixels, kept in `pictures` while
+// its event lives. One for an event that is not the journey's, or a size outside 1 to 512, is never written; the same
+// event again replaces its size (a key captured again replaces its picture).
+struct PutPicture {
+  std::uint16_t journey = 1;
+  EventId event = 0;
+  std::uint32_t width = 0, height = 0;
+};
 struct Checkpoint {};  // a passive checkpoint: at rest and on loading screens (MEM §8.5)
 
 // Queries.
@@ -298,7 +306,7 @@ struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery, db::PutReached>;
+                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutPicture>;
   std::uint64_t seq = 0;
   Op op;
   // Speech (a PlayerSaid, or an NpcSaid page) takes the speech reserve of the spill ring (MEM §8.6).
@@ -445,6 +453,7 @@ struct JourneyRow {
   std::uint16_t journey = 1;
   Pt first_pt = 0, last_pt = 0;  // its first epoch's start, and its newest event's play time
   std::uint32_t conversations = 0;
+  std::uint32_t pictures = 0;  // pictures taken for its moments (S14.3.e), which its limit counts
   bool current = false;
   friend bool operator==(const JourneyRow&, const JourneyRow&) = default;
 };
@@ -471,6 +480,7 @@ struct PageRows {
   std::uint32_t backups = 0;
   std::vector<std::int64_t> backup_walls;  // newest first
   std::vector<StoredEvent> moments;        // Graph: oldest first, without text or audience (events' moments_of)
+  std::vector<EventId> pictured;           // Graph: those of its moments with a picture (S14.3.e), ascending
 };
 inline constexpr std::size_t kPageConversations = 200;
 inline constexpr std::size_t kPageMoments = 3000;
