@@ -1175,6 +1175,9 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1150 | 2026-12-07 | C11 after M2: the false premises fixed by the Recall line; the 31B model 84% (met), the 26B 78% (not, by two replies) | FACT | `#eval` `#c11` `#memory` |
 | 1151 | 2026-12-07 | C11's labels: two labellers read three rubric lines apart; one rule each, applied to both models | METHOD | `#eval` `#c11` |
 | 1152 | 2026-12-07 | Jobrunner 1.6 takes jobpacks from a folder or an archive, opened in memory under caps by a 7z reader of ours | FACT | `#jobrunner` `#eval` |
+| 1153 | 2026-12-07 | A tape that reads a target at every look needs its own noise rule: thin a restless field, never drop it | METHOD | `#lodestar` `#tape` |
+| 1154 | 2026-12-07 | Slots for the nearest characters need a rule that seats the nearest; hysteresis alone lets the first-met hold them | METHOD | `#lodestar` `#tape` |
+| 1155 | 2026-12-07 | EldenNet's reader steps every thirtieth of a second: a period that is not a multiple of the step rounds up | FACT | `#lodestar` `#pace` `#gal` |
 
 ## Entries
 
@@ -16287,3 +16290,39 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   copy of 1.5.1 that checks the zip, installs it from its Update endpoints and comes up as 1.6 with no file differing.
 - The two encrypted 7z fixtures are built by the test from the format rather than kept: the privacy sweep cannot
   read inside an encrypted archive, so it refuses one, and hiding it from the sweep would be a bypass.
+
+### 1153. A tape that reads a target at every look needs its own noise rule: thin a restless field, never drop it
+
+`2026-12-07` · METHOD · `#lodestar` `#tape` · refs: Lodestar's message 155; WHY§1144, WHY§1146
+
+- The tape's noise rule gave a field up for good once it had changed at 24 looks on end. For a target read in turn
+  that takes minutes; at a look every step of the reader it takes about a second, so the camera's matrix while the
+  player turns, a position or a timer of speech, the very fields a fast tape is for, would have been lost for the
+  rest of the tape. Found by Lodestar before round 30 ran.
+- Rule since round 30, in a target read at every look: a field the layout names is never noise; any other is noise
+  by the 24 on end alone (not by the count of 200), and its value is still written at every tenth look where it
+  changed, and once more when it comes to rest. A target read in turn keeps the old rule. The tape's format is
+  unchanged (ordinary records of changed fields); the report counts the fields sampled and those at rest.
+
+### 1154. Slots for the nearest characters need a rule that seats the nearest; hysteresis alone lets the first-met hold them
+
+`2026-12-07` · METHOD · `#lodestar` `#tape` · refs: Lodestar's message 155; K83
+
+- Round 30's tape keeps four slots for the characters near the player. With "kept while among the eight nearest"
+  alone, the characters met at the load could hold all four in a crowded place, and the one the tester talks to
+  would have had none.
+- Rule since round 30: the two nearest by the list's distance always have a slot, the occupant standing furthest
+  giving way where none is free; another keeps its slot while it is among the six nearest; a free slot takes the
+  nearest without one. Each slot reads its character's object, its part with the position and its sixteenth and
+  eighteenth parts.
+
+### 1155. EldenNet's reader steps every thirtieth of a second: a period that is not a multiple of the step rounds up
+
+`2026-12-07` · FACT · `#lodestar` `#pace` `#gal` · refs: Lodestar's message 155; WHY§1147
+
+- The reader's thread steps every thirtieth of a second, so a look asked "every 50 ms" came out at every second
+  step, every 67 ms, fifteen a second. A round that wants a rate names it in steps: round 30's tape is due at every
+  step (thirty a second at most), with 30 ms of readings in turn a look, less what the every-look readings took,
+  and eight at least. Constants of `probe_read.cpp` alone; the loop and its tick are untouched.
+- Round 30 times a copy's two halves apart by EldenNet's own clock (the asking of Windows and the copy, each with its
+  longest), not by the thread's processor time, which the round does not ask Windows for.
