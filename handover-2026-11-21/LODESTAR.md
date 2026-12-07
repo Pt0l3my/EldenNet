@@ -98,6 +98,27 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    the rows whose status moved and the header's stamp, add a line under "Changes to this page", sweep the page
    by hand, and publish the edit. Our labels and the layout's own numbers only; nothing of the game, of other
    projects' code or of the owner's character. Refresh it after every round's review.
+   **The twenty-ninth round, reviewed** (2026-12-07; the record's "The twenty-ninth round in game"; engine
+   2846461 for the checker): fifteen marks of fifteen, 388 s, no fault of the reader; the game ended with
+   0xC0000374 after its window had gone, another code than before and not explained. The tape: 81 MiB, 2,014
+   looks, 16,384 targets, ended in order. `tape.py check` refused it for 117 runs, every one over a field given
+   up as noise (a mixture of two looks in the checker's rebuilt bytes, never in the game); the checker now
+   counts those as `mixed` and passes. **The text rule is too wide**: it took runs of the far-eastern kind out
+   of 7,207 targets, most of them pointers and numbers, and with them `summon_list` and `summon_groups` after
+   the loading screens and `view.fov` in every reading, so the spirits' second reading (K27) and the field of
+   view on foot could not be had from this tape; the near characters' records held the first 48 only, the
+   summoned not among them. The reader's own reading of the spirits fits the owner's account in time for the
+   third round running. In the menus' object every talk's end shows (0x10, 0x18, 0x20 and 0x394 for about a
+   second, five talks of five), and the subtitles' start shows only with the subtitles on (0x20F0, 0x3030,
+   noise at 0x1D98 and 0x1E30). **No sign of speech without subtitles** in the eight targets read at every
+   look; the rest came round once in 20 s, and from those single readings come the leads: a word in the
+   player's part 23 (0x168) and behind part 25 that reads one higher in a talk, and the objects behind the
+   statics at 0x3D75498, 0x3D75558, 0x3D6D2E8, 0x3D8B348 and 0x3D8B4A0. **The next tape**: the rule leaves
+   alone a pointer into readable memory and the fields the layout names as numbers; those leads and the menus'
+   object at every look and far fewer targets; the summoned always among the near characters' records; then
+   the tasks Engine asked for (the field of view by the picture's edge, K74; a body left by a quest, K73 and
+   K76), each put to the owner first. The upload (`up29` in the scratch folder) and what was derived from it (`r29/offline`)
+   stay in scratch until the next round is built, then go (O111); the copy in `exe` likewise.
    **The twenty-ninth round** (package 0.1.0-lodestar.39, plan 11 "the tape", report schema 30, engine 2b0a12a
    on Engine's 06dc8145; the record's "What was changed for the twenty-ninth round"; O211, WHY§1105, WHY§1106;
    Engine's read K36, WHY§1112 to WHY§1116): the owner's words of 2026-12-06 set the level ("read or write
