@@ -1270,3 +1270,34 @@ The rules these lines keep:
   at `named` wants a stage of its own. Sellen's request to carry her glintstone is made at the chained body,
   after `true_body` opens in the Limgrave cellar: the bracketed row `(at the body)` holds it here. Both go to
   alpha play with the other owed points (§19).
+
+### How each step stands (settled with the Engine session, 2026-12-07)
+
+The lines live in the persona files, on `[[stages]]`: `journey` (at most 48 words) and `journey_title` (at most
+five), both or neither, never rendered in a prompt (NPC §3.1, PAGES §4.6.4, WHY§1136, WHY§1138). A stage with a
+line shows something of its own, so it is never active on an Unknown `when`. The 35 lines whose stages exist were
+moved by script on 2026-12-07 (the 34 first meetings and Kalé's `howl_told`); the rest land with their stages
+(S14.1.c). A base stage's line is the "First meeting" item on the person's card, never a step.
+
+A step stands in one of four ways, and each row above is one of them:
+
+| Kind | Key | The step stands | Rows |
+|---|---|---|---|
+| Met | none (the default) | before the first meeting at which the stage was the current one | every row not named below |
+| Fell | `journey_fell` on the stage current at the death, no title | in the details of the chain's "fell" step, when the Tarnished perceived the death (SP7) | Alexander `(his end)`, on the duel's stage |
+| Seen | `journey_on = "seen"` | at the first sighting while the stage was current, or a meeting if one comes first | Blaidd `mad`, Boc `(reborn)`, Fia `(asleep)` |
+| Event | `journey_on = "event"` | when the stage itself becomes current in play | Melina `(burnt)`, Ranni `body_seen`, Ranni `shadow_dead` |
+
+- **The rule for a fell line (Lore's, in review):** one is written only where every death at that stage is the
+  road's own end, so that it cannot be false of a character struck down for another reason.
+- **The rule for an event stage (Lore's, in review; the engine cannot check what a `when` means):** its `when`
+  reads only an act of the Tarnished's own or a scene they are in, never a flag that can be set out of their
+  sight. Melina's burning plays to the player; the body in the tower is found by climbing to it; the shadow is
+  destroyed by the Tarnished's hand. Blaidd's `imprisoned` is the counter-case: it is set when the dunes are
+  left, so it stays a stage that is met.
+- **Held until Lodestar's research says whether the engine can perceive them:** the bodies found (D, Irina,
+  Thops and Iji `(dead)`), and the three who come as invaders (Varré `maze_fight`, Bernahl `(the invader)`,
+  Edgar `(the avenger)`). If it can, they become `seen` stages with no change of format.
+- **Ordinary met stages that the tracks do not have yet:** Boc's golden needle and his being told; Alexander
+  stuck again, in the mountain's heat and asking for the duel; Varré's knighting; Boggart `(dying)`; Sellen
+  `(at the body)`.
