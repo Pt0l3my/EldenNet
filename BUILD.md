@@ -67,13 +67,12 @@ the group table, so the harness checks each of them end to end.
 Both Windows builds build en-overlay's connection to GraceUI (part 12) and Dear ImGui 1.93.0's core for its F11 view,
 which the top-level `CMakeLists.txt` downloads at configure time at GraceUI's own pin (tag v1.93.0's commit, each file
 by its SHA-256; THIRD_PARTY.md). GraceUI is pinned at 1d1c1be (GraceUI 0.2.136, protocol 1.30, ABI 1.17). Its `graceui-sys`
-headers are vendored in `third_party/graceui-sys` from 31c74ab (GraceUI 0.2.126, protocol 1.26, ABI 1.15), since what
-changed in them after is 0.2.129's desktop of windows (ABI 1.16), which EldenNet does not take (it uses none of its
-uploads, its on_present, its pad_keyboard, its set_hotkey_enabled, its flows, its map tiles and its page keys), each
-checked against its SHA-256 when the build is configured: graceui.h and graceui_sys.hpp for ABI 1.15's
-set_panel_bounds (D350), called behind its has_cap, so EldenNet connects at ABI 1.15 and still works with its floor,
-and a space with no maps registers as before; graceui_sys.h and graceui_imgui.hpp unchanged since beca859. The fake
-game's `graceui_test.h` is taken at each pin that changes it for EldenNet, 31c74ab's now (since 0.2.91, D315, the test
+headers are vendored in `third_party/graceui-sys` from the pin, 1d1c1be (GraceUI 0.2.136, protocol 1.30, ABI 1.17),
+each checked against its SHA-256 when the build is configured: graceui.h for ABI 1.17's pictures (D369), asked behind
+their has_cap, and ABI 1.15's set_panel_bounds (D350), likewise, so EldenNet connects at ABI 1.17 and still works with
+its floor, and a space with no maps registers as before. It uses none of their uploads, on_present, pad_keyboard,
+set_hotkey_enabled, flows, map tiles, page keys or 0.2.129's desktop of windows (ABI 1.16). graceui_sys.h is unchanged
+since beca859. The fake game's `graceui_test.h` is taken at each pin that changes it for EldenNet, 1d1c1be's now (since 0.2.91, D315, the test
 build's sized exports fill as far as an older header's size reaches). `en_overlay_tests.exe` runs the connection's tests
 against a fake GraceUI table of our own under Wine; on Linux, `en_overlay_tests` runs the view's lines (Augur's events
 and en-core's changes among them), its rings and the world-state claims.
@@ -165,7 +164,7 @@ cmake --build build-cl
   launcher's pre-flight checks GraceUI's own version file. Without `EN_GRACEUI_DIR` (or with a folder that holds no
   `graceui.dll` and `graceui.toml`) they are left out, with a line saying so. They need Mesa's lavapipe
   (`mesa-vulkan-drivers`) for Wine's Direct3D 12, as GraceUI's harness does. Build GraceUI at the pinned commit
-  (1d1c1be, GraceUI 0.2.136; third_party/graceui-sys holds 0.2.126's ABI 1.15 headers), so the space and the
+  (1d1c1be, GraceUI 0.2.136; third_party/graceui-sys holds its ABI 1.17 headers), so the space and the
   surfaces meet the checks they will meet. The page lint and the preview are pinned to the same commit
   (`tests/pages/lint.py`): the page data is protocol 1.30's since the Journey's chains (S14.3.c, GraceUI D368: chains,
   their rows and a private detail family for the steps' details), which an older registration refuses, so the GraceUI

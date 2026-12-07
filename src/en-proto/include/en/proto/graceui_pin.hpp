@@ -2,8 +2,8 @@
 // The GraceUI release EldenNet is built against (part 12; GraceUI D74, D83, D88): the ABI major it speaks and the
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
 // (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
-// one before where it changed them only for what EldenNet does not take (0.2.126's graceui.h and graceui_sys.hpp, ABI
-// 1.15, at the pin; graceui_test.h, the fake game's alone, at the pin).
+// one before where it changed them only for what EldenNet does not take (0.2.136's, ABI 1.17, at the pin;
+// graceui_test.h, the fake game's alone, at the pin).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -74,9 +74,9 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // private detail family (D368, protocol 1.30), the Journey as one chain a person met and one of the foes felled, each
 // step opening its details in the private step family (S14.3.c, WHY§1126), which an older GraceUI refuses as page
 // data of a newer minor (D264), the floor moving to it; and at 0.2.136 (main 1d1c1be) for the pictures' capture (ABI
-// 1.17), which EldenNet takes with its headers in a later step, behind has_cap("pictures"), so the floor does not move
-// for it; GraceUI's desktop of windows (0.2.129, G46, ABI 1.16) EldenNet does not take, so the headers stay 0.2.126's
-// and it connects at ABI 1.15. What came after 0.2.22
+// 1.17): the headers are 0.2.136's from here, so EldenNet connects at ABI 1.17 and asks a capture behind
+// has_cap("pictures"), taking no pictures from an older GraceUI, so the floor does not move for it; GraceUI's desktop
+// of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.

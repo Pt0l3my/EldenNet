@@ -9,11 +9,11 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 31c74ab, GraceUI
-0.2.126, ABI 1.15, protocol 1.26, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
-and page keys, D306, it does not use; its log, D323, and its set_panel_bounds, D350 (one set of panels for the
-session, moved in place at each display), it calls behind their has_cap;
-built and tested against GraceUI 0.2.136, 1d1c1be (its pictures' capture, D369, taken in a later step); its floor,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 1d1c1be, GraceUI
+0.2.136, ABI 1.17, protocol 1.30, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+page keys, D306, and desktop of windows, G46, it does not use; its log, D323, its set_panel_bounds, D350 (one set of
+panels for the session, moved in place at each display), and its pictures, D369, it calls behind their has_cap;
+built and tested against GraceUI 0.2.136, 1d1c1be; its floor,
 0.2.135, for the Journey's chains (D368, protocol 1.30: chains, their rows and a private detail family for the steps'
 details, which an older registration refuses), with 0.2.133's journey graph (D361 to D365: its parts, its icons and a
 family topic on a scoped page), with 0.2.70's rail icons (D277), with 0.2.67's memory pages'
@@ -618,7 +618,7 @@ table in PAGES' columns, a time not known left out; nothing published without fa
 path or SteamID in any frame of either), and in the Linux builds the five fixture states'
 `tests/pages/<state>/topics.json` (EN_UPDATE_FIXTURES=1 writes them anew). In the
 Windows builds, under Wine, the connection against a fake GraceUI of our own (`tests/fake_grace.hpp`; graceui-sys has no
-C mock): ABI 1.15's table, answering as GraceUI 0.2.126 answers and checking as it checks (connect's answers, notices
+C mock): ABI 1.17's table, answering as GraceUI 0.2.126 answers and checking as it checks (connect's answers, notices
 under keys with their UTF-8 text, durations and the inactive answer, the registration window, hidden panels and their
 moves in place, hotkeys, request_input's rules with one holder and its holder mail, unread events discarded at its end
 and its end before the next holder's, poll's events in GraceUI's order and by the event's size, each struct read and
