@@ -1151,6 +1151,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1126 | 2026-12-06 | The journey's chains, step details and pictures as GraceUI settles them: protocol 1.30, ABI 1.17, protocol 1.31 | DECIDED | `#graceui` `#pages` `#journey` `#privacy` |
 | 1127 | 2026-12-06 | The roadmap's check reads GraceUI's local checkout: move it with the pin, and push only on the checks' exit codes | METHOD | `#tools` `#roadmap` `#graceui` |
 | 1128 | 2026-12-06 | The step family's members: three shapes in one family, and a person's card only where its key fits | DECIDED | `#pages` `#journey` `#graceui` |
+| 1129 | 2026-12-06 | The journey's pictures on EldenNet's side: GraceUI's switch is the one off switch, a count per journey that stops at its limit, the whole frame first | DECIDED | `#journey` `#graceui` `#pictures` `#privacy` |
 
 ## Entries
 
@@ -15834,3 +15835,32 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   most 28 bytes and always fits.
 - The thread link went with the chains: a chain's order is its strand (D368), so the graph declares `with` alone, which
   ties a fight beside someone to the foe felled in it.
+
+### 1129. The journey's pictures on EldenNet's side: GraceUI's switch is the one off switch, a count per journey that stops at its limit, the whole frame first
+`2026-12-06` · DECIDED · `#journey` `#graceui` `#pictures` `#privacy` · refs: S14.3.e, O213, WHY§1122, WHY§1126, GraceUI:D369
+- **One off switch.** O213 asks for captures on by default, with a setting to turn them off and a size limit per
+  journey. GraceUI 0.2.136 gives the player a Pictures switch for each mod on GraceUI › Installed mods (D369), and a
+  capture taken while it is off ends `off`. A second switch of EldenNet's would give one choice two homes (GraceUI's
+  invariant 12), so GraceUI's switch is the setting to turn them off, and the Journey page's help names it. EldenNet's
+  own setting is the limit alone.
+- **The limit counts pictures per journey, and stops there.** GraceUI tells a picture's size in pixels, not in bytes,
+  so the limit is a count (a picture of 512 pixels at most and its thumbnail come to roughly a tenth of a MiB, which
+  the setting's words give as a guide). At the limit the journey takes no more captures, and its later steps show
+  their kind's icon. The other way, the oldest giving way, would take the first meetings' pictures from a long
+  journey, the steps its graph is most about, and would need each picture forgotten by its own key, where GraceUI's
+  forget works by prefix (`j3.s41` is a prefix of `j3.s410`). The roadmap's earlier "the oldest giving way" is
+  replaced by this.
+- **Which moments.** A capture is asked when a moment is recorded that the Journey would draw: a talk ended, a fight
+  beside, a death seen, of a person met on that journey, and a great foe felled. The key is `j<journey>.s<moment>`.
+  A journey's pictures are forgotten together by the prefix `j<journey>.` (which no other journey's keys share) with
+  the journey's forget. Every talk is captured, though a run of talks folds into one step later: whether a talk
+  folds is known only once the run ends.
+- **What EldenNet keeps.** GraceUI keeps the files and offers no listing, so the playthrough's store records each
+  picture taken (the moment, its size), for the count and, at protocol 1.31, for naming a node's `image` only where
+  a picture exists. The record holds no pixels and no path, and goes with its event: a journey's forget, an NPC's
+  forget and a rollback delete it as they delete the event. GraceUI forgets by prefix, and one key may be another's
+  prefix, so only a journey's pictures are forgotten as files (by `j<journey>.`); a picture whose record went with an
+  NPC's forget or a rollback stays a file in GraceUI's store, named by nothing and never shown, until its journey is
+  forgotten.
+- **The whole frame first.** The engine has no NPC's box on the screen yet, so captures take the whole frame; a crop
+  around the NPC waits for one, clamped to a sixteenth of the frame or more and inside it, as D369 asks.

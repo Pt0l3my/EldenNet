@@ -3978,6 +3978,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (0.2.137), with G47's in-game batch of 210 thumbnails. EldenNet asks a capture when a step's event happens, the
     NPC's box as the crop where it has one, keys it by journey (`j3.s41`), forgets a journey's by that prefix, and
     moves its vendored headers to 0.2.136's (ABI 1.17) for it.
+    Narrowed on 2026-12-06 (WHY§1129): GraceUI's Pictures switch is the one setting to turn them off, and EldenNet's
+    own setting is a count of pictures per journey, at whose limit the journey takes no more (the oldest no longer
+    give way); the playthrough's store records each picture taken, for the count and for a node's `image`; captures
+    take the whole frame until the engine has an NPC's box on the screen.
 
 ### S14.4 v0.5's exit checks
 
