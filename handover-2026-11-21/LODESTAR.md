@@ -117,8 +117,8 @@ stricter install. To rebuild the package: BUILD.md, "The spike package", the `fi
    alone a pointer into readable memory and the fields the layout names as numbers; those leads and the menus'
    object at every look and far fewer targets; the summoned always among the near characters' records; then
    the tasks Engine asked for (the field of view by the picture's edge, K74; a body left by a quest, K73 and
-   K76), each put to the owner first. The upload (`up29` in the scratch folder) and what was derived from it (`r29/offline`)
-   stay in scratch until the next round is built, then go (O111); the copy in `exe` likewise.
+   K76), each put to the owner first. The upload (`up29` in the scratch folder) and what was derived from it
+   (`r29/offline`) stay in scratch until the next round is built, then go (O111); the copy in `exe` likewise.
    **The twenty-ninth round** (package 0.1.0-lodestar.39, plan 11 "the tape", report schema 30, engine 2b0a12a
    on Engine's 06dc8145; the record's "What was changed for the twenty-ninth round"; O211, WHY§1105, WHY§1106;
    Engine's read K36, WHY§1112 to WHY§1116): the owner's words of 2026-12-06 set the level ("read or write
