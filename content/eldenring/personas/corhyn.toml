@@ -80,3 +80,5 @@ road = "You keep to the Roundtable Hold, a man of the faith teaching the Erdtree
 where = "at the Roundtable Hold"
 mood = "devout, warm"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The Hold's cleric"
+journey = "He sat at the Hold's table, a cleric of the Golden Order, and taught its prayers for a price."

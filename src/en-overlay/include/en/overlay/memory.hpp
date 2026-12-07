@@ -39,6 +39,7 @@
 //   Watching `conversation/<id>` asks the DLL for that transcript.
 // - **Words.** Every word a player reads here is a draft for the owner's review (v0.3's words file lists them).
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <set>
@@ -63,6 +64,11 @@ inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
 inline constexpr std::string_view kJourneyGraphPartFamily = "journey.graph_part";
+// The Journey's step family (WHY§1126), private: a step's details, fetched when it is opened. "<journey>.p.<persona>"
+// is a person's card; "<journey>.e.<id>" a step named by its first moment: its card, and for talks the talks, the
+// transcripts of the newest kStepTalks, and the memories the NPC kept from any of them.
+inline constexpr std::string_view kJourneyStepFamily = "journey.step";
+inline constexpr std::size_t kStepTalks = 10;
 // GraceUI's limits (D361 as amended, D364): a body as JSON, the parts a topic names, the nodes across them all.
 inline constexpr std::size_t kGraphBytes = 256 * 1024;
 inline constexpr std::size_t kGraphParts = 64;
@@ -78,6 +84,7 @@ struct KeepsakeFacts {
   std::string about;     // our label: "you", "themselves", "the world", or another NPC's name as the game shows it
   bool kept = false;     // the protected one (MEM §2.3)
   std::uint64_t pt = 0;  // play time
+  std::vector<std::uint64_t> convs;  // the conversations whose lines it cites (MEM §2.3's refs), each once
   bool operator==(const KeepsakeFacts&) const = default;
 };
 
@@ -134,7 +141,10 @@ struct LocalTime {
 // (ConversationEnded), a fight beside them (FoughtBeside), a death of theirs the Tarnished saw (PersonaDied), or a
 // great foe felled that the Tarnished saw fall (BossFightEnded, won).
 struct MomentFacts {
-  enum class Kind : std::uint8_t { Talk, Beside, Fell, Felled };
+  // Stage: a quest step (S14.3.d), made by add_quest_steps from a meeting, a sighting or a stage change. Native (a talk
+  // in the game's own dialogue, a meeting), Seen (a PersonaSeen) and Changed (a StageChanged) are never drawn
+  // themselves: add_quest_steps drops them, and the plan never draws one.
+  enum class Kind : std::uint8_t { Talk, Beside, Fell, Felled, Stage, Native, Seen, Changed };
   Kind kind = Kind::Talk;
   std::uint64_t id = 0;  // the event's, which names its node
   std::uint64_t pt = 0;  // play time, ms
@@ -143,12 +153,54 @@ struct MomentFacts {
   std::int64_t foe = 0;             // Beside: the foe's bar, by the game's name id; 0 for none
   std::vector<std::int64_t> bars;   // Felled: its bars' name ids
   bool by_player = false;           // Fell
+  std::uint64_t conv = 0;           // Talk: its conversation's id, 0 when the event names none
+  bool pictured = false;            // a picture GraceUI took at this moment is kept (S14.3.e; GraceUI D370)
+  // Talk, Native: whether it was a meeting by MEM's rule (a talk with a line of the NPC's committed; a native talk
+  // always). Talk, Native, Seen, Fell: the NPC's stage then, as the event recorded it. Changed: the stage it moved to,
+  // and `from`, the one it left. Stage: the stage its step shows.
+  bool meeting = false;
+  std::string stage{};
+  std::string from{};
+  // Stage: the Journey's title and line for the player (Lore's, O213). Fell: the line of the stage it died at, if any
+  // (`journey_fell`, K72), set by add_quest_steps.
+  std::string title{}, line{};
+  bool base = false;                // Stage: the base stage's, shown on the person's card, never a step (WHY§1123)
   bool operator==(const MomentFacts&) const = default;
 };
 // A stored event's moment, from its kind, subject, payload and `seen` alone (never its text); none for anything else,
-// and none for a death or a foe felled the Tarnished did not perceive (SP7).
+// and none for a death or a foe felled the Tarnished did not perceive (SP7). A native talk (NativeTalkEnded), a
+// sighting (PersonaSeen) and a stage change (StageChanged) of a persona are moments of kind Native, Seen and Changed,
+// for add_quest_steps alone.
 [[nodiscard]] std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::string_view kind,
-                                                   std::string_view subject, std::string_view payload, bool seen);
+                                                   std::string_view subject, std::string_view payload, bool seen,
+                                                   std::uint64_t conv = 0);
+
+// A stage's Journey lines as the content gives them (S14.3.d; O213): its title and its line for the player, whether
+// the stage is the persona's base stage, whose line is the first meeting's (WHY§1123), when its step stands
+// (`journey_on`), and the line on the chain's fell step for a death at this stage (`journey_fell`, K72).
+struct StageLine {
+  enum class On : std::uint8_t { Meeting, Seen, Event };
+  std::string title, line;
+  bool base = false;
+  On on = On::Meeting;
+  std::string fell{};
+};
+// Within this of a death, a stage change into the stage the death recorded stands for the same moment: the dead bit and
+// the flags are read apart, so a stage the game moves on the death itself can be current a moment before the dead bit
+// rises, and the death's fell line is then the stage's it moved from.
+inline constexpr std::uint64_t kFellWindowMs = 10'000;
+using StageLines = std::function<std::optional<StageLine>(std::string_view persona, std::string_view stage)>;
+// Quest steps (S14.3.d): in `moments` (oldest first), for each person's stage whose Journey line `lines` gives, a
+// moment of kind Stage keyed by the event it stands at, with its title, line and picture, just before that event: by
+// default the first meeting at which the stage was theirs; for `journey_on = "seen"`, the first sighting (PersonaSeen)
+// or meeting while it was theirs; for `journey_on = "event"`, the first time it became theirs in play (StageChanged), a stage
+// whose `when` reads only the Tarnished's own act or a scene they are in (Lore's rule, held in review; NPC §3.1). A
+// meeting's step takes the meeting's picture; a sighting's or a change's takes the one taken at it. A base stage's
+// moment is marked `base` and takes no picture: the plan shows its line on the person's card, never as a step
+// (WHY§1123). A death (Fell) takes the `journey_fell` line of the stage it recorded or, when that stage has none and
+// the person's stage moved into it within kFellWindowMs before, of the stage it moved from. Then the Native, Seen and
+// Changed moments are dropped.
+void add_quest_steps(std::vector<MomentFacts>& moments, const StageLines& lines);
 
 struct JourneyFacts {
   std::uint16_t journey = 1;
@@ -196,8 +248,9 @@ class MemoryPages {
   [[nodiscard]] static std::optional<std::pair<std::uint16_t, std::string>> member_key(std::string_view key);
   // One of the two forget commands: its error code and words, or "" with the request queued.
   std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts);
-  // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once; and a watched
-  // `journey.graph/<journey>`, once while the file stays open (the DLL then reads it again at each refresh).
+  // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once, as are the transcripts an
+  // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>`, once while the file stays
+  // open (the DLL then reads it again at each refresh).
   void want(const std::set<std::string>& watched, const MemoryFacts* facts);
   [[nodiscard]] std::vector<MemoryRequest> take_requests();
 

@@ -211,6 +211,11 @@ TEST_CASE("memory pages: a stored event's moment, from its kind, subject, payloa
   CHECK(talk->persona == "kale");
   CHECK(talk->lines == 4);
   CHECK(talk->pt == 61000);
+  CHECK(talk->conv == 0);  // the event names no conversation
+  const auto in_conv =
+      moment_of(5, 61000, "ConversationEnded", "persona:kale", R"({"reason":"idle","committed":4})", false, 31);
+  REQUIRE(in_conv);
+  CHECK(in_conv->conv == 31);
   const auto beside = moment_of(6, 0, "FoughtBeside", "persona:kale", R"({"boss":900})", false);
   REQUIRE(beside);
   CHECK(beside->foe == 900);
@@ -224,37 +229,221 @@ TEST_CASE("memory pages: a stored event's moment, from its kind, subject, payloa
   CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900],"outcome":"Victory"})", false));
   CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900],"outcome":"Death"})", true));
   CHECK_FALSE(moment_of(9, 0, "ConversationEnded", "player", "{}", false));  // no persona
-  CHECK_FALSE(moment_of(9, 0, "PersonaSeen", "persona:kale", "{}", true));  // not a kind the graph draws
+  // A sighting and a stage change: never drawn, for the quest steps alone.
+  const auto sighted = moment_of(9, 0, "PersonaSeen", "persona:kale", R"({"stage":"mad"})", true);
+  REQUIRE(sighted);
+  CHECK(sighted->kind == MomentFacts::Kind::Seen);
+  CHECK(sighted->stage == "mad");
+  CHECK_FALSE(moment_of(9, 0, "PersonaSeen", "npc:12", "{}", true));  // no persona
+  const auto moved = moment_of(9, 0, "StageChanged", "persona:kale", R"({"from":"base","to":"mad"})", false);
+  REQUIRE(moved);
+  CHECK(moved->kind == MomentFacts::Kind::Changed);
+  CHECK(moved->stage == "mad");
+  CHECK(moved->from == "base");
+  const auto fell_at = moment_of(7, 0, "PersonaDied", "persona:boc", R"({"by_player":false,"stage":"duel"})", true);
+  REQUIRE(fell_at);
+  CHECK(fell_at->stage == "duel");
+  CHECK(fell_at->line.empty());  // add_quest_steps' to set
   const auto bad = moment_of(10, 0, "ConversationEnded", "persona:kale", "not json", false);
   REQUIRE(bad);
   CHECK(bad->lines == 0);
+  CHECK_FALSE(bad->meeting);
 }
 
-TEST_CASE("memory pages: the journey graph draws the people met and the moments with them, linked and threaded") {
+TEST_CASE("memory pages: a talk is a meeting by MEM's rule, a native talk always, each with the stage it recorded") {
+  // A line of the NPC's committed: the conversation's lines less the Tarnished's (en-core's facts).
+  const auto met = moment_of(5, 0, "ConversationEnded", "persona:kale",
+                             R"({"committed":4,"player_lines":3,"stage":"door"})", false);
+  REQUIRE(met);
+  CHECK(met->meeting);
+  CHECK(met->stage == "door");
+  const auto silent = moment_of(6, 0, "ConversationEnded", "persona:kale",
+                                R"({"committed":2,"player_lines":2,"stage":"door"})", false);
+  REQUIRE(silent);
+  CHECK_FALSE(silent->meeting);
+  CHECK(silent->stage == "door");
+  const auto native = moment_of(7, 0, "NativeTalkEnded", "persona:kale", R"({"held_ms":900,"stage":"base"})", false);
+  REQUIRE(native);
+  CHECK(native->kind == MomentFacts::Kind::Native);
+  CHECK(native->meeting);
+  CHECK(native->stage == "base");
+  CHECK_FALSE(moment_of(8, 0, "NativeTalkEnded", "npc:12", R"({"held_ms":900})", false));  // no persona
+  const auto odd = moment_of(9, 0, "ConversationEnded", "persona:kale", R"({"committed":"4","stage":7})", false);
+  REQUIRE(odd);
+  CHECK_FALSE(odd->meeting);
+  CHECK(odd->stage.empty());
+}
+
+namespace {
+
+MomentFacts moment(MomentFacts::Kind kind, std::uint64_t id, std::string persona, std::string stage, bool meeting) {
+  MomentFacts m;
+  m.kind = kind;
+  m.id = id;
+  m.pt = id * 60000;
+  m.persona = std::move(persona);
+  m.stage = std::move(stage);
+  m.meeting = meeting;
+  return m;
+}
+
+// Invented Journey lines: the lamplighter's base stage and their door; the warden's stage has none.
+std::optional<StageLine> invented_lines(std::string_view persona, std::string_view stage) {
+  if (persona == "lantern_keeper" && stage == "base") return StageLine{"A lamp by the road", "They met by a lamp.", true};
+  if (persona == "lantern_keeper" && stage == "door") return StageLine{"The shut door", "The lamplighter found it shut."};
+  if (persona == "lantern_keeper" && stage == "blank") return StageLine{"", "No title."};
+  using On = StageLine::On;
+  if (persona == "ferry_warden" && stage == "behind_bars") {
+    return StageLine{"Behind the bars", "The warden was seen behind bars.", false, On::Seen};
+  }
+  if (persona == "ferry_warden" && stage == "burnt") {
+    return StageLine{"The pyre", "The warden's pyre was lit before the Tarnished.", false, On::Event};
+  }
+  if (persona == "ferry_warden" && stage == "duel") {
+    return StageLine{"The duel", "The warden challenged the Tarnished.", false, On::Meeting, "The warden fell in the duel."};
+  }
+  return std::nullopt;
+}
+
+using K = MomentFacts::Kind;
+
+std::vector<MomentFacts> stage_moments() {
+  std::vector<MomentFacts> v = {
+      moment(K::Native, 1, "lantern_keeper", "base", true),  // the first meeting, in the game's own dialogue
+      moment(K::Talk, 2, "lantern_keeper", "base", true),
+      moment(K::Talk, 3, "lantern_keeper", "door", false),   // no line of theirs: not a meeting
+      moment(K::Talk, 4, "lantern_keeper", "door", true),
+      moment(K::Beside, 5, "lantern_keeper", "", false),
+      moment(K::Talk, 6, "lantern_keeper", "door", true),    // the stage met already
+      moment(K::Talk, 7, "ferry_warden", "base", true),      // no Journey line
+      moment(K::Talk, 8, "lantern_keeper", "blank", true),   // a line with no title shows nothing
+  };
+  v[3].pictured = true;
+  return v;
+}
+
+}  // namespace
+
+TEST_CASE("memory pages: a quest step comes before the first meeting at a stage with a Journey line, never otherwise") {
+  std::vector<MomentFacts> v = stage_moments();
+  add_quest_steps(v, invented_lines);
+  std::vector<std::pair<K, std::uint64_t>> got;
+  for (const MomentFacts& m : v) got.emplace_back(m.kind, m.id);
+  // The native talk is gone, its stage's step kept; the door's step before the meeting it was seen at.
+  CHECK(got == std::vector<std::pair<K, std::uint64_t>>{{K::Stage, 1}, {K::Talk, 2}, {K::Talk, 3}, {K::Stage, 4},
+                                                        {K::Talk, 4}, {K::Beside, 5}, {K::Talk, 6}, {K::Talk, 7},
+                                                        {K::Talk, 8}});
+  CHECK(v[0].title == "A lamp by the road");
+  CHECK(v[0].line == "They met by a lamp.");
+  CHECK(v[0].base);  // the base stage's: the person's card, never a step (WHY§1123)
+  CHECK_FALSE(v[3].base);
+  CHECK(v[0].pt == 60000);
+  CHECK(v[0].persona == "lantern_keeper");
+  // The meeting's picture is the quest step's, not shown twice.
+  CHECK(v[3].pictured);
+  CHECK_FALSE(v[4].pictured);
+  CHECK(v[3].title == "The shut door");
+  // A base stage's line takes no picture: its meeting keeps its own.
+  std::vector<MomentFacts> first = {moment(K::Talk, 2, "lantern_keeper", "base", true)};
+  first[0].pictured = true;
+  add_quest_steps(first, invented_lines);
+  REQUIRE(first.size() == 2);
+  CHECK_FALSE(first[0].pictured);
+  CHECK(first[1].pictured);
+  // No lines at all: the native talks go, nothing is added.
+  std::vector<MomentFacts> none = stage_moments();
+  add_quest_steps(none, StageLines());
+  CHECK(none.size() == 7);
+  CHECK(std::none_of(none.begin(), none.end(),
+                     [](const MomentFacts& m) { return m.kind == K::Native || m.kind == K::Stage; }));
+}
+
+TEST_CASE("memory pages: a sighting's step, a stage change's, and the fell line of the stage a death recorded (K72)") {
+  std::vector<MomentFacts> v = {
+      moment(K::Talk, 1, "ferry_warden", "behind_bars", false),    // no line of theirs: no meeting, no sighting
+      moment(K::Talk, 2, "ferry_warden", "burnt", true),           // an event stage's stands at its change alone
+      moment(K::Seen, 3, "ferry_warden", "behind_bars", false),    // the first sighting at it
+      moment(K::Seen, 4, "ferry_warden", "behind_bars", false),    // stood already
+      moment(K::Changed, 5, "ferry_warden", "burnt", false),       // it became theirs in play
+      moment(K::Seen, 6, "ferry_warden", "burnt", false),          // the change's stage: not at a sighting
+  };
+  v[2].pictured = true;
+  v[4].pictured = true;
+  add_quest_steps(v, invented_lines);
+  std::vector<std::pair<K, std::uint64_t>> got;
+  for (const MomentFacts& m : v) got.emplace_back(m.kind, m.id);
+  CHECK(got == std::vector<std::pair<K, std::uint64_t>>{{K::Talk, 1}, {K::Talk, 2}, {K::Stage, 3}, {K::Stage, 5}});
+  CHECK(v[2].title == "Behind the bars");
+  CHECK(v[2].pictured);  // the picture taken at the sighting
+  CHECK(v[3].title == "The pyre");
+  CHECK(v[3].pictured);
+  // A sighting's stage stands at a meeting that comes first.
+  std::vector<MomentFacts> met = {moment(K::Talk, 1, "ferry_warden", "behind_bars", true),
+                                  moment(K::Seen, 2, "ferry_warden", "behind_bars", false)};
+  add_quest_steps(met, invented_lines);
+  REQUIRE(met.size() == 2);
+  CHECK(met[0].kind == K::Stage);
+  CHECK(met[0].id == 1);
+  // A meeting's stage never stands at a sighting; a change stands only an event stage's.
+  std::vector<MomentFacts> talk = {moment(K::Seen, 1, "lantern_keeper", "door", false),
+                                   moment(K::Changed, 2, "lantern_keeper", "door", false),
+                                   moment(K::Changed, 3, "ferry_warden", "behind_bars", false)};
+  add_quest_steps(talk, invented_lines);
+  CHECK(talk.empty());
+  // The fell line: the stage the death recorded; or, when it has none, the stage it moved from within the window.
+  const auto fell_line = [](std::vector<MomentFacts> m) {
+    add_quest_steps(m, invented_lines);
+    for (const MomentFacts& x : m) {
+      if (x.kind == K::Fell) return x.line;
+    }
+    return std::string("no fell step");
+  };
+  MomentFacts died = moment(K::Fell, 10, "ferry_warden", "duel", false);
+  CHECK(fell_line({died}) == "The warden fell in the duel.");
+  MomentFacts after = moment(K::Changed, 10, "ferry_warden", "dead", false);
+  after.from = "duel";
+  died.stage = "dead";
+  died.pt = after.pt + kFellWindowMs;  // the stage moved on the death, read a moment before the dead bit
+  CHECK(fell_line({after, died}) == "The warden fell in the duel.");
+  died.pt = after.pt + kFellWindowMs + 1;  // too long after: another moment
+  CHECK(fell_line({after, died}).empty());
+  died.stage = "behind_bars";  // a stage with no fell line
+  died.pt = after.pt;
+  CHECK(fell_line({after, died}).empty());
+}
+
+TEST_CASE("memory pages: the journey graph draws a chain for each person met and one of the foes felled") {
   const json g = MemoryPages::body("journey.graph/1", world());
   REQUIRE(g.contains("nodes"));
   std::vector<std::string> ids;
   for (const json& n : g["nodes"]) ids.push_back(n["id"].get<std::string>());
   // The people met, by name, then the moments in the order of play; the death of someone never met is not drawn.
   CHECK(ids == std::vector<std::string>{"p/ferry_warden", "p/lantern_keeper", "e/102", "e/103", "e/105"});
+  // The chains in the order of their first step: each person's from their first meeting, the foes' from the first felled.
+  // A chain's and its head's details are the person's card in the step family; the foes' chain takes the boss kind.
+  CHECK(g["chains"] == json::array({json{{"id", "c/lantern_keeper"}, {"kind", "person"},
+                                         {"title", "Oswin the Lamplighter"}, {"detail", "1.p.lantern_keeper"}},
+                                    json{{"id", "c/ferry_warden"}, {"kind", "person"}, {"title", "Merrit of the Ferry"},
+                                         {"detail", "1.p.ferry_warden"}},
+                                    json{{"id", "c/foes"}, {"kind", "boss"}, {"title", "Great foes felled"}}}));
   CHECK(g["nodes"][0] == json{{"id", "p/ferry_warden"}, {"kind", "person"}, {"label", "Merrit of the Ferry"},
-                              {"t", 3000}, {"detail", "1.ferry_warden"}, {"tip", "Met once"}});
-  CHECK(g["nodes"][2] == json{{"id", "e/102"}, {"t", 4000}, {"kind", "beside"},
-                              {"label", "Fought beside Merrit of the Ferry"}});
-  CHECK(g["nodes"][3] == json{{"id", "e/103"}, {"t", 4100}, {"kind", "boss"}, {"label", "A great foe felled"}});
-  CHECK(g["nodes"][4] == json{{"id", "e/105"}, {"t", 8900}, {"kind", "talk"},
-                              {"label", "A talk with Oswin the Lamplighter"}, {"tip", "6 lines"}});
-  const json links = json::array({json{{"from", "e/102"}, {"to", "p/ferry_warden"}, {"kind", "with"}},
-                                  json{{"from", "e/102"}, {"to", "e/103"}, {"kind", "with"}},
-                                  json{{"from", "e/102"}, {"to", "e/103"}, {"kind", "thread"}},
-                                  json{{"from", "e/105"}, {"to", "p/lantern_keeper"}, {"kind", "with"}},
-                                  json{{"from", "e/103"}, {"to", "e/105"}, {"kind", "thread"}}});
-  CHECK(g["links"] == links);
+                              {"t", 3000}, {"chain", "c/ferry_warden"}, {"detail", "1.p.ferry_warden"},
+                              {"tip", "Met once"}});
+  CHECK(g["nodes"][2] == json{{"id", "e/102"}, {"t", 4000}, {"chain", "c/ferry_warden"}, {"detail", "1.e.102"},
+                              {"kind", "beside"}, {"label", "Fought beside Merrit of the Ferry"}});
+  CHECK(g["nodes"][3] == json{{"id", "e/103"}, {"t", 4100}, {"chain", "c/foes"}, {"detail", "1.e.103"},
+                              {"image", "j1.s103"}, {"kind", "boss"}, {"label", "A great foe felled"}});
+  CHECK(g["nodes"][4] == json{{"id", "e/105"}, {"t", 8900}, {"chain", "c/lantern_keeper"}, {"detail", "1.e.105"},
+                              {"image", "j1.s105"}, {"kind", "talk"}, {"label", "A talk with Oswin the Lamplighter"},
+                              {"tip", "6 lines"}});
+  // The one link between chains: the fight beside the warden to the foe felled in it. No thread, no person's links.
+  CHECK(g["links"] == json::array({json{{"from", "e/102"}, {"to", "e/103"}, {"kind", "with"}}}));
   CHECK(g.dump().find("unmet_stranger") == std::string::npos);
   // The second journey's: its one person met and the fight beside them.
   const json second = MemoryPages::body("journey.graph/2", world());
   CHECK(second["nodes"].size() == 2);
-  CHECK(second["links"] == json::array({json{{"from", "e/201"}, {"to", "p/lantern_keeper"}, {"kind", "with"}}}));
+  CHECK(second["links"] == json::array());
+  CHECK(second["chains"].size() == 1);  // no foe felled: no foes' chain
   // Moments not read yet: nothing is published, as with a journey not held.
   MemoryFacts unread = *world();
   unread.journeys[1].moments_read = false;
@@ -266,8 +455,10 @@ TEST_CASE("memory pages: the journey graph draws the people met and the moments 
 
 namespace {
 
-// A journey of one person met, with talks at the given play times (ms), its moments read.
-MemoryFacts talks_at(const std::vector<std::uint64_t>& times, std::string name = "Oswin the Lamplighter") {
+// A journey of one person met, with moments of one kind at the given play times (ms), its moments read: fights beside
+// them by default, which are never folded, so that each moment is a node.
+MemoryFacts moments_at(const std::vector<std::uint64_t>& times, std::string name = "Oswin the Lamplighter",
+                       MomentFacts::Kind kind = MomentFacts::Kind::Beside) {
   MemoryFacts f;
   f.loaded = true;
   JourneyFacts j;
@@ -281,10 +472,31 @@ MemoryFacts talks_at(const std::vector<std::uint64_t>& times, std::string name =
   j.members = {m};
   std::uint64_t id = 0;
   for (const std::uint64_t t : times) {
-    j.moments.push_back(MomentFacts{MomentFacts::Kind::Talk, ++id, t, "lantern_keeper", 12, 0, {}, false});
+    j.moments.push_back(MomentFacts{kind, ++id, t, "lantern_keeper", 12, 0, {}, false});
   }
   f.journeys = {j};
   return f;
+}
+
+TEST_CASE("memory pages: a person whose card key would not fit a member of the step family opens no details") {
+  // "journey.step/" and the key within a topic's 64 bytes: journey 1's key "1.p.<persona>" fits for 47 characters.
+  for (const std::size_t size : {std::size_t{47}, std::size_t{48}}) {
+    MemoryFacts f = moments_at({1000});
+    const std::string persona(size, 'k');
+    f.journeys[0].members[0].persona = persona;
+    f.journeys[0].moments[0].persona = persona;
+    const json g = MemoryPages::body("journey.graph/1", &f);
+    REQUIRE(g["chains"].size() == 1);
+    const json* person = nullptr;
+    for (const json& n : g["nodes"]) {
+      if (n["id"] == "p/" + persona) person = &n;
+    }
+    REQUIRE(person != nullptr);
+    CHECK((*person)["chain"] == "c/" + persona);  // still drawn on its chain
+    CHECK(person->contains("detail") == (size == 47));
+    CHECK(g["chains"][0].contains("detail") == (size == 47));
+    if (size == 47) CHECK(("journey.step/" + (*person)["detail"].get<std::string>()).size() == 64);
+  }
 }
 
 std::vector<std::string> ids_of(const json& body) {
@@ -296,28 +508,28 @@ std::vector<std::string> ids_of(const json& body) {
 }  // namespace
 
 TEST_CASE("memory pages: a long journey's graph comes in parts, each closed stretch's runs, the newest in the topic") {
-  // Talks in three stretches of ten hours: 600 in the first, 3 in the second, 2 in the third, which is still open.
+  // Moments in three stretches of ten hours: 600 in the first, 3 in the second, 2 in the third, which is still open.
   std::vector<std::uint64_t> times;
   for (std::uint64_t i = 0; i < 600; ++i) times.push_back(1000 + i * 1000);
   for (const std::uint64_t t : {kGraphStretchMs + 5000, kGraphStretchMs + 6000, kGraphStretchMs + 7000,
                                 2 * kGraphStretchMs + 1000, 2 * kGraphStretchMs + 2000}) {
     times.push_back(t);
   }
-  const MemoryFacts f = talks_at(times);
+  const MemoryFacts f = moments_at(times);
   const json g = MemoryPages::body("journey.graph/1", &f);
   CHECK(g["parts"] == json::array({"1.0.0", "1.0.1", "1.1.0"}));
   CHECK(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "e/604", "e/605"});  // the people and the newest
-  CHECK(g["links"][0] == json{{"from", "e/604"}, {"to", "p/lantern_keeper"}, {"kind", "with"}});
-  CHECK(g["links"][1] == json{{"from", "e/603"}, {"to", "e/604"}, {"kind", "thread"}});  // across pieces
+  CHECK(g["chains"].size() == 1);  // the chains ride in the topic alone
+  CHECK(g["links"] == json::array());
   const json first = MemoryPages::body("journey.graph_part/1.0.0", &f);
   REQUIRE(first["nodes"].size() == kGraphPartMoments);
   CHECK(first["nodes"][0]["id"] == "e/1");
-  CHECK(first["links"][0] == json{{"from", "e/1"}, {"to", "p/lantern_keeper"}, {"kind", "with"}});
-  CHECK(first["links"].size() == 2 * kGraphPartMoments - 1);  // the very first moment has no thread before it
+  CHECK(first["nodes"][0]["chain"] == "c/lantern_keeper");
+  CHECK(first["links"] == json::array());
   CHECK_FALSE(first.contains("parts"));
+  CHECK_FALSE(first.contains("chains"));
   const json second = MemoryPages::body("journey.graph_part/1.0.1", &f);
   CHECK(second["nodes"].size() == 100);
-  CHECK(second["links"][1] == json{{"from", "e/500"}, {"to", "e/501"}, {"kind", "thread"}});
   CHECK(MemoryPages::body("journey.graph_part/1.1.0", &f)["nodes"].size() == 3);
   CHECK(MemoryPages::body("journey.graph_part/1.2.0", &f) == json::object());  // the open stretch is no part
   CHECK(MemoryPages::body("journey.graph_part/2.0.0", &f) == json::object());  // a journey not held
@@ -325,17 +537,18 @@ TEST_CASE("memory pages: a long journey's graph comes in parts, each closed stre
   // A closed stretch's parts do not change when a moment is added.
   std::vector<std::uint64_t> more = times;
   more.push_back(2 * kGraphStretchMs + 3000);
-  const MemoryFacts after = talks_at(more);
+  const MemoryFacts after = moments_at(more);
   CHECK(MemoryPages::body("journey.graph_part/1.0.0", &after) == first);
   CHECK(MemoryPages::body("journey.graph_part/1.1.0", &after) == MemoryPages::body("journey.graph_part/1.1.0", &f));
 }
 
 TEST_CASE("memory pages: the journey graph keeps within GraceUI's limits, the newest moments kept") {
-  // 6,000 talks in one stretch, with a name longer than a label: 4,096 nodes across the bodies, each body within
-  // 256 KiB, the labels cut to 64 characters with an ellipsis last.
+  // 6,000 moments in one stretch, with a name longer than a label: 4,096 nodes across the bodies, each body within
+  // 256 KiB with every step's picture named, the labels cut to 64 characters with an ellipsis last.
   std::vector<std::uint64_t> times;
   for (std::uint64_t i = 1; i <= 6000; ++i) times.push_back(i * 1000);
-  const MemoryFacts f = talks_at(times, std::string(80, 'n'));
+  MemoryFacts f = moments_at(times, std::string(80, 'n'));
+  for (MomentFacts& m : f.journeys[0].moments) m.pictured = true;  // and every step with its picture
   const json g = MemoryPages::body("journey.graph/1", &f);
   REQUIRE(g.contains("parts"));
   std::size_t nodes = g["nodes"].size();
@@ -349,17 +562,136 @@ TEST_CASE("memory pages: the journey graph keeps within GraceUI's limits, the ne
   CHECK(g["parts"].size() == 8);
   CHECK(g["nodes"][0]["label"] == std::string(63, 'n') + "…");
   CHECK(g["nodes"].back()["id"] == "e/6000");  // the newest kept
+  CHECK(g["nodes"].back()["image"] == "j1.s6000");
   CHECK(MemoryPages::body("journey.graph_part/1.0.0", &f)["nodes"][0]["id"] == "e/1906");  // the oldest left out
-  // At most 64 parts: one talk in each of 70 stretches leaves the oldest five out.
+  // At most 64 parts: one moment in each of 70 stretches leaves the oldest five out.
   std::vector<std::uint64_t> sparse;
   for (std::uint64_t s = 0; s < 70; ++s) sparse.push_back(s * kGraphStretchMs + 1000);
-  const MemoryFacts wide = talks_at(sparse);
+  const MemoryFacts wide = moments_at(sparse);
   const json w = MemoryPages::body("journey.graph/1", &wide);
   CHECK(w["parts"].size() == kGraphParts);
   CHECK(w["parts"][0] == "1.5.0");
   CHECK(ids_of(w) == std::vector<std::string>{"p/lantern_keeper", "e/70"});
   const json oldest = MemoryPages::body("journey.graph_part/1.5.0", &wide);
-  CHECK(oldest["links"] == json::array({json{{"from", "e/6"}, {"to", "p/lantern_keeper"}, {"kind", "with"}}}));
+  CHECK(ids_of(oldest) == std::vector<std::string>{"e/6"});
+}
+
+TEST_CASE("memory pages: a run of talks with one person is one step, named by its first talk, within its piece") {
+  // Four talks, then a fight beside, then two talks, all in the open stretch: three steps in the person's chain.
+  MemoryFacts f = moments_at({1000, 2000, 3000, 4000, 5000, 6000, 7000}, "Oswin the Lamplighter",
+                             MomentFacts::Kind::Talk);
+  f.journeys[0].moments[4].kind = MomentFacts::Kind::Beside;
+  // Another person's talk between the last two does not end the run: the order is the chain's.
+  MemberFacts other;
+  other.persona = "ferry_warden";
+  other.name = "Merrit of the Ferry";
+  other.met = 1;
+  f.journeys[0].members.push_back(other);
+  f.journeys[0].moments.insert(f.journeys[0].moments.begin() + 6,
+                               MomentFacts{MomentFacts::Kind::Talk, 50, 6500, "ferry_warden", 3, 0, {}, false});
+  const json g = MemoryPages::body("journey.graph/1", &f);
+  CHECK(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "p/ferry_warden", "e/1", "e/5", "e/6", "e/50"});
+  CHECK(g["nodes"][2] == json{{"id", "e/1"}, {"t", 1}, {"chain", "c/lantern_keeper"}, {"detail", "1.e.1"},
+                              {"kind", "talk"}, {"label", "Talks with Oswin the Lamplighter"}, {"tip", "4 talks"}});
+  CHECK(g["nodes"][4]["tip"] == "2 talks");
+  CHECK(g["nodes"][5] == json{{"id", "e/50"}, {"t", 6}, {"chain", "c/ferry_warden"}, {"detail", "1.e.50"},
+                              {"kind", "talk"}, {"label", "A talk with Merrit of the Ferry"}, {"tip", "3 lines"}});
+  // A run is never folded across pieces: 600 talks in a closed stretch are two steps, one in each of its parts, and the
+  // open stretch's two talks a third, in the topic.
+  std::vector<std::uint64_t> times;
+  for (std::uint64_t i = 0; i < 600; ++i) times.push_back(1000 + i * 1000);
+  times.push_back(kGraphStretchMs + 1000);
+  times.push_back(kGraphStretchMs + 2000);
+  const MemoryFacts long_run = moments_at(times, "Oswin the Lamplighter", MomentFacts::Kind::Talk);
+  const json topic = MemoryPages::body("journey.graph/1", &long_run);
+  CHECK(topic["parts"] == json::array({"1.0.0", "1.0.1"}));
+  CHECK(ids_of(topic) == std::vector<std::string>{"p/lantern_keeper", "e/601"});
+  CHECK(topic["nodes"][1]["tip"] == "2 talks");
+  const json part = MemoryPages::body("journey.graph_part/1.0.0", &long_run);
+  CHECK(ids_of(part) == std::vector<std::string>{"e/1"});
+  CHECK(part["nodes"][0]["tip"] == "500 talks");
+  CHECK(MemoryPages::body("journey.graph_part/1.0.1", &long_run)["nodes"][0]["tip"] == "100 talks");
+}
+
+TEST_CASE("memory pages: a step names the picture of its first moment that has one, keyed as it was captured") {
+  // Four talks folded into one step, the first without a picture (its capture ended otherwise) and the second and
+  // third with one; a fight beside with none; a fight beside in another journey with one.
+  MemoryFacts f = moments_at({1000, 2000, 3000, 4000, 5000}, "Oswin the Lamplighter", MomentFacts::Kind::Talk);
+  f.journeys[0].moments[4].kind = MomentFacts::Kind::Beside;
+  f.journeys[0].moments[1].pictured = true;
+  f.journeys[0].moments[2].pictured = true;
+  const json g = MemoryPages::body("journey.graph/1", &f);
+  REQUIRE(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "e/1", "e/5"});
+  CHECK(g["nodes"][1]["image"] == "j1.s2");
+  CHECK_FALSE(g["nodes"][2].contains("image"));  // not captured, or not ok: its body
+  CHECK_FALSE(g["nodes"][0].contains("image"));  // a person's node wears none
+  // The step's card is the same with or without its picture.
+  f.journeys[0].moments[1].pictured = false;
+  f.journeys[0].moments[2].pictured = false;
+  const json bare = MemoryPages::body("journey.step/1.e.1", &f);
+  f.journeys[0].moments[1].pictured = true;
+  CHECK(MemoryPages::body("journey.step/1.e.1", &f) == bare);
+  // Another journey's key names its own journey.
+  MemoryFacts other = moments_at({1000});
+  other.journeys[0].journey = 3;
+  other.journeys[0].moments[0].pictured = true;
+  CHECK(MemoryPages::body("journey.graph/3", &other)["nodes"][1]["image"] == "j3.s1");
+}
+
+TEST_CASE("memory pages: a step's details: a person's card, a step's card, its talks, transcripts and memories") {
+  CHECK(MemoryPages::owns("journey.step/1.e.105"));
+  // A person's card, as the met card's items; nobody not met on the journey.
+  const json card = MemoryPages::body("journey.step/1.p.ferry_warden", world());
+  CHECK(card == json{{"card", MemoryPages::body("met/1.ferry_warden", world())}});
+  CHECK(MemoryPages::body("journey.step/2.p.ferry_warden", world()) == json::object());
+  // A step that is no talk: its card alone.
+  CHECK(MemoryPages::body("journey.step/1.e.103", world()) ==
+        json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "A great foe felled"}},
+                                                  json{{"label", "When"}, {"value", "At 1:08 of play"}}})}}}});
+  // A talk before its transcript is read: its card, its one talk, and the memory kept from its conversation.
+  MemoryFacts f = *world();
+  const json talk = MemoryPages::body("journey.step/1.e.105", &f);
+  CHECK(talk["card"]["items"][2] == json{{"label", "Of note"}, {"value", "6 lines"}});
+  CHECK(talk["talks"]["rows"] == json::array({json{{"id", "105"}, {"when", "2:28"}, {"lines", "6"}}}));
+  CHECK_FALSE(talk.contains("transcript"));
+  REQUIRE(talk.contains("memories"));
+  CHECK(talk["memories"]["rows"][0]["keepsake"] == "They asked whose lamp it was.");
+  // Opening it asks for its transcript, once; read, the lines are shown as they were.
+  MemoryPages pages;
+  pages.want({"journey.step/1.e.105"}, &f);
+  pages.want({"journey.step/1.e.105"}, &f);
+  CHECK(pages.take_requests() ==
+        std::vector<MemoryRequest>{MemoryRequest{MemoryRequest::Kind::Transcript, 1, {}, 7}});
+  f.transcripts[7] = {LineFacts{true, "", "Whose lamp is this?", 8800000},
+                      LineFacts{false, "Oswin the Lamplighter", "Mine, while it burns.", 8810000}};
+  const json read = MemoryPages::body("journey.step/1.e.105", &f);
+  REQUIRE(read.contains("transcript"));
+  CHECK(read["transcript"]["rows"][0] ==
+        json{{"id", "7.1"}, {"who", "You"}, {"line", "Whose lamp is this?"}, {"when", "2:26"}});
+  CHECK(read["transcript"]["rows"][1]["who"] == "Oswin the Lamplighter");
+  // No such step, a talk folded into an earlier one, another journey's, and keys of no step: nothing.
+  CHECK(MemoryPages::body("journey.step/1.e.999", &f) == json::object());
+  CHECK(MemoryPages::body("journey.step/1.e.104", &f) == json::object());  // the unmet stranger's death: not drawn
+  CHECK(MemoryPages::body("journey.step/9.e.105", &f) == json::object());
+  for (const char* bad : {"journey.step/1.x.105", "journey.step/1.e.", "journey.step/1.p.Bad Name", "journey.step/0.e.1",
+                          "journey.step/1e105"}) {
+    CHECK(MemoryPages::body(bad, &f) == json::object());
+  }
+  // A folded run: its card spans its talks; only the newest kStepTalks transcripts are asked and shown.
+  std::vector<std::uint64_t> times;
+  for (std::uint64_t i = 1; i <= kStepTalks + 2; ++i) times.push_back(i * 60000);
+  MemoryFacts run = moments_at(times, "Oswin the Lamplighter", MomentFacts::Kind::Talk);
+  for (MomentFacts& m : run.journeys[0].moments) m.conv = 100 + m.id;
+  const json folded = MemoryPages::body("journey.step/1.e.1", &run);
+  CHECK(folded["card"]["items"][1] == json{{"label", "When"}, {"value", "From 0:01 to 0:12 of play"}});
+  CHECK(folded["talks"]["rows"].size() == kStepTalks + 2);
+  CHECK(MemoryPages::body("journey.step/1.e.2", &run) == json::object());  // folded into the first
+  MemoryPages more;
+  more.want({"journey.step/1.e.1"}, &run);
+  const std::vector<MemoryRequest> asked = more.take_requests();
+  REQUIRE(asked.size() == kStepTalks);
+  CHECK(asked.front().conv == 103);  // the two oldest left out
+  CHECK(asked.back().conv == 100 + kStepTalks + 2);
 }
 
 TEST_CASE("memory pages: watching a journey's graph asks the DLL for its moments, once while the file is open") {
@@ -372,4 +704,43 @@ TEST_CASE("memory pages: watching a journey's graph asks the DLL for its moments
   pages.want({}, nullptr);  // the file closed
   pages.want({"journey.graph/1"}, world());
   CHECK(pages.take_requests().size() == 1);
+}
+
+TEST_CASE("memory pages: a quest step is a step of its own in its person's chain, its line on a click") {
+  MemoryFacts f = moments_at({});
+  f.journeys[0].moments = stage_moments();
+  add_quest_steps(f.journeys[0].moments, invented_lines);
+  const json g = MemoryPages::body("journey.graph/1", &f);
+  // The base stage's line is no step (WHY§1123); the door's step ends the run of talks, and the door's talks start
+  // their own.
+  REQUIRE(ids_of(g) == std::vector<std::string>{"p/lantern_keeper", "e/2", "q/4", "e/4", "e/5", "e/6"});
+  CHECK(g["nodes"][2] == json{{"id", "q/4"}, {"t", 240}, {"chain", "c/lantern_keeper"}, {"detail", "1.q.4"},
+                              {"image", "j1.s4"}, {"kind", "quest"}, {"label", "The shut door"}});
+  CHECK_FALSE(g["nodes"][3].contains("image"));
+  CHECK(g["nodes"][1]["tip"] == "2 talks");  // talks 2 and 3, at the base stage and the door's first, unmet
+  CHECK(g["nodes"][5]["tip"] == "2 talks");  // talks 6 and 8: a stage with no title adds no step to end the run
+  // The base stage's line is the first meeting's, in the details of the chain's head.
+  const json head = MemoryPages::body("journey.step/1.p.lantern_keeper", &f);
+  CHECK(head["card"]["items"].back() == json{{"label", "First meeting"}, {"value", "They met by a lamp."}});
+  CHECK(MemoryPages::body("journey.step/1.q.1", &f) == json::object());
+  // Its details: its card with its line for the player.
+  CHECK(MemoryPages::body("journey.step/1.q.4", &f) ==
+        json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "The shut door"}},
+                                                  json{{"label", "When"}, {"value", "At 0:04 of play"}},
+                                                  json{{"label", "What happened"},
+                                                       {"value", "The lamplighter found it shut."}}})}}}});
+  // The talk at the same event is its own step, by its own key; a quest key of no quest step names nothing.
+  CHECK(MemoryPages::body("journey.step/1.e.4", &f).contains("talks"));
+  CHECK(MemoryPages::body("journey.step/1.q.2", &f) == json::object());
+  CHECK(MemoryPages::body("journey.step/1.q.", &f) == json::object());
+  // Never met at the base stage: no first meeting's line.
+  MemoryFacts later = moments_at({});
+  later.journeys[0].moments = {moment(K::Talk, 4, "lantern_keeper", "door", true)};
+  add_quest_steps(later.journeys[0].moments, invented_lines);
+  const json late = MemoryPages::body("journey.step/1.p.lantern_keeper", &later);
+  CHECK(late.dump().find("First meeting") == std::string::npos);
+  // A native talk added by hand, never through add_quest_steps, is never drawn.
+  MemoryFacts raw = moments_at({});
+  raw.journeys[0].moments = {moment(K::Native, 1, "lantern_keeper", "base", true)};
+  CHECK(ids_of(MemoryPages::body("journey.graph/1", &raw)) == std::vector<std::string>{"p/lantern_keeper"});
 }

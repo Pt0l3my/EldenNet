@@ -101,3 +101,5 @@ road = "You sit at your anvil by the road to Caria Manor, smith to the royal hou
 where = "at the anvil by the road to Caria Manor"
 mood = "courteous"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The smith by the road"
+journey = "A troll smith worked by the road below the royal manor of the lake country, said he had once served its house, and warned the Tarnished off the manor."

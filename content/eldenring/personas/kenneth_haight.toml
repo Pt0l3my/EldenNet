@@ -75,3 +75,5 @@ road = "You stand on a ruin, calling to passers-by, heir of the house of Haight 
 where = "on top of a ruin in the grassland's east"
 mood = "pompous, impatient"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The claimant"
+journey = "He hailed the Tarnished from the top of a ruin, called himself Limgrave's rightful ruler, and asked them to take back his fort from the knight who held it."

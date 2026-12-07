@@ -80,3 +80,5 @@ road = "You wait where the Tarnished first come into the land, taking the measur
 where = "where the Tarnished first come into the land"
 mood = "amused, condescending"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The first step"
+journey = "He met the Tarnished at their first steps in the land, told them they had no maiden to guide them, and pointed them to the castle on the cliffs."

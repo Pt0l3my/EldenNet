@@ -9,7 +9,9 @@
 //   graceui::imgui::DrawList list;  list.build(*ImGui::GetDrawData(), width, height);  api.submit(me, panel, list.view())
 //                                                 every frame of the mod's own, on its own thread
 //   graceui::imgui::feed(io, event)               from GraceUI 0.2.1 (ABI 1.1, D176): each holder event the mod polled,
-//                                                 before its ImGui::NewFrame(), so InputText works in its panel
+//                                                 before its ImGui::NewFrame(), so InputText works in its panel; from
+//                                                 0.2.129 (ABI 1.16, G46) a window's too, to the context of the window
+//                                                 its panel_id names
 //
 // A frame is built in the panel's own pixels: io.DisplaySize is the panel's width and height, and GraceUI puts the panel
 // where its anchor says. Every ImDrawList of the frame is appended into one GraceUI list, each command keeping its vertex
@@ -161,10 +163,14 @@ inline ImGuiKey pad_key_of(std::uint32_t button) noexcept {
 // One holder event (GRACEUI_EVENT_KEY to GRACEUI_EVENT_PAD, polled with an event of ABI 1.1's size) as the mod's own
 // context's input: true if it was one of those kinds. Call it for each event before ImGui::NewFrame(), on the thread
 // that owns the context. Keys come with their modifiers; characters as typed (InputText takes them); the pointer in the
-// panel's pixels, as the panel's frame is built (a pointer outside the panel is outside every window); wheel notches;
+// panel's pixels, divided by io.DisplayFramebufferScale into the layout's units, as the panel's frame is built (a
+// pointer outside the panel is outside every window); wheel notches;
 // a pad's buttons as Dear ImGui's gamepad keys (a mod that wants pad navigation sets ImGuiConfigFlags_NavEnableGamepad).
 // The end of the holder clears every key and button held and moves the pointer off the panel, so nothing stays held or
 // hovered while the mod does not hold input; the mod asks again before it takes the player's input again.
+// A window's events (ABI 1.16, G46) carry its panel_id: the mod feeds each to its window's own context. Its pointer is
+// in its content's pixels; losing the focus or closing clears what was held, as a holder's end does, and closing moves
+// the pointer off it too; resized is the mod's to follow (io.DisplaySize), and answers false here.
 inline bool feed(ImGuiIO& io, const GraceUiEvent& event) noexcept {
   if (event.size < sizeof(GraceUiEvent)) {
     return false;
@@ -186,7 +192,9 @@ inline bool feed(ImGuiIO& io, const GraceUiEvent& event) noexcept {
       return true;
     case GRACEUI_EVENT_POINTER:
       io.AddMouseSourceEvent(ImGuiMouseSource_Mouse);
-      io.AddMousePosEvent(event.x, event.y);
+      // The panel's pixels back to the layout's units, as build() scales them (D351).
+      io.AddMousePosEvent(io.DisplayFramebufferScale.x > 0.0f ? event.x / io.DisplayFramebufferScale.x : event.x,
+                          io.DisplayFramebufferScale.y > 0.0f ? event.y / io.DisplayFramebufferScale.y : event.y);
       if (event.button_event != 0 && event.button <= GRACEUI_BUTTON_X2) {
         io.AddMouseButtonEvent(static_cast<int>(event.button), event.pressed != 0);
       }
@@ -206,6 +214,16 @@ inline bool feed(ImGuiIO& io, const GraceUiEvent& event) noexcept {
       io.AddFocusEvent(false);  // Dear ImGui clears every key and button held at its next frame
       io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
       return true;
+    case GRACEUI_EVENT_WINDOW:
+      switch (event.window_event) {
+        case GRACEUI_WINDOW_FOCUSED: io.AddFocusEvent(true); return true;
+        case GRACEUI_WINDOW_UNFOCUSED: io.AddFocusEvent(false); return true;
+        case GRACEUI_WINDOW_CLOSED:
+          io.AddFocusEvent(false);
+          io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+          return true;
+        default: return false;  // opened and resized: the mod's own to follow
+      }
     default:
       return false;
   }
@@ -216,7 +234,9 @@ class DrawList {
  public:
   // From `data` (ImGui::GetDrawData() after ImGui::Render()) for a panel of `width` x `height` pixels; false, with the
   // list emptied, if the frame does not fit ABI 1's bounds. `atlas_generation` is the shared atlas's generation, for a
-  // frame that draws glyphs of GraceUI's shared atlas (glyph_table); 0 otherwise.
+  // frame that draws glyphs of GraceUI's shared atlas (glyph_table); 0 otherwise. Positions and clips are put in the
+  // panel's pixels as Dear ImGui's own renderers put them in a window's, (p - DisplayPos) x FramebufferScale: a mod
+  // laid out at its design size, with io.DisplayFramebufferScale at its content scale, is drawn at that scale (D351).
   bool build(const ImDrawData& data, float width, float height, std::uint32_t atlas_generation = 0) {
     clear();
     std::size_t vertices = 0;
@@ -236,13 +256,22 @@ class DrawList {
     vertices_.reserve(vertices);
     indices_.reserve(indices);
     commands_.reserve(commands);
+    const ImVec2 origin = data.DisplayPos;
+    const ImVec2 scale(data.FramebufferScale.x > 0.0f ? data.FramebufferScale.x : 1.0f,
+                       data.FramebufferScale.y > 0.0f ? data.FramebufferScale.y : 1.0f);
+    const bool as_laid_out = origin.x == 0.0f && origin.y == 0.0f && scale.x == 1.0f && scale.y == 1.0f;
     for (const ImDrawList* list : data.CmdLists) {
       const auto vertex_base = static_cast<std::uint32_t>(vertices_.size());
       const auto index_base = static_cast<std::uint32_t>(indices_.size());
       const auto list_vertices = static_cast<std::uint32_t>(list->VtxBuffer.Size);
       vertices_.resize(vertex_base + list_vertices);
       if (list_vertices != 0) {
-        std::memcpy(vertices_.data() + vertex_base, list->VtxBuffer.Data, list_vertices * sizeof(ImDrawVert));
+        GraceUiDrawVert* out = vertices_.data() + vertex_base;
+        std::memcpy(out, list->VtxBuffer.Data, list_vertices * sizeof(ImDrawVert));
+        for (std::uint32_t i = 0; !as_laid_out && i < list_vertices; ++i) {
+          out[i].x = (out[i].x - origin.x) * scale.x;
+          out[i].y = (out[i].y - origin.y) * scale.y;
+        }
       }
       indices_.insert(indices_.end(), list->IdxBuffer.Data, list->IdxBuffer.Data + list->IdxBuffer.Size);
       for (const ImDrawCmd& cmd : list->CmdBuffer) {
@@ -250,10 +279,10 @@ class DrawList {
           continue;  // a callback is the mod's own business: GraceUI draws vertices only
         }
         GraceUiDrawCommand command{};
-        command.clip_x0 = std::clamp(cmd.ClipRect.x - data.DisplayPos.x, 0.0f, width);
-        command.clip_y0 = std::clamp(cmd.ClipRect.y - data.DisplayPos.y, 0.0f, height);
-        command.clip_x1 = std::clamp(cmd.ClipRect.z - data.DisplayPos.x, command.clip_x0, width);
-        command.clip_y1 = std::clamp(cmd.ClipRect.w - data.DisplayPos.y, command.clip_y0, height);
+        command.clip_x0 = std::clamp((cmd.ClipRect.x - origin.x) * scale.x, 0.0f, width);
+        command.clip_y0 = std::clamp((cmd.ClipRect.y - origin.y) * scale.y, 0.0f, height);
+        command.clip_x1 = std::clamp((cmd.ClipRect.z - origin.x) * scale.x, command.clip_x0, width);
+        command.clip_y1 = std::clamp((cmd.ClipRect.w - origin.y) * scale.y, command.clip_y0, height);
         command.texture = static_cast<std::uint64_t>(cmd.GetTexID());
         command.vertex_offset = vertex_base + cmd.VtxOffset;
         command.vertex_count = std::min<std::uint32_t>(list_vertices - cmd.VtxOffset, 65536u);

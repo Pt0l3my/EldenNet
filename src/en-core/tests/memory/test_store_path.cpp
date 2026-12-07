@@ -618,6 +618,59 @@ TEST_CASE("store path: StageChanged carries the stages' ids; JourneyChanged star
   CHECK(p.facts().empty());
 }
 
+TEST_CASE("store path: a death, a sighting and a native talk of a persona record its stage then (S14.3.d; K72)") {
+  TempDir dir;
+  StorePath p;
+  p.attach(kAccount);
+  p.open(the_key(), 600000, 1, 0);
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  REQUIRE(out.size() == 1);
+  db::Opened opened;
+  opened.next_event_id = 41;
+  (void)p.on_result(proto::DbResult{out[0].seq, opened});
+  out.clear();
+  p.pump(1, out);
+  REQUIRE(out.size() == 1);
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{1, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  auto pack = load_content(content_with_overrides());
+  REQUIRE(pack.has_value());
+  Predicates predicates;
+  const Directory cast = Directory::build(std::move(*pack), Realm::Eval, predicates);
+  const auto keeper = cast.find("lantern_keeper");  // the built-in pack's personas have one stage each
+  REQUIRE(keeper.has_value());
+  const auto k = static_cast<std::uint32_t>(*keeper);
+  const std::vector<PersonaStage>& stages = cast.persona(*keeper).stages;
+  REQUIRE_FALSE(stages.empty());
+  KnowledgeView known;
+  known.personas.resize(cast.size());
+  known.personas[*keeper].stage = stages.size() - 1;  // its current stage, as the knowledge view gives it
+  const auto of = [&](augur::EventKind kind, std::int64_t t) {
+    augur::Event ev;
+    ev.kind = std::move(kind);
+    ev.event_class = augur::Class::P;
+    ev.t_play_ms = t;
+    ev.subject = augur::ActorRef{augur::ActorRef::Kind::Persona, {}, k, 0};
+    return ev;
+  };
+  augur::NativeTalkEnded talk;
+  talk.persona = augur::PersonaId{k};
+  p.write({of(augur::PersonaDied{augur::PersonaId{k}, true}, 700000), of(augur::PersonaSeen{augur::PersonaId{k}}, 700001),
+           of(talk, 700002)},
+          cast, &known, 1);
+  out.clear();
+  p.pump(300, out);
+  REQUIRE(out.size() == 3);
+  for (const proto::DbRequest& r : out) {
+    const auto& e = std::get<db::Append>(r.op).event;
+    CAPTURE(e.kind);
+    const nlohmann::json j = nlohmann::json::parse(e.payload);
+    CHECK(j["stage"] == stages.back().id);
+  }
+  CHECK(nlohmann::json::parse(std::get<db::Append>(out[0].op).event.payload)["by_player"] == true);
+}
+
 TEST_CASE("store path (P1): the first frame noted before the open goes out once open; the file's own stands") {
   // Opens the file on journey 1 with `opened`, then answers the refold: the path is open. `before` runs between the
   // open and its answer, as the core's first flag frame does: an open (the core's start of a playthrough) forgets a
@@ -900,4 +953,44 @@ TEST_CASE("store path: Forget through the core: refused while a conversation is 
   REQUIRE(d.has_value());
   CHECK(one(*d, "SELECT count(*) FROM conversations") == "0");
   CHECK(one(*d, "SELECT count(*) FROM forgotten") == "1");
+}
+
+TEST_CASE("store path: a picture GraceUI took for a moment is recorded with it; none for another journey") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));  // travel ends the talk: its ConversationEnded is written
+  s.world(4);
+  proto::EventId ended = 0;
+  for (const proto::DbRequest& r : s.sent) {
+    if (const auto* a = std::get_if<db::Append>(&r.op); a != nullptr && a->event.kind == "ConversationEnded") {
+      ended = a->event.id;
+    }
+  }
+  REQUIRE(ended > 0);
+  const auto pictures = [&] {
+    return std::count_if(s.sent.begin(), s.sent.end(),
+                         [](const proto::DbRequest& r) { return std::holds_alternative<db::PutPicture>(r.op); });
+  };
+  (void)s.feed(CoreInput{CoreInput::Picture{2, ended, 512, 288}});  // never another journey than the open one
+  CHECK(pictures() == 0);
+  (void)s.feed(CoreInput{CoreInput::Picture{1, ended, 512, 288}});
+  REQUIRE(pictures() == 1);
+  for (const proto::DbRequest& r : s.sent) {
+    if (const auto* p = std::get_if<db::PutPicture>(&r.op)) {
+      CHECK(p->journey == 1);
+      CHECK(p->event == ended);
+      CHECK(p->width == 512);
+      CHECK(p->height == 288);
+    }
+  }
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT count(*) FROM pictures") == "1");
+  CHECK(one(*d, "SELECT event_id FROM pictures") == std::to_string(ended));
 }

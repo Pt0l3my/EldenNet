@@ -75,9 +75,16 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(editor["editor"]["notes_max"] == 400);
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
-  // named and profiles; Docs' documents (docs.hpp); the memory pages' six and the journey graph's two (memory.hpp);
-  // and AI › Payloads' payload
-  CHECK(families == 12);
+  // named and profiles; Docs' documents (docs.hpp); the memory pages' six, the journey graph's two and its step family
+  // (memory.hpp); and AI › Payloads' payload
+  CHECK(families == 13);
+  // The Journey's step details hold the player's and the NPCs' words and the memory job's (WHY§1126, GraceUI D368):
+  // private, so they are drawn only in their own blocks (D274).
+  bool step_private = false;
+  for (const json& t : pages["topics"]) {
+    if (t.value("id", "") == "journey.step") step_private = t.value("family", false) && t.value("private", false);
+  }
+  CHECK(step_private);
   CHECK(pages["slow_commands"] == json{"profile.draft"});
   // The player's notes are saved, reset and restored on this PC alone (the owner's O112 (b)); a check and a draft write
   // nothing and stay open to a paired device, as Pause AI does (ai.pause). Workshop's recording.set writes to this PC's
@@ -85,17 +92,18 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
                                             "memory.forget_journey"});
-  CHECK(pages["minor"] == 29);  // the floor's (GraceUI 0.2.133, D365), on 1.29's to 1.8's marks
+  CHECK(pages["minor"] == 31);  // the floor's (GraceUI 0.2.137, D370), on 1.31's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
-  // Sensitive settings: the developer view and the recordings, and nothing else (S11.4.e).
+  // Sensitive settings: the developer view, the recordings and the journey's pictures (what is written to this PC's
+  // disk, WHY§1130), and nothing else (S11.4.e).
   std::vector<std::string> sensitive;
   const json description = json::parse(settings_description());
   for (const json& s : description["settings"]) {
     if (s.value("sensitive", false)) sensitive.push_back(s["key"]);
   }
-  CHECK(sensitive == std::vector<std::string>{"debug.panel", "debug.record_sessions"});
+  CHECK(sensitive == std::vector<std::string>{"debug.panel", "debug.record_sessions", "journey.pictures"});
 }
 
 TEST_CASE("characters: the list and a general profile hold what a first meeting shows, in our labels") {

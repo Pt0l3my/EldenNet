@@ -78,3 +78,5 @@ road = "You keep to a cave by a river on the grassland, taking what you can from
 where = "in a cave by a river on the grassland"
 mood = "sly, watching for an easy mark"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The cave's master"
+journey = "He came at the Tarnished as the master of a thieves' cave, and begged off when the fight went against him."

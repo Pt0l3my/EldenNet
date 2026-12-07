@@ -83,3 +83,5 @@ road = "You wait by the cliffs above the lake, blind, asking travellers for a ce
 where = "by the cliffs above the lake"
 mood = "soft, pleading"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "The blind traveller"
+journey = "She stood by a ruin on the lake's cliffs, blind, and asked the Tarnished for a certain fruit."

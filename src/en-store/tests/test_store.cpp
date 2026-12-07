@@ -730,8 +730,8 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   Rig rig;
   rig.open_at(kHour);
   const proto::RowId c1 = rig.conversation("kale", kHour + kMin);
-  rig.line(c1, "PlayerSaid", kHour + kMin + 1000, "Evening.", "kale");
-  rig.line(c1, "NpcSaid", kHour + kMin + 3000, "Evening yourself.", "kale");
+  const proto::EventId said = rig.line(c1, "PlayerSaid", kHour + kMin + 1000, "Evening.", "kale");
+  const proto::EventId reply = rig.line(c1, "NpcSaid", kHour + kMin + 3000, "Evening yourself.", "kale");
   db::Append fact;
   fact.event = event(rig.next++, "PersonaSeen", kHour + 2 * kMin, {{"lantern_keeper", How::Direct}});
   fact.event.subject = "persona:lantern_keeper";
@@ -769,6 +769,27 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   CHECK_FALSE(cards.cards[0].journal.has_value());
   CHECK(cards.cards[0].queued == 0);
   CHECK(page(db::PageQuery{db::PageQuery::What::Memories, 2}).cards.empty());  // another journey's: none
+  // A journal's keepsakes cite talk lines: each cited line's conversation comes with the card, once, by event id; a
+  // ref that names no event, another kind of ref and a ref of another kind of value are left out.
+  db::CommitJournal j;
+  j.version.persona = "kale";
+  j.version.version = 1;
+  j.version.as_of_pt = kHour + 5 * kMin;
+  j.version.upto_event_id = rig.next - 1;
+  j.version.keepsakes = "[{\"id\":\"k1\",\"refs\":[\"e:" + std::to_string(reply) + "\",\"e:" + std::to_string(said) +
+                        "\"]},{\"id\":\"k2\",\"refs\":[\"e:" + std::to_string(reply) +
+                        "\",\"e:999999\",\"u:lamp\",\"c:" + std::to_string(c1) + "\",7]},{\"id\":\"k3\"}]";
+  j.version.model_fp = j.version.prompt_hash = j.version.persona_hash = "x";
+  rig.ok(rig.send(j));
+  const db::PageRows cited = page(db::PageQuery{db::PageQuery::What::Memories, 1});
+  for (const db::MemoryCard& c : cited.cards) {
+    if (c.persona != "kale") {
+      CHECK(c.cites.empty());
+      continue;
+    }
+    REQUIRE(c.journal.has_value());
+    CHECK(c.cites == std::vector<std::pair<proto::EventId, proto::RowId>>{{said, c1}, {reply, c1}});
+  }
   // The backups: the start backup of the second open, by count and time alone.
   rig.ok(rig.send(db::Close{}));
   rig.open_at(kHour + 10 * kMin);
@@ -798,13 +819,25 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   const proto::EventId ended =
       put("ConversationEnded", kHour + 5 * kMin, "persona:kale", R"({"reason":"walked_away","committed":4})", false,
           "An invented text, never read by the graph.");
+  // A native talk with a persona: a meeting, for the quest steps (S14.3.d).
+  const proto::EventId native =
+      put("NativeTalkEnded", kHour + 5 * kMin + 500, "persona:kale", R"({"held_ms":900,"stage":"base"})", false);
   const proto::EventId fell = put("PersonaDied", kHour + 6 * kMin, "persona:boc", R"({"by_player":false})", true);
   const proto::EventId beside = put("FoughtBeside", kHour + 7 * kMin, "persona:kale", R"({"boss":123})", false);
   const proto::EventId won = put("BossFightEnded", kHour + 8 * kMin, "", R"({"bars":[123],"outcome":"Victory"})", true);
   put("BossFightEnded", kHour + 9 * kMin, "", R"({"bars":[456],"outcome":"Death"})", true);        // lost
   put("BossFightEnded", kHour + 9 * kMin + 1, "", R"({"bars":[789],"outcome":"Victory"})", false);  // not perceived
   put("PersonaDied", kHour + 10 * kMin, "persona:edgar", R"({"by_player":false})", false);         // not perceived
-  put("PersonaSeen", kHour + 11 * kMin, "persona:kale", "{}", false);                              // not drawn
+  put("PersonaSeen", kHour + 11 * kMin, "persona:kale", "{}", false);                     // no stage recorded
+  put("NativeTalkEnded", kHour + 11 * kMin + 1, "npc:4711", R"({"held_ms":900})", false);  // no persona
+  // For the quest steps (K72): each persona's first sighting at each stage, and every stage change of a persona.
+  const proto::EventId sighted = put("PersonaSeen", kHour + 11 * kMin + 2, "persona:kale", R"({"stage":"mad"})", true);
+  put("PersonaSeen", kHour + 11 * kMin + 3, "persona:kale", R"({"stage":"mad"})", true);  // not the first
+  const proto::EventId other =
+      put("PersonaSeen", kHour + 11 * kMin + 4, "persona:boc", R"({"stage":"mad"})", true);  // another persona's
+  const proto::EventId later = put("PersonaSeen", kHour + 11 * kMin + 5, "persona:kale", R"({"stage":"cured"})", true);
+  const proto::EventId moved =
+      put("StageChanged", kHour + 11 * kMin + 6, "persona:kale", R"({"from":"mad","to":"cured"})", false);
   const proto::RowId c = rig.conversation("kale", kHour + 12 * kMin);
   rig.line(c, "NpcSaid", kHour + 12 * kMin + 1000, "An invented line.", "kale");                      // not drawn
   const auto moments = [&](std::uint16_t journey) {
@@ -816,10 +849,12 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   const std::vector<proto::StoredEvent> m = moments(1);
   std::vector<proto::EventId> ids;
   for (const proto::StoredEvent& e : m) ids.push_back(e.id);
-  CHECK(ids == std::vector<proto::EventId>{ended, fell, beside, won});  // oldest first
-  REQUIRE(m.size() == 4);
+  // Oldest first.
+  CHECK(ids == std::vector<proto::EventId>{ended, native, fell, beside, won, sighted, other, later, moved});
+  REQUIRE(m.size() == 9);
   CHECK(m[0].payload == R"({"reason":"walked_away","committed":4})");
-  CHECK(m[1].subject == "persona:boc");
+  CHECK(m[1].payload == R"({"held_ms":900,"stage":"base"})");
+  CHECK(m[2].subject == "persona:boc");
   for (const proto::StoredEvent& e : m) {
     CHECK_FALSE(e.text.has_value());  // no chat or model text (PV4)
     CHECK(e.audience.empty());
@@ -829,8 +864,56 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   const auto newest = events::moments_of(rig.store.playthrough()->db, 1, 2);
   REQUIRE(newest.has_value());
   REQUIRE(newest->size() == 2);
-  CHECK((*newest)[0].id == beside);
-  CHECK((*newest)[1].id == won);
+  CHECK((*newest)[0].id == later);
+  CHECK((*newest)[1].id == moved);
+}
+
+TEST_CASE("store: the journey's pictures: one a moment of the journey, counted, read with its moments, gone with it") {
+  // S14.3.e, WHY§1129: GraceUI keeps the files; the store keeps which moments have one, and their size.
+  Rig rig;
+  rig.open_at(kHour);
+  const auto put = [&](std::string kind, proto::Pt t, std::string subject, std::string payload) {
+    db::Append a;
+    a.event = event(rig.next, std::move(kind), t);
+    a.event.subject = std::move(subject);
+    a.event.payload = std::move(payload);
+    a.event.seen = true;
+    const proto::EventId id = rig.next++;
+    rig.ok(rig.send(a));
+    return id;
+  };
+  const proto::EventId beside = put("FoughtBeside", kHour + 7 * kMin, "persona:kale", R"({"boss":123})");
+  const proto::EventId won = put("BossFightEnded", kHour + 8 * kMin, "", R"({"bars":[123],"outcome":"Victory"})");
+  rig.ok(rig.send(db::PutPicture{1, beside, 512, 288}));
+  rig.ok(rig.send(db::PutPicture{1, won, 512, 320}));
+  rig.ok(rig.send(db::PutPicture{1, won, 512, 288}));            // taken again: its size replaced
+  rig.ok(rig.send(db::PutPicture{2, beside, 512, 288}));         // not that journey's event: never written
+  rig.ok(rig.send(db::PutPicture{1, won + 50, 512, 288}));       // no such event
+  rig.ok(rig.send(db::PutPicture{1, beside, 0, 288}));           // no size: never written (the first one stays)
+  rig.ok(rig.send(db::PutPicture{1, beside, 513, 288}));         // past GraceUI's 512
+  const auto page = [&](db::PageQuery q) {
+    const proto::DbResult r = rig.send(q);
+    const auto* rows = std::get_if<db::PageRows>(&r.result);
+    REQUIRE(rows != nullptr);
+    return *rows;
+  };
+  CHECK(page(db::PageQuery{db::PageQuery::What::Graph, 1}).pictured == std::vector<proto::EventId>{beside, won});
+  CHECK(page(db::PageQuery{db::PageQuery::What::Graph, 2}).pictured.empty());
+  const db::PageRows journeys = page(db::PageQuery{db::PageQuery::What::Journeys});
+  REQUIRE(journeys.journeys.size() == 1);
+  CHECK(journeys.journeys[0].pictures == 2);
+  {  // the statement finished before the forget's backup and write
+    auto size = Stmt::prepare(rig.store.playthrough()->db, "SELECT width, height FROM pictures WHERE event_id = ?1");
+    REQUIRE(size.has_value());
+    size->bind(1, won);
+    REQUIRE(size->step().value_or(false));
+    CHECK(size->i64(0) == 512);
+    CHECK(size->i64(1) == 288);
+  }
+  // The journey forgotten: its events go, and their pictures with them.
+  rig.ok(rig.send(db::Forget{1, "", kHour + 20 * kMin}));
+  CHECK(page(db::PageQuery{db::PageQuery::What::Journeys}).journeys[0].pictures == 0);
+  CHECK(page(db::PageQuery{db::PageQuery::What::Graph, 1}).pictured.empty());
 }
 
 // MEM §9.6's oracle, at the store: a file trimmed at a cut holds exactly what a replay of the same requests up to the

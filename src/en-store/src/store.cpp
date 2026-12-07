@@ -549,6 +549,7 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         [&](const db::PutFacts& f) { return write([&] { return put_facts(*pt_, f); }); },
                         [&](const db::PutFirstFrame& f) { return write([&] { return put_first_frame(*pt_, f); }); },
                         [&](const db::PutReached& r) { return write([&] { return put_reached(*pt_, r); }); },
+                        [&](const db::PutPicture& p) { return write([&] { return put_picture(*pt_, p); }); },
                         [&](const db::Forget& f) -> proto::DbResult {
                           if (!pt_ || choice_) return failed(seq, Fault::NotOpen);
                           pt_->wall = wall();

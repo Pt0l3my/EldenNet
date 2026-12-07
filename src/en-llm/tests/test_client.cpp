@@ -625,6 +625,18 @@ TEST_CASE("unknown slots fall through to dialogue, and a request never exceeds i
 
   request.messages.clear();
   CHECK_THROWS_AS(rig.client->chat(request), std::invalid_argument);
+
+  // A picture off the vision slot is refused before anything is sent (proposal 0011 §1); on it, it goes out.
+  const std::string jpeg = std::string("\xFF\xD8\xFF\xE0", 4) + "invented picture bytes";
+  request.messages = {Message::user_with_picture("Describe it.", jpeg)};
+  request.slot = "dialogue";
+  CHECK_THROWS_AS(rig.client->chat(request), std::invalid_argument);
+  CHECK(rig.server->requests().size() == 2);
+  request.slot = "vision";
+  rig.server->script("*", sse_reply({"Invented ground."}));
+  CHECK(rig.client->chat(request).ok());
+  REQUIRE(rig.server->requests().size() == 3);
+  CHECK(rig.server->requests()[2].body["messages"][0]["content"][1]["type"] == "image_url");
 }
 
 TEST_CASE("a server that ignores stream: true, and reasoning that never counts as the first token") {

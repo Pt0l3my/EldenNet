@@ -318,3 +318,28 @@ TEST_CASE("settings: the pages' edits, written over an accepted file and never o
         "result_refused");
   CHECK(en::shell::edit_settings("", {SettingsEdit{"schema", false, true, {}}}, false).why == "unknown_key");
 }
+
+TEST_CASE("settings: journey.pictures, a whole number from 10 to 2000, written back as one (S14.3.e)") {
+  CHECK(parse_settings("", false).settings.journey_pictures == 300);
+  LoadedSettings s = parse_settings("journey = { pictures = 120 }\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.journey_pictures == 120);
+  for (const char* text : {"journey = { pictures = 9 }\n", "journey = { pictures = 2001 }\n",
+                           "journey = { pictures = 120.0 }\n", "journey = { pictures = \"120\" }\n",
+                           "journey = { limit = 120 }\n"}) {
+    CAPTURE(text);
+    CHECK(parse_settings(text, false).refused);
+  }
+  // The pages' edit, a number, goes to the file as a whole number, which reads back; a range's too.
+  const auto written = edit_settings("schema = 2\n", {SettingsEdit{"journey.pictures", false, false, {}, true, 500.0},
+                                                       SettingsEdit{"range.talk_m", false, false, {}, true, 12.0}},
+                                     false);
+  REQUIRE(written.ok);
+  CHECK(written.text.find("pictures = 500\n") != std::string::npos);
+  const LoadedSettings back = parse_settings(written.text, false);
+  CHECK_FALSE(back.refused);
+  CHECK(back.settings.journey_pictures == 500);
+  CHECK(back.settings.behaviour.range.talk_m == 12.0f);
+  CHECK(edit_settings("schema = 2\n", {SettingsEdit{"journey.pictures", false, false, {}, true, 500.5}}, false).why ==
+        "result_refused");
+}

@@ -48,6 +48,8 @@ struct Playthrough {
 // when the journey has none, or over it with `replace` (a JourneyChanged's frame).
 [[nodiscard]] Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f);
 [[nodiscard]] Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r);
+// A picture taken for a moment (S14.3.e): written only for an event of that journey and a size within 1 to 512.
+[[nodiscard]] Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p);
 
 // ---- Queries ----
 
@@ -127,7 +129,9 @@ namespace events {
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> lines_of(const Db& db, proto::RowId conv);
 // The journey graph's moments (S14.3.b; PAGES §4.6.4), the newest `n`, oldest first, without their text or audiences:
 // every ConversationEnded and FoughtBeside, a BossFightEnded the Tarnished won and perceived, and a PersonaDied they
-// perceived (`seen`, SP7). What each draws is en-overlay's (memory.hpp's moment_of).
+// perceived (`seen`, SP7); and, for the quest steps alone (S14.3.d), a persona's every NativeTalkEnded and
+// StageChanged, and its first PersonaSeen at each stage its payload records. What each draws is en-overlay's
+// (memory.hpp's moment_of and add_quest_steps).
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> moments_of(const Db& db, std::uint16_t journey, std::size_t n);
 // The events a cut removes, summarised (O144): turns, lines addressed to the Tarnished, witnessed events, stage
 // changes, with their newest items.

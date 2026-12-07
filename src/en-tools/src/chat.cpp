@@ -47,7 +47,8 @@ void chat_usage() {
       "                            [--models <models.toml>] [--purpose reply|own|decision|background]\n"
       "                            [--max-tokens N] [--verbose]\n"
       "  <dir> holds providers.toml, and settings.toml, secrets.toml and models.toml where used.\n"
-      "  <file.json> is an array of {\"role\", \"content\"} messages, or {\"messages\": [...]}, as render-prompt writes.\n",
+      "  <file.json> is an array of {\"role\", \"content\"} messages, or {\"messages\": [...]}, as render-prompt writes.\n"
+      "  With --slot vision, a user message may hold pictures as image parts, JPEG or PNG inline (data URLs).\n",
       stderr);
 }
 
@@ -184,6 +185,10 @@ int run_chat(int argc, char** argv) {
     request.messages = en::llm::parse_messages(nlohmann::json::parse(*text));
   } catch (const std::exception& e) {
     std::fprintf(stderr, "chat: the messages file: %s\n", e.what());
+    return 2;
+  }
+  if (const std::string problem = en::llm::picture_problem(request); !problem.empty()) {
+    std::fprintf(stderr, "chat: the messages file: %s\n", problem.c_str());
     return 2;
   }
 

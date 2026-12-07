@@ -1,6 +1,6 @@
 #pragma once
-// A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.15's table, as graceui.h declares it at
-// GraceUI 31c74ab, with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
+// A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.17's table, as graceui.h declares it at
+// GraceUI 36d9117 (0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
 // space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
 // and refused; 1.10's pad_keyboard, D276, 1.11's set_hotkey_enabled, D280, and 0.2.83's 1.12, a map's tiles, D298,
@@ -155,6 +155,14 @@ struct Grace {
   bool render_dead = false;                          // the overlay turned itself off mid-session (go_inactive)
   std::deque<std::string> frames;  // the protocol events' frames, in the order of their events
   std::uint64_t next_reply = 100;
+  // The pictures (ABI 1.17, D369; with the "pictures" cap, which it does not grant by default): each capture taken
+  // (its key and ticket, a crop refused), each forget's prefix, and capture's answer when not ok. Three of the mod's
+  // captures wait at most, until their end is polled: busy past them.
+  std::vector<std::pair<std::string, std::uint64_t>> captures;
+  std::vector<std::string> forgotten;
+  GraceUiStatus capture_answer = GRACEUI_OK;
+  std::uint32_t captures_waiting = 0;
+  std::uint64_t next_ticket = 1;
 
   GraceUiApi1 table{};
 
@@ -189,6 +197,8 @@ struct Grace {
   void go_inactive();
   // The player turns Plain text on or off in the session (GraceUI › Menu): the display's event follows (D268).
   void set_plain_text(bool on);
+  // A capture's end, as poll gives it (GRACEUI_EVENT_CAPTURED): its ticket, how it went and, taken, its size.
+  void captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t width = 512, std::uint32_t height = 288);
   // A view's sub, unsub and cmd, as poll gives them to the space; command answers the reply handle it gave.
   void watch(const std::string& topic);
   void unwatch(const std::string& topic);

@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "en/llm/service.hpp"
+#include "en/proto/base64.hpp"
 #include "fake_transport.hpp"
 #include "local_server.hpp"
 #include "rig.hpp"
@@ -123,6 +124,45 @@ TEST_CASE("service over a real transport: a dialogue request's stop sequences re
     const json body = json::parse(seen[0].body);
     CHECK(body["stop"] == json({"\nThe Wanderer:", "\nWanderer:"}));
     CHECK(body["model"] == "local-talker");
+  }
+}
+
+TEST_CASE("service over a real transport: a vision request's picture reaches the server inline, byte for byte") {
+  // Proposal 0011 §4 item 5 (O214): the picture as OpenAI's image part with a data URL, of the size GraceUI's capture
+  // hands over (a few hundred kilobytes), through each real transport to a server on 127.0.0.1.
+  std::string jpeg = std::string("\xFF\xD8\xFF\xE0", 4);
+  for (std::size_t i = 0; jpeg.size() < 300'000; ++i) jpeg.push_back(static_cast<char>((i * 131 + 7) % 256));
+  jpeg += std::string("\xFF\xD9", 2);
+  for (const RealTransport& transport : real_transports()) {
+    INFO("transport: " << transport.name);
+    LocalServer server([](Connection& c, const SeenRequest&) {
+      c.send("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n");
+      c.send(sse_data(delta_chunk("Invented ground under a grey sky.")));
+      const json stop = {{"index", 0}, {"delta", json::object()}, {"finish_reason", "stop"}};
+      c.send(sse_data(json{{"choices", json::array({stop})}}) + "data: [DONE]\n\n");
+      return false;
+    });
+    Service service(make_config(ollama_providers(server.port())), transport.make());
+    ChatRequest request;
+    request.slot = std::string(kVision);
+    request.purpose = Purpose::Background;
+    request.messages = {Message::system("You describe what is in view, in invented test words.", true),
+                        Message::user_with_picture("What is in view?", jpeg)};
+    REQUIRE(service.submit(LlmRequest::chat(9, request)) == SubmitResult::Accepted);
+    const std::vector<LlmEvent> events = events_until_end(service, 9);
+    REQUIRE_FALSE(events.empty());
+    CHECK(events.back().kind == EventKind::Ended);
+
+    const std::vector<SeenRequest> seen = server.seen();
+    REQUIRE(seen.size() == 1);
+    const json body = json::parse(seen[0].body);
+    const json& content = body["messages"][1]["content"];
+    REQUIRE(content.size() == 2);
+    CHECK(content[0] == json{{"type", "text"}, {"text", "What is in view?"}});
+    CHECK(content[1]["type"] == "image_url");
+    const std::string url = content[1]["image_url"]["url"];
+    REQUIRE(url.starts_with("data:image/jpeg;base64,"));
+    CHECK(en::proto::base64_decode(url.substr(23)) == jpeg);
   }
 }
 

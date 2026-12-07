@@ -6207,7 +6207,8 @@ def check_read_menus(result):
     need("6100100" not in text and "6100200" not in text, "a place's id is written in the report", failures)
     # The reader through the layout. Two levels at once: one change of the level, and the focus's and the
     # stamina's most with it. The count of loading screens one more at each travel (the fake game's own loading
-    # counts a frame at a time, at the first load and after the death: other changes, in those spans alone); the
+    # counts a frame at a time, at the first load and after the death: other changes, in those spans alone, where a
+    # look between two of its frames may also see a rise of one, so neither span is held to the travels' count); the
     # ride state set in the mounted spans alone. The focus and the stamina below their most in the fight alone.
     spans = {k: world.get(k) or [0] * 16 for k in (
         "level_changes_by", "hp_most_changes_by", "fp_most_changes_by", "stamina_most_changes_by", "load_rose_by",
@@ -6220,7 +6221,7 @@ def check_read_menus(result):
          "the reader on the levels gained: %s" % {k: spans[k] for k in (
              "level_changes_by", "fp_most_changes_by", "stamina_most_changes_by", "hp_most_changes_by")}, failures)
     need(world.get("load_frames", 0) >= 200 and spans["load_rose_by"][11] == 1 and spans["load_rose_by"][12] == 1 and
-         sum(spans["load_rose_by"][:14]) == 2 and sum(spans["load_other_by"][1:14]) == 0,
+         sum(spans["load_rose_by"][1:14]) == 2 and sum(spans["load_other_by"][1:14]) == 0,
          "the reader on the count of loading screens: frames %s rose %s other %s" %
          (world.get("load_frames"), spans["load_rose_by"], spans["load_other_by"]), failures)
     need(world.get("ride_frames", 0) >= 200 and world.get("ride_values") == 2 and

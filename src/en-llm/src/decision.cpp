@@ -468,6 +468,10 @@ std::string hash_messages(const std::vector<Message>& messages) {
     for (const Part& p : m.parts) {
       mix(p.text);
       mix(p.cache_break ? std::string_view("\1", 1) : std::string_view("\2", 1));
+      if (p.is_picture()) {  // a picture changes the prompt as text does; a part without one hashes as before
+        mix(std::string_view("\3", 1));
+        mix(p.image);
+      }
     }
     mix(std::string_view("\0", 1));
   }

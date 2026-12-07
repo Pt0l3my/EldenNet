@@ -96,6 +96,10 @@ class StorePath {
   // `persona` is empty; the store takes a backup first. What the core holds of it goes with it (facts, bundles, open
   // jobs, news). False, and nothing sent, unless the file is open on that journey.
   bool forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt);
+  // A picture GraceUI took for one of the open journey's moments (S14.3.e; WHY§1129): its record (db::PutPicture),
+  // which the store keeps only for an event of that journey it holds. False, and nothing sent, unless the file is open
+  // on that journey.
+  bool picture(std::uint16_t journey, proto::EventId event, std::uint32_t width, std::uint32_t height);
   // Speaking up's two inputs the file keeps (MEM §12.14; WHY§847). The session's first flag frame of a journey, noted
   // whenever the core sees one: written when the file, open on that journey, has none (or over it with `replace`, a
   // JourneyChanged's); noted while the file is opening, it goes out once the open answers. An open forgets a frame

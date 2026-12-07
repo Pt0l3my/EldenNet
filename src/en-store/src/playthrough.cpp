@@ -454,6 +454,20 @@ Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r) {
   return meta_set(pt.db, key, number_text(r.pt));
 }
 
+// A picture GraceUI took (S14.3.e; WHY§1129): its event must be the journey's, its size 1 to 512 each way; the same event
+// again replaces the size. The row goes with its event (ON DELETE CASCADE).
+Result<void> put_picture(Playthrough& pt, const proto::db::PutPicture& p) {
+  if (p.width < 1 || p.width > 512 || p.height < 1 || p.height > 512 || p.event <= 0) return {};
+  auto s = Stmt::prepare(pt.db,
+                         "INSERT INTO pictures (event_id, journey, width, height) SELECT id, journey, ?3, ?4 FROM events "
+                         "WHERE id = ?1 AND journey = ?2 "
+                         "ON CONFLICT (event_id) DO UPDATE SET width = excluded.width, height = excluded.height");
+  if (!s) return Unexpected{s.error()};
+  s->bind(1, p.event).bind(2, std::int64_t{p.journey});
+  s->bind(3, std::int64_t{p.width}).bind(4, std::int64_t{p.height});
+  return s->run();
+}
+
 Result<void> put_facts(Playthrough& pt, const proto::db::PutFacts& f) {
   // The journey's fold replaces the facts the events give; a fact no event gives (a claim's proof, `verified:*`, MEM
   // §3.6 step 7) is not in the fold and stays, as the trim left it.
@@ -575,7 +589,8 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
       auto s = Stmt::prepare(pt.db,
                              "SELECT j.journey, (SELECT min(start_pt) FROM epochs WHERE journey = j.journey), "
                              "(SELECT max(t_play_ms) FROM events WHERE journey = j.journey), "
-                             "(SELECT count(*) FROM conversations WHERE journey = j.journey) "
+                             "(SELECT count(*) FROM conversations WHERE journey = j.journey), "
+                             "(SELECT count(*) FROM pictures WHERE journey = j.journey) "
                              "FROM (SELECT DISTINCT journey FROM epochs) j ORDER BY j.journey");
       if (!s) return Unexpected{s.error()};
       if (auto r = rows(*s, [&](const Stmt& st) {
@@ -584,6 +599,7 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
             j.first_pt = st.opt_i64(1).value_or(0);
             j.last_pt = std::max<proto::Pt>(j.first_pt, st.opt_i64(2).value_or(0));
             j.conversations = static_cast<std::uint32_t>(st.i64(3));
+            j.pictures = static_cast<std::uint32_t>(st.i64(4));
             j.current = j.journey == pt.journey;
             out.journeys.push_back(j);
           });
@@ -640,6 +656,14 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
                                 "SELECT 1 FROM events WHERE journey = ?1 AND kind = 'PersonaDied' AND seen = 1 "
                                 "AND subject = ?2 LIMIT 1");
       if (!fell) return Unexpected{fell.error()};
+      // The cited talk lines' conversations: each keepsake's "e:<id>" refs that name an event of this journey with a
+      // conversation, read from the journal's own JSON (valid by the table's CHECK).
+      auto cites = Stmt::prepare(pt.db,
+                                 "SELECT DISTINCT e.id, e.conv_id FROM json_each(?1) k, json_each(k.value, '$.refs') r "
+                                 "JOIN events e ON e.id = CAST(substr(r.value, 3) AS INTEGER) "
+                                 "WHERE r.type = 'text' AND r.value GLOB 'e:[0-9]*' "
+                                 "AND e.journey = ?2 AND e.conv_id IS NOT NULL ORDER BY e.id");
+      if (!cites) return Unexpected{cites.error()};
       for (const std::string& persona : personas) {
         proto::db::MemoryCard c;
         c.persona = persona;
@@ -649,6 +673,13 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
         auto j = newest_journal(pt.db, q.journey, persona);
         if (!j) return Unexpected{j.error()};
         c.journal = std::move(*j);
+        if (c.journal) {
+          cites->reset();
+          cites->bind(1, std::string_view(c.journal->keepsakes)).bind(2, std::int64_t{q.journey});
+          if (auto r = rows(*cites, [&](const Stmt& st) { c.cites.emplace_back(st.i64(0), st.i64(1)); }); !r) {
+            return Unexpected{r.error()};
+          }
+        }
         jobs->reset();
         jobs->bind(1, std::int64_t{q.journey}).bind(2, std::string_view(persona));
         auto got = jobs->step();
@@ -674,6 +705,15 @@ Result<proto::db::PageRows> page(const Playthrough& pt, const proto::db::PageQue
       auto m = events::moments_of(pt.db, q.journey, proto::db::kPageMoments);
       if (!m) return Unexpected{m.error()};
       out.moments = std::move(*m);
+      // Which of them have a picture (S14.3.e), for a step's `image`: within the moments read, ascending.
+      if (!out.moments.empty()) {
+        auto s = Stmt::prepare(pt.db, "SELECT event_id FROM pictures WHERE journey = ?1 AND event_id >= ?2 ORDER BY event_id");
+        if (!s) return Unexpected{s.error()};
+        s->bind(1, std::int64_t{q.journey}).bind(2, out.moments.front().id);
+        if (auto r = rows(*s, [&](const Stmt& st) { out.pictured.push_back(st.i64(0)); }); !r) {
+          return Unexpected{r.error()};
+        }
+      }
       return out;
     }
   }

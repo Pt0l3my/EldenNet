@@ -304,7 +304,8 @@ TEST_CASE("the resolved record holds what may be rendered, and none of what neve
   const nlohmann::json& s = r["stage"];
   CHECK(s["where"] == "beside the lamp at the crossroads");
   CHECK(s["road"].get<std::string>().rfind("You tend one lamp", 0) == 0);
-  for (const char* never : {"id", "at", "forbid", "when", "beckon", "beckon_src", "approach", "state", "chat"}) {
+  for (const char* never : {"id", "at", "forbid", "when", "beckon", "beckon_src", "approach", "state", "chat",
+                           "journey", "journey_title", "journey_on", "journey_fell"}) {
     CAPTURE(never);
     CHECK_FALSE(s.contains(never));
   }
@@ -471,6 +472,78 @@ TEST_CASE("a stage inherits road, at and hears; chat and the rest never") {
   CHECK(p.resolved(9)["stage"]["gist"] == "You have met before.");  // past the last: the last
   CHECK(p.forbid_at(1).empty());                   // forbid never inherits
   CHECK(p.origin == ContentOrigin::Shipped);
+}
+
+TEST_CASE("a stage's Journey line and title: read as a pair, a stage of its own, and never in a prompt (S14.3.d)") {
+  const std::string journeyed = with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
+                                     "state = \"asleep\"\njourney = \"The netmender spoke of the ford.\"\n"
+                                     "journey_title = \"By the ford\"");
+  const auto files = pack_of(kIndex, journeyed.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.stages[1].journey == "The netmender spoke of the ford.");
+  CHECK(p.stages[1].journey_title == "By the ford");
+  CHECK(p.stages[1].shows);  // its line alone makes it a stage of its own: never active on an Unknown `when`
+  CHECK(p.stages[0].journey.empty());
+  const nlohmann::json r = p.resolved(1);
+  CHECK(r.dump().find("netmender") == std::string::npos);  // the player's line, never the prompt's
+  CHECK_FALSE(r["stage"].contains("journey"));
+  CHECK_FALSE(r["stage"].contains("journey_title"));
+  // Both or neither.
+  const std::string half = with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney = \"A line.\"");
+  CHECK(has(errors_of(kIndex, half.c_str()), "stages[1].journey: needs journey_title, and journey_title needs journey"));
+  const std::string title = with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney_title = \"A title\"");
+  CHECK(has(errors_of(kIndex, title.c_str()), "stages[1].journey: needs journey_title"));
+  // Their caps: 48 words and 5.
+  std::string long_line;
+  for (int i = 0; i < 49; ++i) long_line += i == 0 ? "word" : " word";
+  const std::string longer = with(kWren, "state = \"asleep\"",
+                                  "state = \"asleep\"\njourney = \"" + long_line + "\"\njourney_title = \"A title\"");
+  CHECK(has(errors_of(kIndex, longer.c_str()), "stages[1].journey: is longer than 48 words"));
+  const std::string wordy = with(kWren, "state = \"asleep\"",
+                                 "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"one two three four five six\"");
+  CHECK(has(errors_of(kIndex, wordy.c_str()), "stages[1].journey_title: is longer than 5 words"));
+}
+
+TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
+  const std::string pair = "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"A title\"";
+  const auto load = [](const std::string& text) {
+    const auto files = pack_of(kIndex, text.c_str());
+    return load_content(files);
+  };
+  // Seen and event, on a later stage with its line; unset is the meeting.
+  for (const auto& [word, on] : {std::pair{"seen", PersonaStage::JourneyOn::Seen},
+                                 std::pair{"event", PersonaStage::JourneyOn::Event}}) {
+    CAPTURE(word);
+    const auto pack =
+        load(with(kWren, "state = \"asleep\"", pair + "\njourney_on = \"" + std::string(word) + "\""));
+    REQUIRE(pack.has_value());
+    CHECK(pack->personas.at(0).stages[1].journey_on == on);
+    CHECK(pack->personas.at(0).stages[0].journey_on == PersonaStage::JourneyOn::Meeting);
+  }
+  const std::string other = with(kWren, "state = \"asleep\"", pair + "\njourney_on = \"talk\"");
+  CHECK_FALSE(load(other).has_value());
+  // It needs the line it places, and never stands on the base stage, whose line is the first meeting's.
+  const std::string bare = with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney_on = \"seen\"");
+  CHECK(has(errors_of(kIndex, bare.c_str()), "stages[1].journey_on: needs journey, the line it places"));
+  const std::string base = with(kWren, "road = ", "journey_on = \"seen\"\njourney = \"A line.\"\n"
+                                                  "journey_title = \"A title\"\nroad = ");
+  CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].journey_on: never on the base stage"));
+  // The fell line: alone, on any stage, at most 48 words; a stage of its own, and never in a prompt.
+  const auto fell = load(with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
+                              "state = \"asleep\"\njourney_fell = \"The netmender fell at the ford.\""));
+  REQUIRE(fell.has_value());
+  const Persona& p = fell->personas.at(0);
+  CHECK(p.stages[1].journey_fell == "The netmender fell at the ford.");
+  CHECK(p.stages[1].journey.empty());
+  CHECK(p.stages[1].shows);
+  CHECK(p.resolved(1).dump().find("netmender") == std::string::npos);
+  std::string long_line;
+  for (int i = 0; i < 49; ++i) long_line += i == 0 ? "word" : " word";
+  const std::string longer =
+      with(kWren, "state = \"asleep\"", "state = \"asleep\"\njourney_fell = \"" + long_line + "\"");
+  CHECK(has(errors_of(kIndex, longer.c_str()), "stages[1].journey_fell: is longer than 48 words"));
 }
 
 TEST_CASE("the overrides replace a shipped file whole and add their own") {

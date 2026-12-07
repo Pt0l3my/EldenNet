@@ -133,8 +133,10 @@ barks (v0.4), and `diag.sqlite` when a page needs history beyond a session (WHYÂ
   journey's conversations newest first (at most 200), one conversation's PlayerSaid and NpcSaid rows with no audience
   row, a journey's memory cards (each persona with facts, a journal or memory work: its facts, newest journal version
   and its jobs' counts), the backups' count and times (no path), or the journey graph's moments (`moments_of`,
-  S14.3.b: a journey's ConversationEnded and FoughtBeside rows, and the PersonaDied and won BossFightEnded rows the
-  Tarnished perceived, the newest 3,000 oldest first, without text or audience). The DLL sends them from its own
+  S14.3.b: a journey's ConversationEnded and FoughtBeside rows, the PersonaDied and won BossFightEnded rows the
+  Tarnished perceived, and, for the quest steps (S14.3.d), the NativeTalkEnded and StageChanged rows with a persona
+  and each persona's first PersonaSeen at each stage its payload records; the newest 3,000, oldest first, without text
+  or audience). The DLL sends them from its own
   sequence numbers (`kPageSeq` up), never the core.
 - **T9's handle** (`loop.hpp`): `send` for the tests and the eval, and `try_send`, which leaves a request untouched
   when C8 is full, for the DLL's spill ring.

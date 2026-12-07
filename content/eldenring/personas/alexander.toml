@@ -95,3 +95,5 @@ road = "You are stuck fast in the ground on the grassland, and can only wait for
 where = "stuck fast in the ground on the grassland"
 mood = "cheerful, though stuck fast"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
+journey_title = "Stuck fast"
+journey = "He was wedged fast in a hole in the ground, and called for someone strong to knock him free."

@@ -148,93 +148,158 @@ text    ink.body     1444,  15  152x25   glyphs 16 "Journey: Journey 2"
 fill    ground.well  1274,  10  140x35   r3
 text    ink.body     1289,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
-text    ink.hi        340,  86  139x45   clip1 glyphs 7 "Journey"
-text    ink.mute      340, 136  810x25   clip1 glyphs 79 "The people you have met on this journey and what happened with them, drawn along your play time."
-line    rule.strong   340, 176 1540x1    clip1
-diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x923  r5 clip1
-stroke  rule          340, 201 1540x923  r5 w1 clip1
-text    gold          365, 221  115x20   clip1 glyphs 11 "Your journey"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
-fill    graph.ground  365, 266 1490x648  clip1
-polyline graph.floor  1008, 731  204x100  w1 a200 clip2 points 41
-polyline graph.floor   903, 695  413x204  w1 a200 clip2 points 41
-polyline graph.floor   789, 665  637x323  w1 a200 clip2 points 41
-polyline graph.floor   662, 639  887x470  w1 a198 clip2 points 41
-polyline graph.floor   513, 617 1177x666  w1 a139 clip2 points 41
-polyline graph.floor   321, 597 1549x956  w1 a47 clip2 points 41
-polyline graph.floor   339, 692 1269x212  w2 a230 clip2 points 2
-polyline graph.floor  1126, 759   20x27   w1 a230 clip2 points 2
-polyline graph.link   1061, 255   98x185  w2 clip2 points 2
-circle  graph.plate  1054, 430   17x17   clip2
-stroke  graph.tone.2 1054, 430   17x17   r8 w2 clip2
-circle  graph.plate  1148, 247   19x19   clip2
-stroke  graph.tone.5 1148, 247   19x19   r10 w2 clip2
-fill    graph.plate  1115, 797   67x25   r5 clip2
-text    graph.label  1123, 797   51x25   clip2 glyphs 5 "12 min"
-fill    graph.plate  1060, 271  194x25   r5 clip2
-text    graph.label  1068, 271  177x25   clip2 glyphs 19 "Oswin the Lamplighter"
-fill    graph.plate   906, 451  312x25   r5 clip2
-text    graph.label   914, 451  295x25   clip2 glyphs 31 "Fought beside Oswin the Lamplighter"
-stroke  rule          365, 266 1490x648  w1 clip1
-fill    ground.2      365, 955  220x40   r3 clip1
-stroke  edge          365, 955  220x40   r3 w1 clip1
-circle  graph.tone.1  380, 966   18x18   clip1
-text    ink.body      408, 962  143x25   clip1 glyphs 15 "Great foes felled"
-text    ink.mute      561, 962    8x25   clip1 glyphs 1 "0"
-fill    ground.2      595, 955  186x40   r3 clip1
-stroke  edge          595, 955  186x40   r3 w1 clip1
-circle  graph.tone.2  610, 966   18x18   clip1
-text    ink.body      638, 962  110x25   clip1 glyphs 12 "Fought beside"
-text    ink.mute      758, 962    8x25   clip1 glyphs 1 "1"
-fill    ground.2      791, 955  169x40   r3 clip1
-stroke  edge          791, 955  169x40   r3 w1 clip1
-circle  graph.tone.3  806, 966   18x18   clip1
-text    ink.body      834, 962   93x25   clip1 glyphs 10 "Deaths seen"
-text    ink.mute      937, 962    8x25   clip1 glyphs 1 "0"
-fill    ground.2      970, 955  119x40   r3 clip1
-stroke  edge          970, 955  119x40   r3 w1 clip1
-circle  graph.tone.4  985, 966   18x18   clip1
-text    ink.body     1013, 962   42x25   clip1 glyphs 5 "Talks"
-text    ink.mute     1065, 962    8x25   clip1 glyphs 1 "0"
-fill    ground.2     1099, 955  161x40   r3 clip1
-stroke  edge         1099, 955  161x40   r3 w1 clip1
-circle  graph.tone.5 1114, 966   18x18   clip1
-text    ink.body     1142, 962   84x25   clip1 glyphs 9 "People met"
-text    ink.mute     1236, 962    8x25   clip1 glyphs 1 "1"
-text    ink.mute      365,1016   34x25   clip1 glyphs 4 "From"
-fill    ground.well   409,1026 1266x5    r2 clip1
-fill    gold          409,1026 1266x5    r2 clip1
-circle  gold.hi       400,1019   18x18   clip1
-text    ink.mute     1685,1016  118x25   clip1 glyphs 11 "11 min of play"
-text    ink.mute      365,1064   17x25   clip1 glyphs 2 "To"
-fill    ground.well   409,1074 1266x5    r2 clip1
-fill    gold          409,1074 1266x5    r2 clip1
-circle  gold.hi      1666,1067   18x18   clip1
-text    ink.mute     1685,1064  118x25   clip1 glyphs 11 "12 min of play"
-fill    ground.2      340,1144 1540x230  r5 clip1
-stroke  rule          340,1144 1540x230  r5 w1 clip1
-text    gold          365,1164   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1194 1490x1    clip1
-text    ink.hi        380,1208  103x28   clip1 glyphs 11 "Playthrough"
-text    ink.mute      862,1209  692x25   clip1 glyphs 65 "The people you have met on this journey, and how they are as far as you have seen."
-text    gold         1820,1208    9x28   clip1 glyphs 1 "→"
-line    rule          365,1249 1490x1    clip1
-text    ink.hi        380,1263   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862,1264  751x25   clip1 glyphs 74 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
-text    gold         1820,1263    9x28   clip1 glyphs 1 "→"
-line    rule          365,1304 1490x1    clip1
-text    ink.hi        380,1318  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      862,1319  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
-text    gold         1820,1318    9x28   clip1 glyphs 1 "→"
+text    ink.hi        340,-251  139x45   clip1 glyphs 7 "Journey"
+text    ink.mute      340,-201  869x25   clip1 glyphs 84 "The people you have met on this journey and what happened with them, each a chain along your play time."
+line    rule.strong   340,-161 1540x1    clip1
+diamond gold.deep     340,-166   11x11   w1 clip1
+fill    ground.2      340,-136 1540x993  r5 clip1
+stroke  rule          340,-136 1540x993  r5 w1 clip1
+text    gold          365,-116  115x20   clip1 glyphs 11 "Your journey"
+text    ink.faint    1842,-116    8x25   clip1 glyphs 1 "-"
+fill    graph.ground  365, -71 1490x648  clip1
+polyline graph.floor   987, 433  244x123  w1 a200 clip2 points 41
+polyline graph.floor   858, 390  496x254  w1 a200 clip2 points 41
+polyline graph.floor   714, 354  772x410  w1 a200 clip2 points 41
+polyline graph.floor   544, 324 1091x612  w1 a198 clip2 points 41
+polyline graph.floor   328, 298 1486x907  w1 a139 clip2 points 41
+polyline graph.floor    21, 276 2032x1409 w1 a47 clip2 points 41
+polyline graph.floor   127, 381 1562x287  w2 a230 clip2 points 2
+polyline graph.floor  1164, 427   80x98   w1 a230 clip2 points 2
+polyline graph.tone.1  993,   9  226x9    w3 clip2 points 2
+circle  graph.plate  1188, -16   56x56   clip2
+stroke  graph.tone.6 1188, -16   56x56   r28 w2 clip2
+segment graph.tone.6 1206,  22    0x3    w3 clip2 ^
+segment graph.tone.6 1206,  20    1x2    r1 w3 clip2 ^
+segment graph.tone.6 1207,  17    2x2    r1 w3 clip2 ^
+segment graph.tone.6 1209,  16    2x2    r1 w3 clip2 ^
+segment graph.tone.6 1211,  15    2x1    r1 w3 clip2 ^
+segment graph.tone.6 1213,  15    3x0    r1 w3 clip2 ^
+segment graph.tone.6 1216,  15    3x0    r1 w3 clip2 v
+segment graph.tone.6 1218,  15    2x1    r1 w3 clip2 v
+segment graph.tone.6 1221,  16    2x2    r1 w3 clip2 v
+segment graph.tone.6 1223,  17    2x2    r1 w3 clip2 v
+segment graph.tone.6 1224,  20    1x2    r1 w3 clip2 v
+segment graph.tone.6 1225,  22    0x3    r1 w3 clip2 v
+stroke  graph.tone.6 1209,  -1   13x13   r7 w3 clip2
+circle  graph.plate   965, -15   60x60   clip2
+stroke  graph.tone.2  965, -15   60x60   r30 w2 clip2
+segment graph.tone.2  996,   1   12x5    w3 clip2 v
+segment graph.tone.2 1007,   6    0x9    r1 w3 clip2 v
+segment graph.tone.2  996,  15   12x13   r1 w3 clip2 ^
+segment graph.tone.2  984,  15   12x13   r1 w3 clip2 v
+segment graph.tone.2  984,   6    0x9    r1 w3 clip2 ^
+segment graph.tone.2  984,   1   12x5    r1 w3 clip2 ^
+fill    graph.plate   840,  50  312x25   r5 clip2
+text    graph.label   848,  50  295x25   clip2 glyphs 31 "Fought beside Oswin the Lamplighter"
+stroke  rule          365, -71 1490x648  w1 clip1
+fill    ground.1      365, 618 1490x60   r3 clip1
+stroke  edge          365, 618 1490x60   r3 w1 clip1
+fill    ground.2      375, 628  304x40   r3 clip1
+stroke  edge          375, 628  304x40   r3 w1 clip1
+circle  graph.tone.6  390, 639   18x18   clip1
+text    ink.body      418, 636  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
+text    ink.mute      605, 636   59x25   clip1 glyphs 6 "2 steps"
+text    ink.mute      699, 636    8x25   clip1 glyphs 1 "1"
+circle  graph.tone.2  713, 639   18x18   clip1
+text    ink.body      736, 636  295x25   clip1 glyphs 31 "Fought beside Oswin the Lamplighter"
+text    ink.mute     1061, 636    8x25   clip1 glyphs 1 "2"
+circle  graph.tone.6 1074, 639   18x18   clip1
+text    ink.body     1097, 636  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
+fill    ground.2      365, 688  220x40   r3 clip1
+stroke  edge          365, 688  220x40   r3 w1 clip1
+circle  graph.tone.1  380, 699   18x18   clip1
+text    ink.body      408, 696  143x25   clip1 glyphs 15 "Great foes felled"
+text    ink.mute      561, 696    8x25   clip1 glyphs 1 "0"
+fill    ground.2      595, 688  186x40   r3 clip1
+stroke  edge          595, 688  186x40   r3 w1 clip1
+circle  graph.tone.2  610, 699   18x18   clip1
+text    ink.body      638, 696  110x25   clip1 glyphs 12 "Fought beside"
+text    ink.mute      758, 696    8x25   clip1 glyphs 1 "1"
+fill    ground.2      791, 688  169x40   r3 clip1
+stroke  edge          791, 688  169x40   r3 w1 clip1
+circle  graph.tone.3  806, 699   18x18   clip1
+text    ink.body      834, 696   93x25   clip1 glyphs 10 "Deaths seen"
+text    ink.mute      937, 696    8x25   clip1 glyphs 1 "0"
+fill    ground.2      970, 688  169x40   r3 clip1
+stroke  edge          970, 688  169x40   r3 w1 clip1
+circle  graph.tone.4  985, 699   18x18   clip1
+text    ink.body     1013, 696   93x25   clip1 glyphs 10 "Quest steps"
+text    ink.mute     1116, 696    8x25   clip1 glyphs 1 "0"
+fill    ground.2     1150, 688  119x40   r3 clip1
+stroke  edge         1150, 688  119x40   r3 w1 clip1
+circle  graph.tone.5 1164, 699   18x18   clip1
+text    ink.body     1192, 696   42x25   clip1 glyphs 5 "Talks"
+text    ink.mute     1245, 696    8x25   clip1 glyphs 1 "0"
+fill    ground.2     1278, 688  161x40   r3 clip1
+stroke  edge         1278, 688  161x40   r3 w1 clip1
+circle  graph.tone.6 1293, 699   18x18   clip1
+text    ink.body     1321, 696   84x25   clip1 glyphs 9 "People met"
+text    ink.mute     1416, 696    8x25   clip1 glyphs 1 "1"
+text    ink.mute      365, 748   34x25   clip1 glyphs 4 "From"
+fill    ground.well   409, 758 1266x5    r2 clip1
+fill    gold          409, 758 1266x5    r2 clip1
+circle  gold.hi       400, 752   18x18   clip1
+text    ink.mute     1685, 748  118x25   clip1 glyphs 11 "11 min of play"
+text    ink.mute      365, 796   17x25   clip1 glyphs 2 "To"
+fill    ground.well   409, 806 1266x5    r2 clip1
+fill    gold          409, 806 1266x5    r2 clip1
+circle  gold.hi      1666, 800   18x18   clip1
+text    ink.mute     1685, 796  118x25   clip1 glyphs 11 "12 min of play"
+fill    ground.2      340, 877 1540x205  r5 clip1
+stroke  rule          340, 877 1540x205  r5 w1 clip1
+text    gold          365, 897   77x20   clip1 glyphs 8 "Pictures"
+text    ink.faint    1842, 897    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365, 922 1240x25   clip1 glyphs 118 "A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
+line    rule          365, 957 1490x1    clip1
+text    ink.hi        365, 973  188x28   clip1 glyphs 18 "Pictures per journey"
+text    ink.mute      365,1007 1485x25   clip1 glyphs 139 "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about a tenth of a MiB, so 300 come to about 30 MiB. At the limit "
+text    ink.mute      365,1032  776x25   clip1 glyphs 76 "a journey takes no more, and its later steps show their icon. Changes at once. Default: 300."
+text    ink.body     1814, 975   26x25   clip1 glyphs 3 "300"
+fill    ground.well  1520, 985  240x5    r2 clip1
+fill    gold         1520, 985   35x5    r2 clip1
+circle  gold.hi      1546, 978   18x18   clip1
+fill    ground.2      340,1102 1540x230  r5 clip1
+stroke  rule          340,1102 1540x230  r5 w1 clip1
+text    gold          365,1122   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1152 1490x1    clip1
+text    ink.hi        380,1166  103x28   clip1 glyphs 11 "Playthrough"
+text    ink.mute      862,1167  692x25   clip1 glyphs 65 "The people you have met on this journey, and how they are as far as you have seen."
+text    gold         1820,1166    9x28   clip1 glyphs 1 "→"
+line    rule          365,1207 1490x1    clip1
+text    ink.hi        380,1221   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862,1222  751x25   clip1 glyphs 74 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
+text    gold         1820,1221    9x28   clip1 glyphs 1 "→"
+line    rule          365,1262 1490x1    clip1
+text    ink.hi        380,1276  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      862,1277  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
+text    gold         1820,1276    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
-fill    ground.well   340,1044   60x28   r3
-stroke  edge          340,1044   60x28   r3 w1
-text    ink.body      348,1046   44x25   glyphs 5 "Enter"
-text    ink.faint     407,1045   34x25   glyphs 4 "Open"
-fill    ground.well   466,1044   42x28   r3
-stroke  edge          466,1044   42x28   r3 w1
-text    ink.body      474,1046   26x25   glyphs 3 "Esc"
-text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
-# 218 items, 7370 vertices, 26319 indices, 6 commands; check_draw_list: passes
+fill    ground.well   340,1044   55x28   r3
+stroke  edge          340,1044   55x28   r3 w1
+fill    ink.body      354,1057    9x2   
+tri     ink.body      348,1051    7x14   <
+fill    ink.body      372,1057    9x2   
+tri     ink.body      380,1051    7x14   >
+text    ink.faint     402,1045   51x25   glyphs 6 "Change"
+fill    ground.well   477,1044  110x28   r3
+stroke  edge          477,1044  110x28   r3 w1
+text    ink.body      485,1046   52x25   glyphs 6 "Shift+"
+fill    ink.body      547,1057    9x2   
+tri     ink.body      541,1051    7x14   <
+fill    ink.body      565,1057    9x2   
+tri     ink.body      573,1051    7x14   >
+text    ink.faint     595,1045   51x25   glyphs 5 "By ten"
+fill    ground.well   670,1044   60x28   r3
+stroke  edge          670,1044   60x28   r3 w1
+text    ink.body      678,1046   44x25   glyphs 5 "Enter"
+text    ink.faint     737,1045   34x25   glyphs 4 "Type"
+fill    ground.well   796,1044   25x28   r3
+stroke  edge          796,1044   25x28   r3 w1
+text    ink.body      804,1046    9x25   glyphs 1 "R"
+text    ink.faint     828,1045   42x25   glyphs 5 "Reset"
+fill    ground.well   895,1044   42x28   r3
+stroke  edge          895,1044   42x28   r3 w1
+text    ink.body      903,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     944,1045   34x25   glyphs 4 "Back"
+stroke  gold.hi      1502, 967  356x41   r5 w3 clip1
+# 258 items, 9372 vertices, 30816 indices, 6 commands; check_draw_list: passes

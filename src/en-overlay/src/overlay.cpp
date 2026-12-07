@@ -150,6 +150,9 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
     o->pages_ = report.pages == GRACEUI_OK;
   }
   o->caps_log_ = api.has_cap(GRACEUI_CAP_LOG) && GRACEUI_API1_COVERS(api.table(), log);  // D323, ABI 1.14
+  // The journey's pictures (D369, ABI 1.17): only where step polls, which alone takes a capture's end.
+  o->caps_pictures_ = !o->notices_only_ && o->caps_hotkeys_ && api.has_cap(GRACEUI_CAP_PICTURES) &&
+                      GRACEUI_API1_COVERS(api.table(), capture) && GRACEUI_API1_COVERS(api.table(), forget_pictures);
   o->log_connect(options, report);
   return o;
 }
@@ -442,6 +445,11 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
       rebound(event.hotkey_id);  // the view's or the Mark's, bound or unbound on GraceUI's Hotkeys page (D210)
       continue;
     }
+    if (event.kind == GRACEUI_EVENT_CAPTURED) {  // a capture's end (D369): the DLL's pictures.hpp takes it
+      out.captured.push_back(Step::Captured{event.ticket, event.capture_status, event.picture_width,
+                                            event.picture_height});
+      continue;
+    }
     // Every other kind but a hotkey's is passed over, whatever it is: the display's (GRACEUI_EVENT_DISPLAY, after
     // warm-up and each change, D180), a holder's and any later kind alike. Polling goes on until nothing waits.
     if (event.kind != GRACEUI_EVENT_HOTKEY) continue;
@@ -522,6 +530,24 @@ std::uint32_t Overlay::answer_later(Space& space) {
 
 void Overlay::fault() noexcept {
   if (surfaces_) surfaces_->fault();
+}
+
+bool Overlay::pictures() const noexcept { return caps_pictures_ && !lost_; }
+
+GraceUiStatus Overlay::capture(std::string_view key, std::uint64_t& ticket) noexcept {
+  ticket = 0;
+  if (!pictures()) return GRACEUI_NOT_YET;
+  GraceUiCaptureRequest request{};
+  request.size = sizeof request;
+  request.flags = 0;  // the whole frame: the engine has no NPC's box on the screen yet (WHY§1129)
+  request.key = key.data();
+  request.key_length = key.size();
+  return api_.table()->capture(me_, &request, &ticket);
+}
+
+GraceUiStatus Overlay::forget_pictures(std::string_view prefix) noexcept {
+  if (!pictures()) return GRACEUI_NOT_YET;
+  return api_.table()->forget_pictures(me_, prefix.data(), prefix.size());
 }
 
 }  // namespace en::overlay

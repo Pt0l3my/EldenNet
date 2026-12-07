@@ -27,6 +27,7 @@
 #include "en/core/core.hpp"
 #include "en/llm/edit.hpp"
 #include "en/llm/secret.hpp"
+#include "en/overlay/pictures.hpp"
 #include "en/overlay/space.hpp"
 #include "en/gal/discovery.hpp"
 #include "en/gal/native_sys.hpp"
@@ -237,6 +238,11 @@ struct Shell {
   en::gal::Histogram core_us;
   // T6's: the memory pages' forgets the space took (memory.cpp), for the core after overlay_tick.
   std::vector<en::core::CoreInput::Forget> forgets_asked;
+  // T6's: the journey's pictures (en-overlay's pictures.hpp; S14.3.e, WHY§1129): the moments that asked a capture, each
+  // journey's count against journey.pictures (the memory pages' read gives the store's), and the pictures GraceUI
+  // took, for the core after overlay_tick, which records them.
+  en::overlay::Pictures pictures;
+  std::vector<en::core::CoreInput::Picture> pictures_taken;
   // T6's: the core's gate and dormancy after its last step, and the own-initiative lines' requests the DLL let through
   // or refused for them (C4, widened to bark_live and bark_pool at v0.4; c4.hpp).
   bool gate_open = false;
@@ -269,6 +275,14 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 // GraceUI. Each line's BarkShown and BarkDropped is logged by its id, its surface and its reason, never its text.
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
                                              const en::proto::RenderFeed* feed, bool camera_up) noexcept;
+// T6, after each step of the core, before its store requests go (S14.3.e; WHY§1129): a capture of the frame asked for
+// each moment the Journey draws (pictures.hpp's rules), against the newest snapshot's play time (none without a
+// player: none asked), dropped when GraceUI answers anything but ok (busy included: a later frame would stand for it);
+// and a journey's forget (the core's db::Forget with no persona) deleting its pictures by `j<journey>.`. Nothing is
+// asked without GraceUI's pictures. Logged as counts and statuses alone, never a key.
+// A sighting or a stage change asks one only for the step its stage's Journey lines stand at it (stage_line).
+void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
+                      std::optional<std::uint64_t> play_ms) noexcept;
 // T6: GraceUI's wait handle for EldenNet's events (ABI 1.5), or null before the connect or without it.
 [[nodiscard]] HANDLE overlay_wake(Shell& s) noexcept;
 // T6: one of the core's changes, by its words (static ones: an enum's name), for the view's list.
@@ -379,6 +393,10 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
 void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
 // T6: the pages' facts, or null before the first tick.
 [[nodiscard]] const en::overlay::MemoryFacts* memory_facts() noexcept;
+// A stage's Journey lines as the content gives them (S14.3.d; K72), for the graph and the pictures; none for a persona
+// or a stage the content does not hold, or a stage with neither its line nor its fell line.
+[[nodiscard]] std::optional<en::overlay::StageLine> stage_line(const en::core::Core& core, std::string_view persona,
+                                                               std::string_view stage);
 
 // ---- The profile editor (profiles.cpp; S7.2.b, NPC §4.7) ----
 // The draft helper's request ids, below the conversation's (en-core's kConversationRequests): ai_pump hands their

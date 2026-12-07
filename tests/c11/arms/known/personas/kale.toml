@@ -109,6 +109,8 @@ where = "inside the ruined church by the grassland road, beside your fire"
 mood = "easygoing, sizing up whoever walks in"
 gist = "You keep shop here for anyone who passes. Whether you have dealt with this Tarnished before is set out below, in what you know of them."
 forbid = ["why the merchant caravans scattered"]   # eval-only: his test questions' topic (NPC §12.1), never rendered
+journey_title = "The merchant"
+journey = "He kept shop by a fire in a ruined church beside the road in Limgrave."
 
 [[stages]]
 id = "howl_told"
@@ -117,3 +119,5 @@ where = "inside the ruined church by the grassland road, beside your fire"
 mood = "easygoing, curious how that went"
 gist = "In an earlier talk the Tarnished asked about a howling in the misty woods to the east, and you passed on what is said of the wolf-headed swordsman there."
 forbid = ["why the merchant caravans scattered"]   # eval-only, as above
+journey_title = "The howl"
+journey = "Asked about the howling in the wood, he spoke of a half-wolf, and taught the Tarnished a way to call him down."

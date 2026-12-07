@@ -228,7 +228,13 @@ eldennet-engine decide --config <dir> --request <file.json>
 label) or `"cache": true` on a message or part, or OpenAI's `"cache_control"`. The mark means a breakpoint after it
 (NPC §7.1). Parts join exactly as written, with no separator added, so a part that starts a new paragraph carries
 its own blank line, as en-prompt's parts do. en-prompt's `"parts"` list, when present, holds the message and its
-breakpoints (a merged message can have several), and must join to its `"content"`. `--request` takes
+breakpoints (a merged message can have several), and must join to its `"content"`. With `--slot vision`, a user
+message may also hold pictures as OpenAI's image parts, `{"type": "image_url", "image_url": {"url":
+"data:image/jpeg;base64,..."}}`, JPEG or PNG inline and never a link (proposal 0011, O214): at most four of at most
+4 MiB each, and none on any other slot or in any other role (`picture_problem`; the service refuses such a request as
+`Invalid`, the client throws). A picture goes out as the same image part, in its place among the text, whatever the
+provider's cache marks, and AI › Payloads keeps the body with each picture's data replaced by its type and size
+(`body_shown`). `--request` takes
 `{"task", "kind": "choice" | "yes_no", "subject", "question", "state": [{"name", "text"}], "options": [{"key", "text"}],
 "rule"}`, where `rule` is the key the task's rules picked, and an optional `messages` rendered by en-prompt.
 

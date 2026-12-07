@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "en/llm/service.hpp"
+#include "en/proto/base64.hpp"
 #include "rig.hpp"
 
 using namespace en::llm;
@@ -253,6 +254,47 @@ TEST_CASE("service: with keep_bodies, each attempt's body is kept before its fir
   off.ended(1);
   bodies.clear();
   CHECK(off.service->drain_bodies(bodies) == 0);
+}
+
+TEST_CASE("service: a picture goes only in a user message on the vision slot, as a JPEG or PNG, within its limits") {
+  // Proposal 0011 §1 (O214): the dialogue model never sees a picture; only the vision job sends one.
+  ServiceOptions keep;
+  keep.keep_bodies = true;
+  ServiceRig rig(kCloud, keep);
+  const std::string jpeg = std::string("\xFF\xD8\xFF\xE0", 4) + "invented picture bytes" + std::string("\xFF\xD9", 2);
+  auto seeing = [&](std::string_view slot, Message message) {
+    ChatRequest r = chat_request(slot, Purpose::Background);
+    r.messages = {Message::system("You describe what is in view, in invented test words.", true), std::move(message)};
+    return r;
+  };
+  auto submit = [&](RequestId id, const ChatRequest& r) { return rig.service->submit(LlmRequest::chat(id, r)); };
+  CHECK(submit(1, seeing(kDialogue, Message::user_with_picture("Describe it.", jpeg))) == SubmitResult::Invalid);
+  CHECK(submit(1, seeing(kMemory, Message::user_with_picture("Describe it.", jpeg))) == SubmitResult::Invalid);
+  CHECK(submit(1, seeing(kVision, Message{Role::Assistant, {Part::picture(jpeg)}})) == SubmitResult::Invalid);
+  CHECK(submit(1, seeing(kVision, Message::user_with_picture("Describe it.", "GIF89a invented"))) == SubmitResult::Invalid);
+  CHECK(submit(1, seeing(kVision, Message::user_with_picture("Describe it.", jpeg + std::string(kMaxPictureBytes, 'x')))) ==
+        SubmitResult::Invalid);
+  Message five{Role::User, {Part{"Describe them.", false}}};
+  for (int i = 0; i < 5; ++i) five.parts.push_back(Part::picture(jpeg));
+  CHECK(submit(1, seeing(kVision, five)) == SubmitResult::Invalid);
+  CHECK(rig.log_count("refused") == 6);
+  CHECK(rig.log_count("invented picture bytes") == 0);
+  CHECK(rig.server->requests().empty());
+
+  // Four pictures in a user message on the vision slot go out; Payloads keeps the body without their data.
+  five.parts.pop_back();
+  rig.server->script("model-a", quick("Invented ground under a grey sky."));
+  REQUIRE(submit(2, seeing(kVision, five)) == SubmitResult::Accepted);
+  CHECK(rig.ended(2).chat->ok());
+  const std::vector<Recorded> sent = rig.server->requests();
+  REQUIRE(sent.size() == 1);
+  const json content = sent[0].body["messages"][1]["content"];
+  REQUIRE(content.size() == 5);
+  CHECK(content[1]["image_url"]["url"] == "data:image/jpeg;base64," + en::proto::base64_encode(jpeg));
+  std::vector<SentBody> bodies;
+  REQUIRE(rig.service->drain_bodies(bodies) == 1);
+  CHECK(bodies[0].body.find(en::proto::base64_encode(jpeg)) == std::string::npos);
+  CHECK(bodies[0].body.find("a picture of " + std::to_string(jpeg.size()) + " bytes") != std::string::npos);
 }
 
 TEST_CASE("service: a decision call has a start and ends with its pick") {

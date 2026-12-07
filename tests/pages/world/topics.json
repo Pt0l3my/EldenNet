@@ -1707,36 +1707,36 @@
     }
   },
   "journey.graph/1": {
+    "chains": [
+      {
+        "detail": "1.p.lantern_keeper",
+        "id": "c/lantern_keeper",
+        "kind": "person",
+        "title": "Oswin the Lamplighter"
+      },
+      {
+        "detail": "1.p.ferry_warden",
+        "id": "c/ferry_warden",
+        "kind": "person",
+        "title": "Merrit of the Ferry"
+      },
+      {
+        "id": "c/foes",
+        "kind": "boss",
+        "title": "Great foes felled"
+      }
+    ],
     "links": [
       {
         "from": "e/102",
         "kind": "with",
-        "to": "p/ferry_warden"
-      },
-      {
-        "from": "e/102",
-        "kind": "with",
         "to": "e/103"
-      },
-      {
-        "from": "e/102",
-        "kind": "thread",
-        "to": "e/103"
-      },
-      {
-        "from": "e/105",
-        "kind": "with",
-        "to": "p/lantern_keeper"
-      },
-      {
-        "from": "e/103",
-        "kind": "thread",
-        "to": "e/105"
       }
     ],
     "nodes": [
       {
-        "detail": "1.ferry_warden",
+        "chain": "c/ferry_warden",
+        "detail": "1.p.ferry_warden",
         "id": "p/ferry_warden",
         "kind": "person",
         "label": "Merrit of the Ferry",
@@ -1744,7 +1744,8 @@
         "tip": "Met once"
       },
       {
-        "detail": "1.lantern_keeper",
+        "chain": "c/lantern_keeper",
+        "detail": "1.p.lantern_keeper",
         "id": "p/lantern_keeper",
         "kind": "person",
         "label": "Oswin the Lamplighter",
@@ -1752,19 +1753,27 @@
         "tip": "Met 4 times"
       },
       {
+        "chain": "c/ferry_warden",
+        "detail": "1.e.102",
         "id": "e/102",
         "kind": "beside",
         "label": "Fought beside Merrit of the Ferry",
         "t": 4000
       },
       {
+        "chain": "c/foes",
+        "detail": "1.e.103",
         "id": "e/103",
+        "image": "j1.s103",
         "kind": "boss",
         "label": "A great foe felled",
         "t": 4100
       },
       {
+        "chain": "c/lantern_keeper",
+        "detail": "1.e.105",
         "id": "e/105",
+        "image": "j1.s105",
         "kind": "talk",
         "label": "A talk with Oswin the Lamplighter",
         "t": 8900,
@@ -1773,16 +1782,19 @@
     ]
   },
   "journey.graph/2": {
-    "links": [
+    "chains": [
       {
-        "from": "e/201",
-        "kind": "with",
-        "to": "p/lantern_keeper"
+        "detail": "2.p.lantern_keeper",
+        "id": "c/lantern_keeper",
+        "kind": "person",
+        "title": "Oswin the Lamplighter"
       }
     ],
+    "links": [],
     "nodes": [
       {
-        "detail": "2.lantern_keeper",
+        "chain": "c/lantern_keeper",
+        "detail": "2.p.lantern_keeper",
         "id": "p/lantern_keeper",
         "kind": "person",
         "label": "Oswin the Lamplighter",
@@ -1790,12 +1802,116 @@
         "tip": "Met once"
       },
       {
+        "chain": "c/lantern_keeper",
+        "detail": "2.e.201",
         "id": "e/201",
         "kind": "beside",
         "label": "Fought beside Oswin the Lamplighter",
         "t": 690
       }
     ]
+  },
+  "journey.step/1.e.103": {
+    "card": {
+      "items": [
+        {
+          "label": "What",
+          "value": "A great foe felled"
+        },
+        {
+          "label": "When",
+          "value": "At 1:08 of play"
+        }
+      ]
+    }
+  },
+  "journey.step/1.e.105": {
+    "card": {
+      "items": [
+        {
+          "label": "What",
+          "value": "A talk with Oswin the Lamplighter"
+        },
+        {
+          "label": "When",
+          "value": "At 2:28 of play"
+        },
+        {
+          "label": "Of note",
+          "value": "6 lines"
+        }
+      ]
+    },
+    "memories": {
+      "columns": [
+        {
+          "id": "when",
+          "label": "When"
+        },
+        {
+          "id": "keepsake",
+          "label": "Keepsake"
+        },
+        {
+          "id": "basis",
+          "label": "Basis"
+        },
+        {
+          "id": "about",
+          "label": "About"
+        }
+      ],
+      "rows": [
+        {
+          "about": "You",
+          "basis": "Seen",
+          "id": "1",
+          "keepsake": "They asked whose lamp it was.",
+          "when": "0:15"
+        }
+      ]
+    },
+    "talks": {
+      "columns": [
+        {
+          "id": "when",
+          "label": "Ended"
+        },
+        {
+          "id": "lines",
+          "label": "Lines"
+        }
+      ],
+      "rows": [
+        {
+          "id": "105",
+          "lines": "6",
+          "when": "2:28"
+        }
+      ]
+    }
+  },
+  "journey.step/1.p.ferry_warden": {
+    "card": {
+      "items": [
+        {
+          "label": "Status",
+          "value": "Alive when last met"
+        },
+        {
+          "label": "Last met",
+          "value": "At 0:50 of play"
+        },
+        {
+          "label": "First met",
+          "value": "At 0:50 of play"
+        },
+        {
+          "label": "Times met",
+          "value": "1"
+        }
+      ]
+    }
   },
   "journeys": {
     "choices": [
@@ -2810,7 +2926,7 @@
           {
             "code": true,
             "label": "Values",
-            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
+            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\njourney.pictures = 300\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
           }
         ],
         "id": "settings",
