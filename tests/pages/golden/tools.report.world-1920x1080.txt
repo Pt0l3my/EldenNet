@@ -157,8 +157,8 @@ fill    ground.well   365, 329 1490x81   r3 clip1
 stroke  edge          365, 329 1490x81   r3 w1 clip1
 fill    gold         1656, 438  199x40   r3 clip1
 text    on.gold      1676, 444  159x28   clip1 glyphs 14 "Add to the report"
-fill    ground.2      340, 525 1540x2068 r5 clip1
-stroke  rule          340, 525 1540x2068 r5 w1 clip1
+fill    ground.2      340, 525 1540x2093 r5 clip1
+stroke  rule          340, 525 1540x2093 r5 w1 clip1
 text    gold          365, 545   96x20   clip1 glyphs 9 "The report"
 text    ink.faint    1842, 545    8x25   clip1 glyphs 1 "-"
 text    ink.mute      365, 570  776x25   clip1 glyphs 74 "Every field the report would hold, as it would be shared. Switch off a part to leave it out."
@@ -216,64 +216,65 @@ text    ink.mute      365,1621   51x25   clip1 glyphs 6 "Values"
 text    ink.body      812,1621  166x25   clip1 glyphs 17 "debug.panel = false"
 text    ink.body      812,1646  254x25   clip1 glyphs 27 "debug.record_sessions = false"
 text    ink.body      812,1671  210x25   clip1 glyphs 22 "debug.log_level = "info""
-text    ink.body      812,1696  228x25   clip1 glyphs 24 "ai.preset = "cloud-budget""
-text    ink.body      812,1721  245x25   clip1 glyphs 26 "slots.dialogue.provider = """
-text    ink.body      812,1746  219x25   clip1 glyphs 23 "slots.dialogue.model = """
-text    ink.body      812,1771  324x25   clip1 glyphs 35 "slots.dialogue.fallback_provider = """
-text    ink.body      812,1796  245x25   clip1 glyphs 26 "slots.dialogue.fallback = """
-text    ink.body      812,1821  254x25   clip1 glyphs 27 "slots.bark_live.provider = """
-text    ink.body      812,1846  228x25   clip1 glyphs 24 "slots.bark_live.model = """
-text    ink.body      812,1871  332x25   clip1 glyphs 36 "slots.bark_live.fallback_provider = """
-text    ink.body      812,1896  254x25   clip1 glyphs 27 "slots.bark_live.fallback = """
-text    ink.body      812,1921  254x25   clip1 glyphs 27 "slots.bark_pool.provider = """
-text    ink.body      812,1946  228x25   clip1 glyphs 24 "slots.bark_pool.model = """
-text    ink.body      812,1971  332x25   clip1 glyphs 36 "slots.bark_pool.fallback_provider = """
-text    ink.body      812,1996  254x25   clip1 glyphs 27 "slots.bark_pool.fallback = """
-text    ink.body      812,2021  228x25   clip1 glyphs 24 "slots.memory.provider = """
-text    ink.body      812,2046  201x25   clip1 glyphs 21 "slots.memory.model = """
-text    ink.body      812,2071  306x25   clip1 glyphs 33 "slots.memory.fallback_provider = """
-text    ink.body      812,2096  228x25   clip1 glyphs 24 "slots.memory.fallback = """
-text    ink.body      812,2121  245x25   clip1 glyphs 26 "slots.selftest.provider = """
-text    ink.body      812,2146  219x25   clip1 glyphs 23 "slots.selftest.model = """
-text    ink.body      812,2171  324x25   clip1 glyphs 35 "slots.selftest.fallback_provider = """
-text    ink.body      812,2196  245x25   clip1 glyphs 26 "slots.selftest.fallback = """
-line    rule          365,2237 1490x1    clip1
-text    ink.mute      365,2253   66x28   clip1 glyphs 7 "Content"
-text    ink.body     1722,2255   68x25   clip1 glyphs 7 "Left out"
-fill    ground.well  1805,2253   50x28   r14 clip1
-stroke  edge         1805,2253   50x28   r14 w1 clip1
-circle  ink.mute     1809,2257   20x20   clip1
-line    rule          365,2297 1490x1    clip1
-text    ink.hi        365,2313   94x28   clip1 glyphs 9 "Recent log"
-text    ink.body     1722,2315   68x25   clip1 glyphs 8 "Included"
-fill    gold         1805,2313   50x28   r14 clip1
-circle  on.gold      1831,2317   20x20   clip1
-text    ink.mute      365,2362  101x25   clip1 glyphs 11 "Newest lines"
-text    ink.body      812,2362  709x25   clip1 glyphs 74 "0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev"
-text    ink.body      812,2387  289x25   clip1 glyphs 29 "0:00:00  gate result=passed ms=11"
-text    ink.body      812,2412  245x25   clip1 glyphs 25 "0:00:00  init state=settings"
-text    ink.body      812,2437  814x25   clip1 glyphs 84 "0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12"
-text    ink.body      812,2462  219x25   clip1 glyphs 22 "0:00:06  init state=ready"
-text    ink.body      812,2487  306x25   clip1 glyphs 31 "0:00:06  change what=phase to=title"
-text    ink.body      812,2512  332x25   clip1 glyphs 34 "0:01:01  change what=phase to=in_world"
-text    ink.body      812,2537  254x25   clip1 glyphs 26 "0:20:00  tripped group=camera"
-fill    ground.2      340,2613 1540x120  r5 clip1
-stroke  rule          340,2613 1540x120  r5 w1 clip1
-text    gold          365,2633  163x20   clip1 glyphs 15 "GraceUI's own log"
-text    ink.faint    1842,2633    8x25   clip1 glyphs 1 "-"
-text    ink.mute      365,2658 1434x25   clip1 glyphs 142 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the "
-text    ink.mute      365,2683  177x25   clip1 glyphs 19 "dashboard went wrong."
-fill    ground.2      340,2753 1540x175  r5 clip1
-stroke  rule          340,2753 1540x175  r5 w1 clip1
-text    gold          365,2773   67x20   clip1 glyphs 7 "Related"
-line    rule          365,2803 1490x1    clip1
-text    ink.hi        380,2817   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,2818  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-text    gold         1820,2817    9x28   clip1 glyphs 1 "→"
-line    rule          365,2858 1490x1    clip1
-text    ink.hi        380,2872   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,2873  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-text    gold         1820,2872    9x28   clip1 glyphs 1 "→"
+text    ink.body      812,1696  192x25   clip1 glyphs 20 "journey.pictures = 300"
+text    ink.body      812,1721  228x25   clip1 glyphs 24 "ai.preset = "cloud-budget""
+text    ink.body      812,1746  245x25   clip1 glyphs 26 "slots.dialogue.provider = """
+text    ink.body      812,1771  219x25   clip1 glyphs 23 "slots.dialogue.model = """
+text    ink.body      812,1796  324x25   clip1 glyphs 35 "slots.dialogue.fallback_provider = """
+text    ink.body      812,1821  245x25   clip1 glyphs 26 "slots.dialogue.fallback = """
+text    ink.body      812,1846  254x25   clip1 glyphs 27 "slots.bark_live.provider = """
+text    ink.body      812,1871  228x25   clip1 glyphs 24 "slots.bark_live.model = """
+text    ink.body      812,1896  332x25   clip1 glyphs 36 "slots.bark_live.fallback_provider = """
+text    ink.body      812,1921  254x25   clip1 glyphs 27 "slots.bark_live.fallback = """
+text    ink.body      812,1946  254x25   clip1 glyphs 27 "slots.bark_pool.provider = """
+text    ink.body      812,1971  228x25   clip1 glyphs 24 "slots.bark_pool.model = """
+text    ink.body      812,1996  332x25   clip1 glyphs 36 "slots.bark_pool.fallback_provider = """
+text    ink.body      812,2021  254x25   clip1 glyphs 27 "slots.bark_pool.fallback = """
+text    ink.body      812,2046  228x25   clip1 glyphs 24 "slots.memory.provider = """
+text    ink.body      812,2071  201x25   clip1 glyphs 21 "slots.memory.model = """
+text    ink.body      812,2096  306x25   clip1 glyphs 33 "slots.memory.fallback_provider = """
+text    ink.body      812,2121  228x25   clip1 glyphs 24 "slots.memory.fallback = """
+text    ink.body      812,2146  245x25   clip1 glyphs 26 "slots.selftest.provider = """
+text    ink.body      812,2171  219x25   clip1 glyphs 23 "slots.selftest.model = """
+text    ink.body      812,2196  324x25   clip1 glyphs 35 "slots.selftest.fallback_provider = """
+text    ink.body      812,2221  245x25   clip1 glyphs 26 "slots.selftest.fallback = """
+line    rule          365,2262 1490x1    clip1
+text    ink.mute      365,2278   66x28   clip1 glyphs 7 "Content"
+text    ink.body     1722,2280   68x25   clip1 glyphs 7 "Left out"
+fill    ground.well  1805,2278   50x28   r14 clip1
+stroke  edge         1805,2278   50x28   r14 w1 clip1
+circle  ink.mute     1809,2282   20x20   clip1
+line    rule          365,2322 1490x1    clip1
+text    ink.hi        365,2338   94x28   clip1 glyphs 9 "Recent log"
+text    ink.body     1722,2340   68x25   clip1 glyphs 8 "Included"
+fill    gold         1805,2338   50x28   r14 clip1
+circle  on.gold      1831,2342   20x20   clip1
+text    ink.mute      365,2387  101x25   clip1 glyphs 11 "Newest lines"
+text    ink.body      812,2387  709x25   clip1 glyphs 74 "0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev"
+text    ink.body      812,2412  289x25   clip1 glyphs 29 "0:00:00  gate result=passed ms=11"
+text    ink.body      812,2437  245x25   clip1 glyphs 25 "0:00:00  init state=settings"
+text    ink.body      812,2462  814x25   clip1 glyphs 84 "0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12"
+text    ink.body      812,2487  219x25   clip1 glyphs 22 "0:00:06  init state=ready"
+text    ink.body      812,2512  306x25   clip1 glyphs 31 "0:00:06  change what=phase to=title"
+text    ink.body      812,2537  332x25   clip1 glyphs 34 "0:01:01  change what=phase to=in_world"
+text    ink.body      812,2562  254x25   clip1 glyphs 26 "0:20:00  tripped group=camera"
+fill    ground.2      340,2638 1540x120  r5 clip1
+stroke  rule          340,2638 1540x120  r5 w1 clip1
+text    gold          365,2658  163x20   clip1 glyphs 15 "GraceUI's own log"
+text    ink.faint    1842,2658    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365,2683 1434x25   clip1 glyphs 142 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the "
+text    ink.mute      365,2708  177x25   clip1 glyphs 19 "dashboard went wrong."
+fill    ground.2      340,2778 1540x175  r5 clip1
+stroke  rule          340,2778 1540x175  r5 w1 clip1
+text    gold          365,2798   67x20   clip1 glyphs 7 "Related"
+line    rule          365,2828 1490x1    clip1
+text    ink.hi        380,2842   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,2843  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+text    gold         1820,2842    9x28   clip1 glyphs 1 "→"
+line    rule          365,2883 1490x1    clip1
+text    ink.hi        380,2897   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862,2898  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+text    gold         1820,2897    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

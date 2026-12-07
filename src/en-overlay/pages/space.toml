@@ -511,6 +511,25 @@ home = "settings.developer"
 effect = "now"
 availability = "live"
 
+# The journey's pictures (S14.3.e; WHY§1129): how many each journey keeps (en-overlay's pictures.hpp, its kMinLimit
+# to kMaxLimit; settings.toml's `[journey] pictures`). Its effect is at once: the next step's capture reads it. What is
+# written to this PC's disk is set here alone, at this PC (PV8, D221), as debug.record_sessions is.
+
+[[setting]]
+key = "journey.pictures"
+type = "integer"
+default = 300
+min = 10
+max = 2000
+step = 10
+label = "Pictures per journey"
+help = "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about a tenth of a MiB, so 300 come to about 30 MiB. At the limit a journey takes no more, and its later steps show their icon. Changes at once."
+synonyms = ["pictures", "screenshots", "captures", "images", "limit"]
+home = "characters.journey"
+effect = "now"
+availability = "live"
+sensitive = true
+
 # The AI pages' settings: the preset in use, providers.toml's `preset`, and each job's provider, model and fallback, its
 # `[slots.<slot>]` (PAGES §4.5's row per slot, home AI › Models, on the job's card): pickers (GraceUI D193), a
 # provider's choices the providers of providers.toml, a model's what its provider lists, their values the job's now,
@@ -1322,6 +1341,14 @@ blocks = [{ kind = "component", component = "table", topic = "journey.step", pro
 id = "memories"
 title = "What they kept"
 blocks = [{ kind = "component", component = "table", topic = "journey.step", props = { field = "memories", empty = "No memory kept from this step." } }]
+
+# The journey's pictures (S14.3.e; WHY§1129; GraceUI D369): EldenNet's setting is the count alone; GraceUI's Pictures
+# switch for each mod, on its Installed mods page, is the one way to turn them off, so this section names it.
+[[page.sections]]
+id = "pictures"
+title = "Pictures"
+description = "A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
+blocks = [{ kind = "settings", keys = ["journey.pictures"] }]
 
 # ---- Characters › Playthrough (PAGES §4.6.4; S12.2.a), scoped by the Journey: the people met on the journey in view,
 # each by the name the game shows, their status from what the Tarnished perceived alone (SP7), and when last met; the

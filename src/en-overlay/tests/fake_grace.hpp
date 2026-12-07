@@ -155,6 +155,14 @@ struct Grace {
   bool render_dead = false;                          // the overlay turned itself off mid-session (go_inactive)
   std::deque<std::string> frames;  // the protocol events' frames, in the order of their events
   std::uint64_t next_reply = 100;
+  // The pictures (ABI 1.17, D369; with the "pictures" cap, which it does not grant by default): each capture taken
+  // (its key and ticket, a crop refused), each forget's prefix, and capture's answer when not ok. Three of the mod's
+  // captures wait at most, until their end is polled: busy past them.
+  std::vector<std::pair<std::string, std::uint64_t>> captures;
+  std::vector<std::string> forgotten;
+  GraceUiStatus capture_answer = GRACEUI_OK;
+  std::uint32_t captures_waiting = 0;
+  std::uint64_t next_ticket = 1;
 
   GraceUiApi1 table{};
 
@@ -189,6 +197,8 @@ struct Grace {
   void go_inactive();
   // The player turns Plain text on or off in the session (GraceUI › Menu): the display's event follows (D268).
   void set_plain_text(bool on);
+  // A capture's end, as poll gives it (GRACEUI_EVENT_CAPTURED): its ticket, how it went and, taken, its size.
+  void captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t width = 512, std::uint32_t height = 288);
   // A view's sub, unsub and cmd, as poll gives them to the space; command answers the reply handle it gave.
   void watch(const std::string& topic);
   void unwatch(const std::string& topic);

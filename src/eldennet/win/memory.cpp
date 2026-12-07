@@ -251,6 +251,7 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           ask(s, *m, db::PageQuery{W::Conversations, j.journey});
           ask(s, *m, db::PageQuery{W::Memories, j.journey});
           m->journeys[j.journey].journey = j.journey;
+          s.pictures.counted(j.journey, j.pictures);  // the journey's pictures as stored (S14.3.e)
         }
         std::erase_if(m->journeys, [&](const auto& kv) {
           return std::none_of(rows->journeys.begin(), rows->journeys.end(),

@@ -39,9 +39,12 @@ struct Hub {
   std::vector<std::vector<Slot>> active;
   FG::GroupEntry* groups = nullptr;
   std::uint32_t count = 0;
-  bool registering_builtins = false;
   HubStats stats;
 };
+
+// The game's own registrations (hub_register_builtins), on the thread that makes them: a registration from another
+// thread at the same moment (EldenNet's self-test, from its own) is never taken for one of them.
+thread_local bool t_registering_builtins = false;
 
 Hub& hub() {
   static Hub h;
@@ -316,9 +319,9 @@ void hub_register_builtins(FG::TaskUnit* const tasks[4], const std::uint32_t gro
     rows[i] = FgBootTask{tasks[i], groups[i], 0};
     ledger().boot[i] = tasks[i];
   }
-  hub().registering_builtins = true;
+  t_registering_builtins = true;
   fg_boot_register_tasks(rows, bench);
-  hub().registering_builtins = false;
+  t_registering_builtins = false;
 }
 
 HubStats hub_stats() {
@@ -413,7 +416,7 @@ __declspec(noinline) void fault_in_game() {
 
 extern "C" void fg_hub_enqueue(FG::TaskLoomImp* loom, std::uint32_t group, FG::TaskUnit* task) {
   auto& h = hub();
-  const bool builtin = h.registering_builtins;
+  const bool builtin = fakegame::t_registering_builtins;
   if (!builtin && options().register_mode == RegisterMode::Fault) {
     status("register fault-on-request group=%u", group);
     fakegame::status_flush();
@@ -505,7 +508,7 @@ extern "C" void fg_ledger_note(FG::TaskUnit*, std::uint32_t word) {
   note->record = new std::uint64_t[2]{word, l.notes};  // never freed: a record the game keeps
   l.noted_us.store(fakegame::now_us(), std::memory_order_relaxed);
   l.pending.store(row, std::memory_order_release);
-  if (!hub().registering_builtins) status("ledger note row=%u group=%u", row, word);
+  if (!fakegame::t_registering_builtins) status("ledger note row=%u group=%u", row, word);
 }
 
 // The work, with the hub the registration was given (fg_shelf_take keeps it): a swapped call is refused there.

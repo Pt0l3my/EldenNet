@@ -35,6 +35,21 @@ std::uint64_t address_of_module(void* module) noexcept {
   return static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(module));
 }
 
+std::size_t module_path(std::uint64_t address, wchar_t* path, std::size_t capacity) noexcept {
+  if (path == nullptr || capacity < 2 || capacity > 0x8000 || address == 0) return 0;
+  HMODULE module = nullptr;
+  // SAFETY: a function's address as a number another module's table gave; the loader only looks it up in its lists.
+  const auto at = reinterpret_cast<LPCWSTR>(static_cast<std::uintptr_t>(address));
+  if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, at,
+                          &module) ||
+      module == nullptr) {
+    return 0;
+  }
+  const DWORD n = GetModuleFileNameW(module, path, static_cast<DWORD>(capacity));
+  if (n == 0 || n >= capacity - 1) return 0;  // none, or cut to fit
+  return n;
+}
+
 void fault_site(std::uint64_t address, FaultSite& out) noexcept {
   out = FaultSite{};
   HMODULE module = nullptr;

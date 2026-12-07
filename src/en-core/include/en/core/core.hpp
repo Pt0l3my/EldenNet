@@ -154,12 +154,22 @@ struct CoreInput {
   struct MemoryChoice {
     proto::db::Choice choice = proto::db::Choice::Forget;
   };
+  // A picture GraceUI took for one of the journey's moments (S14.3.e; WHY§1129; GraceUI D369), its capture ended ok:
+  // the store records it (db::PutPicture), for the journey's count and for naming a step's picture. Its pixels are
+  // GraceUI's; nothing of them comes here.
+  struct Picture {
+    std::uint16_t journey = 1;
+    proto::EventId event = 0;
+    std::uint32_t width = 0;
+    std::uint32_t height = 0;
+  };
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
-  // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state.
+  // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
+  // forget the pages asked, and a picture GraceUI took.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget>
+               Forget, Picture>
       payload;
 };
 

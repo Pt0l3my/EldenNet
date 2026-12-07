@@ -168,6 +168,14 @@ class Overlay {
     GraceUiStatus page_refused = GRACEUI_OK;  // a publish's or an answer's answer other than ok, if any
     // The surfaces': what the player did (the talk key, Tab, the box's events), for the core, in order.
     std::vector<proto::UiEvent> ui;
+    // The journey's pictures (S14.3.e; GraceUI D369): the captures that ended (GRACEUI_EVENT_CAPTURED), in order.
+    struct Captured {
+      std::uint64_t ticket = 0;
+      std::uint32_t status = 0;  // GRACEUI_CAPTURE_*
+      std::uint32_t width = 0;   // with GRACEUI_CAPTURE_OK
+      std::uint32_t height = 0;
+    };
+    std::vector<Captured> captured;
   };
   // Polls every event waiting, passing over any kind it does not use: hotkeys (an odd count of F11 presses toggles the
   // view; the Mark's are counted; a change of either on GraceUI's Hotkeys page, D210, read again, bound or not) and,
@@ -188,6 +196,17 @@ class Overlay {
   std::uint32_t answer_later(Space& space);
   // The overlay's own code faulted (ffi_guard tripped): the box's input given back at once.
   void fault() noexcept;
+  // The journey's pictures (S14.3.e; WHY§1129; GraceUI D369, ABI 1.17): whether GraceUI offers them (its "pictures"
+  // cap and the table's two slots), while it is here.
+  [[nodiscard]] bool pictures() const noexcept;
+  // A capture of the game's whole frame under `key` (pictures.hpp's), taken at a later frame: GRACEUI_OK with `ticket`,
+  // whose end a later step gives in Step::captured; GRACEUI_BUSY (three wait: this moment's picture is dropped, never
+  // asked again, GR31a), _REFUSED, _INACTIVE; GRACEUI_NOT_YET where GraceUI offers no pictures. Never from a present
+  // callback (T6 alone calls it).
+  GraceUiStatus capture(std::string_view key, std::uint64_t& ticket) noexcept;
+  // The mod's pictures whose keys start with `prefix` (a journey's, `j<journey>.`) deleted at once, its captures
+  // waiting under it ended `failed`; GRACEUI_NOT_YET where GraceUI offers no pictures.
+  GraceUiStatus forget_pictures(std::string_view prefix) noexcept;
 
  private:
   Overlay(const graceui::Api& api, GraceUiConsumer me, bool notices_only, std::uint32_t version);
@@ -213,6 +232,7 @@ class Overlay {
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
+  bool caps_pictures_ = false;  // has_cap("pictures") and the table covers capture and forget_pictures (D369)
   bool lost_ = false;
   // GraceUI's refusals, as last written to its log.
   std::uint64_t view_refused_ = 0;

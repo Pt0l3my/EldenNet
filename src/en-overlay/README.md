@@ -577,6 +577,29 @@ and each `workshop.*` topic say `pc_only = true` (D264, protocol 1.20; the owner
 the page out of a paired device's page data and refuses a device's watch of a Workshop topic with not_now, "Only on the
 PC the game runs on.", and `recording.set`, named on Workshop alone, stays sensitive.
 
+## The journey's pictures (`pictures.hpp`, `overlay.hpp`; S14.3.e; WHY§1129; GraceUI D369)
+
+A picture of the game's whole frame for each step of the Journey's chains, kept by GraceUI under
+`Game\GraceUI\user\pictures\eldennet\` and never by EldenNet. `Pictures` holds the rules, portable and pure: a stored
+event (a `db::Append` the core sends) asks a capture when the Journey draws it (`moment_of`: a talk ended, a fight
+beside, a death seen, a great foe felled), while it is fresh (its play time within 3 s of the newest snapshot's: an
+event held while the file opened would stand for a later frame), and while its journey holds fewer pictures than
+`journey.pictures` (10 to 2000, 300 by default; the Journey page's Pictures section). The count is the store's
+(`JourneyRow::pictures`, as the memory pages last read it) with the captures waiting and those taken since; at the limit
+the journey takes no more, and a journey whose count is unread asks nothing. Keys are `j<journey>.s<event>`.
+`Overlay::capture` asks GraceUI for the whole frame (no NPC's box on the screen yet, so no crop), `forget_pictures`
+deletes a journey's by its prefix `j<journey>.`, and `Step::captured` gives each capture's end. Only where GraceUI
+offers them (0.2.136's "pictures" cap and the table's two slots) and step polls (never for a connection of notices
+alone). GraceUI's Pictures switch for each mod, on its Installed mods page, is the one way to turn them off (a capture
+then ends `off`), so the page names it.
+
+In the DLL (`win/overlay.cpp`'s `overlay_pictures`, T6 after each step of the core): a capture asked for each such
+moment, dropped on any answer but ok (busy included: GraceUI keeps three waiting, and a retry would capture a later
+frame, GR31a); a journey's forget (the core's `db::Forget` with no persona) deletes its pictures; an NPC's forget and a
+rollback leave theirs to the journey's, since one key may be another's prefix. A picture taken goes to the core as
+`CoreInput::Picture`, which alone writes the store's record (`db::PutPicture`: the moment and the picture's size, no
+pixels and no path). The log holds counts and statuses alone, never a key.
+
 ## Tests
 
 `en_overlay_tests` (doctest): in every build, the Characters pages (`test_characters.cpp`: the page data with its

@@ -894,3 +894,68 @@ TEST_CASE("fake GraceUI: each struct read and written as far as its size, and a 
   tiny.size = 8;
   CHECK(t->poll(me, &tiny) == GRACEUI_REFUSED);
 }
+
+// ---- The journey's pictures (S14.3.e; WHY§1129; GraceUI D369, ABI 1.17).
+
+TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in the step, its ticket and its size") {
+  fake::Grace none;  // a GraceUI without the cap (0.2.135 and older)
+  Report r;
+  auto a = connect(none, options(false, true), r);
+  REQUIRE(a != nullptr);
+  CHECK_FALSE(a->pictures());
+  std::uint64_t ticket = 7;
+  CHECK(a->capture("j1.s41", ticket) == GRACEUI_NOT_YET);
+  CHECK(ticket == 0);
+  CHECK(a->forget_pictures("j1.") == GRACEUI_NOT_YET);
+  CHECK(none.captures.empty());
+
+  fake::Grace g;
+  g.caps.push_back("pictures");
+  auto o = connect(g, options(false, true), r);
+  REQUIRE(o != nullptr);
+  REQUIRE(o->pictures());
+  REQUIRE(o->capture("j1.s41", ticket) == GRACEUI_OK);
+  CHECK(ticket == 1);
+  REQUIRE(g.captures.size() == 1);
+  CHECK(g.captures[0].first == "j1.s41");
+  std::uint64_t t2 = 0;
+  std::uint64_t t3 = 0;
+  std::uint64_t t4 = 0;
+  CHECK(o->capture("j1.s42", t2) == GRACEUI_OK);
+  CHECK(o->capture("j1.s43", t3) == GRACEUI_OK);
+  CHECK(o->capture("j1.s44", t4) == GRACEUI_BUSY);  // three wait already: dropped by the caller, never retried
+  CHECK(o->capture("J1.S45", t4) == GRACEUI_REFUSED);
+  g.press("mark");
+  g.captured(1, GRACEUI_CAPTURE_OK, 512, 288);
+  g.captured(t2, GRACEUI_CAPTURE_OFF);
+  const Overlay::Step s = o->step(status());
+  CHECK(s.marks == 1);
+  REQUIRE(s.captured.size() == 2);
+  CHECK(s.captured[0].ticket == 1);
+  CHECK(s.captured[0].status == GRACEUI_CAPTURE_OK);
+  CHECK(s.captured[0].width == 512);
+  CHECK(s.captured[0].height == 288);
+  CHECK(s.captured[1].ticket == t2);
+  CHECK(s.captured[1].status == GRACEUI_CAPTURE_OFF);
+  CHECK(g.events.empty());
+  CHECK(o->capture("j1.s44", t4) == GRACEUI_OK);  // told, their places free
+  CHECK(o->forget_pictures("j1.") == GRACEUI_OK);
+  REQUIRE(g.forgotten.size() == 1);
+  CHECK(g.forgotten[0] == "j1.");
+
+  // GraceUI gone: nothing more is asked.
+  g.poll_status = GRACEUI_NOT_CONNECTED;
+  CHECK(o->step(status()).lost);
+  CHECK_FALSE(o->pictures());
+  CHECK(o->capture("j1.s46", t4) == GRACEUI_NOT_YET);
+}
+
+TEST_CASE("overlay: no pictures for a connection that never polls (notices only)") {
+  fake::Grace g;
+  g.caps.push_back("pictures");
+  g.caps.erase(std::find(g.caps.begin(), g.caps.end(), "hotkeys"));
+  Report r;
+  auto o = connect(g, options(false, false), r);
+  REQUIRE(o != nullptr);
+  CHECK_FALSE(o->pictures());
+}

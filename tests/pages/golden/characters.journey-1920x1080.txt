@@ -154,29 +154,61 @@ fill    ground.2      340, 201 1540x70   r5 clip1
 stroke  rule          340, 201 1540x70   r5 w1 clip1
 text    gold          365, 221  115x20   clip1 glyphs 11 "Your journey"
 text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
-fill    ground.2      340, 291 1540x230  r5 clip1
-stroke  rule          340, 291 1540x230  r5 w1 clip1
-text    gold          365, 311   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 341 1490x1    clip1
-text    ink.hi        380, 355  103x28   clip1 glyphs 11 "Playthrough"
-text    ink.mute      862, 356  692x25   clip1 glyphs 65 "The people you have met on this journey, and how they are as far as you have seen."
-text    gold         1820, 355    9x28   clip1 glyphs 1 "→"
-line    rule          365, 396 1490x1    clip1
-text    ink.hi        380, 410   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 411  751x25   clip1 glyphs 74 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
-text    gold         1820, 410    9x28   clip1 glyphs 1 "→"
-line    rule          365, 451 1490x1    clip1
-text    ink.hi        380, 465  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      862, 466  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
-text    gold         1820, 465    9x28   clip1 glyphs 1 "→"
+fill    ground.2      340, 291 1540x205  r5 clip1
+stroke  rule          340, 291 1540x205  r5 w1 clip1
+text    gold          365, 311   77x20   clip1 glyphs 8 "Pictures"
+text    ink.faint    1842, 311    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365, 336 1240x25   clip1 glyphs 118 "A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
+line    rule          365, 371 1490x1    clip1
+text    ink.hi        365, 387  188x28   clip1 glyphs 18 "Pictures per journey"
+text    ink.mute      365, 421 1485x25   clip1 glyphs 139 "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about a tenth of a MiB, so 300 come to about 30 MiB. At the limit "
+text    ink.mute      365, 446  776x25   clip1 glyphs 76 "a journey takes no more, and its later steps show their icon. Changes at once. Default: 300."
+text    ink.body     1814, 389   26x25   clip1 glyphs 3 "300"
+fill    ground.well  1520, 399  240x5    r2 clip1
+fill    gold         1520, 399   35x5    r2 clip1
+circle  gold.hi      1546, 392   18x18   clip1
+fill    ground.2      340, 516 1540x230  r5 clip1
+stroke  rule          340, 516 1540x230  r5 w1 clip1
+text    gold          365, 536   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 566 1490x1    clip1
+text    ink.hi        380, 580  103x28   clip1 glyphs 11 "Playthrough"
+text    ink.mute      862, 581  692x25   clip1 glyphs 65 "The people you have met on this journey, and how they are as far as you have seen."
+text    gold         1820, 580    9x28   clip1 glyphs 1 "→"
+line    rule          365, 621 1490x1    clip1
+text    ink.hi        380, 635   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862, 636  751x25   clip1 glyphs 74 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
+text    gold         1820, 635    9x28   clip1 glyphs 1 "→"
+line    rule          365, 676 1490x1    clip1
+text    ink.hi        380, 690  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      862, 691  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
+text    gold         1820, 690    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
-fill    ground.well   340,1044   60x28   r3
-stroke  edge          340,1044   60x28   r3 w1
-text    ink.body      348,1046   44x25   glyphs 5 "Enter"
-text    ink.faint     407,1045   34x25   glyphs 4 "Open"
-fill    ground.well   466,1044   42x28   r3
-stroke  edge          466,1044   42x28   r3 w1
-text    ink.body      474,1046   26x25   glyphs 3 "Esc"
-text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       362, 218 1496x26   r5 w3 clip1
-# 180 items, 5912 vertices, 18708 indices, 4 commands; check_draw_list: passes
+fill    ground.well   340,1044   55x28   r3
+stroke  edge          340,1044   55x28   r3 w1
+fill    ink.body      354,1057    9x2   
+tri     ink.body      348,1051    7x14   <
+fill    ink.body      372,1057    9x2   
+tri     ink.body      380,1051    7x14   >
+text    ink.faint     402,1045   51x25   glyphs 6 "Change"
+fill    ground.well   477,1044  110x28   r3
+stroke  edge          477,1044  110x28   r3 w1
+text    ink.body      485,1046   52x25   glyphs 6 "Shift+"
+fill    ink.body      547,1057    9x2   
+tri     ink.body      541,1051    7x14   <
+fill    ink.body      565,1057    9x2   
+tri     ink.body      573,1051    7x14   >
+text    ink.faint     595,1045   51x25   glyphs 5 "By ten"
+fill    ground.well   670,1044   60x28   r3
+stroke  edge          670,1044   60x28   r3 w1
+text    ink.body      678,1046   44x25   glyphs 5 "Enter"
+text    ink.faint     737,1045   34x25   glyphs 4 "Type"
+fill    ground.well   796,1044   25x28   r3
+stroke  edge          796,1044   25x28   r3 w1
+text    ink.body      804,1046    9x25   glyphs 1 "R"
+text    ink.faint     828,1045   42x25   glyphs 5 "Reset"
+fill    ground.well   895,1044   42x28   r3
+stroke  edge          895,1044   42x28   r3 w1
+text    ink.body      903,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     944,1045   34x25   glyphs 4 "Back"
+stroke  gold.hi      1502, 381  356x41   r5 w3 clip1
+# 212 items, 7888 vertices, 22842 indices, 4 commands; check_draw_list: passes

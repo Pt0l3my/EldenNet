@@ -236,6 +236,7 @@ DWORD WINAPI core_main(void* param) noexcept {
     // The model calls' record keeps 20 rows, 200 in developer mode (PAGES §4.6.2); Pause AI starts off, but for the
     // tests' switch in a probe build (ai.cpp).
     s.calls.set_kept(s.settings.debug_panel ? en::proto::kCallsKeptDeveloper : en::proto::kCallsKept);
+    s.pictures.set_limit(s.settings.journey_pictures);  // journey.pictures (S14.3.e); the pages change it at once
     // AI › Payloads keeps what the record keeps, each text with the configured keys' values masked (ai.cpp).
     s.payloads.set_scrub([&s](std::string_view text) { return ai_mask_keys(s, text); });
     ai_test_pause(s);
@@ -259,6 +260,9 @@ DWORD WINAPI core_main(void* param) noexcept {
       for (const en::augur::Event& e : out.events) overlay_event(e);  // Augur's events, for the F11 view's list
       workshop_events(s, out.events);  // and every one of them, unfiltered, for Tools › Workshop while it is on
       conversation_out(s, out);  // its requests to the model client, its cancels, its commits logged as numbers
+      // The journey's pictures (S14.3.e): a capture for each moment the Journey draws, a journey's forget's deleted.
+      overlay_pictures(s, out.db, latest->player ? std::optional<std::uint64_t>(latest->player->play_time_ms)
+                                                 : std::nullopt);
       store_send(s, out.db);     // its requests to the store (T9), through the spill ring
       ui_model = std::move(out.ui);
     };
@@ -406,6 +410,9 @@ DWORD WINAPI core_main(void* param) noexcept {
       const std::uint64_t forgets = core->forgets();
       for (en::core::CoreInput::Forget& f : s.forgets_asked) step(en::core::CoreInput{std::move(f)}, now);
       s.forgets_asked.clear();
+      // The pictures GraceUI took (S14.3.e), through the core alone, which writes their records.
+      for (const en::core::CoreInput::Picture& p : s.pictures_taken) step(en::core::CoreInput{p}, now);
+      s.pictures_taken.clear();
       // A forget the store took (this NPC's, or the journey's) takes every payload kept with it: the record's rows
       // name speakers as shown, never a persona, so no payload can be told to be another's (AI › Payloads, PV4).
       if (core->forgets() != forgets) s.payloads.clear(s.calls);

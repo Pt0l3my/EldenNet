@@ -901,3 +901,43 @@ TEST_CASE("store path: Forget through the core: refused while a conversation is 
   CHECK(one(*d, "SELECT count(*) FROM conversations") == "0");
   CHECK(one(*d, "SELECT count(*) FROM forgotten") == "1");
 }
+
+TEST_CASE("store path: a picture GraceUI took for a moment is recorded with it; none for another journey") {
+  TempDir dir;
+  Session s(dir.path() / "saves");
+  s.boot();
+  s.world(30);
+  REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+  s.talk("Is the lamp yours?", "Hm. It keeps me as I keep it.");
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));  // travel ends the talk: its ConversationEnded is written
+  s.world(4);
+  proto::EventId ended = 0;
+  for (const proto::DbRequest& r : s.sent) {
+    if (const auto* a = std::get_if<db::Append>(&r.op); a != nullptr && a->event.kind == "ConversationEnded") {
+      ended = a->event.id;
+    }
+  }
+  REQUIRE(ended > 0);
+  const auto pictures = [&] {
+    return std::count_if(s.sent.begin(), s.sent.end(),
+                         [](const proto::DbRequest& r) { return std::holds_alternative<db::PutPicture>(r.op); });
+  };
+  (void)s.feed(CoreInput{CoreInput::Picture{2, ended, 512, 288}});  // never another journey than the open one
+  CHECK(pictures() == 0);
+  (void)s.feed(CoreInput{CoreInput::Picture{1, ended, 512, 288}});
+  REQUIRE(pictures() == 1);
+  for (const proto::DbRequest& r : s.sent) {
+    if (const auto* p = std::get_if<db::PutPicture>(&r.op)) {
+      CHECK(p->journey == 1);
+      CHECK(p->event == ended);
+      CHECK(p->width == 512);
+      CHECK(p->height == 288);
+    }
+  }
+  s.leave();
+  auto d = store::Db::open(live_of(dir.path() / "saves", the_key()), store::FileKind::Playthrough, false);
+  REQUIRE(d.has_value());
+  CHECK(one(*d, "SELECT count(*) FROM pictures") == "1");
+  CHECK(one(*d, "SELECT event_id FROM pictures") == std::to_string(ended));
+}

@@ -96,13 +96,14 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
-  // Sensitive settings: the developer view and the recordings, and nothing else (S11.4.e).
+  // Sensitive settings: the developer view, the recordings and the journey's pictures (what is written to this PC's
+  // disk, WHY§1130), and nothing else (S11.4.e).
   std::vector<std::string> sensitive;
   const json description = json::parse(settings_description());
   for (const json& s : description["settings"]) {
     if (s.value("sensitive", false)) sensitive.push_back(s["key"]);
   }
-  CHECK(sensitive == std::vector<std::string>{"debug.panel", "debug.record_sessions"});
+  CHECK(sensitive == std::vector<std::string>{"debug.panel", "debug.record_sessions", "journey.pictures"});
 }
 
 TEST_CASE("characters: the list and a general profile hold what a first meeting shows, in our labels") {

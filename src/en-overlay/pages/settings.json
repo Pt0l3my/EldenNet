@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "153439f3ff7a9bce"
+    "hash": "67d608e174033c4a"
   },
   "settings": [
     {
@@ -73,6 +73,28 @@
       "effect": "now",
       "availability": "live",
       "locked": false
+    },
+    {
+      "key": "journey.pictures",
+      "type": "integer",
+      "default": 300,
+      "min": 10,
+      "max": 2000,
+      "step": 10,
+      "label": "Pictures per journey",
+      "help": "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about a tenth of a MiB, so 300 come to about 30 MiB. At the limit a journey takes no more, and its later steps show their icon. Changes at once.",
+      "synonyms": [
+        "pictures",
+        "screenshots",
+        "captures",
+        "images",
+        "limit"
+      ],
+      "home": "characters.journey",
+      "effect": "now",
+      "availability": "live",
+      "locked": false,
+      "sensitive": true
     },
     {
       "key": "ai.preset",

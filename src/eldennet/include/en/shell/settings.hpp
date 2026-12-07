@@ -47,9 +47,13 @@ struct Settings {
   bool overlay_connect = true;    // overlay.connect: GraceUI's connect (part 12); false: headless, Connect skipped
   bool debug_panel = false;       // debug.panel: the F11 debug view (PAGES SP8: a developer view, off by default)
   CopyMode copy = CopyMode::Seh;  // gal.copy
+  std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
   core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour
   ProbeSettings probe;
 };
+
+// journey.pictures' bounds, en-overlay's Pictures::kMinLimit and kMaxLimit (the DLL checks that they agree).
+inline constexpr core::WholeBounds kJourneyPictures{10, 2000};
 
 struct SettingsProblem {
   std::string where;    // "debug.log_level"

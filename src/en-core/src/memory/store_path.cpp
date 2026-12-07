@@ -281,6 +281,12 @@ void StorePath::resolve(db::Choice choice) {
   urgent_ = true;
 }
 
+bool StorePath::picture(std::uint16_t journey, proto::EventId event, std::uint32_t width, std::uint32_t height) {
+  if (mode_ != Mode::Open || journey != journey_ || event <= 0) return false;
+  send(db::PutPicture{journey, event, width, height}, false);
+  return true;
+}
+
 bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt) {
   if (mode_ != Mode::Open || journey != journey_) return false;
   send(db::Forget{journey, persona, at_pt}, true);  // at once: a forget's backup and its rows go before later writes

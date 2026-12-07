@@ -1208,6 +1208,19 @@
               }
             }
           ]
+        },
+        {
+          "id": "pictures",
+          "title": "Pictures",
+          "description": "A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "journey.pictures"
+              ]
+            }
+          ]
         }
       ],
       "live": true,

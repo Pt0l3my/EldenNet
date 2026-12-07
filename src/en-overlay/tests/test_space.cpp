@@ -511,7 +511,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   Space s;
   REQUIRE(s.valid());
   json defaults{{"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
-                {"ai.preset", "cloud-budget"}};
+                {"ai.preset", "cloud-budget"}, {"journey.pictures", 300}};
   for (const char* slot : {"dialogue", "bark_live", "bark_pool", "memory", "selftest"}) {
     for (const char* row : {"provider", "model", "fallback_provider", "fallback"}) {
       defaults[std::string("slots.") + slot + "." + row] = "";  // each job's four rows: the preset's (GraceUI D199)
@@ -520,11 +520,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 24);
+  CHECK(s.values().size() == 25);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 24);
+  CHECK(body["description"].size() == 25);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();

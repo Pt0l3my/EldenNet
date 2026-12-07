@@ -301,6 +301,10 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
     if (it != g.events.end()) {
       GraceUiEvent out = event_of(it->kind);
       if (!space_kind(it->kind)) {  // a later GraceUI's kind: no frame
+        if (it->kind == GRACEUI_EVENT_CAPTURED) {  // its ticket and how it went (D369); told, its place frees
+          out = *it;
+          if (g.captures_waiting > 0) --g.captures_waiting;
+        }
         g.events.erase(it);
         return give(event, size, out);
       }
@@ -806,6 +810,42 @@ GraceUiStatus wake_event(GraceUiConsumer me, void** event) {
   return GRACEUI_OK;
 }
 
+// ABI 1.17's (D369): a capture of the frame under a key of 1 to 64 of a-z, 0-9, '.', '_' and '-', answered at once.
+bool picture_key(const char* key, std::uint64_t length) {
+  if (key == nullptr || length < 1 || length > 64) return false;
+  for (std::uint64_t i = 0; i < length; ++i) {
+    const char c = key[i];
+    if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '.' || c == '_' || c == '-')) return false;
+  }
+  return true;
+}
+
+GraceUiStatus capture(GraceUiConsumer me, const GraceUiCaptureRequest* request, uint64_t* ticket) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "pictures") == g.caps.end()) return GRACEUI_NOT_YET;
+  if (request == nullptr || ticket == nullptr || request->size < sizeof(GraceUiCaptureRequest) ||
+      (request->flags & ~GRACEUI_CAPTURE_CROP) != 0 || !picture_key(request->key, request->key_length)) {
+    return GRACEUI_REFUSED;
+  }
+  if ((request->flags & GRACEUI_CAPTURE_CROP) != 0) return GRACEUI_REFUSED;  // EldenNet takes the whole frame
+  if (g.capture_answer != GRACEUI_OK) return g.capture_answer;
+  if (g.captures_waiting >= 3) return GRACEUI_BUSY;
+  ++g.captures_waiting;
+  *ticket = g.next_ticket++;
+  g.captures.emplace_back(std::string(request->key, request->key_length), *ticket);
+  return GRACEUI_OK;
+}
+
+GraceUiStatus forget_pictures(GraceUiConsumer me, const char* prefix, uint64_t length) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (std::find(g.caps.begin(), g.caps.end(), "pictures") == g.caps.end()) return GRACEUI_NOT_YET;
+  if (length > 64 || (length > 0 && !picture_key(prefix, length))) return GRACEUI_REFUSED;
+  g.forgotten.emplace_back(prefix, length);
+  return GRACEUI_OK;
+}
+
 // ABI 1.8's (D259): EldenNet does not opt in to drawing a panel each frame, so any call is counted, and refused.
 GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t, const GraceUiPresentHook*) {
   Grace& g = *g_fake;
@@ -844,6 +884,8 @@ Grace::Grace() {
   table.describe_hotkey = &describe_hotkey;
   table.wake_event = &wake_event;
   table.set_on_present = &set_on_present;
+  table.capture = &capture;
+  table.forget_pictures = &forget_pictures;
   tables().clear();
 }
 
@@ -995,6 +1037,15 @@ void Grace::go_inactive() {
 void Grace::set_plain_text(bool on) {
   plain_text = on ? 1u : 0u;
   display();
+}
+
+void Grace::captured(std::uint64_t ticket, std::uint32_t status, std::uint32_t width, std::uint32_t height) {
+  GraceUiEvent e = event_of(GRACEUI_EVENT_CAPTURED);
+  e.ticket = ticket;
+  e.capture_status = status;
+  e.picture_width = status == GRACEUI_CAPTURE_OK ? width : 0u;
+  e.picture_height = status == GRACEUI_CAPTURE_OK ? height : 0u;
+  queue(*this, e);
 }
 
 std::uint64_t Grace::panel_of(const std::string&) const { return panels.size() == 1 ? panels.begin()->first : 0; }

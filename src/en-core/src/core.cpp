@@ -626,6 +626,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                      forgot_[f.persona] = pt;  // the motive's record starts again from here (speak.hpp)
                    }
                  },
+                 [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
                  [&](CoreInput::StoreBacklog& b) {
                    if (b.behind && !backlog_.behind) {
                      conversation_.notice(ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kMemoryBehind),
