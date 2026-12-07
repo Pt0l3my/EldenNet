@@ -14,8 +14,15 @@ alone, with nothing of the round's code, so that the two can be held against eac
 The checker's rule is the round's: text is UTF-16 of three units or more with a letter among them, ASCII of six bytes
 or more with three letters, eight digits on end in either, or four units or more of the far-eastern ranges or of
 Hebrew, Arabic, Devanagari or Thai. (The round takes a run out whole, from the zero before it to the zero that ends
-it, so that a part in a script the rule does not know goes with the part it knows.) It rebuilds each target's bytes from the tape and tests every target after each look that changed it. A field the tape
-gave up as noise keeps its last written value. Standard library only.
+it, so that a part in a script the rule does not know goes with the part it knows.) It rebuilds each target's bytes
+from the tape and tests every target after each look that changed it.
+
+A field the tape gave up as noise keeps its last written value, so the rebuilt bytes there are older than the bytes
+beside them: a mixture of two looks that the game never held at once. A run that lies over such a field is no
+finding (the twenty-ninth round's tape was refused for 117 of them, every one over a stale field, and none was
+left with those fields out). It is counted as `mixed` and the tape passes: each of its values went through the
+round's rule in its own copy, and was tested here in the look that wrote it, the look a field turned to noise
+included. Standard library only.
 """
 import re
 import struct
@@ -283,18 +290,26 @@ def check(data, most=20):
     """The tape's findings, each (look, target, offset, length, kind), and its counts."""
     tape = Tape(data)
     findings = []
-    counts = {"looks": 0, "marks": 0, "changes": 0, "targets": 0, "checked": 0, "ended": False, "why": None}
+    counts = {"looks": 0, "marks": 0, "changes": 0, "targets": 0, "checked": 0, "ended": False, "why": None,
+              "mixed": 0}
     touched = set()
+    fresh = {}  # by target: the fields that turned to noise in this look (their values are this look's still)
 
     def test():
         for k in sorted(touched):
             t = tape.targets[k]
             counts["checked"] += 1
+            stale = t.noisy - fresh.get(k, set()) if t.noisy else None
             for offset, length, kind in text_runs(t.data[:t.got]):
+                size = length * 2 if kind in (1, 2) else length
+                if stale and not stale.isdisjoint(range(offset // 4, (offset + size - 1) // 4 + 1)):
+                    counts["mixed"] += 1
+                    continue
                 if len(findings) < most:
                     findings.append((counts["looks"], k, offset, length, kind))
                 counts["found"] = counts.get("found", 0) + 1
         touched.clear()
+        fresh.clear()
 
     for record in tape.records():
         kind = record[0]
@@ -308,6 +323,8 @@ def check(data, most=20):
             touched.add(record[1])
         elif kind == AT:
             touched.add(record[1])
+        elif kind == NOISY:
+            fresh.setdefault(record[1], set()).add(record[2])
         elif kind == END:
             counts["ended"], counts["why"] = True, record[2]
     test()
