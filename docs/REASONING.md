@@ -1154,6 +1154,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1129 | 2026-12-06 | The journey's pictures on EldenNet's side: GraceUI's switch is the one off switch, a count per journey that stops at its limit, the whole frame first | DECIDED | `#journey` `#graceui` `#pictures` `#privacy` |
 | 1130 | 2026-12-07 | The journey's pictures built: asked at the store's hand-off, recorded through the core, counted with what waits | METHOD | `#journey` `#graceui` `#pictures` `#privacy` |
 | 1131 | 2026-12-07 | Two clang-cl failures found once the Windows suites ran here: an address cast outside en-gal's sys, and a race in the fake game's hub | FACT | `#build` `#windows` `#tests` |
+| 1132 | 2026-12-07 | A step names its picture from the store's record, its first moment that has one; the floor at 0.2.137 | METHOD | `#journey` `#graceui` `#pictures` |
+| 1133 | 2026-12-07 | Vision designed on OmniSight's logic: a job of its own whose kept descriptions the prompts read; the groundwork now, the build within alpha | DECIDED | `#vision` `#llm` `#privacy` `#spoilers` |
 
 ## Entries
 
@@ -15905,3 +15907,42 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   while a flag set by the game's main thread was up, so EldenNet's self-test, registering from its own thread at that
   moment, was never faulted. The flag is now the registering thread's own (`thread_local`).
 - The GCC build runs neither check, so a milestone needs all three toolchains' full runs.
+
+### 1132. A step names its picture from the store's record, its first moment that has one; the floor at 0.2.137
+`2026-12-07` · METHOD · `#journey` `#graceui` `#pictures` · refs: S14.3.e, WHY§1129, WHY§1130, GraceUI:D370, GraceUI:D371
+- **What names a picture.** The memory pages' read of a journey's graph sets each moment's `pictured` from the store's
+  recorded pictures (`PageRows::pictured`), and the store records one only after its capture ended `ok` (WHY§1130), so
+  a step names only a key GraceUI took, as D370 asks. A step names the key of its first moment that has a picture, so a
+  run of talks whose first capture ended otherwise shows a later talk's; a person's node wears none. The step's card is
+  the same with or without it.
+- **The floor moves to 0.2.137.** The page data is built to its floor's minor, now 31, and GraceUI refuses page data of
+  a newer minor (D264), so a node's `image` needs 0.2.137 and the floor moves with it, as at 0.2.133 and 0.2.135.
+  `graceui.h` is unchanged since 0.2.136 (ABI 1.17); `graceui_test.h` is 0.2.137's (the menu's picture counters, D371).
+  The page lint's pins (its `build.py` and `protocol.toml`) and the launcher's manifest fixture, written again by
+  0.2.137's own `manifest.py`, move with the commit.
+- **A part already closed.** A moment asks a picture only within 3 s of play, so it is nearly always in the open run;
+  one at the end of a run that closes meanwhile changes that part's body once, which a view watching it receives as
+  any change (GraceUI D308's rule for parts).
+- **Not taken:** 0.2.137's quotation block (D372), which EldenNet has no page for yet.
+
+### 1133. Vision designed on OmniSight's logic: a job of its own whose kept descriptions the prompts read; the groundwork now, the build within alpha
+`2026-12-07` · DECIDED · `#vision` `#llm` `#privacy` `#spoilers` · refs: O214, O88, O181, S14.1.o, S15.1.e, SN08§8
+- **Why groundwork now and the build later costs least.** Three things under way now would otherwise be done twice:
+  X1's choice of models (image input weighed), the prompt's whole review and its re-measure after M2 (a block for what
+  is seen measured once, in the round the owner runs anyway), and GraceUI's picture service while it is fresh (a
+  picture's bytes for the mod). The live uses need what is not here yet: a conversation in the real game, X3's latency
+  and an NPC's box on the screen.
+- **What is taken from OmniSight** (Skyrizz's static reading of SkyrimNet's DLL and base prompts at Beta25, whose
+  capture changed in Beta26; EldenNet's SN01, SN03, SN05 and SN08 §8): the slot, a describe call per kind, one kept
+  description per identity with a content hash, the page's lock, edit, refresh and delete, and the two routes into the
+  prompt (the scene shared by every NPC, an appearance for the speaker and the one addressed). Not taken: its prompts,
+  a key as the only way in, items rendered on a transparent ground (the devkit's renders, after alpha), the nude
+  branch, a debug line that logs a picture.
+- **The research's verdict reversed** (SN00 row 44, "Drop: cost and latency; would need renderer capture"): GraceUI's
+  D369 is the renderer capture that row lacked, a description made once and kept answers the cost, and the latency
+  stays off a reply's path, since a reply never waits for vision.
+- **Spoilers.** A model that knows the game may name what it sees or tell its story: descriptions are visual only, the
+  model is given no name, and one holding a name EldenNet knows or a spoiler term is asked again once, then dropped;
+  names keep coming from EldenNet's own facts (O86).
+- **Privacy.** The player's provider, asked once before the first picture goes to a cloud one (O214 (b)); the frame is
+  GraceUI's, taken before other overlays draw; no picture or description in a log or a report (PV1 to PV8).

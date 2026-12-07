@@ -4714,6 +4714,42 @@ GraceUI's invariants 10, 11 and 16 and its G26; WHY§1122.
 cap (Recommended)". Capturing is on from the start, with a setting to turn it off and a size limit per journey, the
 oldest captures giving way to new ones past it.
 
+## O214
+
+**Vision: a job of its own, when it is built, and where a player's pictures may go** · *2026-12-07 · Decided by the
+owner*
+
+**Question.** The owner asked whether EldenNet has a vision feature yet, "since we will need it for the playthrough
+network"; it has only the `vision` slot O88 reserved, "none is designed yet", and the research had dropped SkyrimNet's
+OmniSight for cost, latency and the lack of a renderer capture (SN00 row 44). The owner then set the aim: "Vision will
+be an essential AI job that will be part of EldenNet. Because we want NPCs to be able to see, and EldenNet in general
+to be able to tell what places, NPC, objects look like, and what is visually going on in scenes. We can ship initial
+alpha build without it, but it will need to be done within alpha. Is it better to postpone or do it earlier? What is
+more efficient and requires less work?" Two points were put:
+- **When.** (a) The groundwork now: the design, the model choice with image input in mind, the prompt's place for what
+  is seen (measured in the M2 round the owner runs anyway), and GraceUI handing EldenNet a picture's bytes; the build
+  within alpha, after the alpha build's first conversations in game, cheapest use first (recommended: least total
+  work); (b) all of it now (rework, since the in-game conversation, its latency and an NPC's box on the screen are not
+  settled); (c) all of it after the alpha build (a second model choice, another prompt-measuring round and another
+  GraceUI ABI step and pin).
+- **Where a player's pictures may go.** (a) The provider the player chose for the slot, local or cloud, asked once
+  before the first picture goes to a cloud provider, with a switch to turn vision off (recommended); (b) local models
+  only; (c) as the other jobs, with no question of its own.
+
+**Decision.** (a) and (a), with the owner's shape for the job: vision is a separate model job on the `vision` slot, as
+dialogue, actions and decisions are; it describes pictures, and EldenNet puts the right descriptions into the dialogue
+prompt, as SkyrimNet's OmniSight does. Proposal 0011 holds the design; the groundwork is roadmap S14.1.o and the build
+S15.1.e. This reverses the research's verdict on OmniSight (SN00 row 44): GraceUI's capture is the renderer capture,
+and a description made once and kept holds the cost down.
+
+**Owner's words.** The messages above; then, in the question dialog: "I would go with option 1, but also keep in mind
+I intended vision to be a separate LLM job, like dialogue, action, decision (target selector), etc.  Take a look at
+SkyrimNet's Omnisight and how it works. The LLM does vision jobs separately and the smart system injects correct
+picture descriptions into dialogue prompt."; and "Player's choice, asked once (Recommended)".
+
+**Follows from.** O88, O84, O86, O181, O213, O139 to O142 (X1, run on the owner's servers); GraceUI's D369; PV1 to
+PV8; proposal 0011.
+
 ## GraceUI's decisions that change EldenNet
 
 GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in

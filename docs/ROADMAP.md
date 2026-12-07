@@ -1487,6 +1487,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     merged into feat/engine. Its README read by the Engine session: nine points pass, two additions first (WHY§1112
     to §1116). Then the owner's run; after it, the tape's check and offline work: the talk's fields, who is spoken
     to, the line's place, the spirits' second reading (K27).
+    Later (2026-12-06, Lodestar's 147 and 148): both additions made at feat/lodestar 2b0a12a8 (merged into feat/engine
+    a80a83b, its record into design/v1-proposal cc97849), and package 0.1.0-lodestar.39 built there went to the owner
+    the same day. Left: the owner's run and upload.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -1645,6 +1648,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The owner ran X1 on 2026-11-29 and it was scored twice: C10 met by both models, the test questions' leaks counted
     (7 of 36 for the 26B model, 2 for the 31B), narration counted beside C10 (WHY§763, §803, §809, §844). Its packs
     are kept for the re-measure after M2 (WHY§845). Left (audit of 2026-12-05): the choice of models, and models.toml.
+    Later (2026-12-07, O214): the choice weighs image input, so that one family may serve dialogue and the `vision`
+    slot where it passes both X1 and the vision bench V1 (S14.1.o).
 - d X3, latency in game [planned]
   - needs: S10.1.m, S11.1.c
   - refs: O128
@@ -2737,7 +2742,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     that GraceUI; the Windows toolchains wait for the next full check.
     Later (2026-12-07, S14.3.e): the vendored headers moved to 1d1c1be's (ABI 1.17) for the pictures. At engine
     ca43d0a GCC passed, and MinGW and clang-cl built with no warning, their programs passing under Wine and MinGW's
-    suite with them; clang-cl's full suite was under way, its two older failures mended (WHY§1131).
+    suite with them; clang-cl's full suite was under way, its two older failures mended (WHY§1131). It passed the
+    same day (151 of 161; the other ten are the unit programs ctest cannot start directly, each passed under Wine), and
+    feat/engine moved to ca43d0a.
 ### S11.3 EldenNet v0.2
 
 - S11.3.a The LLM client in the DLL (built in S8.1.a and g; set up on F5 › AI or in the config files, no wizard
@@ -3861,6 +3868,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     record a check in game and gate nothing; a lead with no id (`id = 0`) is never read, and KN6 reports only those
     units inert; a test alias stays in the eval's realm. Built by the Engine session the same day (engine d5c271a1). A wrong
     id found in alpha play is corrected in the catalogue, a data-only update.
+- o Vision's groundwork: the job designed on OmniSight's logic, a picture's bytes from GraceUI, the bench V1 beside
+    X1's model choice, the prompt's place for what is seen [active]
+  - refs: O214, O88, O181, WHY§1133
+  - gives: the owner's direction of 2026-12-07 (O214): vision is a model job of its own on the `vision` slot, its
+    descriptions kept once per thing seen and put into the prompts, as SkyrimNet's OmniSight does; the groundwork now,
+    the build within alpha (S15.1.e). Proposal 0011 holds the design. Left: GraceUI's picture bytes for the mod that
+    captured them (asked of the Grace session); V1, image-capable models describing the owner's own captures, run on
+    the owner's servers with M2's re-measure where it can; the blocks' place and budgets for what is seen, in O181's
+    review and that re-measure; the LLM client's image parts against the mock server.
 
 ### S14.2 The roster's first batch
 
@@ -4037,6 +4053,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     bark pool key of a player's own character, beside NPC §9.5's `character:` keys.
 - d The rest of the base game's roster bios
   - needs: S9.2.c, S14.2.a
+- e Vision, the job: what NPCs, the Tarnished and places look like, and a look at the scene, put into the prompts
+  - needs: S14.1.o, S11.1.d
+  - refs: O214, WHY§1133
+  - gives: proposal 0011 §5, after the alpha build's first conversations in game and X3's latency: the store's
+    `sights` and the job's queue; an NPC's and the Tarnished's look from a crop of their box on the screen (the
+    camera's matrix); a place's look; the scene at a talk's start; blocks 2, 8 and 9 of the dialogue prompt; the page
+    with Lock, Edit, Refresh and Delete; the question asked once before a picture goes to a cloud provider; V1's model
+    as the presets' `vision`. Items and readable texts wait for the devkit's renders (S17.3.i).
 
 ### S15.2 GraceUI 0.6
 
