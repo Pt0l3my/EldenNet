@@ -1158,6 +1158,7 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1133 | 2026-12-07 | Vision designed on OmniSight's logic: a job of its own whose kept descriptions the prompts read; the groundwork now, the build within alpha | DECIDED | `#vision` `#llm` `#privacy` `#spoilers` |
 | 1134 | 2026-12-07 | The menus scenario's loading-screen check failed once in the boot span: a look between two of the first load's frames sees a rise | FACT | `#tests` `#windows` `#reader` |
 | 1135 | 2026-12-07 | A picture travels as a message part, refused off the vision slot by en-llm itself, and never kept in Payloads | DECIDED | `#llm` `#vision` `#privacy` |
+| 1136 | 2026-12-07 | A quest step stands before the meeting it was seen at, from the stage that meeting recorded, and takes its picture | DECIDED | `#journey` `#pages` `#content` `#spoilers` |
 
 ## Entries
 
@@ -15974,3 +15975,25 @@ proposal 0021, GraceUI:G47, S14.3.c, S14.3.e
   picture's bytes and hashes a part without one as before.
 - `vision` stays a reserved slot, falling through to dialogue's models and budget until S15.1.e gives it its own, and
   the prompt's token estimate counts no picture: the vision job's budget meets both when it is built.
+
+### 1136. A quest step stands before the meeting it was seen at, from the stage that meeting recorded, and takes its picture
+`2026-12-07` · DECIDED · `#journey` `#pages` `#content` `#spoilers` · refs: S14.3.d, O213, O212, WHY§1126, WHY§1129, PAGES§4.6.4
+- A stage's line for the player and its title are `journey` and `journey_title` on `[[stages]]` (at most 48 and 5
+  words, both or neither), as proposed to the Lore session. Neither is in `resolved()`, so no prompt reads them; PL5's
+  banned words check them as the other stage text. A stage with a line shows something of its own, so it is never
+  active on an Unknown `when`, and its line can never appear early.
+- The step is made when the graph is read, never stored. Each meeting already records the NPC's stage
+  (`ConversationEnded` and `NativeTalkEnded`), so a quest step is put before the first meeting, by MEM's rule (a talk
+  with a line of theirs; a talk in the game's own dialogue always), for each person and stage that has a line. Native
+  talks join the store's read of moments for this alone, are dropped once read, and ask no capture.
+- Rejected: steps from `StageChanged`, which would show a stage the Tarnished never met the NPC in (O213: "as seen");
+  and stored quest steps, which would need a forget and a migration of their own.
+- Its node is `q/<event>` with the detail key `<journey>.q.<event>`, apart from the talk at the same event (`e/`). It
+  takes the meeting's picture, which that talk then no longer wears, so a picture is never shown twice. It ends a run
+  of talks, so the talks at its stage follow it as a step of their own.
+- A base stage's line is no step (WHY§1123): it is the first meeting's, an item of the person's card (First meeting)
+  once they were met at that stage, and its meeting keeps its picture. Its title is kept, both or neither as on every
+  stage, and unused for now (Lore's e110 asked; refusing it would make the base stage a rule of its own).
+- Edge: the store reads a journey's newest 3,000 moments, so a stage first met before them stands at the oldest
+  meeting at that stage still read, which is still a meeting while the stage was current. If that meeting lies in a
+  closed part a view already holds, the step shows there only once the view reads that part again.

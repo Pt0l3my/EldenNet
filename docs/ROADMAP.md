@@ -3990,7 +3990,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     waits for the Windows toolchains at the next full check. Quest steps stay with d, the pictures with e.
 - S14.3.d Quest steps in their person's chain, each quoting the NPC's own subtitles for it
   - needs: c, a, S14.1
-  - refs: O212, O209, WHY§1121
+  - refs: O212, O209, O213, WHY§1121, WHY§1136
   - gives: a quest's stages as seen join its person's chain, each with our authored line as its description (SP2),
     once its stage lines are written. Each step quotes the NPC's own subtitles for it, read at run time from the
     player's install (S14.3.a's seam for the game's text), once each and never stacked, only after the player met the
@@ -4005,6 +4005,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Lore's lines for the player were written the same day: all 34 chains, 190 lines, each with its title, second-read
     against the `self` lines (tracks.md §20, docs/lore 89fe452; WHY§1123 to §1125). A chain's head bears the name the
     player has been given so far (WHY§1125); changing it at the stage that gives the true name is part of this item.
+    Later (2026-12-07): the engine's half built (engine f08a240, feat/engine; WHY§1136): `[[stages]]` takes `journey`
+    and `journey_title` (at most 48 and 5 words, both or neither, never in a prompt, PL5's words checked), and a quest
+    step stands before the first meeting at which its stage was current, with that meeting's picture, its line in its
+    details; a base stage's line is the person's card's (PAGES §4.6.4, NPC §3.1). Left: Lore moves the lines into the
+    persona files by script, its exception grown by those two keys (e110, K71); the quotations, after DataPiler's ids;
+    the head's true name; and the found-dead step.
 - S14.3.e Pictures for the journey's steps, captured in game when a step or event happens
   - needs: c
   - refs: O213, WHY§1122

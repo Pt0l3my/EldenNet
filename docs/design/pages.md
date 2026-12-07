@@ -598,6 +598,15 @@ named boss (EldenNet O43, as updated; D67).
     2000, 300 by default, set at this PC alone), in a Pictures section of the page below the step's sections, whose
     words name GraceUI's switch on its Installed mods page, the one way to turn pictures off. A step shows its picture
     from GraceUI 0.2.137 (protocol 1.31).
+    Quest steps built on 2026-12-07 (S14.3.d, WHY§1136): a stage's line for the player and its title are the stage's
+    `journey` and `journey_title` (NPC §3.1), both or neither. A quest step is drawn in its person's chain just before
+    the first meeting (a talk with a line of theirs, or a talk in the game's own dialogue) at which that stage was
+    their current one, as the meeting recorded it: never from a stage change alone, never for a stage not met. It is a
+    step of the `quest` kind (Quest steps), titled by the stage, with the meeting's picture; its details are its card
+    with its line, and the talks at its stage start a new run after it. A base stage's line is no step: it is the first
+    meeting's, shown on the person's card (First meeting) once they were met at that stage (WHY§1123). Where the
+    store's read leaves that meeting out, the step stands at the oldest meeting at that stage still read. The
+    quotations wait for their ids.
 - **Related.** Named NPCs, History › Memories, History › World.
 
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole
