@@ -261,8 +261,8 @@ DWORD WINAPI core_main(void* param) noexcept {
       workshop_events(s, out.events);  // and every one of them, unfiltered, for Tools › Workshop while it is on
       conversation_out(s, out);  // its requests to the model client, its cancels, its commits logged as numbers
       // The journey's pictures (S14.3.e): a capture for each moment the Journey draws, a journey's forget's deleted.
-      overlay_pictures(s, out.db, latest->player ? std::optional<std::uint64_t>(latest->player->play_time_ms)
-                                                 : std::nullopt);
+      overlay_pictures(s, *core, out.db,
+                       latest->player ? std::optional<std::uint64_t>(latest->player->play_time_ms) : std::nullopt);
       store_send(s, out.db);     // its requests to the store (T9), through the spill ring
       ui_model = std::move(out.ui);
     };

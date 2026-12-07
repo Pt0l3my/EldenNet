@@ -229,7 +229,21 @@ TEST_CASE("memory pages: a stored event's moment, from its kind, subject, payloa
   CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900],"outcome":"Victory"})", false));
   CHECK_FALSE(moment_of(8, 0, "BossFightEnded", "", R"({"bars":[900],"outcome":"Death"})", true));
   CHECK_FALSE(moment_of(9, 0, "ConversationEnded", "player", "{}", false));  // no persona
-  CHECK_FALSE(moment_of(9, 0, "PersonaSeen", "persona:kale", "{}", true));  // not a kind the graph draws
+  // A sighting and a stage change: never drawn, for the quest steps alone.
+  const auto sighted = moment_of(9, 0, "PersonaSeen", "persona:kale", R"({"stage":"mad"})", true);
+  REQUIRE(sighted);
+  CHECK(sighted->kind == MomentFacts::Kind::Seen);
+  CHECK(sighted->stage == "mad");
+  CHECK_FALSE(moment_of(9, 0, "PersonaSeen", "npc:12", "{}", true));  // no persona
+  const auto moved = moment_of(9, 0, "StageChanged", "persona:kale", R"({"from":"base","to":"mad"})", false);
+  REQUIRE(moved);
+  CHECK(moved->kind == MomentFacts::Kind::Changed);
+  CHECK(moved->stage == "mad");
+  CHECK(moved->from == "base");
+  const auto fell_at = moment_of(7, 0, "PersonaDied", "persona:boc", R"({"by_player":false,"stage":"duel"})", true);
+  REQUIRE(fell_at);
+  CHECK(fell_at->stage == "duel");
+  CHECK(fell_at->line.empty());  // add_quest_steps' to set
   const auto bad = moment_of(10, 0, "ConversationEnded", "persona:kale", "not json", false);
   REQUIRE(bad);
   CHECK(bad->lines == 0);
@@ -278,6 +292,16 @@ std::optional<StageLine> invented_lines(std::string_view persona, std::string_vi
   if (persona == "lantern_keeper" && stage == "base") return StageLine{"A lamp by the road", "They met by a lamp.", true};
   if (persona == "lantern_keeper" && stage == "door") return StageLine{"The shut door", "The lamplighter found it shut."};
   if (persona == "lantern_keeper" && stage == "blank") return StageLine{"", "No title."};
+  using On = StageLine::On;
+  if (persona == "ferry_warden" && stage == "behind_bars") {
+    return StageLine{"Behind the bars", "The warden was seen behind bars.", false, On::Seen};
+  }
+  if (persona == "ferry_warden" && stage == "burnt") {
+    return StageLine{"The pyre", "The warden's pyre was lit before the Tarnished.", false, On::Event};
+  }
+  if (persona == "ferry_warden" && stage == "duel") {
+    return StageLine{"The duel", "The warden challenged the Tarnished.", false, On::Meeting, "The warden fell in the duel."};
+  }
   return std::nullopt;
 }
 
@@ -332,6 +356,60 @@ TEST_CASE("memory pages: a quest step comes before the first meeting at a stage 
   CHECK(none.size() == 7);
   CHECK(std::none_of(none.begin(), none.end(),
                      [](const MomentFacts& m) { return m.kind == K::Native || m.kind == K::Stage; }));
+}
+
+TEST_CASE("memory pages: a sighting's step, a stage change's, and the fell line of the stage a death recorded (K72)") {
+  std::vector<MomentFacts> v = {
+      moment(K::Talk, 1, "ferry_warden", "behind_bars", false),    // no line of theirs: no meeting, no sighting
+      moment(K::Talk, 2, "ferry_warden", "burnt", true),           // an event stage's stands at its change alone
+      moment(K::Seen, 3, "ferry_warden", "behind_bars", false),    // the first sighting at it
+      moment(K::Seen, 4, "ferry_warden", "behind_bars", false),    // stood already
+      moment(K::Changed, 5, "ferry_warden", "burnt", false),       // it became theirs in play
+      moment(K::Seen, 6, "ferry_warden", "burnt", false),          // the change's stage: not at a sighting
+  };
+  v[2].pictured = true;
+  v[4].pictured = true;
+  add_quest_steps(v, invented_lines);
+  std::vector<std::pair<K, std::uint64_t>> got;
+  for (const MomentFacts& m : v) got.emplace_back(m.kind, m.id);
+  CHECK(got == std::vector<std::pair<K, std::uint64_t>>{{K::Talk, 1}, {K::Talk, 2}, {K::Stage, 3}, {K::Stage, 5}});
+  CHECK(v[2].title == "Behind the bars");
+  CHECK(v[2].pictured);  // the picture taken at the sighting
+  CHECK(v[3].title == "The pyre");
+  CHECK(v[3].pictured);
+  // A sighting's stage stands at a meeting that comes first.
+  std::vector<MomentFacts> met = {moment(K::Talk, 1, "ferry_warden", "behind_bars", true),
+                                  moment(K::Seen, 2, "ferry_warden", "behind_bars", false)};
+  add_quest_steps(met, invented_lines);
+  REQUIRE(met.size() == 2);
+  CHECK(met[0].kind == K::Stage);
+  CHECK(met[0].id == 1);
+  // A meeting's stage never stands at a sighting; a change stands only an event stage's.
+  std::vector<MomentFacts> talk = {moment(K::Seen, 1, "lantern_keeper", "door", false),
+                                   moment(K::Changed, 2, "lantern_keeper", "door", false),
+                                   moment(K::Changed, 3, "ferry_warden", "behind_bars", false)};
+  add_quest_steps(talk, invented_lines);
+  CHECK(talk.empty());
+  // The fell line: the stage the death recorded; or, when it has none, the stage it moved from within the window.
+  const auto fell_line = [](std::vector<MomentFacts> m) {
+    add_quest_steps(m, invented_lines);
+    for (const MomentFacts& x : m) {
+      if (x.kind == K::Fell) return x.line;
+    }
+    return std::string("no fell step");
+  };
+  MomentFacts died = moment(K::Fell, 10, "ferry_warden", "duel", false);
+  CHECK(fell_line({died}) == "The warden fell in the duel.");
+  MomentFacts after = moment(K::Changed, 10, "ferry_warden", "dead", false);
+  after.from = "duel";
+  died.stage = "dead";
+  died.pt = after.pt + kFellWindowMs;  // the stage moved on the death, read a moment before the dead bit
+  CHECK(fell_line({after, died}) == "The warden fell in the duel.");
+  died.pt = after.pt + kFellWindowMs + 1;  // too long after: another moment
+  CHECK(fell_line({after, died}).empty());
+  died.stage = "behind_bars";  // a stage with no fell line
+  died.pt = after.pt;
+  CHECK(fell_line({after, died}).empty());
 }
 
 TEST_CASE("memory pages: the journey graph draws a chain for each person met and one of the foes felled") {

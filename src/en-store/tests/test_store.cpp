@@ -828,8 +828,16 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   put("BossFightEnded", kHour + 9 * kMin, "", R"({"bars":[456],"outcome":"Death"})", true);        // lost
   put("BossFightEnded", kHour + 9 * kMin + 1, "", R"({"bars":[789],"outcome":"Victory"})", false);  // not perceived
   put("PersonaDied", kHour + 10 * kMin, "persona:edgar", R"({"by_player":false})", false);         // not perceived
-  put("PersonaSeen", kHour + 11 * kMin, "persona:kale", "{}", false);                              // not drawn
-  put("NativeTalkEnded", kHour + 11 * kMin + 1, "npc:4711", R"({"held_ms":900})", false);         // no persona
+  put("PersonaSeen", kHour + 11 * kMin, "persona:kale", "{}", false);                     // no stage recorded
+  put("NativeTalkEnded", kHour + 11 * kMin + 1, "npc:4711", R"({"held_ms":900})", false);  // no persona
+  // For the quest steps (K72): each persona's first sighting at each stage, and every stage change of a persona.
+  const proto::EventId sighted = put("PersonaSeen", kHour + 11 * kMin + 2, "persona:kale", R"({"stage":"mad"})", true);
+  put("PersonaSeen", kHour + 11 * kMin + 3, "persona:kale", R"({"stage":"mad"})", true);  // not the first
+  const proto::EventId other =
+      put("PersonaSeen", kHour + 11 * kMin + 4, "persona:boc", R"({"stage":"mad"})", true);  // another persona's
+  const proto::EventId later = put("PersonaSeen", kHour + 11 * kMin + 5, "persona:kale", R"({"stage":"cured"})", true);
+  const proto::EventId moved =
+      put("StageChanged", kHour + 11 * kMin + 6, "persona:kale", R"({"from":"mad","to":"cured"})", false);
   const proto::RowId c = rig.conversation("kale", kHour + 12 * kMin);
   rig.line(c, "NpcSaid", kHour + 12 * kMin + 1000, "An invented line.", "kale");                      // not drawn
   const auto moments = [&](std::uint16_t journey) {
@@ -841,8 +849,9 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   const std::vector<proto::StoredEvent> m = moments(1);
   std::vector<proto::EventId> ids;
   for (const proto::StoredEvent& e : m) ids.push_back(e.id);
-  CHECK(ids == std::vector<proto::EventId>{ended, native, fell, beside, won});  // oldest first
-  REQUIRE(m.size() == 5);
+  // Oldest first.
+  CHECK(ids == std::vector<proto::EventId>{ended, native, fell, beside, won, sighted, other, later, moved});
+  REQUIRE(m.size() == 9);
   CHECK(m[0].payload == R"({"reason":"walked_away","committed":4})");
   CHECK(m[1].payload == R"({"held_ms":900,"stage":"base"})");
   CHECK(m[2].subject == "persona:boc");
@@ -855,8 +864,8 @@ TEST_CASE("store: the journey graph's moments: the kinds it draws, perceived whe
   const auto newest = events::moments_of(rig.store.playthrough()->db, 1, 2);
   REQUIRE(newest.has_value());
   REQUIRE(newest->size() == 2);
-  CHECK((*newest)[0].id == beside);
-  CHECK((*newest)[1].id == won);
+  CHECK((*newest)[0].id == later);
+  CHECK((*newest)[1].id == moved);
 }
 
 TEST_CASE("store: the journey's pictures: one a moment of the journey, counted, read with its moments, gone with it") {

@@ -27,6 +27,7 @@ constexpr std::array<std::string_view, 3> kHears = {"all", "sky", "none"};
 constexpr std::array<std::string_view, 3> kChat = {"allowed", "refuse", "mute"};
 constexpr std::array<std::string_view, 4> kState = {"awake", "asleep", "senseless", "unknown"};
 constexpr std::array<std::string_view, 3> kApproach = {"none", "native", "unknown"};
+constexpr std::array<std::string_view, 2> kJourneyOn = {"seen", "event"};
 constexpr std::array<std::string_view, 3> kNews = {"close", "plain", "eager"};
 constexpr std::array<std::string_view, 2> kDrafted = {"hand", "assisted"};
 
@@ -78,7 +79,7 @@ constexpr std::array<Field, 5> kAwareness = {
 };
 constexpr std::array<Field, 2> kCompanion = {text("skills", 60), text("beside", 40)};
 constexpr std::array<Field, 2> kSeed = {list("greet", 3, 3, 20), list("beckon", 3, 3, 20)};
-constexpr std::array<Field, 25> kStage = {
+constexpr std::array<Field, 27> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -106,6 +107,10 @@ constexpr std::array<Field, 25> kStage = {
     // prompt (kRecordFields holds neither); shown once the Tarnished met the NPC while the stage was its own.
     text("journey", 48),
     text("journey_title", 5),
+    // When that step stands, if not at a meeting (`seen`, `event`); and the line on the chain's fell step for a death
+    // at this stage (K72). Neither is rendered in a prompt.
+    choice("journey_on", kJourneyOn),
+    text("journey_fell", 48),
 };
 constexpr Spec kStageSpec{kStage};
 constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kTagsSpec{kTags}, kVoiceSpec{kVoice},
@@ -408,9 +413,11 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       s.own_chat = true;
     }
     // A stage also shows when the NPC's knowledge file names it (stages_named, below; proposal 0006 §4.4).
-    // `journey` too (S14.3.d): a stage whose line the Journey would show is never active on an Unknown `when`.
-    constexpr std::array<std::string_view, 11> kShows = {"identity", "beckon", "gist",  "where", "mood",   "road",
-                                                         "at",       "hears",  "heard", "short", "journey"};
+    // `journey` and `journey_fell` too (S14.3.d): a stage whose line the Journey would show is never active on an
+    // Unknown `when`.
+    constexpr std::array<std::string_view, 12> kShows = {"identity", "beckon", "gist",  "where",   "mood",
+                                                         "road",     "at",     "hears", "heard",   "short",
+                                                         "journey",  "journey_fell"};
     s.shows = std::any_of(kShows.begin(), kShows.end(), [&](std::string_view k) { return st.contains(k); }) ||
               (s.own_chat && s.chat == ChatMode::Allowed);
     if (i == 0) {
@@ -427,6 +434,15 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     if (s.journey.empty() != s.journey_title.empty()) {
       errors.add(file.path, s.line, at + ".journey: needs journey_title, and journey_title needs journey");
     }
+    if (const auto on = st["journey_on"].value<std::string>()) {
+      s.journey_on = *on == "event" ? PersonaStage::JourneyOn::Event : PersonaStage::JourneyOn::Seen;
+      if (i == 0) {
+        errors.add(file.path, s.line, at + ".journey_on: never on the base stage, whose line is the first meeting's");
+      } else if (s.journey.empty()) {
+        errors.add(file.path, s.line, at + ".journey_on: needs journey, the line it places");
+      }
+    }
+    s.journey_fell = st["journey_fell"].value_or(std::string());
     if (const auto src = st["beckon_src"].value<std::string>(); src && src->rfind("ci:", 0) == 0 && !row.test_only) {
       errors.add(file.path, s.line, at + ".beckon_src: a ci: record only on a test_only persona");
     }

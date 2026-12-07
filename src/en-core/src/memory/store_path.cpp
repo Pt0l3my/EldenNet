@@ -135,14 +135,20 @@ json payload_of(const augur::Event& ev, const Directory& cast, const KnowledgeVi
             j["outcome"] = augur::to_string(e.outcome);
           },
           [&](const augur::PersonaAttacked& e) { j["via"] = augur::to_string(e.via); },
-          [&](const augur::PersonaDied& e) { j["by_player"] = e.by_player; },
+          [&](const augur::PersonaDied& e) {
+            j["by_player"] = e.by_player;
+            j["stage"] = stage_now(cast, known, e.persona.index);  // its fell line's (K72)
+          },
           [&](const augur::FoughtBeside& e) { j["boss"] = e.boss; },
           [&](const augur::NativeTalkEnded& e) {
             j["held_ms"] = e.held_ms;
             if (e.persona) j["stage"] = stage_now(cast, known, e.persona->index);
             if (e.persona) spot_json(ev, j);
           },
-          [&](const augur::PersonaSeen&) { spot_json(ev, j); },
+          [&](const augur::PersonaSeen& e) {
+            spot_json(ev, j);
+            j["stage"] = stage_now(cast, known, e.persona.index);  // a quest step's that stands at a sighting (K72)
+          },
           [&](const augur::StageChanged& e) {
             j["from"] = stage_id(cast, e.persona.index, e.from);
             j["to"] = stage_id(cast, e.persona.index, e.to);

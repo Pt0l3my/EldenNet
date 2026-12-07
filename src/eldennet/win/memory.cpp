@@ -80,21 +80,6 @@ std::string name_of(const en::core::Core& core, const std::string& persona) {
   return "Someone you know";
 }
 
-// A stage's Journey line for the player and its title (S14.3.d; O213), as the persona's content gives them, and whether
-// it is the base stage (the first in file order); none for a persona or a stage the content does not hold, or a stage
-// with no line.
-std::optional<ov::StageLine> stage_line(const en::core::Core& core, std::string_view persona, std::string_view stage) {
-  const auto i = core.directory().find(persona);
-  if (!i) return std::nullopt;
-  const std::vector<en::core::PersonaStage>& stages = core.directory().persona(*i).stages;
-  for (std::size_t n = 0; n < stages.size(); ++n) {
-    if (stages[n].id != stage) continue;
-    if (stages[n].journey.empty()) return std::nullopt;
-    return ov::StageLine{stages[n].journey_title, stages[n].journey, n == 0};
-  }
-  return std::nullopt;
-}
-
 // The conversations a keepsake's refs cite (MEM §2.3), each once, in the order cited: "c:<id>" names one, and an
 // "e:<id>" talk line names its own, as the store read it for the card. Any other ref names none.
 std::vector<std::uint64_t> cited_conversations(const std::vector<std::string>& refs,
@@ -187,6 +172,26 @@ ov::MemberFacts member_of(const en::core::Core& core, const db::MemoryCard& c) {
 }
 
 }  // namespace
+
+// A stage's Journey lines (S14.3.d; O213; K72), as the persona's content gives them: its line for the player and its
+// title, whether it is the base stage (the first in file order), when its step stands, and its fell line; none for a
+// persona or a stage the content does not hold, or a stage with neither line.
+std::optional<ov::StageLine> stage_line(const en::core::Core& core, std::string_view persona, std::string_view stage) {
+  const auto i = core.directory().find(persona);
+  if (!i) return std::nullopt;
+  const std::vector<en::core::PersonaStage>& stages = core.directory().persona(*i).stages;
+  for (std::size_t n = 0; n < stages.size(); ++n) {
+    const en::core::PersonaStage& st = stages[n];
+    if (st.id != stage) continue;
+    if (st.journey.empty() && st.journey_fell.empty()) return std::nullopt;
+    using On = en::core::PersonaStage::JourneyOn;
+    const ov::StageLine::On on = st.journey_on == On::Seen    ? ov::StageLine::On::Seen
+                                 : st.journey_on == On::Event ? ov::StageLine::On::Event
+                                                              : ov::StageLine::On::Meeting;
+    return ov::StageLine{st.journey_title, st.journey, n == 0, on, st.journey_fell};
+  }
+  return std::nullopt;
+}
 
 void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {

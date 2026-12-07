@@ -614,6 +614,14 @@ picture, then drops the native talks. Its node is `q/<event>` of the `quest` kin
 its card with its line. It ends a run of talks. A base stage's moment (`base`) is no step: its line is the person's
 card's First meeting, and its meeting keeps its picture (WHY§1123). A native talk never asks a capture.
 
+Sightings, stage changes and the fell line (K72; WHY§1138): a `PersonaSeen` of a persona is a moment of kind `Seen`
+and a `StageChanged` one of kind `Changed` (its `to` and `from`), both dropped once read. A stage with `journey_on =
+"seen"` stands at the first sighting while current, or a meeting if one comes first; one with `journey_on = "event"`
+at the first change into it. A `Fell` moment takes the `journey_fell` line of the stage its death recorded or, when
+that has none and the stage moved into it within `kFellWindowMs` (10 s) before, of the stage it moved from; the line
+is the last item of the fell step's card. `Pictures::want` asks a capture for a sighting or a change only when the
+DLL's `StageLines` give its stage a step that stands there, once a session for each (`tried`).
+
 ## Tests
 
 `en_overlay_tests` (doctest): in every build, the Characters pages (`test_characters.cpp`: the page data with its

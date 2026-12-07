@@ -3,7 +3,9 @@
 // a capture's end, and a journey's forget. Every persona and number here is invented.
 #include <doctest.h>
 
+#include <optional>
 #include <string>
+#include <string_view>
 
 #include "en/overlay/pictures.hpp"
 #include "graceui.h"
@@ -56,6 +58,51 @@ TEST_CASE("pictures: the moments the Journey draws ask a capture, keyed by journ
   CHECK_FALSE(p.want(talk(49, 0), 60000));
   CHECK(Pictures::key(3, 410) == "j3.s410");
   CHECK(Pictures::prefix(3) == "j3.");
+}
+
+TEST_CASE("pictures: a sighting or a stage change asks one for the quest step that stands at it, once a session") {
+  using en::overlay::StageLine;
+  const en::overlay::StageLines lines = [](std::string_view persona, std::string_view stage) {
+    std::optional<StageLine> l;
+    if (persona != "ferry_warden") return l;
+    if (stage == "behind_bars") l = StageLine{"Behind the bars", "Seen behind bars.", false, StageLine::On::Seen};
+    if (stage == "burnt") l = StageLine{"The pyre", "The pyre was lit.", false, StageLine::On::Event};
+    if (stage == "door") l = StageLine{"The door", "A talk at the door."};
+    if (stage == "fell_only") l = StageLine{"", "", false, StageLine::On::Meeting, "Fell there."};
+    return l;
+  };
+  Pictures p;
+  p.counted(1, 0);
+  const auto seen = [](pr::EventId id, const char* stage, std::uint16_t journey = 1) {
+    return event(id, "PersonaSeen", "persona:ferry_warden", std::string(R"({"stage":")") + stage + R"("})", true,
+                 journey);
+  };
+  const auto changed = [](pr::EventId id, const char* to) {
+    return event(id, "StageChanged", "persona:ferry_warden", std::string(R"({"from":"base","to":")") + to + R"("})");
+  };
+  CHECK_FALSE(p.want(seen(51, "behind_bars"), 60000));  // without the lines, no sighting asks one
+  const auto a = p.want(seen(51, "behind_bars"), 60000, lines);
+  REQUIRE(a);
+  CHECK(a->key == "j1.s51");
+  p.tried(*a);  // whatever GraceUI answers
+  CHECK_FALSE(p.want(seen(52, "behind_bars"), 60000, lines));  // tried this session
+  CHECK(p.want(seen(53, "behind_bars", 2), 60000, lines) == std::nullopt);  // journey 2 unread
+  p.counted(2, 0);
+  CHECK(p.want(seen(53, "behind_bars", 2), 60000, lines));  // another journey's own
+  const auto c = p.want(changed(54, "burnt"), 60000, lines);
+  REQUIRE(c);
+  p.tried(*c);
+  CHECK_FALSE(p.want(changed(55, "burnt"), 60000, lines));
+  // A stage whose step stands elsewhere, a stage with a fell line alone, a stage with none, and the wrong kind.
+  CHECK_FALSE(p.want(seen(56, "door"), 60000, lines));
+  CHECK_FALSE(p.want(changed(57, "door"), 60000, lines));
+  CHECK_FALSE(p.want(seen(58, "fell_only"), 60000, lines));
+  CHECK_FALSE(p.want(seen(59, "nowhere"), 60000, lines));
+  CHECK_FALSE(p.want(changed(60, "behind_bars"), 60000, lines));
+  CHECK_FALSE(p.want(seen(61, "burnt"), 60000, lines));
+  // A journey's forget starts its tries again.
+  p.forgotten(1);
+  CHECK(p.want(seen(62, "behind_bars"), 60000, lines));
 }
 
 TEST_CASE("pictures: a moment older than three seconds of play, or a journey whose count is unread, asks nothing") {

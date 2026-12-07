@@ -3,6 +3,8 @@
 
 #include <algorithm>
 #include <charconv>
+#include <map>
+#include <set>
 #include <utility>
 
 #include "en/overlay/pictures.hpp"
@@ -117,7 +119,10 @@ std::optional<GraphPlan> plan_of(const JourneyFacts& j) {
   }
   if (g.met.empty()) return std::nullopt;  // nobody met: nothing drawn (absence is silent)
   for (const MomentFacts& m : j.moments) {
-    if (m.kind == MomentFacts::Kind::Native) continue;  // a meeting alone, never a step (add_quest_steps)
+    if (m.kind == MomentFacts::Kind::Native || m.kind == MomentFacts::Kind::Seen ||
+        m.kind == MomentFacts::Kind::Changed) {
+      continue;  // a meeting, a sighting or a stage change alone, never a step (add_quest_steps)
+    }
     if (m.kind == MomentFacts::Kind::Stage && m.base) {   // the first meeting's line: on the person's card
       if (g.met.count(m.persona) != 0) g.firsts.emplace(m.persona, &m);
       continue;
@@ -232,6 +237,8 @@ json step_node(const GraphPlan& g, const std::vector<std::size_t>& step) {
       n["label"] = cut(m.title, 64);  // Lore's title for the player (O213), the content's 5 words
       break;
     case MomentFacts::Kind::Native:  // never drawn (plan_of)
+    case MomentFacts::Kind::Seen:
+    case MomentFacts::Kind::Changed:
       break;
   }
   return n;
@@ -416,8 +423,11 @@ json journey_step(const JourneyFacts& j, const MemoryFacts& f, const StepKey& k)
                                                         " of play"
                                                   : "At " + play_clock(first.pt) + " of play"}});
   if (node.contains("tip")) items.push_back(json{{"label", "Of note"}, {"value", node["tip"]}});
-  // A quest step's line for the player (O213), as seen; the NPC's quoted subtitles wait for their ids.
-  if (first.kind == MomentFacts::Kind::Stage) items.push_back(json{{"label", "What happened"}, {"value", first.line}});
+  // A quest step's line for the player (O213), as seen, and a fell step's for a death at a stage that ends the road
+  // (K72); the NPC's quoted subtitles wait for their ids.
+  if ((first.kind == MomentFacts::Kind::Stage || first.kind == MomentFacts::Kind::Fell) && !first.line.empty()) {
+    items.push_back(json{{"label", "What happened"}, {"value", first.line}});
+  }
   json body = {{"card", json{{"items", std::move(items)}}}};
   const std::vector<const MomentFacts*> talks = talks_of(*g, *step);
   if (talks.empty()) return body;
@@ -464,31 +474,66 @@ json journey_step(const JourneyFacts& j, const MemoryFacts& f, const StepKey& k)
 }  // namespace
 
 void add_quest_steps(std::vector<MomentFacts>& moments, const StageLines& lines) {
+  using Key = std::pair<std::string, std::string>;  // (persona, stage)
+  std::map<Key, std::optional<StageLine>> known;    // each stage's lines, looked up once
+  const auto line_of = [&](const std::string& persona, const std::string& stage) -> const std::optional<StageLine>& {
+    const auto [it, fresh] = known.try_emplace(Key{persona, stage});
+    if (fresh && lines) it->second = lines(persona, stage);
+    return it->second;
+  };
   std::vector<MomentFacts> out;
   out.reserve(moments.size());
-  std::set<std::pair<std::string, std::string>> met;  // (persona, stage) met already
+  std::set<Key> stood;                             // (persona, stage) whose step stands already
+  std::map<std::string, const MomentFacts*> moved;  // each person's latest stage change, for the fell window
   for (MomentFacts& m : moments) {
-    const bool meets = (m.kind == MomentFacts::Kind::Talk || m.kind == MomentFacts::Kind::Native) && m.meeting &&
-                       !m.persona.empty() && !m.stage.empty();
-    if (meets && met.emplace(m.persona, m.stage).second && lines) {
-      std::optional<StageLine> l = lines(m.persona, m.stage);
-      if (l && !l->title.empty() && !l->line.empty()) {
+    const bool own = !m.persona.empty() && !m.stage.empty();
+    std::optional<StageLine::On> at;  // what this moment can stand a step at
+    if ((m.kind == MomentFacts::Kind::Talk || m.kind == MomentFacts::Kind::Native) && m.meeting) {
+      at = StageLine::On::Meeting;
+    } else if (m.kind == MomentFacts::Kind::Seen) {
+      at = StageLine::On::Seen;
+    } else if (m.kind == MomentFacts::Kind::Changed) {
+      at = StageLine::On::Event;
+    }
+    if (own && at && stood.count(Key{m.persona, m.stage}) == 0) {
+      const std::optional<StageLine>& l = line_of(m.persona, m.stage);
+      // A base stage stands at its first meeting alone, whatever it says (the loader refuses journey_on there).
+      const StageLine::On on = l && l->base ? StageLine::On::Meeting : (l ? l->on : StageLine::On::Meeting);
+      // A sighting's stage stands at a meeting too, if one comes first: the Tarnished saw them there.
+      const bool stands = on == *at || (on == StageLine::On::Seen && *at == StageLine::On::Meeting);
+      if (l && !l->title.empty() && !l->line.empty() && stands) {
+        stood.emplace(m.persona, m.stage);
         MomentFacts q;
         q.kind = MomentFacts::Kind::Stage;
         q.id = m.id;
         q.pt = m.pt;
         q.persona = m.persona;
         q.stage = m.stage;
-        q.title = std::move(l->title);
-        q.line = std::move(l->line);
+        q.title = l->title;
+        q.line = l->line;
         q.base = l->base;
-        // The picture of the meeting it was seen at is the quest step's (O213), not shown twice; a base stage's line
-        // is no step, so its meeting keeps its own.
+        // The picture taken at the moment it stands at is the quest step's (O213), not shown twice; a base stage's
+        // line is no step, so its meeting keeps its own.
         if (!q.base) q.pictured = std::exchange(m.pictured, false);
         out.push_back(std::move(q));
       }
     }
-    if (m.kind != MomentFacts::Kind::Native) out.push_back(std::move(m));
+    if (m.kind == MomentFacts::Kind::Fell && own) {
+      const std::optional<StageLine>& l = line_of(m.persona, m.stage);
+      if (l && !l->fell.empty()) {
+        m.line = l->fell;
+      } else if (const auto mv = moved.find(m.persona); mv != moved.end() && mv->second->stage == m.stage &&
+                                                         !mv->second->from.empty() &&
+                                                         m.pt <= mv->second->pt + kFellWindowMs) {
+        const std::optional<StageLine>& before = line_of(m.persona, mv->second->from);
+        if (before && !before->fell.empty()) m.line = before->fell;
+      }
+    }
+    if (m.kind == MomentFacts::Kind::Changed && !m.persona.empty()) moved[m.persona] = &m;
+    if (m.kind != MomentFacts::Kind::Native && m.kind != MomentFacts::Kind::Seen &&
+        m.kind != MomentFacts::Kind::Changed) {
+      out.push_back(std::move(m));
+    }
   }
   moments = std::move(out);
 }
@@ -579,6 +624,18 @@ std::optional<MomentFacts> moment_of(std::uint64_t id, std::uint64_t pt, std::st
   if (kind == "PersonaDied" && persona && seen) {  // a death the Tarnished perceived alone (SP7)
     m.kind = MomentFacts::Kind::Fell;
     m.by_player = obj && p.contains("by_player") && p["by_player"].is_boolean() && p["by_player"].get<bool>();
+    m.stage = word("stage");
+    return m;
+  }
+  if (kind == "PersonaSeen" && persona) {  // a sighting: the Tarnished within 10 m of them for 2 s
+    m.kind = MomentFacts::Kind::Seen;
+    m.stage = word("stage");
+    return m;
+  }
+  if (kind == "StageChanged" && persona) {
+    m.kind = MomentFacts::Kind::Changed;
+    m.stage = word("to");
+    m.from = word("from");
     return m;
   }
   if (kind == "BossFightEnded" && seen && obj && p.contains("outcome") && p["outcome"] == "Victory") {

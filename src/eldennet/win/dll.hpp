@@ -280,7 +280,8 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
 // player: none asked), dropped when GraceUI answers anything but ok (busy included: a later frame would stand for it);
 // and a journey's forget (the core's db::Forget with no persona) deleting its pictures by `j<journey>.`. Nothing is
 // asked without GraceUI's pictures. Logged as counts and statuses alone, never a key.
-void overlay_pictures(Shell& s, const std::vector<en::proto::DbRequest>& db,
+// A sighting or a stage change asks one only for the step its stage's Journey lines stand at it (stage_line).
+void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
                       std::optional<std::uint64_t> play_ms) noexcept;
 // T6: GraceUI's wait handle for EldenNet's events (ABI 1.5), or null before the connect or without it.
 [[nodiscard]] HANDLE overlay_wake(Shell& s) noexcept;
@@ -392,6 +393,10 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
 void memory_requests(Shell& s, en::overlay::Space& space) noexcept;
 // T6: the pages' facts, or null before the first tick.
 [[nodiscard]] const en::overlay::MemoryFacts* memory_facts() noexcept;
+// A stage's Journey lines as the content gives them (S14.3.d; K72), for the graph and the pictures; none for a persona
+// or a stage the content does not hold, or a stage with neither its line nor its fell line.
+[[nodiscard]] std::optional<en::overlay::StageLine> stage_line(const en::core::Core& core, std::string_view persona,
+                                                               std::string_view stage);
 
 // ---- The profile editor (profiles.cpp; S7.2.b, NPC §4.7) ----
 // The draft helper's request ids, below the conversation's (en-core's kConversationRequests): ai_pump hands their

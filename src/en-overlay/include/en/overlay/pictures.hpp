@@ -4,7 +4,8 @@
 // gives a picture taken to the core, which alone writes the store (CoreInput::Picture, db::PutPicture).
 //
 // The rules (WHY§1129): a capture is asked for a moment the Journey draws (memory.hpp's moment_of: a talk ended, a
-// fight beside, a death seen, a great foe felled), while it is fresh (its play time within kFreshMs of the newest
+// fight beside, a death seen, a great foe felled; and the sighting or stage change a quest step stands at, once a
+// session each), while it is fresh (its play time within kFreshMs of the newest
 // snapshot's: an event the store path held while the file opened would otherwise stand for a later frame), and while
 // its journey holds fewer pictures than the limit: at the limit it takes no more (the oldest never give way). The
 // count is the store's (as last read) plus the captures waiting and those taken since that read; a journey's count
@@ -16,8 +17,11 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
+#include <utility>
 
+#include "en/overlay/memory.hpp"
 #include "en/proto/store.hpp"
 
 namespace en::overlay {
@@ -35,7 +39,8 @@ class Pictures {
   struct Ask {
     std::uint16_t journey = 1;
     proto::EventId event = 0;
-    std::string key;  // j<journey>.s<event>
+    std::string key;   // j<journey>.s<event>
+    std::string once;  // a sighting's or a stage change's step (persona and stage): tried once a session
   };
   struct Taken {
     std::uint16_t journey = 1;
@@ -50,8 +55,15 @@ class Pictures {
   // The store's count of a journey's pictures, as the memory pages last read it (JourneyRow::pictures): the captures
   // taken before it are in it.
   void counted(std::uint16_t journey, std::uint32_t stored);
-  // A stored event (a db::Append's), against the newest snapshot's play time: the capture to ask, or none.
-  [[nodiscard]] std::optional<Ask> want(const proto::StoredEvent& ev, std::uint64_t play_ms) const;
+  // A stored event (a db::Append's), against the newest snapshot's play time: the capture to ask, or none. A sighting
+  // (PersonaSeen) or a stage change (StageChanged) is drawn only as the moment a quest step stands at (memory.hpp's
+  // add_quest_steps), so it asks one only when `lines` gives its stage a step that stands at such a moment, and only
+  // once a session for each (tried): the step takes the first sighting's, and a later session's first sighting at the
+  // same stage takes one that no step shows, within the limit.
+  [[nodiscard]] std::optional<Ask> want(const proto::StoredEvent& ev, std::uint64_t play_ms,
+                                        const StageLines& lines = {}) const;
+  // An ask about to go to GraceUI, whatever its answer: a sighting's or a change's is not asked again this session.
+  void tried(const Ask& ask);
   // GraceUI answered ok with `ticket`: the capture waits, and counts against its journey.
   void asked(const Ask& ask, std::uint64_t ticket);
   // A capture's end (GRACEUI_EVENT_CAPTURED): the picture to record when it was taken (GRACEUI_CAPTURE_OK) for a moment
@@ -77,6 +89,7 @@ class Pictures {
   std::uint32_t limit_ = kDefaultLimit;
   std::map<std::uint16_t, Count> counts_;
   std::map<std::uint64_t, Ask> waiting_;  // by ticket: GraceUI keeps three waiting at most
+  std::set<std::pair<std::uint16_t, std::string>> once_;  // by journey: the sightings' and changes' tried
 };
 
 }  // namespace en::overlay

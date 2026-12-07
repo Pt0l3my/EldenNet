@@ -26,7 +26,8 @@ std::optional<std::uint32_t> Pictures::held(std::uint16_t journey) const {
   return static_cast<std::uint32_t>(std::min<std::uint64_t>(n, 0xFFFFFFFFu));
 }
 
-std::optional<Pictures::Ask> Pictures::want(const proto::StoredEvent& ev, std::uint64_t play_ms) const {
+std::optional<Pictures::Ask> Pictures::want(const proto::StoredEvent& ev, std::uint64_t play_ms,
+                                            const StageLines& lines) const {
   if (ev.id <= 0 || ev.journey < 1 || ev.t_play_ms < 0) return std::nullopt;
   const auto pt = static_cast<std::uint64_t>(ev.t_play_ms);
   if (pt + kFreshMs < play_ms) return std::nullopt;  // held while the file opened: a later frame would stand for it
@@ -35,12 +36,25 @@ std::optional<Pictures::Ask> Pictures::want(const proto::StoredEvent& ev, std::u
   if (!m || m->kind == MomentFacts::Kind::Native) {
     return std::nullopt;  // nothing the Journey draws (a native talk is never a step of its own)
   }
+  std::string once;
+  if (m->kind == MomentFacts::Kind::Seen || m->kind == MomentFacts::Kind::Changed) {
+    const StageLine::On on = m->kind == MomentFacts::Kind::Seen ? StageLine::On::Seen : StageLine::On::Event;
+    if (!lines || m->persona.empty() || m->stage.empty()) return std::nullopt;
+    const std::optional<StageLine> l = lines(m->persona, m->stage);
+    if (!l || l->base || l->on != on || l->title.empty() || l->line.empty()) return std::nullopt;
+    once = std::string(on == StageLine::On::Seen ? "seen/" : "event/") + m->persona + "/" + m->stage;
+    if (once_.count({ev.journey, once}) != 0) return std::nullopt;
+  }
   const auto n = held(ev.journey);
   if (!n || *n >= limit_) return std::nullopt;  // unread, or at the limit: no more for this journey
   for (const auto& [ticket, ask] : waiting_) {
     if (ask.event == ev.id && ask.journey == ev.journey) return std::nullopt;  // asked already
   }
-  return Ask{ev.journey, ev.id, key(ev.journey, ev.id)};
+  return Ask{ev.journey, ev.id, key(ev.journey, ev.id), std::move(once)};
+}
+
+void Pictures::tried(const Ask& ask) {
+  if (!ask.once.empty()) once_.emplace(ask.journey, ask.once);
 }
 
 void Pictures::asked(const Ask& ask, std::uint64_t ticket) { waiting_[ticket] = ask; }
@@ -58,6 +72,7 @@ std::optional<Pictures::Taken> Pictures::ended(std::uint64_t ticket, std::uint32
 
 void Pictures::forgotten(std::uint16_t journey) {
   std::erase_if(waiting_, [&](const auto& kv) { return kv.second.journey == journey; });
+  std::erase_if(once_, [&](const auto& o) { return o.first == journey; });
   if (auto c = counts_.find(journey); c != counts_.end()) c->second = Count{};
 }
 

@@ -736,7 +736,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
   }
 }
 
-void overlay_pictures(Shell& s, const std::vector<en::proto::DbRequest>& db,
+void overlay_pictures(Shell& s, const en::core::Core& core, const std::vector<en::proto::DbRequest>& db,
                       std::optional<std::uint64_t> play_ms) noexcept {
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);
   const bool done = en::proto::ffi_guard(en::proto::Component::Overlay, false, [&] {
@@ -756,8 +756,12 @@ void overlay_pictures(Shell& s, const std::vector<en::proto::DbRequest>& db,
       }
       const auto* a = std::get_if<en::proto::db::Append>(&r.op);
       if (!on || a == nullptr || !play_ms) continue;
-      const std::optional<en::overlay::Pictures::Ask> ask = s.pictures.want(a->event, *play_ms);
+      const std::optional<en::overlay::Pictures::Ask> ask =
+          s.pictures.want(a->event, *play_ms, [&core](std::string_view persona, std::string_view stage) {
+            return stage_line(core, persona, stage);
+          });
       if (!ask) continue;
+      s.pictures.tried(*ask);
       std::uint64_t ticket = 0;
       const GraceUiStatus st = o->capture(ask->key, ticket);
       if (st == GRACEUI_OK) {
